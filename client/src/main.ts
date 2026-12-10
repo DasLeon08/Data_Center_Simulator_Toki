@@ -1,18 +1,29 @@
 import './style.css';
 import { App } from './app';
+import { h } from './dom';
 import { Game } from './game';
 import { Net } from './net';
+import { t } from './i18n';
 import { settings } from './settings';
+import { Tutorial } from './tutorial';
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const game = new Game(canvas);
 const app = new App(game);
+game.tutorial = new Tutorial(game);
 document.documentElement.lang = settings.lang;
 
 // ?debug exposes the game for automated browser tests. It changes nothing for players.
 if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __dcs: unknown }).__dcs = { game, app, settings };
 
 game.ui.openMainMenu();
+
+// The game is built for landscape. A phone held upright gets a hint instead of a squeezed picture.
+const rotateText = h('div', null);
+document.body.appendChild(h('div', { class: 'rotate' }, h('div', { class: 'ph' }, '📱'), rotateText));
+const showRotate = () => { rotateText.textContent = t('rotate.hint'); };
+showRotate();
+addEventListener('resize', showRotate);
 
 // Co-op. An invite link (?room=CODE) leads straight into the room.
 const net = new Net(game);

@@ -71,7 +71,7 @@ export interface Stage {
 export const STAGES: Stage[] = [
   { goals: [{ k: 'built', n: 1 }, { k: 'contracts', n: 1 }], reward: 500, tier: 1, svc: ['web'], cool: 1, ups: 0, uplink: 0 },
   { goals: [{ k: 'contracts', n: 2 }, { k: 'earned', n: 1500 }], reward: 800, tier: 1, fault: 'disk', svc: ['storage', 'backup'], cool: 1, ups: 0, uplink: 0 },
-  { goals: [{ k: 'research', n: 2 }, { k: 'contracts', n: 3 }, { k: 'rep', n: 20 }], reward: 1000, tier: 2, fault: 'psu', svc: ['db'], cool: 1, ups: 0, uplink: 0 },
+  { goals: [{ k: 'research', n: 2 }, { k: 'contracts', n: 3 }, { k: 'rep', n: 16 }], reward: 1000, tier: 2, fault: 'psu', svc: ['db'], cool: 1, ups: 0, uplink: 0 },
   { goals: [{ k: 'servers', n: 5 }, { k: 'racks', n: 2 }, { k: 'cool', n: 1 }], reward: 1500, tier: 2, fault: 'fan', svc: ['game'], cool: 2, ups: 0, uplink: 1 },
   { goals: [{ k: 'room', id: 'roomA' }, { k: 'contracts', n: 6 }, { k: 'rate', n: 150 }], reward: 3000, tier: 3, fault: 'cooling', room: 'roomA', cool: 2, ups: 0, uplink: 1 },
   { goals: [{ k: 'cool', n: 2 }, { k: 'research', n: 5 }, { k: 'earned', n: 30000 }], reward: 3000, tier: 3, cool: 3, ups: 0, uplink: 1 },
@@ -82,9 +82,9 @@ export const STAGES: Stage[] = [
   { goals: [{ k: 'sla', n: 3 }, { k: 'rep', n: 70 }, { k: 'earned', n: 250000 }], reward: 15000, tier: 5, cool: 4, ups: 3, uplink: 2 },
   { goals: [{ k: 'tb', n: 150 }, { k: 'servers', n: 18 }], reward: 20000, tier: 5, cool: 4, ups: 3, uplink: 3 },
   { goals: [{ k: 'rate', n: 2500 }, { k: 'racks', n: 12 }, { k: 'research', n: 16 }], reward: 30000, tier: 6, cool: 4, ups: 4, uplink: 3 },
-  { goals: [{ k: 'room', id: 'hall' }, { k: 'contracts', n: 22 }], reward: 50000, tier: 6, room: 'hall', cool: 5, ups: 5, uplink: 4 },
+  { goals: [{ k: 'room', id: 'hall' }, { k: 'contracts', n: 24 }], reward: 50000, tier: 6, room: 'hall', cool: 5, ups: 5, uplink: 4 },
   { goals: [{ k: 'clean', days: 5, n: 15 }, { k: 'rep', n: 90 }], reward: 60000, tier: 6, cool: 5, ups: 5, uplink: 4 },
-  { goals: [{ k: 'servers', n: 30 }, { k: 'rate', n: 6000 }, { k: 'money', n: 500000 }], reward: 100000, tier: 6, cool: 5, ups: 5, uplink: 4 },
+  { goals: [{ k: 'servers', n: 32 }, { k: 'rate', n: 7000 }, { k: 'money', n: 600000 }], reward: 100000, tier: 6, cool: 5, ups: 5, uplink: 4 },
 ];
 export const LAST_STAGE = STAGES.length;
 

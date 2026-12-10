@@ -60,6 +60,9 @@ export class WorldView {
   private avatars = new Map<string, Avatar>();
   private pings: Ping[] = [];
   private held = new Map<string, THREE.Line>();
+  /** Arrow of the tutorial that shows where to go next. */
+  private guide: THREE.Sprite | null = null;
+  private guideY = 0;
   private highlight: THREE.LineSegments;
   private mats: { serverBody: THREE.Material; crate: THREE.Material; part: THREE.Material };
   private handItem: THREE.Mesh | null = null;
@@ -290,6 +293,29 @@ export class WorldView {
       p.sprite.material.opacity = Math.min(1, left);
     }
     if (this.handItem) this.handItem.position.y = Math.sin(now * 2.2) * 0.008;
+    if (this.guide?.visible) this.guide.position.y = this.guideY + 0.07 * Math.sin(now * 4);
+  }
+
+  /** Shows a bouncing arrow above a spot, or hides it. It is drawn through walls so it can always be found. */
+  setGuide(p: { x: number; y: number; z: number } | null) {
+    if (!p) { if (this.guide) this.guide.visible = false; return; }
+    if (!this.guide) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const g = c.getContext('2d')!;
+      g.fillStyle = '#38bdf8'; g.strokeStyle = '#04121d'; g.lineWidth = 4; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(22, 6); g.lineTo(42, 6); g.lineTo(42, 30); g.lineTo(56, 30); g.lineTo(32, 58); g.lineTo(8, 30); g.lineTo(22, 30); g.closePath();
+      g.fill(); g.stroke();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      this.guide = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, opacity: 0.95 }));
+      this.guide.scale.set(0.34, 0.34, 1);
+      this.guide.renderOrder = 12;
+      this.group.add(this.guide);
+    }
+    this.guide.visible = true;
+    this.guide.position.set(p.x, p.y, p.z);
+    this.guideY = p.y;
   }
 
   /** Shows a marker where a player pointed. */

@@ -77,7 +77,7 @@ function openNewGame(ui: UI, slot: number, mode: 'career' | 'endless') {
         h('div', { class: 'row right' }, btn(t('ui.back'), () => openMainMenu(ui)), btn(t('menu.start'), () => {
           const opts: NewGameOpts = mode === 'career' ? { mode, diff } : { mode, diff, capital };
           ui.game.app.newGame(slot, opts, name.trim() || t('menu.dcName', { n: slot + 1 }));
-          if (mode === 'career' && !settings.tutorialSeen) ui.game.tutorial?.offer();
+          if (!settings.tutorialSeen) ui.game.tutorial?.offer();
         }, { cls: 'primary', id: 'start' })),
       ));
     },

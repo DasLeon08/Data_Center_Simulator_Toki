@@ -17,7 +17,7 @@ import type { App } from './app';
 /** Co-op networking as the menus see it (see net.ts). */
 export interface NetApi { available: boolean; pendingCode: string; host(slot: number): void; hostCurrent(): void; join(code: string): void; leave(): void }
 /** The tutorial as the menus see it (see tutorial.ts). */
-export interface TutorialApi { offer(): void; skip(): void }
+export interface TutorialApi { offer(): void; skip(): void; readonly active: boolean }
 
 export class Game {
   gfx: Gfx;
@@ -89,6 +89,7 @@ export class Game {
     this.hit = null;
     this.ui.hud.setVisible(false);
     this.gfx.view.setHighlight(null);
+    this.gfx.view.setGuide(null);
   }
 
   /** Co-op, after a reconnect: the state object is new and the server has to be told again where we stand. */
@@ -206,7 +207,7 @@ export class Game {
       if (blocked) { this.input.mx = this.input.my = 0; this.input.lookX = this.input.lookY = 0; }
       this.player.update(dt, this.input, this.gfx.building.colliders);
       // Solo: time stands still while the pause menu or the settings are open.
-      const paused = ses.status === 'local' && (this.ui.open === 'pause' || this.ui.open === 'settings' || this.ui.open === 'net');
+      const paused = ses.status === 'local' && PAUSING.has(this.ui.open ?? '');
       if (!paused) ses.update(dt);
       const s = ses.state;
       const cam = this.gfx.camera;
@@ -259,5 +260,8 @@ export class Game {
     }
   }
 }
+
+/** Panels that stop the time in a solo game. */
+const PAUSING = new Set(['pause', 'settings', 'net', 'tutoffer', 'tutdone']);
 
 export const REACH = C.REACH;

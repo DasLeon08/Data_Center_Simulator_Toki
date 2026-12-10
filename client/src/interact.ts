@@ -40,6 +40,11 @@ export class Interact {
   private boxes: { t: Target; box: AABB }[] = [];
   private rev = -1;
 
+  /** The box of the first target that passes the test (used by the tutorial to point at things). */
+  find(test: (t: Target) => boolean): AABB | null {
+    return this.boxes.find((b) => test(b.t))?.box ?? null;
+  }
+
   /** Collects the boxes of everything that can be aimed at. */
   rebuild(s: SimState, rev: number) {
     if (rev === this.rev) return;

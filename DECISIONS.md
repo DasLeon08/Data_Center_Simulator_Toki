@@ -24,7 +24,8 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Falsche Teile lassen sich einbauen, solange sie mechanisch passen** (falscher Sockel, falscher RAM-Typ, zu schwaches Netzteil): der Fehler zeigt sich erst beim Selbsttest am Bildschirm, wie verlangt; nur volle Slots/Schächte blockieren sofort.
 - **Ein Array pro Server über alle Disks;** Änderungen an Disks oder RAID-Level löschen System und Dienst, damit RAID-Entscheide Gewicht haben.
 - **Harte Abschaltung** (Stromverlust, Überhitzung) erzwingt beim nächsten Start eine Dateisystemprüfung und beschädigt selten eine Disk: sauberes Herunterfahren bei Stromausfall lohnt sich.
-- **Kühlung läuft bei Stromausfall auf 40 % Notbetrieb** und hängt nicht an der USV: der Raum wird wärmer, aber ein kurzer Ausfall ist nicht automatisch ein Hitzetod.
+- **Kühlung läuft bei Stromausfall auf 60 % Notbetrieb** und hängt nicht an der USV: der Raum wird wärmer, aber ein kurzer Ausfall ist nicht automatisch ein Hitzetod; die Vorwarnung nennt die Räume, in denen die Notkühlung nicht reicht.
+- **Räume erwärmen sich träge, und zwar unabhängig von ihrer Grösse:** die Wärmekapazität wächst mit der laufenden Last, sodass zwischen Ausfall der Kühlung und Notabschaltung immer rund eine Minute Reaktionszeit bleibt statt weniger Sekunden in vollen Räumen.
 - **Jede Störung hat eine Vorwarnphase** (SMART-Warnung, schwankende Spannung, Wartungsmeldung …) und lässt sich oft schon in dieser Phase abwenden; neue Störungsarten kommen pro Karrierestufe genau einmal zuerst dran.
 - **Kein Game Over:** Bei Geldmangel gibt es einen Bankkredit mit 3 % Tageszins statt einer Pleite, damit sich niemand festfährt.
 - **Befehle prüfen die Nähe des Spielers** (5 m) nur bei Handgriffen; Menüaktionen (Shop, Forschung) gelten als Terminal-/Tablet-Bedienung.
@@ -32,3 +33,46 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 ## Speicherstand
 
 - **Abgelegte Gegenstände statt getragener:** Beim Speichern wird alles, was jemand in der Hand hält, auf den Boden gelegt und lose Kabelenden entfallen, weil Spieler nicht Teil des Spielstands sind.
+- **Sechs Speicherplätze, Solo-Spiele pausieren bei offenem Pausenmenü:** sechs Plätze reichen für Karriere, Endlos und ein paar Koop-Runden; die Pause gibt es nur solo, weil im Koop niemand die Zeit der anderen anhalten soll.
+- **Koop-Kopien belegen einen normalen Speicherplatz** (wiedererkannt an der Spiel-ID): so kann jede Person das gemeinsame Rechenzentrum später allein weiterspielen oder selbst wieder als Raum öffnen.
+- **Tutorial-Stände werden nicht gespeichert:** das Tutorial dauert rund zehn Minuten und soll keinen Speicherplatz belegen.
+
+## Bedienung
+
+- **Tasten:** E benutzen/stecken/einschieben, F aufheben/ablegen/herausziehen, Q Stromkabel, R Netzwerkkabel, G zeigen (Ping), Tab Tablet, Esc Pause, Shift rennen; der Auftrag nennt nur WASD, Maus und E/F, die übrigen Tasten ersparen Menüs für die häufigsten Handgriffe.
+- **Tablet statt vieler Terminals:** Aufträge, Übersicht, Forschung, Ausbau und Finanzen sind überall auf dem Tablet erreichbar, **bestellen** kann man aber nur am Shop-Terminal, damit der Weg zum Terminal Teil des Kernloops bleibt, ohne dass man für jede Zahl durch die Räume laufen muss.
+- **Fernwartung (IPMI) ist eine Forschung:** ohne sie konfiguriert man einen Server nur an seinem eigenen Bildschirm, mit ihr auch vom Tablet – das hält den frühen Kernloop körperlich und entlastet später grosse Rechenzentren.
+- **Auf dem Handy erscheint der Joystick dort, wo der linke Daumen aufsetzt;** die Kontext-Knöpfe zeigen dieselben Aktionen wie die Tasten am PC, es gibt also keine reine Handy- oder PC-Funktion.
+- **Im Hochformat erscheint ein Hinweis zum Drehen** statt eines gequetschten Bildes, weil Browser das Querformat nicht erzwingen lassen.
+- **Der Zeiger wird am PC beim Klick ins Bild gefangen und von jedem Menü wieder freigegeben;** verliert der Browser die Zeigersperre (Esc), öffnet sich das Pausenmenü.
+
+## Modi und Balancing
+
+- **Das Tutorial ist ein eigenes kleines Spiel** (eigener Raum, ein vorbereiteter Auftrag, keine Störungen) und wird vor dem ersten neuen Spiel angeboten statt erzwungen; danach geht es mit dem gerade angelegten Spiel weiter.
+- **Der Tutorial-Auftrag verlangt Ausfalltoleranz,** damit man RAID 1 mit zwei Disks wirklich einrichten muss und nicht mit einer Einzeldisk durchkommt.
+- **Karriere mit 16 Stufen;** jede Stufe hat zwei bis drei messbare Ziele und schaltet höchstens eine neue Störungsart frei (Disk, Netzteil, Lüfter, Klima, Stromausfall, DDoS), damit man jede einzeln kennenlernt.
+- **Tempo per automatischem Testspieler gemessen:** ein Bot, der nur gültige Spielbefehle in menschlichem Tempo sendet, braucht für die ganze Karriere rund 20 bis 28 Spieltage (8 bis 11 Stunden Echtzeit); ein Test bewacht diese Spanne, Menschen brauchen spürbar länger.
+- **Störungen kommen auf «Normal» anfangs etwa alle 12 und am Ende alle 5 Minuten, mit mindestens 2 Minuten Vorwarnung** («Schwer»: 80 Sekunden, mit Monitoring-Forschung jeweils eine Minute mehr): genug Zeit, um vom anderen Ende der Halle hinzulaufen.
+- **Die USV trägt je Stufe 2 bis 100 kW und hält bei voller Last 200 Spielminuten;** wird sie überlastet, schaltet sie erst nach 30 Sekunden ab, und die Vorwarnung zum Stromausfall sagt ausdrücklich, wenn sie zu klein ist.
+- **Schwierigkeit ändert Störungshäufigkeit, Vorwarnzeit und die laufenden Kosten (Miete, Strom und Gebühren: 80 %, 100 %, 125 %), nicht die Teilepreise oder Vergütungen:** so bleibt der Aufbau vergleichbar, und «Schwer» verlangt vor allem schnellere Reaktion und knappere Kalkulation.
+- **Endlos:** Startkapital (CHF 5’000, 20’000, 100’000 oder 1 Mio.) und Schwierigkeit sind wählbar; alle Räume, Dienste und Forschungen sind ohne Stufenziele verfügbar.
+
+## Multiplayer
+
+- **Bewegung meldet der Client, alles andere entscheidet der Server:** die eigene Position begrenzt der Server nur auf das Gebäude, weil eine Verzögerung beim Laufen das Spiel auf dem Handy unspielbar machen würde; Greifen, Stecken, Kaufen usw. gelten erst, wenn der Server sie annimmt.
+- **Wer zuerst greift, bekommt das Teil;** die abgelehnte Person sieht als Einzige die Meldung «Das hat schon jemand in der Hand».
+- **Raumcodes haben fünf Zeichen ohne verwechselbare Buchstaben** und passen damit zu `window.toki.room()`.
+- **Der Server pausiert leere Räume und vergisst sie nach zehn Minuten;** der Stand lebt in den Kopien der Spieler.
+- **Stürzt der Server ab oder schläft ein, stellt der erste zurückkehrende Client den Raum unter demselben Code aus seiner Kopie wieder her,** die anderen treten diesem Raum bei – so braucht der Server keine Datenbank.
+- **Der Server schickt den ganzen Stand alle 60 Sekunden und zwei Sekunden nach wichtigen Ereignissen** (Kauf, Stufe, Vertrag) an alle; dazwischen nur Änderungen.
+- **Beim Verlassen bleibt das eigene Lager nicht zurück:** was jemand trägt, wird abgelegt, lose Kabel werden eingezogen, die Person bleibt für die Rückkehr gemerkt (gleiche Farbe, gleicher Platz).
+- **Erlaubte Seiten (`ALLOWED_ORIGINS`) sind standardmässig nur `localhost`;** `*` muss man bewusst setzen, damit ein fremder Client nicht versehentlich den eigenen Server benutzt.
+- **Eine gemeinsame `.env` im Wurzelordner für Client und Server:** eine Datei ist für ein kleines Projekt leichter zu pflegen als zwei.
+
+## Toki und Auslieferung
+
+- **25 Achievements** (Toki erlaubt 30); die Liste liegt einmal in `shared/src/achievements.json`, und ein Test stellt sicher, dass `toki.json` genau dieselben Einträge enthält.
+- **`toki.json` wird beim Build zusätzlich neben `index.html` gelegt** (ohne `folder`), damit auch der direkte Upload des Ordners `client/dist` alle Angaben findet.
+- **Titelbild und Screenshots zeigen das englische Spiel:** Toki ist zweisprachig mit Englisch als Grundsprache; die Bilder stammen aus einem zu Ende gespielten Karrierestand, dessen Halle für die Aufnahme über normale Spielbefehle gefüllt wurde (`scripts/media.mjs`).
+- **Keine Bestenliste (`toki.score`):** ein Tycoon ohne Rundenende hat keine faire Punktzahl; Fortschritt zeigen die Achievements.
+- **Version `1.0`:** erste öffentliche Fassung.

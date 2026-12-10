@@ -131,7 +131,7 @@ describe('power', () => {
     t.cmd({ c: 'upgrade', what: 'ups' });
     t.s.racks['closet:0'].pdu = 2;
     t.s.rooms.closet.cool = 2; // enough cooling, so heat does not shut the servers down first
-    const ids = [1, 3, 5].map((u) => { const id = t.build(HEAVY); t.rackIt(id, u); t.cmd({ c: 'power', server: id, on: true }); return id; });
+    const ids = [1, 3, 5, 7].map((u) => { const id = t.build(HEAVY); t.rackIt(id, u); t.cmd({ c: 'power', server: id, on: true }); return id; });
     t.run(15);
     for (const id of ids) { const sv = t.s.servers[id]; sv.raid = 'raid1'; sv.os = 'linux'; sv.svc = 'web'; t.contract(id); }
     t.run(2);

@@ -58,7 +58,8 @@ export function newGame(o: NewGameOpts): SimState {
   }
   if (o.mode === 'tutorial') {
     const id = 'o' + s.nid++;
-    s.offers[id] = { id, cust: 'Alpen Shop', req: { svc: 'web', cores: 4, ram: 8 }, sla: 0.99, pay: 24, days: 3, traffic: 15, exp: 1e9, tier: 1 };
+    // The tutorial customer wants a server that survives a disk failure, so the first build already has a RAID 1.
+    s.offers[id] = { id, cust: 'Alpen Shop', req: { svc: 'web', cores: 4, ram: 8, tol: 1 }, sla: 0.99, pay: 24, days: 3, traffic: 15, exp: 1e9, tier: 1 };
   } else {
     for (let i = 0; i < 2; i++) { const id = 'o' + s.nid++; s.offers[id] = makeOffer(s, id, { svc: 'web', tier: 1 }); }
   }
@@ -1051,10 +1052,10 @@ export class Sim {
       if (room.coolBad === 3) { room.fix = r2(room.fix - dt); if (room.fix <= 0) { room.coolBad = 0; room.fix = 0; this.toast('t.coolFixed', 'good'); } }
       let cap = COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1);
       if (room.coolBad >= 2) cap = 0;
-      else if (!s.infra.grid) cap *= 0.4;
+      else if (!s.infra.grid) cap *= C.COOL_EMERGENCY;
       const cool = Math.min(cap, Math.max(0, h + (room.temp - C.T_AMBIENT) * def.loss * 5));
       coolEl += cool / C.COP;
-      const dT = ((h - cool - (room.temp - C.T_AMBIENT) * def.loss) / def.cth) * dt;
+      const dT = ((h - cool - (room.temp - C.T_AMBIENT) * def.loss) / (def.cth + h * C.CTH_PER_W)) * dt;
       room.temp = Math.round(Math.max(10, Math.min(90, room.temp + dT)) * 1000) / 1000;
       room.heat = Math.round(h);
       const hot = room.temp >= 32;
@@ -1176,8 +1177,9 @@ export class Sim {
     if (!kind) { s.nextInc = s.time + 90; return; }
     this.spawnIncident(kind);
     const st = faultStage(s);
-    const base = s.diff === 1 ? 560 : s.diff === 3 ? 250 : 380;
-    const stageF = 1.25 - 0.7 * Math.min(1, Math.max(0, (st - 2) / 14));
+    // Normal: a fault about every 12 real minutes early on, every 5 at the end of the career.
+    const base = s.diff === 1 ? 800 : s.diff === 3 ? 380 : 560;
+    const stageF = 1.3 - 0.75 * Math.min(1, Math.max(0, (st - 2) / 14));
     s.nextInc = Math.round(s.time + base * stageF * (0.7 + rnd(s) * 0.6));
   }
 
@@ -1218,7 +1220,7 @@ export class Sim {
     const targets = target ? [target] : this.targetsFor(k);
     if (!targets.length) return null;
     const t = targets[Math.floor(rnd(s) * targets.length)];
-    const warnFor = lead ?? (s.diff === 3 ? 55 : 80) + (this.has('monitor') ? 45 : 0);
+    const warnFor = lead ?? (s.diff === 3 ? 80 : 120) + (this.has('monitor') ? 60 : 0);
     const st = faultStage(s);
     const inc: Incident = { id: this.nid('x'), k, target: t, n: 0, at: s.time + warnFor, until: 0, ph: 0, scrub: false, hurt: false };
     if (!s.ach.includes('seen:' + k)) s.ach.push('seen:' + k);
@@ -1231,8 +1233,17 @@ export class Sim {
     } else if (k === 'psu') { sv.psuWarn = true; this.toast('i.psuWarn', 'warn', { s: sv.name, t: warnFor }); }
     else if (k === 'fan') { sv.fanWarn = true; this.toast('i.fanWarn', 'warn', { s: sv.name, t: warnFor }); }
     else if (k === 'outage') {
-      inc.until = inc.at + 70 + Math.round(rnd(s) * (60 + st * 8));
+      // One to a little over three hours: a battery sized for the load bridges it, an overloaded one does not.
+      inc.until = inc.at + 60 + Math.round(rnd(s) * (60 + st * 5));
       this.toast('i.outageWarn', 'warn', { t: warnFor });
+      // Fair warning when the battery cannot carry what is running: there is still time to shut servers down.
+      const ups = UPS_LEVELS[s.infra.ups];
+      if (s.infra.ups > 0 && s.infra.itLoad > ups.cap) this.toast('i.upsSmall', 'bad', { l: Math.round(s.infra.itLoad), c: ups.cap });
+      else if (s.infra.ups === 0) this.toast('i.upsNone', 'warn');
+      if (s.infra.ups > 0) for (const room of Object.values(s.rooms)) {
+        const cap = COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * C.COOL_EMERGENCY;
+        if (room.owned && room.heat > cap) this.toast('i.coolEmergency', 'warn', { room: room.id, h: room.heat, c: Math.round(cap) });
+      }
     } else if (k === 'cooling') { s.rooms[t].coolBad = 1; this.toast('i.coolWarn', 'warn', { room: t, t: warnFor }); }
     else if (k === 'ddos') {
       inc.n = Math.round(6 + rnd(s) * (4 + st * 0.5));

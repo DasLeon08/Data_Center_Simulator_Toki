@@ -1,5 +1,5 @@
 // Faults in words: what is wrong and what to do about it. Shown in the tablet.
-import { C, UPS_LEVELS, partOf, raidState, upsRuntime, type Cmd, type SimState } from '@dcs/shared';
+import { C, UPLINK_LEVELS, UPS_LEVELS, partOf, raidState, upsRuntime, type Cmd, type SimState } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
@@ -36,6 +36,11 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
     if (r.coolBad === 2) out.push({ lvl: 'bad', text: t('al.coolFail', { room: t('room.' + r.id) }), hint: t('fx.coolFail'), action: btn(t('a.repair', { n: fmtMoney(C.REPAIR_COST) }), () => send({ c: 'repair', room: r.id }), { cls: 'small danger' }) });
     else if (r.coolBad === 3) out.push({ lvl: 'warn', text: t('al.coolRepair', { room: t('room.' + r.id), t: fmtDur(r.fix) }), hint: t('fx.coolRepair') });
     if (r.temp >= C.T_THROTTLE) out.push({ lvl: 'bad', text: t('al.hot', { room: t('room.' + r.id), t: r.temp.toFixed(1) }), hint: t('fx.hot', { a: C.T_SHUTDOWN }) });
+  }
+  const slow = Object.values(s.servers).filter((v) => v.contract && v.online && v.nf < 0.9);
+  if (slow.length) {
+    const wan = s.infra.wan > UPLINK_LEVELS[s.infra.uplink].mbps;
+    out.push({ lvl: 'bad', text: t(wan ? 'al.wanFull' : 'al.netSlow', { n: slow.length }), hint: t(wan ? 'fx.wanFull' : 'fx.netSlow', { s: slow.slice(0, 3).map((v) => v.name).join(', ') }) });
   }
   for (const k of Object.values(s.racks)) {
     if (k.trip) out.push({ lvl: 'bad', text: t('al.trip', { r: rackLabel(k.id) }), hint: t('fx.trip'), action: btn(t('a.breaker'), () => send({ c: 'breaker', rack: k.id }), { cls: 'small danger' }) });

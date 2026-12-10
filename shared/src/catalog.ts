@@ -84,14 +84,14 @@ export const COOL_LEVELS = [
   { cap: 70000, price: 110000 },
 ];
 
-/** UPS levels: max power (W) and energy (watt-minutes). Level 0: no UPS. */
+/** UPS levels: max power (W) and energy (watt-minutes, 200 minutes at full load). Level 0: no UPS. */
 export const UPS_LEVELS = [
   { cap: 0, wm: 0, price: 0 },
-  { cap: 1500, wm: 150000, price: 1800 },
-  { cap: 4500, wm: 420000, price: 6500 },
-  { cap: 12000, wm: 1100000, price: 22000 },
-  { cap: 30000, wm: 2800000, price: 70000 },
-  { cap: 75000, wm: 7000000, price: 190000 },
+  { cap: 2000, wm: 400000, price: 1800 },
+  { cap: 6000, wm: 1200000, price: 6500 },
+  { cap: 16000, wm: 3200000, price: 22000 },
+  { cap: 40000, wm: 8000000, price: 70000 },
+  { cap: 100000, wm: 20000000, price: 190000 },
 ];
 
 /** Uplink levels: bandwidth in Mbit/s, router ports, one-time price and fee per day. */
@@ -128,8 +128,12 @@ export const C = {
   T_THROTTLE: 35,
   T_SHUTDOWN: 45,
   FAN_PENALTY: 16,
+  /** Extra heat capacity per watt of running equipment: a full room warms as slowly as an almost empty one. */
+  CTH_PER_W: 2.5,
+  /** Share of the cooling capacity that keeps running on emergency power during a grid outage. */
+  COOL_EMERGENCY: 0.6,
   PDU_TRIP_AFTER: 8,
-  UPS_TRIP_AFTER: 10,
+  UPS_TRIP_AFTER: 30,
   RACK_PRICE: 600,
   SHIPPING: 20,
   DELIVERY: 40,
