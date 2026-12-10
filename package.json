@@ -1,0 +1,23 @@
+{
+  "name": "data-center-simulator",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": ["shared", "client", "server"],
+  "scripts": {
+    "dev": "npm run dev -w client",
+    "dev:server": "npm run dev -w server",
+    "build": "npm run build -w client",
+    "build:server": "npm run build -w server",
+    "build:all": "npm run build -w client && npm run build -w server",
+    "start": "node server/dist/index.js",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w client && npm run typecheck -w server",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run test && npm run build:all"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,157 @@
+// Research tree, career stages and their goals.
+import { specs } from './build';
+import type { IncidentKind, RoomId, ServiceId, SimState } from './types';
+
+export interface ResearchNode { id: string; cost: number; time: number; req: string[]; stage: number }
+
+export const RESEARCH: ResearchNode[] = [
+  { id: 'raid5', cost: 400, time: 90, req: [], stage: 2 },
+  { id: 'ssd', cost: 600, time: 120, req: [], stage: 2 },
+  { id: 'monitor', cost: 700, time: 120, req: [], stage: 3 },
+  { id: 'hddBig', cost: 900, time: 150, req: [], stage: 3 },
+  { id: 'cpu12', cost: 1400, time: 180, req: [], stage: 3 },
+  { id: 'ram32', cost: 1100, time: 150, req: [], stage: 4 },
+  { id: 'psuR', cost: 1500, time: 180, req: [], stage: 4 },
+  { id: 'pdu2', cost: 1800, time: 180, req: [], stage: 5 },
+  { id: 'cool2', cost: 3000, time: 240, req: [], stage: 5 },
+  { id: 'nvme', cost: 2800, time: 240, req: ['ssd', 'cpu12'], stage: 6 },
+  { id: 'chassis4u', cost: 3500, time: 240, req: ['hddBig'], stage: 6 },
+  { id: 'ipmi', cost: 3500, time: 240, req: ['monitor'], stage: 7 },
+  { id: 'ups2', cost: 4000, time: 240, req: [], stage: 7 },
+  { id: 'net10', cost: 6000, time: 300, req: [], stage: 8 },
+  { id: 'ddos', cost: 5000, time: 240, req: [], stage: 8 },
+  { id: 'platform2', cost: 12000, time: 360, req: ['cpu12', 'ram32'], stage: 9 },
+  { id: 'eff', cost: 9000, time: 300, req: ['psuR'], stage: 10 },
+  { id: 'dual', cost: 25000, time: 420, req: ['platform2'], stage: 11 },
+  { id: 'contain', cost: 20000, time: 360, req: ['cool2'], stage: 11 },
+  { id: 'ram128', cost: 30000, time: 420, req: ['platform2'], stage: 12 },
+  { id: 'net25', cost: 40000, time: 480, req: ['net10'], stage: 13 },
+  { id: 'cpu64', cost: 60000, time: 600, req: ['dual'], stage: 14 },
+];
+export const RESEARCH_BY_ID: Record<string, ResearchNode> = Object.assign(Object.create(null), Object.fromEntries(RESEARCH.map((r) => [r.id, r])));
+
+export type Goal =
+  | { k: 'built'; n: number }
+  | { k: 'contracts'; n: number }
+  | { k: 'earned'; n: number }
+  | { k: 'rep'; n: number }
+  | { k: 'servers'; n: number }
+  | { k: 'racks'; n: number }
+  | { k: 'room'; id: RoomId }
+  | { k: 'research'; n: number }
+  | { k: 'rate'; n: number }
+  | { k: 'cool'; n: number }
+  | { k: 'ups'; n: number }
+  | { k: 'uplink'; n: number }
+  | { k: 'outOk'; n: number }
+  | { k: 'ddosOk'; n: number }
+  | { k: 'sla'; n: number }
+  | { k: 'tb'; n: number }
+  | { k: 'clean'; days: number; n: number }
+  | { k: 'money'; n: number };
+
+export interface Stage {
+  goals: Goal[];
+  reward: number;
+  /** Highest offer tier. */
+  tier: number;
+  /** Fault kind that starts in this stage. */
+  fault?: IncidentKind;
+  /** Room that becomes purchasable. */
+  room?: RoomId;
+  /** Services customers start asking for. */
+  svc?: ServiceId[];
+  cool: number;
+  ups: number;
+  uplink: number;
+}
+
+/** Index 0 is stage 1. */
+export const STAGES: Stage[] = [
+  { goals: [{ k: 'built', n: 1 }, { k: 'contracts', n: 1 }], reward: 500, tier: 1, svc: ['web'], cool: 1, ups: 0, uplink: 0 },
+  { goals: [{ k: 'contracts', n: 2 }, { k: 'earned', n: 1500 }], reward: 800, tier: 1, fault: 'disk', svc: ['storage', 'backup'], cool: 1, ups: 0, uplink: 0 },
+  { goals: [{ k: 'research', n: 2 }, { k: 'contracts', n: 3 }, { k: 'rep', n: 20 }], reward: 1000, tier: 2, fault: 'psu', svc: ['db'], cool: 1, ups: 0, uplink: 0 },
+  { goals: [{ k: 'servers', n: 5 }, { k: 'racks', n: 2 }, { k: 'cool', n: 1 }], reward: 1500, tier: 2, fault: 'fan', svc: ['game'], cool: 2, ups: 0, uplink: 1 },
+  { goals: [{ k: 'room', id: 'roomA' }, { k: 'contracts', n: 6 }, { k: 'rate', n: 150 }], reward: 3000, tier: 3, fault: 'cooling', room: 'roomA', cool: 2, ups: 0, uplink: 1 },
+  { goals: [{ k: 'cool', n: 2 }, { k: 'research', n: 5 }, { k: 'earned', n: 30000 }], reward: 3000, tier: 3, cool: 3, ups: 0, uplink: 1 },
+  { goals: [{ k: 'ups', n: 1 }, { k: 'contracts', n: 9 }, { k: 'rep', n: 40 }], reward: 4000, tier: 3, cool: 3, ups: 1, uplink: 1 },
+  { goals: [{ k: 'outOk', n: 1 }, { k: 'uplink', n: 1 }, { k: 'servers', n: 10 }], reward: 5000, tier: 4, fault: 'outage', cool: 3, ups: 2, uplink: 1 },
+  { goals: [{ k: 'ddosOk', n: 1 }, { k: 'rate', n: 600 }, { k: 'rep', n: 55 }], reward: 8000, tier: 4, fault: 'ddos', cool: 3, ups: 2, uplink: 2 },
+  { goals: [{ k: 'room', id: 'roomB' }, { k: 'contracts', n: 14 }, { k: 'research', n: 10 }], reward: 12000, tier: 5, room: 'roomB', cool: 4, ups: 3, uplink: 2 },
+  { goals: [{ k: 'sla', n: 3 }, { k: 'rep', n: 70 }, { k: 'earned', n: 250000 }], reward: 15000, tier: 5, cool: 4, ups: 3, uplink: 2 },
+  { goals: [{ k: 'tb', n: 150 }, { k: 'servers', n: 18 }], reward: 20000, tier: 5, cool: 4, ups: 3, uplink: 3 },
+  { goals: [{ k: 'rate', n: 2500 }, { k: 'racks', n: 12 }, { k: 'research', n: 16 }], reward: 30000, tier: 6, cool: 4, ups: 4, uplink: 3 },
+  { goals: [{ k: 'room', id: 'hall' }, { k: 'contracts', n: 22 }], reward: 50000, tier: 6, room: 'hall', cool: 5, ups: 5, uplink: 4 },
+  { goals: [{ k: 'clean', days: 5, n: 15 }, { k: 'rep', n: 90 }], reward: 60000, tier: 6, cool: 5, ups: 5, uplink: 4 },
+  { goals: [{ k: 'servers', n: 30 }, { k: 'rate', n: 6000 }, { k: 'money', n: 500000 }], reward: 100000, tier: 6, cool: 5, ups: 5, uplink: 4 },
+];
+export const LAST_STAGE = STAGES.length;
+
+/** Stage data for the current state (endless mode: everything unlocked). */
+export function stageOf(s: SimState): Stage {
+  if (s.mode !== 'career') return { goals: [], reward: 0, tier: 6, cool: 5, ups: 5, uplink: 4 };
+  return STAGES[Math.min(s.stage, LAST_STAGE) - 1];
+}
+
+export function roomUnlocked(s: SimState, room: RoomId): boolean {
+  if (s.mode !== 'career') return s.mode === 'endless';
+  for (let i = 0; i < Math.min(s.stage, LAST_STAGE); i++) if (STAGES[i].room === room) return true;
+  return room === 'closet';
+}
+
+export function servicesUnlocked(s: SimState): ServiceId[] {
+  if (s.mode === 'endless') return ['web', 'db', 'storage', 'backup', 'game'];
+  if (s.mode === 'tutorial') return ['web'];
+  const out: ServiceId[] = [];
+  for (let i = 0; i < Math.min(s.stage, LAST_STAGE); i++) out.push(...(STAGES[i].svc ?? []));
+  return out;
+}
+
+/** Stage used to decide which faults occur and how often. */
+export function faultStage(s: SimState): number {
+  if (s.mode === 'career') return Math.min(s.stage, LAST_STAGE);
+  if (s.mode === 'tutorial') return 0;
+  const n = Object.values(s.servers).filter((v) => v.pw === 'on').length;
+  return n >= 25 ? 16 : n >= 15 ? 12 : n >= 10 ? 9 : n >= 8 ? 8 : n >= 5 ? 5 : n >= 3 ? 4 : n >= 1 ? 2 : 0;
+}
+
+export function faultsEnabled(s: SimState): IncidentKind[] {
+  const st = faultStage(s);
+  const out: IncidentKind[] = [];
+  for (let i = 0; i < st && i < STAGES.length; i++) { const f = STAGES[i].fault; if (f) out.push(f); }
+  return out;
+}
+
+/** Current value and target of a goal. */
+export function goalProgress(s: SimState, g: Goal): { cur: number; need: number; done: boolean } {
+  const serving = Object.values(s.contracts).filter((c) => c.up);
+  let cur = 0;
+  let need = 'n' in g ? g.n : 1;
+  switch (g.k) {
+    case 'built': cur = s.stats.built; break;
+    case 'contracts': cur = serving.length; break;
+    case 'earned': cur = Math.floor(s.stats.earned); break;
+    case 'rep': cur = Math.floor(s.rep); break;
+    case 'servers': cur = Object.values(s.servers).filter((v) => v.pw === 'on').length; break;
+    case 'racks': cur = Object.keys(s.racks).length; break;
+    case 'room': cur = s.rooms[g.id]?.owned ? 1 : 0; break;
+    case 'research': cur = s.research.done.length; break;
+    case 'rate': cur = Math.floor(s.rate); break;
+    case 'cool': cur = Math.max(...Object.values(s.rooms).map((r) => (r.owned ? r.cool : 0))); break;
+    case 'ups': cur = s.infra.ups; break;
+    case 'uplink': cur = s.infra.uplink; break;
+    case 'outOk': cur = s.stats.outOk; break;
+    case 'ddosOk': cur = s.stats.ddosOk; break;
+    case 'sla': cur = serving.filter((c) => c.sla >= 0.999).length; break;
+    case 'tb': cur = Math.floor(serving.reduce((a, c) => a + (c.server && s.servers[c.server] ? specs(s.servers[c.server]).tb : 0), 0)); break;
+    case 'clean': need = g.days; cur = serving.length >= g.n ? Math.floor((s.time - s.stats.cleanAt) / 1440) : 0; break;
+    case 'money': cur = Math.floor(s.money); break;
+  }
+  return { cur: Math.min(cur, need), need, done: cur >= need };
+}
+
+export const ACHIEVEMENTS = [
+  'first-server', 'boot-fail', 'first-contract', 'first-raid', 'hot-swap', 'first-outage', 'ddos-survived', 'cool-head',
+  'full-rack', 'tutorial-done', 'coop', 'full-house', 'rep-50', 'rep-90', 'millionaire', 'stage-3', 'stage-6', 'stage-9',
+  'stage-12', 'career-done', 'research-all', 'clean-week', 'the-hall', 'ten-contracts', 'storage-100',
+] as const;

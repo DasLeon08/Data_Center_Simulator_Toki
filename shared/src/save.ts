@@ -1,0 +1,91 @@
+// Versioned save games with migrations. A save is plain JSON and lives in each player's localStorage.
+import { C } from './catalog';
+import type { Mode, SimState } from './types';
+import { FIX, ROOMS } from './world';
+
+export const SAVE_VERSION = 1;
+
+export interface SaveMeta {
+  /** Stable id of this game, used to match co-op copies to a slot. */
+  gid: string;
+  name: string;
+  mode: Mode;
+  created: number;
+  updated: number;
+  /** Seconds played. */
+  played: number;
+}
+export interface SaveGame { v: number; meta: SaveMeta; state: SimState }
+
+type Migration = (save: any) => void;
+/** migrations[n] upgrades a save from version n to n + 1. */
+const migrations: Record<number, Migration> = {
+  // Version 0 was the pre-release format: no loan, no ledger for the previous day.
+  0: (save) => {
+    const s = save.state;
+    s.loan ??= 0;
+    s.ledgerPrev ??= { day: -1, inc: 0, power: 0, rent: 0, fees: 0, pen: 0, buy: 0 };
+    s.ach ??= [];
+  },
+};
+
+export class SaveError extends Error {}
+
+/** Brings a save of any older version up to date and checks its shape. Throws SaveError. */
+export function migrate(raw: unknown): SaveGame {
+  if (!raw || typeof raw !== 'object') throw new SaveError('not_a_save');
+  const save = raw as any;
+  if (typeof save.v !== 'number' || !save.state || typeof save.state !== 'object') throw new SaveError('not_a_save');
+  if (save.v > SAVE_VERSION) throw new SaveError('too_new');
+  while (save.v < SAVE_VERSION) {
+    const m = migrations[save.v];
+    if (!m) throw new SaveError('no_migration');
+    m(save);
+    save.v++;
+  }
+  const s = save.state as SimState;
+  for (const k of ['rooms', 'racks', 'servers', 'switches', 'items', 'cables', 'offers', 'contracts', 'incidents', 'orders'] as const) {
+    if (!s[k] || typeof s[k] !== 'object' || Array.isArray(s[k])) throw new SaveError('broken');
+  }
+  for (const k of ['time', 'money', 'rep', 'stage', 'nid', 'rng', 'diff'] as const) {
+    if (typeof s[k] !== 'number' || !Number.isFinite(s[k])) throw new SaveError('broken');
+  }
+  if (!s.infra || !s.stats || !s.ledger || !s.research || !Array.isArray(s.research.done) || !Array.isArray(s.ach) || !s.inv) throw new SaveError('broken');
+  if (!['career', 'endless', 'tutorial'].includes(s.mode)) throw new SaveError('broken');
+  for (const r of ROOMS) if (!s.rooms[r.id]) throw new SaveError('broken');
+  save.meta = {
+    gid: String(save.meta?.gid ?? newGid()).slice(0, 24),
+    name: String(save.meta?.name ?? 'Data Center').slice(0, 32),
+    mode: s.mode,
+    created: Number(save.meta?.created) || Date.now(),
+    updated: Number(save.meta?.updated) || Date.now(),
+    played: Number(save.meta?.played) || 0,
+  };
+  normalize(s);
+  return save as SaveGame;
+}
+
+/** Removes everything that belongs to a session rather than to the game: players and what they carried. */
+export function normalize(s: SimState) {
+  s.players = {};
+  const floor = { t: 'floor' as const, x: FIX.spawn.x, z: FIX.spawn.z, r: 0 };
+  let n = 0;
+  const put = () => ({ ...floor, x: FIX.spawn.x + (n % 3) * 0.6 - 0.6, z: FIX.spawn.z + Math.floor(n++ / 3) * 0.6 });
+  for (const sv of Object.values(s.servers)) if (sv.loc.t === 'hand') sv.loc = put();
+  for (const it of Object.values(s.items)) if (it.loc.t === 'hand') it.loc = put();
+  for (const c of Object.values(s.cables)) if (!c.b) delete s.cables[c.id];
+}
+
+export function newGid(): string {
+  return Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36);
+}
+
+/** Wraps a state into a save. The state is copied and stripped of session data. */
+export function toSave(state: SimState, meta: SaveMeta): SaveGame {
+  const copy = JSON.parse(JSON.stringify(state)) as SimState;
+  normalize(copy);
+  return { v: SAVE_VERSION, meta: { ...meta, mode: copy.mode, updated: Date.now() }, state: copy };
+}
+
+export const MAX_SAVE_BYTES = 3_000_000;
+export const DAY_MINUTES = C.DAY;

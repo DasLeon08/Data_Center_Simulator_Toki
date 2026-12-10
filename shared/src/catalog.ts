@@ -1,0 +1,146 @@
+// Parts, infrastructure levels, operating systems and services.
+import type { CasePart, CpuPart, DiskPart, MbPart, NicPart, OsId, Part, PsuPart, RamPart, ServiceId, SwitchPart } from './types';
+
+const P = <T extends Part>(p: T): T => p;
+
+export const PART_LIST: Part[] = [
+  // Cases (a fan unit is part of every case).
+  P<CasePart>({ id: 'case1u', kind: 'case', name: 'RackLine 1U', price: 110, watts: 12, u: 1, bays: 4 }),
+  P<CasePart>({ id: 'case2u', kind: 'case', name: 'RackLine 2U', price: 200, watts: 18, u: 2, bays: 8 }),
+  P<CasePart>({ id: 'case4u', kind: 'case', name: 'StorVault 4U', price: 460, watts: 30, u: 4, bays: 24, research: 'chassis4u' }),
+  // Mainboards.
+  P<MbPart>({ id: 'mb_a1', kind: 'mb', name: 'Basis A1', price: 130, watts: 25, socket: 'FX1', ramType: 'DDR4', ramSlots: 4, cpuSlots: 1, nvmeSlots: 0, minU: 1 }),
+  P<MbPart>({ id: 'mb_a2', kind: 'mb', name: 'Pro A2', price: 250, watts: 30, socket: 'FX1', ramType: 'DDR4', ramSlots: 8, cpuSlots: 1, nvmeSlots: 2, minU: 1, research: 'cpu12' }),
+  P<MbPart>({ id: 'mb_b1', kind: 'mb', name: 'Titan B1', price: 420, watts: 40, socket: 'FX2', ramType: 'DDR5', ramSlots: 8, cpuSlots: 1, nvmeSlots: 2, minU: 1, research: 'platform2' }),
+  P<MbPart>({ id: 'mb_b2', kind: 'mb', name: 'Titan Dual B2', price: 780, watts: 60, socket: 'FX2', ramType: 'DDR5', ramSlots: 16, cpuSlots: 2, nvmeSlots: 4, minU: 2, research: 'dual' }),
+  // Processors.
+  P<CpuPart>({ id: 'cpu_v4', kind: 'cpu', name: 'Vertex 4C', price: 110, watts: 65, socket: 'FX1', cores: 4, ghz: 3.4 }),
+  P<CpuPart>({ id: 'cpu_v8', kind: 'cpu', name: 'Vertex 8C', price: 240, watts: 95, socket: 'FX1', cores: 8, ghz: 3.6 }),
+  P<CpuPart>({ id: 'cpu_v12', kind: 'cpu', name: 'Vertex 12C', price: 430, watts: 125, socket: 'FX1', cores: 12, ghz: 4.0, research: 'cpu12' }),
+  P<CpuPart>({ id: 'cpu_a16', kind: 'cpu', name: 'Apex 16C', price: 900, watts: 150, socket: 'FX2', cores: 16, ghz: 4.2, research: 'platform2' }),
+  P<CpuPart>({ id: 'cpu_a32', kind: 'cpu', name: 'Apex 32C', price: 1900, watts: 225, socket: 'FX2', cores: 32, ghz: 4.4, research: 'platform2' }),
+  P<CpuPart>({ id: 'cpu_a64', kind: 'cpu', name: 'Apex 64C', price: 4200, watts: 320, socket: 'FX2', cores: 64, ghz: 4.6, research: 'cpu64' }),
+  // Memory.
+  P<RamPart>({ id: 'ram4_8', kind: 'ram', name: 'DDR4 8 GB', price: 35, watts: 3, ramType: 'DDR4', gb: 8 }),
+  P<RamPart>({ id: 'ram4_16', kind: 'ram', name: 'DDR4 16 GB', price: 60, watts: 4, ramType: 'DDR4', gb: 16 }),
+  P<RamPart>({ id: 'ram4_32', kind: 'ram', name: 'DDR4 32 GB', price: 115, watts: 5, ramType: 'DDR4', gb: 32, research: 'ram32' }),
+  P<RamPart>({ id: 'ram5_32', kind: 'ram', name: 'DDR5 32 GB', price: 150, watts: 5, ramType: 'DDR5', gb: 32, research: 'platform2' }),
+  P<RamPart>({ id: 'ram5_64', kind: 'ram', name: 'DDR5 64 GB', price: 280, watts: 6, ramType: 'DDR5', gb: 64, research: 'platform2' }),
+  P<RamPart>({ id: 'ram5_128', kind: 'ram', name: 'DDR5 128 GB', price: 560, watts: 8, ramType: 'DDR5', gb: 128, research: 'ram128' }),
+  // Disks.
+  P<DiskPart>({ id: 'hdd2', kind: 'disk', name: 'HDD 2 TB', price: 60, watts: 8, dtype: 'hdd', tb: 2 }),
+  P<DiskPart>({ id: 'hdd8', kind: 'disk', name: 'HDD 8 TB', price: 160, watts: 9, dtype: 'hdd', tb: 8, research: 'hddBig' }),
+  P<DiskPart>({ id: 'hdd16', kind: 'disk', name: 'HDD 16 TB', price: 300, watts: 10, dtype: 'hdd', tb: 16, research: 'hddBig' }),
+  P<DiskPart>({ id: 'ssd05', kind: 'disk', name: 'SSD 0.5 TB', price: 70, watts: 3, dtype: 'ssd', tb: 0.5, research: 'ssd' }),
+  P<DiskPart>({ id: 'ssd2', kind: 'disk', name: 'SSD 2 TB', price: 190, watts: 3, dtype: 'ssd', tb: 2, research: 'ssd' }),
+  P<DiskPart>({ id: 'ssd4', kind: 'disk', name: 'SSD 4 TB', price: 360, watts: 4, dtype: 'ssd', tb: 4, research: 'ssd' }),
+  P<DiskPart>({ id: 'nvme1', kind: 'disk', name: 'NVMe 1 TB', price: 150, watts: 5, dtype: 'nvme', tb: 1, research: 'nvme' }),
+  P<DiskPart>({ id: 'nvme4', kind: 'disk', name: 'NVMe 4 TB', price: 480, watts: 6, dtype: 'nvme', tb: 4, research: 'nvme' }),
+  // Power supplies.
+  P<PsuPart>({ id: 'psu300', kind: 'psu', name: 'PowerOne 300 W', price: 60, watts: 0, cap: 300, redundant: false }),
+  P<PsuPart>({ id: 'psu550', kind: 'psu', name: 'PowerOne 550 W', price: 110, watts: 0, cap: 550, redundant: false }),
+  P<PsuPart>({ id: 'psu800', kind: 'psu', name: 'PowerOne 800 W', price: 180, watts: 0, cap: 800, redundant: false }),
+  P<PsuPart>({ id: 'psu1200', kind: 'psu', name: 'PowerOne 1200 W', price: 300, watts: 0, cap: 1200, redundant: false, research: 'platform2' }),
+  P<PsuPart>({ id: 'psu550r', kind: 'psu', name: 'TwinPower 2×550 W', price: 260, watts: 0, cap: 550, redundant: true, research: 'psuR' }),
+  P<PsuPart>({ id: 'psu1200r', kind: 'psu', name: 'TwinPower 2×1200 W', price: 640, watts: 0, cap: 1200, redundant: true, research: 'psuR' }),
+  // Network cards.
+  P<NicPart>({ id: 'nic1', kind: 'nic', name: 'NetCard 1 GbE', price: 40, watts: 5, mbps: 1000 }),
+  P<NicPart>({ id: 'nic10', kind: 'nic', name: 'NetCard 10 GbE', price: 180, watts: 10, mbps: 10000, research: 'net10' }),
+  P<NicPart>({ id: 'nic25', kind: 'nic', name: 'NetCard 25 GbE', price: 420, watts: 15, mbps: 25000, research: 'net25' }),
+  // Switches (rack devices, 1U).
+  P<SwitchPart>({ id: 'sw8', kind: 'switch', name: 'Switch 8×1G', price: 150, watts: 20, ports: 8, mbps: 1000 }),
+  P<SwitchPart>({ id: 'sw16', kind: 'switch', name: 'Switch 16×1G', price: 320, watts: 35, ports: 16, mbps: 1000 }),
+  P<SwitchPart>({ id: 'sw24x', kind: 'switch', name: 'Switch 24×10G', price: 1400, watts: 90, ports: 24, mbps: 10000, research: 'net10' }),
+  P<SwitchPart>({ id: 'sw48x', kind: 'switch', name: 'Switch 48×25G', price: 3800, watts: 160, ports: 48, mbps: 25000, research: 'net25' }),
+  // Spare fan unit.
+  { id: 'fan', kind: 'fan', name: 'Fan unit', price: 25, watts: 0 },
+];
+
+/** Lookup without a prototype, so ids sent by clients can never hit inherited properties. */
+export const PARTS: Record<string, Part> = Object.assign(Object.create(null), Object.fromEntries(PART_LIST.map((p) => [p.id, p])));
+
+export function part(id: string | null | undefined): Part | undefined {
+  return id ? PARTS[id] : undefined;
+}
+export function partOf<K extends Part['kind']>(id: string | null | undefined, kind: K): Extract<Part, { kind: K }> | undefined {
+  const p = id ? PARTS[id] : undefined;
+  return p && p.kind === kind ? (p as Extract<Part, { kind: K }>) : undefined;
+}
+
+/** PDU levels: outlets and breaker rating in watts. Index 0 is level 1. */
+export const PDU_LEVELS = [
+  { outlets: 8, cap: 1500, price: 0 },
+  { outlets: 12, cap: 3200, price: 900 },
+  { outlets: 16, cap: 6500, price: 2600 },
+];
+
+/** Cooling levels per room. cap in watts of heat. Index is the level. */
+export const COOL_LEVELS = [
+  { cap: 700, price: 0 },
+  { cap: 2200, price: 1200 },
+  { cap: 6000, price: 4500 },
+  { cap: 14000, price: 14000 },
+  { cap: 32000, price: 40000 },
+  { cap: 70000, price: 110000 },
+];
+
+/** UPS levels: max power (W) and energy (watt-minutes). Level 0: no UPS. */
+export const UPS_LEVELS = [
+  { cap: 0, wm: 0, price: 0 },
+  { cap: 1500, wm: 150000, price: 1800 },
+  { cap: 4500, wm: 420000, price: 6500 },
+  { cap: 12000, wm: 1100000, price: 22000 },
+  { cap: 30000, wm: 2800000, price: 70000 },
+  { cap: 75000, wm: 7000000, price: 190000 },
+];
+
+/** Uplink levels: bandwidth in Mbit/s, router ports, one-time price and fee per day. */
+export const UPLINK_LEVELS = [
+  { mbps: 200, ports: 2, price: 0, fee: 0 },
+  { mbps: 1000, ports: 4, price: 1500, fee: 60 },
+  { mbps: 10000, ports: 6, price: 9000, fee: 260 },
+  { mbps: 40000, ports: 8, price: 35000, fee: 700 },
+  { mbps: 100000, ports: 12, price: 90000, fee: 1500 },
+];
+
+export const OS_LIST: { id: OsId; price: number; services: ServiceId[] }[] = [
+  { id: 'linux', price: 0, services: ['web', 'db', 'storage', 'backup', 'game'] },
+  { id: 'windows', price: 350, services: ['web', 'db', 'game', 'storage'] },
+  { id: 'nasos', price: 0, services: ['storage', 'backup'] },
+];
+
+export const SERVICES: ServiceId[] = ['web', 'db', 'storage', 'backup', 'game'];
+
+export const C = {
+  /** Minutes in the SLA window (7 game days). */
+  SLA_WINDOW: 10080,
+  BOOT: 12,
+  FSCK: 40,
+  SHUTDOWN: 5,
+  JOB_RAID: 8,
+  JOB_OS: 24,
+  JOB_SVC: 12,
+  /** Price per kWh. The economy is abstracted, see DECISIONS.md. */
+  KWH: 2.5,
+  /** Cooling units move this many watts of heat per watt of electricity. */
+  COP: 3,
+  T_AMBIENT: 22,
+  T_THROTTLE: 35,
+  T_SHUTDOWN: 45,
+  FAN_PENALTY: 16,
+  PDU_TRIP_AFTER: 8,
+  UPS_TRIP_AFTER: 10,
+  RACK_PRICE: 600,
+  SHIPPING: 20,
+  DELIVERY: 40,
+  DELIVERY_EXPRESS: 10,
+  REPAIR_COST: 200,
+  REPAIR_TIME: 25,
+  DDOS_SUB_FEE: 400,
+  SCRUB_PRICE: 1500,
+  GRACE: 720,
+  REACH: 5,
+  MAX_PLAYERS: 4,
+  RAMP_SPOTS: 6,
+  DAY: 1440,
+};

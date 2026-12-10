@@ -1,0 +1,343 @@
+// Data types shared by the simulation, the client and the server.
+// Time unit of the simulation: one game minute. One real second advances one game minute.
+
+export type PartKind = 'case' | 'mb' | 'cpu' | 'ram' | 'disk' | 'psu' | 'nic' | 'switch' | 'fan';
+export type RamType = 'DDR4' | 'DDR5';
+export type DiskType = 'hdd' | 'ssd' | 'nvme';
+
+interface PartBase {
+  id: string;
+  kind: PartKind;
+  name: string;
+  price: number;
+  /** Power draw at full load in watts. */
+  watts: number;
+  /** Research node that unlocks the part (none: available from the start). */
+  research?: string;
+}
+export interface CasePart extends PartBase { kind: 'case'; u: 1 | 2 | 4; bays: number }
+export interface MbPart extends PartBase { kind: 'mb'; socket: string; ramType: RamType; ramSlots: number; cpuSlots: 1 | 2; nvmeSlots: number; minU: number }
+export interface CpuPart extends PartBase { kind: 'cpu'; socket: string; cores: number; ghz: number }
+export interface RamPart extends PartBase { kind: 'ram'; ramType: RamType; gb: number }
+export interface DiskPart extends PartBase { kind: 'disk'; dtype: DiskType; tb: number }
+export interface PsuPart extends PartBase { kind: 'psu'; cap: number; redundant: boolean }
+export interface NicPart extends PartBase { kind: 'nic'; mbps: number }
+export interface SwitchPart extends PartBase { kind: 'switch'; ports: number; mbps: number }
+export interface FanPart extends PartBase { kind: 'fan' }
+export type Part = CasePart | MbPart | CpuPart | RamPart | DiskPart | PsuPart | NicPart | SwitchPart | FanPart;
+
+export type RaidLevel = 'single' | 'raid0' | 'raid1' | 'raid5' | 'raid10';
+export type OsId = 'linux' | 'windows' | 'nasos';
+export type ServiceId = 'web' | 'db' | 'storage' | 'backup' | 'game';
+export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall';
+export type Mode = 'career' | 'endless' | 'tutorial';
+
+/** Where a carryable thing is. */
+export type Loc =
+  | { t: 'hand'; p: string }
+  | { t: 'rack'; rack: string; u: number }
+  | { t: 'bench'; slot: number }
+  | { t: 'floor'; x: number; z: number; r: number }
+  | { t: 'ramp'; i: number };
+
+/** Disk health: 0 ok, 1 SMART warning, 2 failed, 3 rebuilding. */
+export interface DiskInst { p: string; h: 0 | 1 | 2 | 3; rb?: number }
+
+export type PowerState = 'off' | 'boot' | 'on' | 'down' | 'fail';
+
+export interface Job { k: 'raid' | 'os' | 'svc'; v: string; left: number; total: number }
+
+export interface Server {
+  id: string;
+  name: string;
+  loc: Loc;
+  case: string;
+  mb: string | null;
+  cpus: string[];
+  ram: string[];
+  disks: DiskInst[];
+  psu: string | null;
+  nic: string | null;
+  /** Failed power supply modules. */
+  psuBad: number;
+  psuWarn: boolean;
+  fanBad: boolean;
+  fanWarn: boolean;
+  pw: PowerState;
+  /** Timer for boot and shutdown. */
+  t: number;
+  /** Result of the last power-on self-test (error codes). */
+  post: string[];
+  /** POST warnings that do not stop the boot. */
+  warn: string[];
+  /** True once a POST passed (used for statistics). */
+  okOnce: boolean;
+  raid: RaidLevel | null;
+  /** Array lost: too many disks failed, data is gone until the array is rebuilt. */
+  lost: boolean;
+  os: OsId | null;
+  svc: ServiceId | null;
+  job: Job | null;
+  contract: string | null;
+  /** Bandwidth throttle (DDoS counter-measure). */
+  thr: boolean;
+  /** Unclean shutdown: next boot runs a file system check. */
+  dirty: boolean;
+  // Derived each step:
+  hasPw: boolean;
+  online: boolean;
+  /** Quality of the service 0..1. */
+  q: number;
+  draw: number;
+  temp: number;
+  nf: number;
+}
+
+export interface Switch {
+  id: string;
+  model: string;
+  rack: string;
+  u: number;
+  hasPw: boolean;
+  up: boolean;
+}
+
+export interface Item {
+  id: string;
+  kind: 'crate' | 'part';
+  /** For kind 'part'. */
+  part?: string;
+  /** For kind 'crate'. */
+  parts?: Record<string, number>;
+  loc: Loc;
+}
+
+export interface CableEnd { d: string; p: number }
+export interface Cable {
+  id: string;
+  k: 'pwr' | 'net';
+  a: CableEnd;
+  b: CableEnd | null;
+  /** Player carrying the loose end. */
+  hold: string | null;
+}
+
+export interface Req {
+  svc: ServiceId;
+  cores?: number;
+  ghz?: number;
+  ram?: number;
+  tb?: number;
+  /** Minimum disk class: 1 HDD, 2 SSD, 3 NVMe. */
+  tier?: number;
+  /** Number of disks that may fail without data loss. */
+  tol?: number;
+  /** Minimum link speed of the network card in Mbit/s. */
+  nic?: number;
+  os?: OsId;
+}
+
+export interface Offer {
+  id: string;
+  cust: string;
+  req: Req;
+  sla: number;
+  pay: number;
+  days: number;
+  traffic: number;
+  exp: number;
+  tier: number;
+  /** Renewal: the server that served the previous contract. */
+  renew?: string;
+}
+
+export interface Contract {
+  id: string;
+  cust: string;
+  req: Req;
+  sla: number;
+  pay: number;
+  days: number;
+  traffic: number;
+  tier: number;
+  start: number;
+  end: number;
+  server: string | null;
+  /** Until this time a missing server does not count as downtime. */
+  grace: number;
+  /** Downtime account in minutes (leaky bucket over the SLA window). */
+  D: number;
+  breach: boolean;
+  earned: number;
+  /** Traffic multiplier while under attack. */
+  ddos: number;
+  up: boolean;
+}
+
+export type IncidentKind = 'disk' | 'psu' | 'fan' | 'outage' | 'cooling' | 'ddos';
+export interface Incident {
+  id: string;
+  k: IncidentKind;
+  /** Server, room or contract id. */
+  target: string;
+  /** Disk index for disk incidents, traffic multiplier for DDoS. */
+  n: number;
+  at: number;
+  until: number;
+  /** 0 warning, 1 active. */
+  ph: 0 | 1;
+  scrub: boolean;
+  /** Something went down because of this incident. */
+  hurt: boolean;
+}
+
+export interface Order { id: string; parts: Record<string, number>; eta: number }
+
+export interface RoomState {
+  id: RoomId;
+  owned: boolean;
+  temp: number;
+  cool: number;
+  /** 0 ok, 1 warning, 2 failed, 3 being repaired. */
+  coolBad: 0 | 1 | 2 | 3;
+  fix: number;
+  heat: number;
+}
+
+export interface Rack { id: string; room: RoomId; slot: number; pdu: number; trip: boolean; ov: number; load: number }
+
+export interface Player {
+  id: string;
+  name: string;
+  col: number;
+  x: number;
+  z: number;
+  yaw: number;
+  pitch: number;
+  on: boolean;
+  hold: { k: 'server' | 'item' | 'cable'; id: string } | null;
+}
+
+export interface Ledger { day: number; inc: number; power: number; rent: number; fees: number; pen: number; buy: number }
+
+export interface Stats {
+  earned: number;
+  built: number;
+  done: number;
+  lost: number;
+  outOk: number;
+  ddosOk: number;
+  coolOk: number;
+  swaps: number;
+  postFail: number;
+  /** Time of the last SLA breach. */
+  cleanAt: number;
+  /** Consecutive days a 99.99 % contract was served within its SLA. */
+  premiumDays: number;
+}
+
+export interface Infra {
+  uplink: number;
+  ups: number;
+  /** Battery charge in watt-minutes. */
+  upsWm: number;
+  upsOv: number;
+  upsTrip: boolean;
+  grid: boolean;
+  ddosSub: boolean;
+  /** Demand on the uplink in Mbit/s. */
+  wan: number;
+  /** Total electrical load in watts (IT and cooling). */
+  load: number;
+  itLoad: number;
+}
+
+export interface SimState {
+  mode: Mode;
+  /** 0 peaceful, 1 easy, 2 normal, 3 hard. */
+  diff: number;
+  rng: number;
+  nid: number;
+  time: number;
+  money: number;
+  loan: number;
+  rep: number;
+  stage: number;
+  stats: Stats;
+  ledger: Ledger;
+  ledgerPrev: Ledger;
+  ach: string[];
+  inv: Record<string, number>;
+  research: { done: string[]; cur: { id: string; left: number } | null };
+  infra: Infra;
+  nextInc: number;
+  nextOffer: number;
+  /** Hourly income currently earned (for display and goals). */
+  rate: number;
+  rooms: Record<string, RoomState>;
+  racks: Record<string, Rack>;
+  servers: Record<string, Server>;
+  switches: Record<string, Switch>;
+  items: Record<string, Item>;
+  cables: Record<string, Cable>;
+  offers: Record<string, Offer>;
+  contracts: Record<string, Contract>;
+  incidents: Record<string, Incident>;
+  orders: Record<string, Order>;
+  players: Record<string, Player>;
+}
+
+/** Entity collections of the state (everything else is a "global"). */
+export const COLLECTIONS = ['rooms', 'racks', 'servers', 'switches', 'items', 'cables', 'offers', 'contracts', 'incidents', 'orders', 'players'] as const;
+export type Collection = (typeof COLLECTIONS)[number];
+
+export type Cmd =
+  | { c: 'move'; x: number; z: number; yaw: number; pitch: number }
+  | { c: 'grab'; id: string }
+  | { c: 'drop'; x: number; z: number; r: number }
+  | { c: 'unpack' }
+  | { c: 'benchPlace'; slot: number }
+  | { c: 'benchNew'; case: string; slot: number }
+  | { c: 'benchAdd'; server: string; part: string }
+  | { c: 'benchRemove'; server: string; kind: PartKind; i: number }
+  | { c: 'benchTest'; server: string }
+  | { c: 'scrap'; server: string }
+  | { c: 'sell'; part: string; n: number }
+  | { c: 'take'; part: string }
+  | { c: 'rackInsert'; rack: string; u: number }
+  | { c: 'cableStart'; dev: string; k: 'pwr' | 'net' }
+  | { c: 'cableEnd'; dev: string }
+  | { c: 'cableCancel' }
+  | { c: 'unplug'; cable: string }
+  | { c: 'power'; server: string; on: boolean; force?: boolean }
+  | { c: 'setRaid'; server: string; level: RaidLevel }
+  | { c: 'installOs'; server: string; os: OsId }
+  | { c: 'installSvc'; server: string; svc: ServiceId }
+  | { c: 'throttle'; server: string; on: boolean }
+  | { c: 'swap'; server: string; i?: number }
+  | { c: 'name'; server: string; name: string }
+  | { c: 'order'; parts: Record<string, number>; express: boolean }
+  | { c: 'accept'; offer: string }
+  | { c: 'decline'; offer: string }
+  | { c: 'assign'; contract: string; server: string | null }
+  | { c: 'cancel'; contract: string }
+  | { c: 'research'; id: string }
+  | { c: 'buyRoom'; room: RoomId }
+  | { c: 'buyRack'; room: RoomId; slot: number }
+  | { c: 'upgrade'; what: 'cool' | 'ups' | 'uplink' | 'pdu'; target?: string }
+  | { c: 'ddos'; a: 'sub' | 'unsub' | 'scrub' }
+  | { c: 'repair'; room: RoomId }
+  | { c: 'breaker'; rack: string }
+  | { c: 'loan'; a: 'take' | 'repay'; n: number }
+  | { c: 'ping'; x: number; y: number; z: number };
+
+export type ToastLevel = 'info' | 'good' | 'warn' | 'bad';
+export type SimEvent =
+  | { e: 'toast'; key: string; p?: Record<string, string | number>; lvl: ToastLevel; to?: string }
+  | { e: 'sfx'; id: string; x?: number; z?: number }
+  | { e: 'ach'; id: string }
+  | { e: 'ping'; pid: string; x: number; y: number; z: number }
+  | { e: 'stage'; n: number }
+  | { e: 'save' };
+
+export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number }
