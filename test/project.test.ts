@@ -48,6 +48,8 @@ describe('toki.json', () => {
   it('points to pictures that are part of the build', () => {
     for (const p of [toki.cover_image, ...toki.screenshots]) expect(existsSync(join(root, 'client/public', p)), p).toBe(true);
     expect(toki.screenshots.length).toBeGreaterThanOrEqual(3);
+    // Toki shows at most four screenshots.
+    expect(toki.screenshots.length).toBeLessThanOrEqual(4);
   });
 });
 

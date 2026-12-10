@@ -187,8 +187,20 @@ Nur die Kantenglättung ändert sich erst nach einem Neuladen.
 
 ## Bilder neu erzeugen
 
-Titelbild und Screenshots in `client/public/media` stammen aus dem Spiel. `scripts/media.mjs` lädt dafür den
-Spielstand `scripts/showcase-save.json` und fotografiert ihn mit Playwright (kein Teil der Abhängigkeiten):
+Alle Bilder für Toki stammen aus dem Spiel, in den Formaten, in denen Toki sie zeigt:
+
+| Datei | Format | Wofür |
+| --- | --- | --- |
+| `client/public/media/cover.jpg` | 4:3, 1600 × 1200 | Titelbild auf den Spielkarten |
+| `client/public/media/shot-1.jpg` bis `shot-4.jpg` | 16:9, 1920 × 1080 | Screenshots unter dem Spiel (Toki nimmt höchstens vier) |
+| `store/banner.jpg` | 2:1, 1600 × 800 | Banner, wenn das Spiel auf der Startseite vorgestellt wird |
+
+Titelbild und Screenshots stehen in `toki.json` und werden beim Hochladen mitgenommen. Das Banner lässt sich nur
+auf der Bearbeiten-Seite des Spiels auf Toki setzen («Banner hochladen»); dort können auch Titelbild und
+Screenshots von Hand ersetzt werden.
+
+`scripts/media.mjs` lädt für die Bilder den Spielstand `scripts/showcase-save.json` und fotografiert ihn mit
+Playwright (kein Teil der Abhängigkeiten):
 
 ```bash
 npm i --no-save playwright && npx playwright install chromium

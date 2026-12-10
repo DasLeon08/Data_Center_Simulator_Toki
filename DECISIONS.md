@@ -74,7 +74,7 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Die Qualität wechselt sofort, ohne Neuladen** (die Szene wird neu aufgebaut); nur die Kantenglättung braucht ein Neuladen, weil der Browser sie nach dem Start nicht mehr ändern lässt.
 - **Neutrale statt filmische Farbwiedergabe bei den Spiegelungen:** Kabel- und LED-Farben tragen Information und sollen so bleiben, wie sie gemalt sind; die filmische Variante machte die Halle ausserdem zu dunkel.
 - **Eine einzige, vereinfachte Raumumgebung für alle Spiegelungen:** eine eigene je Raum wäre genauer, kostet aber Ladezeit und Speicher für einen Unterschied, den man kaum sieht.
-- **Titelbild und Screenshots werden mit fester Stufe aufgenommen** («Hoch» am PC, «Mittel» am Handy): auf dem langsamen Software-Renderer des Bildskripts würde «Automatisch» sonst zurückschalten.
+- **Titelbild, Banner und Screenshots werden mit fester Stufe «Hoch» aufgenommen:** auf dem langsamen Software-Renderer des Bildskripts würde «Automatisch» sonst zurückschalten.
 
 ## Modi und Balancing
 
@@ -105,4 +105,7 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **`toki.json` wird beim Build zusätzlich neben `index.html` gelegt** (ohne `folder`), damit auch der direkte Upload des Ordners `client/dist` alle Angaben findet.
 - **Titelbild und Screenshots zeigen das englische Spiel:** Toki ist zweisprachig mit Englisch als Grundsprache; die Bilder stammen aus einem zu Ende gespielten Karrierestand, dessen Halle für die Aufnahme über normale Spielbefehle gefüllt wurde (`scripts/media.mjs`).
 - **Keine Bestenliste (`toki.score`):** ein Tycoon ohne Rundenende hat keine faire Punktzahl; Fortschritt zeigen die Achievements.
-- **Version `1.0`:** erste öffentliche Fassung. **Version `1.1`:** neues Aussehen der Oberfläche und der Räume, keine Änderung an Spielregeln oder Speicherständen.
+- **Version `1.0`:** erste öffentliche Fassung. **Version `1.1`:** neues Aussehen der Oberfläche und der Räume, keine Änderung an Spielregeln oder Speicherständen. **Version `1.2`:** detailliertere 3D-Modelle und klar getrennte Qualitätsstufen, ebenfalls ohne Änderung an Spielregeln oder Speicherständen.
+- **Bilder in Tokis eigenen Formaten:** Titelbild 4:3 (so schneidet Toki die Spielkarten zu), Banner 2:1 für die Startseite und Screenshots in 16:9 – damit schneidet Toki nichts Wichtiges ab.
+- **Vier Screenshots statt fünf, ohne das Handybild:** Toki zeigt höchstens vier und alle in 16:9, das schmale Handyformat wäre an den Rändern beschnitten worden.
+- **Das Banner liegt in `store/` und nicht im Build:** `toki.json` kennt kein Feld dafür, es wird auf Toki von Hand hochgeladen und soll den Upload nicht unnötig vergrössern.
