@@ -2,9 +2,9 @@
 import type { NewGameOpts, SaveGame } from '@dcs/shared';
 import type { Game } from './game';
 import { t } from './i18n';
-import { LocalSession } from './session';
+import { LocalSession, type Session } from './session';
 import { saveSettings, settings } from './settings';
-import { firstFreeSlot, readSlot, slotForCopy, writeSlot } from './storage';
+import { firstFreeSlot, listSlots, readSlot, slotForCopy, writeSlot } from './storage';
 
 const AUTOSAVE_SECONDS = 60;
 
@@ -55,6 +55,40 @@ export class App {
 
   startTutorial() {
     this.begin(LocalSession.create({ mode: 'tutorial' }, 'Tutorial', this.playerName()), -1);
+  }
+
+  /** Enters a co-op game. Its copy goes into the slot that already holds this game, else into a free one. */
+  beginRemote(ses: Session, spawn: boolean) {
+    const slot = slotForCopy(ses.meta.gid);
+    this.slot = slot;
+    this.sinceSave = 0;
+    this.dirty = false;
+    if (slot >= 0) { settings.lastSlot = slot; saveSettings(); }
+    this.game.start(ses, spawn);
+    if (slot < 0) this.game.ui.toast(t('net.noCopy'), 'warn');
+    else this.save();
+  }
+
+  /** Co-op: stores the copy of the game the server sent. */
+  storeCopy(save: SaveGame) {
+    if (this.slot < 0) this.slot = slotForCopy(save.meta.gid);
+    if (this.slot < 0) return;
+    writeSlot(this.slot, save);
+    this.sinceSave = 0;
+    this.dirty = false;
+  }
+
+  /** The slot to open a room with when Toki asks for one: the last game played, else any game, else a new career. */
+  slotForHosting(): number {
+    const slots = listSlots();
+    if (settings.lastSlot >= 0 && slots[settings.lastSlot]) return settings.lastSlot;
+    const any = slots.findIndex((s) => !!s);
+    if (any >= 0) return any;
+    const free = firstFreeSlot();
+    if (free < 0) return -1;
+    const ses = LocalSession.create({ mode: 'career' }, t('menu.dcName', { n: free + 1 }), this.playerName());
+    writeSlot(free, ses.snapshot());
+    return free;
   }
 
   private begin(ses: LocalSession, slot: number) {

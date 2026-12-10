@@ -1,0 +1,17 @@
+# Render blueprint for the co-op server (the game itself is uploaded to Toki, not to Render).
+# New > Blueprint in the Render dashboard picks this file up. See README.md for the steps.
+services:
+  - type: web
+    name: data-center-simulator-server
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build:server
+    startCommand: npm run start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Pages that may connect, comma separated, each as a full origin with host name.
+      - key: ALLOWED_ORIGINS
+        sync: false

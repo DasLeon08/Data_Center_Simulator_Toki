@@ -13,6 +13,8 @@ export interface Session {
   status: SessionStatus;
   /** Room code in co-op, null in solo. */
   code: string | null;
+  /** Co-op: round trip to the server in milliseconds. */
+  latency?: number;
   onEvent: (ev: SimEvent) => void;
   send(cmd: Cmd): void;
   update(dt: number): void;

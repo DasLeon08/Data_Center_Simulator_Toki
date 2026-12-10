@@ -254,7 +254,9 @@ export class WorldView {
   /** Per-frame work: smooth other players, loose cable ends, pings. */
   frame(s: SimState, me: string, dt: number, now: number) {
     const k = 1 - Math.exp(-dt * 12);
-    for (const av of this.avatars.values()) {
+    for (const [id, av] of this.avatars) {
+      const p = s.players[id];
+      if (p) { av.x = p.x; av.z = p.z; av.yaw = p.yaw; }
       av.g.position.x += (av.x - av.g.position.x) * k;
       av.g.position.z += (av.z - av.g.position.z) * k;
       let d = av.yaw - av.g.rotation.y;

@@ -14,7 +14,7 @@ export type ClientMsg =
 export type ErrorCode = 'no_room' | 'full' | 'bad_save' | 'version' | 'bad_request' | 'busy';
 
 export type ServerMsg =
-  | { t: 'joined'; code: string; you: string; state: SimState; meta: SaveMeta }
+  | { t: 'joined'; code: string; you: string; state: SimState; meta: SaveMeta; created: boolean }
   | { t: 'patch'; p: Patch }
   | { t: 'ev'; ev: SimEvent[] }
   | { t: 'save'; save: SaveGame }
@@ -37,16 +37,21 @@ export class Differ {
   private ent = new Map<string, string>();
   private glob = new Map<string, string>();
 
-  diff(s: SimState): Patch | null {
+  /**
+   * Difference since the last call. With scope "players" only the players are compared: that is the
+   * cheap path for the many position updates between two simulation steps.
+   */
+  diff(s: SimState, scope: 'all' | 'players' = 'all'): Patch | null {
     const p: Patch = {};
     let any = false;
-    for (const [k, v] of Object.entries(s)) {
+    const all = scope === 'all';
+    if (all) for (const [k, v] of Object.entries(s)) {
       if (COLS.has(k)) continue;
       const j = JSON.stringify(v);
       if (this.glob.get(k) !== j) { this.glob.set(k, j); (p.g ??= {})[k] = v; any = true; }
     }
     const alive = new Set<string>();
-    for (const col of COLLECTIONS) {
+    for (const col of all ? COLLECTIONS : (['players'] as const)) {
       for (const [id, e] of Object.entries(s[col])) {
         const key = col + '/' + id;
         alive.add(key);
@@ -54,7 +59,7 @@ export class Differ {
         if (this.ent.get(key) !== j) { this.ent.set(key, j); ((p.u ??= {})[col] ??= {})[id] = JSON.parse(j); any = true; }
       }
     }
-    for (const key of this.ent.keys()) if (!alive.has(key)) {
+    if (all) for (const key of this.ent.keys()) if (!alive.has(key)) {
       this.ent.delete(key);
       const i = key.indexOf('/');
       ((p.d ??= {})[key.slice(0, i)] ??= []).push(key.slice(i + 1));

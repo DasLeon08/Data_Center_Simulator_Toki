@@ -7,6 +7,7 @@ import { rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
 import { ddosBox, upgradeButton } from './device';
+import { PLAYER_COLORS } from '../gfx/view';
 import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
@@ -344,14 +345,17 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   function team(body: HTMLElement, s: SimState) {
     const ses = game.session!;
-    body.appendChild(h('div', { class: 'card', style: 'align-items:center' }, h('span', { class: 'dim' }, t('team.code')), h('div', { class: 'code-big' }, ses.code ?? ''), h('span', { class: 'small dim' }, t('team.codeHelp'))));
-    body.appendChild(h('h3', null, t('team.players')));
+    const link = location.origin + location.pathname + '?room=' + (ses.code ?? '');
+    body.appendChild(h('div', { class: 'card', style: 'align-items:center' }, h('span', { class: 'dim' }, t('team.code')), h('div', { class: 'code-big' }, ses.code ?? ''), h('span', { class: 'small dim' }, t('team.codeHelp')),
+      btn(t('team.copy'), () => { void navigator.clipboard?.writeText(link).then(() => ui.toast(t('team.copied'), 'good'), () => ui.toast(link)); }, { cls: 'small', id: 'copy-link' })));
+    body.appendChild(h('h3', null, t('team.players') + ' (' + Object.values(s.players).filter((p) => p.on).length + ' / 4)'));
     const list = h('div', { class: 'list' });
     for (const p of Object.values(s.players)) {
-      list.appendChild(h('div', { class: 'item' }, h('span', { style: `width:12px;height:12px;border-radius:50%;background:#${p.col.toString(16).padStart(6, '0')}` }),
+      list.appendChild(h('div', { class: 'item' }, h('span', { style: `width:12px;height:12px;border-radius:50%;background:#${PLAYER_COLORS[p.col % PLAYER_COLORS.length].toString(16).padStart(6, '0')}` }),
         h('div', { class: 'grow' }, h('b', null, p.name + (p.id === ses.me ? ' (' + t('team.you') + ')' : '')), h('span', { class: 'small dim' }, p.on ? (p.hold ? t('team.carrying') : t('team.online')) : t('team.offline')))));
     }
     body.appendChild(list);
+    body.appendChild(h('p', { class: 'dim small' }, t(ses.status === 'online' ? 'team.ping' : 'al.reconnect', { n: ses.latency ?? 0 })));
     body.appendChild(h('p', { class: 'dim small' }, t('team.help')));
   }
 }

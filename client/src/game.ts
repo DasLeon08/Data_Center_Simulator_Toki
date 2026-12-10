@@ -69,6 +69,7 @@ export class Game {
     this.stop();
     this.session = session;
     this.lastRev = -1;
+    this.sentPos = '';
     session.onEvent = (ev) => this.handleEvent(ev);
     if (spawn) {
       const me = session.state.players[session.me];
@@ -88,6 +89,12 @@ export class Game {
     this.hit = null;
     this.ui.hud.setVisible(false);
     this.gfx.view.setHighlight(null);
+  }
+
+  /** Co-op, after a reconnect: the state object is new and the server has to be told again where we stand. */
+  resync() {
+    this.lastRev = -1;
+    this.sentPos = '';
   }
 
   private updateLockHint() {
@@ -199,7 +206,7 @@ export class Game {
       if (blocked) { this.input.mx = this.input.my = 0; this.input.lookX = this.input.lookY = 0; }
       this.player.update(dt, this.input, this.gfx.building.colliders);
       // Solo: time stands still while the pause menu or the settings are open.
-      const paused = ses.status === 'local' && (this.ui.open === 'pause' || this.ui.open === 'settings');
+      const paused = ses.status === 'local' && (this.ui.open === 'pause' || this.ui.open === 'settings' || this.ui.open === 'net');
       if (!paused) ses.update(dt);
       const s = ses.state;
       const cam = this.gfx.camera;
