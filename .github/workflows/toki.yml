@@ -22,3 +22,7 @@ jobs:
           node-version: lts/*
       - run: curl -fsSL https://toki-ashy.vercel.app/toki-upload.mjs -o "$RUNNER_TEMP/toki-upload.mjs"
       - run: node "$RUNNER_TEMP/toki-upload.mjs" --build
+        env:
+          # Address of the co-op server (wss://...), taken from the repository variable of the same name
+          # (Settings > Secrets and variables > Actions > Variables). Without it the solo version is built.
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}

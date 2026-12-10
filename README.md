@@ -75,20 +75,27 @@ den Dienst neu oder schläft er ein, stellt der erste Client den Raum aus seiner
 2. Dieses Repository und den Branch `main` auswählen. Render liest [render.yaml](render.yaml) und legt den
    Dienst `data-center-simulator-server` an.
 3. Bei der Abfrage der Umgebungsvariablen eintragen:
-   - `ALLOWED_ORIGINS` = `https://data-center-simulator.playtoki.app`
-     (das ist die Adresse, unter der Toki das Spiel ausliefert; zum Testen von zu Hause zusätzlich
-     `http://localhost:5173`, mit Komma getrennt).
+   - `ALLOWED_ORIGINS` = die Adresse, unter der Toki das Spiel ausliefert: `https://<slug>.playtoki.app`,
+     ohne Schrägstrich am Ende. Toki nennt sie nach jedem Upload als «Plays at»; zurzeit ist das
+     `https://data-center-simualtor.playtoki.app` (der Slug wurde auf Toki so angelegt).
+     Zum Testen von zu Hause zusätzlich `http://localhost:5173`, mit Komma getrennt.
    - `NODE_VERSION` ist in `render.yaml` schon auf `22` gesetzt, `PORT` vergibt Render selbst.
 4. Deploy abwarten und die Adresse des Dienstes kopieren, z. B. `https://data-center-simulator-server.onrender.com`.
    `https://…/healthz` muss `{"ok":true,…}` antworten.
-5. **Server-Adresse im Client eintragen:** in der Datei `.env` im Wurzelordner
+5. **Server-Adresse im Client eintragen:** Die Adresse wird beim Bauen fest in den Client übernommen, und
+   gebaut wird auf GitHub. Darum im Repository auf GitHub unter **Settings → Secrets and variables →
+   Actions → Variables → New repository variable** anlegen:
 
    ```
-   VITE_SERVER_URL=wss://data-center-simulator-server.onrender.com
+   Name:   VITE_SERVER_URL
+   Value:  wss://data-center-simulator-server.onrender.com
    ```
 
-   (gleicher Hostname wie in Schritt 4, aber mit `wss://`). Danach den Client neu bauen (`npm run build`)
-   und neu auf Toki hochladen: Die Adresse wird beim Bauen fest in den Client übernommen.
+   (gleicher Hostname wie in Schritt 4, aber mit `wss://`). Danach unter **Actions → Toki → Run workflow**
+   einmal neu bauen lassen (oder einfach den nächsten Push abwarten).
+
+   Wer von Hand baut und hochlädt, trägt dieselbe Zeile stattdessen in die Datei `.env` im Wurzelordner ein
+   (`VITE_SERVER_URL=wss://…`) und baut mit `npm run build` neu.
 
 Ohne Blueprint geht es auch von Hand: **New → Web Service**, Build Command
 `npm ci --include=dev && npm run build:server`, Start Command `npm run start`, Health Check Path `/healthz`
@@ -137,9 +144,8 @@ Das Skript liest `toki.json` im Wurzelordner und lädt den Ordner `client/dist` 
 Toki erlaubt 100 MB und 3000 Dateien). Danach die Spielseite auf Toki öffnen und prüfen, ob es läuft.
 `toki-upload.mjs` steht in `.gitignore`.
 
-Damit Koop auch im automatisch gebauten Spiel funktioniert, muss `VITE_SERVER_URL` im Workflow als
-Umgebungsvariable gesetzt sein (z. B. aus einer Repository-Variable: `env: VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}`
-beim Schritt mit `--build`). Ohne sie entsteht die reine Solo-Version.
+Für Koop liest der Workflow die Server-Adresse aus der Repository-Variable `VITE_SERVER_URL` (siehe
+«Koop-Server auf Render einrichten», Schritt 5). Ohne sie entsteht die reine Solo-Version.
 
 Für eine neue Version: `version` (und `notes`) in `toki.json` anpassen, bauen, hochladen.
 
