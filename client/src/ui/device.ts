@@ -4,6 +4,7 @@ import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMbps, fmtMoney, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
 import { devName, portSpeed } from './parts';
+import { icon } from './icons';
 import type { UI } from './ui';
 
 export type DeviceRef = { k: 'switch' | 'pdu' | 'router' | 'cooler' | 'ups'; id: string };
@@ -36,7 +37,7 @@ export function openDevice(ui: UI, d: DeviceRef) {
   const game = ui.game;
   const title = d.k === 'switch' ? 'Switch' : d.k === 'pdu' ? t('o.pdu') + ' · ' + t('o.rack', { n: rackLabel(d.id) }) : d.k === 'router' ? t('o.router') : d.k === 'cooler' ? t('o.cooler') + ' · ' + t('room.' + d.id) : t('o.ups');
   ui.show({
-    id: 'device', title,
+    id: 'device', title, icon: d.k === 'switch' || d.k === 'router' ? 'net' : d.k === 'cooler' ? 'temp' : 'power',
     render: (body) => {
       const ses = game.session;
       if (!ses) return;
@@ -53,7 +54,7 @@ export function openDevice(ui: UI, d: DeviceRef) {
           const o = c ? other(c, dev) : '';
           el.appendChild(h('div', { class: 'port' }, h('span', { class: 'led' + (c && lit(o) ? ' on' : c ? ' warn' : '') }), h('span', { class: 'dim' }, String(i + 1)),
             h('span', { class: 'grow' }, c ? devName(s, o) : '–', c ? h('div', { class: 'small dim' }, info(o)) : null),
-            c ? btn('✕', () => send({ c: 'unplug', cable: c.id }), { cls: 'small ghost', title: t('dev.unplug') }) : null));
+            c ? btn(icon('x'), () => send({ c: 'unplug', cable: c.id }), { cls: 'small ghost', title: t('dev.unplug') }) : null));
         }
         return el;
       };

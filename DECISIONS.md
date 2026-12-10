@@ -46,6 +46,20 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Im Hochformat erscheint ein Hinweis zum Drehen** statt eines gequetschten Bildes, weil Browser das Querformat nicht erzwingen lassen.
 - **Der Zeiger wird am PC beim Klick ins Bild gefangen und von jedem Menü wieder freigegeben;** verliert der Browser die Zeigersperre (Esc), öffnet sich das Pausenmenü.
 
+## Aussehen
+
+- **Industrielles Aussehen («Leitstand»):** Stahlplatten mit Nieten, bernsteinfarbene Anzeigen, gelb-schwarze Warnstreifen und Drucktasten – aus vier vorgelegten Beispielen (Classic Tycoon, Neon, Toy Box, Industrial) ausgewählt.
+- **Symbole sind eingebettete Strichzeichnungen (SVG) statt Emojis:** sie sehen auf jedem Gerät gleich aus und brauchen keine Bilddateien.
+- **Nur Systemschriften, Zahlen in der Festbreitenschrift des Geräts:** nichts wird nachgeladen, der Build bleibt eigenständig.
+- **Anzeigenleiste oben links mit Leuchtbalken** (Ruf, Raumtemperatur, vollstes Rack, Uplink): der Balken unter «Strom» zeigt das am stärksten belastete Rack, weil dessen Sicherung zuerst fällt.
+- **Werkzeugknöpfe oben rechts und Zifferntasten 1–8 für die Tablet-Seiten:** am PC ist die Maus im Spiel gefangen, darum führt jede Seite auch über eine Taste; die Knöpfe zeigen, was dort wartet (Störungen, offene Aufträge, Lieferungen).
+- **Die Werkzeugknöpfe erscheinen nur, wenn sie neben die Anzeigen passen;** auf schmalen Bildschirmen und Handys öffnet der Tablet-Knopf dieselben Seiten.
+- **Titelbild mit laufendem Rechenzentrum im Hintergrund:** eine Kamerafahrt durch eine Beispielhalle, die nie simuliert oder gespeichert wird – so sieht man sofort, worum es geht.
+- **Hauptmenü mit grossen Knöpfen und eigenen Fenstern für Spielstände und Co-op** statt einer langen Liste; ein neues Spiel nimmt den ersten freien Speicherplatz, ein bestimmter Platz lässt sich unter «Spielstände» wählen.
+- **Räume mit Betonwänden, dunklem Sockel, gelber Linie, Farbstreifen und Türschild je Raum sowie gelben Ganglinien vor den Racks:** die Farben helfen bei der Orientierung zwischen den Räumen.
+- **Finanzdiagramm mit zwei Farben (Blau für Einnahmen, Orange für Kosten) und einem Strich für den Vortag:** das Farbpaar ist auf Unterscheidbarkeit bei Farbfehlsichtigkeit geprüft, die genauen Zahlen stehen weiterhin in der Tabelle darunter.
+- **Die Oberfläche wächst auf grossen Bildschirmen mit** (ab 1700 px Breite 125 %, ab 2400 px 160 %), damit sie in Full HD und 4K nicht verloren wirkt.
+
 ## Modi und Balancing
 
 - **Das Tutorial ist ein eigenes kleines Spiel** (eigener Raum, ein vorbereiteter Auftrag, keine Störungen) und wird vor dem ersten neuen Spiel angeboten statt erzwungen; danach geht es mit dem gerade angelegten Spiel weiter.
@@ -75,4 +89,4 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **`toki.json` wird beim Build zusätzlich neben `index.html` gelegt** (ohne `folder`), damit auch der direkte Upload des Ordners `client/dist` alle Angaben findet.
 - **Titelbild und Screenshots zeigen das englische Spiel:** Toki ist zweisprachig mit Englisch als Grundsprache; die Bilder stammen aus einem zu Ende gespielten Karrierestand, dessen Halle für die Aufnahme über normale Spielbefehle gefüllt wurde (`scripts/media.mjs`).
 - **Keine Bestenliste (`toki.score`):** ein Tycoon ohne Rundenende hat keine faire Punktzahl; Fortschritt zeigen die Achievements.
-- **Version `1.0`:** erste öffentliche Fassung.
+- **Version `1.0`:** erste öffentliche Fassung. **Version `1.1`:** neues Aussehen der Oberfläche und der Räume, keine Änderung an Spielregeln oder Speicherständen.

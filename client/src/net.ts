@@ -307,7 +307,7 @@ export class Net implements NetApi {
   private showConnecting() {
     const ui = this.game.ui;
     ui.show({
-      id: 'net', title: t('net.connecting'), sticky: true,
+      id: 'net', title: t('net.connecting'), icon: 'team', sticky: true,
       render: (body) => {
         body.appendChild(h('p', null, t(this.intent?.t === 'join' ? 'net.joining' : 'net.opening')));
         if (this.waited > 6) body.appendChild(h('p', { class: 'dim small' }, t('net.waking', { n: Math.round(this.waited) })));
@@ -322,7 +322,7 @@ export class Net implements NetApi {
     this.cancel();
     if (this.pendingCode) { this.pendingCode = ''; clearInviteParam(); }
     ui.show({
-      id: 'net', title: t('net.failed'), sticky: true,
+      id: 'net', title: t('net.failed'), icon: 'warn', sticky: true,
       render: (body) => {
         body.appendChild(h('p', null, t('net.err.' + code)));
         if (code === 'no_room' && wasJoin) body.appendChild(h('p', { class: 'dim small' }, t('net.noRoomHelp')));

@@ -4,6 +4,7 @@ import { btn, fmtDur, fmtMbps, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
 import { cableOf } from '../interact';
 import { fmtTb, partName, postLines } from './parts';
+import { icon } from './icons';
 import type { UI } from './ui';
 
 type Menu = 'raid' | 'os' | 'svc' | 'job' | 'more';
@@ -33,7 +34,7 @@ export function openServer(ui: UI, id: string) {
   let confirmRaid: RaidLevel | null = null;
 
   ui.show({
-    id: 'server', title: game.session?.state.servers[id]?.name ?? 'Server',
+    id: 'server', title: game.session?.state.servers[id]?.name ?? 'Server', icon: 'server',
     render: (body) => {
       const ses = game.session;
       const s = ses?.state;
@@ -79,9 +80,9 @@ export function openServer(ui: UI, id: string) {
 
       // ----- power -----
       const pw = h('div', { class: 'row', style: 'margin:10px 0' });
-      if (sv.pw === 'off') pw.appendChild(btn('⏻ ' + t('srv.on'), () => send({ c: 'power', server: id, on: true }), { cls: 'good', id: 'pw-on' }));
-      else if (sv.pw === 'on') pw.append(btn('⏻ ' + t('srv.shutdown'), () => send({ c: 'power', server: id, on: false }), { id: 'pw-off' }), btn(t('srv.hardOff'), () => send({ c: 'power', server: id, on: false, force: true }), { cls: 'danger', id: 'pw-kill' }));
-      else if (sv.pw !== 'down') pw.appendChild(btn('⏻ ' + t('srv.off'), () => send({ c: 'power', server: id, on: false, force: true }), { id: 'pw-off' }));
+      if (sv.pw === 'off') pw.appendChild(btn([icon('power'), t('srv.on')], () => send({ c: 'power', server: id, on: true }), { cls: 'good', id: 'pw-on' }));
+      else if (sv.pw === 'on') pw.append(btn([icon('power'), t('srv.shutdown')], () => send({ c: 'power', server: id, on: false }), { id: 'pw-off' }), btn(t('srv.hardOff'), () => send({ c: 'power', server: id, on: false, force: true }), { cls: 'danger', id: 'pw-kill' }));
+      else if (sv.pw !== 'down') pw.appendChild(btn([icon('power'), t('srv.off')], () => send({ c: 'power', server: id, on: false, force: true }), { id: 'pw-off' }));
       body.appendChild(pw);
 
       if (sv.pw !== 'on') {

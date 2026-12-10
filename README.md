@@ -147,16 +147,17 @@ Für eine neue Version: `version` (und `notes`) in `toki.json` anpassen, bauen, 
 | Benutzen, stecken, einschieben | E | grosser Knopf |
 | Aufheben, ablegen, herausziehen | F | grosser Knopf |
 | Stromkabel / Netzwerkkabel | Q / R | grosser Knopf |
-| Mitspielern etwas zeigen | G | Knopf ◎ |
-| Tablet (Aufträge, Übersicht, Forschung, Ausbau) | Tab | Knopf ☰ |
-| Pause, Einstellungen, Koop | Esc | Knopf ⏸ |
+| Mitspielern etwas zeigen | G | Knopf mit Fadenkreuz |
+| Tablet (Aufträge, Übersicht, Forschung, Ausbau) | Tab | Knopf mit Tablet |
+| Eine Tablet-Seite direkt öffnen | 1 – 8 (oder die Werkzeugknöpfe oben rechts) | im Tablet antippen |
+| Pause, Einstellungen, Koop | Esc | Pause-Knopf |
 
 ## Speicherstände
 
 - Der Stand ist ein versioniertes JSON (`shared/src/save.ts`, mit Migration) und liegt im `localStorage`.
   Toki gleicht `localStorage` zwischen den Geräten eines Kontos selbst ab.
 - Sechs Speicherplätze, automatisches Speichern alle 60 Sekunden und bei wichtigen Ereignissen.
-- Export und Import als Datei im Hauptmenü.
+- Export und Import als Datei im Hauptmenü unter «Spielstände».
 - Im Koop schickt der Server den Stand regelmässig an alle; jeder behält eine Kopie in einem eigenen
   Speicherplatz und kann damit allein weiterspielen oder selbst wieder einen Raum öffnen.
 

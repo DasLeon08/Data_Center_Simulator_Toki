@@ -1,8 +1,9 @@
 // Glue between session, 3D view, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, C, roomAt, type SimEvent } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, C, roomAt, type SimEvent, type SimState } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { fmtMoney } from './dom';
+import { demoState } from './gfx/demo';
 import { Gfx } from './gfx/renderer';
 import { hasKey, t } from './i18n';
 import { Input, type ActionKey } from './input';
@@ -11,6 +12,7 @@ import { EYE, PlayerCtl } from './player';
 import type { Session } from './session';
 import { settings } from './settings';
 import { toki } from './toki';
+import { mgmtTabs } from './ui/mgmt';
 import { UI } from './ui/ui';
 import type { App } from './app';
 
@@ -36,6 +38,8 @@ export class Game {
   onSimEvent: ((ev: SimEvent) => void)[] = [];
   private last = performance.now();
   private lastRev = -1;
+  /** What the title screen shows behind the menu. */
+  private demo: SimState | null = null;
   private blinkPhase = -1;
   private moveTimer = 0;
   private slowTimer = 0;
@@ -52,6 +56,7 @@ export class Game {
     this.ui = new UI(this);
     this.input = new Input(canvas, this.ui.root);
     this.input.onAction = (k) => this.onAction(k);
+    this.input.onDigit = (n) => this.openTab(n);
     this.input.onLockChange = (locked) => {
       // Escape ends the pointer lock without telling the page about the key: treat losing the lock as "pause".
       if (!locked && this.wasLocked && this.session && !this.ui.blocking) this.ui.openPause();
@@ -116,6 +121,14 @@ export class Game {
     if (this.ui.blocking) return;
     if (k === 'G') return this.ping();
     this.runAction(k);
+  }
+
+  /** Number keys and the tool buttons: opens the tablet on its n-th page. */
+  openTab(n: number) {
+    audio.unlock();
+    if (!this.session || this.ui.blocking) return;
+    const tab = mgmtTabs(this.session.state, !!this.session.code)[n - 1];
+    if (tab) this.ui.openMgmt(tab);
   }
 
   /** Runs the context action bound to a slot, if there is one. */
@@ -245,11 +258,19 @@ export class Game {
       }
       for (const f of this.onFrame) f(dt);
     } else {
-      // Menu background: a slow turn through the start room.
+      // Title screen: a slow ride along the aisle of a hall in full operation.
       const cam = this.gfx.camera;
       this.gfx.setMood(1, dt);
-      cam.position.set(3.4, 1.9, 3.6);
-      cam.rotation.set(-0.12, this.now * 0.06 + 2.4, 0);
+      const demo = (this.demo ??= demoState());
+      const phase = Math.floor(this.now * 2.5);
+      if (this.lastRev !== -2 || phase !== this.blinkPhase) {
+        if (this.lastRev !== -2) this.gfx.building.sync(demo);
+        this.lastRev = -2; this.blinkPhase = phase;
+        this.gfx.view.sync(demo, '', phase % 2 === 0);
+      }
+      const k = this.now * 0.045;
+      cam.position.set(18.5 - 5.6 * Math.cos(k), 1.72, 12 + 0.25 * Math.sin(k * 0.7));
+      cam.rotation.set(-0.05, -Math.PI / 2 + 0.22 * Math.sin(k * 1.3), 0);
       this.slowTimer -= dt;
       if (this.slowTimer <= 0) { this.slowTimer = 0.25; this.ui.tick(); }
     }

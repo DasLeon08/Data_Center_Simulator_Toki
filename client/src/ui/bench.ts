@@ -18,7 +18,7 @@ export function openBench(ui: UI, serverId?: string) {
   let closeWhenHolding = false;
 
   ui.show({
-    id: 'bench', title: t('bench.title'), wide: true,
+    id: 'bench', title: t('bench.title'), icon: 'bench', wide: true,
     render: (body) => {
       const ses = game.session;
       if (!ses) return;

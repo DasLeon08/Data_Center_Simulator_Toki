@@ -76,10 +76,11 @@ const desktop = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5
   await page.evaluate(() => {
     window.stand(13.1, 12, 24, 12);
     document.getElementById('ui').style.display = 'none';
+    // The title plate is the one of the title screen, drawn by the game's own stylesheet.
     const el = document.createElement('div');
-    el.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at center,rgba(5,10,22,.82) 0%,rgba(5,10,22,.55) 45%,rgba(5,10,22,.15) 100%);font-family:Inter,system-ui,sans-serif';
-    el.innerHTML = '<div style="font-size:88px;font-weight:800;color:#f1f5f9;letter-spacing:-2px;line-height:1.05;text-shadow:0 4px 30px rgba(0,0,0,.6)">Data Center<br><span style="color:#38bdf8">Simulator</span></div>'
-      + '<div style="font-size:24px;font-weight:600;color:#cbd5e1;margin-top:22px;text-shadow:0 2px 12px rgba(0,0,0,.7)">Build it. Rack it. Cable it. Keep it running.</div>';
+    el.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(ellipse at center,rgba(8,10,12,.62) 0%,rgba(8,10,12,.3) 55%,rgba(8,10,12,.05) 100%)';
+    el.innerHTML = '<div class="logo" style="zoom:1.55"><span class="l1">Data Center</span><span class="l2">Simulator</span></div>'
+      + '<div class="tagline" style="zoom:1.7;margin:0">Build it. Rack it. Cable it. Keep it running.</div>';
     document.body.appendChild(el);
   });
   await shot(page, 'cover.jpg');

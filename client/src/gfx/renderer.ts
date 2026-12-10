@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { effectiveQuality } from '../settings';
 import { Building } from './building';
+import { LOOK } from './looks';
 import { makeTextures, type Textures } from './textures';
 import { WorldView } from './view';
 
@@ -14,15 +15,17 @@ export class Gfx {
   view: WorldView;
   canvas: HTMLCanvasElement;
   private quality = '';
-  private ambient = new THREE.AmbientLight(0xffffff, 1.5);
-  private hemi = new THREE.HemisphereLight(0xf4f8ff, 0x6b7280, 1.1);
-  private sun = new THREE.DirectionalLight(0xffffff, 0.9);
+  private ambient = new THREE.AmbientLight(LOOK.ambient[0], LOOK.ambient[1]);
+  private hemi = new THREE.HemisphereLight(LOOK.hemi[0], LOOK.hemi[1], LOOK.hemi[2]);
+  private sun = new THREE.DirectionalLight(LOOK.sun[0], LOOK.sun[1]);
+  private ambientColor = new THREE.Color(LOOK.ambient[0]);
+  private bg = new THREE.Color(LOOK.bg);
   private mood = 1;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.tx = makeTextures();
-    this.scene.background = new THREE.Color(0x0a0f18);
+    this.scene.background = this.bg.clone();
     this.camera.rotation.order = 'YXZ';
     this.scene.add(this.camera);
     this.scene.add(this.ambient, this.hemi);
@@ -63,12 +66,13 @@ export class Gfx {
     if (Math.abs(target - this.mood) < 0.002) return;
     this.mood += Math.sign(target - this.mood) * Math.min(Math.abs(target - this.mood), dt * 1.5);
     const m = this.mood;
-    this.ambient.intensity = 0.42 + 1.08 * m;
-    this.ambient.color.setRGB(1, 0.55 + 0.45 * m, 0.5 + 0.5 * m);
-    this.hemi.intensity = 0.25 + 0.85 * m;
-    this.sun.intensity = 0.15 + 0.75 * m;
+    const mix = (dark: number, bright: number) => dark + (bright - dark) * m;
+    this.ambient.intensity = mix(0.42, LOOK.ambient[1]);
+    this.ambient.color.setRGB(1, 0.55, 0.5).lerp(this.ambientColor, m);
+    this.hemi.intensity = mix(0.25, LOOK.hemi[2]);
+    this.sun.intensity = mix(0.15, LOOK.sun[1]);
     this.building.setLights(m);
-    (this.scene.background as THREE.Color).setRGB(0.04 * m, 0.06 * m, 0.09 * m);
+    (this.scene.background as THREE.Color).copy(this.bg).multiplyScalar(m);
   }
 
   render() {

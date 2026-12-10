@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { openBench } from './bench';
 import { openDevice, type DeviceRef } from './device';
 import { Hud } from './hud';
+import { icon } from './icons';
 import { openMainMenu, openPause } from './menu';
 import { openMgmt, type MgmtTab } from './mgmt';
 import { openServer } from './server';
@@ -20,6 +21,12 @@ export interface PanelDef {
   onClose?: () => void;
   /** Panels that cannot be closed with Escape (main menu). */
   sticky?: boolean;
+  /** Icon on the header plate. */
+  icon?: string;
+  /** Where the close button and Escape lead instead of closing: the menu this window was opened from. */
+  back?: () => void;
+  /** No frame and no header: the title screen, where the data center shows through. */
+  bare?: boolean;
 }
 
 export class UI {
@@ -42,7 +49,7 @@ export class UI {
     addEventListener('pointerdown', () => { this.pointerDown = true; audio.unlock(); }, true);
     addEventListener('pointerup', () => { this.pointerDown = false; }, true);
     addEventListener('pointercancel', () => { this.pointerDown = false; }, true);
-    this.host.addEventListener('pointerdown', (e) => { if (e.target === this.host && this.panel && !this.panel.sticky) this.close(); });
+    this.host.addEventListener('pointerdown', (e) => { if (e.target === this.host) this.escape(); });
   }
 
   get open(): string | null { return this.panel?.id ?? null; }
@@ -54,8 +61,9 @@ export class UI {
     this.panel = def;
     clear(this.host);
     this.body = h('div', { class: 'panel-body' });
-    const head = h('div', { class: 'panel-head' }, h('div', { class: 'panel-title' }, def.title), def.sticky ? null : btn('✕', () => this.close(), { cls: 'ghost close', title: t('ui.close') }));
-    this.host.appendChild(h('div', { class: 'panel ' + (def.wide ? 'wide ' : '') + (def.cls ?? ''), 'data-panel': def.id }, head, this.body));
+    const head = def.bare ? null : h('div', { class: 'panel-head' }, icon(def.icon ?? 'info'), h('div', { class: 'panel-title' }, def.title), def.sticky && !def.back ? null : btn(icon('x'), () => this.escape(), { cls: 'close', title: t('ui.close'), id: 'close' }));
+    this.host.appendChild(h('div', { class: 'panel ' + (def.wide ? 'wide ' : '') + (def.bare ? 'bare ' : '') + (def.cls ?? ''), 'data-panel': def.id }, head, this.body));
+    this.host.classList.toggle('title-host', !!def.bare);
     this.host.style.display = 'flex';
     this.root.classList.add('has-panel');
     this.game.input.unlock();
@@ -115,8 +123,11 @@ export class UI {
     setTimeout(() => el.remove(), lvl === 'bad' || lvl === 'warn' ? 7000 : 4700);
   }
 
-  /** Escape: closes the panel unless it is one that has to stay (main menu). */
-  escape() { if (this.panel && !this.panel.sticky) this.close(); }
+  /** Escape, the close button and a click beside the panel: back to the menu before, or close unless the panel has to stay (title screen). */
+  escape() {
+    if (this.panel?.back) this.panel.back();
+    else if (this.panel && !this.panel.sticky) this.close();
+  }
 
   openServer(id: string) { openServer(this, id); }
   openBench(serverId?: string) { openBench(this, serverId); }

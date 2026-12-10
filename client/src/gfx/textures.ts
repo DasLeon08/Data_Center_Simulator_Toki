@@ -1,5 +1,6 @@
 // All textures are painted into canvases at start-up, so the build ships no image files for the 3D world.
 import * as THREE from 'three';
+import { LOOK, type Look } from './looks';
 
 function canvas(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -33,32 +34,37 @@ export interface Textures {
   screen: THREE.Texture; metal: THREE.Texture; wood: THREE.Texture; cooler: THREE.Texture; ups: THREE.Texture; router: THREE.Texture; slot: THREE.Texture; part: THREE.Texture;
 }
 
-export function makeTextures(): Textures {
-  const floor = tex(canvas(128, 128, (g, w, h) => {
-    g.fillStyle = '#9aa3ad'; g.fillRect(0, 0, w, h);
-    noise(g, w, h, 0.07, 3);
-    g.strokeStyle = '#6d7680'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
-    g.fillStyle = '#7d8690';
-    for (const [x, y] of [[10, 10], [w - 10, 10], [10, h - 10], [w - 10, h - 10]]) { g.beginPath(); g.arc(x, y, 2.5, 0, 7); g.fill(); }
+export function makeTextures(look: Look = LOOK): Textures {
+  // One tile, or two by two tiles in alternating colours when the look has a second floor colour.
+  const n = look.floorAlt ? 2 : 1;
+  const floor = tex(canvas(128 * n, 128 * n, (g) => {
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const x = i * 128, y = j * 128, w = 128, h = 128;
+      g.fillStyle = (i + j) % 2 ? look.floorAlt : look.floor; g.fillRect(x, y, w, h);
+      g.strokeStyle = look.floorEdge; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, w - 2, h - 2);
+      g.fillStyle = look.floorEdge;
+      for (const [cx, cy] of [[10, 10], [w - 10, 10], [10, h - 10], [w - 10, h - 10]]) { g.beginPath(); g.arc(x + cx, y + cy, 2.5, 0, 7); g.fill(); }
+    }
+    noise(g, 128 * n, 128 * n, 0.06, 3);
   }), true);
   const floorDark = tex(canvas(128, 128, (g, w, h) => {
-    g.fillStyle = '#6f7379'; g.fillRect(0, 0, w, h);
+    g.fillStyle = look.floorDark; g.fillRect(0, 0, w, h);
     noise(g, w, h, 0.12, 9);
     g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(0, 40); g.lineTo(60, 70); g.lineTo(128, 62); g.stroke();
   }), true);
-  const wall = tex(canvas(128, 256, (g, w, h) => {
+  // The wall texture covers the full height of a room (3 m) and repeats every 3 m along the wall.
+  const wall = tex(canvas(256, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, '#d9dde2'); gr.addColorStop(0.75, '#cfd4da'); gr.addColorStop(1, '#aab1b9');
+    gr.addColorStop(0, look.wall[0]); gr.addColorStop(1, look.wall[1]);
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
     noise(g, w, h, 0.03, 5);
-    g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(0, 0, 2, h);
-    g.fillStyle = '#4b5561'; g.fillRect(0, h - 14, w, 14);
+    if (look.wallSeam) { g.fillStyle = look.wallSeam; g.fillRect(0, 0, 2, h); g.fillRect(w / 2, 0, 2, h); }
   }), true);
   const ceiling = tex(canvas(128, 128, (g, w, h) => {
-    g.fillStyle = '#e4e7ea'; g.fillRect(0, 0, w, h);
+    g.fillStyle = look.ceiling; g.fillRect(0, 0, w, h);
     noise(g, w, h, 0.05, 7);
-    g.strokeStyle = '#b9bfc6'; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
+    g.strokeStyle = look.ceilingEdge; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
   }), true);
   const rackFront = tex(canvas(128, 512, (g, w, h) => {
     g.fillStyle = '#0d1013'; g.fillRect(0, 0, w, h);
@@ -184,4 +190,24 @@ export function labelTexture(text: string, color = '#ffffff', bg = 'rgba(8,14,24
     g.font = font; g.fillStyle = color; g.textBaseline = 'middle'; g.fillText(text, pad, hgt / 2 + 2);
   });
   return { tex: tex(c), aspect: w / hgt };
+}
+
+const signs = new Map<string, THREE.CanvasTexture>();
+/** A door sign: dark plate with the room's colour and its name in capitals. Kept, so rebuilding the walls does not paint it again. */
+export function signTexture(text: string, color: string): THREE.CanvasTexture {
+  const key = color + text;
+  let s = signs.get(key);
+  if (!s) {
+    s = tex(canvas(512, 120, (g, w, h) => {
+      g.fillStyle = '#15181c'; g.fillRect(0, 0, w, h);
+      g.fillStyle = color; g.fillRect(0, 0, 26, h);
+      g.strokeStyle = '#5d646c'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6);
+      g.fillStyle = '#f1f5f9'; g.textBaseline = 'middle'; g.textAlign = 'center';
+      let size = 62;
+      do { g.font = `800 ${size}px system-ui, 'Segoe UI', Roboto, sans-serif`; size -= 4; } while (g.measureText(text).width > w - 80 && size > 20);
+      g.fillText(text, w / 2 + 13, h / 2 + 3);
+    }));
+    signs.set(key, s);
+  }
+  return s;
 }

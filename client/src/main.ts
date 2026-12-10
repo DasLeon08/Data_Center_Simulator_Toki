@@ -1,6 +1,7 @@
 import './style.css';
 import { App } from './app';
 import { h } from './dom';
+import { icon } from './ui/icons';
 import { Game } from './game';
 import { Net } from './net';
 import { t } from './i18n';
@@ -20,7 +21,7 @@ game.ui.openMainMenu();
 
 // The game is built for landscape. A phone held upright gets a hint instead of a squeezed picture.
 const rotateText = h('div', null);
-document.body.appendChild(h('div', { class: 'rotate' }, h('div', { class: 'ph' }, '📱'), rotateText));
+document.body.appendChild(h('div', { class: 'rotate' }, icon('phone', 'ph'), rotateText));
 const showRotate = () => { rotateText.textContent = t('rotate.hint'); };
 showRotate();
 addEventListener('resize', showRotate);

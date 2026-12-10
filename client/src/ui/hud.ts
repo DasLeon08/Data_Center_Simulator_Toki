@@ -1,14 +1,24 @@
-// Heads-up display: status bar, crosshair, context actions and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, STAGES, UPLINK_LEVELS, UPS_LEVELS, goalProgress, roomAt, upsRuntime } from '@dcs/shared';
+// Heads-up display: instrument bar, tool buttons, crosshair, context actions, alerts, goals and touch buttons.
+import { C, COOL_LEVELS, LAST_STAGE, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, goalProgress, roomAt, upsRuntime } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
-import { clear, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtWatts, h, isTouch } from '../dom';
+import { clear, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch } from '../dom';
 import type { Game } from '../game';
 import { t } from '../i18n';
-import { goalText } from './mgmt';
+import { settings } from '../settings';
+import { icon } from './icons';
+import { TAB_ICON, goalText, mgmtTabs, tabBadge, type MgmtTab } from './mgmt';
+
+/** One read-out of the bar at the top. Built once, then only its texts change. */
+interface Stat { el: HTMLElement; val: HTMLElement; sub: HTMLElement; bar: HTMLElement | null; fill: HTMLElement | null; sig: string }
+interface Tool { el: HTMLElement; badge: HTMLElement; sig: string }
+
+const STAT_ICON: Record<string, string> = { money: 'money', time: 'time', rep: 'rep', temp: 'temp', power: 'power', net: 'net', room: 'team' };
+const BARS = ['rep', 'temp', 'power', 'net'];
 
 export class Hud {
   el: HTMLElement;
-  private bar: HTMLElement;
+  private statsEl: HTMLElement;
+  private toolsEl: HTMLElement;
   private cross: HTMLElement;
   private promptEl: HTMLElement;
   private actionsEl: HTMLElement;
@@ -19,14 +29,17 @@ export class Hud {
   private hint: HTMLElement;
   private fps: HTMLElement;
   private promptSig = '';
-  private barSig = '';
+  private topSig = '';
   private alertSig = '';
   private goalSig = '';
+  private stats: Record<string, Stat> = {};
+  private tools: Partial<Record<MgmtTab, Tool>> = {};
   /** Box of the career goals; the tutorial puts its own box next to it. */
   private careerEl = h('div');
 
   constructor(private game: Game, root: HTMLElement) {
-    this.bar = h('div', { class: 'hud-bar' });
+    this.statsEl = h('div', { class: 'stats' });
+    this.toolsEl = h('div', { class: 'tools' });
     this.cross = h('div', { class: 'cross' });
     this.promptEl = h('div', { class: 'prompt' });
     this.actionsEl = h('div', { class: 'actions' });
@@ -36,11 +49,13 @@ export class Hud {
     this.hint = h('div', { class: 'lock-hint', style: 'display:none' });
     this.fps = h('div', { class: 'fps', style: 'display:none' });
     this.sideBtns = h('div', { class: 'side-btns' },
-      h('button', { class: 'round', 'data-id': 'tablet', onclick: () => game.onAction('TAB'), title: 'Tab' }, '☰'),
-      h('button', { class: 'round', 'data-id': 'ping', onclick: () => game.onAction('G'), title: 'G' }, '◎'),
-      h('button', { class: 'round', 'data-id': 'pause', onclick: () => game.onAction('ESC'), title: 'Esc' }, 'Ⅱ'),
+      h('button', { class: 'round', 'data-id': 'tablet', onclick: () => game.onAction('TAB'), title: 'Tab' }, icon('tablet')),
+      h('button', { class: 'round', 'data-id': 'ping', onclick: () => game.onAction('G'), title: 'G' }, icon('ping')),
+      h('button', { class: 'round', 'data-id': 'pause', onclick: () => game.onAction('ESC'), title: 'Esc' }, icon('pause')),
     );
-    this.el = h('div', { class: 'hud', style: 'display:none' }, this.bar, this.alertsEl, this.goalsEl, this.cross, this.promptEl, this.actionsEl, this.holdEl, this.sideBtns, this.hint, this.fps);
+    this.el = h('div', { class: 'hud', style: 'display:none' },
+      h('div', { class: 'hud-top' }, this.statsEl, this.toolsEl), this.alertsEl, this.goalsEl, this.cross,
+      h('div', { class: 'focus' }, this.promptEl, this.actionsEl), this.holdEl, this.sideBtns, this.hint, this.fps);
     root.appendChild(this.el);
     this.hint.addEventListener('click', () => game.input.lock());
   }
@@ -78,34 +93,86 @@ export class Hud {
     return b;
   }
 
+  /** Builds the read-outs and tool buttons. Only needed when the set of them or the language changes. */
+  private buildTop(statIds: string[], tabs: MgmtTab[]) {
+    clear(this.statsEl); clear(this.toolsEl);
+    this.stats = {}; this.tools = {};
+    for (const id of statIds) {
+      const val = h('b');
+      const sub = h('span', { class: 'sub' });
+      const fill = BARS.includes(id) ? h('i') : null;
+      const bar = fill ? h('div', { class: 'bar' }, fill) : null;
+      const el = h('div', { class: 'stat', 'data-stat': id, title: t('hud.' + id) }, icon(STAT_ICON[id]),
+        h('div', { class: 'txt' }, h('span', { class: 'lbl' }, t('hud.s.' + id), sub), val), bar);
+      this.stats[id] = { el, val, sub, bar, fill, sig: '' };
+      this.statsEl.appendChild(el);
+    }
+    tabs.forEach((id, i) => {
+      const badge = h('span', { class: 'badge', style: 'display:none' });
+      const el = h('button', { class: 'tool', 'data-id': 'tool-' + id, title: t('mg.tab.' + id) + ' (' + (i + 1) + ')', onclick: () => this.game.openTab(i + 1) },
+        h('span', { class: 'hot' }, i + 1), icon(TAB_ICON[id]), h('span', { class: 'lbl' }, t('mg.tab.' + id)), badge);
+      this.tools[id] = { el, badge, sig: '' };
+      this.toolsEl.appendChild(el);
+    });
+  }
+
+  private setStat(id: string, value: string, cls = '', sub = '', fill = -1) {
+    const st = this.stats[id];
+    if (!st) return;
+    const sig = value + '|' + cls + '|' + sub + '|' + Math.round(fill * 50);
+    if (sig === st.sig) return;
+    st.sig = sig;
+    st.val.textContent = value;
+    st.sub.textContent = sub;
+    st.el.className = 'stat ' + cls;
+    if (st.bar && st.fill) {
+      st.bar.className = 'bar ' + (cls || (id === 'rep' || id === 'net' ? 'acc' : ''));
+      st.fill.style.width = Math.round(Math.max(0, Math.min(1, fill)) * 100) + '%';
+    }
+  }
+
   /** Status bar and alerts. Called a few times per second. */
   update() {
     const ses = this.game.session;
     if (!ses) return;
     const s = ses.state;
+    const statIds = ['money', 'time', 'rep', 'temp', 'power', 'net'];
+    if (ses.code) statIds.push('room');
+    const tabs = mgmtTabs(s, !!ses.code);
+    const topSig = settings.lang + statIds.length + tabs.join();
+    if (topSig !== this.topSig) { this.topSig = topSig; this.buildTop(statIds, tabs); }
+
     const clock = fmtClock(s.time);
     const pl = this.game.player;
     const room = roomAt(pl.x, pl.z);
     const rs = room ? s.rooms[room.id] : null;
     const up = UPLINK_LEVELS[s.infra.uplink];
-    const stars = '★'.repeat(Math.round(s.rep / 20)).padEnd(5, '☆');
-    const items: [string, string, string][] = [
-      ['money', fmtMoney(s.money), s.money < 0 ? 'bad' : ''],
-      ['rate', '+' + fmtMoney(s.rate).replace('CHF ', '') + '/h', 'dim'],
-      ['time', t('hud.day', { d: clock.day }) + ' ' + clock.hm, ''],
-      ['rep', stars + ' ' + Math.floor(s.rep), ''],
-      ['temp', rs ? rs.temp.toFixed(1) + ' °C' : '–', rs && rs.temp >= C.T_THROTTLE ? 'bad' : rs && rs.temp >= 30 ? 'warn' : ''],
-      ['power', fmtWatts(s.infra.load), ''],
-      ['net', fmtMbps(s.infra.wan) + ' / ' + fmtMbps(up.mbps), s.infra.wan > up.mbps ? 'bad' : s.infra.wan > up.mbps * 0.85 ? 'warn' : ''],
-    ];
-    if (ses.code) items.push(['room', '⌂ ' + ses.code + ' · ' + Object.values(s.players).filter((p) => p.on).length + '/4', ses.status === 'online' ? '' : 'warn']);
-    const sig = JSON.stringify(items);
-    if (sig !== this.barSig) {
-      this.barSig = sig;
-      clear(this.bar);
-      const icons: Record<string, string> = { money: '', rate: '', time: '🕒', rep: '', temp: '🌡', power: '⚡', net: '🌐', room: '' };
-      for (const [id, text, cls] of items) this.bar.appendChild(h('div', { class: 'stat ' + cls, 'data-stat': id, title: t('hud.' + id) }, icons[id] ? h('span', { class: 'ico' }, icons[id]) : null, text));
+    this.setStat('money', fmtMoney(s.money), s.money < 0 ? 'bad' : '', '+' + fmtNum(s.rate) + '/h');
+    this.setStat('time', t('hud.day', { d: clock.day }) + ' ' + clock.hm);
+    this.setStat('rep', Math.floor(s.rep) + ' %', s.rep < 25 ? 'warn' : '', '', s.rep / 100);
+    this.setStat('temp', rs ? rs.temp.toFixed(1) + ' °C' : '–', rs && rs.temp >= C.T_THROTTLE ? 'bad' : rs && rs.temp >= 30 ? 'warn' : '', '', rs ? (rs.temp - 16) / (C.T_SHUTDOWN - 16) : 0);
+    // The bar under the power draw shows the fullest rack: that one trips first.
+    let full = 0;
+    for (const r of Object.values(s.racks)) full = Math.max(full, r.load / PDU_LEVELS[r.pdu].cap);
+    this.setStat('power', fmtWatts(s.infra.load), full > 1 ? 'bad' : full > 0.85 ? 'warn' : '', '', full);
+    this.setStat('net', fmtMbps(s.infra.wan), s.infra.wan > up.mbps ? 'bad' : s.infra.wan > up.mbps * 0.85 ? 'warn' : '', fmtMbps(up.mbps), s.infra.wan / up.mbps);
+    if (ses.code) this.setStat('room', ses.code + ' · ' + Object.values(s.players).filter((p) => p.on).length + '/4', ses.status === 'online' ? '' : 'warn');
+    for (const id of tabs) {
+      const tool = this.tools[id]!;
+      const b = tabBadge(s, id);
+      const sig = b.n + '|' + b.bad;
+      if (sig === tool.sig) continue;
+      tool.sig = sig;
+      tool.el.className = 'tool' + (b.n ? ' lit' : '') + (b.n && b.bad ? ' bad' : '');
+      tool.badge.textContent = String(b.n);
+      tool.badge.className = 'badge' + (b.bad ? ' bad' : '');
+      tool.badge.style.display = b.n ? '' : 'none';
     }
+
+    // The tool buttons only show when they fit beside the read-outs; the tablet button opens the same pages.
+    const fits = this.statsEl.offsetWidth + this.toolsEl.offsetWidth + 34 <= this.el.clientWidth;
+    this.toolsEl.style.visibility = fits ? '' : 'hidden';
+
     // What the player carries.
     const me = s.players[ses.me];
     let hold = '';
@@ -125,17 +192,22 @@ export class Hud {
     const s = this.game.session!.state;
     if (!this.careerEl.parentNode) this.goalsEl.appendChild(this.careerEl);
     let sig = '';
-    const rows: { text: string; n: string; done: boolean }[] = [];
+    const rows: { text: string; n: string; done: boolean; p: number }[] = [];
     if (s.mode === 'career' && s.stage <= LAST_STAGE) {
-      for (const g of STAGES[s.stage - 1].goals) { const p = goalProgress(s, g); rows.push({ text: goalText(g), n: p.cur + ' / ' + p.need, done: p.done }); }
-      sig = s.stage + JSON.stringify(rows);
+      for (const g of STAGES[s.stage - 1].goals) {
+        const p = goalProgress(s, g);
+        rows.push({ text: goalText(g), n: fmtNum(p.cur) + ' / ' + fmtNum(p.need), done: p.done, p: p.done ? 1 : Math.max(0, Math.min(1, p.cur / Math.max(1, p.need))) });
+      }
+      sig = settings.lang + s.stage + JSON.stringify(rows);
     }
     if (sig === this.goalSig) return;
     this.goalSig = sig;
     clear(this.careerEl);
     if (!rows.length) return;
-    this.careerEl.appendChild(h('div', { class: 'goal-box' }, h('h4', null, t('car.stage', { n: s.stage }) + ' · ' + t('stage.' + s.stage)),
-      rows.map((r) => h('div', { class: 'goal' + (r.done ? ' done' : '') }, h('span', null, (r.done ? '✓ ' : '○ ') + r.text), h('span', { class: 'n' }, r.n)))));
+    this.careerEl.appendChild(h('div', { class: 'goal-box' }, h('h4', null, icon('career'), t('car.stage', { n: s.stage }) + ' · ' + t('stage.' + s.stage)),
+      rows.map((r) => h('div', { class: 'goal' + (r.done ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, r.text), h('span', { class: 'n' }, r.n),
+        h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(r.p * 100)}%` })))),
+      h('div', { class: 'reward' }, t('car.rewardL') + ' ', h('b', null, fmtMoney(STAGES[s.stage - 1].reward)))));
   }
 
   private updateAlerts() {
@@ -187,7 +259,7 @@ export class Hud {
     if (sig === this.alertSig) return;
     this.alertSig = sig;
     clear(this.alertsEl);
-    for (const a of shown) this.alertsEl.appendChild(h('div', { class: 'alert ' + a.lvl }, a.text));
-    if (list.length > shown.length) this.alertsEl.appendChild(h('div', { class: 'alert info' }, '+' + (list.length - shown.length)));
+    for (const a of shown) this.alertsEl.appendChild(h('div', { class: 'alert ' + a.lvl }, icon(a.lvl === 'info' ? 'info' : 'warn'), h('span', null, a.text)));
+    if (list.length > shown.length) this.alertsEl.appendChild(h('div', { class: 'alert info' }, h('span', null, '+' + (list.length - shown.length))));
   }
 }

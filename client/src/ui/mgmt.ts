@@ -8,12 +8,15 @@ import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '.
 import { t } from '../i18n';
 import { ddosBox, upgradeButton } from './device';
 import { PLAYER_COLORS } from '../gfx/view';
+import { icon } from './icons';
 import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
 import type { UI } from './ui';
 
 export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'money' | 'career' | 'team';
+/** Colours of the finance chart: checked as a pair for colour-blind readers and for contrast on the dark display. */
+const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'switch', 'fan'];
 
 /** Text of a career goal. */
@@ -22,6 +25,26 @@ export function goalText(g: Goal): string {
   if (g.k === 'clean') return t('goal.clean', { n: g.n });
   return t('goal.' + g.k);
 }
+/** Icon of each page of the tablet. */
+export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', money: 'chart', career: 'career', team: 'team' };
+
+/** The pages this game has, in the order of their number keys. */
+export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
+  const tabs: MgmtTab[] = ['over', 'jobs', 'shop', 'research', 'build', 'money'];
+  if (s.mode === 'career') tabs.push('career');
+  if (coop) tabs.push('team');
+  return tabs;
+}
+
+/** The number on a page's button: what waits for the player there. */
+export function tabBadge(s: SimState, id: MgmtTab): { n: number; bad: boolean } {
+  if (id === 'over') return { n: faultRows(s, () => {}).length, bad: true };
+  if (id === 'jobs') { const open = Object.values(s.contracts).filter((c) => !c.server).length; return { n: Object.keys(s.offers).length + open, bad: open > 0 }; }
+  if (id === 'shop') return { n: Object.keys(s.orders).length, bad: false };
+  if (id === 'team') return { n: Object.values(s.players).filter((p) => p.on).length, bad: false };
+  return { n: 0, bad: false };
+}
+
 export const slaText = (sla: number) => (sla * 100).toFixed(sla >= 0.9999 ? 2 : sla >= 0.995 ? 1 : 0) + ' %';
 
 export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
@@ -34,17 +57,17 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   let loanAmt = 1000;
 
   ui.show({
-    id: 'mgmt', title: atTerminal ? t('o.terminal') : t('mg.title'), wide: true,
+    id: 'mgmt', title: atTerminal ? t('o.terminal') : t('mg.title'), icon: atTerminal ? 'shop' : 'tablet', wide: true,
     render: (body) => {
       const ses = game.session;
       if (!ses) return;
       const s = ses.state;
       const send = (c: Cmd) => { ses.send(c); ui.renderNow(); };
-      const tabBtn = (id: MgmtTab, n = 0, bad = false) => h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'data-id': 'tab-' + id, onclick: () => { tab = id; ui.renderNow(); } }, t('mg.tab.' + id), n ? h('span', { class: 'badge' + (bad ? ' bad' : '') }, n) : null);
-      const open = Object.values(s.contracts).filter((c) => !c.server).length;
-      const tabs: HTMLElement[] = [tabBtn('over', faultRows(s, send).length, true), tabBtn('jobs', Object.keys(s.offers).length + open, open > 0), tabBtn('shop', Object.keys(s.orders).length), tabBtn('research'), tabBtn('build'), tabBtn('money')];
-      if (s.mode === 'career') tabs.push(tabBtn('career'));
-      if (ses.code) tabs.push(tabBtn('team', Object.values(s.players).filter((p) => p.on).length));
+      const tabBtn = (id: MgmtTab) => {
+        const b = tabBadge(s, id);
+        return h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'data-id': 'tab-' + id, onclick: () => { tab = id; ui.renderNow(); } }, icon(TAB_ICON[id]), t('mg.tab.' + id), b.n ? h('span', { class: 'badge' + (b.bad ? ' bad' : '') }, b.n) : null);
+      };
+      const tabs = mgmtTabs(s, !!ses.code).map(tabBtn);
       body.appendChild(h('div', { class: 'tabs' }, tabs));
       if (tab === 'over') overview(body, s, send);
       else if (tab === 'jobs') jobs(body, s, send);
@@ -63,10 +86,12 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const servers = Object.values(s.servers).filter((v) => v.loc.t === 'rack');
     const on = servers.filter((v) => v.pw === 'on').length;
     const up = UPLINK_LEVELS[s.infra.uplink];
-    const stat = (label: string, value: string, cls = '') => h('div', { class: 'card' }, h('span', { class: 'dim small' }, label), h('b', { class: cls, style: 'font-size:17px' }, value));
-    body.appendChild(h('div', { class: 'cards', style: 'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))' },
-      stat(t('hud.money'), fmtMoney(s.money), s.money < 0 ? 'bad' : ''), stat(t('hud.rate'), fmtMoney(s.rate) + '/h', 'good'), stat(t('hud.rep'), Math.floor(s.rep) + ' / 100'),
-      stat(t('mg.serversOn'), on + ' / ' + servers.length), stat(t('hud.power'), fmtWatts(s.infra.load)), stat(t('hud.net'), fmtMbps(s.infra.wan) + ' / ' + fmtMbps(up.mbps), s.infra.wan > up.mbps ? 'bad' : ''),
+    const gauge = (ic: string, label: string, value: string, cls = '', fill = -1) => h('div', { class: 'gauge' }, h('span', { class: 'lbl' }, icon(ic), label), h('b', { class: cls }, value),
+      fill >= 0 ? h('div', { class: 'bar ' + (cls === 'bad' ? 'bad' : 'acc') }, h('i', { style: `width:${Math.round(Math.min(1, fill) * 100)}%` })) : null);
+    body.appendChild(h('div', { class: 'gauges' },
+      gauge('money', t('hud.money'), fmtMoney(s.money), s.money < 0 ? 'bad' : 'good'), gauge('chart', t('hud.rate'), '+' + fmtNum(s.rate) + '/h', 'good'), gauge('rep', t('hud.rep'), Math.floor(s.rep) + ' %', '', s.rep / 100),
+      gauge('server', t('mg.serversOn'), on + ' / ' + servers.length, '', servers.length ? on / servers.length : 0), gauge('power', t('hud.power'), fmtWatts(s.infra.load)),
+      gauge('net', t('hud.net'), fmtMbps(s.infra.wan), s.infra.wan > up.mbps ? 'bad' : '', s.infra.wan / up.mbps),
     ));
     const faults = faultList(s, sendCmd);
     if (faults) body.append(h('h3', null, t('mg.faults')), faults);
@@ -95,7 +120,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         h('td', { class: bad ? 'bad' : v.pw === 'on' ? '' : 'dim' }, state + (rs === 'degraded' || rs === 'rebuild' ? ' · ' + t('raid.' + rs) : '') + (v.fanBad ? ' · ' + t('al.fanShort') : '') + (v.psuBad ? ' · ' + t('al.psuShort') : '')),
         h('td', { class: 'small dim' }, specLine(v)), h('td', null, c ? c.cust : '–'),
         h('td', { class: 'num ' + (c ? (v.q >= 0.9 ? 'good' : v.q > 0 ? 'warn' : 'bad') : 'dim') }, c ? Math.round(v.q * 100) + ' %' : '–'),
-        h('td', { class: 'num nowrap' }, ipmi ? [btn('⏻', () => sendCmd({ c: 'power', server: v.id, on: v.pw === 'off' }), { cls: 'small ' + (v.pw === 'off' ? 'good' : ''), title: t(v.pw === 'off' ? 'srv.on' : 'srv.shutdown'), disabled: v.pw === 'down' }), ' ', btn(t('a.screen'), () => ui.openServer(v.id), { cls: 'small' })] : null)));
+        h('td', { class: 'num nowrap' }, ipmi ? [btn(icon('power'), () => sendCmd({ c: 'power', server: v.id, on: v.pw === 'off' }), { cls: 'small ' + (v.pw === 'off' ? 'good' : ''), title: t(v.pw === 'off' ? 'srv.on' : 'srv.shutdown'), disabled: v.pw === 'down' }), ' ', btn(t('a.screen'), () => ui.openServer(v.id), { cls: 'small' })] : null)));
     }
     body.appendChild(st);
     if (!ipmi) body.appendChild(h('p', { class: 'dim small' }, t('mg.ipmiHint')));
@@ -196,7 +221,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         const locked = !!p.research && !s.research.done.includes(p.research);
         const n = cart[p.id] ?? 0;
         list.appendChild(h('div', { class: 'shop-item' + (locked ? ' locked' : '') },
-          h('div', null, h('b', null, partName(p.id)), h('div', { class: 'small dim' }, locked ? '🔒 ' + t('shop.locked', { r: t('res.' + p.research) }) : partInfo(p) + (s.inv[p.id] ? ' · ' + t('shop.have', { n: s.inv[p.id] }) : ''))),
+          h('div', null, h('b', null, partName(p.id)), h('div', { class: 'small dim' }, locked ? t('shop.locked', { r: t('res.' + p.research) }) : partInfo(p) + (s.inv[p.id] ? ' · ' + t('shop.have', { n: s.inv[p.id] }) : ''))),
           h('span', { class: 'nowrap' }, fmtMoney(p.price)),
           locked ? h('span') : h('span', { class: 'qty' },
             btn('−', () => { if (cart[p.id] > 1) cart[p.id]--; else delete cart[p.id]; ui.renderNow(); }, { cls: 'small', disabled: !n }),
@@ -234,8 +259,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       const stageLock = s.mode === 'career' && s.stage < n.stage;
       const reqLock = n.req.filter((r) => !s.research.done.includes(r));
       const why = done || running ? '' : stageLock ? t('res.needStage', { n: n.stage }) : reqLock.length ? t('res.needs', { r: reqLock.map((r) => t('res.' + r)).join(', ') }) : cur ? t('r.research_busy') : n.cost > s.money ? t('r.no_money') : '';
-      tree.appendChild(h('div', { class: 'card' + (done ? ' sel' : stageLock || reqLock.length ? ' off' : '') },
-        h('div', { class: 'row spread' }, h('h4', null, t('res.' + n.id)), done ? h('span', { class: 'tag good' }, '✓') : running ? h('span', { class: 'tag acc' }, '…') : h('span', { class: 'nowrap' }, fmtMoney(n.cost))),
+      tree.appendChild(h('div', { class: 'card' + (done ? ' done' : running ? ' sel' : stageLock || reqLock.length ? ' off' : '') },
+        h('div', { class: 'row spread' }, h('h4', null, t('res.' + n.id)), done ? h('span', { class: 'tag good' }, t('res.done')) : running ? h('span', { class: 'tag acc' }, t('res.busy')) : h('span', { class: 'nowrap' }, fmtMoney(n.cost))),
         h('span', { class: 'small dim' }, t('resd.' + n.id)),
         done || running ? null : h('div', { class: 'row' }, h('span', { class: 'small grow ' + (why ? 'warn' : 'dim') }, why || fmtDur(n.time)),
           btn(t('res.start'), () => send({ c: 'research', id: n.id }), { cls: 'small primary', disabled: !!why, id: 'res-' + n.id }))));
@@ -286,6 +311,19 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const row = (label: string, a: number, b: number, sign = -1) => h('tr', null, h('td', null, label), h('td', { class: 'num ' + (sign > 0 ? 'good' : '') }, (sign > 0 ? '+' : '−') + fmtNum(Math.abs(a))), h('td', { class: 'num dim' }, (sign > 0 ? '+' : '−') + fmtNum(Math.abs(b))));
     const L = s.ledger, P = s.ledgerPrev;
     const net = (l: typeof L) => l.inc - l.power - l.rent - l.fees - l.pen - l.buy;
+    // Today's income and costs as bars on one scale; the white mark is yesterday's value. The table below has the exact figures.
+    const cats: [string, number, number, boolean][] = [[t('fin.inc'), L.inc, P.inc, true], [t('fin.power'), L.power, P.power, false], [t('fin.rent'), L.rent, P.rent, false], [t('fin.fees'), L.fees, P.fees, false], [t('fin.pen'), L.pen, P.pen, false], [t('fin.buy'), L.buy, P.buy, false]];
+    const top = Math.max(1, ...cats.flatMap((c) => [c[1], c[2]]));
+    const pct = (v: number) => Math.round((Math.max(0, v) / top) * 1000) / 10;
+    body.appendChild(h('h3', null, t('fin.chart')));
+    body.appendChild(h('div', { class: 'fin-chart' }, cats.map(([name, a, b, inc]) => [
+      h('span', { class: 'name' }, name),
+      h('div', { class: 'track', title: name + ': ' + t('fin.today') + ' ' + fmtMoney(a) + ' · ' + t('fin.yesterday') + ' ' + fmtMoney(b) },
+        h('i', { style: `width:${pct(a)}%;background:${inc ? FIN_INCOME : FIN_COST}` }), b > 0 ? h('u', { style: `left:calc(${pct(b)}% - 1px)` }) : null),
+      h('span', { class: 'val' }, fmtNum(a)),
+    ])));
+    body.appendChild(h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:' + FIN_INCOME }), t('fin.inc')), h('span', null, h('i', { style: 'background:' + FIN_COST }), t('fin.costs')), h('span', null, h('u'), t('fin.yesterday'))));
+    body.appendChild(h('div', { class: 'gap' }));
     body.appendChild(h('table', { class: 't' },
       h('tr', null, h('th', null, ''), h('th', { class: 'num' }, t('fin.today')), h('th', { class: 'num' }, t('fin.yesterday'))),
       row(t('fin.inc'), L.inc, P.inc, 1), row(t('fin.power'), L.power, P.power), row(t('fin.rent'), L.rent, P.rent), row(t('fin.fees'), L.fees, P.fees), row(t('fin.pen'), L.pen, P.pen), row(t('fin.buy'), L.buy, P.buy),
@@ -315,18 +353,19 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   function career(body: HTMLElement, s: SimState) {
     const cur = Math.min(s.stage, LAST_STAGE + 1);
-    if (cur > LAST_STAGE) body.appendChild(h('div', { class: 'card sel' }, h('h4', null, '🏆 ' + t('stage.17')), h('span', null, t('car.done'))));
+    if (cur > LAST_STAGE) body.appendChild(h('div', { class: 'card sel' }, h('h4', null, t('stage.17')), h('span', null, t('car.done'))));
     const list = h('div', { class: 'col' });
     STAGES.forEach((st, i) => {
       const n = i + 1;
       if (n > cur + 1 && n !== LAST_STAGE) return;
       const state = n < cur ? 'done' : n === cur ? 'now' : 'next';
       const card = h('div', { class: 'card' + (state === 'now' ? ' sel' : state === 'next' ? ' off' : '') },
-        h('div', { class: 'row spread' }, h('h4', null, (state === 'done' ? '✓ ' : '') + t('car.stage', { n }) + ' · ' + t('stage.' + n)), h('span', { class: 'small ' + (state === 'done' ? 'good' : 'dim') }, t('car.reward', { n: fmtMoney(st.reward) }))));
+        h('div', { class: 'row spread' }, h('h4', null, t('car.stage', { n }) + ' · ' + t('stage.' + n)), state === 'done' ? h('span', { class: 'tag good' }, t('res.done')) : h('span', { class: 'small dim' }, t('car.reward', { n: fmtMoney(st.reward) }))));
       if (state !== 'done') {
         for (const g of st.goals) {
           const p = state === 'now' ? goalProgress(s, g) : { cur: 0, need: 'n' in g ? g.n : 1, done: false };
-          card.appendChild(h('div', { class: 'goal' + (p.done ? ' done' : '') }, h('span', null, (p.done ? '✓ ' : '○ ') + goalText(g)), h('span', { class: 'n' }, state === 'now' ? fmtNum(p.cur) + ' / ' + fmtNum(p.need) : fmtNum(p.need))));
+          card.appendChild(h('div', { class: 'goal' + (p.done ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, goalText(g)), h('span', { class: 'n' }, state === 'now' ? fmtNum(p.cur) + ' / ' + fmtNum(p.need) : fmtNum(p.need)),
+            state === 'now' ? h('div', { class: 'bar' }, h('i', { style: `width:${Math.round((p.done ? 1 : Math.min(1, p.cur / Math.max(1, p.need))) * 100)}%` })) : null));
         }
         const news: string[] = [];
         if (st.room) news.push(t('room.' + st.room));

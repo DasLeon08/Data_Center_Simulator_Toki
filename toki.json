@@ -3,17 +3,17 @@
   "slug": "data-center-simulator",
   "description": "Run a data center in first person, alone or with up to four players: build servers from parts, rack and cable them by hand, set up RAID and services, keep your customers' SLAs and survive outages, heat and attacks.",
   "description_de": "Betreibe ein Rechenzentrum in First-Person, allein oder zu viert: Server aus Einzelteilen bauen, von Hand einbauen und verkabeln, RAID und Dienste einrichten, SLAs halten und Stromausfälle, Hitze und Angriffe überstehen.",
-  "controls": "PC: WASD move, mouse look, E use, F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, Esc pause. Phone (landscape): stick on the left, swipe on the right to look, big buttons for actions.",
+  "controls": "PC: WASD move, mouse look, E use, F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-8 tablet pages, Esc pause. Phone (landscape): stick on the left, swipe on the right to look, big buttons for actions.",
   "category": "strategy",
   "engine": "Three.js",
-  "version": "1.0",
-  "update_title": "The data center opens",
+  "version": "1.1",
+  "update_title": "Industrial control room",
   "notes": [
-    "Build, rack, cable and configure your own servers",
-    "Career with 16 stages, endless mode and a tutorial",
-    "Play together with up to four players in one room",
-    "Power cuts, heat, broken disks and attacks keep you busy",
-    "German and English, playable on PC and phone"
+    "New industrial look: steel plates, amber read-outs and hazard stripes",
+    "Title screen with a live data center in the background",
+    "Tool buttons and number keys 1-8 open the tablet pages",
+    "Rooms with colour stripes, door signs and aisle markings",
+    "Finance chart, clearer alerts and goals with progress bars"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

@@ -16,6 +16,8 @@ export class Input {
   enabled = false;
   touch = false;
   onAction: (k: ActionKey) => void = () => {};
+  /** Number keys 1 to 9. */
+  onDigit: (n: number) => void = () => {};
   onLockChange: (locked: boolean) => void = () => {};
   /** True when the browser refused to lock the pointer. */
   lockBroken = false;
@@ -96,6 +98,7 @@ export class Input {
         else if (c === 'KeyQ') this.onAction('Q');
         else if (c === 'KeyR') this.onAction('R');
         else if (c === 'KeyG') this.onAction('G');
+        else if (/^Digit[1-9]$/.test(c)) this.onDigit(Number(c.slice(5)));
       }
     }
     if (down) this.keys.add(c); else this.keys.delete(c);
@@ -119,8 +122,10 @@ export class Input {
       if (!this.stick && t.clientX < innerWidth * 0.42) {
         this.stick = { id: t.identifier, ox: t.clientX, oy: t.clientY };
         this.stickEl.style.display = 'block';
-        this.stickEl.style.left = t.clientX + 'px';
-        this.stickEl.style.top = t.clientY + 'px';
+        // The interface layer is enlarged on big screens; its coordinates shrink by the same factor.
+        const zoom = Number(getComputedStyle(this.stickEl.parentElement!).zoom) || 1;
+        this.stickEl.style.left = t.clientX / zoom + 'px';
+        this.stickEl.style.top = t.clientY / zoom + 'px';
         this.knobEl.style.transform = 'translate(-50%,-50%)';
       } else if (!this.lookTouch) this.lookTouch = { id: t.identifier, x: t.clientX, y: t.clientY };
     }

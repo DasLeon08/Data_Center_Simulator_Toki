@@ -13,9 +13,13 @@ const tokiJson = (): Plugin => ({
   },
 });
 
+const version = String(JSON.parse(readFileSync(new URL('../toki.json', import.meta.url), 'utf8')).version);
+
 // Relative base: Toki serves the game from its own address, but the build must not depend on the path.
 export default defineConfig({
   base: './',
+  // The version shown on the title screen is the one of toki.json.
+  define: { __VERSION__: JSON.stringify(version) },
   // One .env file at the repository root serves client and server.
   envDir: fileURLToPath(new URL('..', import.meta.url)),
   resolve: { alias: { '@dcs/shared': fileURLToPath(new URL('../shared/src/index.ts', import.meta.url)) } },

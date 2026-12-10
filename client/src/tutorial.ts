@@ -4,6 +4,7 @@ import { postCheck, type Contract, type Server, type SimState } from '@dcs/share
 import { btn, clear, h, isTouch } from './dom';
 import type { Game, TutorialApi } from './game';
 import { hasKey, t } from './i18n';
+import { icon } from './ui/icons';
 import type { Target } from './interact';
 import type { Session } from './session';
 import { saveSettings, settings } from './settings';
@@ -100,7 +101,7 @@ export class Tutorial implements TutorialApi {
   offer() {
     const game = this.game, ui = game.ui;
     ui.show({
-      id: 'tutoffer', title: t('tut.offer.title'), sticky: true,
+      id: 'tutoffer', title: t('tut.offer.title'), icon: 'book', sticky: true,
       render: (body) => {
         body.appendChild(h('p', null, t('tut.offer.text')));
         body.appendChild(h('p', { class: 'dim small' }, t('tut.offer.later')));
@@ -163,7 +164,7 @@ export class Tutorial implements TutorialApi {
       this.sig = sig;
       clear(this.box);
       this.box.append(
-        h('h4', null, t('tut.step', { n: i + 1, m: STEPS.length }) + ' · ' + t('tut.' + st.id + '.t')),
+        h('h4', null, icon('book'), t('tut.step', { n: i + 1, m: STEPS.length }) + ' · ' + t('tut.' + st.id + '.t')),
         h('p', null, t(key)),
         touch ? h('div', { class: 'row' }, h('button', { class: 'btn small ghost', 'data-id': 'tut-skip', onclick: () => this.skip() }, t('tut.skip'))) : h('div', { class: 'small dim' }, t('tut.skipHint')),
       );
@@ -188,7 +189,7 @@ export class Tutorial implements TutorialApi {
     this.game.achievement('tutorial-done');
     const ui = this.game.ui;
     ui.show({
-      id: 'tutdone', title: t('tut.done.title'), sticky: true,
+      id: 'tutdone', title: t('tut.done.title'), icon: 'check', sticky: true,
       render: (body) => {
         body.appendChild(h('p', null, t('tut.done.text')));
         body.appendChild(h('ul', { class: 'small' }, ['a', 'b', 'c', 'd'].map((k) => h('li', null, t('tut.done.' + k)))));
