@@ -10,6 +10,8 @@ export const toki = {
   achievement: (id: string) => call((t) => t.achievement?.(id)),
   room: (code: string | null) => call((t) => t.room?.(code)),
   onHost: (fn: () => void) => call((t) => t.onHost?.(fn)),
+  /** Sends a score to the main high-score list, or to the list with the given id. Toki keeps the player's best. */
+  score: (n: number, board?: string) => call((t) => (board ? t.score?.(n, board) : t.score?.(n))),
   /** Room code from an invite link (?room=CODE). */
   inviteCode(): string | null {
     try { return new URLSearchParams(location.search).get('room'); } catch { return null; }

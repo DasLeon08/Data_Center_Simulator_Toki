@@ -45,6 +45,22 @@ describe('toki.json', () => {
     for (const id of used) expect(ids.has(id) || /^stage-$/.test(id), id).toBe(true);
   });
 
+  it('describes the high-score lists the game sends scores to', () => {
+    expect(['high', 'low']).toContain(toki.score_order);
+    expect(['points', 'time']).toContain(toki.score_format);
+    expect(toki.boards.length).toBeLessThanOrEqual(10);
+    for (const b of toki.boards) {
+      expect(b.id, b.id).toMatch(/^[A-Za-z0-9_.-]{0,32}$/);
+      for (const n of [b.name, b.name_de]) { expect(n.length, n).toBeGreaterThan(0); expect(n.length, n).toBeLessThanOrEqual(40); }
+      if (b.id) { expect(['high', 'low']).toContain(b.score_order); expect(['points', 'time']).toContain(b.score_format); }
+    }
+    // The ids in the code are exactly the lists besides the main one.
+    const ids = [...read('client/src/scores.ts').matchAll(/^export const BOARD_\w+ = '([^']+)';/gm)].map((m) => m[1]).sort();
+    expect(ids.length).toBeGreaterThan(0);
+    expect(toki.boards.map((b: { id: string }) => b.id).filter(Boolean).sort()).toEqual(ids);
+    expect(toki.boards.filter((b: { id: string }) => b.id === '').length).toBe(1);
+  });
+
   it('points to pictures that are part of the build', () => {
     for (const p of [toki.cover_image, ...toki.screenshots]) expect(existsSync(join(root, 'client/public', p)), p).toBe(true);
     expect(toki.screenshots.length).toBeGreaterThanOrEqual(3);

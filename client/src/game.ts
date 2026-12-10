@@ -9,6 +9,7 @@ import { hasKey, t } from './i18n';
 import { Input, type ActionKey } from './input';
 import { Interact, type Hit } from './interact';
 import { EYE, PlayerCtl } from './player';
+import { scores, type ScoreNews } from './scores';
 import type { Session } from './session';
 import { settings } from './settings';
 import { toki } from './toki';
@@ -186,6 +187,12 @@ export class Game {
     audio.play('good', 0.7);
   }
 
+  /** Tells the player about a new personal record; the score itself has gone to Toki already. */
+  private scoreNews(n: ScoreNews) {
+    if (n.k === 'profit') this.ui.toast('🏆 ' + t('score.record', { n: fmtMoney(n.n), d: n.day }), 'good');
+    else this.ui.toast('🏆 ' + t(n.best ? 'score.careerBest' : 'score.career', { n: n.days }), 'good');
+  }
+
   private handleEvent(ev: SimEvent) {
     const ses = this.session;
     if (!ses) return;
@@ -250,6 +257,7 @@ export class Game {
         this.slowTimer = 0.25;
         this.ui.hud.update();
         this.ui.tick();
+        for (const n of scores.watch(ses, s)) this.scoreNews(n);
         this.updateLockHint();
         // Fan noise from the running servers in the room the player stands in.
         const room = roomAt(this.player.x, this.player.z);

@@ -6,14 +6,13 @@
   "controls": "PC: WASD move, mouse look, E use, F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-8 tablet pages, Esc pause. Phone (landscape): stick on the left, swipe on the right to look, big buttons for actions.",
   "category": "strategy",
   "engine": "Three.js",
-  "version": "1.2",
-  "update_title": "Realistic hardware",
+  "version": "1.3",
+  "update_title": "High scores",
   "notes": [
-    "Detailed racks, servers, switches and power strips with real port counts",
-    "Round cables that run over ceiling trays",
-    "Soft shadows and light pools in every room",
-    "High quality adds reflections and fine relief",
-    "Automatic quality steps down by itself when the picture stutters"
+    "New high-score lists: who runs the most profitable data center?",
+    "Your best daily profit in career and in endless games counts",
+    "Extra list for the fastest career through all 16 stages",
+    "The finance page shows your operating profit and your records"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
@@ -22,10 +21,17 @@
     "media/shot-3.jpg",
     "media/shot-4.jpg"
   ],
+  "score_order": "high",
+  "score_format": "points",
   "multiplayer": true,
   "max_players": 4,
   "join_param": "room",
   "folder": "client/dist",
+  "boards": [
+    { "id": "", "name": "Career: best daily profit (CHF)", "name_de": "Karriere: bester Tagesgewinn (CHF)" },
+    { "id": "endless", "name": "Endless: best daily profit (CHF)", "name_de": "Endlos: bester Tagesgewinn (CHF)", "score_order": "high", "score_format": "points" },
+    { "id": "career-days", "name": "Fastest career (in-game days)", "name_de": "Schnellste Karriere (Spieltage)", "score_order": "low", "score_format": "points" }
+  ],
   "achievements": [
     {"id": "first-server", "name": "It boots!", "name_de": "Er läuft!", "description": "Build a server that passes its self-test.", "description_de": "Baue einen Server, der den Selbsttest besteht.", "icon": "🖥️"},
     {"id": "boot-fail", "name": "No signal", "name_de": "Kein Signal", "description": "Build a server that does not boot.", "description_de": "Baue einen Server, der nicht startet.", "icon": "💥"},

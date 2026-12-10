@@ -177,6 +177,19 @@ Bilddateien. Unter «Einstellungen» lässt sich die Qualität wählen, sie wirk
 
 Nur die Kantenglättung ändert sich erst nach einem Neuladen.
 
+## Bestenlisten
+
+Das Spiel meldet Punkte über `window.toki.score` an Toki (`client/src/scores.ts`); die Listen stehen in `toki.json`.
+
+| Liste | Was zählt | Wann gemeldet |
+| --- | --- | --- |
+| Karriere: bester Tagesgewinn (Hauptliste) | Betriebsgewinn eines Spieltags in CHF: Einnahmen minus Strom, Miete, Gebühren und Strafen, ohne Einkäufe | am Ende jedes Spieltags |
+| Endlos: bester Tagesgewinn | dasselbe, in Endlos-Spielen | am Ende jedes Spieltags |
+| Schnellste Karriere | Spieltage bis alle 16 Stufen geschafft sind, weniger ist besser | beim Abschluss der letzten Stufe |
+
+Toki behält je Person das beste Ergebnis. Der Finanz-Tab im Tablet zeigt den Betriebsgewinn und die eigenen
+Rekorde. Im Tutorial und ausserhalb von Toki wird nichts gemeldet.
+
 ## Speicherstände
 
 - Der Stand ist ein versioniertes JSON (`shared/src/save.ts`, mit Migration) und liegt im `localStorage`.
@@ -188,13 +201,14 @@ Nur die Kantenglättung ändert sich erst nach einem Neuladen.
 
 ## Tests
 
-`npm test` führt gut 90 Tests aus:
+`npm test` führt knapp 100 Tests aus:
 
 - Simulation: Kompatibilität, RAID, Strom, USV, Temperatur, Netzwerk, SLA, Geld, Störungen, Speicherformat
 - Karriere: ein automatischer Spieler spielt alle 16 Stufen durch und bewacht das Tempo
   (`BOT_DIFF=3 BOT_SEED=27 npx vitest run shared/test/career.test.ts --silent=false` zeigt den Verlauf)
 - Server: Räume, Beitritt, Konflikte, Verbindungsabbruch, Wiederherstellung nach Neustart
-- Projekt: `toki.json` gegen Tokis Regeln, Achievements, vollständige Übersetzungen
+- Bestenlisten: was wann an Toki gemeldet wird
+- Projekt: `toki.json` gegen Tokis Regeln, Achievements, Bestenlisten, vollständige Übersetzungen
 
 ## Bilder neu erzeugen
 

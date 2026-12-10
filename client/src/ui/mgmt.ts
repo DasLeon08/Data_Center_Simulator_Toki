@@ -6,6 +6,7 @@ import {
 import { rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
+import { dayProfit, scores } from '../scores';
 import { ddosBox, upgradeButton } from './device';
 import { PLAYER_COLORS } from '../gfx/view';
 import { icon } from './icons';
@@ -327,10 +328,22 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(h('div', { class: 'gap' }));
     body.appendChild(h('table', { class: 't' },
       h('tr', null, h('th', null, ''), h('th', { class: 'num' }, t('fin.today')), h('th', { class: 'num' }, t('fin.yesterday'))),
-      row(t('fin.inc'), L.inc, P.inc, 1), row(t('fin.power'), L.power, P.power), row(t('fin.rent'), L.rent, P.rent), row(t('fin.fees'), L.fees, P.fees), row(t('fin.pen'), L.pen, P.pen), row(t('fin.buy'), L.buy, P.buy),
+      row(t('fin.inc'), L.inc, P.inc, 1), row(t('fin.power'), L.power, P.power), row(t('fin.rent'), L.rent, P.rent), row(t('fin.fees'), L.fees, P.fees), row(t('fin.pen'), L.pen, P.pen),
+      h('tr', { class: 'sub' }, h('td', null, t('fin.op')), h('td', { class: 'num' }, fmtNum(dayProfit(L))), h('td', { class: 'num dim', 'data-id': 'op-prev' }, fmtNum(dayProfit(P)))),
+      row(t('fin.buy'), L.buy, P.buy),
       h('tr', null, h('td', null, h('b', null, t('fin.net'))), h('td', { class: 'num ' + (net(L) < 0 ? 'bad' : 'good') }, h('b', null, fmtNum(net(L)))), h('td', { class: 'num dim' }, fmtNum(net(P))))));
     const day = ROOMS.reduce((a, r) => a + (s.rooms[r.id].owned ? r.rent : 0), 0);
     body.appendChild(h('p', { class: 'dim small' }, t('fin.fixed', { rent: fmtMoney(day), kwh: fmtMoney(C.KWH), load: fmtWatts(s.infra.load), fee: fmtMoney(UPLINK_LEVELS[s.infra.uplink].fee + (s.infra.ddosSub ? C.DDOS_SUB_FEE : 0)) })));
+    // High scores: what counts, and the player's own records.
+    if (s.mode !== 'tutorial') {
+      const rec = scores.records(), best = s.mode === 'endless' ? rec.endless : rec.career;
+      body.appendChild(h('h3', null, t('fin.board')));
+      body.appendChild(h('div', { class: 'card', 'data-id': 'board' },
+        h('div', { class: 'kv' },
+          h('span', null, t('fin.boardBest')), h('span', { class: best ? 'good' : 'dim' }, best ? fmtMoney(best.n) + ' · ' + t('hud.day', { d: best.day }) : t('fin.boardNone')),
+          s.mode === 'career' ? [h('span', null, t('fin.boardDays')), h('span', { class: rec.days ? 'good' : 'dim' }, rec.days ? t('fin.boardDaysN', { n: rec.days }) : t('fin.boardNone'))] : null),
+        h('span', { class: 'small dim' }, t(s.mode === 'endless' ? 'fin.boardHelp.endless' : 'fin.boardHelp.career'))));
+    }
     body.appendChild(h('h3', null, t('fin.loan')));
     const max = maxLoan(s);
     body.appendChild(h('div', { class: 'card' },
