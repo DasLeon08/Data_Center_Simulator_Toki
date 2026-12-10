@@ -231,7 +231,7 @@ p { margin: 6px 0; font-weight: 500; }
 .gauge .lbl { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
 .gauge .lbl .ico { color: var(--acc); }
 .gauge .lbl .ico svg { width: 14px; height: 14px; }
-.gauge b { font: 700 16px/1.3 var(--mono); color: var(--acc); background: var(--lcd); border-radius: 3px; padding: 3px 9px; text-align: right; box-shadow: inset 0 2px 4px #000, 0 1px 0 rgba(255, 255, 255, 0.1); text-shadow: 0 0 8px rgba(255, 180, 0, 0.45); white-space: nowrap; overflow: hidden; }
+.gauge b { margin-top: auto; font: 700 16px/1.3 var(--mono); color: var(--acc); background: var(--lcd); border-radius: 3px; padding: 3px 9px; text-align: right; box-shadow: inset 0 2px 4px #000, 0 1px 0 rgba(255, 255, 255, 0.1); text-shadow: 0 0 8px rgba(255, 180, 0, 0.45); white-space: nowrap; overflow: hidden; }
 .gauge b.good { color: var(--good); text-shadow: 0 0 8px rgba(93, 255, 122, 0.45); }
 .gauge b.bad { color: var(--bad); text-shadow: 0 0 8px rgba(255, 75, 58, 0.5); }
 .gauge .bar { height: 5px; }

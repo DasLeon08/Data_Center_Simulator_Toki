@@ -87,7 +87,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const on = servers.filter((v) => v.pw === 'on').length;
     const up = UPLINK_LEVELS[s.infra.uplink];
     const gauge = (ic: string, label: string, value: string, cls = '', fill = -1) => h('div', { class: 'gauge' }, h('span', { class: 'lbl' }, icon(ic), label), h('b', { class: cls }, value),
-      fill >= 0 ? h('div', { class: 'bar ' + (cls === 'bad' ? 'bad' : 'acc') }, h('i', { style: `width:${Math.round(Math.min(1, fill) * 100)}%` })) : null);
+      // Every tile has the slot of the bar, so the displays stand in one line whether or not a label wraps.
+      h('div', { class: 'bar ' + (cls === 'bad' ? 'bad' : 'acc'), style: fill >= 0 ? '' : 'visibility:hidden' }, h('i', { style: `width:${Math.round(Math.max(0, Math.min(1, fill)) * 100)}%` })));
     body.appendChild(h('div', { class: 'gauges' },
       gauge('money', t('hud.money'), fmtMoney(s.money), s.money < 0 ? 'bad' : 'good'), gauge('chart', t('hud.rate'), '+' + fmtNum(s.rate) + '/h', 'good'), gauge('rep', t('hud.rep'), Math.floor(s.rep) + ' %', '', s.rep / 100),
       gauge('server', t('mg.serversOn'), on + ' / ' + servers.length, '', servers.length ? on / servers.length : 0), gauge('power', t('hud.power'), fmtWatts(s.infra.load)),
