@@ -489,8 +489,7 @@ export const de: Record<string, string> = {
   'set.q.low': 'Niedrig',
   'set.q.med': 'Mittel',
   'set.q.high': 'Hoch',
-  'set.qualityHelp': 'Niedrig und Mittel rechnen in kleinerer Auflösung – gut für Handys. Kantenglättung ändert sich erst nach einem Neuladen.',
-  'set.sound': 'Ton',
+    'set.sound': 'Ton',
   'set.sens': 'Empfindlichkeit beim Umsehen',
   'set.invert': 'Y-Achse umkehren',
   'set.fps': 'Bildrate anzeigen',
@@ -642,4 +641,5 @@ export const de: Record<string, string> = {
   'menu.saveInfo': 'Spielstände liegen im Browser-Speicher. Auf Toki werden sie mit deinem Konto abgeglichen. Mit «Exportieren» sicherst du einen als Datei.',
   'menu.version': 'Version {v}',
   'pause.keys': 'WASD gehen · Maus umsehen · E/F/Q/R Aktionen · Tab Tablet · 1–8 Tablet-Seiten · G Markierung · Shift rennen',
+  'set.qualityHelp': '«Niedrig» und «Mittel» zeichnen einfache Oberflächen in kleinerer Auflösung – gut für Handys. «Hoch» zeigt zusätzlich Spiegelungen und feines Relief. «Automatisch» wählt passend zum Gerät und nimmt bei ruckelndem Bild zuerst die Spiegelungen, dann Auflösung zurück. Nur die Kantenglättung ändert sich erst nach einem Neuladen.',
 };

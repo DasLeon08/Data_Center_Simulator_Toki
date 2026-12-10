@@ -19,6 +19,11 @@ export interface Look {
   /** Each room has its own colour, so players can tell them apart at a glance. */
   room: Record<string, number>;
   ambient: [number, number]; hemi: [number, number, number]; sun: [number, number];
+  /**
+   * Lighting for the medium and high quality levels, where surfaces also reflect the room:
+   * `env` is the strength of that room light, `exposure` the brightness of the finished picture.
+   */
+  pbr: { ambient: number; hemi: number; sun: number; env: number; exposure: number };
   bg: number;
 }
 
@@ -31,6 +36,7 @@ export const LOOK: Look = {
   aisle: { color: 0xe3b505, glow: false },
   room: { closet: 0xf97316, roomA: 0x3b82f6, roomB: 0x22c55e, hall: 0xef4444 },
   ambient: [0xeef3ff, 1.4], hemi: [0xdfe8f5, 0x3a4048, 1.0], sun: [0xffffff, 0.8],
+  pbr: { ambient: 0.6, hemi: 0.6, sun: 1.2, env: 1.15, exposure: 1.3 },
   bg: 0x080a0d,
 };
 

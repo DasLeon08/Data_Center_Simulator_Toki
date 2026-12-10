@@ -152,6 +152,20 @@ Für eine neue Version: `version` (und `notes`) in `toki.json` anpassen, bauen, 
 | Eine Tablet-Seite direkt öffnen | 1 – 8 (oder die Werkzeugknöpfe oben rechts) | im Tablet antippen |
 | Pause, Einstellungen, Koop | Esc | Pause-Knopf |
 
+## Grafik
+
+Alle Modelle und Texturen werden beim Start im Code erzeugt (`client/src/gfx`), es gibt keine Modell- oder
+Bilddateien. Unter «Einstellungen» lässt sich die Qualität wählen, sie wirkt sofort:
+
+| Stufe | Was gezeichnet wird |
+| --- | --- |
+| Niedrig | einfache Oberflächen, halb so grosse Texturen, Auflösung höchstens 1× |
+| Mittel | volle Texturen, leuchtende LEDs, Auflösung höchstens 1,5× |
+| Hoch | zusätzlich Spiegelungen, feines Relief und Kantenglättung, Auflösung höchstens 2× |
+| Automatisch | wählt nach Gerät (PC: Hoch, Handy: Mittel oder Niedrig) und nimmt bei ruckelndem Bild selbst zurück |
+
+Nur die Kantenglättung ändert sich erst nach einem Neuladen.
+
 ## Speicherstände
 
 - Der Stand ist ein versioniertes JSON (`shared/src/save.ts`, mit Migration) und liegt im `localStorage`.

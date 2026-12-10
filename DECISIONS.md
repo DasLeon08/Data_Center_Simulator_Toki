@@ -60,6 +60,22 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Finanzdiagramm mit zwei Farben (Blau für Einnahmen, Orange für Kosten) und einem Strich für den Vortag:** das Farbpaar ist auf Unterscheidbarkeit bei Farbfehlsichtigkeit geprüft, die genauen Zahlen stehen weiterhin in der Tabelle darunter.
 - **Die Oberfläche wächst auf grossen Bildschirmen mit** (ab 1700 px Breite 125 %, ab 2400 px 160 %), damit sie in Full HD und 4K nicht verloren wirkt.
 
+## 3D-Modelle und Grafikqualität
+
+- **Modelle und Texturen entstehen weiterhin vollständig im Code, ohne zusätzliche Werkzeuge oder Modelldateien:** der Build bleibt klein und eigenständig, und es gibt nichts, das nachgeladen oder lizenziert werden müsste.
+- **Jedes Modell ist ein einziges Gitter aus Quadern mit einer gemalten Bildtafel (Atlas):** Racks mit Schienen und Höheneinheiten, Server mit Laufwerksschächten, Switches mit der echten Anzahl Ports – und trotzdem nur ein Zeichenaufruf je Modellart, darum sind es jetzt weniger Zeichenaufrufe als vorher.
+- **Kabel sind runde Schläuche, die über Kabeltrassen an der Decke laufen** statt gerader Striche quer durch den Raum: so erkennt man, was wohin führt, und die Halle sieht nach Rechenzentrum aus.
+- **Gemaltes Schattenbild statt echter Schatten:** Lichtkegel unter den Lampen, dunkle Ecken und weiche Schatten um Racks und Möbel werden in ein Bild gemalt, das beim Zeichnen fast nichts kostet – Schattenkarten wären für Handys zu teuer.
+- **Drei klar getrennte Stufen:** «Niedrig» zeichnet einfache Oberflächen mit halb so grossen Texturen, «Mittel» volle Texturen und leuchtende LEDs, «Hoch» zusätzlich Spiegelungen der Raumbeleuchtung, feines Relief und Kantenglättung – so entscheidet das Gerät, wie viel Aufwand es sich leisten kann.
+- **Spiegelungen und Relief gibt es nur auf «Hoch»:** in der Messung kosteten sie ein Mehrfaches der einfachen Schattierung, während «Niedrig» und «Mittel» damit etwa so schnell bleiben wie vor dem Umbau.
+- **Relief nur auf Racks, Geräten und Rolltor, nicht auf Boden, Wänden und Decke:** aus der Nähe sieht man es dort, auf den grossen Flächen kostete es nur Leistung.
+- **«Automatisch» misst die Bildrate und nimmt selbst zurück** – zuerst die Spiegelungen, dann schrittweise die Auflösung: damit läuft das Spiel auch dort flüssig, wo die Geräteerkennung zu optimistisch war.
+- **Ein Schritt zurück bleibt nur, wenn das Bild dadurch mindestens 12 % flüssiger wird:** ein Gerät, das die Bildrate selbst begrenzt (Stromsparmodus), soll nicht grundlos schlechter aussehen.
+- **Die Qualität wechselt sofort, ohne Neuladen** (die Szene wird neu aufgebaut); nur die Kantenglättung braucht ein Neuladen, weil der Browser sie nach dem Start nicht mehr ändern lässt.
+- **Neutrale statt filmische Farbwiedergabe bei den Spiegelungen:** Kabel- und LED-Farben tragen Information und sollen so bleiben, wie sie gemalt sind; die filmische Variante machte die Halle ausserdem zu dunkel.
+- **Eine einzige, vereinfachte Raumumgebung für alle Spiegelungen:** eine eigene je Raum wäre genauer, kostet aber Ladezeit und Speicher für einen Unterschied, den man kaum sieht.
+- **Titelbild und Screenshots werden mit fester Stufe aufgenommen** («Hoch» am PC, «Mittel» am Handy): auf dem langsamen Software-Renderer des Bildskripts würde «Automatisch» sonst zurückschalten.
+
 ## Modi und Balancing
 
 - **Das Tutorial ist ein eigenes kleines Spiel** (eigener Raum, ein vorbereiteter Auftrag, keine Störungen) und wird vor dem ersten neuen Spiel angeboten statt erzwungen; danach geht es mit dem gerade angelegten Spiel weiter.

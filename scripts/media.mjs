@@ -33,9 +33,13 @@ const url = 'http://localhost:' + srv.address().port + '/?debug';
 const save = JSON.parse(readFileSync(join(root, 'scripts/showcase-save.json'), 'utf8'));
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
 
-/** Opens the game with the showcase save loaded, in English. */
-async function open(ctxOpts) {
+/**
+ * Opens the game with the showcase save loaded, in English. The graphics quality is fixed, because on the software
+ * renderer used here the automatic level would step down: desktop pictures show "high", the phone picture "medium".
+ */
+async function open(ctxOpts, quality = 'high') {
   const ctx = await browser.newContext({ locale: 'en-US', ...ctxOpts });
+  await ctx.addInitScript((q) => localStorage.setItem('dcs.settings', JSON.stringify({ quality: q })), quality);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('page error:', e.message));
   await page.goto(url);
@@ -130,7 +134,7 @@ const desktop = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5
 
 // 5: on a phone, with stick and buttons.
 {
-  const page = await open({ ...devices['Pixel 7 landscape'] });
+  const page = await open({ ...devices['Pixel 7 landscape'] }, 'med');
   await page.evaluate(() => {
     window.stand(20.6, 12.4, 18.9, 10.4, 0.02);
   });

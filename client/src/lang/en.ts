@@ -479,8 +479,7 @@ export const en: Record<string, string> = {
   'set.q.low': 'Low',
   'set.q.med': 'Medium',
   'set.q.high': 'High',
-  'set.qualityHelp': 'Low and medium render at a lower resolution – good for phones. Anti-aliasing changes after a reload.',
-  'set.sound': 'Sound',
+    'set.sound': 'Sound',
   'set.sens': 'Look sensitivity',
   'set.invert': 'Invert Y axis',
   'set.fps': 'Show frame rate',
@@ -632,4 +631,5 @@ export const en: Record<string, string> = {
   'menu.saveInfo': 'Saves live in the browser storage. On Toki they sync with your account. Use "Export" to back one up as a file.',
   'menu.version': 'Version {v}',
   'pause.keys': 'WASD move · mouse look · E/F/Q/R actions · Tab tablet · 1–8 tablet pages · G marker · Shift run',
+  'set.qualityHelp': 'Low and medium draw simple surfaces at a lower resolution – good for phones. High adds reflections and fine relief. Automatic picks a level for your device and, when the picture stutters, first drops the reflections, then resolution. Only anti-aliasing needs a reload to change.',
 };

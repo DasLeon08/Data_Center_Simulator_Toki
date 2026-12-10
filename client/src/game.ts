@@ -38,6 +38,7 @@ export class Game {
   onSimEvent: ((ev: SimEvent) => void)[] = [];
   private last = performance.now();
   private lastRev = -1;
+  private gfxGen = 0;
   /** What the title screen shows behind the menu. */
   private demo: SimState | null = null;
   private blinkPhase = -1;
@@ -209,9 +210,11 @@ export class Game {
 
   private frame(ts: number) {
     requestAnimationFrame((x) => this.frame(x));
-    const dt = Math.min(0.1, (ts - this.last) / 1000);
+    const real = (ts - this.last) / 1000, dt = Math.min(0.1, real);
     this.last = ts;
     this.now += dt;
+    // The graphics were built anew (quality changed): show the state again.
+    if (this.gfx.gen !== this.gfxGen) { this.gfxGen = this.gfx.gen; this.lastRev = -3; }
     const ses = this.session;
     if (ses) {
       const blocked = this.ui.blocking;
@@ -275,6 +278,7 @@ export class Game {
       if (this.slowTimer <= 0) { this.slowTimer = 0.25; this.ui.tick(); }
     }
     this.gfx.render();
+    this.gfx.watch(real);
     if (settings.fps) {
       this.fpsAcc += dt; this.fpsN++;
       if (this.fpsAcc >= 0.5) { this.ui.hud.setFps(this.fpsN / this.fpsAcc); this.fpsAcc = 0; this.fpsN = 0; }

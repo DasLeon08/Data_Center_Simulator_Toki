@@ -6,14 +6,14 @@
   "controls": "PC: WASD move, mouse look, E use, F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-8 tablet pages, Esc pause. Phone (landscape): stick on the left, swipe on the right to look, big buttons for actions.",
   "category": "strategy",
   "engine": "Three.js",
-  "version": "1.1",
-  "update_title": "Industrial control room",
+  "version": "1.2",
+  "update_title": "Realistic hardware",
   "notes": [
-    "New industrial look: steel plates, amber read-outs and hazard stripes",
-    "Title screen with a live data center in the background",
-    "Tool buttons and number keys 1-8 open the tablet pages",
-    "Rooms with colour stripes, door signs and aisle markings",
-    "Finance chart, clearer alerts and goals with progress bars"
+    "Detailed racks, servers, switches and power strips with real port counts",
+    "Round cables that run over ceiling trays",
+    "Soft shadows and light pools in every room",
+    "High quality adds reflections and fine relief",
+    "Automatic quality steps down by itself when the picture stutters"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

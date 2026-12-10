@@ -2,29 +2,35 @@
 // Racks, servers, LEDs and cable segments are instanced so a full hall costs a handful of draw calls.
 import * as THREE from 'three';
 import { FIX, RACK, ROOMS, face, locPos, partOf, rackDef, rackId, unitY, unitsOf, type Loc, type Server, type SimState } from '@dcs/shared';
-import { cableColor, cablePath, pduBox, portPos, type AABB } from './layout';
-import { labelTexture, type Textures } from './textures';
+import { cableColor, cablePath, portOut, portPos, type AABB } from './layout';
+import { lit, surf, tier } from './mats';
+import { EAR, FRONT, avatarFigure, crateGeometry, looseServerGeometry, looseSwitchGeometry, partGeometry, pduGeometry, rackGeometry, serverGeometry, switchGeometry } from './models';
+import { SWITCH_MODELS, labelTexture, type Textures } from './textures';
 
-const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), COL = new THREE.Color();
-const QY = [new THREE.Quaternion(), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI)];
+const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), D = new THREE.Vector3(), COL = new THREE.Color();
+const UP = new THREE.Vector3(0, 1, 0);
+const QY = [new THREE.Quaternion(), new THREE.Quaternion().setFromAxisAngle(UP, Math.PI)];
 
 /** Instanced mesh that grows when it runs out of room. */
 class Inst {
   mesh: THREE.InstancedMesh;
   private n = 0;
-  constructor(private parent: THREE.Object3D, private geo: THREE.BufferGeometry, private mat: THREE.Material | THREE.Material[], private colored = false, cap = 64) {
+  /** `order` decides what is drawn first: things in front go first, so what they hide need not be shaded. */
+  constructor(private parent: THREE.Object3D, private geo: THREE.BufferGeometry, private mat: THREE.Material | THREE.Material[], private colored = false, cap = 64, private order = 0) {
     this.mesh = this.make(cap);
   }
   private make(cap: number) {
     const m = new THREE.InstancedMesh(this.geo, this.mat, cap);
     m.frustumCulled = false;
+    m.renderOrder = this.order;
     m.count = 0;
     if (this.colored) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
     this.parent.add(m);
     return m;
   }
   begin() { this.n = 0; }
-  add(x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, flip = false, color?: number) {
+  /** Adds one copy; `turn` is either "turned round to face north" or any rotation. */
+  add(x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, turn: boolean | THREE.Quaternion = false, color?: number) {
     if (this.n >= this.mesh.instanceMatrix.count) {
       const old = this.mesh;
       this.mesh = this.make(old.instanceMatrix.count * 2);
@@ -33,7 +39,7 @@ class Inst {
       this.parent.remove(old);
       old.dispose();
     }
-    M.compose(P.set(x, y, z), QY[flip ? 1 : 0], S.set(sx, sy, sz));
+    M.compose(P.set(x, y, z), turn === true ? QY[1] : turn === false ? QY[0] : turn, S.set(sx, sy, sz));
     this.mesh.setMatrixAt(this.n, M);
     if (color !== undefined) this.mesh.setColorAt(this.n, COL.setHex(color));
     this.n++;
@@ -47,6 +53,8 @@ class Inst {
 
 export const PLAYER_COLORS = [0x38bdf8, 0xf97316, 0x22c55e, 0xe879f9];
 const LED = { off: 0x1a1d21, green: 0x22ff66, amber: 0xffb020, red: 0xff3030, blue: 0x38a8ff };
+/** Thickness of network and power cables. */
+const NET_T = 0.011, PWR_T = 0.015;
 
 interface Avatar { g: THREE.Group; x: number; z: number; yaw: number; name: string; label: THREE.Sprite; carry: THREE.Mesh | null; carryId: string }
 interface Ping { sprite: THREE.Sprite; ring: THREE.Mesh; until: number }
@@ -55,41 +63,66 @@ export class WorldView {
   group = new THREE.Group();
   /** Attached to the camera: what the local player carries. */
   hand = new THREE.Group();
-  private racks: Inst; private servers: Record<number, Inst>; private switches: Inst; private leds: Inst; private pdus: Inst; private cables: Inst; private slots: Inst;
+  private racks: Inst; private servers: Record<number, Inst>; private switches: Record<string, Inst>; private leds: Inst; private glow: Inst | null; private pdus: Inst;
+  private cables: Inst; private joints: Inst; private plugs: Inst; private slots: Inst;
   private loose = new Map<string, THREE.Mesh>();
   private avatars = new Map<string, Avatar>();
   private pings: Ping[] = [];
   private held = new Map<string, THREE.Line>();
-  /** Arrow of the tutorial that shows where to go next. */
+  /** Arrow of the tutorial that shows where to go next, and the spot it points at. */
   private guide: THREE.Sprite | null = null;
+  guidePos: { x: number; y: number; z: number } | null = null;
   private guideY = 0;
   private highlight: THREE.LineSegments;
-  private mats: { serverBody: THREE.Material; crate: THREE.Material; part: THREE.Material };
+  private mats: { server: THREE.Material; sw: THREE.Material; crate: THREE.Material; part: THREE.Material };
+  /** Shapes of things that lie around. They are shared, so they are never disposed. */
+  private shapes: { server: Record<number, THREE.BufferGeometry>; sw: Record<string, THREE.BufferGeometry>; crate: THREE.BufferGeometry; part: THREE.BufferGeometry };
   private handItem: THREE.Mesh | null = null;
   private handId = '';
 
-  constructor(private tx: Textures, private camera: THREE.Camera) {
-    const L = (o: THREE.MeshLambertMaterialParameters) => new THREE.MeshLambertMaterial(o);
-    const side = L({ map: tx.rackSide });
-    const rackGeo = new THREE.BoxGeometry(RACK.w, RACK.h, RACK.d);
-    this.racks = new Inst(this.group, rackGeo, [side, side, L({ color: 0x15181c }), L({ color: 0x15181c }), L({ map: tx.rackFront }), side], false, 8);
-    const body = L({ color: 0x2a3037 });
-    const face1 = (u: number) => new Inst(this.group, new THREE.BoxGeometry(0.5, u * RACK.uh - 0.008, 0.07), [body, body, body, body, L({ map: tx.server[u] }), body], false, 32);
-    this.servers = { 1: face1(1), 2: face1(2), 4: face1(4) };
-    this.switches = new Inst(this.group, new THREE.BoxGeometry(0.5, RACK.uh - 0.008, 0.07), [body, body, body, body, L({ map: tx.sw }), body], false, 8);
-    this.leds = new Inst(this.group, new THREE.BoxGeometry(0.014, 0.014, 0.01), new THREE.MeshBasicMaterial(), true, 128);
-    this.pdus = new Inst(this.group, new THREE.BoxGeometry(0.06, 1.7, 0.07), L({ color: 0x3a4149 }), false, 8);
-    this.cables = new Inst(this.group, new THREE.BoxGeometry(1, 1, 1), L({}), true, 128);
+  constructor(tx: Textures, private camera: THREE.Camera) {
+    const server = surf({ map: tx.server, normalMap: tx.n.server, rough: 0.5, metal: 0.2 });
+    const sw = surf({ map: tx.sw, normalMap: tx.n.sw, rough: 0.5, metal: 0.2 });
+    this.racks = new Inst(this.group, rackGeometry(), surf({ map: tx.rack, normalMap: tx.n.rack, rough: 0.5, metal: 0.15 }), false, 8, -2);
+    this.servers = Object.fromEntries([1, 2, 4].map((u) => [u, new Inst(this.group, serverGeometry(u), server, false, 32, -4)]));
+    this.switches = Object.fromEntries(SWITCH_MODELS.map((m) => [m, new Inst(this.group, switchGeometry(m), sw, false, 8, -4)]));
+    this.leds = new Inst(this.group, new THREE.BoxGeometry(0.012, 0.012, 0.006), lit({}), true, 128);
+    this.glow = tier.fx ? new Inst(this.group, new THREE.PlaneGeometry(0.06, 0.06), lit({ map: tx.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), true, 128) : null;
+    this.pdus = new Inst(this.group, pduGeometry(), surf({ map: tx.pdu, rough: 0.6 }), false, 8, -3);
+    // Cables are thin tubes along their path, with a bead at every bend and a plug at every port.
+    const jacket = surf({ rough: 0.6 });
+    this.cables = new Inst(this.group, new THREE.CylinderGeometry(0.5, 0.5, 1, 6, 1, true), jacket, true, 128, -3);
+    this.joints = new Inst(this.group, new THREE.OctahedronGeometry(0.6, 0), jacket, true, 128, -3);
+    this.plugs = new Inst(this.group, new THREE.BoxGeometry(1, 1, 1), surf({ rough: 0.45 }), true, 64);
     const slotGeo = new THREE.PlaneGeometry(RACK.w, RACK.d).rotateX(-Math.PI / 2);
-    this.slots = new Inst(this.group, slotGeo, new THREE.MeshBasicMaterial({ map: tx.slot, transparent: true, depthWrite: false }), false, 16);
-    this.mats = { serverBody: body, crate: L({ map: tx.crate }), part: L({ map: tx.part }) };
+    this.slots = new Inst(this.group, slotGeo, lit({ map: tx.slot, transparent: true, depthWrite: false }), false, 16);
+    this.mats = { server, sw, crate: surf({ map: tx.crate, rough: 0.95 }), part: surf({ map: tx.part, rough: 0.8 }) };
+    this.shapes = {
+      server: Object.fromEntries([1, 2, 4].map((u) => [u, looseServerGeometry(u)])),
+      sw: Object.fromEntries(SWITCH_MODELS.map((m) => [m, looseSwitchGeometry(m)])),
+      crate: crateGeometry(), part: partGeometry(),
+    };
     const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
-    this.highlight = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x7dd3fc, depthTest: false, transparent: true, opacity: 0.9 }));
+    this.highlight = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x7dd3fc, depthTest: false, transparent: true, opacity: 0.9, toneMapped: false }));
     this.highlight.visible = false;
     this.highlight.renderOrder = 10;
     this.group.add(this.highlight);
     camera.add(this.hand);
     this.hand.position.set(0.26, -0.34, -0.8);
+  }
+
+  /** Frees everything this view made. Textures belong to the renderer and stay. */
+  dispose() {
+    this.camera.remove(this.hand);
+    const done = new Set<unknown>();
+    const free = (x: { dispose(): void } | null | undefined) => { if (x && !done.has(x)) { done.add(x); x.dispose(); } };
+    for (const root of [this.group, this.hand]) root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      free(m.geometry);
+      for (const mat of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) free(mat);
+      if (o instanceof THREE.Sprite) free(o.material.map);
+    });
+    for (const g of [...Object.values(this.shapes.server), ...Object.values(this.shapes.sw), this.shapes.crate, this.shapes.part]) free(g);
   }
 
   setHighlight(b: AABB | null) {
@@ -99,19 +132,25 @@ export class WorldView {
     this.highlight.scale.set(b.x1 - b.x0 + 0.02, b.y1 - b.y0 + 0.02, b.z1 - b.z0 + 0.02);
   }
 
+  /** One status light, with its glow when it is on. `f` is the side the rack faces. */
+  private led(x: number, y: number, z: number, f: number, color: number, size = 1) {
+    this.leds.add(x, y, z, size, size, 1, false, color);
+    if (this.glow && color !== LED.off) this.glow.add(x, y, z + f * 0.005, size, size, 1, f < 0, color);
+  }
+
   /** Rebuilds the instanced parts from the state. Cheap enough to run whenever the state changed. */
   sync(s: SimState, me: string, on: boolean) {
-    this.racks.begin(); this.pdus.begin(); this.leds.begin(); this.slots.begin(); this.switches.begin(); this.cables.begin();
-    for (const u of [1, 2, 4]) this.servers[u].begin();
+    const all = [this.racks, this.pdus, this.leds, this.slots, this.cables, this.joints, this.plugs, ...Object.values(this.servers), ...Object.values(this.switches)];
+    if (this.glow) all.push(this.glow);
+    for (const i of all) i.begin();
 
     for (const r of Object.values(s.racks)) {
       const d = rackDef(r.id);
       if (!d) continue;
-      const f = face(d.dir);
-      this.racks.add(d.x, RACK.h / 2, d.z - f * 0.01, 1, 1, 0.98, d.dir === 2);
-      const pb = pduBox(r.id)!;
-      this.pdus.add((pb.x0 + pb.x1) / 2, 1.05, (pb.z0 + pb.z1) / 2);
-      this.leds.add((pb.x0 + pb.x1) / 2, 1.95, pb.z0 + (f > 0 ? 0.075 : -0.005), 2, 2, 1, false, r.trip ? (on ? LED.red : LED.off) : r.ov > 0 ? LED.amber : LED.green);
+      const f = face(d.dir), px = d.x - f * 0.261;
+      this.racks.add(d.x, 0, d.z, 1, 1, 1, d.dir === 2);
+      this.pdus.add(px, 1.05, d.z + f * (RACK.d / 2 + 0.035), 1, 1, 1, d.dir === 2);
+      this.led(px, 1.865, d.z + f * (RACK.d / 2 + 0.072), f, r.trip ? (on ? LED.red : LED.off) : r.ov > 0 ? LED.amber : LED.green, 1.6);
     }
     for (const room of ROOMS) {
       if (!s.rooms[room.id]?.owned) continue;
@@ -122,49 +161,51 @@ export class WorldView {
       const d = rackDef(sv.loc.rack);
       if (!d) continue;
       const f = face(d.dir), u = unitsOf(sv.case);
-      const y = unitY(sv.loc.u, u), zf = d.z + f * (RACK.d / 2 + 0.015);
-      this.servers[u].add(d.x, y, zf, 1, 1, 1, d.dir === 2);
+      const y = unitY(sv.loc.u, u);
+      (this.servers[u] ?? this.servers[1]).add(d.x, y, d.z + f * EAR, 1, 1, 1, d.dir === 2);
       const [a, b, c] = serverLeds(sv, on);
-      const ly = y + (u * RACK.uh) / 2 - 0.022, lz = zf + f * 0.037;
-      this.leds.add(d.x + f * 0.135, ly, lz, 1, 1, 1, false, a);
-      this.leds.add(d.x + f * 0.16, ly, lz, 1, 1, 1, false, b);
-      this.leds.add(d.x + f * 0.185, ly, lz, 1, 1, 1, false, c);
+      const ly = y + (u * RACK.uh) / 2 - 0.022, lz = d.z + f * (FRONT + 0.002);
+      this.led(d.x + f * 0.135, ly, lz, f, a);
+      this.led(d.x + f * 0.16, ly, lz, f, b);
+      this.led(d.x + f * 0.185, ly, lz, f, c);
     }
     for (const sw of Object.values(s.switches)) {
       const d = rackDef(sw.rack);
       if (!d) continue;
-      const f = face(d.dir), y = unitY(sw.u), zf = d.z + f * (RACK.d / 2 + 0.015);
-      this.switches.add(d.x, y, zf, 1, 1, 1, d.dir === 2);
-      this.leds.add(d.x - f * 0.165, y + 0.022, zf + f * 0.037, 1, 1, 1, false, sw.hasPw ? LED.green : LED.off);
-      this.leds.add(d.x - f * 0.14, y + 0.022, zf + f * 0.037, 1, 1, 1, false, sw.up ? (on ? LED.blue : 0x1b5e9c) : LED.off);
+      const f = face(d.dir), y = unitY(sw.u), lz = d.z + f * (FRONT + 0.002);
+      (this.switches[sw.model] ?? this.switches.sw24x).add(d.x, y, d.z + f * EAR, 1, 1, 1, d.dir === 2);
+      this.led(d.x - f * 0.195, y + 0.018, lz, f, sw.hasPw ? LED.green : LED.off);
+      this.led(d.x - f * 0.175, y + 0.018, lz, f, sw.up ? (on ? LED.blue : 0x1b5e9c) : LED.off);
     }
-    const T = 0.016;
     for (const c of Object.values(s.cables)) {
       const pts = cablePath(s, c);
-      const col = cableColor(c);
+      if (pts.length < 2) continue;
+      const col = cableColor(c), T = c.k === 'pwr' ? PWR_T : NET_T;
       for (let i = 0; i + 1 < pts.length; i++) {
         const a = pts[i], b = pts[i + 1];
-        this.cables.add((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, Math.abs(a.x - b.x) + T, Math.abs(a.y - b.y) + T, Math.abs(a.z - b.z) + T, false, col);
+        const len = D.set(b.x - a.x, b.y - a.y, b.z - a.z).length();
+        if (len < 1e-4) continue;
+        this.cables.add((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, T, len, T, Q.setFromUnitVectors(UP, D.divideScalar(len)), col);
+        if (i > 0) this.joints.add(a.x, a.y, a.z, T, T, T, false, col);
       }
-      if (pts.length) { const a = pts[0], b = pts[pts.length - 1]; this.cables.add(a.x, a.y, a.z, 0.03, 0.03, 0.03, false, 0xd1d5db); this.cables.add(b.x, b.y, b.z, 0.03, 0.03, 0.03, false, 0xd1d5db); }
+      // A plug reaches from the port back into the front of the device.
+      for (const [end, at] of [[c.a, pts[0]], [c.b!, pts[pts.length - 1]]] as const) {
+        if (end.d.startsWith('pdu:')) continue;
+        const out = portOut(s, end);
+        if (out) this.plugs.add(at.x, at.y, at.z - out * 0.016, T + 0.006, T + 0.003, 0.038, false, c.k === 'pwr' ? 0x15181c : 0xd1d5db);
+      }
     }
-    this.racks.end(); this.pdus.end(); this.leds.end(); this.slots.end(); this.switches.end(); this.cables.end();
-    for (const u of [1, 2, 4]) this.servers[u].end();
+    for (const i of all) i.end();
     this.syncLoose(s, me);
     this.syncAvatars(s, me);
     this.syncHeldCables(s);
   }
 
   private makeLoose(kind: 'server' | 'crate' | 'part', model: string): THREE.Mesh {
-    if (kind === 'server') {
-      const u = unitsOf(model);
-      const b = this.mats.serverBody;
-      return new THREE.Mesh(new THREE.BoxGeometry(0.48, u * RACK.uh, 0.7), [b, b, b, b, new THREE.MeshLambertMaterial({ map: this.tx.server[u] }), b]);
-    }
-    if (kind === 'crate') return new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.6), this.mats.crate);
-    const p = partOf(model, 'switch');
-    if (p) { const b = this.mats.serverBody; return new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 0.3), [b, b, b, b, new THREE.MeshLambertMaterial({ map: this.tx.sw }), b]); }
-    return new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 0.3), this.mats.part);
+    if (kind === 'server') return new THREE.Mesh(this.shapes.server[unitsOf(model)] ?? this.shapes.server[1], this.mats.server);
+    if (kind === 'crate') return new THREE.Mesh(this.shapes.crate, this.mats.crate);
+    if (partOf(model, 'switch')) return new THREE.Mesh(this.shapes.sw[model] ?? this.shapes.sw.sw24x, this.mats.sw);
+    return new THREE.Mesh(this.shapes.part, this.mats.part);
   }
 
   private place(m: THREE.Mesh, s: SimState, loc: Loc, h: number, hy: number) {
@@ -190,13 +231,13 @@ export class WorldView {
     };
     for (const sv of Object.values(s.servers)) each(sv.id, 'server', sv.case, sv.loc, (unitsOf(sv.case) * RACK.uh) / 2);
     for (const it of Object.values(s.items)) each(it.id, it.kind, it.part ?? '', it.loc, it.kind === 'crate' ? 0.25 : 0.04);
-    for (const [id, m] of this.loose) if (!alive.has(id)) { this.group.remove(m); m.geometry.dispose(); this.loose.delete(id); }
+    for (const [id, m] of this.loose) if (!alive.has(id)) { this.group.remove(m); this.loose.delete(id); }
     for (const [pid, av] of this.avatars) if (av.carry && !alive.has('carry:' + pid)) { av.g.remove(av.carry); av.carry = null; av.carryId = ''; }
     if (!handId && this.handId) this.clearHand();
   }
 
   private clearHand() {
-    if (this.handItem) { this.hand.remove(this.handItem); this.handItem.geometry.dispose(); }
+    if (this.handItem) this.hand.remove(this.handItem);
     this.handItem = null; this.handId = '';
   }
 
@@ -205,17 +246,8 @@ export class WorldView {
       if (p.id === me) continue;
       let av = this.avatars.get(p.id);
       if (!av) {
-        const g = new THREE.Group();
-        const col = PLAYER_COLORS[p.col % PLAYER_COLORS.length];
-        const bodyM = new THREE.MeshLambertMaterial({ color: col });
-        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.75, 3, 8), bodyM);
-        torso.position.y = 0.78;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshLambertMaterial({ color: 0xf1c9a5 }));
-        head.position.y = 1.5;
-        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.08), new THREE.MeshLambertMaterial({ color: 0x1f2933 }));
-        visor.position.set(0, 1.52, -0.12);
-        g.add(torso, head, visor);
-        const label = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true }));
+        const g = avatarFigure(PLAYER_COLORS[p.col % PLAYER_COLORS.length], surf);
+        const label = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true, toneMapped: false }));
         label.position.y = 1.95;
         label.renderOrder = 9;
         g.add(label);
@@ -245,7 +277,7 @@ export class WorldView {
       alive.add(c.id);
       if (!this.held.has(c.id)) {
         const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(36), 3));
-        const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: cableColor(c) }));
+        const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: cableColor(c), toneMapped: false }));
         line.frustumCulled = false;
         this.held.set(c.id, line);
         this.group.add(line);
@@ -298,6 +330,7 @@ export class WorldView {
 
   /** Shows a bouncing arrow above a spot, or hides it. It is drawn through walls so it can always be found. */
   setGuide(p: { x: number; y: number; z: number } | null) {
+    this.guidePos = p;
     if (!p) { if (this.guide) this.guide.visible = false; return; }
     if (!this.guide) {
       const c = document.createElement('canvas');
@@ -308,7 +341,7 @@ export class WorldView {
       g.fill(); g.stroke();
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
-      this.guide = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, opacity: 0.95 }));
+      this.guide = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, opacity: 0.95, toneMapped: false }));
       this.guide.scale.set(0.34, 0.34, 1);
       this.guide.renderOrder = 12;
       this.group.add(this.guide);
@@ -322,11 +355,11 @@ export class WorldView {
   ping(name: string, col: number, x: number, y: number, z: number, now: number) {
     const hex = PLAYER_COLORS[col % PLAYER_COLORS.length];
     const l = labelTexture('◉ ' + name, '#' + hex.toString(16).padStart(6, '0'));
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: l.tex, depthTest: false, transparent: true }));
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: l.tex, depthTest: false, transparent: true, toneMapped: false }));
     sprite.scale.set(0.2 * l.aspect, 0.2, 1);
     sprite.position.set(x, y + 0.3, z);
     sprite.renderOrder = 11;
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.09, 0.13, 20), new THREE.MeshBasicMaterial({ color: hex, depthTest: false, transparent: true, side: THREE.DoubleSide }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.09, 0.13, 20), lit({ color: hex, depthTest: false, transparent: true, side: THREE.DoubleSide }));
     ring.position.set(x, y, z);
     ring.renderOrder = 11;
     this.group.add(sprite, ring);

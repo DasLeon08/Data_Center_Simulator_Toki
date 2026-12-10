@@ -53,18 +53,30 @@ export function portPos(s: SimState, end: CableEnd, k: 'pwr' | 'net'): Vec3 | nu
   const z = d.z + f * (RACK.d / 2 + 0.06);
   if (k === 'pwr') return { x: d.x - f * 0.21, y: y - 0.012, z };
   if (sv) return { x: d.x + f * 0.21, y: y - 0.012, z };
+  // Switch ports sit in two rows, one above the other, as painted on the switch front.
   const n = partOf(sw!.model, 'switch')?.ports ?? 8;
-  return { x: d.x + f * (-0.15 + 0.3 * (end.p / Math.max(1, n - 1))), y: y - 0.005 + (end.p % 2) * 0.014, z };
+  const cols = Math.ceil(n / 2), pitch = Math.min(0.026, 0.3 / Math.max(1, cols - 1));
+  return { x: d.x + f * (Math.floor(end.p / 2) - (cols - 1) / 2) * pitch, y: y - 0.005 + (end.p % 2) * 0.014, z };
 }
 
-function riser(s: SimState, end: CableEnd, at: Vec3): Vec3 {
+/** The direction along z in which a plug sticks out of its port (0 when the device is gone). */
+export function portOut(s: SimState, end: CableEnd): number {
+  if (end.d === 'router') return -1;
+  const sv = s.servers[end.d];
+  const rack = end.d.startsWith('pdu:') ? end.d.slice(4) : sv?.loc.t === 'rack' ? sv.loc.rack : s.switches[end.d]?.rack;
+  const d = rack ? rackDef(rack) : null;
+  return d ? face(d.dir) : 0;
+}
+
+/** Where the cable of a port turns upwards: cables of one rack run up side by side in front of its right post. */
+function riser(s: SimState, end: CableEnd, at: Vec3, id: string): Vec3 {
   if (end.d === 'router') return { x: at.x, y: at.y, z: at.z - 0.03 };
   const sv = s.servers[end.d];
   const rack = sv?.loc.t === 'rack' ? sv.loc.rack : s.switches[end.d]?.rack;
   const d = rack ? rackDef(rack) : null;
   if (!d) return at;
-  const f = face(d.dir);
-  return { x: d.x + f * 0.285, y: at.y, z: d.z + f * (RACK.d / 2 + 0.075) };
+  const f = face(d.dir), h = hash(id);
+  return { x: d.x + f * (0.285 - (h % 2) * 0.013), y: at.y, z: d.z + f * (RACK.d / 2 + 0.075 + ((h >> 1) % 4) * 0.013) };
 }
 
 function hash(id: string): number {
@@ -72,6 +84,9 @@ function hash(id: string): number {
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
   return Math.abs(h);
 }
+
+/** Top of the rungs of the cable trays above the rack fronts. */
+export const TRAY_Y = 2.16;
 
 /** Corner points of a plugged cable. Every segment runs along one axis. */
 export function cablePath(s: SimState, c: Cable): Vec3[] {
@@ -82,11 +97,14 @@ export function cablePath(s: SimState, c: Cable): Vec3[] {
     const [dev, pdu] = c.a.d.startsWith('pdu:') ? [B, A] : [A, B];
     return [dev, { x: pdu.x, y: dev.y, z: dev.z }];
   }
-  const ra = riser(s, c.a, A), rb = riser(s, c.b, B);
+  const ra = riser(s, c.a, A, c.id), rb = riser(s, c.b, B, c.id);
+  // A cable leaves its port straight ahead before it bends towards the riser.
+  const a1 = { x: A.x, y: A.y, z: ra.z }, b1 = { x: B.x, y: B.y, z: rb.z };
   const sameRack = Math.abs(ra.x - rb.x) < 0.01 && Math.abs(ra.z - rb.z) < 0.01;
-  if (sameRack) return [A, { x: ra.x, y: A.y, z: ra.z }, { x: ra.x, y: B.y, z: ra.z }, { x: B.x, y: B.y, z: ra.z }];
-  const tray = 2.2 + (hash(c.id) % 9) * 0.025;
-  return [A, { x: ra.x, y: A.y, z: ra.z }, { x: ra.x, y: tray, z: ra.z }, { x: rb.x, y: tray, z: ra.z }, { x: rb.x, y: tray, z: rb.z }, { x: rb.x, y: B.y, z: rb.z }, { x: B.x, y: B.y, z: rb.z }];
+  if (sameRack) return [A, a1, { x: ra.x, y: A.y, z: ra.z }, { x: ra.x, y: B.y, z: ra.z }, b1, B];
+  // Between racks the cables lie on the tray above the fronts (see the ladder trays in building.ts).
+  const tray = TRAY_Y + 0.02 + (hash(c.id) % 3) * 0.013;
+  return [A, a1, { x: ra.x, y: A.y, z: ra.z }, { x: ra.x, y: tray, z: ra.z }, { x: rb.x, y: tray, z: ra.z }, { x: rb.x, y: tray, z: rb.z }, { x: rb.x, y: B.y, z: rb.z }, b1, B];
 }
 
 const NET_COLORS = [0x3b82f6, 0xfacc15, 0x22c55e, 0xa855f7, 0xe5e7eb, 0x06b6d4];
