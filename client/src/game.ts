@@ -42,6 +42,7 @@ export class Game {
   private promptTimer = 0;
   private sentPos = '';
   private wasLocked = false;
+  private lastAlarm = -99;
   private fpsAcc = 0;
   private fpsN = 0;
   now = 0;
@@ -219,6 +220,7 @@ export class Game {
       this.promptTimer -= dt;
       if (this.promptTimer <= 0) { this.promptTimer = 0.08; this.refreshPrompt(); }
       this.gfx.view.frame(s, ses.me, dt, this.now);
+      this.gfx.setMood(s.infra.grid ? 1 : 0, dt);
       this.slowTimer -= dt;
       if (this.slowTimer <= 0) {
         this.slowTimer = 0.25;
@@ -229,11 +231,15 @@ export class Game {
         const room = roomAt(this.player.x, this.player.z);
         const heat = room ? s.rooms[room.id]?.heat ?? 0 : 0;
         audio.setFan(Math.min(1, heat / 4000) * 0.8 + (heat > 0 ? 0.2 : 0));
+        // A quiet repeating alarm while something is acutely wrong.
+        const acute = !s.infra.grid || Object.values(s.rooms).some((r) => r.owned && r.temp >= C.T_THROTTLE) || Object.values(s.incidents).some((i) => i.k === 'ddos' && i.ph === 1 && !i.scrub && !s.infra.ddosSub);
+        if (acute && this.now - this.lastAlarm > 6 && !paused) { this.lastAlarm = this.now; audio.play('alarm', 0.35); }
       }
       for (const f of this.onFrame) f(dt);
     } else {
       // Menu background: a slow turn through the start room.
       const cam = this.gfx.camera;
+      this.gfx.setMood(1, dt);
       cam.position.set(3.4, 1.9, 3.6);
       cam.rotation.set(-0.12, this.now * 0.06 + 2.4, 0);
       this.slowTimer -= dt;

@@ -7,6 +7,7 @@ import { rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
 import { ddosBox, upgradeButton } from './device';
+import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
 import type { UI } from './ui';
@@ -40,11 +41,11 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       const send = (c: Cmd) => { ses.send(c); ui.renderNow(); };
       const tabBtn = (id: MgmtTab, n = 0, bad = false) => h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'data-id': 'tab-' + id, onclick: () => { tab = id; ui.renderNow(); } }, t('mg.tab.' + id), n ? h('span', { class: 'badge' + (bad ? ' bad' : '') }, n) : null);
       const open = Object.values(s.contracts).filter((c) => !c.server).length;
-      const tabs: HTMLElement[] = [tabBtn('over'), tabBtn('jobs', Object.keys(s.offers).length + open, open > 0), tabBtn('shop', Object.keys(s.orders).length), tabBtn('research'), tabBtn('build'), tabBtn('money')];
+      const tabs: HTMLElement[] = [tabBtn('over', faultRows(s, send).length, true), tabBtn('jobs', Object.keys(s.offers).length + open, open > 0), tabBtn('shop', Object.keys(s.orders).length), tabBtn('research'), tabBtn('build'), tabBtn('money')];
       if (s.mode === 'career') tabs.push(tabBtn('career'));
       if (ses.code) tabs.push(tabBtn('team', Object.values(s.players).filter((p) => p.on).length));
       body.appendChild(h('div', { class: 'tabs' }, tabs));
-      if (tab === 'over') overview(body, s);
+      if (tab === 'over') overview(body, s, send);
       else if (tab === 'jobs') jobs(body, s, send);
       else if (tab === 'shop') shop(body, s, send);
       else if (tab === 'research') research(body, s, send);
@@ -57,7 +58,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   // ------------------------------------------------------------------ overview
 
-  function overview(body: HTMLElement, s: SimState) {
+  function overview(body: HTMLElement, s: SimState, sendCmd: (c: Cmd) => void) {
     const servers = Object.values(s.servers).filter((v) => v.loc.t === 'rack');
     const on = servers.filter((v) => v.pw === 'on').length;
     const up = UPLINK_LEVELS[s.infra.uplink];
@@ -66,6 +67,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       stat(t('hud.money'), fmtMoney(s.money), s.money < 0 ? 'bad' : ''), stat(t('hud.rate'), fmtMoney(s.rate) + '/h', 'good'), stat(t('hud.rep'), Math.floor(s.rep) + ' / 100'),
       stat(t('mg.serversOn'), on + ' / ' + servers.length), stat(t('hud.power'), fmtWatts(s.infra.load)), stat(t('hud.net'), fmtMbps(s.infra.wan) + ' / ' + fmtMbps(up.mbps), s.infra.wan > up.mbps ? 'bad' : ''),
     ));
+    const faults = faultList(s, sendCmd);
+    if (faults) body.append(h('h3', null, t('mg.faults')), faults);
     body.appendChild(h('h3', null, t('mg.rooms')));
     const rt = h('table', { class: 't' }, h('tr', null, h('th', null, t('mg.room')), h('th', { class: 'num' }, t('hud.temp')), h('th', { class: 'num' }, t('dev.heat')), h('th', { class: 'num' }, t('mg.cooling')), h('th', { class: 'num' }, 'Racks')));
     for (const r of ROOMS) {
@@ -91,7 +94,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         h('td', { class: bad ? 'bad' : v.pw === 'on' ? '' : 'dim' }, state + (rs === 'degraded' || rs === 'rebuild' ? ' · ' + t('raid.' + rs) : '') + (v.fanBad ? ' · ' + t('al.fanShort') : '') + (v.psuBad ? ' · ' + t('al.psuShort') : '')),
         h('td', { class: 'small dim' }, specLine(v)), h('td', null, c ? c.cust : '–'),
         h('td', { class: 'num ' + (c ? (v.q >= 0.9 ? 'good' : v.q > 0 ? 'warn' : 'bad') : 'dim') }, c ? Math.round(v.q * 100) + ' %' : '–'),
-        h('td', { class: 'num' }, ipmi ? btn(t('a.screen'), () => ui.openServer(v.id), { cls: 'small' }) : null)));
+        h('td', { class: 'num nowrap' }, ipmi ? [btn('⏻', () => sendCmd({ c: 'power', server: v.id, on: v.pw === 'off' }), { cls: 'small ' + (v.pw === 'off' ? 'good' : ''), title: t(v.pw === 'off' ? 'srv.on' : 'srv.shutdown'), disabled: v.pw === 'down' }), ' ', btn(t('a.screen'), () => ui.openServer(v.id), { cls: 'small' })] : null)));
     }
     body.appendChild(st);
     if (!ipmi) body.appendChild(h('p', { class: 'dim small' }, t('mg.ipmiHint')));

@@ -64,6 +64,11 @@ export class Building {
 
   private staticColliders: Collider[] = [];
 
+  /** Ceiling light panels: 1 bright, 0 dim red emergency light. */
+  setLights(m: number) {
+    (this.mats.light as THREE.MeshBasicMaterial).color.setRGB(0.55 + 0.41 * m, 0.1 + 0.87 * m, 0.08 + 0.92 * m);
+  }
+
   private rebuild(s: SimState, owned: string[]) {
     for (const c of [...this.group.children]) {
       this.group.remove(c);
