@@ -146,6 +146,20 @@ describe('co-op conflicts', () => {
     expect(t.toasts()).toContain('r.too_far');
   });
 
+  it('server screens need the player at the machine until remote management is researched', () => {
+    const t = setup();
+    const id = t.build();
+    t.rackIt(id);
+    // Another room: the closet rack is out of reach.
+    t.cmd({ c: 'move', x: 20, z: 15, yaw: 0, pitch: 0 });
+    expect(t.cmd({ c: 'power', server: id, on: true })).toBe(false);
+    expect(t.toasts()).toContain('r.need_ipmi');
+    t.s.research.done.push('ipmi');
+    expect(t.cmd({ c: 'power', server: id, on: true })).toBe(true);
+    t.run(15);
+    expect(t.cmd({ c: 'setRaid', server: id, level: 'raid1' })).toBe(true);
+  });
+
   it('ignores malformed and hostile input', () => {
     const t = setup();
     const before = JSON.stringify(t.s);

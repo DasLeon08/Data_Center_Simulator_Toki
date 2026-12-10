@@ -1,0 +1,141 @@
+// Detail panels of the infrastructure: switch, PDU, uplink router, cooling unit and UPS.
+import { C, COOL_LEVELS, PDU_LEVELS, ROOM, UPLINK_LEVELS, UPS_LEVELS, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState } from '@dcs/shared';
+import { rackLabel } from '../actions';
+import { btn, fmtDur, fmtMbps, fmtMoney, fmtWatts, h } from '../dom';
+import { t } from '../i18n';
+import { devName, portSpeed } from './parts';
+import type { UI } from './ui';
+
+export type DeviceRef = { k: 'switch' | 'pdu' | 'router' | 'cooler' | 'ups'; id: string };
+
+const meter = (v: number, max: number) => {
+  const p = max > 0 ? Math.min(1, v / max) : 0;
+  return h('div', { class: 'meter ' + (p > 0.95 ? 'bad' : p > 0.8 ? 'warn' : 'good') }, h('i', { style: `width:${Math.round(p * 100)}%` }));
+};
+
+/** The reason an upgrade is not possible right now, or null. */
+function upgradeBlock(s: SimState, what: 'cool' | 'ups' | 'uplink' | 'pdu', next: number, price: number): string | null {
+  const cap = stageOf(s);
+  if (what === 'cool' && next > cap.cool) return t('r.need_stage');
+  if (what === 'ups' && next > cap.ups) return t('r.need_stage');
+  if (what === 'uplink' && next > cap.uplink) return t('r.need_stage');
+  if (what === 'cool' && next >= 3 && !s.research.done.includes('cool2')) return t('r.need_research');
+  if (what === 'ups' && next >= 3 && !s.research.done.includes('ups2')) return t('r.need_research');
+  if (what === 'pdu' && !s.research.done.includes('pdu2')) return t('r.need_research');
+  if (price > s.money) return t('r.no_money');
+  return null;
+}
+
+export function upgradeButton(s: SimState, send: (c: Cmd) => void, what: 'cool' | 'ups' | 'uplink' | 'pdu', target: string | undefined, next: number, price: number, label: string): HTMLElement {
+  const why = upgradeBlock(s, what, next, price);
+  return h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, label), why ? h('div', { class: 'small warn' }, why) : null),
+    btn(t('dev.upgrade', { n: fmtMoney(price) }), () => send({ c: 'upgrade', what, target }), { cls: 'primary', disabled: !!why, id: 'up-' + what }));
+}
+
+export function openDevice(ui: UI, d: DeviceRef) {
+  const game = ui.game;
+  const title = d.k === 'switch' ? 'Switch' : d.k === 'pdu' ? t('o.pdu') + ' · ' + t('o.rack', { n: rackLabel(d.id) }) : d.k === 'router' ? t('o.router') : d.k === 'cooler' ? t('o.cooler') + ' · ' + t('room.' + d.id) : t('o.ups');
+  ui.show({
+    id: 'device', title,
+    render: (body) => {
+      const ses = game.session;
+      if (!ses) return;
+      const s = ses.state;
+      const send = (c: Cmd) => { ses.send(c); ui.renderNow(); };
+      const cablesAt = (dev: string, k: 'pwr' | 'net') => Object.values(s.cables).filter((c) => c.k === k && c.b && (c.a.d === dev || c.b.d === dev));
+      const other = (c: Cable, dev: string) => (c.a.d === dev ? c.b!.d : c.a.d);
+      const portOf = (c: Cable, dev: string) => (c.a.d === dev ? c.a.p : c.b!.p);
+      const portList = (dev: string, k: 'pwr' | 'net', n: number, info: (o: string) => string, lit: (o: string) => boolean) => {
+        const el = h('div', { class: 'ports' });
+        const cs = cablesAt(dev, k);
+        for (let i = 0; i < n; i++) {
+          const c = cs.find((x) => portOf(x, dev) === i);
+          const o = c ? other(c, dev) : '';
+          el.appendChild(h('div', { class: 'port' }, h('span', { class: 'led' + (c && lit(o) ? ' on' : c ? ' warn' : '') }), h('span', { class: 'dim' }, String(i + 1)),
+            h('span', { class: 'grow' }, c ? devName(s, o) : '–', c ? h('div', { class: 'small dim' }, info(o)) : null),
+            c ? btn('✕', () => send({ c: 'unplug', cable: c.id }), { cls: 'small ghost', title: t('dev.unplug') }) : null));
+        }
+        return el;
+      };
+
+      if (d.k === 'switch') {
+        const sw = s.switches[d.id];
+        if (!sw) { ui.close(); return; }
+        const m = partOf(sw.model, 'switch')!;
+        body.append(
+          h('div', { class: 'row' }, h('b', null, m.name), h('span', { class: 'tag ' + (sw.hasPw ? 'good' : 'bad') }, sw.hasPw ? t('dev.powered') : t('o.noPower')), h('span', { class: 'tag ' + (sw.up ? 'good' : 'warn') }, sw.up ? t('o.linkUp') : t('o.noUplink'))),
+          h('p', { class: 'dim small' }, t('dev.switchHelp')),
+          portList(sw.id, 'net', m.ports, (o) => fmtMbps(Math.min(m.mbps, portSpeed(s, o))), (o) => sw.hasPw && (o === 'router' || !!s.switches[o]?.hasPw || s.servers[o]?.pw === 'on')),
+        );
+      } else if (d.k === 'pdu') {
+        const rack = s.racks[d.id];
+        if (!rack) { ui.close(); return; }
+        const lvl = PDU_LEVELS[rack.pdu];
+        body.append(
+          h('div', { class: 'row' }, h('span', { class: 'grow' }, meter(rack.load, lvl.cap)), h('b', { class: rack.load > lvl.cap ? 'bad' : '' }, Math.round(rack.load) + ' / ' + lvl.cap + ' W')),
+          rack.trip ? h('div', { class: 'row', style: 'margin:8px 0' }, h('span', { class: 'bad grow' }, t('dev.tripped')), btn(t('a.breaker'), () => send({ c: 'breaker', rack: rack.id }), { cls: 'danger', id: 'breaker' }))
+            : rack.ov > 0 ? h('p', { class: 'bad' }, t('al.over', { r: rackLabel(rack.id), t: fmtDur(C.PDU_TRIP_AFTER - rack.ov) })) : h('p', { class: 'dim small' }, t('dev.pduHelp')),
+          portList('pdu:' + rack.id, 'pwr', lvl.outlets, (o) => (s.servers[o] ? Math.round(s.servers[o].draw) + ' W' : (partOf(s.switches[o]?.model, 'switch')?.watts ?? 0) + ' W'), (o) => !rack.trip && (s.servers[o]?.hasPw || !!s.switches[o]?.hasPw)),
+        );
+        const next = PDU_LEVELS[rack.pdu + 1];
+        if (next) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'pdu', rack.id, rack.pdu + 1, next.price, t('dev.pduNext', { o: next.outlets, w: next.cap })));
+      } else if (d.k === 'router') {
+        const lvl = UPLINK_LEVELS[s.infra.uplink];
+        body.append(
+          h('div', { class: 'row' }, h('span', null, t('dev.bandwidth')), h('span', { class: 'grow' }, meter(s.infra.wan, lvl.mbps)), h('b', { class: s.infra.wan > lvl.mbps ? 'bad' : '' }, fmtMbps(s.infra.wan) + ' / ' + fmtMbps(lvl.mbps))),
+          s.infra.wan > lvl.mbps ? h('p', { class: 'bad' }, t('dev.wanOver')) : h('p', { class: 'dim small' }, t('dev.routerHelp')),
+          portList('router', 'net', lvl.ports, (o) => fmtMbps(Math.min(lvl.mbps, portSpeed(s, o))), (o) => !!s.switches[o]?.hasPw || s.servers[o]?.pw === 'on'),
+          h('div', { class: 'gap' }),
+        );
+        const next = UPLINK_LEVELS[s.infra.uplink + 1];
+        if (next) body.append(upgradeButton(s, send, 'uplink', undefined, s.infra.uplink + 1, next.price, t('dev.uplinkNext', { s: fmtMbps(next.mbps), p: next.ports, f: fmtMoney(next.fee) })));
+        body.append(h('h3', null, t('dev.ddos')), ddosBox(s, send));
+      } else if (d.k === 'cooler') {
+        const room = s.rooms[d.id];
+        const def = ROOM[d.id];
+        if (!room || !def) { ui.close(); return; }
+        const lvl = COOL_LEVELS[room.cool];
+        const cap = lvl.cap * (s.research.done.includes('contain') ? 1.3 : 1);
+        body.append(
+          h('div', { class: 'row' }, h('span', null, t('dev.heat')), h('span', { class: 'grow' }, meter(room.heat, cap)), h('b', null, fmtWatts(room.heat) + ' / ' + fmtWatts(cap))),
+          h('div', { class: 'kv', style: 'margin:8px 0' },
+            h('span', null, t('hud.temp')), h('span', { class: room.temp >= C.T_THROTTLE ? 'bad' : room.temp >= 30 ? 'warn' : 'good' }, room.temp.toFixed(1) + ' °C'),
+            h('span', null, t('dev.level')), h('span', null, room.cool + ' / ' + def.maxCool),
+            h('span', null, t('dev.limits')), h('span', null, t('dev.limitsV', { a: C.T_THROTTLE, b: C.T_SHUTDOWN })),
+          ),
+          room.coolBad === 1 ? h('div', { class: 'row' }, h('span', { class: 'warn grow' }, t('dev.coolWarn')), btn(t('a.service', { n: fmtMoney(C.REPAIR_COST) }), () => send({ c: 'repair', room: room.id }), { cls: 'primary', id: 'repair' }))
+            : room.coolBad === 2 ? h('div', { class: 'row' }, h('span', { class: 'bad grow' }, t('dev.coolFail')), btn(t('a.repair', { n: fmtMoney(C.REPAIR_COST) }), () => send({ c: 'repair', room: room.id }), { cls: 'danger', id: 'repair' }))
+              : room.coolBad === 3 ? h('p', { class: 'warn' }, t('al.coolRepair', { room: t('room.' + room.id), t: fmtDur(room.fix) })) : h('p', { class: 'dim small' }, t('dev.coolHelp')),
+        );
+        const next = COOL_LEVELS[room.cool + 1];
+        if (next && room.cool < def.maxCool) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'cool', room.id, room.cool + 1, next.price, t('dev.coolNext', { w: fmtWatts(next.cap) })));
+      } else {
+        const lvl = UPS_LEVELS[s.infra.ups];
+        if (s.infra.ups === 0) body.append(h('p', null, t('dev.noUps')));
+        else body.append(
+          h('div', { class: 'row' }, h('span', null, t('dev.upsLoad')), h('span', { class: 'grow' }, meter(s.infra.itLoad, lvl.cap)), h('b', { class: s.infra.itLoad > lvl.cap ? 'bad' : '' }, fmtWatts(s.infra.itLoad) + ' / ' + fmtWatts(lvl.cap))),
+          h('div', { class: 'row', style: 'margin-top:6px' }, h('span', null, t('dev.battery')), h('span', { class: 'grow' }, h('div', { class: 'meter good' }, h('i', { style: `width:${Math.round((s.infra.upsWm / lvl.wm) * 100)}%` }))), h('b', null, Math.round((s.infra.upsWm / lvl.wm) * 100) + ' %')),
+          h('div', { class: 'kv', style: 'margin:8px 0' },
+            h('span', null, t('dev.runtime')), h('span', null, s.infra.itLoad > 0 ? fmtDur(upsRuntime(s)) : '∞'),
+            h('span', null, t('dev.grid')), h('span', { class: s.infra.grid ? 'good' : 'bad' }, s.infra.grid ? t('dev.gridOk') : t('dev.gridDown')),
+          ),
+          s.infra.upsTrip ? h('p', { class: 'bad' }, t('t.upsTrip')) : s.infra.itLoad > lvl.cap ? h('p', { class: 'bad' }, t('dev.upsOver')) : h('p', { class: 'dim small' }, t('dev.upsHelp')),
+        );
+        const next = UPS_LEVELS[s.infra.ups + 1];
+        if (next) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'ups', undefined, s.infra.ups + 1, next.price, t(s.infra.ups === 0 ? 'dev.upsBuy' : 'dev.upsNext', { w: fmtWatts(next.cap), m: Math.round(next.wm / next.cap) })));
+      }
+    },
+  });
+}
+
+/** DDoS counter-measures: protection subscription and one-off traffic scrubbing. */
+export function ddosBox(s: SimState, send: (c: Cmd) => void): HTMLElement {
+  const attack = Object.values(s.incidents).find((i) => i.k === 'ddos' && i.ph === 1);
+  const has = s.research.done.includes('ddos');
+  return h('div', { class: 'col' },
+    attack ? h('div', { class: 'row' }, h('span', { class: 'bad grow' }, t('al.ddos', { c: s.contracts[attack.target]?.cust ?? '', t: fmtDur(attack.until - s.time) }) + (attack.scrub || s.infra.ddosSub ? ' ' + t('al.filtered') : '')),
+      btn(t('dev.scrub', { n: fmtMoney(C.SCRUB_PRICE) }), () => send({ c: 'ddos', a: 'scrub' }), { cls: 'danger', disabled: attack.scrub || s.infra.ddosSub || C.SCRUB_PRICE > s.money, id: 'scrub' })) : h('span', { class: 'dim small' }, t('dev.noAttack')),
+    h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, t('dev.ddosSub')), h('div', { class: 'small dim' }, has ? t('dev.ddosSubHelp', { n: fmtMoney(C.DDOS_SUB_FEE) }) : t('r.need_research'))),
+      btn(s.infra.ddosSub ? t('ui.on') : t('ui.off'), () => send({ c: 'ddos', a: s.infra.ddosSub ? 'unsub' : 'sub' }), { cls: s.infra.ddosSub ? 'on' : '', disabled: !has, id: 'ddos-sub' })),
+    h('p', { class: 'dim small' }, t('dev.ddosThrottle')));
+}

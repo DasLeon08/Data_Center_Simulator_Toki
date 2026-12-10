@@ -108,6 +108,10 @@ export class Sim {
   private near(pl: Player, pos: Vec3 | null, r = C.REACH): boolean {
     return !!pos && Math.hypot(pl.x - pos.x, pl.z - pos.z) <= r;
   }
+  /** Server screens are used at the machine; managing from elsewhere needs the remote management research. */
+  private atServer(pl: Player, sv: Server): boolean {
+    return this.has('ipmi') || this.near(pl, devPos(this.s, sv.id));
+  }
   private cablesOf(dev: string): Cable[] {
     return Object.values(this.s.cables).filter((c) => c.a.d === dev || c.b?.d === dev);
   }
@@ -533,6 +537,7 @@ export class Sim {
       case 'power': {
         const sv = s.servers[cmd.server];
         if (!sv || sv.loc.t !== 'rack') return 'not_in_rack';
+        if (!this.atServer(pl, sv)) return 'need_ipmi';
         if (cmd.on) {
           if (sv.pw !== 'off') return;
           if (!this.powered(sv.id)) return 'no_power';
@@ -549,6 +554,7 @@ export class Sim {
       case 'setRaid': {
         const sv = s.servers[cmd.server];
         if (!sv || sv.pw !== 'on') return 'not_running';
+        if (!this.atServer(pl, sv)) return 'need_ipmi';
         if (sv.job) return 'busy';
         if ((cmd.level === 'raid5' || cmd.level === 'raid10') && !this.has('raid5')) return 'need_research';
         const info = raidInfo(cmd.level, sv.disks.map((d) => partOf(d.p, 'disk')?.tb ?? 0));
@@ -561,6 +567,7 @@ export class Sim {
       case 'installOs': {
         const sv = s.servers[cmd.server];
         if (!sv || sv.pw !== 'on') return 'not_running';
+        if (!this.atServer(pl, sv)) return 'need_ipmi';
         if (sv.job) return 'busy';
         if (!sv.raid || sv.lost) return 'need_raid';
         const os = OS_LIST.find((o) => o.id === cmd.os);
@@ -575,6 +582,7 @@ export class Sim {
       case 'installSvc': {
         const sv = s.servers[cmd.server];
         if (!sv || sv.pw !== 'on') return 'not_running';
+        if (!this.atServer(pl, sv)) return 'need_ipmi';
         if (sv.job) return 'busy';
         if (!sv.os || sv.lost) return 'need_os';
         if (!SERVICES.includes(cmd.svc) || !osSupports(sv.os, cmd.svc)) return 'os_no_svc';

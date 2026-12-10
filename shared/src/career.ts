@@ -1,4 +1,5 @@
 // Research tree, career stages and their goals.
+import ACH_DATA from './achievements.json';
 import { specs } from './build';
 import type { IncidentKind, RoomId, ServiceId, SimState } from './types';
 
@@ -155,3 +156,7 @@ export const ACHIEVEMENTS = [
   'full-rack', 'tutorial-done', 'coop', 'full-house', 'rep-50', 'rep-90', 'millionaire', 'stage-3', 'stage-6', 'stage-9',
   'stage-12', 'career-done', 'research-all', 'clean-week', 'the-hall', 'ten-contracts', 'storage-100',
 ] as const;
+
+/** Names and descriptions of the achievements; the same data goes into toki.json. */
+export interface AchievementInfo { id: string; icon: string; name: string; name_de: string; description: string; description_de: string }
+export const ACHIEVEMENT_INFO: AchievementInfo[] = ACH_DATA;

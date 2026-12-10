@@ -1,5 +1,5 @@
 // Glue between session, 3D view, input and interface. Owns the frame loop.
-import { C, roomAt, type SimEvent } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, C, roomAt, type SimEvent } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { fmtMoney } from './dom';
@@ -140,6 +140,14 @@ export class Game {
     return hasKey(key) ? t(key, q) : t('r.generic');
   }
 
+  /** Reports an achievement to Toki and shows it. Toki ignores repeats. */
+  achievement(id: string) {
+    toki.achievement(id);
+    const a = ACHIEVEMENT_INFO.find((x) => x.id === id);
+    if (a) this.ui.toast(a.icon + ' ' + t('hud.ach') + ': ' + (settings.lang === 'de' ? a.name_de : a.name), 'good');
+    audio.play('good', 0.7);
+  }
+
   private handleEvent(ev: SimEvent) {
     const ses = this.session;
     if (!ses) return;
@@ -150,10 +158,7 @@ export class Game {
         audio.play(ev.id, Math.max(0, 1 - d / 22));
         break;
       }
-      case 'ach':
-        toki.achievement(ev.id);
-        this.ui.toast('🏆 ' + t('ach.' + ev.id), 'good');
-        break;
+      case 'ach': this.achievement(ev.id); break;
       case 'ping': {
         const p = ses.state.players[ev.pid];
         if (p) this.gfx.view.ping(p.name, p.col, ev.x, ev.y, ev.z, this.now);

@@ -3,7 +3,10 @@ import { btn, clear, h } from '../dom';
 import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
+import { openBench } from './bench';
+import { openDevice, type DeviceRef } from './device';
 import { Hud } from './hud';
+import { openServer } from './server';
 
 export interface PanelDef {
   id: string;
@@ -26,6 +29,7 @@ export class UI {
   private body: HTMLElement | null = null;
   private pointerDown = false;
   private lastRender = 0;
+  private lastHtml = '';
 
   constructor(public game: Game) {
     this.root = document.getElementById('ui')!;
@@ -51,7 +55,9 @@ export class UI {
     const head = h('div', { class: 'panel-head' }, h('div', { class: 'panel-title' }, def.title), def.sticky ? null : btn('✕', () => this.close(), { cls: 'ghost close', title: t('ui.close') }));
     this.host.appendChild(h('div', { class: 'panel ' + (def.wide ? 'wide ' : '') + (def.cls ?? ''), 'data-panel': def.id }, head, this.body));
     this.host.style.display = 'flex';
+    this.root.classList.add('has-panel');
     this.game.input.unlock();
+    this.lastHtml = '';
     this.renderNow();
     this.hud.setVisible(false);
   }
@@ -61,23 +67,32 @@ export class UI {
     const p = this.panel;
     this.panel = null; this.body = null;
     this.host.style.display = 'none';
+    this.root.classList.remove('has-panel');
     clear(this.host);
     p.onClose?.();
     this.hud.setVisible(!!this.game.session);
     if (this.game.session && !this.panel) this.game.input.lock();
   }
 
-  /** Re-renders the open panel, keeping scroll positions. */
+  /** Re-renders the open panel. The page is only touched when something changed, so buttons stay put while idle. */
   renderNow() {
     if (!this.panel || !this.body) return;
-    const scroll = new Map<string, number>();
-    this.body.querySelectorAll<HTMLElement>('[data-scroll]').forEach((el) => scroll.set(el.dataset.scroll!, el.scrollTop));
-    const top = this.body.scrollTop;
-    clear(this.body);
-    this.panel.render(this.body);
-    this.body.scrollTop = top;
-    this.body.querySelectorAll<HTMLElement>('[data-scroll]').forEach((el) => { const v = scroll.get(el.dataset.scroll!); if (v) el.scrollTop = v; });
+    const body = this.body;
+    const next = h('div');
+    this.panel.render(next);
+    // A panel may close itself (or open another one) while rendering.
+    if (this.body !== body) return;
     this.lastRender = performance.now();
+    const html = next.innerHTML;
+    if (html === this.lastHtml) return;
+    this.lastHtml = html;
+    const scroll = new Map<string, number>();
+    body.querySelectorAll<HTMLElement>('[data-scroll]').forEach((el) => scroll.set(el.dataset.scroll!, el.scrollTop));
+    const top = body.scrollTop;
+    clear(body);
+    while (next.firstChild) body.appendChild(next.firstChild);
+    body.scrollTop = top;
+    body.querySelectorAll<HTMLElement>('[data-scroll]').forEach((el) => { const v = scroll.get(el.dataset.scroll!); if (v) el.scrollTop = v; });
   }
 
   /** Called from the game loop: refreshes the panel a few times per second unless the player is mid-click or typing. */
@@ -99,10 +114,10 @@ export class UI {
   }
 
   // The panels below are filled in by the modules of the later checkpoints.
-  openServer(_id: string) {}
-  openBench(_serverId?: string) {}
+  openServer(id: string) { openServer(this, id); }
+  openBench(serverId?: string) { openBench(this, serverId); }
   openMgmt(_tab?: string, _atTerminal = false) {}
-  openDevice(_d: { k: 'switch' | 'pdu' | 'router' | 'cooler' | 'ups'; id: string }) {}
+  openDevice(d: DeviceRef) { openDevice(this, d); }
   openPause() {}
   openMainMenu() {}
 }

@@ -82,6 +82,8 @@ input, select, textarea { font: inherit; }
 .toast.warn { border-left-color: var(--warn); }
 .toast.bad { border-left-color: var(--bad); color: #fecaca; }
 .toast.out { opacity: 0; transform: translateY(-6px); }
+/* With a panel open the messages move down so they do not cover its head. */
+.has-panel .toasts { top: auto; bottom: calc(10px + var(--safe-b)); flex-direction: column-reverse; }
 @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
 
 /* ---------- Panels ---------- */

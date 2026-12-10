@@ -1,0 +1,190 @@
+// The screen of a server: status, power, and the menus for RAID, operating system, service and contract.
+import { C, OS_LIST, RAID_LEVELS, SERVICES, availability, osSupports, partOf, raidInfo, raidState, specs, unmet, type Cmd, type RaidLevel, type Server, type SimState } from '@dcs/shared';
+import { btn, fmtDur, fmtMbps, fmtMoney, h } from '../dom';
+import { t } from '../i18n';
+import { cableOf } from '../interact';
+import { fmtTb, partName, postLines } from './parts';
+import type { UI } from './ui';
+
+type Menu = 'raid' | 'os' | 'svc' | 'job' | 'more';
+
+/** How many disk failures an array survives, in words. */
+export const tolText = (n: number) => (n <= 0 ? t('scr.tol0') : n === 1 ? t('scr.tol1') : t('scr.tolN', { n }));
+
+/** Requirements of a contract as short tags. */
+export function reqTags(req: { svc: string; cores?: number; ghz?: number; ram?: number; tb?: number; tier?: number; tol?: number; nic?: number; os?: string }, miss: string[] = []): HTMLElement[] {
+  const tag = (key: string, text: string) => h('span', { class: 'tag' + (miss.includes(key) ? ' bad' : '') }, text);
+  const out = [tag('svc', t('svc.' + req.svc))];
+  if (req.cores) out.push(tag('cores', req.cores + ' ' + t('u.cores')));
+  if (req.ghz) out.push(tag('ghz', '≥ ' + req.ghz.toFixed(1) + ' GHz'));
+  if (req.ram) out.push(tag('ram', req.ram + ' GB RAM'));
+  if (req.tb) out.push(tag('tb', fmtTb(req.tb)));
+  if (req.tier && req.tier > 1) out.push(tag('tier', req.tier === 2 ? 'SSD' : 'NVMe'));
+  if (req.tol) out.push(tag('tol', t('req.tol', { n: req.tol })));
+  if (req.nic && req.nic > 1000) out.push(tag('nic', fmtMbps(req.nic)));
+  if (req.os) out.push(tag('os', t('os.' + req.os)));
+  return out;
+}
+
+export function openServer(ui: UI, id: string) {
+  const game = ui.game;
+  let menu: Menu = 'job';
+  let first = true;
+  let confirmRaid: RaidLevel | null = null;
+
+  ui.show({
+    id: 'server', title: game.session?.state.servers[id]?.name ?? 'Server',
+    render: (body) => {
+      const ses = game.session;
+      const s = ses?.state;
+      const sv = s?.servers[id];
+      if (!ses || !s || !sv || sv.loc.t !== 'rack') { ui.close(); return; }
+      const send = (c: Cmd) => { ses.send(c); ui.renderNow(); };
+      if (first) { first = false; menu = !sv.raid ? 'raid' : !sv.os ? 'os' : !sv.svc ? 'svc' : 'job'; }
+      const sp = specs(sv);
+
+      // ----- the monitor -----
+      const scr = h('div', { class: 'screen', 'data-id': 'screen' });
+      const line = (text: string, cls = '') => scr.appendChild(h('div', { class: cls }, text));
+      line(sv.name + ' · ' + partName(sv.case), 'hd');
+      if (sv.pw === 'off') {
+        line(t('scr.noSignal'), 'dimm');
+        if (!cableOf(s, sv.id, 'pwr')) line('! ' + t('scr.noPwrCable'), 'wrn');
+        else if (!sv.hasPw) line('! ' + t('scr.noPwr'), 'wrn');
+      } else if (sv.pw === 'boot') {
+        line(t(sv.dirty && sv.t > C.BOOT ? 'scr.fsck' : 'scr.boot', { t: Math.ceil(sv.t) }));
+      } else if (sv.pw === 'down') {
+        line(t('scr.down', { t: Math.ceil(sv.t) }));
+      } else if (sv.pw === 'fail') {
+        line(t('post.failed'), 'err');
+        for (const l of postLines(sv)) line(l.text, l.cls);
+        line('→ ' + t('scr.fixHint'), 'dimm');
+      } else {
+        const cpu = partOf(sv.cpus[0], 'cpu');
+        line('CPU    ' + sv.cpus.length + '× ' + (cpu?.name ?? '?') + ' (' + sp.cores + ' ' + t('u.cores') + ', ' + sp.ghz.toFixed(1) + ' GHz)');
+        line('RAM    ' + sp.ram + ' GB');
+        sv.disks.forEach((d, i) => line('DISK ' + (i + 1) + ' ' + partName(d.p) + '  ' + t('dh.' + d.h) + (d.h === 3 && d.rb ? ' ' + fmtDur(d.rb) : ''), d.h === 2 ? 'err' : d.h ? 'wrn' : ''));
+        if (!sv.disks.length) line('DISK   ' + t('scr.noDisk'), 'err');
+        const rs = raidState(sv);
+        line('RAID   ' + (sv.raid ? t('raidl.' + sv.raid) + ' · ' + fmtTb(sp.tb) + ' · ' + tolText(sp.tol) + ' · ' + t('raid.' + rs) : t('raid.none')), rs === 'lost' ? 'err' : rs === 'degraded' || rs === 'rebuild' ? 'wrn' : '');
+        line('OS     ' + (sv.os ? t('os.' + sv.os) : '–'));
+        line(t('scr.svc') + ' ' + (sv.svc ? t('svc.' + sv.svc) : '–'));
+        const net = !sv.nic ? t('scr.noNic') : !cableOf(s, sv.id, 'net') ? t('scr.noNetCable') : !sv.online ? t('scr.noRoute') : fmtMbps(sp.nic) + ' · online' + (sv.nf < 0.99 ? ' · ' + t('scr.congested', { p: Math.round(sv.nf * 100) }) : '');
+        line(t('scr.net') + ' ' + net, sv.online ? (sv.nf < 0.99 ? 'wrn' : '') : 'wrn');
+        line(t('scr.load') + ' ' + Math.round(sv.draw) + ' W · ' + sv.temp.toFixed(0) + ' °C' + (sv.temp >= C.T_THROTTLE ? ' · ' + t('scr.throttled') : ''), sv.temp >= C.T_THROTTLE ? 'err' : '');
+        for (const l of postLines(sv)) if (l.cls === 'wrn') line(l.text, 'wrn');
+        if (sv.job) line('▶ ' + t('job.' + sv.job.k, { v: jobName(sv.job.k, sv.job.v) }) + ' … ' + Math.round((1 - sv.job.left / sv.job.total) * 100) + ' %', 'hd');
+      }
+      body.appendChild(scr);
+
+      // ----- power -----
+      const pw = h('div', { class: 'row', style: 'margin:10px 0' });
+      if (sv.pw === 'off') pw.appendChild(btn('⏻ ' + t('srv.on'), () => send({ c: 'power', server: id, on: true }), { cls: 'good', id: 'pw-on' }));
+      else if (sv.pw === 'on') pw.append(btn('⏻ ' + t('srv.shutdown'), () => send({ c: 'power', server: id, on: false }), { id: 'pw-off' }), btn(t('srv.hardOff'), () => send({ c: 'power', server: id, on: false, force: true }), { cls: 'danger', id: 'pw-kill' }));
+      else if (sv.pw !== 'down') pw.appendChild(btn('⏻ ' + t('srv.off'), () => send({ c: 'power', server: id, on: false, force: true }), { id: 'pw-off' }));
+      body.appendChild(pw);
+
+      if (sv.pw !== 'on') {
+        if (sv.contract && s.contracts[sv.contract]) body.appendChild(h('p', { class: 'warn' }, t('srv.contractDown', { c: s.contracts[sv.contract].cust })));
+        return;
+      }
+
+      // ----- menus -----
+      const tab = (m: Menu, label: string, mark = false) => h('button', { class: 'tab' + (menu === m ? ' on' : ''), 'data-id': 'tab-' + m, onclick: () => { menu = m; confirmRaid = null; ui.renderNow(); } }, label, mark ? h('span', { class: 'badge' }, '!') : null);
+      body.appendChild(h('div', { class: 'tabs' },
+        tab('raid', 'RAID', !sv.raid && !sv.job), tab('os', t('srv.os'), !!sv.raid && !sv.os && !sv.job), tab('svc', t('srv.svc'), !!sv.os && !sv.svc && !sv.job),
+        tab('job', t('srv.contract'), !!sv.svc && !sv.contract), tab('more', t('srv.more'))));
+
+      const busy = !!sv.job;
+      if (busy) body.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, h('span', null, t('job.' + sv.job!.k, { v: jobName(sv.job!.k, sv.job!.v) })), h('div', { class: 'meter grow' }, h('i', { style: `width:${Math.round((1 - sv.job!.left / sv.job!.total) * 100)}%` })), h('span', { class: 'dim' }, fmtDur(sv.job!.left))));
+
+      if (menu === 'raid') {
+        const sizes = sv.disks.map((d) => partOf(d.p, 'disk')?.tb ?? 0);
+        body.appendChild(h('p', { class: 'dim small' }, t('srv.raidHelp')));
+        const opts = h('div', { class: 'opts' });
+        for (const lvl of RAID_LEVELS) {
+          const info = raidInfo(lvl, sizes);
+          const locked = (lvl === 'raid5' || lvl === 'raid10') && !s.research.done.includes('raid5');
+          const sub = locked ? t('srv.needResearch') : info.valid ? fmtTb(info.tb) + ' · ' + tolText(info.tol) : t('srv.raidMin.' + lvl);
+          opts.appendChild(h('button', { class: 'opt' + (sv.raid === lvl ? ' on' : ''), 'data-id': 'raid-' + lvl, disabled: busy || locked || !info.valid || sv.disks.some((d) => d.h >= 2), onclick: () => {
+            if (sv.raid || sv.os) { confirmRaid = lvl; ui.renderNow(); } else send({ c: 'setRaid', server: id, level: lvl });
+          } }, h('b', null, t('raidl.' + lvl)), h('span', null, sub)));
+        }
+        body.appendChild(opts);
+        if (sv.disks.some((d) => d.h >= 2)) body.appendChild(h('p', { class: 'warn small' }, t('r.raid_bad_disk')));
+        if (confirmRaid) {
+          const lvl = confirmRaid;
+          body.appendChild(h('div', { class: 'card', style: 'margin-top:8px;border-color:var(--bad)' }, h('b', null, t('srv.raidWipe', { l: t('raidl.' + lvl) })),
+            h('div', { class: 'row right' }, btn(t('ui.cancel'), () => { confirmRaid = null; ui.renderNow(); }), btn(t('srv.raidDo'), () => { confirmRaid = null; send({ c: 'setRaid', server: id, level: lvl }); }, { cls: 'danger', id: 'raid-confirm' }))));
+        }
+      } else if (menu === 'os') {
+        if (!sv.raid || sv.lost) body.appendChild(h('p', { class: 'warn' }, t('r.need_raid')));
+        const opts = h('div', { class: 'opts' });
+        for (const os of OS_LIST) {
+          opts.appendChild(h('button', { class: 'opt' + (sv.os === os.id ? ' on' : ''), 'data-id': 'os-' + os.id, disabled: busy || !sv.raid || sv.lost || os.price > s.money, onclick: () => send({ c: 'installOs', server: id, os: os.id }) },
+            h('b', null, t('os.' + os.id) + (os.price ? ' · ' + fmtMoney(os.price) : ' · ' + t('ui.free'))), h('span', null, os.services.map((x) => t('svc.' + x)).join(', '))));
+        }
+        body.appendChild(opts);
+        if (sv.os) body.appendChild(h('p', { class: 'dim small' }, t('srv.osAgain')));
+      } else if (menu === 'svc') {
+        if (!sv.os) body.appendChild(h('p', { class: 'warn' }, t('r.need_os')));
+        const opts = h('div', { class: 'opts' });
+        for (const svc of SERVICES) {
+          const ok = !!sv.os && osSupports(sv.os, svc);
+          opts.appendChild(h('button', { class: 'opt' + (sv.svc === svc ? ' on' : ''), 'data-id': 'svc-' + svc, disabled: busy || !ok || sv.lost, onclick: () => send({ c: 'installSvc', server: id, svc }) },
+            h('b', null, t('svc.' + svc)), h('span', null, sv.os && !ok ? t('r.os_no_svc') : t('svcd.' + svc))));
+        }
+        body.appendChild(opts);
+      } else if (menu === 'job') {
+        contractMenu(body, s, sv, send);
+      } else {
+        const inp = h('input', { type: 'text', value: sv.name, maxLength: 14, style: 'width:160px' });
+        body.appendChild(h('div', { class: 'col' },
+          h('div', { class: 'row' }, h('span', { class: 'dim' }, t('srv.name')), inp, btn(t('ui.ok'), () => send({ c: 'name', server: id, name: inp.value }), { cls: 'small' })),
+          h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, t('srv.throttle')), h('div', { class: 'small dim' }, t('srv.throttleHelp'))),
+            btn(sv.thr ? t('ui.on') : t('ui.off'), () => send({ c: 'throttle', server: id, on: !sv.thr }), { cls: sv.thr ? 'on' : '', id: 'throttle' })),
+          h('div', { class: 'kv' },
+            h('span', null, t('sp.power')), h('span', null, Math.round(sv.draw) + ' W (' + t('sp.peak') + ' ' + sp.peak + ' W)'),
+            h('span', null, t('sp.psu')), h('span', null, partName(sv.psu) + (sv.psuBad ? ' · ' + t('dh.2') : '')),
+            h('span', null, t('sp.fan')), h('span', { class: sv.fanBad ? 'bad' : sv.fanWarn ? 'warn' : '' }, t(sv.fanBad ? 'dh.2' : sv.fanWarn ? 'dh.1' : 'dh.0')),
+          ),
+          h('p', { class: 'dim small' }, t('srv.swapHelp')),
+        ));
+      }
+    },
+  });
+
+  function jobName(k: string, v: string): string {
+    return k === 'raid' ? t('raidl.' + v) : k === 'os' ? t('os.' + v) : t('svc.' + v);
+  }
+
+  function contractMenu(body: HTMLElement, s: SimState, sv: Server, send: (c: Cmd) => void) {
+    const cur = sv.contract ? s.contracts[sv.contract] : null;
+    if (cur) {
+      const av = availability(cur);
+      body.appendChild(h('div', { class: 'card sel' },
+        h('div', { class: 'row spread' }, h('h4', null, cur.cust), h('span', { class: 'good' }, fmtMoney(cur.pay) + '/h')),
+        h('div', { class: 'row' }, reqTags(cur.req)),
+        h('div', { class: 'kv' },
+          h('span', null, t('ct.quality')), h('span', { class: sv.q >= 0.9 ? 'good' : sv.q > 0 ? 'warn' : 'bad' }, Math.round(sv.q * 100) + ' %'),
+          h('span', null, t('ct.avail')), h('span', { class: cur.breach ? 'bad' : '' }, (av * 100).toFixed(2) + ' % (' + t('ct.sla') + ' ' + (cur.sla * 100).toFixed(cur.sla >= 0.9999 ? 2 : 1) + ' %)'),
+          h('span', null, t('ct.left')), h('span', null, fmtDur(cur.end - s.time)),
+        ),
+        h('div', { class: 'row right' }, btn(t('ct.unassign'), () => send({ c: 'assign', contract: cur.id, server: null }), { cls: 'small ghost' }))));
+      return;
+    }
+    if (!sv.svc) { body.appendChild(h('p', { class: 'warn' }, t('srv.needSvc'))); }
+    const open = Object.values(s.contracts).filter((c) => !c.server);
+    if (!open.length) { body.appendChild(h('p', { class: 'dim' }, t('srv.noOpen'))); return; }
+    const list = h('div', { class: 'col' });
+    for (const c of open) {
+      const miss = unmet(sv, c.req);
+      list.appendChild(h('div', { class: 'card' + (miss.length ? '' : ' sel') },
+        h('div', { class: 'row spread' }, h('h4', null, c.cust), h('span', { class: 'good' }, fmtMoney(c.pay) + '/h')),
+        h('div', { class: 'row' }, reqTags(c.req, miss)),
+        h('div', { class: 'row right' }, miss.length ? h('span', { class: 'small bad grow' }, t('r.req_' + miss[0])) : null,
+          btn(t('ct.assign'), () => send({ c: 'assign', contract: c.id, server: sv.id }), { cls: 'small primary', disabled: miss.length > 0, id: 'assign-' + c.id }))));
+    }
+    body.appendChild(list);
+  }
+}
