@@ -55,7 +55,7 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Störungen kommen auf «Normal» anfangs etwa alle 12 und am Ende alle 5 Minuten, mit mindestens 2 Minuten Vorwarnung** («Schwer»: 80 Sekunden, mit Monitoring-Forschung jeweils eine Minute mehr): genug Zeit, um vom anderen Ende der Halle hinzulaufen.
 - **Die USV trägt je Stufe 2 bis 100 kW und hält bei voller Last 200 Spielminuten;** wird sie überlastet, schaltet sie erst nach 30 Sekunden ab, und die Vorwarnung zum Stromausfall sagt ausdrücklich, wenn sie zu klein ist.
 - **Schwierigkeit ändert Störungshäufigkeit, Vorwarnzeit und die laufenden Kosten (Miete, Strom und Gebühren: 80 %, 100 %, 125 %), nicht die Teilepreise oder Vergütungen:** so bleibt der Aufbau vergleichbar, und «Schwer» verlangt vor allem schnellere Reaktion und knappere Kalkulation.
-- **Endlos:** Startkapital (CHF 5’000, 20’000, 100’000 oder 1 Mio.) und Schwierigkeit sind wählbar; alle Räume, Dienste und Forschungen sind ohne Stufenziele verfügbar.
+- **Endlos:** Startkapital (CHF 5’000, 20’000, 100’000 oder 1 Mio.) und Schwierigkeit sind wählbar, zusätzlich gibt es dort «Friedlich» ganz ohne Störungen für reines Bauen; alle Räume, Dienste und Forschungen sind ohne Stufenziele verfügbar.
 
 ## Multiplayer
 
