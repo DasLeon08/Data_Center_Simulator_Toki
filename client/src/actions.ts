@@ -1,0 +1,208 @@
+// Turns "what am I looking at" and "what am I carrying" into the context actions on E, F, Q and R.
+import { C, COOL_LEVELS, PDU_LEVELS, ROOM, partOf, raidState, roomUnlocked, unitsOf, type SimState } from '@dcs/shared';
+import { fmtMoney } from './dom';
+import type { Game } from './game';
+import { t } from './i18n';
+import { cableOf, portsFree, type Hit } from './interact';
+
+export type Slot = 'E' | 'F' | 'Q' | 'R';
+export interface Action { slot: Slot; label: string; run: () => void; warn?: boolean }
+export interface Prompt { title: string; sub?: string; actions: Action[] }
+
+const SVC_STATE = (s: SimState, id: string): string => {
+  const sv = s.servers[id];
+  if (sv.pw === 'off') return t('st.off');
+  if (sv.pw === 'boot') return t('st.boot');
+  if (sv.pw === 'down') return t('st.down');
+  if (sv.pw === 'fail') return t('st.fail');
+  if (sv.lost) return t('st.lost');
+  if (sv.job) return t('st.job');
+  if (!sv.raid) return t('st.noRaid');
+  if (!sv.os) return t('st.noOs');
+  if (!sv.svc) return t('st.noSvc');
+  return t('svc.' + sv.svc) + (sv.contract ? (sv.q >= 0.9 ? ' ✓' : sv.q > 0 ? ' ⚠' : ' ✗') : '');
+};
+
+export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
+  const ses = game.session!;
+  const s = ses.state;
+  const me = s.players[ses.me];
+  if (!me) return null;
+  const send = ses.send.bind(ses);
+  const hold = me.hold;
+  const heldServer = hold?.k === 'server' ? s.servers[hold.id] : null;
+  const heldItem = hold?.k === 'item' ? s.items[hold.id] : null;
+  const heldCable = hold?.k === 'cable' ? s.cables[hold.id] : null;
+  const heldPart = heldItem?.kind === 'part' ? partOf(heldItem.part, 'switch') ?? partOf(heldItem.part, 'disk') ?? partOf(heldItem.part, 'psu') ?? partOf(heldItem.part, 'fan') : null;
+  const actions: Action[] = [];
+  let title = '', sub: string | undefined;
+
+  const dropAction = () => {
+    if (heldCable) actions.push({ slot: 'F', label: t('a.dropCable'), run: () => send({ c: 'cableCancel' }) });
+    else if (hold) actions.push({ slot: 'F', label: t('a.drop'), run: () => game.dropHeld() });
+  };
+  const plug = (dev: string) => actions.push({ slot: 'E', label: t('a.plugIn'), run: () => send({ c: 'cableEnd', dev }) });
+  const cableToggle = (dev: string, k: 'pwr' | 'net', slot: Slot) => {
+    const c = cableOf(s, dev, k);
+    if (c) actions.push({ slot, label: t(k === 'pwr' ? 'a.unplugPwr' : 'a.unplugNet'), run: () => send({ c: 'unplug', cable: c.id }), warn: true });
+    else actions.push({ slot, label: t(k === 'pwr' ? 'a.cablePwr' : 'a.cableNet'), run: () => send({ c: 'cableStart', dev, k }) });
+  };
+
+  const tg = hit?.t;
+  if (!tg) {
+    if (!hold) return null;
+    dropAction();
+    return { title: '', actions };
+  }
+
+  switch (tg.k) {
+    case 'item': {
+      const it = s.items[tg.id];
+      if (!it) return null;
+      title = it.kind === 'crate' ? t('o.crate') : partOf(it.part, 'switch')?.name ?? partName(it.part);
+      if (it.kind === 'crate') sub = Object.entries(it.parts ?? {}).map(([p, n]) => n + '× ' + partName(p)).slice(0, 4).join(', ') + (Object.keys(it.parts ?? {}).length > 4 ? ' …' : '');
+      if (!hold) actions.push({ slot: 'F', label: t('a.pickUp'), run: () => send({ c: 'grab', id: it.id }) });
+      else dropAction();
+      break;
+    }
+    case 'server': {
+      const sv = s.servers[tg.id];
+      if (!sv) return null;
+      title = sv.name;
+      if (sv.loc.t === 'rack') {
+        sub = SVC_STATE(s, sv.id) + ' · ' + unitsOf(sv.case) + 'U';
+        const rs = raidState(sv);
+        if (rs === 'degraded' || rs === 'lost' || rs === 'rebuild') sub += ' · ' + t('raid.' + rs);
+        if (heldServer || partOf(heldItem?.part, 'switch')) {
+          actions.push({ slot: 'E', label: t('a.insert', { u: sv.loc.u }), run: () => send({ c: 'rackInsert', rack: (sv.loc as { rack: string }).rack, u: (sv.loc as { u: number }).u }) });
+          dropAction();
+        } else if (heldCable) {
+          plug(sv.id);
+          dropAction();
+        } else if (heldPart && heldPart.kind !== 'switch') {
+          actions.push({ slot: 'E', label: t('a.swap.' + heldPart.kind), run: () => send({ c: 'swap', server: sv.id }) });
+          dropAction();
+        } else if (!hold) {
+          actions.push({ slot: 'E', label: t('a.screen'), run: () => game.ui.openServer(sv.id) });
+          if (sv.pw === 'off') actions.push({ slot: 'F', label: t('a.pull'), run: () => send({ c: 'grab', id: sv.id }) });
+          cableToggle(sv.id, 'pwr', 'Q');
+          cableToggle(sv.id, 'net', 'R');
+        } else dropAction();
+      } else {
+        sub = t(sv.loc.t === 'bench' ? 'o.onBench' : 'o.onFloor');
+        if (!hold) {
+          if (sv.loc.t === 'bench') actions.push({ slot: 'E', label: t('a.bench'), run: () => game.ui.openBench(sv.id) });
+          actions.push({ slot: 'F', label: t('a.pickUp'), run: () => send({ c: 'grab', id: sv.id }) });
+        } else dropAction();
+      }
+      break;
+    }
+    case 'switch': {
+      const sw = s.switches[tg.id];
+      if (!sw) return null;
+      const p = portsFree(s, sw.id, 'net');
+      title = partOf(sw.model, 'switch')?.name ?? 'Switch';
+      sub = t('o.ports', { a: p.used, b: p.cap }) + (sw.hasPw ? (sw.up ? ' · ' + t('o.linkUp') : ' · ' + t('o.noUplink')) : ' · ' + t('o.noPower'));
+      if (heldCable) { plug(sw.id); dropAction(); }
+      else if (heldServer || partOf(heldItem?.part, 'switch')) { actions.push({ slot: 'E', label: t('a.insert', { u: sw.u }), run: () => send({ c: 'rackInsert', rack: sw.rack, u: sw.u }) }); dropAction(); }
+      else if (!hold) {
+        actions.push({ slot: 'E', label: t('a.ports'), run: () => game.ui.openDevice({ k: 'switch', id: sw.id }) });
+        actions.push({ slot: 'F', label: t('a.remove'), run: () => send({ c: 'grab', id: sw.id }), warn: true });
+        cableToggle(sw.id, 'pwr', 'Q');
+        actions.push({ slot: 'R', label: t('a.cableNet'), run: () => send({ c: 'cableStart', dev: sw.id, k: 'net' }) });
+      } else dropAction();
+      break;
+    }
+    case 'rack': {
+      const rack = s.racks[tg.id];
+      if (!rack) return null;
+      title = t('o.rack', { n: rackLabel(rack.id) });
+      const used = Object.values(s.servers).reduce((a, v) => a + (v.loc.t === 'rack' && v.loc.rack === rack.id ? unitsOf(v.case) : 0), 0) + Object.values(s.switches).filter((w) => w.rack === rack.id).length;
+      sub = t('o.rackUse', { a: used, b: 20 }) + ' · ' + Math.round(rack.load) + ' / ' + PDU_LEVELS[rack.pdu].cap + ' W';
+      if (heldServer || partOf(heldItem?.part, 'switch')) actions.push({ slot: 'E', label: t('a.insert', { u: tg.u }), run: () => send({ c: 'rackInsert', rack: rack.id, u: tg.u }) });
+      dropAction();
+      break;
+    }
+    case 'pdu': {
+      const rack = s.racks[tg.rack];
+      if (!rack) return null;
+      const used = Object.values(s.cables).filter((c) => c.k === 'pwr' && (c.a.d === 'pdu:' + rack.id || c.b?.d === 'pdu:' + rack.id)).length;
+      title = t('o.pdu');
+      sub = (rack.trip ? t('o.tripped') : Math.round(rack.load) + ' / ' + PDU_LEVELS[rack.pdu].cap + ' W') + ' · ' + t('o.outlets', { a: used, b: PDU_LEVELS[rack.pdu].outlets });
+      if (heldCable) { plug('pdu:' + rack.id); dropAction(); }
+      else if (!hold) {
+        actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openDevice({ k: 'pdu', id: rack.id }) });
+        if (rack.trip) actions.push({ slot: 'F', label: t('a.breaker'), run: () => send({ c: 'breaker', rack: rack.id }) });
+        actions.push({ slot: 'Q', label: t('a.cablePwr'), run: () => send({ c: 'cableStart', dev: 'pdu:' + rack.id, k: 'pwr' }) });
+      } else dropAction();
+      break;
+    }
+    case 'router': {
+      const p = portsFree(s, 'router', 'net');
+      title = t('o.router');
+      sub = t('o.ports', { a: p.used, b: p.cap });
+      if (heldCable) { plug('router'); dropAction(); }
+      else if (!hold) {
+        actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openDevice({ k: 'router', id: '' }) });
+        actions.push({ slot: 'R', label: t('a.cableNet'), run: () => send({ c: 'cableStart', dev: 'router', k: 'net' }) });
+      } else dropAction();
+      break;
+    }
+    case 'bench': {
+      title = t('o.bench');
+      if (heldItem?.kind === 'crate') actions.push({ slot: 'E', label: t('a.unpack'), run: () => send({ c: 'unpack' }) });
+      else if (heldItem) actions.push({ slot: 'E', label: t('a.store'), run: () => send({ c: 'unpack' }) });
+      else if (heldServer) actions.push({ slot: 'E', label: t('a.putBench'), run: () => send({ c: 'benchPlace', slot: 0 }) });
+      else if (!hold) actions.push({ slot: 'E', label: t('a.bench'), run: () => game.ui.openBench() });
+      dropAction();
+      break;
+    }
+    case 'terminal':
+      title = t('o.terminal');
+      if (!hold) actions.push({ slot: 'E', label: t('a.use'), run: () => game.ui.openMgmt('shop', true) });
+      else dropAction();
+      break;
+    case 'cooler': {
+      const room = s.rooms[tg.room];
+      title = t('o.cooler');
+      sub = room.coolBad === 2 ? t('o.failed') : room.coolBad === 3 ? t('o.repairing') : room.coolBad === 1 ? t('o.needsService') : Math.round(room.heat) + ' / ' + COOL_LEVELS[room.cool].cap + ' W · ' + room.temp.toFixed(1) + ' °C';
+      actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openDevice({ k: 'cooler', id: tg.room }) });
+      if (room.coolBad === 1 || room.coolBad === 2) actions.push({ slot: 'F', label: t(room.coolBad === 1 ? 'a.service' : 'a.repair', { n: fmtMoney(C.REPAIR_COST) }), run: () => send({ c: 'repair', room: room.id }) });
+      break;
+    }
+    case 'ups':
+      title = t('o.ups');
+      sub = s.infra.ups > 0 ? '' : t('o.noUps');
+      actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openDevice({ k: 'ups', id: '' }) });
+      if (hold) dropAction();
+      break;
+    case 'door': {
+      const def = ROOM[tg.room];
+      title = t('room.' + tg.room);
+      sub = roomUnlocked(s, def.id) ? t('o.forSale', { n: fmtMoney(def.price) }) : t('o.lockedStage');
+      actions.push({ slot: 'E', label: t('a.expand'), run: () => game.ui.openMgmt('build') });
+      if (hold) dropAction();
+      break;
+    }
+    case 'slot':
+      title = t('o.slot');
+      sub = fmtMoney(C.RACK_PRICE);
+      if (!hold) actions.push({ slot: 'E', label: t('a.buyRack'), run: () => send({ c: 'buyRack', room: tg.room as never, slot: tg.slot }) });
+      else dropAction();
+      break;
+  }
+  return { title, sub, actions };
+}
+
+import { PARTS } from '@dcs/shared';
+export function partName(id: string | undefined | null): string {
+  if (!id) return '';
+  if (id === 'fan') return t('part.fan');
+  return PARTS[id]?.name ?? id;
+}
+/** "A-3" style label for a rack. */
+export function rackLabel(id: string): string {
+  const [room, slot] = id.split(':');
+  const letter = room === 'closet' ? 'L' : room === 'roomA' ? 'A' : room === 'roomB' ? 'B' : 'H';
+  return letter + (Number(slot) + 1);
+}

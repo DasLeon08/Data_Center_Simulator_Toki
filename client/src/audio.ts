@@ -1,0 +1,89 @@
+// Sound effects are synthesised with WebAudio: no audio files, nothing to download.
+import { settings } from './settings';
+
+type Wave = OscillatorType;
+
+class AudioSys {
+  private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
+  private fan: GainNode | null = null;
+  private fanLevel = 0;
+
+  /** Browsers only allow audio after a user gesture, so this is called from the first click or tap. */
+  unlock() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') void this.ctx.resume(); return; }
+    try {
+      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.connect(this.ctx.destination);
+      this.applyVolume();
+      // Fan hum: looped noise through a low-pass filter.
+      const len = this.ctx.sampleRate * 2;
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) { last = last * 0.96 + (Math.random() * 2 - 1) * 0.04; d[i] = last * 6; }
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 520;
+      this.fan = this.ctx.createGain();
+      this.fan.gain.value = 0;
+      src.connect(lp).connect(this.fan).connect(this.master);
+      src.start();
+    } catch { this.ctx = null; }
+  }
+
+  applyVolume() {
+    if (this.master) this.master.gain.value = settings.sound ? settings.volume : 0;
+  }
+
+  /** Fan noise level 0..1, from the running servers around the player. */
+  setFan(level: number) {
+    if (!this.ctx || !this.fan || Math.abs(level - this.fanLevel) < 0.02) return;
+    this.fanLevel = level;
+    this.fan.gain.setTargetAtTime(0.02 + level * 0.16, this.ctx.currentTime, 0.4);
+  }
+
+  private tone(freq: number, dur: number, type: Wave = 'sine', vol = 0.2, to?: number, delay = 0) {
+    const c = this.ctx;
+    if (!c || !this.master || !settings.sound) return;
+    const t0 = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t0);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(this.master);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+
+  play(id: string, vol = 1) {
+    if (!this.ctx || vol <= 0.02) return;
+    const v = (x: number) => x * vol;
+    switch (id) {
+      case 'click': this.tone(1400, 0.04, 'square', v(0.06)); break;
+      case 'ui': this.tone(900, 0.03, 'square', v(0.04)); break;
+      case 'grab': this.tone(300, 0.07, 'triangle', v(0.15), 480); break;
+      case 'drop': this.tone(180, 0.1, 'triangle', v(0.2), 90); break;
+      case 'plug': this.tone(1100, 0.03, 'square', v(0.08)); this.tone(700, 0.04, 'square', v(0.07), undefined, 0.04); break;
+      case 'rack': this.tone(140, 0.16, 'sawtooth', v(0.12), 70); this.tone(900, 0.03, 'square', v(0.06), undefined, 0.15); break;
+      case 'unpack': this.tone(500, 0.05, 'triangle', v(0.1), 250); this.tone(350, 0.07, 'triangle', v(0.1), 200, 0.06); break;
+      case 'cash': this.tone(1320, 0.07, 'sine', v(0.14)); this.tone(1760, 0.14, 'sine', v(0.14), undefined, 0.07); break;
+      case 'beep': this.tone(1000, 0.09, 'square', v(0.07)); break;
+      case 'good': this.tone(660, 0.1, 'sine', v(0.15)); this.tone(880, 0.1, 'sine', v(0.15), undefined, 0.1); this.tone(1320, 0.2, 'sine', v(0.15), undefined, 0.2); break;
+      case 'error': this.tone(220, 0.18, 'sawtooth', v(0.12), 140); this.tone(180, 0.2, 'sawtooth', v(0.12), 110, 0.2); break;
+      case 'warn': this.tone(880, 0.12, 'triangle', v(0.14)); this.tone(880, 0.12, 'triangle', v(0.14), undefined, 0.2); break;
+      case 'alarm': for (let i = 0; i < 3; i++) { this.tone(760, 0.16, 'square', v(0.09), undefined, i * 0.36); this.tone(560, 0.16, 'square', v(0.09), undefined, i * 0.36 + 0.18); } break;
+      case 'trip': this.tone(90, 0.3, 'sawtooth', v(0.25), 40); break;
+      case 'delivery': this.tone(520, 0.12, 'sine', v(0.14)); this.tone(390, 0.2, 'sine', v(0.14), undefined, 0.14); break;
+      case 'offer': this.tone(990, 0.08, 'sine', v(0.1)); break;
+      case 'ping': this.tone(1500, 0.12, 'sine', v(0.16), 1900); break;
+    }
+  }
+}
+
+export const audio = new AudioSys();
