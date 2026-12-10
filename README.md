@@ -102,7 +102,12 @@ Hinweise:
 
 ## Auf Toki hochladen
 
-Beim Erstellen dieses Projekts war kein `TOKI_KEY` gesetzt, deshalb wurde nichts hochgeladen. So geht es:
+Das Repository ist mit Toki verbunden: `.github/workflows/toki.yml` (von Toki angelegt) baut das Spiel bei
+jedem Push auf `main` und veröffentlicht es, ganz ohne Schlüssel. Den Verlauf zeigt GitHub unter **Actions**.
+Titelbild und Screenshots kommen dabei aus `toki.json`; das Banner wird einmal von Hand auf der
+Bearbeiten-Seite des Spiels hochgeladen (siehe «Bilder neu erzeugen»).
+
+Von Hand mit einem Schlüssel geht es auch:
 
 1. Auf Toki unter **My games → Upload keys** einen Schlüssel erzeugen (beginnt mit `toki_`).
 2. Falls Koop gewünscht ist: zuerst den Render-Dienst einrichten und `VITE_SERVER_URL` in `.env` eintragen (siehe oben).
@@ -132,9 +137,9 @@ Das Skript liest `toki.json` im Wurzelordner und lädt den Ordner `client/dist` 
 Toki erlaubt 100 MB und 3000 Dateien). Danach die Spielseite auf Toki öffnen und prüfen, ob es läuft.
 `toki-upload.mjs` steht in `.gitignore`.
 
-Alternative ohne Schlüssel: In den Einstellungen des Spiels auf Toki **From GitHub** wählen. Toki baut dann
-bei jedem Push mit GitHub Actions. Damit Koop funktioniert, muss `VITE_SERVER_URL` im Workflow als
-Umgebungsvariable gesetzt sein (z. B. aus einer Repository-Variable: `env: VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}`).
+Damit Koop auch im automatisch gebauten Spiel funktioniert, muss `VITE_SERVER_URL` im Workflow als
+Umgebungsvariable gesetzt sein (z. B. aus einer Repository-Variable: `env: VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}`
+beim Schritt mit `--build`). Ohne sie entsteht die reine Solo-Version.
 
 Für eine neue Version: `version` (und `notes`) in `toki.json` anpassen, bauen, hochladen.
 
