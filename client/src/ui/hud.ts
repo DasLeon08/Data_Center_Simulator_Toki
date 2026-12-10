@@ -1,9 +1,10 @@
 // Heads-up display: status bar, crosshair, context actions and touch buttons.
-import { C, COOL_LEVELS, UPLINK_LEVELS, UPS_LEVELS, roomAt, upsRuntime } from '@dcs/shared';
+import { C, COOL_LEVELS, LAST_STAGE, STAGES, UPLINK_LEVELS, UPS_LEVELS, goalProgress, roomAt, upsRuntime } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { clear, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtWatts, h, isTouch } from '../dom';
 import type { Game } from '../game';
 import { t } from '../i18n';
+import { goalText } from './mgmt';
 
 export class Hud {
   el: HTMLElement;
@@ -20,6 +21,9 @@ export class Hud {
   private promptSig = '';
   private barSig = '';
   private alertSig = '';
+  private goalSig = '';
+  /** Box of the career goals; the tutorial puts its own box next to it. */
+  private careerEl = h('div');
 
   constructor(private game: Game, root: HTMLElement) {
     this.bar = h('div', { class: 'hud-bar' });
@@ -113,6 +117,25 @@ export class Hud {
     this.holdEl.textContent = hold ? t('hud.carrying', { x: hold }) : '';
     this.holdEl.style.display = hold ? 'block' : 'none';
     this.updateAlerts();
+    this.updateGoals();
+  }
+
+  /** The goals of the current career stage, top right. */
+  private updateGoals() {
+    const s = this.game.session!.state;
+    if (!this.careerEl.parentNode) this.goalsEl.appendChild(this.careerEl);
+    let sig = '';
+    const rows: { text: string; n: string; done: boolean }[] = [];
+    if (s.mode === 'career' && s.stage <= LAST_STAGE) {
+      for (const g of STAGES[s.stage - 1].goals) { const p = goalProgress(s, g); rows.push({ text: goalText(g), n: p.cur + ' / ' + p.need, done: p.done }); }
+      sig = s.stage + JSON.stringify(rows);
+    }
+    if (sig === this.goalSig) return;
+    this.goalSig = sig;
+    clear(this.careerEl);
+    if (!rows.length) return;
+    this.careerEl.appendChild(h('div', { class: 'goal-box' }, h('h4', null, t('car.stage', { n: s.stage }) + ' · ' + t('stage.' + s.stage)),
+      rows.map((r) => h('div', { class: 'goal' + (r.done ? ' done' : '') }, h('span', null, (r.done ? '✓ ' : '○ ') + r.text), h('span', { class: 'n' }, r.n)))));
   }
 
   private updateAlerts() {

@@ -1,0 +1,355 @@
+// The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
+import {
+  C, COOL_LEVELS, LAST_STAGE, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  referenceBuild, roomUnlocked, slaBudget, unmet, type Cmd, type Contract, type Goal, type PartKind, type Req, type SimState,
+} from '@dcs/shared';
+import { rackLabel } from '../actions';
+import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
+import { t } from '../i18n';
+import { ddosBox, upgradeButton } from './device';
+import { partInfo, partName, specLine } from './parts';
+import { reqTags } from './server';
+import type { UI } from './ui';
+
+export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'money' | 'career' | 'team';
+const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'switch', 'fan'];
+
+/** Text of a career goal. */
+export function goalText(g: Goal): string {
+  if (g.k === 'room') return t('goal.room', { room: t('room.' + g.id) });
+  if (g.k === 'clean') return t('goal.clean', { n: g.n });
+  return t('goal.' + g.k);
+}
+export const slaText = (sla: number) => (sla * 100).toFixed(sla >= 0.9999 ? 2 : sla >= 0.995 ? 1 : 0) + ' %';
+
+export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
+  const game = ui.game;
+  let tab: MgmtTab = start;
+  const cart: Record<string, number> = {};
+  let express = false;
+  let assignFor = '';
+  let cancelAsk = '';
+  let loanAmt = 1000;
+
+  ui.show({
+    id: 'mgmt', title: atTerminal ? t('o.terminal') : t('mg.title'), wide: true,
+    render: (body) => {
+      const ses = game.session;
+      if (!ses) return;
+      const s = ses.state;
+      const send = (c: Cmd) => { ses.send(c); ui.renderNow(); };
+      const tabBtn = (id: MgmtTab, n = 0, bad = false) => h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'data-id': 'tab-' + id, onclick: () => { tab = id; ui.renderNow(); } }, t('mg.tab.' + id), n ? h('span', { class: 'badge' + (bad ? ' bad' : '') }, n) : null);
+      const open = Object.values(s.contracts).filter((c) => !c.server).length;
+      const tabs: HTMLElement[] = [tabBtn('over'), tabBtn('jobs', Object.keys(s.offers).length + open, open > 0), tabBtn('shop', Object.keys(s.orders).length), tabBtn('research'), tabBtn('build'), tabBtn('money')];
+      if (s.mode === 'career') tabs.push(tabBtn('career'));
+      if (ses.code) tabs.push(tabBtn('team', Object.values(s.players).filter((p) => p.on).length));
+      body.appendChild(h('div', { class: 'tabs' }, tabs));
+      if (tab === 'over') overview(body, s);
+      else if (tab === 'jobs') jobs(body, s, send);
+      else if (tab === 'shop') shop(body, s, send);
+      else if (tab === 'research') research(body, s, send);
+      else if (tab === 'build') build(body, s, send);
+      else if (tab === 'money') money(body, s, send);
+      else if (tab === 'career') career(body, s);
+      else team(body, s);
+    },
+  });
+
+  // ------------------------------------------------------------------ overview
+
+  function overview(body: HTMLElement, s: SimState) {
+    const servers = Object.values(s.servers).filter((v) => v.loc.t === 'rack');
+    const on = servers.filter((v) => v.pw === 'on').length;
+    const up = UPLINK_LEVELS[s.infra.uplink];
+    const stat = (label: string, value: string, cls = '') => h('div', { class: 'card' }, h('span', { class: 'dim small' }, label), h('b', { class: cls, style: 'font-size:17px' }, value));
+    body.appendChild(h('div', { class: 'cards', style: 'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))' },
+      stat(t('hud.money'), fmtMoney(s.money), s.money < 0 ? 'bad' : ''), stat(t('hud.rate'), fmtMoney(s.rate) + '/h', 'good'), stat(t('hud.rep'), Math.floor(s.rep) + ' / 100'),
+      stat(t('mg.serversOn'), on + ' / ' + servers.length), stat(t('hud.power'), fmtWatts(s.infra.load)), stat(t('hud.net'), fmtMbps(s.infra.wan) + ' / ' + fmtMbps(up.mbps), s.infra.wan > up.mbps ? 'bad' : ''),
+    ));
+    body.appendChild(h('h3', null, t('mg.rooms')));
+    const rt = h('table', { class: 't' }, h('tr', null, h('th', null, t('mg.room')), h('th', { class: 'num' }, t('hud.temp')), h('th', { class: 'num' }, t('dev.heat')), h('th', { class: 'num' }, t('mg.cooling')), h('th', { class: 'num' }, 'Racks')));
+    for (const r of ROOMS) {
+      const rs = s.rooms[r.id];
+      if (!rs.owned) continue;
+      const cap = COOL_LEVELS[rs.cool].cap * (s.research.done.includes('contain') ? 1.3 : 1);
+      rt.appendChild(h('tr', null, h('td', null, t('room.' + r.id)), h('td', { class: 'num ' + (rs.temp >= C.T_THROTTLE ? 'bad' : rs.temp >= 30 ? 'warn' : '') }, rs.temp.toFixed(1) + ' °C'),
+        h('td', { class: 'num ' + (rs.heat > cap ? 'bad' : '') }, fmtWatts(rs.heat)), h('td', { class: 'num ' + (rs.coolBad >= 2 ? 'bad' : rs.coolBad === 1 ? 'warn' : '') }, rs.coolBad === 2 ? t('o.failed') : rs.coolBad === 3 ? t('o.repairing') : fmtWatts(cap)),
+        h('td', { class: 'num' }, Object.values(s.racks).filter((k) => k.room === r.id).length + ' / ' + r.slots.length)));
+    }
+    body.appendChild(rt);
+    body.appendChild(h('h3', null, t('mg.servers')));
+    if (!servers.length) { body.appendChild(h('p', { class: 'dim' }, t('mg.noServers'))); return; }
+    const ipmi = s.research.done.includes('ipmi');
+    const st = h('table', { class: 't' }, h('tr', null, h('th', null, 'Server'), h('th', null, 'Rack'), h('th', null, t('mg.state')), h('th', null, t('mg.hw')), h('th', null, t('srv.contract')), h('th', { class: 'num' }, t('ct.quality')), h('th', null, '')));
+    servers.sort((a, b) => (a.loc.t === 'rack' && b.loc.t === 'rack' ? a.loc.rack.localeCompare(b.loc.rack) || b.loc.u - a.loc.u : 0));
+    for (const v of servers) {
+      const rs = raidState(v);
+      const state = v.pw === 'on' ? (v.lost ? t('st.lost') : v.job ? t('st.job') : v.svc ? t('svc.' + v.svc) : t('st.noSvc')) : t('st.' + v.pw);
+      const bad = v.pw === 'fail' || v.lost || rs === 'degraded' || v.fanBad || v.psuBad > 0;
+      const c = v.contract ? s.contracts[v.contract] : null;
+      st.appendChild(h('tr', null, h('td', null, h('b', null, v.name)), h('td', null, v.loc.t === 'rack' ? rackLabel(v.loc.rack) + ' · ' + v.loc.u : ''),
+        h('td', { class: bad ? 'bad' : v.pw === 'on' ? '' : 'dim' }, state + (rs === 'degraded' || rs === 'rebuild' ? ' · ' + t('raid.' + rs) : '') + (v.fanBad ? ' · ' + t('al.fanShort') : '') + (v.psuBad ? ' · ' + t('al.psuShort') : '')),
+        h('td', { class: 'small dim' }, specLine(v)), h('td', null, c ? c.cust : '–'),
+        h('td', { class: 'num ' + (c ? (v.q >= 0.9 ? 'good' : v.q > 0 ? 'warn' : 'bad') : 'dim') }, c ? Math.round(v.q * 100) + ' %' : '–'),
+        h('td', { class: 'num' }, ipmi ? btn(t('a.screen'), () => ui.openServer(v.id), { cls: 'small' }) : null)));
+    }
+    body.appendChild(st);
+    if (!ipmi) body.appendChild(h('p', { class: 'dim small' }, t('mg.ipmiHint')));
+  }
+
+  // ------------------------------------------------------------------ contracts
+
+  function offerMeta(o: { sla: number; pay: number; days: number; traffic: number }) {
+    return h('div', { class: 'kv' },
+      h('span', null, t('ct.pay')), h('span', { class: 'good' }, fmtMoney(o.pay) + ' / h'),
+      h('span', null, t('ct.sla')), h('span', null, slaText(o.sla) + ' · ' + t('ct.budget', { t: fmtDur(slaBudget(o.sla)) })),
+      h('span', null, t('ct.days')), h('span', null, t('ct.daysV', { n: o.days })),
+      h('span', null, t('ct.traffic')), h('span', null, fmtMbps(o.traffic)));
+  }
+
+  function jobs(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    const offers = Object.values(s.offers).sort((a, b) => a.exp - b.exp);
+    body.appendChild(h('h3', null, t('mg.offers') + ' (' + offers.length + ')'));
+    if (!offers.length) body.appendChild(h('p', { class: 'dim' }, t('mg.noOffers')));
+    const oc = h('div', { class: 'cards' });
+    for (const o of offers) {
+      const ref = referenceBuild(o.req, s.research.done);
+      oc.appendChild(h('div', { class: 'card' },
+        h('div', { class: 'row spread' }, h('h4', null, o.cust + (o.renew ? ' ↻' : '')), h('span', { class: 'small dim' }, o.exp > 1e8 ? '' : t('mg.expires', { t: fmtDur(o.exp - s.time) }))),
+        h('div', { class: 'row' }, reqTags(o.req)),
+        offerMeta(o),
+        h('div', { class: 'small dim' }, o.renew ? t('mg.renewHint') : ref ? t('mg.refPrice', { n: fmtMoney(ref.price) }) : t('mg.refNone')),
+        h('div', { class: 'row right' }, btn(t('mg.decline'), () => send({ c: 'decline', offer: o.id }), { cls: 'small ghost' }), btn(t('mg.accept'), () => send({ c: 'accept', offer: o.id }), { cls: 'small good', id: 'accept-' + o.id }))));
+    }
+    body.appendChild(oc);
+
+    const cs = Object.values(s.contracts).sort((a, b) => Number(!!a.server) - Number(!!b.server) || a.end - b.end);
+    body.appendChild(h('h3', null, t('mg.contracts') + ' (' + cs.length + ')'));
+    if (!cs.length) body.appendChild(h('p', { class: 'dim' }, t('mg.noContracts')));
+    const cc = h('div', { class: 'cards' });
+    for (const c of cs) cc.appendChild(contractCard(s, c, send));
+    body.appendChild(cc);
+  }
+
+  function contractCard(s: SimState, c: Contract, send: (c: Cmd) => void): HTMLElement {
+    const sv = c.server ? s.servers[c.server] : null;
+    const av = availability(c);
+    const budget = slaBudget(c.sla);
+    const el = h('div', { class: 'card' + (c.breach ? ' sel' : ''), style: c.breach ? 'border-color:var(--bad)' : '' },
+      h('div', { class: 'row spread' }, h('h4', null, c.cust), h('span', { class: 'good' }, fmtMoney(c.pay) + '/h')),
+      h('div', { class: 'row' }, reqTags(c.req)),
+      h('div', { class: 'kv' },
+        h('span', null, 'Server'), h('span', { class: sv ? '' : 'bad' }, sv ? sv.name + (c.up ? ' ✓' : ' ✗') : s.time < c.grace ? t('mg.noServerGrace', { t: fmtDur(c.grace - s.time) }) : t('mg.noServer')),
+        h('span', null, t('ct.avail')), h('span', { class: c.breach ? 'bad' : c.D > budget * 0.6 ? 'warn' : '' }, (av * 100).toFixed(2) + ' % / ' + slaText(c.sla)),
+        h('span', null, t('ct.downtime')), h('span', null, fmtDur(c.D) + ' / ' + fmtDur(budget)),
+        h('span', null, t('ct.left')), h('span', null, fmtDur(c.end - s.time)),
+        h('span', null, t('ct.earned')), h('span', null, fmtMoney(c.earned))),
+    );
+    if (assignFor === c.id) {
+      const list = h('div', { class: 'list' });
+      const cand = Object.values(s.servers).filter((v) => v.loc.t === 'rack' && (!v.contract || v.contract === c.id));
+      cand.sort((a, b) => unmet(a, c.req).length - unmet(b, c.req).length);
+      for (const v of cand.slice(0, 8)) {
+        const miss = unmet(v, c.req);
+        list.appendChild(h('div', { class: 'item' }, h('div', { class: 'grow' }, h('b', null, v.name), h('span', { class: 'small ' + (miss.length ? 'bad' : 'dim') }, miss.length ? t('r.req_' + miss[0]) : specLine(v))),
+          btn(t('ct.assign'), () => { assignFor = ''; send({ c: 'assign', contract: c.id, server: v.id }); }, { cls: 'small primary', disabled: miss.length > 0 })));
+      }
+      if (!cand.length) list.appendChild(h('span', { class: 'dim small' }, t('mg.noFreeServer')));
+      el.appendChild(list);
+    }
+    if (cancelAsk === c.id) {
+      el.appendChild(h('div', { class: 'row right' }, h('span', { class: 'warn small grow' }, t('mg.cancelAsk', { n: fmtMoney(Math.round(c.pay * 12)) })),
+        btn(t('ui.no'), () => { cancelAsk = ''; ui.renderNow(); }, { cls: 'small' }), btn(t('ui.yes'), () => { cancelAsk = ''; send({ c: 'cancel', contract: c.id }); }, { cls: 'small danger' })));
+    } else {
+      el.appendChild(h('div', { class: 'row right' },
+        btn(t('mg.cancel'), () => { cancelAsk = c.id; ui.renderNow(); }, { cls: 'small ghost' }),
+        sv ? btn(t('ct.unassign'), () => send({ c: 'assign', contract: c.id, server: null }), { cls: 'small' }) : null,
+        btn(assignFor === c.id ? t('ui.close') : sv ? t('mg.reassign') : t('ct.assign'), () => { assignFor = assignFor === c.id ? '' : c.id; ui.renderNow(); }, { cls: 'small ' + (sv ? '' : 'primary'), id: 'pick-' + c.id })));
+    }
+    return el;
+  }
+
+  // ------------------------------------------------------------------ shop
+
+  function addRef(req: Req, s: SimState) {
+    const ref = referenceBuild(req, s.research.done);
+    if (!ref) return;
+    const add = (p: string, n: number) => { cart[p] = Math.min(99, (cart[p] ?? 0) + n); };
+    add(ref.case, 1); add(ref.mb, 1); add(ref.cpu, ref.cpus); add(ref.ram, ref.rams); add(ref.disk, ref.disks); add(ref.psu, 1); add(ref.nic, 1);
+  }
+
+  function shop(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    const list = h('div', { class: 'shop-list', 'data-scroll': 'shop' });
+    if (!atTerminal) list.appendChild(h('p', { class: 'warn' }, t('shop.onlyTerminal')));
+    const need = Object.values(s.contracts).filter((c) => !c.server);
+    if (need.length) {
+      list.appendChild(h('div', { class: 'card', style: 'margin-bottom:8px' }, h('b', null, t('shop.suggest')), h('span', { class: 'small dim' }, t('shop.suggestHelp')),
+        h('div', { class: 'row' }, need.slice(0, 6).map((c) => btn(c.cust, () => { addRef(c.req, s); ui.renderNow(); }, { cls: 'small', id: 'suggest-' + c.id })))));
+    }
+    for (const kind of SHOP_KINDS) {
+      list.appendChild(h('h3', null, t('kind.' + kind)));
+      for (const p of PART_LIST.filter((x) => x.kind === kind)) {
+        const locked = !!p.research && !s.research.done.includes(p.research);
+        const n = cart[p.id] ?? 0;
+        list.appendChild(h('div', { class: 'shop-item' + (locked ? ' locked' : '') },
+          h('div', null, h('b', null, partName(p.id)), h('div', { class: 'small dim' }, locked ? '🔒 ' + t('shop.locked', { r: t('res.' + p.research) }) : partInfo(p) + (s.inv[p.id] ? ' · ' + t('shop.have', { n: s.inv[p.id] }) : ''))),
+          h('span', { class: 'nowrap' }, fmtMoney(p.price)),
+          locked ? h('span') : h('span', { class: 'qty' },
+            btn('−', () => { if (cart[p.id] > 1) cart[p.id]--; else delete cart[p.id]; ui.renderNow(); }, { cls: 'small', disabled: !n }),
+            h('b', null, n), btn('+', () => { cart[p.id] = Math.min(99, n + 1); ui.renderNow(); }, { cls: 'small', id: 'plus-' + p.id }))));
+      }
+    }
+    const lines = Object.entries(cart);
+    const sum = lines.reduce((a, [p, n]) => a + PARTS[p].price * n, 0);
+    const ship = lines.length ? (express ? Math.max(60, Math.round(sum * 0.12)) : C.SHIPPING) : 0;
+    const total = sum + ship;
+    const cartEl = h('div', { class: 'shop-cart' },
+      h('b', null, t('shop.cart')),
+      h('div', { class: 'lines', 'data-scroll': 'cart' }, lines.length ? lines.map(([p, n]) => h('div', { class: 'row spread small' }, h('span', null, n + '× ' + partName(p)), h('span', null, fmtMoney(PARTS[p].price * n)))) : h('span', { class: 'dim small' }, t('shop.empty'))),
+      h('div', { class: 'seg' }, h('button', { class: express ? '' : 'on', onclick: () => { express = false; ui.renderNow(); } }, t('shop.standard', { t: C.DELIVERY })), h('button', { class: express ? 'on' : '', onclick: () => { express = true; ui.renderNow(); } }, t('shop.express', { t: C.DELIVERY_EXPRESS }))),
+      h('div', { class: 'kv' }, h('span', null, t('shop.shipping')), h('span', null, fmtMoney(ship)), h('span', null, t('shop.total')), h('span', { class: total > s.money ? 'bad' : '' }, h('b', null, fmtMoney(total)))),
+      h('div', { class: 'row' }, btn(t('shop.clear'), () => { for (const k of Object.keys(cart)) delete cart[k]; ui.renderNow(); }, { cls: 'small ghost', disabled: !lines.length }),
+        h('span', { class: 'grow' }), btn(t('shop.order'), () => { send({ c: 'order', parts: { ...cart }, express }); if (total <= s.money) for (const k of Object.keys(cart)) delete cart[k]; ui.renderNow(); }, { cls: 'good', disabled: !atTerminal || !lines.length || total > s.money, id: 'order' })),
+      Object.values(s.orders).length ? h('div', { class: 'small dim' }, t('shop.pending'), Object.values(s.orders).map((o) => h('div', null, '• ' + Object.values(o.parts).reduce((a, b) => a + b, 0) + ' ' + t('shop.parts') + ' – ' + fmtDur(o.eta - s.time)))) : null,
+    );
+    body.appendChild(h('div', { class: 'shop' }, list, cartEl));
+  }
+
+  // ------------------------------------------------------------------ research
+
+  function research(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    const cur = s.research.cur;
+    if (cur) {
+      const n = RESEARCH.find((r) => r.id === cur.id)!;
+      body.appendChild(h('div', { class: 'row', style: 'margin-bottom:10px' }, h('b', null, t('res.running', { r: t('res.' + cur.id) })), h('div', { class: 'meter grow' }, h('i', { style: `width:${Math.round((1 - cur.left / n.time) * 100)}%` })), h('span', { class: 'dim' }, fmtDur(cur.left))));
+    } else body.appendChild(h('p', { class: 'dim small' }, t('res.help')));
+    const tree = h('div', { class: 'tree' });
+    for (const n of RESEARCH) {
+      const done = s.research.done.includes(n.id);
+      const running = cur?.id === n.id;
+      const stageLock = s.mode === 'career' && s.stage < n.stage;
+      const reqLock = n.req.filter((r) => !s.research.done.includes(r));
+      const why = done || running ? '' : stageLock ? t('res.needStage', { n: n.stage }) : reqLock.length ? t('res.needs', { r: reqLock.map((r) => t('res.' + r)).join(', ') }) : cur ? t('r.research_busy') : n.cost > s.money ? t('r.no_money') : '';
+      tree.appendChild(h('div', { class: 'card' + (done ? ' sel' : stageLock || reqLock.length ? ' off' : '') },
+        h('div', { class: 'row spread' }, h('h4', null, t('res.' + n.id)), done ? h('span', { class: 'tag good' }, '✓') : running ? h('span', { class: 'tag acc' }, '…') : h('span', { class: 'nowrap' }, fmtMoney(n.cost))),
+        h('span', { class: 'small dim' }, t('resd.' + n.id)),
+        done || running ? null : h('div', { class: 'row' }, h('span', { class: 'small grow ' + (why ? 'warn' : 'dim') }, why || fmtDur(n.time)),
+          btn(t('res.start'), () => send({ c: 'research', id: n.id }), { cls: 'small primary', disabled: !!why, id: 'res-' + n.id }))));
+    }
+    body.appendChild(tree);
+  }
+
+  // ------------------------------------------------------------------ expansion
+
+  function build(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    body.appendChild(h('h3', null, t('mg.rooms')));
+    const cards = h('div', { class: 'cards' });
+    for (const def of ROOMS) {
+      const rs = s.rooms[def.id];
+      const racks = Object.values(s.racks).filter((k) => k.room === def.id).length;
+      const free = def.slots.findIndex((_, i) => !s.racks[rackId(def.id, i)]);
+      const card = h('div', { class: 'card' + (rs.owned ? '' : ' off') }, h('div', { class: 'row spread' }, h('h4', null, t('room.' + def.id)), h('span', { class: 'small dim' }, t('mg.rent', { n: fmtMoney(def.rent) }))));
+      if (rs.owned) {
+        card.append(
+          h('div', { class: 'kv' }, h('span', null, 'Racks'), h('span', null, racks + ' / ' + def.slots.length), h('span', null, t('mg.cooling')), h('span', null, t('dev.level') + ' ' + rs.cool + ' / ' + def.maxCool + ' · ' + fmtWatts(COOL_LEVELS[rs.cool].cap))),
+          h('div', { class: 'row right' },
+            btn(t('mg.buyRack', { n: fmtMoney(C.RACK_PRICE) }), () => send({ c: 'buyRack', room: def.id, slot: free }), { cls: 'small', disabled: free < 0 || C.RACK_PRICE > s.money, id: 'rack-' + def.id }),
+            btn(t('mg.coolBtn'), () => ui.openDevice({ k: 'cooler', id: def.id }), { cls: 'small' })));
+      } else {
+        const ok = roomUnlocked(s, def.id);
+        card.append(h('span', { class: 'small dim' }, t('mg.roomInfo', { n: def.slots.length })),
+          h('div', { class: 'row right' }, ok ? null : h('span', { class: 'small warn grow' }, t('r.need_stage')), btn(t('mg.buyRoom', { n: fmtMoney(def.price) }), () => send({ c: 'buyRoom', room: def.id }), { cls: 'small primary', disabled: !ok || def.price > s.money, id: 'room-' + def.id })));
+      }
+      cards.appendChild(card);
+    }
+    body.appendChild(cards);
+    body.appendChild(h('h3', null, t('mg.infra')));
+    const up = UPLINK_LEVELS[s.infra.uplink], upN = UPLINK_LEVELS[s.infra.uplink + 1];
+    const ups = UPS_LEVELS[s.infra.ups], upsN = UPS_LEVELS[s.infra.ups + 1];
+    body.appendChild(h('div', { class: 'col' },
+      h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('o.router')), h('span', null, fmtMbps(up.mbps) + ' · ' + up.ports + ' Ports')),
+        upN ? upgradeButton(s, send, 'uplink', undefined, s.infra.uplink + 1, upN.price, t('dev.uplinkNext', { s: fmtMbps(upN.mbps), p: upN.ports, f: fmtMoney(upN.fee) })) : h('span', { class: 'dim small' }, t('r.max_level'))),
+      h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('o.ups')), h('span', null, s.infra.ups ? fmtWatts(ups.cap) + ' · ' + Math.round((s.infra.upsWm / ups.wm) * 100) + ' %' : t('o.noUps'))),
+        upsN ? upgradeButton(s, send, 'ups', undefined, s.infra.ups + 1, upsN.price, t(s.infra.ups === 0 ? 'dev.upsBuy' : 'dev.upsNext', { w: fmtWatts(upsN.cap), m: Math.round(upsN.wm / upsN.cap) })) : h('span', { class: 'dim small' }, t('r.max_level'))),
+      h('div', { class: 'card' }, h('h4', null, t('dev.ddos')), ddosBox(s, send)),
+      h('p', { class: 'dim small' }, t('mg.pduHint')),
+    ));
+  }
+
+  // ------------------------------------------------------------------ finances
+
+  function money(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    const row = (label: string, a: number, b: number, sign = -1) => h('tr', null, h('td', null, label), h('td', { class: 'num ' + (sign > 0 ? 'good' : '') }, (sign > 0 ? '+' : '−') + fmtNum(Math.abs(a))), h('td', { class: 'num dim' }, (sign > 0 ? '+' : '−') + fmtNum(Math.abs(b))));
+    const L = s.ledger, P = s.ledgerPrev;
+    const net = (l: typeof L) => l.inc - l.power - l.rent - l.fees - l.pen - l.buy;
+    body.appendChild(h('table', { class: 't' },
+      h('tr', null, h('th', null, ''), h('th', { class: 'num' }, t('fin.today')), h('th', { class: 'num' }, t('fin.yesterday'))),
+      row(t('fin.inc'), L.inc, P.inc, 1), row(t('fin.power'), L.power, P.power), row(t('fin.rent'), L.rent, P.rent), row(t('fin.fees'), L.fees, P.fees), row(t('fin.pen'), L.pen, P.pen), row(t('fin.buy'), L.buy, P.buy),
+      h('tr', null, h('td', null, h('b', null, t('fin.net'))), h('td', { class: 'num ' + (net(L) < 0 ? 'bad' : 'good') }, h('b', null, fmtNum(net(L)))), h('td', { class: 'num dim' }, fmtNum(net(P))))));
+    const day = ROOMS.reduce((a, r) => a + (s.rooms[r.id].owned ? r.rent : 0), 0);
+    body.appendChild(h('p', { class: 'dim small' }, t('fin.fixed', { rent: fmtMoney(day), kwh: fmtMoney(C.KWH), load: fmtWatts(s.infra.load), fee: fmtMoney(UPLINK_LEVELS[s.infra.uplink].fee + (s.infra.ddosSub ? C.DDOS_SUB_FEE : 0)) })));
+    body.appendChild(h('h3', null, t('fin.loan')));
+    const max = maxLoan(s);
+    body.appendChild(h('div', { class: 'card' },
+      h('div', { class: 'kv' }, h('span', null, t('fin.loanNow')), h('span', { class: s.loan > 0 ? 'warn' : '' }, fmtMoney(s.loan)), h('span', null, t('fin.loanMax')), h('span', null, fmtMoney(max))),
+      h('span', { class: 'small dim' }, t('fin.loanHelp')),
+      h('div', { class: 'row' }, h('div', { class: 'seg' }, [500, 1000, 5000, 20000].map((n) => h('button', { class: loanAmt === n ? 'on' : '', onclick: () => { loanAmt = n; ui.renderNow(); } }, fmtNum(n)))), h('span', { class: 'grow' }),
+        btn(t('fin.repay'), () => send({ c: 'loan', a: 'repay', n: loanAmt }), { cls: 'small', disabled: s.loan <= 0 || s.money <= 0 }),
+        btn(t('fin.take'), () => send({ c: 'loan', a: 'take', n: loanAmt }), { cls: 'small primary', disabled: s.loan + loanAmt > max, id: 'loan-take' }))));
+    body.appendChild(h('h3', null, t('fin.stats')));
+    const c = fmtClock(s.time);
+    body.appendChild(h('div', { class: 'kv' },
+      h('span', null, t('hud.time')), h('span', null, t('hud.day', { d: c.day }) + ' ' + c.hm),
+      h('span', null, t('fin.earned')), h('span', null, fmtMoney(s.stats.earned)),
+      h('span', null, t('fin.built')), h('span', null, s.stats.built),
+      h('span', null, t('fin.done')), h('span', null, s.stats.done),
+      h('span', null, t('fin.lost')), h('span', null, s.stats.lost),
+      h('span', null, t('fin.swaps')), h('span', null, s.stats.swaps)));
+  }
+
+  // ------------------------------------------------------------------ career
+
+  function career(body: HTMLElement, s: SimState) {
+    const cur = Math.min(s.stage, LAST_STAGE + 1);
+    if (cur > LAST_STAGE) body.appendChild(h('div', { class: 'card sel' }, h('h4', null, '🏆 ' + t('stage.17')), h('span', null, t('car.done'))));
+    const list = h('div', { class: 'col' });
+    STAGES.forEach((st, i) => {
+      const n = i + 1;
+      if (n > cur + 1 && n !== LAST_STAGE) return;
+      const state = n < cur ? 'done' : n === cur ? 'now' : 'next';
+      const card = h('div', { class: 'card' + (state === 'now' ? ' sel' : state === 'next' ? ' off' : '') },
+        h('div', { class: 'row spread' }, h('h4', null, (state === 'done' ? '✓ ' : '') + t('car.stage', { n }) + ' · ' + t('stage.' + n)), h('span', { class: 'small ' + (state === 'done' ? 'good' : 'dim') }, t('car.reward', { n: fmtMoney(st.reward) }))));
+      if (state !== 'done') {
+        for (const g of st.goals) {
+          const p = state === 'now' ? goalProgress(s, g) : { cur: 0, need: 'n' in g ? g.n : 1, done: false };
+          card.appendChild(h('div', { class: 'goal' + (p.done ? ' done' : '') }, h('span', null, (p.done ? '✓ ' : '○ ') + goalText(g)), h('span', { class: 'n' }, state === 'now' ? fmtNum(p.cur) + ' / ' + fmtNum(p.need) : fmtNum(p.need))));
+        }
+        const news: string[] = [];
+        if (st.room) news.push(t('room.' + st.room));
+        if (st.svc) news.push(...st.svc.map((x) => t('svc.' + x)));
+        if (st.fault) news.push(t('car.fault', { f: t('fault.' + st.fault) }));
+        const res = RESEARCH.filter((r) => r.stage === n).map((r) => t('res.' + r.id));
+        if (res.length) news.push(t('car.research', { r: res.join(', ') }));
+        if (news.length) card.appendChild(h('div', { class: 'small dim' }, t('car.new') + ' ' + news.join(' · ')));
+      }
+      list.appendChild(card);
+    });
+    body.appendChild(list);
+  }
+
+  // ------------------------------------------------------------------ team (co-op)
+
+  function team(body: HTMLElement, s: SimState) {
+    const ses = game.session!;
+    body.appendChild(h('div', { class: 'card', style: 'align-items:center' }, h('span', { class: 'dim' }, t('team.code')), h('div', { class: 'code-big' }, ses.code ?? ''), h('span', { class: 'small dim' }, t('team.codeHelp'))));
+    body.appendChild(h('h3', null, t('team.players')));
+    const list = h('div', { class: 'list' });
+    for (const p of Object.values(s.players)) {
+      list.appendChild(h('div', { class: 'item' }, h('span', { style: `width:12px;height:12px;border-radius:50%;background:#${p.col.toString(16).padStart(6, '0')}` }),
+        h('div', { class: 'grow' }, h('b', null, p.name + (p.id === ses.me ? ' (' + t('team.you') + ')' : '')), h('span', { class: 'small dim' }, p.on ? (p.hold ? t('team.carrying') : t('team.online')) : t('team.offline')))));
+    }
+    body.appendChild(list);
+    body.appendChild(h('p', { class: 'dim small' }, t('team.help')));
+  }
+}
+

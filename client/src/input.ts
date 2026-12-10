@@ -17,6 +17,9 @@ export class Input {
   touch = false;
   onAction: (k: ActionKey) => void = () => {};
   onLockChange: (locked: boolean) => void = () => {};
+  /** True when the browser refused to lock the pointer. */
+  lockBroken = false;
+  private wantLock = false;
   private keys = new Set<string>();
   private stick: { id: number; ox: number; oy: number } | null = null;
   private lookTouch: { id: number; x: number; y: number } | null = null;
@@ -41,7 +44,14 @@ export class Input {
       if (!this.enabled) return;
       if (document.pointerLockElement === canvas || this.dragging) this.addLook(e.movementX * 0.0022, e.movementY * 0.0022);
     });
-    document.addEventListener('pointerlockchange', () => this.onLockChange(document.pointerLockElement === canvas));
+    document.addEventListener('pointerlockchange', () => {
+      const locked = document.pointerLockElement === canvas;
+      // The browser may grant a lock after a menu has opened in the meantime: give it straight back.
+      if (locked && !this.wantLock) { document.exitPointerLock(); return; }
+      this.onLockChange(locked);
+    });
+    // Embedded pages may not be allowed to lock the pointer: then dragging with the mouse looks around.
+    document.addEventListener('pointerlockerror', () => { this.lockBroken = true; this.onLockChange(false); });
     canvas.addEventListener('touchstart', (e) => this.touchStart(e), { passive: false });
     canvas.addEventListener('touchmove', (e) => this.touchMove(e), { passive: false });
     canvas.addEventListener('touchend', (e) => this.touchEnd(e), { passive: false });
@@ -53,12 +63,14 @@ export class Input {
 
   lock() {
     if (this.touch) return;
+    this.wantLock = true;
     try {
       const p = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined;
       p?.catch?.(() => {});
     } catch { /* pointer lock is optional: dragging with the mouse works too */ }
   }
   unlock() {
+    this.wantLock = false;
     if (document.pointerLockElement) document.exitPointerLock();
     this.keys.clear();
     this.sprint = false;

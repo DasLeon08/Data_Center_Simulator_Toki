@@ -6,6 +6,8 @@ import { t } from '../i18n';
 import { openBench } from './bench';
 import { openDevice, type DeviceRef } from './device';
 import { Hud } from './hud';
+import { openMainMenu, openPause } from './menu';
+import { openMgmt, type MgmtTab } from './mgmt';
 import { openServer } from './server';
 
 export interface PanelDef {
@@ -113,11 +115,13 @@ export class UI {
     setTimeout(() => el.remove(), lvl === 'bad' || lvl === 'warn' ? 7000 : 4700);
   }
 
-  // The panels below are filled in by the modules of the later checkpoints.
+  /** Escape: closes the panel unless it is one that has to stay (main menu). */
+  escape() { if (this.panel && !this.panel.sticky) this.close(); }
+
   openServer(id: string) { openServer(this, id); }
   openBench(serverId?: string) { openBench(this, serverId); }
-  openMgmt(_tab?: string, _atTerminal = false) {}
+  openMgmt(tab?: MgmtTab, atTerminal = false) { openMgmt(this, tab, atTerminal); }
   openDevice(d: DeviceRef) { openDevice(this, d); }
-  openPause() {}
-  openMainMenu() {}
+  openPause() { openPause(this); }
+  openMainMenu() { openMainMenu(this); }
 }

@@ -12,6 +12,12 @@ import type { Session } from './session';
 import { settings } from './settings';
 import { toki } from './toki';
 import { UI } from './ui/ui';
+import type { App } from './app';
+
+/** Co-op networking as the menus see it (see net.ts). */
+export interface NetApi { available: boolean; pendingCode: string; host(slot: number): void; hostCurrent(): void; join(code: string): void; leave(): void }
+/** The tutorial as the menus see it (see tutorial.ts). */
+export interface TutorialApi { offer(): void; skip(): void }
 
 export class Game {
   gfx: Gfx;
@@ -20,6 +26,9 @@ export class Game {
   player = new PlayerCtl();
   interact = new Interact();
   session: Session | null = null;
+  app!: App;
+  net: NetApi | null = null;
+  tutorial: TutorialApi | null = null;
   hit: Hit | null = null;
   prompt: Prompt | null = null;
   /** Hooks for modules added on top (saving, tutorial). */
@@ -32,6 +41,7 @@ export class Game {
   private slowTimer = 0;
   private promptTimer = 0;
   private sentPos = '';
+  private wasLocked = false;
   private fpsAcc = 0;
   private fpsN = 0;
   now = 0;
@@ -41,7 +51,12 @@ export class Game {
     this.ui = new UI(this);
     this.input = new Input(canvas, this.ui.root);
     this.input.onAction = (k) => this.onAction(k);
-    this.input.onLockChange = () => this.updateLockHint();
+    this.input.onLockChange = (locked) => {
+      // Escape ends the pointer lock without telling the page about the key: treat losing the lock as "pause".
+      if (!locked && this.wasLocked && this.session && !this.ui.blocking) this.ui.openPause();
+      this.wasLocked = locked;
+      this.updateLockHint();
+    };
     requestAnimationFrame((ts) => this.frame(ts));
   }
 
@@ -75,13 +90,13 @@ export class Game {
   }
 
   private updateLockHint() {
-    this.ui.hud.setLockHint(!!this.session && !this.ui.blocking && !this.input.locked && !this.input.touch);
+    this.ui.hud.setLockHint(!!this.session && !this.ui.blocking && !this.input.locked && !this.input.touch && !this.input.lockBroken);
   }
 
   onAction(k: ActionKey) {
     audio.unlock();
     if (k === 'ESC') {
-      if (this.ui.blocking) this.ui.close(); else if (this.session) this.ui.openPause();
+      if (this.ui.blocking) this.ui.escape(); else if (this.session) this.ui.openPause();
       return;
     }
     if (!this.session) return;
@@ -182,7 +197,9 @@ export class Game {
       this.input.poll();
       if (blocked) { this.input.mx = this.input.my = 0; this.input.lookX = this.input.lookY = 0; }
       this.player.update(dt, this.input, this.gfx.building.colliders);
-      ses.update(dt);
+      // Solo: time stands still while the pause menu or the settings are open.
+      const paused = ses.status === 'local' && (this.ui.open === 'pause' || this.ui.open === 'settings');
+      if (!paused) ses.update(dt);
       const s = ses.state;
       const cam = this.gfx.camera;
       cam.position.set(this.player.x, EYE + this.player.bobY, this.player.z);
