@@ -32,6 +32,40 @@ export function btn(label: Child, onclick: () => void, opts: { cls?: string; dis
 
 export const isTouch = () => matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
+let px = 2;
+/** How many screen pixels one pixel of the interface takes. */
+export const uiPx = () => px;
+/**
+ * Sizes the interface. All its measures hang on the root font size, and that is set so that one pixel of the game's font
+ * covers a whole number of screen pixels: the letters stay sharp squares on every display.
+ */
+export function fitUi() {
+  const dpr = window.devicePixelRatio || 1, w = innerWidth * dpr, hgt = innerHeight * dpr;
+  // Phones are held closer but need thumb-sized buttons; monitors get more room for tables.
+  let n = matchMedia('(pointer: coarse)').matches ? Math.ceil(1.2 * dpr) : Math.round(hgt / 450);
+  while (n > 1 && (w / n < 520 || hgt / n < 240)) n--;
+  px = Math.max(1, n);
+  const root = document.documentElement;
+  root.style.fontSize = (10 * px) / dpr + 'px';
+  // Little room: the style sheet then tightens the menus and stacks what stands side by side.
+  root.classList.toggle('compact', hgt / px < 340);
+  root.classList.toggle('narrow', w / px < 620);
+  if (!striped) {
+    striped = true;
+    root.style.setProperty('--hz', stripes('#e3b505', '#16181b'));
+    root.style.setProperty('--hz-bad', stripes('#ff4b3a', '#16181b'));
+  }
+}
+
+let striped = false;
+/** Hazard stripes as a small picture of eight by eight pixels, for use as a background. */
+function stripes(a: string, b: string): string {
+  let r = '';
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 8 < 4) r += `<rect x='${x}' y='${y}' width='1' height='1'/>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><rect width='8' height='8' fill='${b}'/><g fill='${a}'>${r}</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0 / 0.8rem 0.8rem`;
+}
+
 export function fmtMoney(n: number): string {
   const v = Math.round(n);
   return 'CHF ' + String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '’').replace(/^/, v < 0 ? '−' : '');

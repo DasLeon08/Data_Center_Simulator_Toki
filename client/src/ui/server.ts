@@ -79,7 +79,7 @@ export function openServer(ui: UI, id: string) {
       body.appendChild(scr);
 
       // ----- power -----
-      const pw = h('div', { class: 'row', style: 'margin:10px 0' });
+      const pw = h('div', { class: 'row', style: 'margin:.6rem 0' });
       if (sv.pw === 'off') pw.appendChild(btn([icon('power'), t('srv.on')], () => send({ c: 'power', server: id, on: true }), { cls: 'good', id: 'pw-on' }));
       else if (sv.pw === 'on') pw.append(btn([icon('power'), t('srv.shutdown')], () => send({ c: 'power', server: id, on: false }), { id: 'pw-off' }), btn(t('srv.hardOff'), () => send({ c: 'power', server: id, on: false, force: true }), { cls: 'danger', id: 'pw-kill' }));
       else if (sv.pw !== 'down') pw.appendChild(btn([icon('power'), t('srv.off')], () => send({ c: 'power', server: id, on: false, force: true }), { id: 'pw-off' }));
@@ -97,7 +97,7 @@ export function openServer(ui: UI, id: string) {
         tab('job', t('srv.contract'), !!sv.svc && !sv.contract), tab('more', t('srv.more'))));
 
       const busy = !!sv.job;
-      if (busy) body.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, h('span', null, t('job.' + sv.job!.k, { v: jobName(sv.job!.k, sv.job!.v) })), h('div', { class: 'meter grow' }, h('i', { style: `width:${Math.round((1 - sv.job!.left / sv.job!.total) * 100)}%` })), h('span', { class: 'dim' }, fmtDur(sv.job!.left))));
+      if (busy) body.appendChild(h('div', { class: 'row', style: 'margin-bottom:.5rem' }, h('span', null, t('job.' + sv.job!.k, { v: jobName(sv.job!.k, sv.job!.v) })), h('div', { class: 'meter grow' }, h('i', { style: `width:${Math.round((1 - sv.job!.left / sv.job!.total) * 100)}%` })), h('span', { class: 'dim' }, fmtDur(sv.job!.left))));
 
       if (menu === 'raid') {
         const sizes = sv.disks.map((d) => partOf(d.p, 'disk')?.tb ?? 0);
@@ -115,7 +115,7 @@ export function openServer(ui: UI, id: string) {
         if (sv.disks.some((d) => d.h >= 2)) body.appendChild(h('p', { class: 'warn small' }, t('r.raid_bad_disk')));
         if (confirmRaid) {
           const lvl = confirmRaid;
-          body.appendChild(h('div', { class: 'card', style: 'margin-top:8px;border-color:var(--bad)' }, h('b', null, t('srv.raidWipe', { l: t('raidl.' + lvl) })),
+          body.appendChild(h('div', { class: 'card', style: 'margin-top:.5rem;border-color:var(--bad)' }, h('b', null, t('srv.raidWipe', { l: t('raidl.' + lvl) })),
             h('div', { class: 'row right' }, btn(t('ui.cancel'), () => { confirmRaid = null; ui.renderNow(); }), btn(t('srv.raidDo'), () => { confirmRaid = null; send({ c: 'setRaid', server: id, level: lvl }); }, { cls: 'danger', id: 'raid-confirm' }))));
         }
       } else if (menu === 'os') {
@@ -139,7 +139,7 @@ export function openServer(ui: UI, id: string) {
       } else if (menu === 'job') {
         contractMenu(body, s, sv, send);
       } else {
-        const inp = h('input', { type: 'text', value: sv.name, maxLength: 14, style: 'width:160px' });
+        const inp = h('input', { type: 'text', value: sv.name, maxLength: 14, style: 'width:11rem' });
         body.appendChild(h('div', { class: 'col' },
           h('div', { class: 'row' }, h('span', { class: 'dim' }, t('srv.name')), inp, btn(t('ui.ok'), () => send({ c: 'name', server: id, name: inp.value }), { cls: 'small' })),
           h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, t('srv.throttle')), h('div', { class: 'small dim' }, t('srv.throttleHelp'))),

@@ -1,6 +1,6 @@
 import './style.css';
 import { App } from './app';
-import { h } from './dom';
+import { fitUi, h } from './dom';
 import { icon } from './ui/icons';
 import { Game } from './game';
 import { Net } from './net';
@@ -8,6 +8,8 @@ import { t } from './i18n';
 import { settings } from './settings';
 import { Tutorial } from './tutorial';
 
+fitUi();
+addEventListener('resize', fitUi);
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const game = new Game(canvas);
 const app = new App(game);

@@ -169,21 +169,25 @@ export class Tutorial implements TutorialApi {
         touch ? h('div', { class: 'row' }, h('button', { class: 'btn small ghost', 'data-id': 'tut-skip', onclick: () => this.skip() }, t('tut.skip'))) : h('div', { class: 'small dim' }, t('tut.skipHint')),
       );
     }
-    const pred = this.game.ui.blocking ? null : st.at?.(c) ?? null;
-    const b = pred ? this.game.interact.find(pred) : null;
-    this.game.gfx.view.setGuide(b ? { x: (b.x0 + b.x1) / 2, y: Math.max(b.y1 + 0.28, 0.6), z: (b.z0 + b.z1) / 2 } : null);
+    // The arrow in the hall points at the thing (or at the rack it sits in); the open rack then marks it itself.
+    const pred = st.at?.(c) ?? null;
+    const b = pred && !this.game.ui.blocking && !this.game.rack ? this.game.interact.find(pred) : null;
+    this.game.guide = pred;
+    this.game.gfx.view.guide = b ? { x: b.x + b.w / 2, y: b.y } : null;
   }
 
   private hide() {
     this.active = false;
     this.ses = null;
     this.box.style.display = 'none';
-    this.game.gfx.view.setGuide(null);
+    this.game.guide = null;
+    this.game.gfx.view.guide = null;
   }
 
   private complete() {
     this.finished = true;
-    this.game.gfx.view.setGuide(null);
+    this.game.guide = null;
+    this.game.gfx.view.guide = null;
     settings.tutorialSeen = true;
     saveSettings();
     this.game.achievement('tutorial-done');

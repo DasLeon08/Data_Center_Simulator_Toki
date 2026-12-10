@@ -74,7 +74,7 @@ export function openDevice(ui: UI, d: DeviceRef) {
         const lvl = PDU_LEVELS[rack.pdu];
         body.append(
           h('div', { class: 'row' }, h('span', { class: 'grow' }, meter(rack.load, lvl.cap)), h('b', { class: rack.load > lvl.cap ? 'bad' : '' }, Math.round(rack.load) + ' / ' + lvl.cap + ' W')),
-          rack.trip ? h('div', { class: 'row', style: 'margin:8px 0' }, h('span', { class: 'bad grow' }, t('dev.tripped')), btn(t('a.breaker'), () => send({ c: 'breaker', rack: rack.id }), { cls: 'danger', id: 'breaker' }))
+          rack.trip ? h('div', { class: 'row', style: 'margin:.5rem 0' }, h('span', { class: 'bad grow' }, t('dev.tripped')), btn(t('a.breaker'), () => send({ c: 'breaker', rack: rack.id }), { cls: 'danger', id: 'breaker' }))
             : rack.ov > 0 ? h('p', { class: 'bad' }, t('al.over', { r: rackLabel(rack.id), t: fmtDur(C.PDU_TRIP_AFTER - rack.ov) })) : h('p', { class: 'dim small' }, t('dev.pduHelp')),
           portList('pdu:' + rack.id, 'pwr', lvl.outlets, (o) => (s.servers[o] ? Math.round(s.servers[o].draw) + ' W' : (partOf(s.switches[o]?.model, 'switch')?.watts ?? 0) + ' W'), (o) => !rack.trip && (s.servers[o]?.hasPw || !!s.switches[o]?.hasPw)),
         );
@@ -99,7 +99,7 @@ export function openDevice(ui: UI, d: DeviceRef) {
         const cap = lvl.cap * (s.research.done.includes('contain') ? 1.3 : 1);
         body.append(
           h('div', { class: 'row' }, h('span', null, t('dev.heat')), h('span', { class: 'grow' }, meter(room.heat, cap)), h('b', null, fmtWatts(room.heat) + ' / ' + fmtWatts(cap))),
-          h('div', { class: 'kv', style: 'margin:8px 0' },
+          h('div', { class: 'kv', style: 'margin:.5rem 0' },
             h('span', null, t('hud.temp')), h('span', { class: room.temp >= C.T_THROTTLE ? 'bad' : room.temp >= 30 ? 'warn' : 'good' }, room.temp.toFixed(1) + ' °C'),
             h('span', null, t('dev.level')), h('span', null, room.cool + ' / ' + def.maxCool),
             h('span', null, t('dev.limits')), h('span', null, t('dev.limitsV', { a: C.T_THROTTLE, b: C.T_SHUTDOWN })),
@@ -115,8 +115,8 @@ export function openDevice(ui: UI, d: DeviceRef) {
         if (s.infra.ups === 0) body.append(h('p', null, t('dev.noUps')));
         else body.append(
           h('div', { class: 'row' }, h('span', null, t('dev.upsLoad')), h('span', { class: 'grow' }, meter(s.infra.itLoad, lvl.cap)), h('b', { class: s.infra.itLoad > lvl.cap ? 'bad' : '' }, fmtWatts(s.infra.itLoad) + ' / ' + fmtWatts(lvl.cap))),
-          h('div', { class: 'row', style: 'margin-top:6px' }, h('span', null, t('dev.battery')), h('span', { class: 'grow' }, h('div', { class: 'meter good' }, h('i', { style: `width:${Math.round((s.infra.upsWm / lvl.wm) * 100)}%` }))), h('b', null, Math.round((s.infra.upsWm / lvl.wm) * 100) + ' %')),
-          h('div', { class: 'kv', style: 'margin:8px 0' },
+          h('div', { class: 'row', style: 'margin-top:.4rem' }, h('span', null, t('dev.battery')), h('span', { class: 'grow' }, h('div', { class: 'meter good' }, h('i', { style: `width:${Math.round((s.infra.upsWm / lvl.wm) * 100)}%` }))), h('b', null, Math.round((s.infra.upsWm / lvl.wm) * 100) + ' %')),
+          h('div', { class: 'kv', style: 'margin:.5rem 0' },
             h('span', null, t('dev.runtime')), h('span', null, s.infra.itLoad > 0 ? fmtDur(upsRuntime(s)) : '∞'),
             h('span', null, t('dev.grid')), h('span', { class: s.infra.grid ? 'good' : 'bad' }, s.infra.grid ? t('dev.gridOk') : t('dev.gridDown')),
           ),

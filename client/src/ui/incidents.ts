@@ -61,6 +61,6 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
 export function faultList(s: SimState, send: (c: Cmd) => void): HTMLElement | null {
   const rows = faultRows(s, send);
   if (!rows.length) return null;
-  return h('div', { class: 'list', 'data-id': 'faults' }, rows.map((r) => h('div', { class: 'item', style: `border-left:3px solid var(--${r.lvl})` },
+  return h('div', { class: 'list', 'data-id': 'faults' }, rows.map((r) => h('div', { class: 'item', style: `border-left:.2rem solid var(--${r.lvl})` },
     h('div', { class: 'grow' }, h('b', { class: r.lvl }, r.text), h('span', { class: 'small' }, r.hint)), r.action ?? null)));
 }

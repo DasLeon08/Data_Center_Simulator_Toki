@@ -1,15 +1,19 @@
 // Turns "what am I looking at" and "what am I carrying" into the context actions on E, F, Q and R.
-import { C, COOL_LEVELS, PDU_LEVELS, ROOM, partOf, raidState, roomUnlocked, unitsOf, type SimState } from '@dcs/shared';
+import { C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, partOf, raidState, roomUnlocked, unitsOf, type SimState } from '@dcs/shared';
 import { fmtMoney } from './dom';
 import type { Game } from './game';
 import { t } from './i18n';
 import { cableOf, portsFree, type Hit } from './interact';
+import { rackLabel } from './pix/geo';
+
+export { rackLabel };
 
 export type Slot = 'E' | 'F' | 'Q' | 'R';
 export interface Action { slot: Slot; label: string; run: () => void; warn?: boolean }
 export interface Prompt { title: string; sub?: string; actions: Action[] }
 
-const SVC_STATE = (s: SimState, id: string): string => {
+/** What a server is doing, in a few words. */
+export const serverState = (s: SimState, id: string): string => {
   const sv = s.servers[id];
   if (sv.pw === 'off') return t('st.off');
   if (sv.pw === 'boot') return t('st.boot');
@@ -70,7 +74,7 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       if (!sv) return null;
       title = sv.name;
       if (sv.loc.t === 'rack') {
-        sub = SVC_STATE(s, sv.id) + ' · ' + unitsOf(sv.case) + 'U';
+        sub = serverState(s, sv.id) + ' · ' + unitsOf(sv.case) + 'U';
         const rs = raidState(sv);
         if (rs === 'degraded' || rs === 'lost' || rs === 'rebuild') sub += ' · ' + t('raid.' + rs);
         if (heldServer || partOf(heldItem?.part, 'switch')) {
@@ -116,10 +120,17 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
     case 'rack': {
       const rack = s.racks[tg.id];
       if (!rack) return null;
-      title = t('o.rack', { n: rackLabel(rack.id) });
       const used = Object.values(s.servers).reduce((a, v) => a + (v.loc.t === 'rack' && v.loc.rack === rack.id ? unitsOf(v.case) : 0), 0) + Object.values(s.switches).filter((w) => w.rack === rack.id).length;
-      sub = t('o.rackUse', { a: used, b: 20 }) + ' · ' + Math.round(rack.load) + ' / ' + PDU_LEVELS[rack.pdu].cap + ' W';
-      if (heldServer || partOf(heldItem?.part, 'switch')) actions.push({ slot: 'E', label: t('a.insert', { u: tg.u }), run: () => send({ c: 'rackInsert', rack: rack.id, u: tg.u }) });
+      if (tg.u === 0) {
+        // Seen in the hall: the rack opens large, and everything in it is done there.
+        title = t('o.rack', { n: rackLabel(rack.id) });
+        sub = (rack.trip ? t('o.tripped') + ' · ' : '') + t('o.rackUse', { a: used, b: RACK.units }) + ' · ' + Math.round(rack.load) + ' / ' + PDU_LEVELS[rack.pdu].cap + ' W';
+        actions.push({ slot: 'E', label: t('a.openRack'), run: () => game.openRack(rack.id) });
+      } else {
+        title = t('o.unit', { u: tg.u });
+        sub = t('o.unitFree');
+        if (heldServer || partOf(heldItem?.part, 'switch')) actions.push({ slot: 'E', label: t('a.insert', { u: tg.u }), run: () => send({ c: 'rackInsert', rack: rack.id, u: tg.u }) });
+      }
       dropAction();
       break;
     }
@@ -199,10 +210,4 @@ export function partName(id: string | undefined | null): string {
   if (!id) return '';
   if (id === 'fan') return t('part.fan');
   return PARTS[id]?.name ?? id;
-}
-/** "A-3" style label for a rack. */
-export function rackLabel(id: string): string {
-  const [room, slot] = id.split(':');
-  const letter = room === 'closet' ? 'L' : room === 'roomA' ? 'A' : room === 'roomB' ? 'B' : 'H';
-  return letter + (Number(slot) + 1);
 }

@@ -1,41 +1,46 @@
-// The local player: first-person movement with simple collision against walls, racks and furniture.
+// The local player: walks in the four screen directions (and diagonally) and is stopped by walls, racks and furniture.
 import { FIX } from '@dcs/shared';
-import type { Collider } from './gfx/building';
+import type { Collider } from './colliders';
 import type { Input } from './input';
+import type { Facing } from './pix/sprites';
 
 const RADIUS = 0.3;
-export const EYE = 1.65;
 
 export class PlayerCtl {
   x = FIX.spawn.x;
   z = FIX.spawn.z;
+  /** Direction the player looks in: 0 is north, turning left grows it. The other players see it. */
   yaw = Math.PI;
-  pitch = 0;
+  facing: Facing = 'down';
+  /** Leg position of the walk: 0 stands, 1 and 2 are the two steps. */
+  step = 0;
   /** Metres walked, for the tutorial. */
   walked = 0;
-  private bob = 0;
-  bobY = 0;
+  private phase = 0;
 
   update(dt: number, input: Input, colliders: Collider[]) {
-    this.yaw -= input.lookX;
-    this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch - input.lookY));
-    input.lookX = input.lookY = 0;
     let mx = input.mx, my = input.my;
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
     const speed = input.sprint ? 5.2 : 3.4;
-    const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
-    // Forward is -z at yaw 0.
-    const dx = (-sin * my + cos * mx) * speed * dt;
-    const dz = (-cos * my - sin * mx) * speed * dt;
     const ox = this.x, oz = this.z;
-    [this.x, this.z] = resolve(this.x + dx, this.z, colliders);
-    [this.x, this.z] = resolve(this.x, this.z + dz, colliders);
+    // North is up on the screen, so "up" walks towards smaller z.
+    [this.x, this.z] = resolve(this.x + mx * speed * dt, this.z, colliders);
+    [this.x, this.z] = resolve(this.x, this.z - my * speed * dt, colliders);
     const moved = Math.hypot(this.x - ox, this.z - oz);
     this.walked += moved;
-    this.bob += moved * 2.2;
-    this.bobY = len > 0.1 ? Math.sin(this.bob * 2) * 0.018 : this.bobY * 0.9;
+    if (len > 0.15) {
+      this.yaw = Math.atan2(-mx, my);
+      // Keep looking the same way on a diagonal until the other direction clearly wins.
+      const side = this.facing === 'left' || this.facing === 'right', ax = Math.abs(mx), ay = Math.abs(my);
+      const across = side ? ax * 1.25 >= ay : ax > ay * 1.25;
+      this.facing = across ? (mx > 0 ? 'right' : 'left') : my > 0 ? 'up' : 'down';
+    }
+    if (moved > dt * 0.5) { this.phase += moved * 3.2; this.step = 1 + (Math.floor(this.phase) % 2); } else this.step = 0;
   }
+
+  /** Unit vector of the direction the player looks in, on the floor plan. */
+  get dir(): [number, number] { return [-Math.sin(this.yaw), -Math.cos(this.yaw)]; }
 }
 
 /** Pushes a circle out of every box it overlaps. */

@@ -1,12 +1,14 @@
 # Data Center Simulator
 
-Koop-Tycoon in 3D First-Person für [Toki](https://playtoki.app): 1 bis 4 Spieler betreiben gemeinsam ein
-Rechenzentrum. Server werden aus Einzelteilen zusammengebaut, ins Rack geschoben, von Hand verkabelt und
-am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop rechnet ein kleiner Node-Server.
+Koop-Tycoon in 2D-Pixelgrafik (Ansicht von oben) für [Toki](https://playtoki.app): 1 bis 4 Spieler betreiben
+gemeinsam ein Rechenzentrum. Server werden aus Einzelteilen zusammengebaut, ins Rack geschoben, von Hand
+verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop rechnet ein kleiner Node-Server.
+
+Ab Version 2.0 ist das Spiel in Pixelgrafik; die 3D-Fassung (Version 1.3) liegt auf dem Branch `legacy`.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
-- **Geräte:** PC (Tastatur und Maus) und Handy im Querformat (Joystick, Wischen, grosse Knöpfe)
+- **Geräte:** PC (Tastatur und Maus) und Handy im Querformat (Joystick, Antippen, grosse Knöpfe)
 - **Entscheide,** die der Auftrag offen liess, stehen in [DECISIONS.md](DECISIONS.md)
 
 ## Schnellstart
@@ -44,10 +46,10 @@ npm run dev:server
 
 ```
 shared/   Simulation, Datentypen, Speicherformat, Netzwerkprotokoll (läuft im Browser und auf dem Server)
-client/   Spiel: TypeScript, Three.js, Vite
+client/   Spiel: TypeScript, Canvas 2D (Pixelgrafik), Vite
 server/   Koop-Server: Node.js, WebSockets, keine Datenbank
-scripts/  Titelbild und Screenshots aus dem Spiel erzeugen
-test/     Prüfungen für toki.json und Übersetzungen
+scripts/  Titelbild und Screenshots aus dem Spiel erzeugen, Pixelschrift bauen
+test/     Prüfungen für toki.json, Übersetzungen, Pixelschrift und Symbole
 toki.json Angaben für Toki (Titel, Beschreibung, Achievements, Bilder)
 ```
 
@@ -140,7 +142,7 @@ Von Hand mit einem Schlüssel geht es auch:
    TOKI_KEY="toki_…" node toki-upload.mjs .
    ```
 
-Das Skript liest `toki.json` im Wurzelordner und lädt den Ordner `client/dist` hoch (10 Dateien, gut 2 MB;
+Das Skript liest `toki.json` im Wurzelordner und lädt den Ordner `client/dist` hoch (10 Dateien, knapp 2 MB;
 Toki erlaubt 100 MB und 3000 Dateien). Danach die Spielseite auf Toki öffnen und prüfen, ob es läuft.
 `toki-upload.mjs` steht in `.gitignore`.
 
@@ -153,29 +155,30 @@ Für eine neue Version: `version` (und `notes`) in `toki.json` anpassen, bauen, 
 
 | | PC | Handy (Querformat) |
 | --- | --- | --- |
-| Laufen | W A S D, Shift rennt | Joystick links |
-| Umsehen | Maus | rechts wischen |
-| Benutzen, stecken, einschieben | E | grosser Knopf |
+| Laufen | W A S D oder Pfeiltasten, Shift rennt | Joystick links (erscheint, wo der Daumen aufsetzt) |
+| Etwas auswählen | davor stehen und hinschauen, oder mit der Maus darauf zeigen | davor stehen oder antippen |
+| Benutzen, stecken, einschieben | E (auch Enter, Leertaste oder Klick) | grosser Knopf oder nochmals antippen |
 | Aufheben, ablegen, herausziehen | F | grosser Knopf |
 | Stromkabel / Netzwerkkabel | Q / R | grosser Knopf |
-| Mitspielern etwas zeigen | G | Knopf mit Fadenkreuz |
+| Rack gross öffnen | E vor dem Rack | grosser Knopf oder Rack antippen |
+| Im offenen Rack | W / S wählt die Höheneinheit, A / D wechselt zur Steckerleiste, E F Q R wie oben, Esc schliesst | Einheit antippen, Knöpfe rechts, ✗ schliesst |
+| Mitspielern etwas zeigen | G (zeigt auf den Mauszeiger) | Knopf mit Fadenkreuz |
 | Tablet (Aufträge, Übersicht, Forschung, Ausbau) | Tab | Knopf mit Tablet |
 | Eine Tablet-Seite direkt öffnen | 1 – 8 (oder die Werkzeugknöpfe oben rechts) | im Tablet antippen |
-| Pause, Einstellungen, Koop | Esc | Pause-Knopf |
+| Zurück, Pause, Einstellungen, Koop | Esc | Pause-Knopf |
 
 ## Grafik
 
-Alle Modelle und Texturen werden beim Start im Code erzeugt (`client/src/gfx`), es gibt keine Modell- oder
-Bilddateien. Unter «Einstellungen» lässt sich die Qualität wählen, sie wirkt sofort:
+Die ganze Grafik ist Pixelgrafik, die im Code gezeichnet wird (`client/src/pix`): Räume, Racks, Server,
+Kabel, Figuren, die grosse Rack-Ansicht und auch die Symbole der Oberfläche. Es gibt keine Bilddateien.
 
-| Stufe | Was gezeichnet wird |
-| --- | --- |
-| Niedrig | einfache Oberflächen, halb so grosse Texturen, Auflösung höchstens 1× |
-| Mittel | volle Texturen, leuchtende LEDs, Auflösung höchstens 1,5× |
-| Hoch | zusätzlich Spiegelungen, feines Relief und Kantenglättung, Auflösung höchstens 2× |
-| Automatisch | wählt nach Gerät (PC: Hoch, Handy: Mittel oder Niedrig) und nimmt bei ruckelndem Bild selbst zurück |
-
-Nur die Kantenglättung ändert sich erst nach einem Neuladen.
+- Die Welt wird in kleiner Auflösung gemalt und um ganze Vielfache vergrössert, darum bleiben die Pixel
+  auf jedem Bildschirm scharf.
+- Die Schrift «DCS Pixel» ist eine eigene Pixelschrift. Ihre Buchstaben stehen in `client/src/pix/glyphs.ts`;
+  nach einer Änderung baut `node scripts/font.mjs` die Datei `client/src/pix/pixel.ttf` neu (ein Test
+  prüft, dass beides zusammenpasst und dass jeder Text des Spiels darstellbar ist).
+- Unter «Einstellungen → Bildausschnitt» wählt man «Nah», «Normal» oder «Weit»: wie viel von der Halle
+  auf den Bildschirm passt. Es wirkt sofort.
 
 ## Bestenlisten
 
@@ -201,7 +204,7 @@ Rekorde. Im Tutorial und ausserhalb von Toki wird nichts gemeldet.
 
 ## Tests
 
-`npm test` führt knapp 100 Tests aus:
+`npm test` führt gut 100 Tests aus:
 
 - Simulation: Kompatibilität, RAID, Strom, USV, Temperatur, Netzwerk, SLA, Geld, Störungen, Speicherformat
 - Karriere: ein automatischer Spieler spielt alle 16 Stufen durch und bewacht das Tempo
@@ -209,6 +212,7 @@ Rekorde. Im Tutorial und ausserhalb von Toki wird nichts gemeldet.
 - Server: Räume, Beitritt, Konflikte, Verbindungsabbruch, Wiederherstellung nach Neustart
 - Bestenlisten: was wann an Toki gemeldet wird
 - Projekt: `toki.json` gegen Tokis Regeln, Achievements, Bestenlisten, vollständige Übersetzungen
+- Pixelgrafik: Schriftdatei passt zu den Buchstaben, jedes Zeichen aller Texte hat einen Buchstaben, Symbole sind 12 × 12
 
 ## Bilder neu erzeugen
 
@@ -224,8 +228,8 @@ Titelbild und Screenshots stehen in `toki.json` und werden beim Hochladen mitgen
 auf der Bearbeiten-Seite des Spiels auf Toki setzen («Banner hochladen»); dort können auch Titelbild und
 Screenshots von Hand ersetzt werden.
 
-`scripts/media.mjs` lädt für die Bilder den Spielstand `scripts/showcase-save.json` und fotografiert ihn mit
-Playwright (kein Teil der Abhängigkeiten):
+`scripts/media.mjs` fotografiert für Titelbild und Banner die volle Beispielhalle des Titelbildschirms und
+für die Screenshots den Spielstand `scripts/showcase-save.json`, mit Playwright (kein Teil der Abhängigkeiten):
 
 ```bash
 npm i --no-save playwright && npx playwright install chromium
@@ -239,4 +243,4 @@ npm run build && node scripts/media.mjs && npm run build
 
 - `main`: Produktion, hier wird entwickelt
 - `backup`: Kopie von `main` nach jedem Checkpoint
-- `legacy`: die erste Fassung (Projektgerüst), als Platz für alte Versionen
+- `legacy`: die alte 3D-Fassung (Version 1.3), bevor das Spiel auf Pixelgrafik umgestellt wurde

@@ -1,4 +1,4 @@
-// The HTML layer above the 3D view: HUD, toasts and one modal panel at a time.
+// The HTML layer above the picture of the world: HUD, toasts and one modal panel at a time.
 import { btn, clear, h } from '../dom';
 import { audio } from '../audio';
 import type { Game } from '../game';
@@ -53,7 +53,7 @@ export class UI {
   }
 
   get open(): string | null { return this.panel?.id ?? null; }
-  /** True while a panel takes the input away from the 3D view. */
+  /** True while a panel takes the input away from the world. */
   get blocking(): boolean { return !!this.panel; }
 
   show(def: PanelDef) {
@@ -66,7 +66,7 @@ export class UI {
     this.host.classList.toggle('title-host', !!def.bare);
     this.host.style.display = 'flex';
     this.root.classList.add('has-panel');
-    this.game.input.unlock();
+    this.game.input.release();
     this.lastHtml = '';
     this.renderNow();
     this.hud.setVisible(false);
@@ -81,7 +81,6 @@ export class UI {
     clear(this.host);
     p.onClose?.();
     this.hud.setVisible(!!this.game.session);
-    if (this.game.session && !this.panel) this.game.input.lock();
   }
 
   /** Re-renders the open panel. The page is only touched when something changed, so buttons stay put while idle. */

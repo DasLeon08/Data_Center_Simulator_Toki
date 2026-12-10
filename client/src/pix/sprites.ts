@@ -1,0 +1,169 @@
+// The moving and loose things of the world as pixel pictures: technicians, racks, servers, crates and parts.
+import { R, sprite, tiny, type G } from './draw';
+import { RACK_BAY, RACK_H, RACK_U, RACK_W } from './geo';
+import { LED, PAL, PWR_CABLE } from './pal';
+
+export type Facing = 'down' | 'up' | 'left' | 'right';
+
+// A technician with hard hat and safety vest, 14 by 20 pixels. Letters: y/Y hat, h hair, s skin, e eye, j jacket, v vest, p trousers, b boots.
+const HEAD_DOWN = ['....yyyyyy....', '...yyyyyyyy...', '..yyyyyyyyyy..', '..YYYYYYYYYY..', '...hssssssh...', '...sesssses...', '...ssssssss...', '....ssssss....'];
+const HEAD_UP = ['....yyyyyy....', '...yyyyyyyy...', '..yyyyyyyyyy..', '..YYYYYYYYYY..', '...hhhhhhhh...', '...hhhhhhhh...', '...shhhhhhs...', '....ssssss....'];
+const HEAD_SIDE = ['....yyyyyy....', '...yyyyyyyy...', '...yyyyyyyyyY.', '...YYYYYYYYYY.', '...hhhsssss...', '...hhssssse...', '...hhssssss...', '....hsssss....'];
+const BODY_DOWN = ['..jjjjjjjjjj..', '.jjjvjjjjvjjj.', '.jjjvjjjjvjjj.', '.sjjvvvvvvjjs.', '.sjjjjjjjjjjs.', '..jjjjjjjjjj..', '...pppppppp...', '...pppppppp...'];
+const BODY_UP = ['..jjjjjjjjjj..', '.jjjvjjjjvjjj.', '.jjjvvvvvvjjj.', '.sjjvjjjjvjjs.', '.sjjvvvvvvjjs.', '..jjjjjjjjjj..', '...pppppppp...', '...pppppppp...'];
+const BODY_SIDE = ['...jjjjjjj....', '..jjjjjjjjj...', '..jjjvvjjjj...', '..jjjvvjjjss..', '..jjjvvjjj....', '..jjjjjjjj....', '...pppppp.....', '...pppppp.....'];
+// Legs: standing, and the two steps of the walk.
+const LEGS = [
+  ['...ppp..ppp...', '...ppp..ppp...', '...ppp..ppp...', '..bbbb..bbbb..'],
+  ['...ppp..ppp...', '...ppp..ppp...', '...ppp..bbbb..', '..bbbb........'],
+  ['...ppp..ppp...', '...ppp..ppp...', '..bbbb..ppp...', '........bbbb..'],
+];
+const LEGS_SIDE = [
+  ['...ppppp......', '...ppppp......', '...ppppp......', '...bbbbbb.....'],
+  ['...pppppp.....', '..ppp..ppp....', '.ppp....ppp...', '.bbb....bbbb..'],
+  ['...ppppp......', '...ppppp......', '....pppp......', '....bbbbb.....'],
+];
+export const TECH_W = 14, TECH_H = 20;
+
+/** Paints a technician; `x`, `y` is the top left corner. `step` is 0 standing, 1 or 2 walking. */
+export function technician(g: G, x: number, y: number, facing: Facing, step: number, jacket: string) {
+  const pal = { y: PAL.hat, Y: PAL.hatLo, h: PAL.hair, s: PAL.skin, e: PAL.boots, j: jacket, v: PAL.vest, p: PAL.pants, b: PAL.boots };
+  const side = facing === 'left' || facing === 'right', flip = facing === 'left';
+  // A soft shadow under the feet.
+  R(g, 'rgba(0,0,0,0.28)', x + 2, y + TECH_H - 1, 10, 2);
+  R(g, 'rgba(0,0,0,0.28)', x + 3, y + TECH_H + 1, 8, 1);
+  // The body bobs by a pixel on every step.
+  const bob = step ? 1 : 0;
+  sprite(g, side ? HEAD_SIDE : facing === 'up' ? HEAD_UP : HEAD_DOWN, x, y + bob, pal, flip);
+  sprite(g, side ? BODY_SIDE : facing === 'up' ? BODY_UP : BODY_DOWN, x, y + 8 + bob, pal, flip);
+  sprite(g, (side ? LEGS_SIDE : LEGS)[step], x, y + 16, pal, flip);
+}
+
+export interface Carry { kind: 'server' | 'crate' | 'part' | 'switch' | 'cable'; units?: number; color?: string }
+
+/** What a technician carries, painted in front of the body (or behind it when the back is turned). */
+export function carried(g: G, x: number, y: number, facing: Facing, c: Carry) {
+  const cx = facing === 'left' ? x - 3 : facing === 'right' ? x + 5 : x + 1;
+  const cy = y + (facing === 'up' ? 8 : 10);
+  if (c.kind === 'server') {
+    const h = 2 + (c.units ?? 1);
+    R(g, PAL.srv, cx, cy, 12, h); R(g, PAL.srvHi, cx, cy, 12, 1); R(g, PAL.ear, cx, cy, 1, h); R(g, PAL.ear, cx + 11, cy, 1, h); R(g, LED.green, cx + 9, cy + 1);
+  } else if (c.kind === 'crate') {
+    R(g, PAL.wood, cx + 1, cy - 3, 10, 3); R(g, PAL.woodLo, cx + 1, cy, 10, 6); R(g, PAL.woodHi, cx + 1, cy - 3, 10, 1); R(g, PAL.white, cx + 4, cy + 2, 4, 2);
+  } else if (c.kind === 'switch') {
+    R(g, PAL.sw, cx, cy, 12, 3); R(g, PAL.swHi, cx, cy, 12, 1); for (let i = 0; i < 4; i++) R(g, PAL.hole, cx + 2 + i * 2, cy + 1);
+  } else if (c.kind === 'part') {
+    R(g, PAL.card, cx + 3, cy - 1, 7, 5); R(g, PAL.cardLo, cx + 3, cy + 3, 7, 1); R(g, PAL.white, cx + 5, cy, 3, 2);
+  } else {
+    // The plug of a cable in the hand.
+    const hx = facing === 'left' ? x - 1 : facing === 'right' ? x + 12 : x + 12;
+    R(g, c.color ?? PAL.white, hx, y + 11, 2, 3); R(g, PAL.white, hx, y + 10, 2, 1);
+  }
+}
+
+/** Where the hand of a technician is, for the cable that hangs from it. */
+export function handAt(x: number, y: number, facing: Facing): [number, number] {
+  return [facing === 'left' ? x : x + 13, y + 11];
+}
+
+export interface RackDevice {
+  /** Lowest unit (1 is the bottom) and height in units. */
+  u: number; n: number;
+  sw: boolean;
+  /** Status lights, left to right. */
+  leds: string[];
+  /** Colour of the network cable in the device, if any; whether a power cable is in. */
+  net: string | null; pwr: boolean;
+  /** Switch: colours of the plugged ports, in order. */
+  ports?: string[];
+}
+export interface RackLook { label: string; front: boolean; lamp: string; devices: RackDevice[]; bundle: string[] }
+
+/** Paints a rack as seen in the world: its top, and below it the side facing the viewer with every device in its unit. */
+export function rack(g: G, x: number, y: number, k: RackLook) {
+  R(g, 'rgba(0,0,0,0.3)', x - 1, y + RACK_H - 1, RACK_W + 2, 2);
+  // Top.
+  R(g, PAL.rackTop, x, y, RACK_W, 8); R(g, PAL.rackTopHi, x, y, RACK_W, 1);
+  if (!k.front) R(g, PAL.rail, x + 1, y + 1, RACK_W - 2, 1);
+  tiny(g, k.label, x + 2, y + 2, PAL.dim);
+  R(g, PAL.hole, x + RACK_W - 5, y + 2, 4, 4); R(g, k.lamp, x + RACK_W - 4, y + 3, 2, 2);
+  // Frame and bay.
+  R(g, PAL.rack, x, y + 8, RACK_W, RACK_H - 8); R(g, PAL.rackHi, x, y + 8, RACK_W, 1); R(g, PAL.rackHi, x, y + 8, 1, RACK_H - 9);
+  R(g, PAL.hole, x + 2, y + RACK_BAY, 20, 20 * RACK_U);
+  // An empty bay shows its rails and a hint of the units, so the rack does not read as a black hole.
+  for (let u = 0; u < 20; u += 2) R(g, '#10141a', x + 3, y + RACK_BAY + u * RACK_U + 1, 18, 1);
+  R(g, PAL.steelDk, x + 2, y + RACK_BAY, 1, 20 * RACK_U); R(g, PAL.steelDk, x + 21, y + RACK_BAY, 1, 20 * RACK_U);
+  R(g, PAL.hole, x + 1, y + RACK_H - 1, 3, 1); R(g, PAL.hole, x + RACK_W - 4, y + RACK_H - 1, 3, 1);
+  for (const d of k.devices) {
+    const h = d.n * RACK_U, yy = y + RACK_BAY + (20 - (d.u - 1) - d.n) * RACK_U, ix = x + 2;
+    if (d.sw) {
+      R(g, PAL.sw, ix, yy, 20, h); R(g, PAL.swHi, ix, yy, 20, 1);
+      const ports = d.ports ?? [];
+      for (let i = 0; i < 12; i++) R(g, ports[i] ?? PAL.hole, ix + 1 + i, yy + 1);
+      R(g, d.leds[0], ix + 15, yy + 1); R(g, d.leds[1], ix + 17, yy + 1);
+    } else if (k.front) {
+      R(g, PAL.srv, ix, yy, 20, h); R(g, PAL.srvHi, ix, yy, 20, 1);
+      R(g, PAL.ear, ix, yy, 1, h); R(g, PAL.ear, ix + 19, yy, 1, h);
+      for (let r = 1; r < h; r += 2) for (let i = 0; i < 4; i++) R(g, PAL.bay, ix + 2 + i * 2, yy + r);
+      for (let r = 3; r < h; r += 2) R(g, PAL.srvLo, ix + 11, yy + r, 7, 1);
+      d.leds.forEach((c, i) => { if (c !== LED.off || i < 2) R(g, c, ix + 12 + i * 2, yy + 1); });
+    } else {
+      // The back of a server: fans, the power supply and its lights.
+      R(g, PAL.rear, ix, yy, 20, h); R(g, PAL.rearHi, ix, yy, 20, 1);
+      for (let r = 1; r < h; r += 2) for (let i = 0; i < 4; i++) R(g, PAL.hole, ix + 2 + i * 3, yy + r);
+      R(g, PAL.srvLo, ix + 14, yy + 1, 5, h - 1);
+      R(g, d.leds[0], ix + 15, yy + 1);
+      if (d.leds[2] !== LED.off) R(g, d.leds[2], ix + 17, yy + 1);
+    }
+    if (d.pwr) R(g, PWR_CABLE, x + 1, yy + h - 1);
+    if (d.net) R(g, d.net, x + 22, yy, 1, h);
+  }
+  // Cables that leave the rack run up the right rail and over the top.
+  k.bundle.slice(0, 2).forEach((c, i) => R(g, c, x + 21 + i, y, 1, RACK_BAY + 1));
+}
+
+/** A delivery crate. `x`, `y` is the top left corner of its 22 by 24 picture. */
+export function crate(g: G, x: number, y: number) {
+  R(g, 'rgba(0,0,0,0.3)', x, y + 23, 22, 2);
+  R(g, PAL.wood, x, y, 22, 10); R(g, PAL.woodHi, x, y, 22, 1); R(g, PAL.woodLo, x + 10, y + 1, 2, 9);
+  R(g, PAL.woodLo, x, y + 10, 22, 14); R(g, PAL.wood, x + 1, y + 13, 20, 1); R(g, PAL.wood, x + 1, y + 20, 20, 1);
+  R(g, PAL.white, x + 7, y + 15, 8, 4); R(g, PAL.whiteDk, x + 8, y + 16, 6, 1);
+}
+
+/** A loose part in its small box, or a switch lying flat. */
+export function part(g: G, x: number, y: number, flat: boolean) {
+  if (flat) {
+    R(g, 'rgba(0,0,0,0.3)', x, y + 9, 20, 2);
+    R(g, PAL.sw, x, y, 20, 7); R(g, PAL.swHi, x, y, 20, 1); R(g, '#16293a', x, y + 7, 20, 3);
+    for (let i = 0; i < 7; i++) R(g, PAL.hole, x + 2 + i * 2, y + 8);
+    R(g, LED.greenDim, x + 17, y + 8);
+    return;
+  }
+  R(g, 'rgba(0,0,0,0.3)', x, y + 10, 12, 2);
+  R(g, PAL.card, x, y, 12, 6); R(g, PAL.woodHi, x, y, 12, 1); R(g, PAL.cardLo, x + 5, y + 1, 2, 5);
+  R(g, PAL.cardLo, x, y + 6, 12, 5); R(g, PAL.white, x + 3, y + 7, 6, 3);
+}
+
+/** A server out of its rack, lying on the floor or the bench: seen from above, front towards the viewer. */
+export function looseServer(g: G, x: number, y: number, units: number, leds: string[]) {
+  const f = units * 2;
+  R(g, 'rgba(0,0,0,0.3)', x, y + 25 + f, 20, 2);
+  R(g, PAL.srvHi, x, y, 20, 26); R(g, '#5b6570', x, y, 20, 1);
+  R(g, PAL.srv, x + 2, y + 3, 16, 9); R(g, PAL.srvLo, x + 3, y + 4, 4, 3); R(g, PAL.srvLo, x + 9, y + 4, 4, 3);
+  for (let i = 0; i < 3; i++) R(g, PAL.srv, x + 3 + i * 5, y + 16, 4, 6);
+  R(g, PAL.ear, x, y + 24, 1, 2); R(g, PAL.ear, x + 19, y + 24, 1, 2);
+  R(g, PAL.srv, x, y + 26, 20, f); R(g, PAL.srvLo, x, y + 25 + f, 20, 1);
+  for (let r = 0; r < f; r += 2) for (let i = 0; i < 4; i++) R(g, PAL.bay, x + 2 + i * 2, y + 26 + r);
+  leds.forEach((c, i) => R(g, c, x + 12 + i * 2, y + 26));
+}
+
+/** The arrow of the tutorial: points down at a spot, or along a direction at the edge of the screen. */
+const ARROW = ['..#####..', '..#aaa#..', '..#aaa#..', '###aaa###', '#aaaaaaa#', '.#aaaaa#.', '..#aaa#..', '...#a#...', '....#....'];
+export function arrow(g: G, cx: number, y: number, dir: 'down' | 'up' | 'left' | 'right' = 'down') {
+  const pal = { '#': '#04121d', a: '#38bdf8' };
+  if (dir === 'down') return sprite(g, ARROW, cx - 4, y, pal);
+  if (dir === 'up') return sprite(g, [...ARROW].reverse(), cx - 4, y, pal);
+  // Turned by a quarter: columns become rows.
+  const rows = ARROW[0].split('').map((_, i) => ARROW.map((r) => r[i]).join(''));
+  sprite(g, dir === 'right' ? rows.map((r) => r) : rows.map((r) => [...r].reverse().join('')), cx - 4, y, pal);
+}

@@ -1,14 +1,17 @@
-// Glue between session, 3D view, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, C, roomAt, type SimEvent, type SimState } from '@dcs/shared';
-import { buildPrompt, partName, rackLabel, type Prompt, type Slot } from './actions';
+// Glue between session, picture, input and interface. Owns the frame loop.
+import { ACHIEVEMENT_INFO, C, PDU_LEVELS, RACK, roomAt, unitsOf, type SimEvent, type SimState } from '@dcs/shared';
+import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
+import { allColliders, blocked, wallColliders, type Collider } from './colliders';
 import { fmtMoney } from './dom';
-import { demoState } from './gfx/demo';
-import { Gfx } from './gfx/renderer';
 import { hasKey, t } from './i18n';
 import { Input, type ActionKey } from './input';
-import { Interact, type Hit } from './interact';
-import { EYE, PlayerCtl } from './player';
+import { Interact, cableOf, type Hit, type Target } from './interact';
+import { demoState, demoWalk } from './pix/demo';
+import { rackRect } from './pix/geo';
+import { RackView, cursorTarget, deviceAt, rackDevices, type RackCursor } from './pix/rackview';
+import { Gfx } from './pix/renderer';
+import { PlayerCtl } from './player';
 import { scores, type ScoreNews } from './scores';
 import type { Session } from './session';
 import { settings } from './settings';
@@ -28,18 +31,26 @@ export class Game {
   ui: UI;
   player = new PlayerCtl();
   interact = new Interact();
+  rackView = new RackView();
   session: Session | null = null;
   app!: App;
   net: NetApi | null = null;
   tutorial: TutorialApi | null = null;
   hit: Hit | null = null;
   prompt: Prompt | null = null;
+  /** The rack that is open in front of the player, with the cursor in it. */
+  rack: RackCursor | null = null;
+  /** What the tutorial wants used next. The world and the open rack point at it. */
+  guide: ((t: Target) => boolean) | null = null;
   /** Hooks for modules added on top (saving, tutorial). */
   onFrame: ((dt: number) => void)[] = [];
   onSimEvent: ((ev: SimEvent) => void)[] = [];
+  private walls: Collider[] = [];
+  private colliders: Collider[] = [];
+  /** Where the player last tapped, on the picture of the world, and where they stood then. */
+  private tap: { x: number; y: number; px: number; pz: number } | null = null;
   private last = performance.now();
   private lastRev = -1;
-  private gfxGen = 0;
   /** What the title screen shows behind the menu. */
   private demo: SimState | null = null;
   private blinkPhase = -1;
@@ -47,7 +58,7 @@ export class Game {
   private slowTimer = 0;
   private promptTimer = 0;
   private sentPos = '';
-  private wasLocked = false;
+  private snap = true;
   private lastAlarm = -99;
   private fpsAcc = 0;
   private fpsN = 0;
@@ -59,12 +70,19 @@ export class Game {
     this.input = new Input(canvas, this.ui.root);
     this.input.onAction = (k) => this.onAction(k);
     this.input.onDigit = (n) => this.openTab(n);
-    this.input.onLockChange = (locked) => {
-      // Escape ends the pointer lock without telling the page about the key: treat losing the lock as "pause".
-      if (!locked && this.wasLocked && this.session && !this.ui.blocking) this.ui.openPause();
-      this.wasLocked = locked;
-      this.updateLockHint();
+    this.input.onNav = (dx, dy) => this.moveCursor(dx, dy);
+    this.input.onTap = (x, y, touch) => this.onTap(x, y, touch);
+    // In the open rack the mouse moves the cursor and a click uses what it is on; a finger only chooses.
+    const rc = this.rackView.canvas;
+    const point = (x: number, y: number) => {
+      const at = this.rackView.at(x, y);
+      if (!at || !this.rack || !this.session) return false;
+      this.setCursor(at.col, at.u);
+      return true;
     };
+    rc.addEventListener('mousemove', (e) => { if (!this.input.touch) point(e.clientX, e.clientY); });
+    rc.addEventListener('mousedown', (e) => { if (!this.input.touch && e.button === 0 && point(e.clientX, e.clientY)) this.runAction('E'); });
+    rc.addEventListener('touchstart', (e) => { this.input.touch = true; e.preventDefault(); const f = e.changedTouches[0]; if (f) point(f.clientX, f.clientY); }, { passive: false });
     requestAnimationFrame((ts) => this.frame(ts));
   }
 
@@ -77,6 +95,7 @@ export class Game {
     this.session = session;
     this.lastRev = -1;
     this.sentPos = '';
+    this.snap = true;
     session.onEvent = (ev) => this.handleEvent(ev);
     if (spawn) {
       const me = session.state.players[session.me];
@@ -85,8 +104,6 @@ export class Game {
     }
     this.ui.close();
     this.ui.hud.setVisible(true);
-    this.input.lock();
-    this.updateLockHint();
   }
 
   stop() {
@@ -94,9 +111,14 @@ export class Game {
     this.session.dispose();
     this.session = null;
     this.hit = null;
+    this.guide = null;
+    this.tap = null;
+    this.closeRack();
     this.ui.hud.setVisible(false);
-    this.gfx.view.setHighlight(null);
-    this.gfx.view.setGuide(null);
+    this.gfx.view.highlight = null;
+    this.gfx.view.guide = null;
+    this.lastRev = -1;
+    this.snap = true;
   }
 
   /** Co-op, after a reconnect: the state object is new and the server has to be told again where we stand. */
@@ -105,14 +127,10 @@ export class Game {
     this.sentPos = '';
   }
 
-  private updateLockHint() {
-    this.ui.hud.setLockHint(!!this.session && !this.ui.blocking && !this.input.locked && !this.input.touch && !this.input.lockBroken);
-  }
-
   onAction(k: ActionKey) {
     audio.unlock();
     if (k === 'ESC') {
-      if (this.ui.blocking) this.ui.escape(); else if (this.session) this.ui.openPause();
+      if (this.ui.blocking) this.ui.escape(); else if (this.rack) this.closeRack(); else if (this.session) this.ui.openPause();
       return;
     }
     if (!this.session) return;
@@ -143,30 +161,125 @@ export class Game {
     this.promptTimer = 0;
   }
 
-  /** Puts down what the player carries, a step ahead. */
-  dropHeld() {
-    const p = this.player;
-    const d = this.hit && this.hit.dist < 2.2 && this.hit.y < 0.3 ? this.hit.dist : 1.1;
-    this.session?.send({ c: 'drop', x: p.x - Math.sin(p.yaw) * d, z: p.z - Math.cos(p.yaw) * d, r: p.yaw });
+  /** A click or a tap on the world: uses what is there, if it is within reach. */
+  private onTap(x: number, y: number, _touch: boolean) {
+    audio.unlock();
+    if (!this.session || this.ui.blocking || this.rack) return;
+    const at = this.gfx.pick(x, y);
+    this.tap = { ...at, px: this.player.x, pz: this.player.z };
+    this.refreshPrompt();
+    const r = this.hit?.rect;
+    if (!r || at.x < r.x - 2 || at.x > r.x + r.w + 2 || at.y < r.y - 2 || at.y > r.y + r.h + 2) return;
+    // The main action follows at once; with empty hands that may also be picking the thing up.
+    const free = !this.session.state.players[this.session.me]?.hold;
+    const a = this.prompt?.actions.find((v) => v.slot === 'E') ?? (free ? this.prompt?.actions.find((v) => v.slot === 'F') : undefined);
+    if (a) { a.run(); this.promptTimer = 0; }
   }
 
+  /** Opens a rack large, with the cursor where the next step most likely is. */
+  openRack(id: string) {
+    const ses = this.session, s = ses?.state;
+    if (!ses || !s?.racks[id]) return;
+    const devs = rackDevices(s, id), hold = s.players[ses.me]?.hold;
+    const lowestFree = (n: number) => {
+      for (let u = 1; u + n - 1 <= RACK.units; u++) if (!devs.some((d) => d.u < u + n && d.u + d.n > u)) return u;
+      return 1;
+    };
+    let col: 0 | 1 = 1, u = devs[0]?.u ?? 1;
+    const g = this.guide;
+    const hint = g ? devs.find((d) => g(d.sw ? { k: 'switch', id: d.id } : { k: 'server', id: d.id })) : undefined;
+    if (hold?.k === 'server') u = lowestFree(unitsOf(s.servers[hold.id]?.case ?? ''));
+    else if (hold?.k === 'item') u = lowestFree(1);
+    else if (hint) u = hint.u;
+    else if (g?.({ k: 'pdu', rack: id })) col = 0;
+    else if (hold?.k === 'cable') {
+      const c = s.cables[hold.id];
+      if (c?.k === 'pwr' && !c.a.d.startsWith('pdu:')) col = 0;
+      else if (c) {
+        const fromSwitch = !!s.switches[c.a.d];
+        const d = devs.find((v) => (c.k === 'pwr' ? !cableOf(s, v.id, 'pwr') : fromSwitch ? !v.sw && !cableOf(s, v.id, 'net') : v.sw));
+        if (d) u = d.u;
+      }
+    }
+    this.rack = { id, col, u };
+    this.input.release();
+    this.promptTimer = 0;
+    audio.play('ui');
+  }
+
+  closeRack() {
+    if (!this.rack) return;
+    this.rack = null;
+    this.ui.hud.setRack(null);
+    this.promptTimer = 0;
+  }
+
+  private setCursor(col: 0 | 1, u: number) {
+    const r = this.rack, s = this.session?.state;
+    if (!r || !s) return;
+    const d = col === 1 ? deviceAt(rackDevices(s, r.id), u) : null;
+    const nu = d ? d.u : u;
+    if (r.col === col && (col === 0 || r.u === nu)) return;
+    r.col = col;
+    if (col === 1) r.u = nu;
+    this.promptTimer = 0;
+  }
+
+  /** Movement keys in the open rack: up and down step through units and devices, left and right change to the power strip and back. */
+  private moveCursor(dx: number, dy: number) {
+    const r = this.rack, s = this.session?.state;
+    if (!r || !s || this.ui.blocking) return;
+    if (dx) r.col = dx < 0 ? 0 : 1;
+    if (dy && r.col === 1) {
+      const devs = rackDevices(s, r.id), d = deviceAt(devs, r.u);
+      const u = dy > 0 ? (d ? d.u + d.n : r.u + 1) : (d ? d.u : r.u) - 1;
+      if (u >= 1 && u <= RACK.units) r.u = deviceAt(devs, u)?.u ?? u;
+    }
+    this.promptTimer = 0;
+  }
+
+  /** Puts down what the player carries: a step ahead, or at the feet when there is no room. */
+  dropHeld() {
+    const p = this.player, [fx, fz] = p.dir;
+    let x = p.x, z = p.z;
+    for (const d of [0.9, 0.55]) {
+      const tx = p.x + fx * d, tz = p.z + fz * d;
+      if (blocked(p.x, p.z, tx, tz, this.walls) || this.colliders.some((c) => tx > c.x0 - 0.2 && tx < c.x1 + 0.2 && tz > c.z0 - 0.2 && tz < c.z1 + 0.2)) continue;
+      x = tx; z = tz;
+      break;
+    }
+    this.session?.send({ c: 'drop', x, z, r: p.yaw });
+  }
+
+  /** Marks a spot for the others: where the mouse points, else a little ahead of the player. */
   private ping() {
     const ses = this.session;
-    if (!ses) return;
-    const p = this.player;
-    const cp = Math.cos(p.pitch);
-    const d = this.hit ? this.hit.dist : 3;
-    ses.send({ c: 'ping', x: p.x - Math.sin(p.yaw) * cp * d, y: EYE + Math.sin(p.pitch) * d, z: p.z - Math.cos(p.yaw) * cp * d });
+    if (!ses || this.rack) return;
+    const p = this.player, [fx, fz] = p.dir, m = this.aim();
+    const at = m ? this.gfx.toWorld(m.x, m.y) : { x: p.x + fx * 1.2, z: p.z + fz * 1.2 };
+    ses.send({ c: 'ping', x: at.x, y: 1, z: at.z });
+  }
+
+  /** The point the player aims at on the picture: the mouse while it moves, on touch screens the last tap until they walk on. */
+  private aim(): { x: number; y: number } | null {
+    if (this.input.touch) {
+      if (this.tap && Math.hypot(this.player.x - this.tap.px, this.player.z - this.tap.pz) > 0.25) this.tap = null;
+      return this.tap;
+    }
+    const m = this.input.mouse;
+    return m ? this.gfx.pick(m.x, m.y) : null;
   }
 
   private refreshPrompt() {
-    if (!this.session) return;
-    const p = this.player;
-    const cp = Math.cos(p.pitch);
-    this.hit = this.ui.blocking ? null : this.interact.pick(p.x, EYE, p.z, -Math.sin(p.yaw) * cp, Math.sin(p.pitch), -Math.cos(p.yaw) * cp, this.gfx.building.colliders);
+    const ses = this.session;
+    if (!ses) return;
+    const p = this.player, [fx, fz] = p.dir;
+    if (this.ui.blocking) this.hit = null;
+    else if (this.rack) this.hit = { t: cursorTarget(ses.state, this.rack), rect: rackRect(this.rack.id) ?? { x: 0, y: 0, w: 0, h: 0 }, dist: 0 };
+    else this.hit = this.interact.pick(p.x, p.z, fx, fz, this.aim(), this.walls);
     this.prompt = this.ui.blocking ? null : buildPrompt(this, this.hit);
-    this.gfx.view.setHighlight(this.hit && this.prompt?.title ? this.hit.box : null);
-    this.ui.hud.setPrompt(this.prompt);
+    this.gfx.view.highlight = this.hit && !this.rack && this.prompt?.title ? this.hit.rect : null;
+    this.ui.hud.setPrompt(this.prompt, !!this.rack);
   }
 
   /** Text of a simulation message in the player's language. */
@@ -183,14 +296,14 @@ export class Game {
   achievement(id: string) {
     toki.achievement(id);
     const a = ACHIEVEMENT_INFO.find((x) => x.id === id);
-    if (a) this.ui.toast(a.icon + ' ' + t('hud.ach') + ': ' + (settings.lang === 'de' ? a.name_de : a.name), 'good');
+    if (a) this.ui.toast('★ ' + t('hud.ach') + ': ' + (settings.lang === 'de' ? a.name_de : a.name), 'good');
     audio.play('good', 0.7);
   }
 
   /** Tells the player about a new personal record; the score itself has gone to Toki already. */
   private scoreNews(n: ScoreNews) {
-    if (n.k === 'profit') this.ui.toast('🏆 ' + t('score.record', { n: fmtMoney(n.n), d: n.day }), 'good');
-    else this.ui.toast('🏆 ' + t(n.best ? 'score.careerBest' : 'score.career', { n: n.days }), 'good');
+    if (n.k === 'profit') this.ui.toast('★ ' + t('score.record', { n: fmtMoney(n.n), d: n.day }), 'good');
+    else this.ui.toast('★ ' + t(n.best ? 'score.careerBest' : 'score.career', { n: n.days }), 'good');
   }
 
   private handleEvent(ev: SimEvent) {
@@ -206,7 +319,7 @@ export class Game {
       case 'ach': this.achievement(ev.id); break;
       case 'ping': {
         const p = ses.state.players[ev.pid];
-        if (p) this.gfx.view.ping(p.name, p.col, ev.x, ev.y, ev.z, this.now);
+        if (p) this.gfx.view.ping(p.name, p.col, ev.x, ev.z, this.now);
         audio.play('ping', ev.pid === ses.me ? 0.5 : 1);
         break;
       }
@@ -217,48 +330,58 @@ export class Game {
 
   private frame(ts: number) {
     requestAnimationFrame((x) => this.frame(x));
-    const real = (ts - this.last) / 1000, dt = Math.min(0.1, real);
+    const dt = Math.min(0.1, (ts - this.last) / 1000);
     this.last = ts;
     this.now += dt;
-    // The graphics were built anew (quality changed): show the state again.
-    if (this.gfx.gen !== this.gfxGen) { this.gfxGen = this.gfx.gen; this.lastRev = -3; }
     const ses = this.session;
+    const phase = Math.floor(this.now * 2.5);
     if (ses) {
-      const blocked = this.ui.blocking;
-      this.input.enabled = !blocked;
+      const s = ses.state;
+      const busy = this.ui.blocking;
+      // The rack was sold or taken away by someone else: back to the hall.
+      if (this.rack && !s.racks[this.rack.id]) this.closeRack();
+      this.input.enabled = !busy;
+      this.input.nav = !!this.rack;
       this.input.poll();
-      if (blocked) { this.input.mx = this.input.my = 0; this.input.lookX = this.input.lookY = 0; }
-      this.player.update(dt, this.input, this.gfx.building.colliders);
+      this.player.update(dt, this.input, this.colliders);
       // Solo: time stands still while the pause menu or the settings are open.
       const paused = ses.status === 'local' && PAUSING.has(this.ui.open ?? '');
       if (!paused) ses.update(dt);
-      const s = ses.state;
-      const cam = this.gfx.camera;
-      cam.position.set(this.player.x, EYE + this.player.bobY, this.player.z);
-      cam.rotation.set(this.player.pitch, this.player.yaw, 0);
+      this.gfx.follow(this.player.x, this.player.z, dt, this.snap);
+      this.snap = false;
       this.moveTimer -= dt;
       if (this.moveTimer <= 0) {
         this.moveTimer = 0.1;
-        const pos = `${this.player.x.toFixed(2)},${this.player.z.toFixed(2)},${this.player.yaw.toFixed(2)},${this.player.pitch.toFixed(1)}`;
-        if (pos !== this.sentPos) { this.sentPos = pos; ses.send({ c: 'move', x: this.player.x, z: this.player.z, yaw: this.player.yaw, pitch: this.player.pitch }); }
+        const pos = `${this.player.x.toFixed(2)},${this.player.z.toFixed(2)},${this.player.yaw.toFixed(2)}`;
+        if (pos !== this.sentPos) { this.sentPos = pos; ses.send({ c: 'move', x: this.player.x, z: this.player.z, yaw: this.player.yaw, pitch: 0 }); }
       }
-      const phase = Math.floor(this.now * 2.5);
+      this.gfx.scene.sync(s);
       if (ses.rev !== this.lastRev || phase !== this.blinkPhase) {
-        if (ses.rev !== this.lastRev) { this.gfx.building.sync(s); this.interact.rebuild(s, ses.rev); }
+        if (ses.rev !== this.lastRev) {
+          this.walls = wallColliders(s);
+          this.colliders = allColliders(s, this.walls);
+          this.interact.rebuild(s, ses.rev);
+        }
         this.lastRev = ses.rev; this.blinkPhase = phase;
-        this.gfx.view.sync(s, ses.me, phase % 2 === 0);
+        this.gfx.view.sync(s, phase % 2 === 0);
       }
       this.promptTimer -= dt;
       if (this.promptTimer <= 0) { this.promptTimer = 0.08; this.refreshPrompt(); }
-      this.gfx.view.frame(s, ses.me, dt, this.now);
+      this.gfx.view.frame(s, ses.me, dt);
       this.gfx.setMood(s.infra.grid ? 1 : 0, dt);
+      this.gfx.render(s, ses.me, { x: this.player.x, z: this.player.z, facing: this.player.facing, step: this.player.step }, this.now);
+      if (this.rack && !busy) {
+        const rack = s.racks[this.rack.id];
+        const used = rackDevices(s, rack.id).reduce((a, d) => a + d.n, 0);
+        this.ui.hud.setRack({ title: t('o.rack', { n: rackLabel(rack.id) }), sub: t('o.rackUse', { a: used, b: RACK.units }) + ' · ' + Math.round(rack.load) + ' / ' + PDU_LEVELS[rack.pdu].cap + ' W' });
+        this.rackView.draw(s, ses.me, this.rack, this.guide, (id) => serverState(s, id), this.now);
+      }
       this.slowTimer -= dt;
       if (this.slowTimer <= 0) {
         this.slowTimer = 0.25;
         this.ui.hud.update();
         this.ui.tick();
         for (const n of scores.watch(ses, s)) this.scoreNews(n);
-        this.updateLockHint();
         // Fan noise from the running servers in the room the player stands in.
         const room = roomAt(this.player.x, this.player.z);
         const heat = room ? s.rooms[room.id]?.heat ?? 0 : 0;
@@ -269,24 +392,23 @@ export class Game {
       }
       for (const f of this.onFrame) f(dt);
     } else {
-      // Title screen: a slow ride along the aisle of a hall in full operation.
-      const cam = this.gfx.camera;
-      this.gfx.setMood(1, dt);
+      // Title screen: the view drifts through a hall in full operation.
       const demo = (this.demo ??= demoState());
-      const phase = Math.floor(this.now * 2.5);
+      demoWalk(demo, this.now);
+      this.gfx.scene.sync(demo);
       if (this.lastRev !== -2 || phase !== this.blinkPhase) {
-        if (this.lastRev !== -2) this.gfx.building.sync(demo);
         this.lastRev = -2; this.blinkPhase = phase;
-        this.gfx.view.sync(demo, '', phase % 2 === 0);
+        this.gfx.view.sync(demo, phase % 2 === 0);
       }
-      const k = this.now * 0.045;
-      cam.position.set(18.5 - 5.6 * Math.cos(k), 1.72, 12 + 0.25 * Math.sin(k * 0.7));
-      cam.rotation.set(-0.05, -Math.PI / 2 + 0.22 * Math.sin(k * 1.3), 0);
+      this.gfx.view.frame(demo, '', dt);
+      this.gfx.setMood(1, dt);
+      const k = this.now * 0.05;
+      this.gfx.follow(19 + 4.2 * Math.sin(k), 12.6 + 3.4 * Math.sin(k * 0.63 + 1), dt, this.snap);
+      this.snap = false;
+      this.gfx.render(demo, '', null, this.now);
       this.slowTimer -= dt;
       if (this.slowTimer <= 0) { this.slowTimer = 0.25; this.ui.tick(); }
     }
-    this.gfx.render();
-    this.gfx.watch(real);
     if (settings.fps) {
       this.fpsAcc += dt; this.fpsN++;
       if (this.fpsAcc >= 0.5) { this.ui.hud.setFps(this.fpsN / this.fpsAcc); this.fpsAcc = 0; this.fpsN = 0; }

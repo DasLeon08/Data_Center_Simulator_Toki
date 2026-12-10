@@ -1,7 +1,7 @@
-// Heads-up display: instrument bar, tool buttons, crosshair, context actions, alerts, goals and touch buttons.
+// Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
 import { C, COOL_LEVELS, LAST_STAGE, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, goalProgress, roomAt, upsRuntime } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
-import { clear, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch } from '../dom';
+import { clear, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { settings } from '../settings';
@@ -19,14 +19,19 @@ export class Hud {
   el: HTMLElement;
   private statsEl: HTMLElement;
   private toolsEl: HTMLElement;
-  private cross: HTMLElement;
   private promptEl: HTMLElement;
   private actionsEl: HTMLElement;
   private holdEl: HTMLElement;
   private alertsEl: HTMLElement;
   goalsEl: HTMLElement;
   private sideBtns: HTMLElement;
-  private hint: HTMLElement;
+  private focus: HTMLElement;
+  private rackEl: HTMLElement;
+  private rackTitle = h('b');
+  private rackSub = h('span');
+  private rackSide: HTMLElement;
+  private rackHint = h('div', { class: 'rack-hint' });
+  private rackSig = '';
   private fps: HTMLElement;
   private promptSig = '';
   private topSig = '';
@@ -40,33 +45,63 @@ export class Hud {
   constructor(private game: Game, root: HTMLElement) {
     this.statsEl = h('div', { class: 'stats' });
     this.toolsEl = h('div', { class: 'tools' });
-    this.cross = h('div', { class: 'cross' });
     this.promptEl = h('div', { class: 'prompt' });
     this.actionsEl = h('div', { class: 'actions' });
     this.holdEl = h('div', { class: 'hold' });
     this.alertsEl = h('div', { class: 'alerts' });
     this.goalsEl = h('div', { class: 'goals' });
-    this.hint = h('div', { class: 'lock-hint', style: 'display:none' });
     this.fps = h('div', { class: 'fps', style: 'display:none' });
     this.sideBtns = h('div', { class: 'side-btns' },
       h('button', { class: 'round', 'data-id': 'tablet', onclick: () => game.onAction('TAB'), title: 'Tab' }, icon('tablet')),
       h('button', { class: 'round', 'data-id': 'ping', onclick: () => game.onAction('G'), title: 'G' }, icon('ping')),
       h('button', { class: 'round', 'data-id': 'pause', onclick: () => game.onAction('ESC'), title: 'Esc' }, icon('pause')),
     );
+    this.focus = h('div', { class: 'focus' }, this.promptEl, this.actionsEl);
+    // The open rack: the rack itself on the left, what the cursor is on and what can be done with it on the right.
+    this.rackSide = h('div', { class: 'rack-side' });
+    this.rackEl = h('div', { class: 'rack-host', style: 'display:none' },
+      h('div', { class: 'rack-win' },
+        h('div', { class: 'panel-head' }, icon('rack'), h('div', { class: 'panel-title' }, this.rackTitle, this.rackSub),
+          h('button', { class: 'btn close', 'data-id': 'rack-close', title: 'Esc', onclick: (e: Event) => { e.stopPropagation(); game.closeRack(); } }, icon('x'))),
+        h('div', { class: 'rack-body' }, game.rackView.canvas, h('div', { class: 'rack-col' }, this.rackSide, this.rackHint))));
+    this.rackEl.addEventListener('pointerdown', (e) => { if (e.target === this.rackEl) game.closeRack(); });
     this.el = h('div', { class: 'hud', style: 'display:none' },
-      h('div', { class: 'hud-top' }, this.statsEl, this.toolsEl), this.alertsEl, this.goalsEl, this.cross,
-      h('div', { class: 'focus' }, this.promptEl, this.actionsEl), this.holdEl, this.sideBtns, this.hint, this.fps);
+      h('div', { class: 'hud-top' }, this.statsEl, this.toolsEl), this.alertsEl, this.goalsEl,
+      this.focus, this.holdEl, this.sideBtns, this.fps, this.rackEl);
     root.appendChild(this.el);
-    this.hint.addEventListener('click', () => game.input.lock());
   }
 
   setVisible(v: boolean) {
     this.el.style.display = v ? 'block' : 'none';
   }
 
-  setLockHint(show: boolean) {
-    this.hint.style.display = show && !isTouch() ? 'flex' : 'none';
-    if (show) this.hint.textContent = t('hud.clickToPlay');
+  /** Shows the open rack with its head line, or puts it away. */
+  setRack(info: { title: string; sub: string } | null) {
+    const sig = info ? info.title + '|' + info.sub + '|' + settings.lang + '|' + innerWidth + 'x' + innerHeight + '|' + uiPx() : '';
+    if (sig === this.rackSig) return;
+    const was = !!this.rackSig;
+    this.rackSig = sig;
+    this.rackEl.style.display = info ? 'flex' : 'none';
+    this.el.classList.toggle('in-rack', !!info);
+    // The tutorial's box would lie hidden behind the rack, so it moves into the column beside it for the time.
+    const tut = this.el.querySelector('.tut-box');
+    if (!info) {
+      this.el.insertBefore(this.focus, this.holdEl);
+      if (tut) this.goalsEl.appendChild(tut);
+      return;
+    }
+    if (!was) {
+      this.rackSide.appendChild(this.focus);
+      if (tut) this.rackSide.appendChild(tut);
+    }
+    this.rackTitle.textContent = info.title;
+    this.rackSub.textContent = info.sub;
+    this.rackHint.textContent = t(isTouch() ? 'rack.hint.m' : 'rack.hint');
+    // The picture takes the room that the bar at the top, the head line and the column of actions leave free.
+    // Measures of the interface are in its own pixels; `k` turns them into those of the window.
+    const k = uiPx() / (window.devicePixelRatio || 1);
+    const side = document.documentElement.classList.contains('compact') ? 150 : 190;
+    this.game.rackView.layout(innerWidth - (side + 24) * k, innerHeight - 66 * k);
   }
 
   setFps(v: number | null) {
@@ -74,21 +109,21 @@ export class Hud {
     if (v !== null) this.fps.textContent = v.toFixed(0) + ' fps';
   }
 
-  /** Crosshair label and the context action buttons. */
-  setPrompt(p: Prompt | null) {
+  /** What the player can use right now, and the context action buttons. */
+  setPrompt(p: Prompt | null, _inRack = false) {
     const sig = p ? p.title + '|' + (p.sub ?? '') + '|' + p.actions.map((a) => a.slot + a.label).join(',') : '';
     if (sig === this.promptSig) return;
     this.promptSig = sig;
-    this.cross.classList.toggle('active', !!p && p.actions.length > 0 && !!p.title);
     clear(this.promptEl); clear(this.actionsEl);
     if (!p) return;
-    if (p.title) this.promptEl.append(h('div', { class: 'prompt-title' }, p.title), p.sub ? h('div', { class: 'prompt-sub' }, p.sub) : null as never);
+    if (p.title) this.promptEl.appendChild(h('div', { class: 'prompt-title' }, p.title));
+    if (p.title && p.sub) this.promptEl.appendChild(h('div', { class: 'prompt-sub' }, p.sub));
     for (const a of p.actions) this.actionsEl.appendChild(this.actionButton(a));
   }
 
   private actionButton(a: Action): HTMLElement {
     const b = h('button', { class: 'act' + (a.warn ? ' warn' : ''), 'data-slot': a.slot }, h('span', { class: 'key' }, a.slot), h('span', null, a.label));
-    // Touch: act on touch start so the look finger is not needed; mouse: click.
+    // Acts when the finger or the mouse goes down, so nothing is lost while the other thumb steers.
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.game.runAction(a.slot); });
     return b;
   }
@@ -110,7 +145,7 @@ export class Hud {
     tabs.forEach((id, i) => {
       const badge = h('span', { class: 'badge', style: 'display:none' });
       const el = h('button', { class: 'tool', 'data-id': 'tool-' + id, title: t('mg.tab.' + id) + ' (' + (i + 1) + ')', onclick: () => this.game.openTab(i + 1) },
-        h('span', { class: 'hot' }, i + 1), icon(TAB_ICON[id]), h('span', { class: 'lbl' }, t('mg.tab.' + id)), badge);
+        h('span', { class: 'hot' }, i + 1), icon(TAB_ICON[id]), badge);
       this.tools[id] = { el, badge, sig: '' };
       this.toolsEl.appendChild(el);
     });
@@ -170,7 +205,7 @@ export class Hud {
     }
 
     // The tool buttons only show when they fit beside the read-outs; the tablet button opens the same pages.
-    const fits = this.statsEl.offsetWidth + this.toolsEl.offsetWidth + 34 <= this.el.clientWidth;
+    const fits = this.statsEl.offsetWidth + this.toolsEl.offsetWidth + this.statsEl.offsetHeight <= this.el.clientWidth;
     this.toolsEl.style.visibility = fits ? '' : 'hidden';
 
     // What the player carries.

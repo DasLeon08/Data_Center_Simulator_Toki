@@ -1,0 +1,304 @@
+// The part of the world that stands still: floors, walls, doors, signs and the furniture of the first room.
+// It is painted once into a large picture and only painted again when a room is bought or the language changes.
+import { COOL_LEVELS, DOORS, FIX, ROOM, ROOMS, UPS_LEVELS, face, type Box, type DoorDef, type RoomDef, type SimState } from '@dcs/shared';
+import { t } from '../i18n';
+import { settings } from '../settings';
+import { R, frame, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
+import { BENCH, OX, OY, ROUTER, S, TERMINAL, UPS, UPS_SPOT, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, coolerRect, doorsOn, lamps, northSegs, onFloor, rackRows, sidesOf, wx, wy } from './geo';
+import { LED, PAL, roomColor } from './pal';
+
+/** Something that stands on the floor and can hide a player behind it. It is painted in order with the moving things. */
+export interface Prop { sortY: number; draw: (g: G, s: SimState, now: number) => void }
+
+const TILE = 24;
+const H = WALL_T / 2;
+
+function floor(g: G, r: RoomDef, rnd: () => number) {
+  const dark = r.id === 'closet';
+  const [f1, f2, hi1, hi2, grout] = dark ? [PAL.dark1, PAL.dark2, PAL.darkHi1, PAL.darkHi2, PAL.darkGrout] : [PAL.floor1, PAL.floor2, PAL.floorHi1, PAL.floorHi2, PAL.grout];
+  const X0 = wx(r.x0), Y0 = wy(r.z0), X1 = wx(r.x1), Y1 = wy(r.z1);
+  const pools = lamps(r).map(([x, z]) => [wx(x), wy(z)]);
+  g.save();
+  g.beginPath(); g.rect(X0, Y0, X1 - X0, Y1 - Y0); g.clip();
+  for (let ty = 0; Y0 + ty * TILE < Y1; ty++) for (let tx = 0; X0 + tx * TILE < X1; tx++) {
+    const x = X0 + tx * TILE, y = Y0 + ty * TILE, odd = (tx + ty) % 2;
+    // Tiles under a ceiling lamp are a shade brighter.
+    const lit = pools.some(([lx, ly]) => Math.hypot((x + 12 - lx) / 1.5, y + 12 - ly) < 44 + odd * 10);
+    R(g, lit ? (odd ? hi1 : hi2) : odd ? f1 : f2, x, y, TILE, TILE);
+    R(g, grout, x + TILE - 1, y, 1, TILE); R(g, grout, x, y + TILE - 1, TILE, 1);
+    for (let i = 0; i < 3; i++) R(g, grout, x + 1 + Math.floor(rnd() * 21), y + 1 + Math.floor(rnd() * 21));
+  }
+  // The letter of the room, stencilled large on the floor.
+  g.restore();
+}
+
+/** The face of a north wall between two points: bare concrete where it stands tall, then the yellow line and the dark base. */
+function northFace(g: G, r: RoomDef, x0: number, x1: number, tall: boolean, rnd: () => number) {
+  const X0 = wx(x0), w = wx(x1) - X0, y = wy(r.z0);
+  if (w <= 0) return;
+  if (tall) {
+    R(g, PAL.wall, X0, y - WALL_UP, w, WALL_UP + 4); R(g, PAL.wallHi, X0, y - WALL_UP, w, 1);
+    // Panel joints with their bolts, and the weathering of bare concrete.
+    for (let x = Math.ceil(X0 / 80) * 80; x < X0 + w; x += 80) {
+      R(g, PAL.seam, x, y - WALL_UP + 7, 1, WALL_UP - 4);
+      for (const dy of [-WALL_UP + 10, -2]) { R(g, PAL.wallLo, x + 5, y + dy); R(g, PAL.wallLo, x - 5, y + dy); }
+    }
+    for (let i = 0; i < w * 0.9; i++) R(g, rnd() < 0.5 ? PAL.wallHi : PAL.wallLo, X0 + Math.floor(rnd() * w), y - WALL_UP + 7 + Math.floor(rnd() * (WALL_UP - 5)));
+    R(g, roomColor(r.id), X0, y - WALL_UP + 3, w, 2);
+  }
+  R(g, PAL.stripe, X0, y + 4, w, 2);
+  R(g, PAL.base, X0, y + 6, w, WALL_IN - 6); R(g, PAL.baseLo, X0, y + WALL_IN - 1, w, 1);
+}
+
+/** The top of a wall as seen from above, with a light edge. */
+function wallTop(g: G, x: number, y: number, w: number, h: number) {
+  if (w <= 0 || h <= 0) return;
+  R(g, PAL.wallTop, x, y, w, h);
+  if (w > h) R(g, PAL.wallTopHi, x, y, w, 1); else R(g, PAL.wallTopHi, x, y, 1, h);
+}
+
+/** A steel door leaf seen from the front (in a tall wall). */
+function doorLeaf(g: G, x: number, y: number, w: number, h: number) {
+  R(g, PAL.rack, x - 2, y - 2, w + 4, h + 2);
+  R(g, PAL.steelLo, x, y, w, h); R(g, PAL.steel, x, y, w, 1); R(g, PAL.steelDk, x + w / 2 - 1, y + 1, 1, h - 1);
+  for (const dx of [4, w / 2 + 3]) { R(g, PAL.steelDk, x + dx, y + 5, w / 2 - 8, 12); R(g, '#1d2733', x + dx + 1, y + 6, w / 2 - 10, 10); }
+  R(g, PAL.steel, x + w / 2 - 4, y + h - 16, 2, 5); R(g, PAL.steel, x + w / 2 + 2, y + h - 16, 2, 5);
+  R(g, PAL.hole, x + w / 2 - 3, y - 6, 6, 4); R(g, LED.red, x + w / 2 - 2, y - 5, 4, 2);
+}
+
+export class Scene {
+  canvas: HTMLCanvasElement;
+  private g: G;
+  props: Prop[] = [];
+  private sig = '';
+
+  constructor() {
+    [this.canvas, this.g] = makeCanvas(WORLD_W, WORLD_H);
+  }
+
+  /** Paints the rooms anew when the set of rooms changed. Returns true when it did. */
+  sync(s: SimState): boolean {
+    const owned = ROOMS.filter((r) => s.rooms[r.id]?.owned).map((r) => r.id);
+    // The door signs carry text, so a change of language paints the rooms again too.
+    const sig = owned.join(',') + '|' + (s.infra.ups > 0 ? 1 : 0) + '|' + settings.lang;
+    if (sig === this.sig) return false;
+    this.sig = sig;
+    this.paint(s, (id) => owned.includes(id as never));
+    return true;
+  }
+
+  private paint(s: SimState, owned: (id: string) => boolean) {
+    const g = this.g, rnd = rng(7);
+    this.props = [];
+    g.clearRect(0, 0, WORLD_W, WORLD_H);
+    // Rooms that are not bought yet show as a faint plan.
+    for (const r of ROOMS) {
+      if (owned(r.id)) continue;
+      const X0 = wx(r.x0), Y0 = wy(r.z0), w = wx(r.x1) - X0, h = wy(r.z1) - Y0;
+      g.fillStyle = PAL.blueprint;
+      for (let x = 0; x < w; x += 8) { g.fillRect(X0 + x, Y0, 4, 1); g.fillRect(X0 + x, Y0 + h - 1, 4, 1); }
+      for (let y = 0; y < h; y += 8) { g.fillRect(X0, Y0 + y, 1, 4); g.fillRect(X0 + w - 1, Y0 + y, 1, 4); }
+      const name = t('room.' + r.id);
+      tiny(g, name, X0 + Math.round((w - tinyW(name)) / 2), Y0 + Math.round(h / 2) - 2, '#2b343e');
+    }
+    const rooms = ROOMS.filter((r) => owned(r.id));
+    for (const r of rooms) floor(g, r, rnd);
+    for (const r of rooms) this.markings(g, r);
+    if (owned('closet')) this.rampZone(g);
+    for (const r of rooms) for (const seg of northSegs(r, owned)) northFace(g, r, seg.x0, seg.x1, seg.tall, rnd);
+    for (const r of rooms) this.tops(g, r, owned);
+    for (const d of DOORS) if (owned(d.a) || owned(d.b)) this.door(g, d, owned);
+    for (const r of rooms) this.signs(g, r);
+    if (owned('closet')) this.closet(g, s);
+    for (const r of rooms) for (const c of r.coolers) this.cooler(g, r, c);
+  }
+
+  /** The yellow line in front of every row of racks. */
+  private markings(g: G, r: RoomDef) {
+    for (const row of rackRows(r)) {
+      // Racks stand taller than their footprint, so the line behind a row lies further out than the one in front.
+      const f = face(row.dir), y = wy(row.z + (f > 0 ? 0.8 : -1.05)) - 1;
+      R(g, PAL.line, wx(row.x0 - 0.45), y, wx(row.x1 + 0.45) - wx(row.x0 - 0.45), 2);
+      R(g, '#b58d18', wx(row.x0 - 0.45), y + 1, wx(row.x1 + 0.45) - wx(row.x0 - 0.45), 1);
+    }
+  }
+
+  /** Wall tops around a room. A tall north wall has its top further up the picture. */
+  private tops(g: G, r: RoomDef, owned: (id: string) => boolean) {
+    const segs = northSegs(r, owned);
+    const X0 = wx(r.x0), X1 = wx(r.x1), Y0 = wy(r.z0), Y1 = wy(r.z1);
+    const up = (tall: boolean) => (tall ? Y0 - WALL_UP - WALL_T : Y0 - H);
+    for (const seg of segs) wallTop(g, wx(seg.x0) - H, up(seg.tall), wx(seg.x1) - wx(seg.x0) + WALL_T, WALL_T);
+    wallTop(g, X0 - H, Y1 - H, X1 - X0 + WALL_T, WALL_T);
+    wallTop(g, X0 - H, up(segs[0].tall), WALL_T, Y1 + H - up(segs[0].tall));
+    wallTop(g, X1 - H, up(segs[segs.length - 1].tall), WALL_T, Y1 + H - up(segs[segs.length - 1].tall));
+    // Where a tall stretch meets a low one, the end of the tall wall shows.
+    for (let i = 1; i < segs.length; i++) if (segs[i].tall !== segs[i - 1].tall) wallTop(g, wx(segs[i].x0) - H, up(true), WALL_T, WALL_UP + WALL_T);
+  }
+
+  private door(g: G, d: DoorDef, owned: (id: string) => boolean) {
+    const open = owned(d.a) && owned(d.b);
+    const a = d.axis === 'x' ? wy(d.from) : wx(d.from), len = (d.to - d.from) * S;
+    if (d.axis === 'x') {
+      const x = wx(d.at);
+      if (open) {
+        R(g, '#2b3037', x - H, a, WALL_T, len);
+        for (let i = 2; i < len; i += 8) { R(g, PAL.stripe, x - H, a + i, 1, 4); R(g, PAL.stripe, x + H - 1, a + i, 1, 4); }
+      } else {
+        R(g, PAL.steelDk, x - 4, a, 8, len); R(g, PAL.steelLo, x - 4, a, 1, len); R(g, PAL.steel, x - 1, a + len / 2 - 6, 2, 12);
+        R(g, PAL.hole, x - 2, a + 3, 4, 4); R(g, LED.red, x - 1, a + 4, 2, 2);
+      }
+      R(g, PAL.rack, x - 5, a - 2, 10, 2); R(g, PAL.rack, x - 5, a + len, 10, 2);
+      return;
+    }
+    const y = wy(d.at);
+    // The room south of the door shows the door in its north wall; the room north of it only the gap in its south wall.
+    const south = ROOM[d.b].z0 === d.at ? d.b : d.a, north = south === d.a ? d.b : d.a;
+    if (open) {
+      R(g, '#2b3037', a, y - H, len, WALL_IN + H);
+      for (let i = 2; i < len; i += 8) { R(g, PAL.stripe, a + i, y - H, 4, 1); R(g, PAL.stripe, a + i, y + WALL_IN - 1, 4, 1); }
+      R(g, PAL.rack, a - 2, y - H - 1, 2, WALL_IN + H + 1); R(g, PAL.rack, a + len, y - H - 1, 2, WALL_IN + H + 1);
+    } else if (owned(south)) {
+      // Seen from the south: a steel door in the tall wall.
+      doorLeaf(g, a, y - 26, len, 26 + WALL_IN);
+    } else if (owned(north)) {
+      R(g, PAL.steelDk, a, y - 4, len, 8); R(g, PAL.steelLo, a, y - 4, len, 1); R(g, PAL.steel, a + len / 2 - 6, y - 1, 12, 2);
+      R(g, PAL.hole, a + 3, y - 2, 4, 4); R(g, LED.red, a + 4, y - 1, 2, 2);
+      R(g, PAL.rack, a - 2, y - 5, 2, 10); R(g, PAL.rack, a + len, y - 5, 2, 10);
+    }
+  }
+
+  /** A sign at every door of a room that names the room behind it. */
+  private signs(g: G, r: RoomDef) {
+    for (const side of sidesOf(r)) for (const d of doorsOn(side, r.id)) {
+      const other = d.a === r.id ? d.b : d.a, name = t('room.' + other), w = tinyW(name) + 8, col = roomColor(other);
+      if (side.axis === 'z') {
+        const x = wx(d.to) + 4, y = wy(d.at);
+        // On the wall beside the door; at a south wall on the floor in front of the door, where nothing else stands.
+        if (side.inward > 0) plate(g, name, Math.min(x, wx(r.x1) - w - 4), y + 6, col);
+        else plate(g, name, wx((d.from + d.to) / 2) - Math.round(w / 2), y - H - 12, col);
+      } else {
+        const x = wx(d.at), y = wy(d.from) - 12;
+        plate(g, name, side.inward > 0 ? x + H + 2 : x - H - 2 - w, y, col);
+      }
+    }
+  }
+
+  /** The marked delivery zone and the roller shutter in the west wall. */
+  private rampZone(g: G) {
+    const rd = FIX.rampDoor, x0 = wx(0.3), x1 = wx(2.4), y0 = wy(rd.from), y1 = wy(rd.to);
+    g.globalAlpha = 0.07; R(g, PAL.stripe, x0, y0, x1 - x0, y1 - y0); g.globalAlpha = 1;
+    for (let x = x0; x < x1; x += 10) { R(g, PAL.stripe, x, y0, 5, 2); R(g, PAL.stripe, x, y1 - 2, 5, 2); }
+    for (let y = y0; y < y1; y += 10) { R(g, PAL.stripe, x0, y, 2, 5); R(g, PAL.stripe, x1 - 2, y, 2, 5); }
+  }
+
+  /** Workbench, shop terminal, uplink cabinet, the place of the UPS and the delivery door. */
+  private closet(g: G, s: SimState) {
+    // Roller shutter of the delivery ramp.
+    const rd = FIX.rampDoor, sx = wx(0) - H, sy = wy(rd.from), sh = wy(rd.to) - sy;
+    R(g, PAL.steelLo, sx, sy, WALL_T, sh);
+    for (let y = sy; y < sy + sh; y += 4) R(g, PAL.steel, sx, y, WALL_T, 1);
+    R(g, PAL.rack, sx - 1, sy - 2, WALL_T + 2, 2); R(g, PAL.rack, sx - 1, sy + sh, WALL_T + 2, 2);
+    // The board with the bins of the parts store, on the wall above the bench.
+    const b = BENCH, y0 = OY;
+    frame(g, b.x, y0 - 30, b.w, 28, '#8b6f47', '#5f4a2e');
+    const bins = ['#d9534f', '#f0ad4e', '#5bc0de', '#5cb85c', '#9b59b6', '#95a5a6'];
+    for (let i = 0; i < 12; i++) {
+      const x = b.x + 5 + (i % 6) * 15, y = y0 - 27 + Math.floor(i / 6) * 12;
+      R(g, bins[i % 6], x, y, 12, 9); R(g, PAL.hole, x + 1, y + 1, 10, 3); R(g, PAL.white, x + 4, y + 6, 4, 2);
+    }
+    // Workbench: wooden top with an anti-static mat on a steel frame.
+    R(g, 'rgba(0,0,0,0.3)', b.x - 1, b.y + b.h - 1, b.w + 2, 2);
+    R(g, PAL.wood, b.x, b.y, b.w, b.h - 8); R(g, PAL.woodHi, b.x, b.y, b.w, 1); R(g, PAL.woodLo, b.x, b.y + b.h - 9, b.w, 1);
+    for (let x = b.x + 24; x < b.x + b.w; x += 24) R(g, PAL.woodLo, x, b.y + 1, 1, b.h - 10);
+    frame(g, b.x + 10, b.y + 5, b.w - 20, b.h - 19, PAL.mat, PAL.matLo);
+    R(g, PAL.steelDk, b.x, b.y + b.h - 8, b.w, 8); R(g, PAL.steelLo, b.x, b.y + b.h - 8, b.w, 2);
+    R(g, PAL.hole, b.x + 4, b.y + b.h - 5, b.w - 8, 5);
+    R(g, PAL.steel, b.x + 1, b.y + b.h - 6, 3, 6); R(g, PAL.steel, b.x + b.w - 4, b.y + b.h - 6, 3, 6);
+    // Shop terminal: a screen on a post.
+    const tm = TERMINAL, cx = tm.x + 14;
+    R(g, PAL.base, cx - 3, tm.y + 24, 6, 14);
+    R(g, PAL.steelDk, cx - 10, tm.y + tm.h - 8, 20, 8); R(g, PAL.steelLo, cx - 10, tm.y + tm.h - 8, 20, 1);
+    frame(g, tm.x, tm.y, 28, 22, '#1b2026', PAL.hudEdge);
+    R(g, PAL.screen, tm.x + 2, tm.y + 2, 24, 16);
+    R(g, PAL.amber, tm.x + 4, tm.y + 4, 12, 1); R(g, LED.green, tm.x + 4, tm.y + 7, 17, 1); R(g, PAL.amber, tm.x + 4, tm.y + 10, 9, 1); R(g, LED.green, tm.x + 4, tm.y + 13, 14, 1);
+    R(g, PAL.amber, tm.x + 20, tm.y + 13, 3, 2);
+    R(g, PAL.steelLo, tm.x + 4, tm.y + 22, 20, 3); for (let i = 0; i < 9; i++) R(g, PAL.hole, tm.x + 5 + i * 2, tm.y + 23);
+    // Uplink cabinet on the south wall, seen from above.
+    const r = ROUTER;
+    R(g, 'rgba(0,0,0,0.3)', r.x - 1, r.y + 2, r.w + 2, r.h);
+    R(g, '#24313d', r.x, r.y, r.w, 9); R(g, '#34475a', r.x, r.y, r.w, 1); R(g, '#18212a', r.x, r.y + 9, r.w, r.h - 9);
+    tiny(g, 'WAN', r.x + 3, r.y + 2, '#7fa3c2');
+    for (let i = 0; i < 4; i++) R(g, i < 3 ? LED.green : LED.blue, r.x + 17 + i * 2, r.y + 4);
+    for (let i = 0; i < 12; i++) R(g, PAL.hole, r.x + 2 + i * 2, r.y + 11);
+    R(g, '#facc15', r.x + r.w - 3, r.y + r.h, 1, 3);
+    // UPS: its marked place while there is none, else the cabinet (painted with the moving things).
+    if (s.infra.ups <= 0) {
+      const u = UPS_SPOT;
+      for (let x = 0; x < u.w; x += 6) { R(g, PAL.stripe, u.x + x, u.y, 3, 1); R(g, PAL.stripe, u.x + x, u.y + u.h - 1, 3, 1); }
+      for (let y = 0; y < u.h; y += 6) { R(g, PAL.stripe, u.x, u.y + y, 1, 3); R(g, PAL.stripe, u.x + u.w - 1, u.y + y, 1, 3); }
+      const label = settings.lang === 'de' ? 'USV' : 'UPS';
+      tiny(g, label, u.x + Math.round((u.w - tinyW(label)) / 2), u.y + Math.round(u.h / 2) - 2, '#8a6d12');
+    } else {
+      const u = UPS;
+      this.props.push({
+        sortY: u.y + u.h, draw: (g2, st) => {
+          R(g2, 'rgba(0,0,0,0.3)', u.x - 1, u.y + u.h - 1, u.w + 2, 2);
+          R(g2, '#3a424b', u.x, u.y, u.w, 20); R(g2, '#4b545e', u.x, u.y, u.w, 1);
+          for (let i = 0; i < 4; i++) R(g2, '#262c33', u.x + 4, u.y + 4 + i * 4, u.w - 8, 2);
+          R(g2, '#2a3037', u.x, u.y + 20, u.w, u.h - 20); R(g2, '#1d2228', u.x, u.y + u.h - 2, u.w, 2);
+          const cap = UPS_LEVELS[st.infra.ups]?.wm ?? 1, lvl = Math.max(0, Math.min(1, st.infra.upsWm / Math.max(1, cap)));
+          // Charge gauge and the state light: mains, on battery, tripped.
+          R(g2, PAL.hole, u.x + 4, u.y + 25, u.w - 8, 6);
+          const bars = Math.round(lvl * 5);
+          for (let i = 0; i < 5; i++) R(g2, i < bars ? (lvl < 0.25 ? LED.red : !st.infra.grid ? LED.amber : LED.green) : '#1d2228', u.x + 5 + i * 4, u.y + 26, 3, 4);
+          R(g2, st.infra.upsTrip ? LED.red : st.infra.grid ? LED.green : LED.amber, u.x + u.w - 6, u.y + 35, 2, 2);
+          tiny(g2, settings.lang === 'de' ? 'USV' : 'UPS', u.x + 4, u.y + 34, PAL.dim);
+        },
+      });
+    }
+  }
+
+  private cooler(g: G, room: RoomDef, c: Box) {
+    const r = coolerRect(c);
+    if (!onFloor(c)) {
+      // The small unit of the first room hangs on the east wall.
+      R(g, 'rgba(0,0,0,0.25)', r.x - 2, r.y + 2, r.w, r.h);
+      R(g, PAL.white, r.x, r.y, r.w, r.h); R(g, PAL.whiteLo, r.x, r.y, 2, r.h); R(g, PAL.whiteDk, r.x, r.y + r.h - 1, r.w, 1);
+      for (let y = r.y + 4; y < r.y + r.h - 8; y += 4) R(g, PAL.whiteLo, r.x + 3, y, r.w - 5, 1);
+      this.props.push({ sortY: 0, draw: (g2, st, now) => R(g2, coolerLed(st, room.id, now), r.x + r.w - 4, r.y + r.h - 5, 2, 2) });
+      return;
+    }
+    const top = r.h - 18;
+    this.props.push({
+      sortY: r.y + r.h, draw: (g2, st, now) => {
+        const rs = st.rooms[room.id];
+        R(g2, 'rgba(0,0,0,0.3)', r.x - 1, r.y + r.h - 1, r.w + 2, 2);
+        R(g2, PAL.white, r.x, r.y, r.w, top); R(g2, '#ffffff', r.x, r.y, r.w, 1); R(g2, PAL.whiteLo, r.x, r.y + top - 1, r.w, 1);
+        // Two fans seen from above; they turn while the unit works.
+        const spin = rs && rs.coolBad !== 2 && COOL_LEVELS[rs.cool]?.cap > 0 ? Math.floor(now * 8) % 2 : 0;
+        for (const fy of [r.y + Math.round(top * 0.27), r.y + Math.round(top * 0.73)]) {
+          const fx = r.x + r.w / 2;
+          R(g2, PAL.whiteDk, fx - 9, fy - 7, 18, 14); R(g2, PAL.whiteDk, fx - 7, fy - 9, 14, 18);
+          R(g2, '#1d2228', fx - 8, fy - 6, 16, 12); R(g2, '#1d2228', fx - 6, fy - 8, 12, 16);
+          if (spin) { R(g2, PAL.steelLo, fx - 1, fy - 7, 2, 14); R(g2, PAL.steelLo, fx - 7, fy - 1, 14, 2); }
+          else { for (let i = -5; i <= 5; i++) { R(g2, PAL.steelLo, fx + i, fy + i, 1, 1); R(g2, PAL.steelLo, fx + i, fy - i, 1, 1); } }
+          R(g2, PAL.white, fx - 1, fy - 1, 2, 2);
+        }
+        // Front: louvres, the temperature of the room and a state light.
+        R(g2, PAL.whiteLo, r.x, r.y + top, r.w, 18); R(g2, PAL.whiteDk, r.x, r.y + r.h - 2, r.w, 2);
+        for (let i = 0; i < 4; i++) R(g2, PAL.whiteDk, r.x + 3, r.y + top + 3 + i * 3, 14, 1);
+        frame(g2, r.x + 20, r.y + top + 3, 13, 9, PAL.screen, PAL.whiteDk);
+        if (rs) tiny(g2, String(Math.round(rs.temp)).slice(0, 2), r.x + 23, r.y + top + 5, rs.temp >= 30 ? LED.red : LED.blue);
+        R(g2, coolerLed(st, room.id, now), r.x + 4, r.y + top + 14, 2, 2);
+      },
+    });
+  }
+}
+
+function coolerLed(s: SimState, room: string, now: number): string {
+  const bad = s.rooms[room]?.coolBad ?? 0, on = Math.floor(now * 2.5) % 2 === 0;
+  return bad === 2 ? (on ? LED.red : LED.off) : bad === 3 ? (on ? LED.amber : LED.off) : bad === 1 ? LED.amber : LED.green;
+}
+
+export { OX, OY };

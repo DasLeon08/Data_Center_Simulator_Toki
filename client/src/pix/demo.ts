@@ -1,11 +1,20 @@
-// The scene behind the title screen: a data center in full operation. It is only looked at, never simulated or saved.
+// The scene behind the title screen: a data center in full operation, with technicians on their rounds.
+// It is only looked at, never simulated or saved.
 import { RACK, ROOMS, newGame, rackId, type Server, type SimState } from '@dcs/shared';
+
+/** Rounds through the aisles of the hall and the rooms, as corner points in metres. */
+const ROUNDS: [number, number][][] = [
+  [[14.2, 11.6], [21.6, 11.6], [21.6, 12.4], [14.2, 12.4]],
+  [[22.5, 17.3], [15.2, 17.3], [15.2, 16.7], [22.5, 16.7]],
+  [[9.4, 2.6], [12.6, 2.6], [12.6, 4.6], [9.4, 4.6]],
+];
 
 export function demoState(): SimState {
   const s = newGame({ mode: 'endless', diff: 0, capital: 0, seed: 7 });
-  s.switches = {}; s.cables = {}; s.racks = {}; s.items = {};
+  s.switches = {}; s.cables = {}; s.racks = {}; s.items = {}; s.players = {};
   for (const r of ROOMS) s.rooms[r.id].owned = true;
   s.infra.ups = 1;
+  ROUNDS.forEach((_, i) => { s.players['demo' + i] = { id: 'demo' + i, name: '', col: i, x: 0, z: 0, yaw: 0, pitch: 0, on: true, hold: null }; });
   let seed = 12345, n = 0;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const cable = (k: 'pwr' | 'net', a: string, ap: number, b: string, bp: number) => { const id = 'c' + n++; s.cables[id] = { id, k, a: { d: a, p: ap }, b: { d: b, p: bp }, hold: null }; };
@@ -39,5 +48,25 @@ export function demoState(): SimState {
       }
     });
   }
+  demoWalk(s, 0);
   return s;
+}
+
+/** Moves the technicians along their rounds. They stop for a moment at every corner, as if checking a rack. */
+export function demoWalk(s: SimState, now: number) {
+  ROUNDS.forEach((pts, i) => {
+    const p = s.players['demo' + i];
+    if (!p) return;
+    const SPEED = 1.5, PAUSE = 2.5;
+    const legs = pts.map((a, k) => { const b = pts[(k + 1) % pts.length]; return Math.hypot(b[0] - a[0], b[1] - a[1]) / SPEED + PAUSE; });
+    let t = (now + i * 7.3) % legs.reduce((a, b) => a + b, 0);
+    for (let k = 0; k < pts.length; k++) {
+      if (t >= legs[k]) { t -= legs[k]; continue; }
+      const a = pts[k], b = pts[(k + 1) % pts.length], f = Math.min(1, t / (legs[k] - PAUSE));
+      p.x = a[0] + (b[0] - a[0]) * f; p.z = a[1] + (b[1] - a[1]) * f;
+      // While walking they look ahead; at a corner they turn to the racks.
+      p.yaw = f < 1 ? Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])) : i === 1 ? Math.PI : 0;
+      return;
+    }
+  });
 }

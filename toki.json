@@ -1,18 +1,18 @@
 {
   "title": "Data Center Simulator",
   "slug": "data-center-simulator",
-  "description": "Run a data center in first person, alone or with up to four players: build servers from parts, rack and cable them by hand, set up RAID and services, keep your customers' SLAs and survive outages, heat and attacks.",
-  "description_de": "Betreibe ein Rechenzentrum in First-Person, allein oder zu viert: Server aus Einzelteilen bauen, von Hand einbauen und verkabeln, RAID und Dienste einrichten, SLAs halten und Stromausfälle, Hitze und Angriffe überstehen.",
-  "controls": "PC: WASD move, mouse look, E use, F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-8 tablet pages, Esc pause. Phone (landscape): stick on the left, swipe on the right to look, big buttons for actions.",
+  "description": "Run a pixel-art data center, alone or with up to four players: build servers from parts, rack and cable them by hand, set up RAID and services, keep your customers' SLAs and survive outages, heat and attacks.",
+  "description_de": "Betreibe ein Rechenzentrum in Pixelgrafik, allein oder zu viert: Server aus Einzelteilen bauen, von Hand einbauen und verkabeln, RAID und Dienste einrichten, SLAs halten und Stromausfälle, Hitze und Angriffe überstehen.",
+  "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-8 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
-  "engine": "Three.js",
-  "version": "1.3",
-  "update_title": "High scores",
+  "engine": "Canvas 2D (TypeScript)",
+  "version": "2.0",
+  "update_title": "Pixel-art edition",
   "notes": [
-    "New high-score lists: who runs the most profitable data center?",
-    "Your best daily profit in career and in endless games counts",
-    "Extra list for the fastest career through all 16 stages",
-    "The finance page shows your operating profit and your records"
+    "The whole game is now 2D pixel art, seen from above",
+    "Press E at a rack to open it large: insert and cable unit by unit",
+    "Own pixel font and icons, sharp on every screen; zoom in the settings",
+    "Runs smoother on phones; saves, co-op and high scores stay the same"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

@@ -4,7 +4,7 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 
 ## Projekt und Git
 
-- **Branches:** Entwickelt wird auf `main`, `backup` wird nach jedem Checkpoint auf den Stand von `main` gesetzt, `legacy` zeigt auf den allerersten Commit (Projektgerüst), weil es noch keine ältere Version gibt; zusätzlich spiegelt `claude/vigilant-heisenberg-ixtj94` den Stand von `main`, weil die Arbeitsumgebung diesen Branch für die Sitzung vorsieht.
+- **Branches:** Entwickelt wird auf `main`, `backup` wird nach jedem Checkpoint auf den Stand von `main` gesetzt, `legacy` zeigte anfangs auf das Projektgerüst und hält seit der Umstellung auf Pixelgrafik die letzte 3D-Fassung (Version 1.3), damit die alte Version jederzeit wieder gebaut werden kann; zusätzlich spiegelt `claude/vigilant-heisenberg-ixtj94` den Stand von `main`, weil die Arbeitsumgebung diesen Branch für die Sitzung vorsieht.
 - **Monorepo mit npm-Workspaces** (`shared`, `client`, `server`): keine zusätzlichen Werkzeuge nötig, und `npm run build` im Wurzelordner baut genau den Client, den Toki (`toki-upload.mjs --build`) erwartet.
 - **`shared` wird als TypeScript-Quelltext eingebunden** (kein eigener Build-Schritt): Vite und esbuild übersetzen es direkt, das spart einen Fehlerpfad.
 - **`toki.json` liegt im Wurzelordner mit `"folder": "client/dist"`:** so funktioniert sowohl der manuelle Upload als auch «From GitHub» auf Toki ohne Sonderkonfiguration.
@@ -19,8 +19,8 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Jeder Auftrag ist erfüllbar:** Der Generator prüft gegen eine Referenzkonfiguration aus den bereits erforschten Teilen und stuft sonst herunter; die Vergütung deckt die Hardware in höchstens gut zwei Spieltagen.
 - **Kabel kosten nichts und sind unbegrenzt, knapp sind die Ports** (PDU-Dosen, Switch-Ports, Uplink-Ports): das Stecken bleibt Handarbeit, ohne dass man Kabel nachbestellen muss.
 - **Stromkabel reichen nur bis zur PDU im selben Rack, Netzwerkkabel überallhin:** das macht die Rack-Planung relevant, ohne Laufwege zum Switch zu bestrafen.
-- **Alle Anschlüsse sind an der Front:** man muss nie hinter ein Rack laufen, was in First-Person auf dem Handy mühsam wäre.
-- **Einzelteile sind nach dem Auspacken ein gemeinsames Lager an der Werkbank** (keine einzelnen 3D-Objekte pro RAM-Riegel); physisch getragen werden Kisten, Server, Switches und Ersatzteile – das hält Koop-Synchronisation und Touch-Bedienung einfach.
+- **Alle Anschlüsse sind an der Front:** man muss nie hinter ein Rack laufen, und die grosse Rack-Ansicht kommt mit einer einzigen Seite aus.
+- **Einzelteile sind nach dem Auspacken ein gemeinsames Lager an der Werkbank** (keine einzelnen Objekte pro RAM-Riegel); physisch getragen werden Kisten, Server, Switches und Ersatzteile – das hält Koop-Synchronisation und Touch-Bedienung einfach.
 - **Falsche Teile lassen sich einbauen, solange sie mechanisch passen** (falscher Sockel, falscher RAM-Typ, zu schwaches Netzteil): der Fehler zeigt sich erst beim Selbsttest am Bildschirm, wie verlangt; nur volle Slots/Schächte blockieren sofort.
 - **Ein Array pro Server über alle Disks;** Änderungen an Disks oder RAID-Level löschen System und Dienst, damit RAID-Entscheide Gewicht haben.
 - **Harte Abschaltung** (Stromverlust, Überhitzung) erzwingt beim nächsten Start eine Dateisystemprüfung und beschädigt selten eine Disk: sauberes Herunterfahren bei Stromausfall lohnt sich.
@@ -44,37 +44,44 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Fernwartung (IPMI) ist eine Forschung:** ohne sie konfiguriert man einen Server nur an seinem eigenen Bildschirm, mit ihr auch vom Tablet – das hält den frühen Kernloop körperlich und entlastet später grosse Rechenzentren.
 - **Auf dem Handy erscheint der Joystick dort, wo der linke Daumen aufsetzt;** die Kontext-Knöpfe zeigen dieselben Aktionen wie die Tasten am PC, es gibt also keine reine Handy- oder PC-Funktion.
 - **Im Hochformat erscheint ein Hinweis zum Drehen** statt eines gequetschten Bildes, weil Browser das Querformat nicht erzwingen lassen.
-- **Der Zeiger wird am PC beim Klick ins Bild gefangen und von jedem Menü wieder freigegeben;** verliert der Browser die Zeigersperre (Esc), öffnet sich das Pausenmenü.
+- **Seit 2.0 bleibt der Mauszeiger frei:** in der Ansicht von oben zeigt man mit der Maus auf Dinge und klickt sie an, eine Zeigersperre wie in First-Person würde nur stören.
 
 ## Aussehen
 
 - **Industrielles Aussehen («Leitstand»):** Stahlplatten mit Nieten, bernsteinfarbene Anzeigen, gelb-schwarze Warnstreifen und Drucktasten – aus vier vorgelegten Beispielen (Classic Tycoon, Neon, Toy Box, Industrial) ausgewählt.
-- **Symbole sind eingebettete Strichzeichnungen (SVG) statt Emojis:** sie sehen auf jedem Gerät gleich aus und brauchen keine Bilddateien.
-- **Nur Systemschriften, Zahlen in der Festbreitenschrift des Geräts:** nichts wird nachgeladen, der Build bleibt eigenständig.
+- **Symbole sind eingebettete Zeichnungen statt Emojis:** sie sehen auf jedem Gerät gleich aus und brauchen keine Bilddateien (seit 2.0 als Pixelbilder, siehe unten).
+- **Keine nachgeladenen Schriften:** bis 1.3 Systemschriften, seit 2.0 eine eigene, im Build enthaltene Pixelschrift (siehe unten).
 - **Anzeigenleiste oben links mit Leuchtbalken** (Ruf, Raumtemperatur, vollstes Rack, Uplink): der Balken unter «Strom» zeigt das am stärksten belastete Rack, weil dessen Sicherung zuerst fällt.
-- **Werkzeugknöpfe oben rechts und Zifferntasten 1–8 für die Tablet-Seiten:** am PC ist die Maus im Spiel gefangen, darum führt jede Seite auch über eine Taste; die Knöpfe zeigen, was dort wartet (Störungen, offene Aufträge, Lieferungen).
+- **Werkzeugknöpfe oben rechts und Zifferntasten 1–8 für die Tablet-Seiten:** jede Seite ist mit einem Klick oder einer Taste erreichbar; die Knöpfe zeigen, was dort wartet (Störungen, offene Aufträge, Lieferungen).
 - **Die Werkzeugknöpfe erscheinen nur, wenn sie neben die Anzeigen passen;** auf schmalen Bildschirmen und Handys öffnet der Tablet-Knopf dieselben Seiten.
-- **Titelbild mit laufendem Rechenzentrum im Hintergrund:** eine Kamerafahrt durch eine Beispielhalle, die nie simuliert oder gespeichert wird – so sieht man sofort, worum es geht.
+- **Titelbild mit laufendem Rechenzentrum im Hintergrund:** eine langsame Fahrt über eine Beispielhalle mit arbeitenden Technikern, die nie simuliert oder gespeichert wird – so sieht man sofort, worum es geht.
 - **Hauptmenü mit grossen Knöpfen und eigenen Fenstern für Spielstände und Co-op** statt einer langen Liste; ein neues Spiel nimmt den ersten freien Speicherplatz, ein bestimmter Platz lässt sich unter «Spielstände» wählen.
 - **Räume mit Betonwänden, dunklem Sockel, gelber Linie, Farbstreifen und Türschild je Raum sowie gelben Ganglinien vor den Racks:** die Farben helfen bei der Orientierung zwischen den Räumen.
 - **Finanzdiagramm mit zwei Farben (Blau für Einnahmen, Orange für Kosten) und einem Strich für den Vortag:** das Farbpaar ist auf Unterscheidbarkeit bei Farbfehlsichtigkeit geprüft, die genauen Zahlen stehen weiterhin in der Tabelle darunter.
-- **Die Oberfläche wächst auf grossen Bildschirmen mit** (ab 1700 px Breite 125 %, ab 2400 px 160 %), damit sie in Full HD und 4K nicht verloren wirkt.
+- **Die Oberfläche wächst auf grossen Bildschirmen mit**, damit sie in Full HD und 4K nicht verloren wirkt (seit 2.0 in ganzen Pixelstufen, siehe unten).
 
-## 3D-Modelle und Grafikqualität
+## Pixelgrafik (ab Version 2.0)
 
-- **Modelle und Texturen entstehen weiterhin vollständig im Code, ohne zusätzliche Werkzeuge oder Modelldateien:** der Build bleibt klein und eigenständig, und es gibt nichts, das nachgeladen oder lizenziert werden müsste.
-- **Jedes Modell ist ein einziges Gitter aus Quadern mit einer gemalten Bildtafel (Atlas):** Racks mit Schienen und Höheneinheiten, Server mit Laufwerksschächten, Switches mit der echten Anzahl Ports – und trotzdem nur ein Zeichenaufruf je Modellart, darum sind es jetzt weniger Zeichenaufrufe als vorher.
-- **Kabel sind runde Schläuche, die über Kabeltrassen an der Decke laufen** statt gerader Striche quer durch den Raum: so erkennt man, was wohin führt, und die Halle sieht nach Rechenzentrum aus.
-- **Gemaltes Schattenbild statt echter Schatten:** Lichtkegel unter den Lampen, dunkle Ecken und weiche Schatten um Racks und Möbel werden in ein Bild gemalt, das beim Zeichnen fast nichts kostet – Schattenkarten wären für Handys zu teuer.
-- **Drei klar getrennte Stufen:** «Niedrig» zeichnet einfache Oberflächen mit halb so grossen Texturen, «Mittel» volle Texturen und leuchtende LEDs, «Hoch» zusätzlich Spiegelungen der Raumbeleuchtung, feines Relief und Kantenglättung – so entscheidet das Gerät, wie viel Aufwand es sich leisten kann.
-- **Spiegelungen und Relief gibt es nur auf «Hoch»:** in der Messung kosteten sie ein Mehrfaches der einfachen Schattierung, während «Niedrig» und «Mittel» damit etwa so schnell bleiben wie vor dem Umbau.
-- **Relief nur auf Racks, Geräten und Rolltor, nicht auf Boden, Wänden und Decke:** aus der Nähe sieht man es dort, auf den grossen Flächen kostete es nur Leistung.
-- **«Automatisch» misst die Bildrate und nimmt selbst zurück** – zuerst die Spiegelungen, dann schrittweise die Auflösung: damit läuft das Spiel auch dort flüssig, wo die Geräteerkennung zu optimistisch war.
-- **Ein Schritt zurück bleibt nur, wenn das Bild dadurch mindestens 12 % flüssiger wird:** ein Gerät, das die Bildrate selbst begrenzt (Stromsparmodus), soll nicht grundlos schlechter aussehen.
-- **Die Qualität wechselt sofort, ohne Neuladen** (die Szene wird neu aufgebaut); nur die Kantenglättung braucht ein Neuladen, weil der Browser sie nach dem Start nicht mehr ändern lässt.
-- **Neutrale statt filmische Farbwiedergabe bei den Spiegelungen:** Kabel- und LED-Farben tragen Information und sollen so bleiben, wie sie gemalt sind; die filmische Variante machte die Halle ausserdem zu dunkel.
-- **Eine einzige, vereinfachte Raumumgebung für alle Spiegelungen:** eine eigene je Raum wäre genauer, kostet aber Ladezeit und Speicher für einen Unterschied, den man kaum sieht.
-- **Titelbild, Banner und Screenshots werden mit fester Stufe «Hoch» aufgenommen:** auf dem langsamen Software-Renderer des Bildskripts würde «Automatisch» sonst zurückschalten.
+- **Ansicht von oben, leicht schräg (3/4-Ansicht):** man sieht Racks, Wege und Mitspieler zugleich und behält die Übersicht über ganze Räume – aus den vorgelegten Varianten gewählt («Von oben + Rack gross»).
+- **Farbwelt «Werkhalle»:** grauer Beton, dunkle Racks, gelbe Bodenlinien und bernsteinfarbene Anzeigen – aus den vorgelegten Varianten gewählt; sie passt zur bisherigen Oberfläche im Leitstand-Stil.
+- **Die Spielregeln, der Server und das Speicherformat sind unverändert:** nur der Client wurde neu gezeichnet, darum laufen alte Spielstände weiter und der Render-Dienst braucht kein Update.
+- **40 Bildpunkte pro Meter, Racks als 24 × 52 Pixel grosse Bilder mit 2 Pixeln pro Höheneinheit:** so sind einzelne Server und ihre LEDs schon in der Raumansicht zu erkennen, und eine 20-HE-Reihe passt trotzdem auf den Bildschirm.
+- **Racks zeigen in der Raumansicht die Seite, die zum Betrachter zeigt** (Front oder Rückseite mit Lüftern und Netzteil), Nordwände sind hoch und werden aufgeschnitten, wenn dahinter ein eigener Raum liegt: so verdeckt keine Wand, was man gerade braucht.
+- **Gezeichnet wird von hinten nach vorne nach der Bodenposition:** Figuren gehen hinter Racks vorbei und davor wieder hervor, ohne dass etwas falsch überlappt.
+- **Kabel zwischen Racks laufen als feine Linien über die Racks hinweg** (wie Kabeltrassen an der Decke), Kabel im Rack sieht man in der Rack-Ansicht einzeln: in der Raumansicht wäre jedes Einzelkabel ein unlesbares Knäuel.
+- **Die Welt wird in kleiner Auflösung gemalt und um eine ganze Zahl vergrössert** (rund 330 Bildzeilen auf die Bildschirmhöhe, auf Handys mindestens 1,3 Bildschirmpixel pro Bildpixel): unscharfe oder ungleich breite Pixel wären bei Pixelgrafik sofort zu sehen.
+- **Statt «Qualität», «Empfindlichkeit» und «Y umkehren» gibt es die Einstellung «Bildausschnitt» (Nah, Normal, Weit):** in 2D kostet keine Stufe nennenswert Leistung, wichtig ist nur, wie viel man sieht; alte gespeicherte Einstellungen werden einfach übergangen.
+- **Rack gross öffnen:** E vor einem Rack öffnet es von vorne in einem Fenster (8 Pixel pro Höheneinheit), dort wählt man mit W/S die Einheit, mit A/D die Steckerleiste und benutzt E/F/Q/R wie gewohnt – einzelne Höheneinheiten in der Raumansicht anzuzielen, wäre mit Joystick oder Finger zu fummelig.
+- **Das offene Rack setzt den Zeiger dorthin, wo der nächste Schritt wahrscheinlich ist** (nächste freie Einheit beim Einbauen, der Server ohne Strom, die Steckerleiste mit einem Stromkabel in der Hand): im Tutorial und im Alltag spart das die meisten Tastendrücke.
+- **Was ausgewählt ist, bestimmt die Nähe und die Blickrichtung:** das nächste nutzbare Ding in 0,9 m, Dinge vor der Figur leicht bevorzugt; mit der Maus oder einem Fingertipp wählt man gezielt, ein Klick oder Tipp auf das gewählte Ding löst E aus – so geht es mit Tastatur allein, mit Maus und auf dem Handy.
+- **W A S D bewegt in Bildschirmrichtung, nicht relativ zur Blickrichtung:** in der Ansicht von oben erwartet man, dass «hoch» nach oben geht.
+- **Eigene Pixelschrift «DCS Pixel»** (Buchstaben 5 × 7 auf einem 10er-Raster, mit Umlauten, Akzenten und Sonderzeichen der Texte), als TrueType-Datei aus `glyphs.ts` erzeugt: Systemschriften passen nicht zur Pixelgrafik, und eine fremde Schrift hätte nachgeladen oder lizenziert werden müssen.
+- **Die ganze Oberfläche rechnet in Schriftpixeln:** ein Pixel der Schrift ist überall gleich gross, und die Oberfläche wächst nur in ganzen Stufen (auf Handys etwas grösser als am PC, auf kleinen Bildschirmen enger gesetzt): so bleiben Schrift, Rahmen und Symbole scharf.
+- **Keine Rundungen, Verläufe oder Unschärfe in der Oberfläche, sondern harte Kanten, Pixelschatten und gelb-schwarze Streifen:** die Oberfläche soll aussehen wie die Welt darunter.
+- **35 Symbole als 12 × 12 Pixelbilder,** in der Textfarbe gezeichnet: sie bleiben in jeder Grösse scharf und passen zur Schrift.
+- **three.js ist entfernt:** die 2D-Fassung braucht es nicht, und das Spiel wird damit deutlich kleiner (der ganze Spielcode ist komprimiert noch gut 100 kB gross).
+- **Die 3D-Fassung bleibt auf `legacy` erhalten** (siehe «Projekt und Git»); ihre Entscheide zu Modellen und Qualitätsstufen gelten nur dort.
+- **Titelbild und Banner zeigen die voll bestückte Beispielhalle des Titelbildschirms, die Screenshots den Spielstand `scripts/showcase-save.json`:** die Beispielhalle ist ganz gefüllt und sieht auf einem kleinen Bild am besten aus, die Screenshots zeigen dagegen echtes Spiel mit Störungen und Aufträgen.
 
 ## Modi und Balancing
 
@@ -103,7 +110,7 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 
 - **25 Achievements** (Toki erlaubt 30); die Liste liegt einmal in `shared/src/achievements.json`, und ein Test stellt sicher, dass `toki.json` genau dieselben Einträge enthält.
 - **`toki.json` wird beim Build zusätzlich neben `index.html` gelegt** (ohne `folder`), damit auch der direkte Upload des Ordners `client/dist` alle Angaben findet.
-- **Titelbild und Screenshots zeigen das englische Spiel:** Toki ist zweisprachig mit Englisch als Grundsprache; die Bilder stammen aus einem zu Ende gespielten Karrierestand, dessen Halle für die Aufnahme über normale Spielbefehle gefüllt wurde (`scripts/media.mjs`).
+- **Titelbild und Screenshots zeigen das englische Spiel:** Toki ist zweisprachig mit Englisch als Grundsprache; die Screenshots stammen aus einem zu Ende gespielten Karrierestand, Titelbild und Banner aus der Beispielhalle des Titelbildschirms (`scripts/media.mjs`).
 - **Bestenliste nach dem besten Tagesgewinn:** ein Tycoon hat kein Rundenende, darum zählt jeder abgeschlossene Spieltag als «Runde» – so steht man schon am ersten Abend auf der Liste und kann sich mit jedem Ausbau verbessern.
 - **Gewertet wird der Betriebsgewinn eines Spieltags** (Einnahmen minus Strom, Miete, Gebühren und Strafen, ohne Einkäufe): er misst, wie gut das Rechenzentrum läuft, und bestraft niemanden dafür, am selben Tag zu investieren; Teile zu verkaufen zählt nicht als Einnahme, lässt sich also nicht ausnutzen.
 - **Drei Listen:** die Hauptliste für die Karriere, eine eigene für Endlos (dort ist das Startkapital frei wählbar, ein Vergleich mit der Karriere wäre unfair) und «Schnellste Karriere» in Spieltagen für alle, die die 16 Stufen schaffen.
@@ -111,7 +118,7 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Im Koop bekommt jede Person im Raum das gemeinsame Ergebnis:** das Rechenzentrum wird zusammen betrieben, einen Einzelanteil gibt es nicht.
 - **Gemeldet wird nur, was während des Spielens endet:** ein geladener Stand meldet vergangene Tage nicht erneut, damit alte Ergebnisse nicht als «diese Woche» auftauchen.
 - **Die eigenen Rekorde merkt sich das Spiel im `localStorage`** (nicht im Spielstand): sie gehören zur Person wie die Liste auf Toki, nicht zu einem einzelnen Rechenzentrum.
-- **Version `1.0`:** erste öffentliche Fassung. **Version `1.1`:** neues Aussehen der Oberfläche und der Räume, keine Änderung an Spielregeln oder Speicherständen. **Version `1.2`:** detailliertere 3D-Modelle und klar getrennte Qualitätsstufen, ebenfalls ohne Änderung an Spielregeln oder Speicherständen. **Version `1.3`:** Bestenlisten, der Spielstand bleibt unverändert.
+- **Version `1.0`:** erste öffentliche Fassung. **Version `1.1`:** neues Aussehen der Oberfläche und der Räume, keine Änderung an Spielregeln oder Speicherständen. **Version `1.2`:** detailliertere 3D-Modelle und klar getrennte Qualitätsstufen, ebenfalls ohne Änderung an Spielregeln oder Speicherständen. **Version `1.3`:** Bestenlisten, der Spielstand bleibt unverändert. **Version `2.0`:** das ganze Spiel in 2D-Pixelgrafik mit grosser Rack-Ansicht; Spielregeln, Server und Spielstände bleiben gleich.
 - **Bilder in Tokis eigenen Formaten:** Titelbild 4:3 (so schneidet Toki die Spielkarten zu), Banner 2:1 für die Startseite und Screenshots in 16:9 – damit schneidet Toki nichts Wichtiges ab.
 - **Vier Screenshots statt fünf, ohne das Handybild:** Toki zeigt höchstens vier und alle in 16:9, das schmale Handyformat wäre an den Rändern beschnitten worden.
 - **Das Banner liegt in `store/` und nicht im Build:** `toki.json` kennt kein Feld dafür, es wird auf Toki von Hand hochgeladen und soll den Upload nicht unnötig vergrössern.

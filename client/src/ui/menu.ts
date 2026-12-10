@@ -3,7 +3,7 @@ import { SaveError, type NewGameOpts } from '@dcs/shared';
 import { audio } from '../audio';
 import { btn, fmtDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
-import { saveSettings, settings, type Quality } from '../settings';
+import { saveSettings, settings, type Zoom } from '../settings';
 import { SLOTS, deleteSlot, exportSave, importSave, listSlots, readSlot, writeSlot, type SlotInfo } from '../storage';
 import { icon } from './icons';
 import type { UI } from './ui';
@@ -162,7 +162,7 @@ export function openPause(ui: UI) {
 }
 
 export function openSettings(ui: UI, back: () => void) {
-  const apply = () => { saveSettings(); audio.applyVolume(); ui.game.gfx.applyQuality(); document.documentElement.lang = settings.lang; ui.renderNow(); };
+  const apply = () => { saveSettings(); audio.applyVolume(); ui.game.gfx.resize(); document.documentElement.lang = settings.lang; ui.renderNow(); };
   ui.show({
     id: 'settings', title: t('menu.settings'), icon: 'gear', cls: 'menu', sticky: true, back,
     render: (body) => {
@@ -171,10 +171,8 @@ export function openSettings(ui: UI, back: () => void) {
       body.appendChild(h('div', { class: 'col' },
         h('div', { class: 'field' }, h('label', null, t('set.name')), name),
         h('div', { class: 'field' }, h('label', null, t('set.lang')), seg(settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { settings.lang = v; apply(); openSettings(ui, back); })),
-        h('div', { class: 'field' }, h('label', null, t('set.quality')), seg<Quality>(settings.quality, [['auto', t('set.q.auto')], ['low', t('set.q.low')], ['med', t('set.q.med')], ['high', t('set.q.high')]], (v) => { settings.quality = v; apply(); }), h('span', { class: 'small dim' }, t('set.qualityHelp'))),
+        h('div', { class: 'field' }, h('label', null, t('set.zoom')), seg<Zoom>(settings.zoom, [['near', t('set.z.near')], ['normal', t('set.z.normal')], ['far', t('set.z.far')]], (v) => { settings.zoom = v; apply(); }), h('span', { class: 'small dim' }, t('set.zoomHelp'))),
         h('div', { class: 'field' }, h('label', null, t('set.sound')), h('div', { class: 'row' }, seg(settings.sound ? 1 : 0, [[1, t('ui.on')], [0, t('ui.off')]], (v) => { settings.sound = v === 1; apply(); }), h('span', { class: 'grow' }, range(settings.volume, 0, 1, 0.05, (n) => { settings.volume = n; })))),
-        h('div', { class: 'field' }, h('label', null, t('set.sens')), range(settings.sens, 0.3, 2.5, 0.1, (n) => { settings.sens = n; })),
-        h('div', { class: 'row' }, h('span', { class: 'grow' }, t('set.invert')), seg(settings.invertY ? 1 : 0, [[0, t('ui.off')], [1, t('ui.on')]], (v) => { settings.invertY = v === 1; apply(); })),
         h('div', { class: 'row' }, h('span', { class: 'grow' }, t('set.fps')), seg(settings.fps ? 1 : 0, [[0, t('ui.off')], [1, t('ui.on')]], (v) => { settings.fps = v === 1; if (!settings.fps) ui.hud.setFps(null); apply(); })),
         h('div', { class: 'row right' }, btn(t('ui.back'), back, { cls: 'primary', id: 'back' })),
       ));

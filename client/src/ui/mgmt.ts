@@ -8,7 +8,7 @@ import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '.
 import { t } from '../i18n';
 import { dayProfit, scores } from '../scores';
 import { ddosBox, upgradeButton } from './device';
-import { PLAYER_COLORS } from '../gfx/view';
+import { PLAYER_COLORS } from '../pix/pal';
 import { icon } from './icons';
 import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
@@ -69,6 +69,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         return h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'data-id': 'tab-' + id, onclick: () => { tab = id; ui.renderNow(); } }, icon(TAB_ICON[id]), t('mg.tab.' + id), b.n ? h('span', { class: 'badge' + (b.bad ? ' bad' : '') }, b.n) : null);
       };
       const tabs = mgmtTabs(s, !!ses.code).map(tabBtn);
+      body.classList.toggle('fill', tab === 'shop');
       body.appendChild(h('div', { class: 'tabs' }, tabs));
       if (tab === 'over') overview(body, s, send);
       else if (tab === 'jobs') jobs(body, s, send);
@@ -214,7 +215,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     if (!atTerminal) list.appendChild(h('p', { class: 'warn' }, t('shop.onlyTerminal')));
     const need = Object.values(s.contracts).filter((c) => !c.server);
     if (need.length) {
-      list.appendChild(h('div', { class: 'card', style: 'margin-bottom:8px' }, h('b', null, t('shop.suggest')), h('span', { class: 'small dim' }, t('shop.suggestHelp')),
+      list.appendChild(h('div', { class: 'card', style: 'margin-bottom:.5rem' }, h('b', null, t('shop.suggest')), h('span', { class: 'small dim' }, t('shop.suggestHelp')),
         h('div', { class: 'row' }, need.slice(0, 6).map((c) => btn(c.cust, () => { addRef(c.req, s); ui.renderNow(); }, { cls: 'small', id: 'suggest-' + c.id })))));
     }
     for (const kind of SHOP_KINDS) {
@@ -252,7 +253,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const cur = s.research.cur;
     if (cur) {
       const n = RESEARCH.find((r) => r.id === cur.id)!;
-      body.appendChild(h('div', { class: 'row', style: 'margin-bottom:10px' }, h('b', null, t('res.running', { r: t('res.' + cur.id) })), h('div', { class: 'meter grow' }, h('i', { style: `width:${Math.round((1 - cur.left / n.time) * 100)}%` })), h('span', { class: 'dim' }, fmtDur(cur.left))));
+      body.appendChild(h('div', { class: 'row', style: 'margin-bottom:.6rem' }, h('b', null, t('res.running', { r: t('res.' + cur.id) })), h('div', { class: 'meter grow' }, h('i', { style: `width:${Math.round((1 - cur.left / n.time) * 100)}%` })), h('span', { class: 'dim' }, fmtDur(cur.left))));
     } else body.appendChild(h('p', { class: 'dim small' }, t('res.help')));
     const tree = h('div', { class: 'tree' });
     for (const n of RESEARCH) {
@@ -321,7 +322,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(h('div', { class: 'fin-chart' }, cats.map(([name, a, b, inc]) => [
       h('span', { class: 'name' }, name),
       h('div', { class: 'track', title: name + ': ' + t('fin.today') + ' ' + fmtMoney(a) + ' · ' + t('fin.yesterday') + ' ' + fmtMoney(b) },
-        h('i', { style: `width:${pct(a)}%;background:${inc ? FIN_INCOME : FIN_COST}` }), b > 0 ? h('u', { style: `left:calc(${pct(b)}% - 1px)` }) : null),
+        h('i', { style: `width:${pct(a)}%;background:${inc ? FIN_INCOME : FIN_COST}` }), b > 0 ? h('u', { style: `left:calc(${pct(b)}% - .1rem)` }) : null),
       h('span', { class: 'val' }, fmtNum(a)),
     ])));
     body.appendChild(h('div', { class: 'legend' }, h('span', null, h('i', { style: 'background:' + FIN_INCOME }), t('fin.inc')), h('span', null, h('i', { style: 'background:' + FIN_COST }), t('fin.costs')), h('span', null, h('u'), t('fin.yesterday'))));
@@ -404,7 +405,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(h('h3', null, t('team.players') + ' (' + Object.values(s.players).filter((p) => p.on).length + ' / 4)'));
     const list = h('div', { class: 'list' });
     for (const p of Object.values(s.players)) {
-      list.appendChild(h('div', { class: 'item' }, h('span', { style: `width:12px;height:12px;border-radius:50%;background:#${PLAYER_COLORS[p.col % PLAYER_COLORS.length].toString(16).padStart(6, '0')}` }),
+      list.appendChild(h('div', { class: 'item' }, h('span', { class: 'swatch', style: `background:${PLAYER_COLORS[p.col % PLAYER_COLORS.length]}` }),
         h('div', { class: 'grow' }, h('b', null, p.name + (p.id === ses.me ? ' (' + t('team.you') + ')' : '')), h('span', { class: 'small dim' }, p.on ? (p.hold ? t('team.carrying') : t('team.online')) : t('team.offline')))));
     }
     body.appendChild(list);

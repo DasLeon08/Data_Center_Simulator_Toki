@@ -1,0 +1,38 @@
+// The colours of the "Werkhalle" look: grey concrete, dark racks, yellow safety lines and amber read-outs.
+export const PAL = {
+  void: '#0d0f12', blueprint: '#1c2229',
+  floor1: '#3a4149', floor2: '#414952', grout: '#30363d', floorHi1: '#4a535d', floorHi2: '#525c67',
+  // The first room has an older, darker floor.
+  dark1: '#32383f', dark2: '#383f47', darkGrout: '#282d33', darkHi1: '#414952', darkHi2: '#4a535d',
+  wall: '#8b929a', wallHi: '#a2a9b1', wallLo: '#767d85', seam: '#6b727a', base: '#2a2f37', baseLo: '#22262d', stripe: '#e6b422',
+  wallTop: '#1b1f25', wallTopHi: '#2c323a',
+  rack: '#191d22', rackHi: '#2d333b', rackTop: '#272c33', rackTopHi: '#3a414b', hole: '#07090b', rail: '#59626d',
+  srv: '#343b44', srvHi: '#4b545e', srvLo: '#262c33', bay: '#14171b', ear: '#9aa3ad', sw: '#1f3a4d', swHi: '#2e5570', rear: '#22272e', rearHi: '#2f363f',
+  line: '#e6b422', shadow: '#22272d', steel: '#7d868f', steelLo: '#59626d', steelDk: '#3b424a',
+  white: '#e9edf1', whiteLo: '#b9c0c8', whiteDk: '#8d96a1', wood: '#a67c52', woodLo: '#7d5a38', woodHi: '#bd9468', card: '#b89466', cardLo: '#94744c',
+  mat: '#1f6f78', matLo: '#185961', screen: '#0b1a2a',
+  hud: '#262b32', hudEdge: '#0b0d0f', hudIn: '#0e1114', amber: '#ffb400', dim: '#8e97a1', good: '#4ade80', bad: '#f87171', text: '#e9edf1',
+  skin: '#e8b796', hat: '#f2c230', hatLo: '#c9971a', pants: '#2a3140', boots: '#101216', hair: '#3a2a1e', vest: '#f8fafc',
+} as const;
+
+/** Status lights. */
+export const LED = { off: '#15181c', green: '#4ade80', greenDim: '#1f7a43', blue: '#38bdf8', blueDim: '#1b5e9c', amber: '#fbbf24', red: '#f87171' } as const;
+
+/** Jackets of the players, by the colour number the game gives them. */
+export const PLAYER_COLORS = ['#2f8fed', '#f97316', '#22a06b', '#d95be0'];
+
+/** Each room has its own colour, so players can tell them apart at a glance. */
+export const ROOM_COLORS: Record<string, string> = { closet: '#f97316', roomA: '#3b82f6', roomB: '#22c55e', hall: '#ef4444' };
+export const roomColor = (id: string) => ROOM_COLORS[id] ?? '#94a3b8';
+
+export const PWR_CABLE = '#f97316';
+export const NET_CABLES = ['#3b82f6', '#facc15', '#34d399', '#a78bfa', '#f1f5f9', '#22d3ee'];
+
+function hash(id: string): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+/** A cable keeps its colour for life: orange for power, one of six for network. */
+export const cableColor = (c: { id: string; k: 'pwr' | 'net' }) => (c.k === 'pwr' ? PWR_CABLE : NET_CABLES[hash(c.id) % NET_CABLES.length]);
+export const idHash = hash;

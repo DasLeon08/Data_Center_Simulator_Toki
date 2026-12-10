@@ -1,0 +1,68 @@
+// What the player cannot walk through: walls, locked doors, furniture and racks. Boxes on the floor plan, in metres.
+import { DOORS, FIX, RACK, ROOM, ROOMS, rackDef, type RoomDef, type SimState } from '@dcs/shared';
+
+export interface Collider { x0: number; z0: number; x1: number; z1: number }
+
+const HALF = 0.1;
+
+function sides(r: RoomDef): { axis: 'x' | 'z'; at: number; lo: number; hi: number }[] {
+  return [{ axis: 'z', at: r.z0, lo: r.x0, hi: r.x1 }, { axis: 'z', at: r.z1, lo: r.x0, hi: r.x1 }, { axis: 'x', at: r.x0, lo: r.z0, hi: r.z1 }, { axis: 'x', at: r.x1, lo: r.z0, hi: r.z1 }];
+}
+
+/** Walls of the rooms the player owns; a door to a room that is not owned yet is closed. These also block the view. */
+export function wallColliders(s: SimState): Collider[] {
+  const out: Collider[] = [];
+  const owned = (id: string) => !!s.rooms[id]?.owned;
+  const seg = (axis: 'x' | 'z', at: number, a: number, b: number) => {
+    if (b - a < 0.01) return;
+    out.push(axis === 'x' ? { x0: at - HALF, x1: at + HALF, z0: a, z1: b } : { x0: a, x1: b, z0: at - HALF, z1: at + HALF });
+  };
+  for (const r of ROOMS) {
+    if (!owned(r.id)) continue;
+    for (const side of sides(r)) {
+      let cur = side.lo;
+      for (const d of DOORS.filter((d) => d.axis === side.axis && d.at === side.at && (d.a === r.id || d.b === r.id)).sort((a, b) => a.from - b.from)) {
+        seg(side.axis, side.at, cur, d.from);
+        if (!owned(d.a === r.id ? d.b : d.a)) seg(side.axis, side.at, d.from, d.to);
+        cur = d.to;
+      }
+      seg(side.axis, side.at, cur, side.hi);
+    }
+  }
+  return out;
+}
+
+/** Everything that stops the player: the walls plus furniture, cooling units and racks. */
+export function allColliders(s: SimState, walls: Collider[]): Collider[] {
+  const out = [...walls];
+  const b = FIX.bench, tm = FIX.terminal, u = FIX.ups;
+  out.push({ x0: b.x - b.hx, x1: b.x + b.hx, z0: 0, z1: b.z + b.hz });
+  out.push({ x0: tm.x - 0.3, x1: tm.x + 0.3, z0: 0, z1: tm.z + 0.3 });
+  if (s.infra.ups > 0) out.push({ x0: u.x - u.hx, x1: u.x + u.hx, z0: u.z - u.hz, z1: u.z + u.hz });
+  for (const r of ROOMS) {
+    if (!s.rooms[r.id]?.owned) continue;
+    for (const c of r.coolers) if (c.y - c.hy < 0.5) out.push({ x0: c.x - c.hx, x1: c.x + c.hx, z0: c.z - c.hz, z1: c.z + c.hz });
+  }
+  for (const id of Object.keys(s.racks)) {
+    const d = rackDef(id);
+    if (d && ROOM[d.room]) out.push({ x0: d.x - RACK.w / 2, x1: d.x + RACK.w / 2, z0: d.z - RACK.d / 2, z1: d.z + RACK.d / 2 });
+  }
+  return out;
+}
+
+/** True when a wall lies between two points. */
+export function blocked(ax: number, az: number, bx: number, bz: number, walls: Collider[]): boolean {
+  const dx = bx - ax, dz = bz - az;
+  for (const w of walls) {
+    let t0 = 0, t1 = 1, hit = true;
+    for (const [o, d, lo, hi] of [[ax, dx, w.x0, w.x1], [az, dz, w.z0, w.z1]] as const) {
+      if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) { hit = false; break; } continue; }
+      let a = (lo - o) / d, c = (hi - o) / d;
+      if (a > c) [a, c] = [c, a];
+      t0 = Math.max(t0, a); t1 = Math.min(t1, c);
+      if (t0 > t1) { hit = false; break; }
+    }
+    if (hit) return true;
+  }
+  return false;
+}

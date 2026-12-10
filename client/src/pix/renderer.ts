@@ -1,0 +1,100 @@
+// The canvas of the world: a small picture enlarged by a whole number, so every pixel stays a sharp square.
+// It holds the camera, paints the standing and the moving parts, and darkens the hall during a power outage.
+import type { SimState } from '@dcs/shared';
+import { settings } from '../settings';
+import type { G } from './draw';
+import { S, wx, wy } from './geo';
+import { PAL } from './pal';
+import { Scene } from './scene';
+import { arrow } from './sprites';
+import { WorldView, type Me } from './world';
+
+/** How many pixels of the picture the screen is tall, per zoom setting. */
+const ROWS = { near: 250, normal: 330, far: 440 };
+
+export class Gfx {
+  canvas: HTMLCanvasElement;
+  private g: G;
+  scene = new Scene();
+  view = new WorldView();
+  /** Size of the picture, and how many screen pixels one of its pixels takes. */
+  W = 320; H = 180; scale = 3;
+  /** Top left corner of the view on the picture of the world. */
+  private camX = 0; private camY = 0;
+  private mood = 1;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
+    this.g = canvas.getContext('2d', { alpha: false })!;
+    this.resize();
+    addEventListener('resize', () => this.resize());
+    addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
+  }
+
+  /** Fits the picture to the window. Phones get larger pixels than a desk monitor, so things stay easy to see. */
+  resize() {
+    const dpr = window.devicePixelRatio || 1, w = innerWidth, h = innerHeight;
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    // Screen pixels per pixel of the picture, in CSS pixels first: at least 1.3 on touch screens.
+    const css = Math.max(h / ROWS[settings.zoom], coarse ? 1.3 : 1);
+    this.scale = Math.max(1, Math.round(css * dpr));
+    this.W = Math.ceil((w * dpr) / this.scale); this.H = Math.ceil((h * dpr) / this.scale);
+    this.canvas.width = this.W; this.canvas.height = this.H;
+    this.canvas.style.width = (this.W * this.scale) / dpr + 'px';
+    this.canvas.style.height = (this.H * this.scale) / dpr + 'px';
+    this.g.imageSmoothingEnabled = false;
+  }
+
+  /** Moves the camera towards a point of the world, given in metres. */
+  follow(x: number, z: number, dt: number, snap = false) {
+    const tx = x * S + wx(0) - this.W / 2, ty = z * S + wy(0) - this.H / 2 - 4;
+    const k = snap ? 1 : 1 - Math.exp(-dt * 9);
+    this.camX += (tx - this.camX) * k; this.camY += (ty - this.camY) * k;
+  }
+
+  /** The point of the world picture under a point of the window. */
+  pick(clientX: number, clientY: number): { x: number; y: number } {
+    const b = this.canvas.getBoundingClientRect();
+    return { x: Math.round(this.camX) + ((clientX - b.left) / b.width) * this.W, y: Math.round(this.camY) + ((clientY - b.top) / b.height) * this.H };
+  }
+
+  /** The same point in metres on the floor plan. */
+  toWorld(px: number, py: number): { x: number; z: number } {
+    return { x: (px - wx(0)) / S, z: (py - wy(0)) / S };
+  }
+
+  /** Room lighting: 1 normal, 0 emergency light during a power outage. Fades over a moment. */
+  setMood(target: number, dt: number) {
+    if (Math.abs(target - this.mood) < 0.002) { this.mood = target; return; }
+    this.mood += Math.sign(target - this.mood) * Math.min(Math.abs(target - this.mood), dt * 1.5);
+  }
+
+  render(s: SimState, meId: string, me: Me | null, now: number) {
+    const g = this.g, cx = Math.round(this.camX), cy = Math.round(this.camY);
+    g.fillStyle = PAL.void;
+    g.fillRect(0, 0, this.W, this.H);
+    g.drawImage(this.scene.canvas, -cx, -cy);
+    g.save();
+    g.translate(-cx, -cy);
+    this.view.draw(g, s, meId, me, this.scene.props, now);
+    g.restore();
+    if (this.mood < 0.999) {
+      // Emergency light: everything dims towards a dark red.
+      const m = this.mood, mix = (a: number) => Math.round(a + (255 - a) * m);
+      g.globalCompositeOperation = 'multiply';
+      g.fillStyle = `rgb(${mix(150)},${mix(70)},${mix(70)})`;
+      g.fillRect(0, 0, this.W, this.H);
+      g.globalCompositeOperation = 'source-over';
+    }
+    // The tutorial's spot lies outside the view: an arrow at the edge shows the way.
+    const gd = this.view.guide;
+    if (gd) {
+      const x = gd.x - cx, y = gd.y - cy, m = 14;
+      if (x < 0 || x > this.W || y < 0 || y > this.H) {
+        const ex = Math.max(m, Math.min(this.W - m, x)), ey = Math.max(m + 30, Math.min(this.H - m, y));
+        const dx = x - ex, dy = y - ey;
+        arrow(g, ex, ey - 4, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
+      }
+    }
+  }
+}

@@ -1,13 +1,15 @@
-// What the player is looking at and what can be done with it.
-// Targets are boxes in the world; the nearest box hit by the view ray within reach wins.
-import { C, CEILING, DOORS, FIX, RACK, ROOM, ROOMS, UPLINK_LEVELS, face, partOf, rackDef, rackId, unitsOf, type Box, type SimState } from '@dcs/shared';
-import type { Collider } from './gfx/building';
-import { box, pduBox, rackBox, rackDeviceBox, unitAt, type AABB } from './gfx/layout';
+// What the player can use right now. Everything usable has a footprint on the floor plan and a place on the picture;
+// the nearest one within arm's reach wins, with a preference for what the player faces or the mouse points at.
+import { C, DOORS, FIX, RACK, ROOM, ROOMS, UPLINK_LEVELS, partOf, rackDef, rackId, unitsOf, type SimState } from '@dcs/shared';
+import { blocked, type Collider } from './colliders';
+import type { Rect } from './pix/draw';
+import { BENCH, BENCH_LIFT, ROUTER, TERMINAL, UPS, UPS_SPOT, coolerRect, crateRect, doorRect, partRect, rackRect, serverRect, slotRect } from './pix/geo';
 
 export type Target =
   | { k: 'item'; id: string }
   | { k: 'server'; id: string }
   | { k: 'switch'; id: string }
+  /** `u` is the rack unit the cursor is on in the open rack, 0 for the rack as a whole. */
   | { k: 'rack'; id: string; u: number }
   | { k: 'pdu'; rack: string }
   | { k: 'router' }
@@ -18,100 +20,95 @@ export type Target =
   | { k: 'door'; room: string }
   | { k: 'slot'; room: string; slot: number };
 
-export interface Hit { t: Target; box: AABB; dist: number; x: number; y: number; z: number }
+export interface Hit { t: Target; rect: Rect; dist: number }
+interface Entry { t: Target; x0: number; z0: number; x1: number; z1: number; rect: Rect; /** Small things win against the furniture they lie on. */ small?: boolean; /** Inside a rack: only reached through the open rack. */ inner?: boolean }
 
-const REACH = 2.9;
-const fromBox = (b: Box): AABB => box(b.x, b.y, b.z, b.hx, b.hy, b.hz);
-
-/** Ray against box; returns the entry distance or -1. */
-function rayBox(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, b: AABB): number {
-  let t0 = 0, t1 = 1e9;
-  for (const [o, d, lo, hi] of [[ox, dx, b.x0, b.x1], [oy, dy, b.y0, b.y1], [oz, dz, b.z0, b.z1]] as const) {
-    if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) return -1; continue; }
-    let a = (lo - o) / d, c = (hi - o) / d;
-    if (a > c) [a, c] = [c, a];
-    t0 = Math.max(t0, a); t1 = Math.min(t1, c);
-    if (t0 > t1) return -1;
-  }
-  return t0;
-}
+/** How far the player can reach, in metres from the edge of a thing. */
+const REACH = 0.9;
 
 export class Interact {
-  private boxes: { t: Target; box: AABB }[] = [];
+  private list: Entry[] = [];
   private rev = -1;
 
-  /** The box of the first target that passes the test (used by the tutorial to point at things). */
-  find(test: (t: Target) => boolean): AABB | null {
-    return this.boxes.find((b) => test(b.t))?.box ?? null;
+  /** Where the first thing that passes the test is on the picture (the tutorial points at it). Things inside a rack give the rack. */
+  find(test: (t: Target) => boolean): Rect | null {
+    return this.list.find((e) => test(e.t))?.rect ?? null;
   }
 
-  /** Collects the boxes of everything that can be aimed at. */
+  /** Collects everything that can be used. */
   rebuild(s: SimState, rev: number) {
     if (rev === this.rev) return;
     this.rev = rev;
-    const out: { t: Target; box: AABB }[] = [];
-    out.push({ t: { k: 'bench' }, box: { ...fromBox(FIX.bench), y1: FIX.benchTop + 0.02 } });
-    out.push({ t: { k: 'terminal' }, box: fromBox({ ...FIX.terminal, hx: 0.42, hy: 0.36, hz: 0.16 }) });
-    out.push({ t: { k: 'router' }, box: fromBox({ ...FIX.router, hz: 0.14 }) });
-    out.push({ t: { k: 'ups' }, box: fromBox(FIX.ups) });
+    const out: Entry[] = [];
+    const add = (t: Target, x: number, z: number, hx: number, hz: number, rect: Rect, more: Partial<Entry> = {}) => out.push({ t, x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, rect, ...more });
+    const b = FIX.bench, tm = FIX.terminal, ro = FIX.router, up = FIX.ups;
+    add({ k: 'bench' }, b.x, b.z, b.hx, b.hz, BENCH);
+    add({ k: 'terminal' }, tm.x, tm.z, 0.4, 0.25, TERMINAL);
+    add({ k: 'router' }, ro.x, ro.z, 0.4, 0.14, ROUTER);
+    add({ k: 'ups' }, up.x, up.z, up.hx, up.hz, s.infra.ups > 0 ? UPS : UPS_SPOT);
     for (const room of ROOMS) {
       if (!s.rooms[room.id]?.owned) continue;
-      for (const c of room.coolers) out.push({ t: { k: 'cooler', room: room.id }, box: fromBox(c) });
+      for (const c of room.coolers) add({ k: 'cooler', room: room.id }, c.x, c.z, c.hx, c.hz, coolerRect(c));
       room.slots.forEach((sl, i) => {
-        if (!s.racks[rackId(room.id, i)]) out.push({ t: { k: 'slot', room: room.id, slot: i }, box: box(sl.x, 0.03, sl.z, RACK.w / 2, 0.03, RACK.d / 2) });
+        if (!s.racks[rackId(room.id, i)]) add({ k: 'slot', room: room.id, slot: i }, sl.x, sl.z, RACK.w / 2, RACK.d / 2, slotRect(sl.x, sl.z));
       });
     }
     for (const d of DOORS) {
-      const a = s.rooms[d.a]?.owned, b = s.rooms[d.b]?.owned;
-      if (a === b) continue;
-      const locked = a ? d.b : d.a;
+      const a = s.rooms[d.a]?.owned, o = s.rooms[d.b]?.owned;
+      if (a === o) continue;
       const mid = (d.from + d.to) / 2, half = (d.to - d.from) / 2;
-      out.push({ t: { k: 'door', room: locked }, box: d.axis === 'x' ? box(d.at, 1.1, mid, 0.12, 1.1, half) : box(mid, 1.1, d.at, half, 1.1, 0.12) });
+      if (d.axis === 'x') add({ k: 'door', room: a ? d.b : d.a }, d.at, mid, 0.12, half, doorRect(d));
+      else add({ k: 'door', room: a ? d.b : d.a }, mid, d.at, half, 0.12, doorRect(d));
     }
+    const inRack = (t: Target, rack: string) => {
+      const d = rackDef(rack), r = rackRect(rack);
+      if (d && r) add(t, d.x, d.z, RACK.w / 2, RACK.d / 2, r, { inner: true });
+    };
     for (const r of Object.values(s.racks)) {
-      const rb = rackBox(r.id);
-      if (rb) out.push({ t: { k: 'rack', id: r.id, u: 1 }, box: rb });
-      const pb = pduBox(r.id);
-      if (pb) out.push({ t: { k: 'pdu', rack: r.id }, box: pb });
+      const d = rackDef(r.id), rect = rackRect(r.id);
+      if (!d || !rect || !ROOM[d.room]) continue;
+      add({ k: 'rack', id: r.id, u: 0 }, d.x, d.z, RACK.w / 2, RACK.d / 2, rect);
+      inRack({ k: 'pdu', rack: r.id }, r.id);
     }
     for (const sv of Object.values(s.servers)) {
-      const l = sv.loc, u = unitsOf(sv.case);
-      if (l.t === 'rack') { const b = rackDeviceBox(l.rack, l.u, u); if (b) out.push({ t: { k: 'server', id: sv.id }, box: b }); }
-      else if (l.t === 'floor') out.push({ t: { k: 'server', id: sv.id }, box: box(l.x, (u * RACK.uh) / 2, l.z, 0.36, (u * RACK.uh) / 2 + 0.03, 0.36) });
-      else if (l.t === 'bench') { const p = FIX.benchSlots[l.slot]; if (p) out.push({ t: { k: 'server', id: sv.id }, box: box(p.x, FIX.benchTop + (u * RACK.uh) / 2, p.z, 0.25, (u * RACK.uh) / 2 + 0.02, 0.36) }); }
+      const l = sv.loc;
+      if (l.t === 'rack') inRack({ k: 'server', id: sv.id }, l.rack);
+      else if (l.t === 'floor') add({ k: 'server', id: sv.id }, l.x, l.z, 0.3, 0.34, serverRect(l.x, l.z, sv.case), { small: true });
+      else if (l.t === 'bench') { const p = FIX.benchSlots[l.slot]; if (p) add({ k: 'server', id: sv.id }, p.x, p.z, 0.3, 0.4, serverRect(p.x, p.z, sv.case, BENCH_LIFT), { small: true }); }
     }
-    for (const sw of Object.values(s.switches)) { const b = rackDeviceBox(sw.rack, sw.u, 1); if (b) out.push({ t: { k: 'switch', id: sw.id }, box: b }); }
+    for (const sw of Object.values(s.switches)) inRack({ k: 'switch', id: sw.id }, sw.rack);
     for (const it of Object.values(s.items)) {
-      const l = it.loc;
-      const hy = it.kind === 'crate' ? 0.25 : 0.06, hw = it.kind === 'crate' ? 0.3 : 0.2;
-      if (l.t === 'floor') out.push({ t: { k: 'item', id: it.id }, box: box(l.x, hy, l.z, hw, hy, hw) });
-      else if (l.t === 'ramp') { const p = FIX.rampSpots[l.i]; if (p) out.push({ t: { k: 'item', id: it.id }, box: box(p.x, hy, p.z, hw, hy, hw) }); }
+      const l = it.loc, p = l.t === 'floor' ? l : l.t === 'ramp' ? FIX.rampSpots[l.i] : null;
+      if (!p) continue;
+      const crate = it.kind === 'crate';
+      add({ k: 'item', id: it.id }, p.x, p.z, crate ? 0.3 : 0.2, crate ? 0.3 : 0.2, crate ? crateRect(p.x, p.z) : partRect(p.x, p.z, !!partOf(it.part, 'switch')), { small: true });
     }
-    this.boxes = out;
+    this.list = out;
   }
 
-  /** Finds what the view ray hits first. Walls block the view. */
-  pick(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, walls: Collider[]): Hit | null {
-    let best: Hit | null = null;
-    let bd = REACH;
-    for (const e of this.boxes) {
-      const d = rayBox(ox, oy, oz, dx, dy, dz, e.box);
-      if (d < 0 || d >= bd) continue;
-      // Looking at a rack: its devices sit in the same box, they are separate targets and win by distance.
-      bd = d;
-      best = { t: e.t, box: e.box, dist: d, x: ox + dx * d, y: oy + dy * d, z: oz + dz * d };
+  /**
+   * The thing to use. `aim` is a point of the picture (mouse or last tap): something under it wins if it is within reach.
+   * Otherwise the nearest thing wins, and what the player faces counts as nearer. Walls block the reach.
+   */
+  pick(px: number, pz: number, fx: number, fz: number, aim: { x: number; y: number } | null, walls: Collider[]): Hit | null {
+    let best: Hit | null = null, bestScore = 1e9, aimed: Hit | null = null, aimedArea = 1e9;
+    for (const e of this.list) {
+      if (e.inner) continue;
+      const nx = Math.max(e.x0, Math.min(e.x1, px)), nz = Math.max(e.z0, Math.min(e.z1, pz));
+      const dx = nx - px, dz = nz - pz, d = Math.hypot(dx, dz);
+      if (d > REACH) continue;
+      // The way to it must be free. The last bit is left out, because things on a wall touch that wall.
+      if (d > 0.3) { const k = (d - 0.28) / d; if (blocked(px, pz, px + dx * k, pz + dz * k, walls)) continue; }
+      const r = e.rect;
+      if (aim && aim.x >= r.x - 1 && aim.x <= r.x + r.w + 1 && aim.y >= r.y - 1 && aim.y <= r.y + r.h + 1) {
+        const area = r.w * r.h;
+        if (area < aimedArea) { aimedArea = area; aimed = { t: e.t, rect: r, dist: d }; }
+      }
+      const ahead = d > 0.01 ? (dx * fx + dz * fz) / d : 0;
+      const score = d - 0.3 * ahead - (e.small ? 0.3 : 0);
+      if (score < bestScore) { bestScore = score; best = { t: e.t, rect: r, dist: d }; }
     }
-    if (!best) return null;
-    for (const w of walls) {
-      const d = rayBox(ox, oy, oz, dx, dy, dz, { x0: w.x0, x1: w.x1, z0: w.z0, z1: w.z1, y0: 0, y1: CEILING });
-      if (d >= 0 && d < best.dist - 0.25) return null;
-    }
-    if (best.t.k === 'rack') {
-      const u = unitAt(best.y);
-      const d = rackDef(best.t.id)!;
-      best = { ...best, t: { k: 'rack', id: best.t.id, u }, box: box(d.x, RACK.u0 + (u - 0.5) * RACK.uh, d.z + face(d.dir) * (RACK.d / 2), 0.25, RACK.uh / 2, 0.02) };
-    }
-    return best;
+    return aimed ?? best;
   }
 }
 
@@ -130,3 +127,5 @@ export function portsFree(s: SimState, dev: string, k: 'pwr' | 'net'): { used: n
 export const cableOf = (s: SimState, dev: string, k: 'pwr' | 'net') => Object.values(s.cables).find((c) => c.k === k && c.b && (c.a.d === dev || c.b.d === dev));
 export const roomOfRack = (rack: string) => ROOM[rackDef(rack)?.room ?? ''];
 export const REACH_CMD = C.REACH;
+/** Height of a device in rack units, by the id of a server or a switch. */
+export const deviceUnits = (s: SimState, id: string) => (s.servers[id] ? unitsOf(s.servers[id].case) : 1);
