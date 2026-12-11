@@ -1,6 +1,9 @@
 // The scene behind the title screen: a data center in full operation, with technicians on their rounds.
 // It is only looked at, never simulated or saved.
-import { RACK, ROOMS, newGame, rackId, type Server, type SimState } from '@dcs/shared';
+import { RACK, ROOMS as ALL_ROOMS, newGame, rackId, type Server, type SimState } from '@dcs/shared';
+
+/** The title screen shows the headquarters only. */
+const ROOMS = ALL_ROOMS.filter((r) => r.site === 'hq');
 
 /** Rounds through the aisles of the hall and the rooms, as corner points in metres. */
 const ROUNDS: [number, number][][] = [
@@ -13,7 +16,7 @@ export function demoState(): SimState {
   const s = newGame({ mode: 'endless', diff: 0, capital: 0, seed: 7 });
   s.switches = {}; s.cables = {}; s.racks = {}; s.items = {}; s.players = {};
   for (const r of ROOMS) s.rooms[r.id].owned = true;
-  s.infra.ups = 1;
+  s.power.hq.ups = 1;
   ROUNDS.forEach((_, i) => { s.players['demo' + i] = { id: 'demo' + i, name: '', col: i, x: 0, z: 0, yaw: 0, pitch: 0, on: true, hold: null }; });
   let seed = 12345, n = 0;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);

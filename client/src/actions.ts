@@ -1,5 +1,5 @@
 // Turns "what am I looking at" and "what am I carrying" into the context actions on E, F, Q and R.
-import { C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, partOf, raidState, roomUnlocked, unitsOf, type SimState } from '@dcs/shared';
+import { C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, partOf, raidState, roomUnlocked, unitsOf, type SimState } from '@dcs/shared';
 import { fmtMoney } from './dom';
 import type { Game } from './game';
 import { t } from './i18n';
@@ -183,10 +183,45 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
     }
     case 'ups':
       title = t('o.ups');
-      sub = s.infra.ups > 0 ? '' : t('o.noUps');
-      actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openDevice({ k: 'ups', id: '' }) });
+      sub = s.power[tg.site].ups > 0 ? '' : t('o.noUps');
+      actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openDevice({ k: 'ups', id: tg.site }) });
       if (hold) dropAction();
       break;
+    case 'fiber': {
+      const p = portsFree(s, 'fiber', 'net');
+      title = t('o.fiber');
+      sub = s.infra.fiberCut ? t(s.infra.fiber2 ? 'o.fiberHalf' : 'o.fiberCut') : t('o.ports', { a: p.used, b: p.cap });
+      if (heldCable) { plug('fiber'); dropAction(); }
+      else if (!hold) {
+        actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openDevice({ k: 'fiber', id: '' }) });
+        actions.push({ slot: 'R', label: t('a.cableNet'), run: () => send({ c: 'cableStart', dev: 'fiber', k: 'net' }) });
+      } else dropAction();
+      break;
+    }
+    case 'shelf':
+      title = t('o.shelf');
+      sub = t('o.shelfSub');
+      if (heldItem) actions.push({ slot: 'E', label: t(heldItem.kind === 'crate' ? 'a.unpack' : 'a.store'), run: () => send({ c: 'unpack' }) });
+      else if (!hold) actions.push({ slot: 'E', label: t('a.open'), run: () => game.ui.openShelf() });
+      dropAction();
+      break;
+    case 'exit': {
+      const to = tg.site === 'hq' ? 'dc2' : 'hq';
+      title = t('o.exit');
+      sub = t('site.' + to);
+      actions.push({ slot: 'E', label: t('a.travel', { n: t('site.' + to) }), run: () => game.travel(to) });
+      if (hold && !heldCable) sub += ' · ' + t('o.travelCarry');
+      if (heldCable) sub += ' · ' + t('o.travelCable');
+      break;
+    }
+    case 'dock': {
+      const mine = Object.values(s.robots).filter((r) => r.site === tg.site);
+      title = t('o.dock');
+      sub = t('o.dockSub', { n: mine.length, m: C.ROBOTS_PER_SITE });
+      actions.push({ slot: 'E', label: t('a.robots'), run: () => game.ui.openMgmt('robots') });
+      if (hold) dropAction();
+      break;
+    }
     case 'door': {
       const def = ROOM[tg.room];
       title = t('room.' + tg.room);

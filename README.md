@@ -7,6 +7,8 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 Ab Version 2.0 ist das Spiel in Pixelgrafik; die 3D-Fassung (Version 1.3) liegt auf dem Branch `legacy`.
 Ab Version 2.1 kann ein Server mehrere Aufträge mit demselben Dienst bedienen; sie teilen sich CPU-Kerne, RAM und
 Speicher. Ältere Spielstände werden beim Laden automatisch umgewandelt.
+Ab Version 2.2 gibt es spät in der Karriere Wartungsroboter, die defekte Disks, Netzteile und Lüfter selbst tauschen,
+und einen zweiten Standort in einer anderen Stadt, verbunden über gemietete Glasfaser (mit georedundanten Aufträgen).
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
@@ -166,7 +168,7 @@ Für eine neue Version: `version` (und `notes`) in `toki.json` anpassen, bauen, 
 | Im offenen Rack | W / S wählt die Höheneinheit, A / D wechselt zur Steckerleiste, E F Q R wie oben, Esc schliesst | Einheit antippen, Knöpfe rechts, ✗ schliesst |
 | Mitspielern etwas zeigen | G (zeigt auf den Mauszeiger) | Knopf mit Fadenkreuz |
 | Tablet (Aufträge, Übersicht, Forschung, Ausbau) | Tab | Knopf mit Tablet |
-| Eine Tablet-Seite direkt öffnen | 1 – 8 (oder die Werkzeugknöpfe oben rechts) | im Tablet antippen |
+| Eine Tablet-Seite direkt öffnen | 1 – 9 (oder die Werkzeugknöpfe oben rechts) | im Tablet antippen |
 | Zurück, Pause, Einstellungen, Koop | Esc | Pause-Knopf |
 
 ## Grafik

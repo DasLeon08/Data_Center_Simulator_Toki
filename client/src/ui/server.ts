@@ -1,5 +1,5 @@
 // The screen of a server: status, power, and the menus for RAID, operating system, service and contract.
-import { C, OS_LIST, RAID_LEVELS, SERVICES, availability, osSupports, partOf, raidInfo, raidState, sharedUse, specs, unmetShared, type Cmd, type Contract, type RaidLevel, type Req, type Server, type SimState } from '@dcs/shared';
+import { C, OS_LIST, RAID_LEVELS, SERVICES, availability, osSupports, partOf, raidInfo, raidState, sharedUse, siteOf, specs, unmetShared, type Cmd, type Contract, type RaidLevel, type Req, type Server, type SimState } from '@dcs/shared';
 import { btn, fmtDur, fmtMbps, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
 import { cableOf } from '../interact';
@@ -172,7 +172,7 @@ export function openServer(ui: UI, id: string) {
       before.push(cur.req);
       const av = availability(cur);
       body.appendChild(h('div', { class: 'card sel' },
-        h('div', { class: 'row spread' }, h('h4', null, cur.cust), h('span', { class: 'good' }, fmtMoney(cur.pay) + '/h')),
+        h('div', { class: 'row spread' }, h('h4', null, cur.cust, cur.geo ? h('span', { class: 'tag geo', title: t('ct.geoHelp') }, t('ct.geo')) : null), h('span', { class: 'good' }, fmtMoney(cur.pay) + '/h')),
         h('div', { class: 'row' }, reqTags(cur.req, tagKeys(miss))),
         h('div', { class: 'kv' },
           h('span', null, t('ct.quality')), cur.up ? h('span', { class: sv.q >= 0.9 ? 'good' : 'warn' }, Math.round(sv.q * 100) + ' %') : h('span', { class: 'bad' }, t('ct.notUp')),
@@ -180,7 +180,7 @@ export function openServer(ui: UI, id: string) {
           h('span', null, t('ct.left')), h('span', null, fmtDur(cur.end - s.time)),
         ),
         h('div', { class: 'row right' }, miss.length ? h('span', { class: 'small bad grow' }, t('r.req_' + miss[0])) : null,
-          btn(t('ct.unassign'), () => send({ c: 'assign', contract: cur.id, server: null }), { cls: 'small ghost', id: 'unassign-' + cur.id }))));
+          btn(t('ct.unassign'), () => send({ c: 'assign', contract: cur.id, server: null, from: sv.id }), { cls: 'small ghost', id: 'unassign-' + cur.id }))));
     }
     if (mine.length) {
       // What the contracts together take from the server; the next one has to fit into the rest.
@@ -191,14 +191,16 @@ export function openServer(ui: UI, id: string) {
         part(t('u.cores'), 'cores', (n) => String(n)), part('RAM', 'ram', (n) => n + ' GB'), part(t('srv.disk'), 'tb', fmtTb)));
     }
     if (!sv.svc) { body.appendChild(h('p', { class: 'warn' }, t('srv.needSvc'))); }
-    const open = Object.values(s.contracts).filter((c) => !c.server);
+    // A geo-redundant contract is open here while its place in this server's city is free.
+    const slot = siteOf(s, sv.id) === 'dc2' ? 'server2' : 'server';
+    const open = Object.values(s.contracts).filter((c) => !sv.contracts.includes(c.id) && (c.geo ? !c[slot] : !c.server));
     if (!open.length) { if (!mine.length) body.appendChild(h('p', { class: 'dim' }, t('srv.noOpen'))); return; }
     if (mine.length) body.appendChild(h('h4', { style: 'margin:.4rem 0' }, t('srv.addMore')));
     const rows = open.map((c) => ({ c, miss: unmetShared(sv, c.req, before) })).sort((a, b) => a.miss.length - b.miss.length);
     const list = h('div', { class: 'col' });
     for (const { c, miss } of rows) {
       list.appendChild(h('div', { class: 'card' + (miss.length ? '' : ' sel') },
-        h('div', { class: 'row spread' }, h('h4', null, c.cust), h('span', { class: 'good' }, fmtMoney(c.pay) + '/h')),
+        h('div', { class: 'row spread' }, h('h4', null, c.cust, c.geo ? h('span', { class: 'tag geo', title: t('ct.geoHelp') }, t('ct.geo')) : null), h('span', { class: 'good' }, fmtMoney(c.pay) + '/h')),
         h('div', { class: 'row' }, reqTags(c.req, tagKeys(miss))),
         h('div', { class: 'row right' }, miss.length ? h('span', { class: 'small bad grow' }, t('r.req_' + miss[0])) : null,
           btn(t('ct.assign'), () => send({ c: 'assign', contract: c.id, server: sv.id }), { cls: 'small primary', disabled: miss.length > 0, id: 'assign-' + c.id }))));

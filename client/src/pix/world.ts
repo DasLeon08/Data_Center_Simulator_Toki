@@ -2,10 +2,10 @@
 // Racks are painted into small pictures of their own and only painted again when something in them changed.
 import { FIX, ROOMS, partOf, rackDef, rackId, unitsOf, type Server, type SimState } from '@dcs/shared';
 import { R, dashRect, line, makeCanvas, tag, type G, type Rect } from './draw';
-import { BENCH, BENCH_LIFT, RACK_H, RACK_W, ROUTER, crateRect, partRect, rackLabel, rackRect, serverRect, slotRect, wx, wy } from './geo';
+import { BENCH, BENCH_LIFT, FIBER, RACK_H, RACK_W, ROUTER, crateRect, partRect, rackLabel, rackRect, serverRect, slotRect, wx, wy } from './geo';
 import { LED, PAL, PLAYER_COLORS, cableColor, idHash } from './pal';
 import type { Prop } from './scene';
-import { TECH_H, arrow, carried, crate, handAt, looseServer, part, rack, technician, type Carry, type Facing, type RackDevice, type RackLook } from './sprites';
+import { BOT_H, TECH_H, arrow, carried, crate, handAt, looseServer, part, rack, robot, technician, type Carry, type Facing, type RackDevice, type RackLook } from './sprites';
 
 /** The local player as the picture needs it. */
 export interface Me { x: number; z: number; facing: Facing; step: number }
@@ -13,6 +13,8 @@ export interface Me { x: number; z: number; facing: Facing; step: number }
 interface RackPic { rect: Rect; canvas: HTMLCanvasElement; g: G; key: string }
 interface Thing { sortY: number; draw: (g: G) => void }
 interface Avatar { x: number; z: number; facing: Facing; phase: number; step: number }
+interface Bot { x: number; z: number; phase: number }
+const BOT_FACING: Facing[] = ['down', 'left', 'up', 'right'];
 interface Ping { name: string; col: string; x: number; y: number; until: number }
 
 /** Colours of the three status lights of a server: power, network, alert. */
@@ -39,6 +41,7 @@ export class WorldView {
   private held: { from: [number, number]; pid: string; col: string }[] = [];
   private carry = new Map<string, Carry>();
   private avatars = new Map<string, Avatar>();
+  private bots = new Map<string, Bot>();
   private pings: Ping[] = [];
   /** The frame around what the player can use right now, and the spot the tutorial points at (pixels of the world). */
   highlight: Rect | null = null;
@@ -47,6 +50,7 @@ export class WorldView {
   /** Where a cable leaves a device, as a point of the picture. */
   private outlet(s: SimState, dev: string): [number, number] | null {
     if (dev === 'router') return [ROUTER.x + ROUTER.w - 3, ROUTER.y + 2];
+    if (dev === 'fiber') return [FIBER.x + FIBER.w - 3, FIBER.y + 2];
     const sv = s.servers[dev];
     const id = dev.startsWith('pdu:') ? dev.slice(4) : sv?.loc.t === 'rack' ? sv.loc.rack : s.switches[dev]?.rack;
     const r = id ? rackRect(id) : null;
@@ -57,7 +61,7 @@ export class WorldView {
   sync(s: SimState, on: boolean) {
     const net = new Map<string, string>(), pwr = new Set<string>(), ports = new Map<string, [number, string][]>(), bundle = new Map<string, string[]>();
     const rackOf = (dev: string): string | null => {
-      if (dev === 'router') return dev;
+      if (dev === 'router' || dev === 'fiber') return dev;
       const sv = s.servers[dev];
       return sv ? (sv.loc.t === 'rack' ? sv.loc.rack : null) : s.switches[dev]?.rack ?? null;
     };
@@ -79,7 +83,7 @@ export class WorldView {
       if (!ra || !rb || ra === rb) continue;
       const a = this.outlet(s, c.a.d), b = this.outlet(s, c.b.d);
       if (a && b) this.links.push({ a, b, col, lane: idHash(c.id) % 3 });
-      for (const r of [ra, rb]) if (r !== 'router') { const l = bundle.get(r) ?? []; l.push(col); bundle.set(r, l); }
+      for (const r of [ra, rb]) if (r !== 'router' && r !== 'fiber') { const l = bundle.get(r) ?? []; l.push(col); bundle.set(r, l); }
     }
 
     // Racks: collect what is in each, then paint those that changed.
@@ -157,6 +161,18 @@ export class WorldView {
       if (moved > dt * 0.4) { av.phase += moved * 3.2; av.step = 1 + (Math.floor(av.phase) % 2); } else av.step = 0;
     }
     for (const id of [...this.avatars.keys()]) if (!s.players[id]) this.avatars.delete(id);
+    // Robots glide the same way; their tracks turn with the distance they cover.
+    for (const r of Object.values(s.robots ?? {})) {
+      let b = this.bots.get(r.id);
+      if (!b) { b = { x: r.x, z: r.z, phase: 0 }; this.bots.set(r.id, b); }
+      // A robot that was moved far (a new robot, a loaded game) jumps there.
+      if (Math.hypot(r.x - b.x, r.z - b.z) > 3) { b.x = r.x; b.z = r.z; }
+      const dx = (r.x - b.x) * k, dz = (r.z - b.z) * k;
+      b.x += dx; b.z += dz;
+      b.phase += Math.hypot(dx, dz) * 14;
+      if (r.task?.ph === 'work') b.phase += dt * 1.5;
+    }
+    for (const id of [...this.bots.keys()]) if (!s.robots?.[id]) this.bots.delete(id);
   }
 
   /** Shows a marker where a player pointed. */
@@ -188,6 +204,12 @@ export class WorldView {
         if (c && facing !== 'up') carried(g, fx, fy, facing, c);
       }]);
     };
+    for (const r of Object.values(s.robots ?? {})) {
+      const b = this.bots.get(r.id) ?? { x: r.x, z: r.z, phase: 0 };
+      const bx = wx(b.x) - 7, by = wy(b.z) - BOT_H + 3, busy = !!r.task;
+      const look = { facing: BOT_FACING[r.f] ?? 'down', phase: b.phase, work: r.task?.ph === 'work', part: !!r.part, on: r.on, blink: busy && Math.floor(now * 3) % 2 === 0 };
+      list.push([by + BOT_H, () => robot(g, bx, by, look)]);
+    }
     for (const p of Object.values(s.players)) {
       if (p.id === meId && me) person(p.id, me.x, me.z, me.facing, me.step, p.col);
       else if (p.on) { const av = this.avatars.get(p.id); if (av) person(p.id, av.x, av.z, av.facing, av.step, p.col); }

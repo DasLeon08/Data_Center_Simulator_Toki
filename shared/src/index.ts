@@ -7,3 +7,4 @@ export * from './gen';
 export * from './sim';
 export * from './save';
 export * from './protocol';
+export * from './path';

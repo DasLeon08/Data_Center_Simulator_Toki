@@ -7,6 +7,9 @@ import {
   type Cmd, type Contract, type RefBuild, type Server, type Sim, type SimState,
 } from '../src/index';
 
+/** The bot plays the headquarters only: the second site is optional and would change the measured pacing. */
+const HQ_ROOMS = ROOMS.filter((d) => d.site === 'hq');
+
 interface Plan { contract: string; build: RefBuild; server: string | null; ordered: boolean }
 
 export class Bot {
@@ -105,18 +108,18 @@ export class Bot {
     const s = this.s;
     const cut = Object.values(s.incidents).some((i) => i.k === 'outage');
     if (!cut) {
-      if (this.shed.size && s.infra.grid) this.shed.clear();
+      if (this.shed.size && s.power.hq.grid) this.shed.clear();
       return;
     }
     // The battery has to carry the load, and it has to last until the power is back.
     const inc = Object.values(s.incidents).find((i) => i.k === 'outage')!;
     const minutes = (inc.until - Math.max(s.time, inc.at)) * 1.15 + 5;
-    const fits = (load: number) => load <= UPS_LEVELS[s.infra.ups].cap * 0.9 && load * minutes <= s.infra.upsWm;
-    if (fits(s.infra.itLoad)) return;
+    const fits = (load: number) => load <= UPS_LEVELS[s.power.hq.ups].cap * 0.9 && load * minutes <= s.power.hq.upsWm;
+    if (fits(s.power.hq.itLoad)) return;
     this.sim.apply(this.pid, { c: 'upgrade', what: 'ups' });
     const value = (v: Server) => (v.contracts.length ? v.contracts.reduce((a, id) => a + (s.contracts[id]?.pay ?? 0), 0) : -1);
     const on = Object.values(s.servers).filter((v) => v.pw === 'on' && v.loc.t === 'rack').sort((a, b) => value(a) / Math.max(1, a.draw) - value(b) / Math.max(1, b.draw));
-    let load = s.infra.itLoad;
+    let load = s.power.hq.itLoad;
     for (const v of on) {
       if (fits(load)) break;
       this.go(this.posOf(v));
@@ -266,13 +269,13 @@ export class Bot {
     for (const v of Object.values(s.servers)) if (v.loc.t === 'rack') { const r = s.racks[v.loc.rack]?.room; if (r) peak[r] = (peak[r] ?? 0) + specs(v).peak; }
     const cool = (room: SimState['rooms'][string]) => Math.max(room.heat, peak[room.id] ?? 0) + planned + watts <= COOL_LEVELS[room.cool].cap * 0.8;
     // Once there is a battery, the data center only grows as far as it carries through a long power cut.
-    if (s.infra.ups > 0 && s.infra.itLoad + planned + watts > UPS_LEVELS[s.infra.ups].cap * 0.8) {
+    if (s.power.hq.ups > 0 && s.power.hq.itLoad + planned + watts > UPS_LEVELS[s.power.hq.ups].cap * 0.8) {
       if (!dry) this.sim.apply(this.pid, { c: 'upgrade', what: 'ups' });
       return null;
     }
     if (dry) {
       const places = Object.values(s.racks).filter((r) => cool(s.rooms[r.room]) && r.load + planned + watts <= PDU_LEVELS[r.pdu].cap * 0.8 && this.pduUsed(r.id) + this.plans.size < PDU_LEVELS[r.pdu].outlets && this.sim.occupied(r.id).filter(Boolean).length + units + this.plans.size * 2 < RACK.units);
-      const newRack = ROOMS.some((d) => s.rooms[d.id].owned && cool(s.rooms[d.id]) && d.slots.some((_, i) => !s.racks[d.id + ':' + i])) && s.money > C.RACK_PRICE + 600;
+      const newRack = HQ_ROOMS.some((d) => s.rooms[d.id].owned && cool(s.rooms[d.id]) && d.slots.some((_, i) => !s.racks[d.id + ':' + i])) && s.money > C.RACK_PRICE + 600;
       const port = this.netUsed('router') < UPLINK_LEVELS[s.infra.uplink].ports || Object.values(s.switches).some((w) => w.up && this.netUsed(w.id) < partOf(w.model, 'switch')!.ports && this.linkOk(w.id, traffic, net));
       return (places.length || newRack) && port ? { rack: '', u: 0, sw: '' } : null;
     }
@@ -375,7 +378,7 @@ export class Bot {
   private buyRack(ok: (room: string) => boolean = () => true): boolean {
     const s = this.s;
     if (s.money < C.RACK_PRICE + 300) return false;
-    for (const def of ROOMS) {
+    for (const def of HQ_ROOMS) {
       if (!s.rooms[def.id].owned || !ok(def.id)) continue;
       for (let i = 0; i < def.slots.length; i++) if (!s.racks[def.id + ':' + i]) return this.cmd({ c: 'buyRack', room: def.id, slot: i });
     }
@@ -413,22 +416,22 @@ export class Bot {
 
   private expand() {
     const s = this.s;
-    for (const def of ROOMS) {
+    for (const def of HQ_ROOMS) {
       const r = s.rooms[def.id];
       if (!r.owned) { if (s.money > def.price * 1.4 && (s.mode !== 'career' || STAGES.slice(0, s.stage).some((st) => st.room === def.id))) this.cmd({ c: 'buyRoom', room: def.id }); continue; }
       const cap = COOL_LEVELS[r.cool].cap;
       const next = COOL_LEVELS[r.cool + 1];
       if (next && r.cool < def.maxCool && (r.heat > cap * 0.7 || r.temp > 27) && s.money > next.price * 1.3) this.sim.apply(this.pid, { c: 'upgrade', what: 'cool', target: def.id });
     }
-    const ups = UPS_LEVELS[s.infra.ups + 1];
-    if (ups && (s.infra.ups === 0 || s.infra.itLoad > UPS_LEVELS[s.infra.ups].cap * 0.7) && s.money > ups.price * 2) this.cmd({ c: 'upgrade', what: 'ups' });
+    const ups = UPS_LEVELS[s.power.hq.ups + 1];
+    if (ups && (s.power.hq.ups === 0 || s.power.hq.itLoad > UPS_LEVELS[s.power.hq.ups].cap * 0.7) && s.money > ups.price * 2) this.cmd({ c: 'upgrade', what: 'ups' });
     const link = UPLINK_LEVELS[s.infra.uplink + 1];
     if (link && (s.infra.wan > UPLINK_LEVELS[s.infra.uplink].mbps * 0.6 || this.netUsed('router') >= UPLINK_LEVELS[s.infra.uplink].ports) && s.money > link.price * 1.5) this.cmd({ c: 'upgrade', what: 'uplink' });
     // Goals of the stage that only cost money.
     if (s.mode === 'career' && s.stage <= LAST_STAGE) for (const g of STAGES[s.stage - 1].goals) {
       if (g.k === 'racks' && Object.keys(s.racks).length < g.n) this.buyRack();
-      if (g.k === 'cool' && s.money > 1500 && !ROOMS.some((d) => s.rooms[d.id].owned && s.rooms[d.id].cool >= g.n)) { const def = ROOMS.filter((d) => s.rooms[d.id].owned && d.maxCool >= g.n).pop(); if (def) this.cmd({ c: 'upgrade', what: 'cool', target: def.id }); }
-      if (g.k === 'ups' && s.infra.ups < g.n && ups && s.money > ups.price + 500) this.cmd({ c: 'upgrade', what: 'ups' });
+      if (g.k === 'cool' && s.money > 1500 && !HQ_ROOMS.some((d) => s.rooms[d.id].owned && s.rooms[d.id].cool >= g.n)) { const def = HQ_ROOMS.filter((d) => s.rooms[d.id].owned && d.maxCool >= g.n).pop(); if (def) this.cmd({ c: 'upgrade', what: 'cool', target: def.id }); }
+      if (g.k === 'ups' && s.power.hq.ups < g.n && ups && s.money > ups.price + 500) this.cmd({ c: 'upgrade', what: 'ups' });
       if (g.k === 'uplink' && s.infra.uplink < g.n && link && s.money > link.price + 500) this.cmd({ c: 'upgrade', what: 'uplink' });
       if (g.k === 'room' && !s.rooms[g.id].owned && s.money > ROOM[g.id].price + 1000) this.cmd({ c: 'buyRoom', room: g.id });
     }

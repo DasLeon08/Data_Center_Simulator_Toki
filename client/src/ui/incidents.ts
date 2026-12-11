@@ -1,5 +1,5 @@
 // Faults in words: what is wrong and what to do about it. Shown in the tablet.
-import { C, UPLINK_LEVELS, UPS_LEVELS, partOf, raidState, upsRuntime, type Cmd, type SimState } from '@dcs/shared';
+import { C, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, raidState, upsRuntime, type Cmd, type SimState, type SiteId } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
@@ -9,6 +9,8 @@ export interface FaultRow { text: string; hint: string; lvl: 'warn' | 'bad'; act
 
 export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
   const out: FaultRow[] = [];
+  // With two sites, power faults say which one they hit.
+  const at = (site: SiteId) => (s.rooms.dc2?.owned ? t('site.' + site) + ': ' : '');
   const where = (id: string) => { const v = s.servers[id]; return v && v.loc.t === 'rack' ? v.name + ' (' + rackLabel(v.loc.rack) + ')' : v?.name ?? ''; };
   for (const inc of Object.values(s.incidents)) {
     const left = fmtDur((inc.ph === 0 ? inc.at : inc.until) - s.time);
@@ -17,13 +19,18 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
       if (inc.k === 'disk' && sv) out.push({ lvl: 'warn', text: t('al.warn.disk', { s: where(sv.id), t: left }), hint: t('fx.diskWarn', { p: partName(sv.disks[inc.n]?.p), n: inc.n + 1 }) });
       else if (inc.k === 'psu' && sv) out.push({ lvl: 'warn', text: t('al.warn.psu', { s: where(sv.id), t: left }), hint: t('fx.psuWarn', { p: partName(sv.psu) }) });
       else if (inc.k === 'fan' && sv) out.push({ lvl: 'warn', text: t('al.warn.fan', { s: where(sv.id), t: left }), hint: t('fx.fanWarn') });
-      else if (inc.k === 'outage') out.push({ lvl: 'warn', text: t('al.warn.outage', { t: left }), hint: s.infra.ups > 0 ? t('fx.outageWarn', { r: fmtDur(upsRuntime(s)), d: fmtDur(inc.until - inc.at) }) : t('fx.outageNoUps') });
+      else if (inc.k === 'outage') { const site = inc.target as SiteId; out.push({ lvl: 'warn', text: at(site) + t('al.warn.outage', { t: left }), hint: s.power[site]?.ups > 0 ? t('fx.outageWarn', { r: fmtDur(upsRuntime(s, site)), d: fmtDur(inc.until - inc.at) }) : t('fx.outageNoUps') }); }
+      else if (inc.k === 'fiber') out.push({ lvl: 'warn', text: t('al.warn.fiber', { t: left }), hint: t(s.infra.fiber2 ? 'fx.fiberWarn2' : 'fx.fiberWarn') });
       else if (inc.k === 'cooling') out.push({ lvl: 'warn', text: t('al.warn.cooling', { room: t('room.' + inc.target), t: left }), hint: t('fx.coolWarn'),
         action: btn(t('a.service', { n: fmtMoney(C.REPAIR_COST) }), () => send({ c: 'repair', room: inc.target as never }), { cls: 'small primary' }) });
       else if (inc.k === 'ddos') out.push({ lvl: 'warn', text: t('al.warn.ddos', { c: s.contracts[inc.target]?.cust ?? '', t: left }), hint: t('fx.ddosWarn') });
     } else if (inc.k === 'outage') {
-      const lvl = UPS_LEVELS[s.infra.ups];
-      out.push({ lvl: 'bad', text: t('al.outage', { t: left, r: s.infra.ups > 0 && !s.infra.upsTrip ? fmtDur(upsRuntime(s)) : '0 s', p: lvl.wm ? Math.round((s.infra.upsWm / lvl.wm) * 100) : 0 }), hint: t('fx.outage') });
+      const site = inc.target as SiteId, pw = s.power[site];
+      if (!pw) continue;
+      const lvl = UPS_LEVELS[pw.ups];
+      out.push({ lvl: 'bad', text: at(site) + t('al.outage', { t: left, r: pw.ups > 0 && !pw.upsTrip ? fmtDur(upsRuntime(s, site)) : '0 s', p: lvl.wm ? Math.round((pw.upsWm / lvl.wm) * 100) : 0 }), hint: t('fx.outage') });
+    } else if (inc.k === 'fiber') {
+      out.push({ lvl: s.infra.fiber2 ? 'warn' : 'bad', text: t(s.infra.fiber2 ? 'al.fiberHalf' : 'al.fiberCut', { t: left, m: Math.round(fiberMbps(s)) }), hint: t(s.infra.fiber2 ? 'fx.fiberHalf' : 'fx.fiberCut') });
     } else if (inc.k === 'ddos') {
       const filtered = inc.scrub || s.infra.ddosSub;
       const victim = s.contracts[inc.target];

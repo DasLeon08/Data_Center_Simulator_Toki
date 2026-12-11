@@ -108,9 +108,31 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Erlaubte Seiten (`ALLOWED_ORIGINS`) sind standardmässig nur `localhost`;** `*` muss man bewusst setzen, damit ein fremder Client nicht versehentlich den eigenen Server benutzt.
 - **Eine gemeinsame `.env` im Wurzelordner für Client und Server:** eine Datei ist für ein kleines Projekt leichter zu pflegen als zwei.
 
+## Roboter (ab Version 2.2)
+
+- **Roboter übernehmen nur Routine: defekte Disks, Netzteile und Lüfter tauschen.** Bauen, Einbauen, Verkabeln, Einrichten und Ausbauen bleiben Handarbeit, weil der Spass im Ausbauen liegen soll und nur die wiederholende Arbeit wegfallen darf.
+- **Sie reagieren erst auf einen Ausfall, nicht auf die Vorwarnung:** wer vorbeugend tauscht, macht das weiter selbst – so bleiben Monitoring und schnelles Eingreifen wertvoll.
+- **Sichtbare Pixel-Roboter mit Ladestation:** sie fahren auf einem 25-cm-Raster mit kürzester Wegsuche (A*) zum Rack, arbeiten anderthalb Sekunden und fahren zurück; Spieler und lose Teile blockieren sie nicht, damit es im Koop keine Staus gibt.
+- **Ersatzteile kommen aus dem gemeinsamen Lager:** zuerst dasselbe Modell, sonst das günstigste passende (bei laufendem RAID mindestens gleich gross); fehlt ein Teil oder ein Weg, meldet der Roboter das einmal statt laufend.
+- **Freigeschaltet über die Forschung «Wartungsroboter» ab Karrierestufe 12** (CHF 40’000, setzt Monitoring voraus), höchstens drei pro Standort zu CHF 18’000 plus CHF 120 Wartung pro Tag: eine späte Belohnung, die Arbeit abnimmt, ohne die Wirtschaft zu kippen.
+- **Jeder Roboter bleibt an seinem Standort und lässt sich im Tablet ausschalten;** ein ausgeschalteter Roboter bringt das mitgenommene Teil zurück ins Lager.
+- **Roboter laufen mit eigenem Akku,** ein Stromausfall hält sie nicht auf – sonst würden sie gerade dann fehlen, wenn am meisten los ist.
+
+## Zweiter Standort (ab Version 2.2)
+
+- **«Standort Ost» ist ein zweites Gebäude in einer anderen Stadt, liegt aber auf demselben Grundriss weit östlich:** so braucht es keine zweite Karte, und im Koop können Spieler gleichzeitig an verschiedenen Standorten arbeiten.
+- **Kauf ab Karrierestufe 15** (Serverraum, CHF 80’000) **und 16** (grosse Halle, CHF 150’000); im Endlos-Modus ist beides sofort zu haben.
+- **Reisen ist sofort, am Rolltor der Zentrale bzw. am Eingang im Osten:** Fahrzeit wäre nur Warten. Was man trägt, kommt mit; ein angefangenes Kabel bleibt zurück, weil Kabel nicht von Stadt zu Stadt reichen.
+- **Ein gemeinsames Lager:** der Ersatzteilschrank im Osten greift auf denselben Bestand zu wie die Werkbank; Lieferungen kommen weiter in der Zentrale an und Server werden dort gebaut – zwei getrennte Lager wären nur Buchhaltung.
+- **Die gemietete Glasfaser ist im Kauf enthalten** (1 Gbit/s, 4 Ports, CHF 300 pro Tag, ausbaubar auf 10 und 40 Gbit/s) und verbindet die Switches im Osten mit dem Router der Zentrale; der Verkehr des Ostens geht über den Uplink der Zentrale, so bleibt es bei einem Internetanschluss.
+- **Strom und USV sind pro Standort getrennt,** ein Stromausfall trifft immer nur einen Standort; Router und Glasfaser-Endgerät gehören dem Anbieter und laufen weiter, damit ein Ausfall nicht beide Städte mitreisst.
+- **Neue Störung «Glasfaserschaden» (Bagger) mit Vorwarnung:** ohne zweite Route ist der Osten offline, mit zweiter Route (CHF 30’000, CHF 600 pro Tag) bleibt die halbe Bandbreite.
+- **Georedundante Aufträge** gibt es erst, wenn der Osten mit Glasfaser steht: rund 30 % der grossen Aufträge, mindestens 99.9 % SLA, 1.9-fache Bezahlung. Sie brauchen je einen Server pro Stadt; einer allein liefert höchstens 85 % Qualität (zählt also anteilig als Ausfall), zusammen überstehen sie den Ausfall eines ganzen Standorts. Der Bereitschaftsserver trägt ein Viertel des Verkehrs als Synchronisation.
+- **Der Test-Bot für das Balancing spielt nur die Zentrale:** der Osten ist ein freiwilliger Ausbau am Ende der Karriere und soll die geprüfte Grundkurve nicht verschieben.
+
 ## Toki und Auslieferung
 
-- **25 Achievements** (Toki erlaubt 30); die Liste liegt einmal in `shared/src/achievements.json`, und ein Test stellt sicher, dass `toki.json` genau dieselben Einträge enthält.
+- **28 Achievements** (Toki erlaubt 30); die Liste liegt einmal in `shared/src/achievements.json`, und ein Test stellt sicher, dass `toki.json` genau dieselben Einträge enthält.
 - **`toki.json` wird beim Build zusätzlich neben `index.html` gelegt** (ohne `folder`), damit auch der direkte Upload des Ordners `client/dist` alle Angaben findet.
 - **Titelbild und Screenshots zeigen das englische Spiel:** Toki ist zweisprachig mit Englisch als Grundsprache; die Screenshots stammen aus einem zu Ende gespielten Karrierestand, Titelbild und Banner aus der Beispielhalle des Titelbildschirms (`scripts/media.mjs`).
 - **Bestenliste nach dem besten Tagesgewinn:** ein Tycoon hat kein Rundenende, darum zählt jeder abgeschlossene Spieltag als «Runde» – so steht man schon am ersten Abend auf der Liste und kann sich mit jedem Ausbau verbessern.
@@ -120,7 +142,7 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Im Koop bekommt jede Person im Raum das gemeinsame Ergebnis:** das Rechenzentrum wird zusammen betrieben, einen Einzelanteil gibt es nicht.
 - **Gemeldet wird nur, was während des Spielens endet:** ein geladener Stand meldet vergangene Tage nicht erneut, damit alte Ergebnisse nicht als «diese Woche» auftauchen.
 - **Die eigenen Rekorde merkt sich das Spiel im `localStorage`** (nicht im Spielstand): sie gehören zur Person wie die Liste auf Toki, nicht zu einem einzelnen Rechenzentrum.
-- **Version `1.0`:** erste öffentliche Fassung. **Version `1.1`:** neues Aussehen der Oberfläche und der Räume, keine Änderung an Spielregeln oder Speicherständen. **Version `1.2`:** detailliertere 3D-Modelle und klar getrennte Qualitätsstufen, ebenfalls ohne Änderung an Spielregeln oder Speicherständen. **Version `1.3`:** Bestenlisten, der Spielstand bleibt unverändert. **Version `2.0`:** das ganze Spiel in 2D-Pixelgrafik mit grosser Rack-Ansicht; Spielregeln, Server und Spielstände bleiben gleich. **Version `2.1`:** mehrere Aufträge pro Server; das Spielstand-Format steigt auf 2 (alte Stände werden beim Laden automatisch umgewandelt) und das Koop-Protokoll auf 2, damit alte und neue Fassungen nicht im selben Raum landen.
+- **Version `1.0`:** erste öffentliche Fassung. **Version `1.1`:** neues Aussehen der Oberfläche und der Räume, keine Änderung an Spielregeln oder Speicherständen. **Version `1.2`:** detailliertere 3D-Modelle und klar getrennte Qualitätsstufen, ebenfalls ohne Änderung an Spielregeln oder Speicherständen. **Version `1.3`:** Bestenlisten, der Spielstand bleibt unverändert. **Version `2.0`:** das ganze Spiel in 2D-Pixelgrafik mit grosser Rack-Ansicht; Spielregeln, Server und Spielstände bleiben gleich. **Version `2.1`:** mehrere Aufträge pro Server; das Spielstand-Format steigt auf 2 (alte Stände werden beim Laden automatisch umgewandelt) und das Koop-Protokoll auf 2, damit alte und neue Fassungen nicht im selben Raum landen. **Version `2.2`:** Wartungsroboter und ein zweiter Standort mit Glasfaser und georedundanten Aufträgen; Spielstand-Format 3 und Koop-Protokoll 3 aus denselben Gründen.
 - **Bilder in Tokis eigenen Formaten:** Titelbild 4:3 (so schneidet Toki die Spielkarten zu), Banner 2:1 für die Startseite und Screenshots in 16:9 – damit schneidet Toki nichts Wichtiges ab.
 - **Vier Screenshots statt fünf, ohne das Handybild:** Toki zeigt höchstens vier und alle in 16:9, das schmale Handyformat wäre an den Rändern beschnitten worden.
 - **Das Banner liegt in `store/` und nicht im Build:** `toki.json` kennt kein Feld dafür, es wird auf Toki von Hand hochgeladen und soll den Upload nicht unnötig vergrössern.

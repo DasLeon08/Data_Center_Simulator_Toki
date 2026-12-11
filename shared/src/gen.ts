@@ -30,6 +30,8 @@ const T = {
 };
 const SLA_BY_TIER = [[0.99], [0.99, 0.995], [0.99, 0.995, 0.999], [0.995, 0.999], [0.995, 0.999, 0.9999], [0.999, 0.9999]];
 export const SLA_MULT: Record<string, number> = { '0.99': 1, '0.995': 1.12, '0.999': 1.35, '0.9999': 1.75 };
+/** A geo-redundant contract needs two servers and pays nearly twice as much. */
+export const GEO_PAY = 1.9;
 
 export function reqFor(svc: ServiceId, tier: number): { req: Req; traffic: number } {
   const i = tier - 1;
@@ -77,7 +79,7 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: ServiceId; ti
   const sla = pick(s, slas);
   if (svc !== 'storage' && svc !== 'backup' && tier >= 2 && rnd(s) < 0.2) r.req.os = 'windows';
   const pay = payFor(r.req, r.traffic, sla, s.rep, ref?.price ?? 600) * (0.92 + rnd(s) * 0.2);
-  return {
+  const offer: Offer = {
     id,
     cust: pick(s, NAME_A) + ' ' + pick(s, NAME_B[svc]),
     req: r.req,
@@ -88,4 +90,11 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: ServiceId; ti
     exp: s.time + 420 + Math.floor(rnd(s) * 240),
     tier,
   };
+  // With a second data center, some larger customers want their service in both cities at once.
+  if (!force && s.rooms.dc2?.owned && s.infra.fiber > 0 && tier >= 3 && svc !== 'backup' && rnd(s) < 0.3) {
+    offer.geo = true;
+    offer.sla = Math.max(sla, 0.999);
+    offer.pay = Math.round(payFor(r.req, r.traffic, offer.sla, s.rep, ref?.price ?? 600) * GEO_PAY * (0.92 + rnd(s) * 0.2));
+  }
+  return offer;
 }

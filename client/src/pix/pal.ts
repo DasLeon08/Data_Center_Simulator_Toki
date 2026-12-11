@@ -22,7 +22,7 @@ export const LED = { off: '#15181c', green: '#4ade80', greenDim: '#1f7a43', blue
 export const PLAYER_COLORS = ['#2f8fed', '#f97316', '#22a06b', '#d95be0'];
 
 /** Each room has its own colour, so players can tell them apart at a glance. */
-export const ROOM_COLORS: Record<string, string> = { closet: '#f97316', roomA: '#3b82f6', roomB: '#22c55e', hall: '#ef4444' };
+export const ROOM_COLORS: Record<string, string> = { closet: '#f97316', roomA: '#3b82f6', roomB: '#22c55e', hall: '#ef4444', dc2: '#a78bfa', dc2hall: '#22d3ee' };
 export const roomColor = (id: string) => ROOM_COLORS[id] ?? '#94a3b8';
 
 export const PWR_CABLE = '#f97316';

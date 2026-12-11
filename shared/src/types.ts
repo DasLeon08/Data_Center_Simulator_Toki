@@ -29,7 +29,9 @@ export type Part = CasePart | MbPart | CpuPart | RamPart | DiskPart | PsuPart | 
 export type RaidLevel = 'single' | 'raid0' | 'raid1' | 'raid5' | 'raid10';
 export type OsId = 'linux' | 'windows' | 'nasos';
 export type ServiceId = 'web' | 'db' | 'storage' | 'backup' | 'game';
-export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall';
+export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall';
+/** The headquarters and the second data center in another city. */
+export type SiteId = 'hq' | 'dc2';
 export type Mode = 'career' | 'endless' | 'tutorial';
 
 /** Where a carryable thing is. */
@@ -148,8 +150,11 @@ export interface Offer {
   traffic: number;
   exp: number;
   tier: number;
-  /** Renewal: the server that served the previous contract. */
+  /** Renewal: the server that served the previous contract (and its replica for a geo-redundant one). */
   renew?: string;
+  renew2?: string;
+  /** Geo-redundant: needs one server in each data center. */
+  geo?: boolean;
 }
 
 export interface Contract {
@@ -163,7 +168,11 @@ export interface Contract {
   tier: number;
   start: number;
   end: number;
+  /** The server; for a geo-redundant contract the one at the headquarters. */
   server: string | null;
+  /** Geo-redundant contracts only: the server in the second data center. */
+  server2: string | null;
+  geo?: boolean;
   /** Until this time a missing server does not count as downtime. */
   grace: number;
   /** Downtime account in minutes (leaky bucket over the SLA window). */
@@ -175,11 +184,11 @@ export interface Contract {
   up: boolean;
 }
 
-export type IncidentKind = 'disk' | 'psu' | 'fan' | 'outage' | 'cooling' | 'ddos';
+export type IncidentKind = 'disk' | 'psu' | 'fan' | 'outage' | 'cooling' | 'ddos' | 'fiber';
 export interface Incident {
   id: string;
   k: IncidentKind;
-  /** Server, room or contract id. */
+  /** Server, room, site or contract id. */
   target: string;
   /** Disk index for disk incidents, traffic multiplier for DDoS. */
   n: number;
@@ -239,18 +248,57 @@ export interface Stats {
 
 export interface Infra {
   uplink: number;
+  ddosSub: boolean;
+  /** Demand on the uplink in Mbit/s. */
+  wan: number;
+  /** Leased fiber to the second data center: level 0 (none) and up. */
+  fiber: number;
+  /** A second fiber route: a cut halves the bandwidth instead of cutting the site off. */
+  fiber2: boolean;
+  /** The fiber is cut (incident). */
+  fiberCut: boolean;
+  /** Traffic on the fiber in Mbit/s. */
+  fiberUse: number;
+}
+
+/** Power of one site: its grid connection and its UPS. */
+export interface Power {
   ups: number;
   /** Battery charge in watt-minutes. */
   upsWm: number;
   upsOv: number;
   upsTrip: boolean;
   grid: boolean;
-  ddosSub: boolean;
-  /** Demand on the uplink in Mbit/s. */
-  wan: number;
   /** Total electrical load in watts (IT and cooling). */
   load: number;
   itLoad: number;
+}
+
+/** What a robot is doing: fetching a part to a server, swapping it, or driving back to its dock. */
+export interface RobotTask {
+  k: 'disk' | 'psu' | 'fan';
+  server: string;
+  /** Disk index. */
+  i: number;
+  ph: 'go' | 'work' | 'back';
+  t: number;
+}
+export interface Robot {
+  id: string;
+  name: string;
+  site: SiteId;
+  /** Parking place at the dock. */
+  bay: number;
+  x: number;
+  z: number;
+  /** Direction it faces: 0 down, 1 left, 2 up, 3 right. */
+  f: number;
+  on: boolean;
+  task: RobotTask | null;
+  /** Spare part it carries. */
+  part: string | null;
+  /** Waypoints still to drive, flattened x, z pairs. */
+  path: number[];
 }
 
 export interface SimState {
@@ -271,6 +319,7 @@ export interface SimState {
   inv: Record<string, number>;
   research: { done: string[]; cur: { id: string; left: number } | null };
   infra: Infra;
+  power: Record<SiteId, Power>;
   nextInc: number;
   nextOffer: number;
   /** Hourly income currently earned (for display and goals). */
@@ -285,11 +334,12 @@ export interface SimState {
   contracts: Record<string, Contract>;
   incidents: Record<string, Incident>;
   orders: Record<string, Order>;
+  robots: Record<string, Robot>;
   players: Record<string, Player>;
 }
 
 /** Entity collections of the state (everything else is a "global"). */
-export const COLLECTIONS = ['rooms', 'racks', 'servers', 'switches', 'items', 'cables', 'offers', 'contracts', 'incidents', 'orders', 'players'] as const;
+export const COLLECTIONS = ['rooms', 'racks', 'servers', 'switches', 'items', 'cables', 'offers', 'contracts', 'incidents', 'orders', 'robots', 'players'] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 
 export type Cmd =
@@ -320,17 +370,21 @@ export type Cmd =
   | { c: 'order'; parts: Record<string, number>; express: boolean }
   | { c: 'accept'; offer: string }
   | { c: 'decline'; offer: string }
-  | { c: 'assign'; contract: string; server: string | null }
+  /** `from`: with server null, take the contract off only this server (geo-redundant contracts have two). */
+  | { c: 'assign'; contract: string; server: string | null; from?: string }
   | { c: 'cancel'; contract: string }
   | { c: 'research'; id: string }
   | { c: 'buyRoom'; room: RoomId }
   | { c: 'buyRack'; room: RoomId; slot: number }
-  | { c: 'upgrade'; what: 'cool' | 'ups' | 'uplink' | 'pdu'; target?: string }
+  | { c: 'upgrade'; what: 'cool' | 'ups' | 'uplink' | 'pdu' | 'fiber' | 'fiber2'; target?: string }
   | { c: 'ddos'; a: 'sub' | 'unsub' | 'scrub' }
   | { c: 'repair'; room: RoomId }
   | { c: 'breaker'; rack: string }
   | { c: 'loan'; a: 'take' | 'repay'; n: number }
-  | { c: 'ping'; x: number; y: number; z: number };
+  | { c: 'ping'; x: number; y: number; z: number }
+  | { c: 'travel' }
+  | { c: 'buyRobot'; site: SiteId }
+  | { c: 'robot'; id: string; on: boolean };
 
 export type ToastLevel = 'info' | 'good' | 'warn' | 'bad';
 export type SimEvent =

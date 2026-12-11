@@ -64,16 +64,16 @@ describe('power', () => {
   it('without a UPS a power outage takes everything down', () => {
     const t = setup();
     const id = t.server();
-    t.sim.spawnIncident('outage', 'grid', 5);
+    t.sim.spawnIncident('outage', 'hq', 5);
     t.run(4);
-    expect(t.s.infra.grid).toBe(true);
+    expect(t.s.power.hq.grid).toBe(true);
     expect(t.s.servers[id].pw).toBe('on');
     t.run(3);
-    expect(t.s.infra.grid).toBe(false);
+    expect(t.s.power.hq.grid).toBe(false);
     expect(t.s.servers[id].pw).toBe('off');
     expect(t.s.servers[id].dirty).toBe(true);
     t.run(200);
-    expect(t.s.infra.grid).toBe(true);
+    expect(t.s.power.hq.grid).toBe(true);
     expect(t.s.stats.outOk).toBe(0);
     // The next boot needs a file system check and takes longer.
     t.cmd({ c: 'power', server: id, on: true });
@@ -86,25 +86,25 @@ describe('power', () => {
   it('a UPS carries the load, drains with it and the outage counts as survived', () => {
     const t = setup();
     t.cmd({ c: 'upgrade', what: 'ups' });
-    expect(t.s.infra.ups).toBe(1);
+    expect(t.s.power.hq.ups).toBe(1);
     const id = t.server();
     const cid = t.contract(id);
     t.run(5);
-    const full = t.s.infra.upsWm;
+    const full = t.s.power.hq.upsWm;
     expect(full).toBe(UPS_LEVELS[1].wm);
-    t.sim.spawnIncident('outage', 'grid', 2);
+    t.sim.spawnIncident('outage', 'hq', 2);
     t.run(30);
-    expect(t.s.infra.grid).toBe(false);
+    expect(t.s.power.hq.grid).toBe(false);
     expect(t.s.servers[id].pw).toBe('on');
-    expect(t.s.infra.upsWm).toBeLessThan(full);
+    expect(t.s.power.hq.upsWm).toBeLessThan(full);
     expect(upsRuntime(t.s)).toBeGreaterThan(100);
     t.run(250);
-    expect(t.s.infra.grid).toBe(true);
+    expect(t.s.power.hq.grid).toBe(true);
     expect(t.s.stats.outOk).toBe(1);
     expect(t.s.ach).toContain('first-outage');
     expect(t.s.contracts[cid].breach).toBe(false);
     t.run(400);
-    expect(t.s.infra.upsWm).toBe(full);
+    expect(t.s.power.hq.upsWm).toBe(full);
   });
 
   it('shutting servers down stretches the battery; an empty battery cuts the power', () => {
@@ -112,7 +112,7 @@ describe('power', () => {
     t.cmd({ c: 'upgrade', what: 'ups' });
     const a = t.server({}, 'raid1', 'web', 1);
     const b = t.server({}, 'raid1', 'web', 3);
-    t.s.infra.grid = false;
+    t.s.power.hq.grid = false;
     t.run(1);
     const both = upsRuntime(t.s);
     t.cmd({ c: 'power', server: b, on: false });
@@ -120,9 +120,9 @@ describe('power', () => {
     expect(t.s.servers[b].pw).toBe('off');
     expect(t.s.servers[b].dirty).toBe(false);
     expect(upsRuntime(t.s)).toBeGreaterThan(both * 1.4);
-    t.s.infra.upsWm = 50;
+    t.s.power.hq.upsWm = 50;
     t.run(3);
-    expect(t.s.infra.upsWm).toBe(0);
+    expect(t.s.power.hq.upsWm).toBe(0);
     expect(t.s.servers[a].pw).toBe('off');
   });
 
@@ -135,10 +135,10 @@ describe('power', () => {
     t.run(15);
     for (const id of ids) { const sv = t.s.servers[id]; sv.raid = 'raid1'; sv.os = 'linux'; sv.svc = 'web'; t.contract(id); }
     t.run(2);
-    expect(t.s.infra.itLoad).toBeGreaterThan(UPS_LEVELS[1].cap);
-    t.s.infra.grid = false;
+    expect(t.s.power.hq.itLoad).toBeGreaterThan(UPS_LEVELS[1].cap);
+    t.s.power.hq.grid = false;
     t.run(C.UPS_TRIP_AFTER + 2);
-    expect(t.s.infra.upsTrip).toBe(true);
+    expect(t.s.power.hq.upsTrip).toBe(true);
     expect(ids.every((id) => t.s.servers[id].pw === 'off')).toBe(true);
   });
 });

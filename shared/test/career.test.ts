@@ -24,7 +24,7 @@ function play(diff: number, days: number, seed: number) {
     if (Math.floor(t / 4) !== Math.floor((t - DT) / 4)) bot.tick();
     if (s.stage !== lastStage) { lastStage = s.stage; reached[s.stage] = Math.round((s.time / 1440) * 10) / 10; }
     if (ENV.BOT_TRACE && Math.floor(t / 2880) !== Math.floor((t - DT) / 2880) && s.stage <= LAST_STAGE) {
-      console.log(`d${Math.round(s.time / 1440)} stage ${s.stage} ` + STAGES[s.stage - 1].goals.map((g) => { const p = goalProgress(s, g); return `${g.k} ${p.cur}/${p.need}`; }).join(', ') + ` | money ${Math.round(s.money)} rate ${Math.round(s.rate)} rep ${Math.round(s.rep)} servers ${Object.keys(s.servers).length} lost ${s.stats.lost} ups ${s.infra.ups} it ${Math.round(s.infra.itLoad)}`);
+      console.log(`d${Math.round(s.time / 1440)} stage ${s.stage} ` + STAGES[s.stage - 1].goals.map((g) => { const p = goalProgress(s, g); return `${g.k} ${p.cur}/${p.need}`; }).join(', ') + ` | money ${Math.round(s.money)} rate ${Math.round(s.rate)} rep ${Math.round(s.rep)} servers ${Object.keys(s.servers).length} lost ${s.stats.lost} ups ${s.power.hq.ups} it ${Math.round(s.power.hq.itLoad)}`);
     }
     if (s.stage > LAST_STAGE) break;
   }

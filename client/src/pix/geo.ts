@@ -1,6 +1,6 @@
 // Where things are on the picture of the world. The world is seen from above: x runs to the right, z down the screen,
 // and one metre is 40 pixels. Things that stand up (racks, walls, cabinets) show their top and the side facing south.
-import { DOORS, FIX, RACK, ROOMS, rackDef, unitsOf, type Box, type DoorDef, type RoomDef } from '@dcs/shared';
+import { DOORS, FIX, FIX2, RACK, ROOMS, SITES, rackDef, unitsOf, type Box, type DoorDef, type RoomDef, type SiteId } from '@dcs/shared';
 import type { Rect } from './draw';
 
 /** Pixels per metre. */
@@ -28,8 +28,23 @@ export const slotRect = (x: number, z: number): Rect => ({ x: wx(x) - RACK_W / 2
 export const BENCH: Rect = { x: wx(FIX.bench.x - FIX.bench.hx), y: wy(FIX.bench.z - FIX.bench.hz) - 6, w: FIX.bench.hx * 2 * S, h: FIX.bench.hz * 2 * S + 6 };
 export const TERMINAL: Rect = { x: wx(FIX.terminal.x) - 14, y: wy(0) - 30, w: 28, h: 52 };
 export const ROUTER: Rect = { x: wx(FIX.router.x) - 14, y: wy(7) - 3 - 14, w: 28, h: 14 };
-export const UPS: Rect = { x: wx(FIX.ups.x - FIX.ups.hx), y: wy(FIX.ups.z - FIX.ups.hz) - 8, w: Math.round(FIX.ups.hx * 2 * S), h: FIX.ups.hz * 2 * S + 8 };
-export const UPS_SPOT: Rect = { x: UPS.x, y: UPS.y + 8, w: UPS.w, h: UPS.h - 8 };
+/** The picture of a box that stands on the floor: its top and, `rise` pixels high, its front. */
+export const boxRect = (b: Box, rise = 8): Rect => ({ x: wx(b.x - b.hx), y: wy(b.z - b.hz) - rise, w: Math.round(b.hx * 2 * S), h: Math.round(b.hz * 2 * S) + rise });
+export const upsRect = (site: SiteId): Rect => boxRect(SITES[site].ups);
+export const upsSpot = (site: SiteId): Rect => { const r = upsRect(site); return { x: r.x, y: r.y + 8, w: r.w, h: r.h - 8 }; };
+export const UPS: Rect = upsRect('hq');
+export const UPS_SPOT: Rect = upsSpot('hq');
+
+/** Furniture of the second site: the spare parts cabinet against the north wall and the fiber panel on it. */
+export const SHELF: Rect = { x: wx(FIX2.shelf.x - FIX2.shelf.hx), y: wy(FIX2.shelf.z - FIX2.shelf.hz) - 34, w: Math.round(FIX2.shelf.hx * 2 * S), h: Math.round(FIX2.shelf.hz * 2 * S) + 34 };
+export const FIBER: Rect = { x: wx(FIX2.fiber.x) - 14, y: wy(0) - 30, w: 28, h: 24 };
+/** The doors to the street: the roller shutter of the ramp, and the entrance of the second site. */
+export const exitRect = (site: SiteId): Rect => {
+  const e = SITES[site].exit;
+  return { x: wx(e.x - e.hx) - 4, y: wy(e.z - e.hz), w: 12, h: Math.round(e.hz * 2 * S) };
+};
+/** The charging station of the robots: a low cabinet against the wall. */
+export const dockRect = (site: SiteId): Rect => boxRect(SITES[site].dock, 10);
 
 /** A cooling unit that stands on the floor (the one of the first room hangs on the wall instead). */
 export const onFloor = (c: Box) => c.y - c.hy < 0.5;
@@ -92,6 +107,6 @@ export function northSegs(r: RoomDef, owned: (id: string) => boolean): { x0: num
 /** "A-3" style label for a rack. */
 export function rackLabel(id: string): string {
   const [room, slot] = id.split(':');
-  const letter = room === 'closet' ? 'L' : room === 'roomA' ? 'A' : room === 'roomB' ? 'B' : 'H';
+  const letter = room === 'closet' ? 'L' : room === 'roomA' ? 'A' : room === 'roomB' ? 'B' : room === 'hall' ? 'H' : room === 'dc2' ? 'Z' : 'Y';
   return letter + (Number(slot) + 1);
 }

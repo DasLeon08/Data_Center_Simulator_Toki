@@ -242,6 +242,7 @@ ul { margin: 0.4rem 0; padding-left: 1.4rem; list-style: square; }
 .tag.warn { box-shadow: 0 0 0 0.1rem var(--warn); color: var(--warn); }
 .tag.bad { box-shadow: 0 0 0 0.1rem var(--bad); color: var(--bad); }
 .tag.acc { box-shadow: 0 0 0 0.1rem var(--acc); color: var(--acc); }
+.tag.geo { box-shadow: 0 0 0 0.1rem #22d3ee; color: #22d3ee; margin-left: 0.4rem; font-size: 0.8em; vertical-align: middle; }
 
 /* Read-outs of the overview: a label above a display. */
 .gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.7rem; }

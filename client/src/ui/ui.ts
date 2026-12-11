@@ -4,6 +4,7 @@ import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { openBench } from './bench';
+import { openShelf } from './shelf';
 import { openDevice, type DeviceRef } from './device';
 import { Hud } from './hud';
 import { icon } from './icons';
@@ -130,6 +131,7 @@ export class UI {
 
   openServer(id: string) { openServer(this, id); }
   openBench(serverId?: string) { openBench(this, serverId); }
+  openShelf() { openShelf(this); }
   openMgmt(tab?: MgmtTab, atTerminal = false) { openMgmt(this, tab, atTerminal); }
   openDevice(d: DeviceRef) { openDevice(this, d); }
   openPause() { openPause(this); }

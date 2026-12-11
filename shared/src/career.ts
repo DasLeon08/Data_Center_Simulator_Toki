@@ -28,6 +28,8 @@ export const RESEARCH: ResearchNode[] = [
   { id: 'ram128', cost: 30000, time: 420, req: ['platform2'], stage: 12 },
   { id: 'net25', cost: 40000, time: 480, req: ['net10'], stage: 13 },
   { id: 'cpu64', cost: 60000, time: 600, req: ['dual'], stage: 14 },
+  // Robots take over the routine swaps of broken parts; building and wiring stays manual work.
+  { id: 'robots', cost: 40000, time: 480, req: ['monitor'], stage: 12 },
 ];
 export const RESEARCH_BY_ID: Record<string, ResearchNode> = Object.assign(Object.create(null), Object.fromEntries(RESEARCH.map((r) => [r.id, r])));
 
@@ -83,8 +85,8 @@ export const STAGES: Stage[] = [
   { goals: [{ k: 'tb', n: 150 }, { k: 'servers', n: 18 }], reward: 20000, tier: 5, cool: 4, ups: 3, uplink: 3 },
   { goals: [{ k: 'rate', n: 2500 }, { k: 'racks', n: 12 }, { k: 'research', n: 16 }], reward: 30000, tier: 6, cool: 4, ups: 4, uplink: 3 },
   { goals: [{ k: 'room', id: 'hall' }, { k: 'contracts', n: 24 }], reward: 50000, tier: 6, room: 'hall', cool: 5, ups: 5, uplink: 4 },
-  { goals: [{ k: 'clean', days: 5, n: 15 }, { k: 'rep', n: 90 }], reward: 60000, tier: 6, cool: 5, ups: 5, uplink: 4 },
-  { goals: [{ k: 'servers', n: 32 }, { k: 'rate', n: 7000 }, { k: 'money', n: 600000 }], reward: 100000, tier: 6, cool: 5, ups: 5, uplink: 4 },
+  { goals: [{ k: 'clean', days: 5, n: 15 }, { k: 'rep', n: 90 }], reward: 60000, tier: 6, room: 'dc2', cool: 5, ups: 5, uplink: 4 },
+  { goals: [{ k: 'servers', n: 32 }, { k: 'rate', n: 7000 }, { k: 'money', n: 600000 }], reward: 100000, tier: 6, room: 'dc2hall', cool: 5, ups: 5, uplink: 4 },
 ];
 export const LAST_STAGE = STAGES.length;
 
@@ -120,13 +122,15 @@ export function faultsEnabled(s: SimState): IncidentKind[] {
   const st = faultStage(s);
   const out: IncidentKind[] = [];
   for (let i = 0; i < st && i < STAGES.length; i++) { const f = STAGES[i].fault; if (f) out.push(f); }
+  // Construction work on the fiber only threatens a player who has a second site.
+  if (s.rooms.dc2?.owned && s.infra.fiber > 0) out.push('fiber');
   return out;
 }
 
 /** Usable storage of the servers that serve the given contracts; a server with several contracts counts once. */
 export function servedTb(s: SimState, serving: Contract[]): number {
   let tb = 0;
-  for (const id of new Set(serving.map((c) => c.server))) if (id && s.servers[id]) tb += specs(s.servers[id]).tb;
+  for (const id of new Set(serving.map((c) => c.server ?? c.server2))) if (id && s.servers[id]) tb += specs(s.servers[id]).tb;
   return tb;
 }
 
@@ -146,7 +150,7 @@ export function goalProgress(s: SimState, g: Goal): { cur: number; need: number;
     case 'research': cur = s.research.done.length; break;
     case 'rate': cur = Math.floor(s.rate); break;
     case 'cool': cur = Math.max(...Object.values(s.rooms).map((r) => (r.owned ? r.cool : 0))); break;
-    case 'ups': cur = s.infra.ups; break;
+    case 'ups': cur = Math.max(s.power.hq.ups, s.power.dc2?.ups ?? 0); break;
     case 'uplink': cur = s.infra.uplink; break;
     case 'outOk': cur = s.stats.outOk; break;
     case 'ddosOk': cur = s.stats.ddosOk; break;
@@ -162,6 +166,7 @@ export const ACHIEVEMENTS = [
   'first-server', 'boot-fail', 'first-contract', 'first-raid', 'hot-swap', 'first-outage', 'ddos-survived', 'cool-head',
   'full-rack', 'tutorial-done', 'coop', 'full-house', 'rep-50', 'rep-90', 'millionaire', 'stage-3', 'stage-6', 'stage-9',
   'stage-12', 'career-done', 'research-all', 'clean-week', 'the-hall', 'ten-contracts', 'storage-100',
+  'second-site', 'robot-swap', 'geo-saved',
 ] as const;
 
 /** Names and descriptions of the achievements; the same data goes into toki.json. */

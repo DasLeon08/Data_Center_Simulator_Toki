@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, C, PDU_LEVELS, RACK, roomAt, unitsOf, type SimEvent, type SimState } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, C, PDU_LEVELS, RACK, SITES, SITE_IDS, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
@@ -251,6 +251,20 @@ export class Game {
     this.session?.send({ c: 'drop', x, z, r: p.yaw });
   }
 
+  /** Drives to the other site: the player stands at its entrance at once, the camera jumps along. */
+  travel(to: SiteId) {
+    const ses = this.session;
+    if (!ses) return;
+    // The command goes first, so the simulation still sees the player at the exit; then the player stands at the other one.
+    ses.send({ c: 'travel' });
+    const a = SITES[to].arrive;
+    this.player.x = a.x; this.player.z = a.z;
+    this.player.facing = 'right';
+    this.snap = true;
+    this.sentPos = '';
+    audio.play('click', 0.5);
+  }
+
   /** Marks a spot for the others: where the mouse points, else a little ahead of the player. */
   private ping() {
     const ses = this.session;
@@ -287,9 +301,14 @@ export class Game {
     const q: Record<string, string | number> = { ...p };
     if (typeof q.room === 'string') q.room = t('room.' + q.room);
     if (key === 't.researchDone' && typeof q.r === 'string') q.r = t('res.' + q.r);
-    else if (typeof q.r === 'string') q.r = rackLabel(q.r);
+    else if (typeof q.r === 'string' && !key.startsWith('t.robot')) q.r = rackLabel(q.r);
+    if (typeof q.p === 'string' && key.startsWith('t.robot')) q.p = t('rk.' + q.p);
     if (typeof q.n === 'number' && /^t\.(breach|lost|completed|cancelled)$/.test(key)) q.n = fmtMoney(q.n);
-    return hasKey(key) ? t(key, q) : t('r.generic');
+    // With two sites, a message about power says which one it means.
+    let site = '';
+    if (typeof q.site === 'string') q.site = site = t('site.' + q.site);
+    const text = hasKey(key) ? t(key, q) : t('r.generic');
+    return site && this.session?.state.rooms.dc2?.owned && !text.includes(site) ? site + ': ' + text : text;
   }
 
   /** Reports an achievement to Toki and shows it. Toki ignores repeats. */
@@ -368,7 +387,7 @@ export class Game {
       this.promptTimer -= dt;
       if (this.promptTimer <= 0) { this.promptTimer = 0.08; this.refreshPrompt(); }
       this.gfx.view.frame(s, ses.me, dt);
-      this.gfx.setMood(s.infra.grid ? 1 : 0, dt);
+      this.gfx.setMood(s.power[siteAt(this.player.x)].grid ? 1 : 0, dt);
       this.gfx.render(s, ses.me, { x: this.player.x, z: this.player.z, facing: this.player.facing, step: this.player.step }, this.now);
       if (this.rack && !busy) {
         const rack = s.racks[this.rack.id];
@@ -387,7 +406,7 @@ export class Game {
         const heat = room ? s.rooms[room.id]?.heat ?? 0 : 0;
         audio.setFan(Math.min(1, heat / 4000) * 0.8 + (heat > 0 ? 0.2 : 0));
         // A quiet repeating alarm while something is acutely wrong.
-        const acute = !s.infra.grid || Object.values(s.rooms).some((r) => r.owned && r.temp >= C.T_THROTTLE) || Object.values(s.incidents).some((i) => i.k === 'ddos' && i.ph === 1 && !i.scrub && !s.infra.ddosSub);
+        const acute = SITE_IDS.some((id) => !s.power[id].grid && (id === 'hq' || !!s.rooms.dc2?.owned)) || Object.values(s.rooms).some((r) => r.owned && r.temp >= C.T_THROTTLE) || Object.values(s.incidents).some((i) => i.k === 'ddos' && i.ph === 1 && !i.scrub && !s.infra.ddosSub);
         if (acute && this.now - this.lastAlarm > 6 && !paused) { this.lastAlarm = this.now; audio.play('alarm', 0.35); }
       }
       for (const f of this.onFrame) f(dt);

@@ -1,10 +1,10 @@
 // The part of the world that stands still: floors, walls, doors, signs and the furniture of the first room.
 // It is painted once into a large picture and only painted again when a room is bought or the language changes.
-import { COOL_LEVELS, DOORS, FIX, ROOM, ROOMS, UPS_LEVELS, face, type Box, type DoorDef, type RoomDef, type SimState } from '@dcs/shared';
+import { COOL_LEVELS, DOORS, FIX, ROOM, ROOMS, SITES, UPS_LEVELS, face, type Box, type DoorDef, type RoomDef, type SimState, type SiteId } from '@dcs/shared';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { R, frame, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
-import { BENCH, OX, OY, ROUTER, S, TERMINAL, UPS, UPS_SPOT, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, coolerRect, doorsOn, lamps, northSegs, onFloor, rackRows, sidesOf, wx, wy } from './geo';
+import { BENCH, FIBER, OX, OY, ROUTER, S, SHELF, TERMINAL, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, coolerRect, dockRect, doorsOn, exitRect, lamps, northSegs, onFloor, rackRows, sidesOf, upsRect, upsSpot, wx, wy } from './geo';
 import { LED, PAL, roomColor } from './pal';
 
 /** Something that stands on the floor and can hide a player behind it. It is painted in order with the moving things. */
@@ -80,7 +80,8 @@ export class Scene {
   sync(s: SimState): boolean {
     const owned = ROOMS.filter((r) => s.rooms[r.id]?.owned).map((r) => r.id);
     // The door signs carry text, so a change of language paints the rooms again too.
-    const sig = owned.join(',') + '|' + (s.infra.ups > 0 ? 1 : 0) + '|' + settings.lang;
+    const robots = s.research.done.includes('robots') || Object.keys(s.robots).length > 0;
+    const sig = owned.join(',') + '|' + (s.power.hq.ups > 0 ? 1 : 0) + (s.power.dc2.ups > 0 ? 1 : 0) + '|' + robots + '|' + settings.lang;
     if (sig === this.sig) return false;
     this.sig = sig;
     this.paint(s, (id) => owned.includes(id as never));
@@ -110,7 +111,98 @@ export class Scene {
     for (const d of DOORS) if (owned(d.a) || owned(d.b)) this.door(g, d, owned);
     for (const r of rooms) this.signs(g, r);
     if (owned('closet')) this.closet(g, s);
+    if (owned('dc2')) { this.site2(g, s); this.exitSign(g, 'hq'); }
+    if (s.research.done.includes('robots') || Object.keys(s.robots).length) {
+      this.dock(g, 'hq');
+      if (owned('dc2')) this.dock(g, 'dc2');
+    }
     for (const r of rooms) for (const c of r.coolers) this.cooler(g, r, c);
+  }
+
+  /** The second site: its entrance from the street, the spare parts cabinet, the end of the fiber line and the UPS. */
+  private site2(g: G, s: SimState) {
+    // Entrance: a steel door in the west wall, with the way to the street marked on the floor.
+    const e = exitRect('dc2'), x = wx(46);
+    R(g, PAL.steelLo, x - H, e.y, WALL_T, e.h);
+    R(g, PAL.steel, x - H, e.y + Math.round(e.h / 2) - 1, WALL_T, 2);
+    R(g, PAL.rack, x - H - 1, e.y - 2, WALL_T + 2, 2); R(g, PAL.rack, x - H - 1, e.y + e.h, WALL_T + 2, 2);
+    for (let y = e.y; y < e.y + e.h; y += 10) R(g, PAL.stripe, x + H + 2, y, 2, 5);
+    this.exitSign(g, 'dc2');
+    // Spare parts cabinet: steel, with drawers and their labels.
+    const c = SHELF;
+    R(g, 'rgba(0,0,0,0.3)', c.x - 1, c.y + c.h - 1, c.w + 2, 2);
+    frame(g, c.x, c.y, c.w, c.h, '#4a5560', '#232a31');
+    R(g, '#5d6a77', c.x + 1, c.y + 1, c.w - 2, 1);
+    const bins = ['#d9534f', '#f0ad4e', '#5bc0de', '#5cb85c'];
+    for (let i = 0; i < 8; i++) {
+      const bx = c.x + 4 + (i % 4) * Math.floor((c.w - 6) / 4), by = c.y + 5 + Math.floor(i / 4) * 12, bw = Math.floor((c.w - 6) / 4) - 2;
+      R(g, '#323b44', bx, by, bw, 9); R(g, bins[i % 4], bx + 2, by + 2, bw - 4, 2); R(g, PAL.steel, bx + Math.floor(bw / 2) - 2, by + 6, 4, 1);
+    }
+    R(g, '#2b333b', c.x + 2, c.y + 30, c.w - 4, c.h - 32);
+    // The fiber panel on the wall: where the line from the headquarters ends.
+    const f = FIBER;
+    frame(g, f.x, f.y, f.w, f.h, '#24313d', '#121a22');
+    tiny(g, settings.lang === 'de' ? 'GLAS' : 'FIBR', f.x + 3, f.y + 3, '#c4b5fd');
+    for (let i = 0; i < 6; i++) R(g, PAL.hole, f.x + 3 + i * 4, f.y + 12, 3, 3);
+    R(g, '#a78bfa', f.x + f.w - 4, f.y + f.h, 2, 6);
+    this.props.push({ sortY: 0, draw: (g2, st, now) => {
+      const cut = st.infra.fiberCut, on = Math.floor(now * 2.5) % 2 === 0;
+      R(g2, cut ? (on ? LED.red : LED.off) : LED.green, f.x + f.w - 6, f.y + 4, 2, 2);
+    } });
+    this.ups(g, s, 'dc2');
+  }
+
+  /** A sign beside the door to the street that names the other site. */
+  private exitSign(g: G, site: SiteId) {
+    const e = exitRect(site), name = t(site === 'hq' ? 'site.toDc2' : 'site.toHq');
+    plate(g, name, e.x + 10, e.y - 12, roomColor(site === 'hq' ? 'dc2' : 'closet'));
+  }
+
+  /** The charging station of the robots: a low cabinet with a lamp, and their parking places marked on the floor. */
+  private dock(g: G, site: SiteId) {
+    const d = dockRect(site);
+    for (const b of SITES[site].bays) {
+      const bx = wx(b.x) - 9, by = wy(b.z) - 7;
+      for (let i = 0; i < 18; i += 4) { R(g, PAL.stripe, bx + i, by, 2, 1); R(g, PAL.stripe, bx + i, by + 13, 2, 1); }
+      for (let i = 0; i < 14; i += 4) { R(g, PAL.stripe, bx, by + i, 1, 2); R(g, PAL.stripe, bx + 17, by + i, 1, 2); }
+    }
+    R(g, 'rgba(0,0,0,0.3)', d.x - 1, d.y + d.h - 1, d.w + 2, 2);
+    frame(g, d.x, d.y, d.w, d.h, '#3b4652', '#1a2027');
+    R(g, '#4f5d6b', d.x + 1, d.y + 1, d.w - 2, 1);
+    for (let i = 0; i < SITES[site].bays.length; i++) {
+      const px = wx(SITES[site].bays[i].x) - 5;
+      R(g, '#1a2027', px, d.y + 4, 10, 6); R(g, '#facc15', px + 4, d.y + 5, 2, 4);
+    }
+    tiny(g, 'ROBO', d.x + 3, d.y + d.h - 8, '#9fb3c8');
+  }
+
+  /** A UPS: its marked place while there is none, else the cabinet (painted with the moving things). */
+  private ups(g: G, s: SimState, site: SiteId) {
+    if (s.power[site].ups <= 0) {
+      const u = upsSpot(site);
+      for (let x = 0; x < u.w; x += 6) { R(g, PAL.stripe, u.x + x, u.y, 3, 1); R(g, PAL.stripe, u.x + x, u.y + u.h - 1, 3, 1); }
+      for (let y = 0; y < u.h; y += 6) { R(g, PAL.stripe, u.x, u.y + y, 1, 3); R(g, PAL.stripe, u.x + u.w - 1, u.y + y, 1, 3); }
+      const label = settings.lang === 'de' ? 'USV' : 'UPS';
+      tiny(g, label, u.x + Math.round((u.w - tinyW(label)) / 2), u.y + Math.round(u.h / 2) - 2, '#8a6d12');
+      return;
+    }
+    const u = upsRect(site);
+    this.props.push({
+      sortY: u.y + u.h, draw: (g2, st) => {
+        const pw = st.power[site];
+        R(g2, 'rgba(0,0,0,0.3)', u.x - 1, u.y + u.h - 1, u.w + 2, 2);
+        R(g2, '#3a424b', u.x, u.y, u.w, 20); R(g2, '#4b545e', u.x, u.y, u.w, 1);
+        for (let i = 0; i < 4; i++) R(g2, '#262c33', u.x + 4, u.y + 4 + i * 4, u.w - 8, 2);
+        R(g2, '#2a3037', u.x, u.y + 20, u.w, u.h - 20); R(g2, '#1d2228', u.x, u.y + u.h - 2, u.w, 2);
+        const cap = UPS_LEVELS[pw.ups]?.wm ?? 1, lvl = Math.max(0, Math.min(1, pw.upsWm / Math.max(1, cap)));
+        // Charge gauge and the state light: mains, on battery, tripped.
+        R(g2, PAL.hole, u.x + 4, u.y + 25, u.w - 8, 6);
+        const bars = Math.round(lvl * 5);
+        for (let i = 0; i < 5; i++) R(g2, i < bars ? (lvl < 0.25 ? LED.red : !pw.grid ? LED.amber : LED.green) : '#1d2228', u.x + 5 + i * 4, u.y + 26, 3, 4);
+        R(g2, pw.upsTrip ? LED.red : pw.grid ? LED.green : LED.amber, u.x + u.w - 6, u.y + 35, 2, 2);
+        tiny(g2, settings.lang === 'de' ? 'USV' : 'UPS', u.x + 4, u.y + 34, PAL.dim);
+      },
+    });
   }
 
   /** The yellow line in front of every row of racks. */
@@ -232,31 +324,7 @@ export class Scene {
     for (let i = 0; i < 4; i++) R(g, i < 3 ? LED.green : LED.blue, r.x + 17 + i * 2, r.y + 4);
     for (let i = 0; i < 12; i++) R(g, PAL.hole, r.x + 2 + i * 2, r.y + 11);
     R(g, '#facc15', r.x + r.w - 3, r.y + r.h, 1, 3);
-    // UPS: its marked place while there is none, else the cabinet (painted with the moving things).
-    if (s.infra.ups <= 0) {
-      const u = UPS_SPOT;
-      for (let x = 0; x < u.w; x += 6) { R(g, PAL.stripe, u.x + x, u.y, 3, 1); R(g, PAL.stripe, u.x + x, u.y + u.h - 1, 3, 1); }
-      for (let y = 0; y < u.h; y += 6) { R(g, PAL.stripe, u.x, u.y + y, 1, 3); R(g, PAL.stripe, u.x + u.w - 1, u.y + y, 1, 3); }
-      const label = settings.lang === 'de' ? 'USV' : 'UPS';
-      tiny(g, label, u.x + Math.round((u.w - tinyW(label)) / 2), u.y + Math.round(u.h / 2) - 2, '#8a6d12');
-    } else {
-      const u = UPS;
-      this.props.push({
-        sortY: u.y + u.h, draw: (g2, st) => {
-          R(g2, 'rgba(0,0,0,0.3)', u.x - 1, u.y + u.h - 1, u.w + 2, 2);
-          R(g2, '#3a424b', u.x, u.y, u.w, 20); R(g2, '#4b545e', u.x, u.y, u.w, 1);
-          for (let i = 0; i < 4; i++) R(g2, '#262c33', u.x + 4, u.y + 4 + i * 4, u.w - 8, 2);
-          R(g2, '#2a3037', u.x, u.y + 20, u.w, u.h - 20); R(g2, '#1d2228', u.x, u.y + u.h - 2, u.w, 2);
-          const cap = UPS_LEVELS[st.infra.ups]?.wm ?? 1, lvl = Math.max(0, Math.min(1, st.infra.upsWm / Math.max(1, cap)));
-          // Charge gauge and the state light: mains, on battery, tripped.
-          R(g2, PAL.hole, u.x + 4, u.y + 25, u.w - 8, 6);
-          const bars = Math.round(lvl * 5);
-          for (let i = 0; i < 5; i++) R(g2, i < bars ? (lvl < 0.25 ? LED.red : !st.infra.grid ? LED.amber : LED.green) : '#1d2228', u.x + 5 + i * 4, u.y + 26, 3, 4);
-          R(g2, st.infra.upsTrip ? LED.red : st.infra.grid ? LED.green : LED.amber, u.x + u.w - 6, u.y + 35, 2, 2);
-          tiny(g2, settings.lang === 'de' ? 'USV' : 'UPS', u.x + 4, u.y + 34, PAL.dim);
-        },
-      });
-    }
+    this.ups(g, s, 'hq');
   }
 
   private cooler(g: G, room: RoomDef, c: Box) {

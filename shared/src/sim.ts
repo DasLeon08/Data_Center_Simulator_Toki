@@ -1,16 +1,18 @@
 // The authoritative simulation. It runs unchanged in the browser (solo) and on the server (co-op).
 import { canInstall, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, unmetShared } from './build';
 import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
-import { C, COOL_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, partOf } from './catalog';
+import { C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, partOf } from './catalog';
 import { makeOffer, rnd } from './gen';
-import type { Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Player, Req, RoomId, Server, SimEvent, SimState, ToastLevel } from './types';
-import { FIX, RACK, ROOM, ROOMS, devPos, rackDef, rackId, roomAt, unitsOf, type Vec3 } from './world';
+import { findPath, workSpot } from './path';
+import type { Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
+import { FIX, FIX2, RACK, ROOM, ROOMS, SITES, SITE_IDS, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length < 64;
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const emptyLedger = (day: number): Ledger => ({ day, inc: 0, power: 0, rent: 0, fees: 0, pen: 0, buy: 0 });
+export const newPower = (): Power => ({ ups: 0, upsWm: 0, upsOv: 0, upsTrip: false, grid: true, load: 0, itLoad: 0 });
 
 function newServer(id: string, caseId: string, loc: Server['loc']): Server {
   return {
@@ -38,11 +40,12 @@ export function newGame(o: NewGameOpts): SimState {
     ach: [],
     inv: {},
     research: { done: [], cur: null },
-    infra: { uplink: 0, ups: 0, upsWm: 0, upsOv: 0, upsTrip: false, grid: true, ddosSub: false, wan: 0, load: 0, itLoad: 0 },
+    infra: { uplink: 0, ddosSub: false, wan: 0, fiber: 0, fiber2: false, fiberCut: false, fiberUse: 0 },
+    power: { hq: newPower(), dc2: newPower() },
     nextInc: 8 * 60 + 600,
     nextOffer: 8 * 60 + 5,
     rate: 0,
-    rooms: {}, racks: {}, servers: {}, switches: {}, items: {}, cables: {}, offers: {}, contracts: {}, incidents: {}, orders: {}, players: {},
+    rooms: {}, racks: {}, servers: {}, switches: {}, items: {}, cables: {}, offers: {}, contracts: {}, incidents: {}, orders: {}, robots: {}, players: {},
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
   const rk = rackId('closet', 0);
@@ -71,7 +74,18 @@ export const maxLoan = (s: SimState) => 2000 * Math.max(1, Math.min(s.stage, LAS
 export const costFactor = (s: SimState) => (s.mode === 'tutorial' ? 0 : s.diff === 3 ? 1.25 : s.diff <= 1 ? 0.8 : 1);
 export const slaBudget = (sla: number) => (1 - sla) * C.SLA_WINDOW;
 export const availability = (c: Contract) => 1 - c.D / C.SLA_WINDOW;
-export const upsRuntime = (s: SimState) => (s.infra.itLoad > 0 ? s.infra.upsWm / s.infra.itLoad : Infinity);
+export const upsRuntime = (s: SimState, site: SiteId = 'hq') => { const p = s.power[site]; return p.itLoad > 0 ? p.upsWm / p.itLoad : Infinity; };
+/** Total electrical load of all sites. */
+/** Bandwidth of the fiber to the second site right now: a cut halves it with a second route, else cuts it off. */
+export function fiberMbps(s: SimState): number {
+  const f = s.infra;
+  if (!f.fiber || !hasSite2(s)) return 0;
+  const m = FIBER_LEVELS[f.fiber]?.mbps ?? 0;
+  return f.fiberCut ? (f.fiber2 ? m / 2 : 0) : m;
+}
+/** True while a contract waits for a server: a geo-redundant one wants one in each city. */
+export const needsServer = (c: Contract) => (c.geo ? !c.server || !c.server2 : !c.server);
+export const totalLoad = (s: SimState) => SITE_IDS.reduce((a, id) => a + (s.power[id]?.load ?? 0), 0);
 
 export class Sim {
   s: SimState;
@@ -113,6 +127,10 @@ export class Sim {
   private atServer(pl: Player, sv: Server): boolean {
     return this.has('ipmi') || this.near(pl, devPos(this.s, sv.id));
   }
+  /** The stock of parts is reached at the workbench and at the spare parts cabinet of the second site. */
+  private atStock(pl: Player): boolean {
+    return this.near(pl, FIX.bench) || (hasSite2(this.s) && this.near(pl, FIX2.shelf));
+  }
   private cablesOf(dev: string): Cable[] {
     return Object.values(this.s.cables).filter((c) => c.a.d === dev || c.b?.d === dev);
   }
@@ -127,6 +145,7 @@ export class Sim {
   portCap(dev: string, k: 'pwr' | 'net'): number {
     const s = this.s;
     if (dev === 'router') return k === 'net' ? UPLINK_LEVELS[s.infra.uplink].ports : 0;
+    if (dev === 'fiber') return k === 'net' ? FIBER_LEVELS[s.infra.fiber]?.ports ?? 0 : 0;
     if (dev.startsWith('pdu:')) { const r = s.racks[dev.slice(4)]; return r && k === 'pwr' ? PDU_LEVELS[r.pdu].outlets : 0; }
     const sv = s.servers[dev];
     if (sv) return sv.loc.t !== 'rack' ? 0 : k === 'pwr' ? 1 : sv.nic ? 1 : 0;
@@ -161,8 +180,8 @@ export class Sim {
     for (let d = 0; d <= RACK.units; d++) { if (ok(want - d)) return want - d; if (ok(want + d)) return want + d; }
     return -1;
   }
-  private supply(): boolean {
-    const f = this.s.infra;
+  private supply(site: SiteId): boolean {
+    const f = this.s.power[site];
     return f.grid || (f.ups > 0 && f.upsWm > 0 && !f.upsTrip);
   }
   private feedOf(dev: string): string | null {
@@ -175,7 +194,7 @@ export class Sim {
   private powered(dev: string): boolean {
     const rk = this.feedOf(dev);
     const rack = rk ? this.s.racks[rk] : null;
-    return !!rack && !rack.trip && this.supply();
+    return !!rack && !rack.trip && this.supply(rackSite(rack.id));
   }
   private hasBackup(): boolean {
     return Object.values(this.s.servers).some((v) => v.svc === 'backup' && v.pw === 'on' && v.online && !v.lost);
@@ -217,14 +236,26 @@ export class Sim {
     return res;
   }
   private unassign(sv: Server) {
-    for (const id of sv.contracts) { const c = this.s.contracts[id]; if (c) c.server = null; }
+    for (const id of sv.contracts) {
+      const c = this.s.contracts[id];
+      if (c?.server === sv.id) c.server = null;
+      if (c?.server2 === sv.id) c.server2 = null;
+    }
     sv.contracts = [];
   }
-  /** Takes a contract off its server. */
-  private detach(c: Contract) {
-    const sv = c.server ? this.s.servers[c.server] : null;
-    if (sv) sv.contracts = sv.contracts.filter((id) => id !== c.id);
-    c.server = null;
+  /** Takes a contract off its servers, or off just one of them. */
+  private detach(c: Contract, only?: string) {
+    for (const k of ['server', 'server2'] as const) {
+      const id = c[k];
+      if (!id || (only && id !== only)) continue;
+      const sv = this.s.servers[id];
+      if (sv) sv.contracts = sv.contracts.filter((x) => x !== c.id);
+      c[k] = null;
+    }
+  }
+  /** Which of its two places a geo-redundant contract would take on a server: one per site. */
+  private geoSlot(sv: Server): 'server' | 'server2' {
+    return siteOf(this.s, sv.id) === 'dc2' ? 'server2' : 'server';
   }
   /** Requirements of the contracts a server serves, without `except`. */
   private reqsOn(sv: Server, except?: string): Req[] {
@@ -266,7 +297,7 @@ export class Sim {
     const h = p.hold;
     if (!h) return;
     const room = roomAt(p.x, p.z);
-    const at = room && this.s.rooms[room.id].owned ? { x: p.x, z: p.z } : FIX.spawn;
+    const at = room && this.s.rooms[room.id].owned ? { x: p.x, z: p.z } : SITES[siteAt(p.x)].arrive;
     const loc = { t: 'floor' as const, x: r2(at.x), z: r2(at.z), r: 0 };
     if (h.k === 'server' && this.s.servers[h.id]) this.s.servers[h.id].loc = loc;
     if (h.k === 'item' && this.s.items[h.id]) this.s.items[h.id].loc = loc;
@@ -298,7 +329,7 @@ export class Sim {
     switch (cmd.c) {
       case 'move': {
         if (!num(cmd.x) || !num(cmd.z) || !num(cmd.yaw) || !num(cmd.pitch)) return;
-        pl.x = r2(Math.max(-2, Math.min(32, cmd.x))); pl.z = r2(Math.max(-2, Math.min(24, cmd.z)));
+        pl.x = r2(Math.max(-2, Math.min(62, cmd.x))); pl.z = r2(Math.max(-2, Math.min(24, cmd.z)));
         pl.yaw = r2(cmd.yaw); pl.pitch = r2(cmd.pitch);
         return;
       }
@@ -359,7 +390,7 @@ export class Sim {
       case 'unpack': {
         const h = pl.hold;
         if (!h || h.k !== 'item') return 'nothing_to_unpack';
-        if (!this.near(pl, FIX.bench)) return 'too_far';
+        if (!this.atStock(pl)) return 'too_far';
         const it = s.items[h.id];
         if (it.kind === 'crate') for (const [p, n] of Object.entries(it.parts ?? {})) s.inv[p] = (s.inv[p] ?? 0) + n;
         else if (it.part) s.inv[it.part] = (s.inv[it.part] ?? 0) + 1;
@@ -461,7 +492,7 @@ export class Sim {
         const p = PARTS[cmd.part];
         if (!p || !['disk', 'psu', 'fan', 'switch'].includes(p.kind)) return 'no_part';
         if (!(s.inv[cmd.part] > 0)) return 'no_part';
-        if (!this.near(pl, FIX.bench)) return 'too_far';
+        if (!this.atStock(pl)) return 'too_far';
         s.inv[cmd.part]--;
         const id = this.nid('i');
         s.items[id] = { id, kind: 'part', part: p.id, loc: { t: 'hand', p: pl.id } };
@@ -522,9 +553,11 @@ export class Sim {
           if (!pdu || dev.startsWith('pdu:')) return 'pwr_needs_pdu';
           if (this.rackOfDev(dev) !== pdu.slice(4)) return 'cable_short';
         } else {
-          const kind = (d: string) => (d === 'router' ? 'R' : s.servers[d] ? 'S' : 'W');
+          const kind = (d: string) => (d === 'router' || d === 'fiber' ? 'R' : s.servers[d] ? 'S' : 'W');
           const pair = kind(a) + kind(b);
           if (pair === 'SS' || pair === 'RR') return 'bad_link';
+          // Between the sites only the leased fiber carries data.
+          if (siteOf(s, a) !== siteOf(s, b)) return 'other_site';
           if (Object.values(s.cables).some((x) => x.k === 'net' && x.b && ((x.a.d === a && x.b.d === b) || (x.a.d === b && x.b.d === a)))) return 'already_linked';
         }
         const p = this.freePort(b, c.k);
@@ -620,25 +653,8 @@ export class Sim {
         const p = it?.part ? PARTS[it.part] : null;
         if (!sv || !it || !p) return 'need_spare';
         if (!this.near(pl, devPos(s, sv.id))) return 'too_far';
-        if (p.kind === 'fan') {
-          if (!sv.fanBad && !sv.fanWarn) return 'nothing_to_swap';
-          sv.fanBad = false; sv.fanWarn = false;
-        } else if (p.kind === 'psu') {
-          if (sv.psuBad === 0 && !sv.psuWarn && sv.pw !== 'off') return 'nothing_to_swap';
-          sv.psu = p.id; sv.psuBad = 0; sv.psuWarn = false;
-        } else if (p.kind === 'disk') {
-          let i = num(cmd.i) ? Math.floor(cmd.i) : sv.disks.findIndex((d) => d.h === 2);
-          if (i < 0) i = sv.disks.findIndex((d) => d.h === 1);
-          const old = sv.disks[i];
-          const oldP = old ? partOf(old.p, 'disk') : null;
-          if (!old || !oldP || old.h === 0 || old.h === 3) return 'nothing_to_swap';
-          if ((p.dtype === 'nvme') !== (oldP.dtype === 'nvme')) return 'swap_type';
-          if (sv.raid && !sv.lost && p.tb < oldP.tb) return 'swap_small';
-          const live = !!sv.raid && !sv.lost;
-          sv.disks[i] = live ? { p: p.id, h: 3, rb: rebuildTime(p.id) } : { p: p.id, h: 0 };
-          if (live) this.checkArray(sv);
-          if (sv.pw === 'on' && !sv.lost) { s.stats.swaps++; this.ach('hot-swap'); }
-        } else return 'need_spare';
+        const err = this.swapIn(sv, p.id, num(cmd.i) ? Math.floor(cmd.i) : undefined);
+        if (err) return err;
         delete s.items[it.id];
         pl.hold = null;
         this.sfx('click', devPos(s, sv.id));
@@ -673,10 +689,15 @@ export class Sim {
         const sv = o.renew ? s.servers[o.renew] : null;
         s.contracts[id] = {
           id, cust: o.cust, req: o.req, sla: o.sla, pay: o.pay, days: o.days, traffic: o.traffic, tier: o.tier,
-          start: s.time, end: s.time + o.days * C.DAY, server: null, grace: s.time + C.GRACE, D: 0, breach: false, earned: 0, ddos: 1, up: false,
+          start: s.time, end: s.time + o.days * C.DAY, server: null, server2: null, grace: s.time + C.GRACE, D: 0, breach: false, earned: 0, ddos: 1, up: false,
         };
+        if (o.geo) s.contracts[id].geo = true;
         delete s.offers[o.id];
-        if (sv && !unmetShared(sv, o.req, this.reqsOn(sv)).length) { sv.contracts.push(id); s.contracts[id].server = sv.id; }
+        // A renewal stays on the server (or the two servers) that served it so far, if they still fit.
+        for (const [k, sid] of [['server', o.renew], ['server2', o.renew2]] as const) {
+          const v = sid ? s.servers[sid] : null;
+          if (v && !unmetShared(v, o.req, this.reqsOn(v)).length) { v.contracts.push(id); s.contracts[id][k] = v.id; }
+        }
         this.toast('t.accepted', 'good', { c: o.cust });
         this.emit({ e: 'save' });
         return;
@@ -688,15 +709,17 @@ export class Sim {
       case 'assign': {
         const c = s.contracts[cmd.contract];
         if (!c) return 'gone';
-        if (cmd.server === null) { this.detach(c); return; }
+        if (cmd.server === null) { this.detach(c, str(cmd.from) ? cmd.from : undefined); return; }
         const sv = s.servers[cmd.server];
         if (!sv) return 'gone';
-        if (c.server === sv.id) return;
+        if (c.server === sv.id || c.server2 === sv.id) return;
         // A server serves several contracts, as long as each fits and together they fit into its cores, RAM and storage.
         const miss = unmetShared(sv, c.req, this.reqsOn(sv));
         if (miss.length) return 'req_' + miss[0];
-        this.detach(c);
-        c.server = sv.id; sv.contracts.push(c.id);
+        // A geo-redundant contract has one place per site; a normal one moves.
+        const slot = c.geo ? this.geoSlot(sv) : 'server';
+        if (c.geo) { const old = c[slot]; if (old) this.detach(c, old); } else this.detach(c);
+        c[slot] = sv.id; sv.contracts.push(c.id);
         this.toast('t.assigned', 'good', { s: sv.name, c: c.cust });
         return;
       }
@@ -730,6 +753,8 @@ export class Sim {
         this.spend(def.price, 'buy');
         room.owned = true; room.temp = C.T_AMBIENT;
         if (def.id === 'hall') this.ach('the-hall');
+        // The second data center comes with a first fiber line to the headquarters.
+        if (def.id === 'dc2') { s.infra.fiber = Math.max(1, s.infra.fiber); this.ach('second-site'); }
         this.toast('t.roomBought', 'good');
         this.sfx('cash');
         this.emit({ e: 'save' });
@@ -761,13 +786,29 @@ export class Sim {
           this.spend(COOL_LEVELS[next].price, 'buy');
           room.cool = next;
         } else if (cmd.what === 'ups') {
-          const next = s.infra.ups + 1;
+          const site: SiteId = cmd.target === 'dc2' ? 'dc2' : 'hq';
+          if (site === 'dc2' && !hasSite2(s)) return 'bad_choice';
+          const pw = s.power[site];
+          const next = pw.ups + 1;
           if (!UPS_LEVELS[next]) return 'max_level';
           if (next > cap.ups) return 'need_stage';
           if (next >= 3 && !this.has('ups2')) return 'need_research';
           if (UPS_LEVELS[next].price > s.money) return 'no_money';
           this.spend(UPS_LEVELS[next].price, 'buy');
-          s.infra.ups = next; s.infra.upsWm = UPS_LEVELS[next].wm;
+          pw.ups = next; pw.upsWm = UPS_LEVELS[next].wm;
+        } else if (cmd.what === 'fiber') {
+          if (!hasSite2(s)) return 'bad_choice';
+          const next = s.infra.fiber + 1;
+          if (!FIBER_LEVELS[next]) return 'max_level';
+          if (FIBER_LEVELS[next].price > s.money) return 'no_money';
+          this.spend(FIBER_LEVELS[next].price, 'buy');
+          s.infra.fiber = next;
+        } else if (cmd.what === 'fiber2') {
+          if (!hasSite2(s)) return 'bad_choice';
+          if (s.infra.fiber2) return 'max_level';
+          if (FIBER2.price > s.money) return 'no_money';
+          this.spend(FIBER2.price, 'buy');
+          s.infra.fiber2 = true;
         } else if (cmd.what === 'uplink') {
           const next = s.infra.uplink + 1;
           if (!UPLINK_LEVELS[next]) return 'max_level';
@@ -817,6 +858,42 @@ export class Sim {
         this.sfx('click');
         return;
       }
+      case 'travel': {
+        if (!hasSite2(s)) return 'bad_choice';
+        const here = siteAt(pl.x, pl.z);
+        if (!this.near(pl, SITES[here].exit, 1.6)) return 'too_far';
+        // A cable cannot be pulled to another city.
+        if (pl.hold?.k === 'cable') { const c = s.cables[pl.hold.id]; if (c) this.dropCable(c); pl.hold = null; }
+        const to = SITES[here === 'hq' ? 'dc2' : 'hq'].arrive;
+        pl.x = to.x; pl.z = to.z;
+        this.toast(here === 'hq' ? 't.arrivedDc2' : 't.arrivedHq', 'info', undefined, pl.id);
+        return;
+      }
+      case 'buyRobot': {
+        if (!this.has('robots')) return 'need_research';
+        const site: SiteId = cmd.site === 'dc2' ? 'dc2' : 'hq';
+        if (site === 'dc2' && !hasSite2(s)) return 'bad_choice';
+        const mine = Object.values(s.robots).filter((r) => r.site === site);
+        if (mine.length >= C.ROBOTS_PER_SITE) return 'max_level';
+        if (C.ROBOT_PRICE > s.money) return 'no_money';
+        this.spend(C.ROBOT_PRICE, 'buy');
+        const used = new Set(mine.map((r) => r.bay));
+        let bay = 0;
+        while (used.has(bay)) bay++;
+        const at = SITES[site].bays[bay];
+        const id = this.nid('r');
+        const n = Object.keys(s.robots).length + 1;
+        s.robots[id] = { id, name: 'R-' + n, site, bay, x: at.x, z: at.z, f: 0, on: true, task: null, part: null, path: [] };
+        this.sfx('cash');
+        this.emit({ e: 'save' });
+        return;
+      }
+      case 'robot': {
+        const r = s.robots[cmd.id];
+        if (!r) return 'gone';
+        r.on = !!cmd.on;
+        return;
+      }
       case 'loan': {
         const n = num(cmd.n) ? Math.floor(cmd.n) : 0;
         if (n <= 0) return 'bad_choice';
@@ -834,6 +911,31 @@ export class Sim {
       default:
         return 'bad_choice';
     }
+  }
+
+  /** Puts a spare part into a server in place of a broken or warning one. Used by players and robots. */
+  private swapIn(sv: Server, partId: string, at?: number): string | void {
+    const s = this.s, p = PARTS[partId];
+    if (!p) return 'need_spare';
+    if (p.kind === 'fan') {
+      if (!sv.fanBad && !sv.fanWarn) return 'nothing_to_swap';
+      sv.fanBad = false; sv.fanWarn = false;
+    } else if (p.kind === 'psu') {
+      if (sv.psuBad === 0 && !sv.psuWarn && sv.pw !== 'off') return 'nothing_to_swap';
+      sv.psu = p.id; sv.psuBad = 0; sv.psuWarn = false;
+    } else if (p.kind === 'disk') {
+      let i = at ?? sv.disks.findIndex((d) => d.h === 2);
+      if (i < 0) i = sv.disks.findIndex((d) => d.h === 1);
+      const old = sv.disks[i];
+      const oldP = old ? partOf(old.p, 'disk') : null;
+      if (!old || !oldP || old.h === 0 || old.h === 3) return 'nothing_to_swap';
+      if ((p.dtype === 'nvme') !== (oldP.dtype === 'nvme')) return 'swap_type';
+      if (sv.raid && !sv.lost && p.tb < oldP.tb) return 'swap_small';
+      const live = !!sv.raid && !sv.lost;
+      sv.disks[i] = live ? { p: p.id, h: 3, rb: rebuildTime(p.id) } : { p: p.id, h: 0 };
+      if (live) this.checkArray(sv);
+      if (sv.pw === 'on' && !sv.lost) { s.stats.swaps++; this.ach('hot-swap'); }
+    } else return 'need_spare';
   }
 
   private freeBench(want: number): number {
@@ -867,6 +969,7 @@ export class Sim {
     this.stepContracts(dt);
     this.stepCosts(dt);
     this.stepIncidents();
+    this.stepRobots(dt);
     this.stepOffers();
     if (this.tick % 8 === 0) this.stepProgress();
     const day = Math.floor(s.time / C.DAY);
@@ -947,8 +1050,7 @@ export class Sim {
 
   private stepPower(dt: number) {
     const s = this.s;
-    const f = s.infra;
-    const supply = this.supply();
+    const supply = { hq: this.supply('hq'), dc2: this.supply('dc2') };
     const eff = this.has('eff') ? 0.88 : 1;
     const feed = new Map<string, string>();
     for (const c of Object.values(s.cables)) if (c.k === 'pwr' && c.b) {
@@ -956,12 +1058,13 @@ export class Sim {
       feed.set(pdu === c.a.d ? c.b.d : c.a.d, pdu.slice(4));
     }
     for (const r of Object.values(s.racks)) r.load = 0;
-    const live = (dev: string) => { const r = s.racks[feed.get(dev) ?? '']; return !!r && !r.trip && supply; };
+    const live = (dev: string) => { const r = s.racks[feed.get(dev) ?? '']; return !!r && !r.trip && supply[rackSite(r.id)]; };
     for (const sv of Object.values(s.servers)) {
       sv.hasPw = sv.loc.t === 'rack' && live(sv.id);
       if (!sv.hasPw && sv.pw !== 'off') {
         this.hardOff(sv, 't.powerLost');
-        if (!f.grid) for (const inc of Object.values(s.incidents)) if (inc.k === 'outage' && inc.ph === 1) inc.hurt = true;
+        const site = sv.loc.t === 'rack' ? rackSite(sv.loc.rack) : null;
+        if (site && !s.power[site].grid) for (const inc of Object.values(s.incidents)) if (inc.k === 'outage' && inc.ph === 1 && inc.target === site) inc.hurt = true;
       }
       const serving = sv.pw === 'on' && sv.contracts.some((id) => s.contracts[id]?.up);
       sv.draw = sv.hasPw ? serverDraw(sv, sv.pw === 'on' ? (serving ? 1 : 0.2) : sv.pw === 'boot' ? 0.5 : 0.1, eff) : 0;
@@ -971,7 +1074,7 @@ export class Sim {
       sw.hasPw = live(sw.id);
       if (sw.hasPw) s.racks[feed.get(sw.id)!].load += partOf(sw.model, 'switch')?.watts ?? 0;
     }
-    let it = 0;
+    const it: Record<SiteId, number> = { hq: 0, dc2: 0 };
     for (const r of Object.values(s.racks)) {
       const cap = PDU_LEVELS[r.pdu].cap;
       if (r.trip) { r.load = 0; continue; }
@@ -980,31 +1083,41 @@ export class Sim {
         r.ov = r2(r.ov + dt);
         if (r.ov >= C.PDU_TRIP_AFTER) { r.trip = true; r.ov = 0; this.toast('t.pduTrip', 'bad', { r: r.id }); this.sfx('trip'); }
       } else r.ov = 0;
-      it += r.load;
+      it[rackSite(r.id)] += r.load;
     }
-    f.itLoad = Math.round(it);
-    const ups = UPS_LEVELS[f.ups];
-    if (!f.grid) {
-      if (f.ups > 0 && !f.upsTrip && f.upsWm > 0) {
-        f.upsWm = Math.max(0, Math.round(f.upsWm - it * dt));
-        if (it > ups.cap) {
-          if (f.upsOv === 0) this.toast('t.upsOver', 'bad', { t: C.UPS_TRIP_AFTER });
-          f.upsOv = r2(f.upsOv + dt);
-          if (f.upsOv >= C.UPS_TRIP_AFTER) { f.upsTrip = true; this.toast('t.upsTrip', 'bad'); this.sfx('trip'); }
-        } else f.upsOv = 0;
-        if (f.upsWm <= 0) this.toast('t.upsEmpty', 'bad');
+    // Every site has its own grid connection and its own UPS.
+    for (const site of SITE_IDS) {
+      const f = s.power[site];
+      f.itLoad = Math.round(it[site]);
+      const ups = UPS_LEVELS[f.ups];
+      if (!f.grid) {
+        if (f.ups > 0 && !f.upsTrip && f.upsWm > 0) {
+          f.upsWm = Math.max(0, Math.round(f.upsWm - it[site] * dt));
+          if (it[site] > ups.cap) {
+            if (f.upsOv === 0) this.toast('t.upsOver', 'bad', { t: C.UPS_TRIP_AFTER, site });
+            f.upsOv = r2(f.upsOv + dt);
+            if (f.upsOv >= C.UPS_TRIP_AFTER) { f.upsTrip = true; this.toast('t.upsTrip', 'bad', { site }); this.sfx('trip'); }
+          } else f.upsOv = 0;
+          if (f.upsWm <= 0) this.toast('t.upsEmpty', 'bad', { site });
+        }
+      } else {
+        f.upsTrip = false; f.upsOv = 0;
+        if (f.upsWm < ups.wm) f.upsWm = Math.min(ups.wm, Math.round(f.upsWm + ups.cap * 0.6 * dt));
       }
-    } else {
-      f.upsTrip = false; f.upsOv = 0;
-      if (f.upsWm < ups.wm) f.upsWm = Math.min(ups.wm, Math.round(f.upsWm + ups.cap * 0.6 * dt));
     }
   }
+
+  /** Bandwidth of the fiber to the second site right now: a cut halves it with a second route, else cuts it off. */
+  private fiberMbps(): number { return fiberMbps(this.s); }
 
   private stepNetwork() {
     const s = this.s;
     const adj = new Map<string, { to: string; cable: string }[]>();
     const link = (a: string, b: string, cable: string) => { (adj.get(a) ?? adj.set(a, []).get(a)!).push({ to: b, cable }); };
     for (const c of Object.values(s.cables)) if (c.k === 'net' && c.b) { link(c.a.d, c.b.d, c.id); link(c.b.d, c.a.d, c.id); }
+    // The leased fiber joins the network of the second site to the headquarters, and so to the internet.
+    const fiber = this.fiberMbps();
+    if (fiber > 0) { link('router', 'fiber', 'fiber-link'); link('fiber', 'router', 'fiber-link'); }
     const via = new Map<string, { parent: string; cable: string }>();
     const seen = new Set<string>(['router']);
     const queue = ['router'];
@@ -1015,22 +1128,29 @@ export class Sim {
         seen.add(e.to);
         via.set(e.to, { parent: n, cable: e.cable });
         const sw = s.switches[e.to];
-        if (sw && sw.hasPw) queue.push(e.to);
+        if ((sw && sw.hasPw) || e.to === 'fiber') queue.push(e.to);
       }
     }
     for (const sw of Object.values(s.switches)) sw.up = sw.hasPw && seen.has(sw.id);
-    const speed = (d: string) => (d === 'router' ? Math.max(1000, UPLINK_LEVELS[s.infra.uplink].mbps) : s.servers[d] ? (partOf(s.servers[d].nic, 'nic')?.mbps ?? 0) : (partOf(s.switches[d]?.model, 'switch')?.mbps ?? 0));
+    const speed = (d: string) => (d === 'router' ? Math.max(1000, UPLINK_LEVELS[s.infra.uplink].mbps) : d === 'fiber' ? fiber : s.servers[d] ? (partOf(s.servers[d].nic, 'nic')?.mbps ?? 0) : (partOf(s.switches[d]?.model, 'switch')?.mbps ?? 0));
     const load = new Map<string, number>();
     const demand = new Map<string, number>();
     let total = 0;
+    for (const sv of Object.values(s.servers)) sv.online = sv.pw === 'on' && !!sv.nic && seen.has(sv.id);
+    // A geo-redundant contract is served from the headquarters while that server is fine; the other one only keeps in sync.
+    const share = (sv: Server, c: Contract) => {
+      if (!c.geo) return 1;
+      const o = s.servers[(sv.id === c.server ? c.server2 : c.server) ?? ''];
+      if (!o || !o.online || !this.ready(o, c)) return 1;
+      return sv.id === c.server ? 1 : C.GEO_SYNC;
+    };
     for (const sv of Object.values(s.servers)) {
-      sv.online = sv.pw === 'on' && !!sv.nic && seen.has(sv.id);
       if (!sv.online) continue;
       // All contracts of a server share its network card and the path to the router.
       let d = 0;
       for (const id of sv.contracts) {
         const c = s.contracts[id];
-        if (c && this.ready(sv, c)) d += c.traffic * (c.ddos > 1 && !sv.thr ? c.ddos : 1);
+        if (c && this.ready(sv, c)) d += c.traffic * (c.ddos > 1 && !sv.thr ? c.ddos : 1) * share(sv, c);
       }
       if (!d) continue;
       demand.set(sv.id, d);
@@ -1039,6 +1159,7 @@ export class Sim {
     }
     const wanF = total > 0 ? Math.min(1, UPLINK_LEVELS[s.infra.uplink].mbps / total) : 1;
     s.infra.wan = Math.round(total);
+    s.infra.fiberUse = Math.round(load.get('fiber-link') ?? 0);
     for (const sv of Object.values(s.servers)) {
       let nf = wanF;
       if (demand.has(sv.id)) for (let n = sv.id; via.has(n); n = via.get(n)!.parent) {
@@ -1067,7 +1188,7 @@ export class Sim {
     const heat: Record<string, number> = {};
     for (const sv of Object.values(s.servers)) if (sv.loc.t === 'rack' && sv.draw) { const r = s.racks[sv.loc.rack]; if (r) heat[r.room] = (heat[r.room] ?? 0) + sv.draw; }
     for (const sw of Object.values(s.switches)) if (sw.hasPw) { const r = s.racks[sw.rack]; if (r) heat[r.room] = (heat[r.room] ?? 0) + (partOf(sw.model, 'switch')?.watts ?? 0); }
-    let coolEl = 0;
+    const coolEl: Record<SiteId, number> = { hq: 0, dc2: 0 };
     for (const room of Object.values(s.rooms)) {
       if (!room.owned) continue;
       const def = ROOM[room.id];
@@ -1075,9 +1196,9 @@ export class Sim {
       if (room.coolBad === 3) { room.fix = r2(room.fix - dt); if (room.fix <= 0) { room.coolBad = 0; room.fix = 0; this.toast('t.coolFixed', 'good'); } }
       let cap = COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1);
       if (room.coolBad >= 2) cap = 0;
-      else if (!s.infra.grid) cap *= C.COOL_EMERGENCY;
+      else if (!s.power[def.site].grid) cap *= C.COOL_EMERGENCY;
       const cool = Math.min(cap, Math.max(0, h + (room.temp - C.T_AMBIENT) * def.loss * 5));
-      coolEl += cool / C.COP;
+      coolEl[def.site] += cool / C.COP;
       const dT = ((h - cool - (room.temp - C.T_AMBIENT) * def.loss) / (def.cth + h * C.CTH_PER_W)) * dt;
       room.temp = Math.round(Math.max(10, Math.min(90, room.temp + dT)) * 1000) / 1000;
       room.heat = Math.round(h);
@@ -1085,7 +1206,7 @@ export class Sim {
       if (hot && !this.warned.has('hot:' + room.id)) { this.warned.add('hot:' + room.id); this.toast('t.roomHot', 'warn', { room: room.id, t: Math.round(room.temp) }); this.sfx('alarm'); }
       if (!hot && room.temp < 29) this.warned.delete('hot:' + room.id);
     }
-    s.infra.load = Math.round(s.infra.itLoad + (s.infra.grid ? coolEl : 0));
+    for (const site of SITE_IDS) { const p = s.power[site]; p.load = Math.round(p.itLoad + (p.grid ? coolEl[site] : 0)); }
     for (const sv of Object.values(s.servers)) {
       const rack = sv.loc.t === 'rack' ? s.racks[sv.loc.rack] : null;
       const base = rack ? s.rooms[rack.room].temp : C.T_AMBIENT;
@@ -1101,7 +1222,7 @@ export class Sim {
     const s = this.s;
     let rate = 0;
     const decay = Math.exp(-dt / C.SLA_WINDOW);
-    // Quality per contract; a server shows the worst of its contracts.
+    // Quality per contract and server; a server shows the worst of its contracts.
     const quality = new Map<string, number>();
     for (const sv of Object.values(s.servers)) {
       if (sv.contracts.some((id) => !s.contracts[id])) sv.contracts = sv.contracts.filter((id) => s.contracts[id]);
@@ -1110,16 +1231,25 @@ export class Sim {
         const c = s.contracts[id];
         let q = 0;
         if (sv.online && this.ready(sv, c)) q = r2(Math.min(sv.nf, sv.temp >= C.T_THROTTLE ? 0.6 : 1, sv.thr && c.ddos > 1 ? 0.6 : 1));
-        quality.set(id, q);
+        quality.set(sv.id + '|' + id, q);
         worst = Math.min(worst, q);
       }
       sv.q = r2(worst);
     }
     for (const c of Object.values(s.contracts)) {
-      const sv = c.server ? s.servers[c.server] : null;
-      if (c.server && !sv?.contracts.includes(c.id)) c.server = null;
-      const q = c.server ? quality.get(c.id) ?? 0 : 0;
+      for (const k of ['server', 'server2'] as const) if (c[k] && !s.servers[c[k]!]?.contracts.includes(c.id)) c[k] = null;
+      const q1 = c.server ? quality.get(c.server + '|' + c.id) ?? 0 : 0;
+      let q = q1;
       const wasUp = c.up;
+      if (c.geo) {
+        // Either server can carry the customer alone; with only one of them the contract is not redundant and pays less.
+        const q2 = c.server2 ? quality.get(c.server2 + '|' + c.id) ?? 0 : 0;
+        q = c.server && c.server2 ? Math.max(q1, q2) : Math.min(Math.max(q1, q2), C.GEO_SINGLE);
+        if (wasUp && c.server && c.server2 && Math.max(q1, q2) >= 0.9 && Math.min(q1, q2) === 0) {
+          const down = s.servers[q1 === 0 ? c.server : c.server2];
+          if (down && !down.online) this.ach('geo-saved');
+        }
+      }
       c.up = q >= 0.5;
       if (c.up && !wasUp) { this.ach('first-contract'); c.grace = 0; }
       if (q > 0) {
@@ -1159,13 +1289,14 @@ export class Sim {
         const bonus = Math.round(c.pay * 24 * c.days * 0.08);
         s.money += bonus; s.ledger.inc += bonus; s.stats.earned += bonus; s.stats.done++;
         if (!c.breach) s.rep = Math.min(100, s.rep + 1 + c.tier * 0.4);
-        const server = c.server;
+        const server = c.server, server2 = c.server2;
         this.endContract(c);
         this.toast('t.completed', 'good', { c: c.cust, n: bonus });
         this.sfx('good');
         if (!c.breach && s.mode !== 'tutorial') {
           const id = this.nid('o');
           s.offers[id] = { id, cust: c.cust, req: c.req, sla: c.sla, pay: Math.round(c.pay * 1.06), days: c.days, traffic: c.traffic, exp: s.time + 600, tier: c.tier, renew: server ?? undefined };
+          if (c.geo) { s.offers[id].geo = true; if (server2) s.offers[id].renew2 = server2; }
         }
         this.emit({ e: 'save' });
       }
@@ -1183,11 +1314,14 @@ export class Sim {
     const s = this.s;
     const f = costFactor(s);
     if (!f) return;
-    const power = (s.infra.load / 1000) * (C.KWH / 60) * dt * f;
+    const power = (totalLoad(s) / 1000) * (C.KWH / 60) * dt * f;
     let rent = 0;
     for (const r of Object.values(s.rooms)) if (r.owned) rent += ROOM[r.id].rent;
     rent = (rent / C.DAY) * dt * f;
-    const fees = ((UPLINK_LEVELS[s.infra.uplink].fee + (s.infra.ddosSub ? C.DDOS_SUB_FEE : 0)) / C.DAY) * dt * f;
+    const site2 = hasSite2(s);
+    const fiber = site2 ? (FIBER_LEVELS[s.infra.fiber]?.fee ?? 0) + (s.infra.fiber2 ? FIBER2.fee : 0) : 0;
+    const robots = Object.keys(s.robots).length * C.ROBOT_FEE;
+    const fees = ((UPLINK_LEVELS[s.infra.uplink].fee + (s.infra.ddosSub ? C.DDOS_SUB_FEE : 0) + fiber + robots) / C.DAY) * dt * f;
     s.ledger.power += power; s.ledger.rent += rent; s.ledger.fees += fees;
     s.money = r2(s.money - power - rent - fees);
   }
@@ -1221,7 +1355,8 @@ export class Sim {
       case 'disk': return running.filter((v) => v.disks.some((d) => d.h === 0) && !v.disks.some((d) => d.h === 1)).map((v) => v.id);
       case 'psu': return running.filter((v) => v.psu && !v.psuWarn && v.psuBad === 0).map((v) => v.id);
       case 'fan': return running.filter((v) => !v.fanBad && !v.fanWarn).map((v) => v.id);
-      case 'outage': return s.infra.grid && !busy.size ? ['grid'] : [];
+      case 'outage': return busy.size ? [] : SITE_IDS.filter((id) => (id === 'hq' || hasSite2(s)) && s.power[id].grid);
+      case 'fiber': return hasSite2(s) && s.infra.fiber > 0 && !s.infra.fiberCut && !busy.size ? ['fiber'] : [];
       case 'cooling': return Object.values(s.rooms).filter((r) => r.owned && r.coolBad === 0 && r.heat > 0 && !busy.has(r.id)).map((r) => r.id);
       case 'ddos': return Object.values(s.contracts).filter((c) => c.up && c.req.svc !== 'backup' && c.req.svc !== 'storage' && !busy.has(c.id)).map((c) => c.id);
     }
@@ -1229,12 +1364,12 @@ export class Sim {
 
   private chooseIncident(): IncidentKind | null {
     const s = this.s;
-    const major = (k: IncidentKind) => k === 'outage' || k === 'cooling' || k === 'ddos';
+    const major = (k: IncidentKind) => k === 'outage' || k === 'cooling' || k === 'ddos' || k === 'fiber';
     const active = Object.values(s.incidents);
     const majors = active.filter((i) => major(i.k)).length;
     const minors = active.length - majors;
     const hard = s.diff === 3 ? 1 : 0;
-    const weights: Record<IncidentKind, number> = { disk: 4, psu: 1.5, fan: 2, cooling: 1.3, outage: 1.2, ddos: 1.5 };
+    const weights: Record<IncidentKind, number> = { disk: 4, psu: 1.5, fan: 2, cooling: 1.3, outage: 1.2, ddos: 1.5, fiber: 0.8 };
     const options = faultsEnabled(s).filter((k) => (major(k) ? majors < 1 + hard : minors < 2 + hard) && this.targetsFor(k).length > 0);
     if (!options.length) return null;
     const fresh = options.find((k) => !s.ach.includes('seen:' + k));
@@ -1265,15 +1400,20 @@ export class Sim {
     else if (k === 'outage') {
       // One to a little over three hours: a battery sized for the load bridges it, an overloaded one does not.
       inc.until = inc.at + 60 + Math.round(rnd(s) * (60 + st * 5));
-      this.toast('i.outageWarn', 'warn', { t: warnFor });
+      const pw = s.power[t as SiteId];
+      this.toast(hasSite2(s) ? 'i.outageWarnSite' : 'i.outageWarn', 'warn', { t: warnFor, site: t });
       // Fair warning when the battery cannot carry what is running: there is still time to shut servers down.
-      const ups = UPS_LEVELS[s.infra.ups];
-      if (s.infra.ups > 0 && s.infra.itLoad > ups.cap) this.toast('i.upsSmall', 'bad', { l: Math.round(s.infra.itLoad), c: ups.cap });
-      else if (s.infra.ups === 0) this.toast('i.upsNone', 'warn');
-      if (s.infra.ups > 0) for (const room of Object.values(s.rooms)) {
+      const ups = UPS_LEVELS[pw.ups];
+      if (pw.ups > 0 && pw.itLoad > ups.cap) this.toast('i.upsSmall', 'bad', { l: Math.round(pw.itLoad), c: ups.cap });
+      else if (pw.ups === 0) this.toast('i.upsNone', 'warn');
+      if (pw.ups > 0) for (const room of Object.values(s.rooms)) {
         const cap = COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * C.COOL_EMERGENCY;
-        if (room.owned && room.heat > cap) this.toast('i.coolEmergency', 'warn', { room: room.id, h: room.heat, c: Math.round(cap) });
+        if (room.owned && ROOM[room.id].site === t && room.heat > cap) this.toast('i.coolEmergency', 'warn', { room: room.id, h: room.heat, c: Math.round(cap) });
       }
+    } else if (k === 'fiber') {
+      // Construction work: the line may be dug up. Nothing stops it; a second route or geo-redundancy softens it.
+      inc.until = inc.at + 30 + Math.round(rnd(s) * 60);
+      this.toast(s.infra.fiber2 ? 'i.fiberWarn2' : 'i.fiberWarn', 'warn', { t: warnFor });
     } else if (k === 'cooling') { s.rooms[t].coolBad = 1; this.toast('i.coolWarn', 'warn', { room: t, t: warnFor }); }
     else if (k === 'ddos') {
       inc.n = Math.round(6 + rnd(s) * (4 + st * 0.5));
@@ -1316,9 +1456,17 @@ export class Sim {
         this.sfx('error', devPos(s, sv.id));
         return end();
       }
-      case 'outage':
-        s.infra.grid = false;
-        this.toast('i.outage', 'bad', { t: Math.round(inc.until - s.time) });
+      case 'outage': {
+        const pw = s.power[inc.target as SiteId];
+        if (!pw) return end();
+        pw.grid = false;
+        this.toast(hasSite2(s) ? 'i.outageSite' : 'i.outage', 'bad', { t: Math.round(inc.until - s.time), site: inc.target });
+        this.sfx('alarm');
+        return;
+      }
+      case 'fiber':
+        s.infra.fiberCut = true;
+        this.toast(s.infra.fiber2 ? 'i.fiberCut2' : 'i.fiberCut', 'bad', { t: Math.round(inc.until - s.time) });
         this.sfx('alarm');
         return;
       case 'cooling': {
@@ -1341,9 +1489,15 @@ export class Sim {
     const s = this.s;
     if (inc.k === 'outage') {
       if (s.time < inc.until) return;
-      s.infra.grid = true;
+      const pw = s.power[inc.target as SiteId];
+      if (pw) pw.grid = true;
       if (!inc.hurt) { s.stats.outOk++; this.ach('first-outage'); }
       this.toast('i.outageOver', 'good');
+      delete s.incidents[inc.id];
+    } else if (inc.k === 'fiber') {
+      if (s.time < inc.until) return;
+      s.infra.fiberCut = false;
+      this.toast('i.fiberOver', 'good');
       delete s.incidents[inc.id];
     } else if (inc.k === 'cooling') {
       const room = s.rooms[inc.target];
@@ -1362,6 +1516,117 @@ export class Sim {
       }
       c.ddos = s.infra.ddosSub || inc.scrub ? r2(1 + (inc.n - 1) * 0.04) : inc.n;
     } else delete s.incidents[inc.id];
+  }
+
+  // ---------------------------------------------------------------- robots
+
+  private stepRobots(dt: number) {
+    const s = this.s;
+    for (const r of Object.values(s.robots)) {
+      const t = r.task;
+      // Switched off on the way: it turns round and brings the part back.
+      if (!r.on && t?.ph === 'go') { this.robotHome(r); continue; }
+      if (r.path.length) { this.drive(r, dt); continue; }
+      if (!t) { if (r.on && this.tick % 4 === 0) this.robotPick(r); continue; }
+      const sv = s.servers[t.server];
+      if (t.ph === 'go') {
+        const at = sv ? devPos(s, sv.id) : null;
+        if (!sv || !at || Math.hypot(at.x - r.x, at.z - r.z) > 1.3) { this.robotHome(r); continue; }
+        t.ph = 'work'; t.t = C.ROBOT_WORK;
+        r.f = at.z < r.z ? 2 : 0;
+      } else if (t.ph === 'work') {
+        t.t = r2(t.t - dt);
+        if (t.t > 0) continue;
+        if (r.part && sv && this.stillBroken(r, sv, t.k, t.i) && !this.swapIn(sv, r.part, t.k === 'disk' ? t.i : undefined)) {
+          r.part = null;
+          this.toast('t.robotSwapped', 'good', { r: r.name, s: sv.name, p: t.k });
+          this.sfx('click', devPos(s, sv.id));
+          this.ach('robot-swap');
+        }
+        this.robotHome(r);
+      } else {
+        if (r.part) { s.inv[r.part] = (s.inv[r.part] ?? 0) + 1; r.part = null; }
+        r.task = null;
+        r.f = SITES[r.site].dock.z < r.z ? 2 : 0;
+      }
+    }
+  }
+
+  private stillBroken(r: Robot, sv: Server, k: 'disk' | 'psu' | 'fan', i: number): boolean {
+    if (sv.loc.t !== 'rack' || rackSite(sv.loc.rack) !== r.site) return false;
+    return k === 'disk' ? sv.disks[i]?.h === 2 : k === 'psu' ? sv.psuBad > 0 : sv.fanBad;
+  }
+
+  /** The spare part for a job: the same model if it is in stock, else the cheapest one that fits. */
+  private spareFor(sv: Server, k: 'disk' | 'psu' | 'fan', i: number): string | null {
+    const s = this.s;
+    const have = (id: string | null | undefined): id is string => !!id && (s.inv[id] ?? 0) > 0;
+    const cheapest = (ok: (id: string) => boolean) => Object.values(PARTS).filter((p) => have(p.id) && ok(p.id)).sort((a, b) => a.price - b.price || (a.id < b.id ? -1 : 1))[0]?.id ?? null;
+    if (k === 'fan') return cheapest((id) => !!partOf(id, 'fan'));
+    if (k === 'psu') {
+      const cur = partOf(sv.psu, 'psu');
+      if (have(sv.psu)) return sv.psu;
+      return cheapest((id) => { const p = partOf(id, 'psu'); return !!p && (!cur || (p.cap >= cur.cap && (p.redundant || !cur.redundant))); });
+    }
+    const old = sv.disks[i], oldP = old ? partOf(old.p, 'disk') : null;
+    if (!old || !oldP) return null;
+    if (have(old.p)) return old.p;
+    const live = !!sv.raid && !sv.lost;
+    return cheapest((id) => { const p = partOf(id, 'disk'); return !!p && (p.dtype === 'nvme') === (oldP.dtype === 'nvme') && (!live || p.tb >= oldP.tb); });
+  }
+
+  /** An idle robot looks for a broken part at its site that no other robot is on yet. */
+  private robotPick(r: Robot) {
+    const s = this.s;
+    const taken = new Set(Object.values(s.robots).flatMap((o) => (o.task ? [o.task.server + ':' + o.task.k + ':' + o.task.i] : [])));
+    const jobs: { sv: Server; k: 'disk' | 'psu' | 'fan'; i: number }[] = [];
+    for (const sv of Object.values(s.servers)) {
+      if (sv.loc.t !== 'rack' || rackSite(sv.loc.rack) !== r.site) continue;
+      if (sv.psuBad > 0) jobs.push({ sv, k: 'psu', i: 0 });
+      if (sv.fanBad) jobs.push({ sv, k: 'fan', i: 0 });
+      sv.disks.forEach((d, i) => { if (d.h === 2) jobs.push({ sv, k: 'disk', i }); });
+    }
+    for (const j of jobs) {
+      if (taken.has(j.sv.id + ':' + j.k + ':' + j.i) || j.sv.loc.t !== 'rack') continue;
+      const key = 'robot:' + j.sv.id + ':' + j.k + ':' + j.i;
+      const part = this.spareFor(j.sv, j.k, j.i);
+      if (!part) {
+        if (!this.warned.has(key)) { this.warned.add(key); this.toast('t.robotNoPart', 'warn', { r: r.name, s: j.sv.name, p: j.k }); }
+        continue;
+      }
+      const spot = workSpot(j.sv.loc.rack);
+      const path = spot ? findPath(s, r.site, r.x, r.z, spot.x, spot.z) : null;
+      if (!path) {
+        if (!this.warned.has(key + ':way')) { this.warned.add(key + ':way'); this.toast('t.robotNoWay', 'warn', { r: r.name, s: j.sv.name }); }
+        continue;
+      }
+      this.warned.delete(key);
+      s.inv[part]--;
+      r.part = part;
+      r.task = { k: j.k, server: j.sv.id, i: j.i, ph: 'go', t: 0 };
+      r.path = path;
+      return;
+    }
+  }
+
+  /** Sends a robot back to its parking place at the dock. */
+  private robotHome(r: Robot) {
+    const bay = SITES[r.site].bays[r.bay] ?? SITES[r.site].bays[0];
+    r.path = findPath(this.s, r.site, r.x, r.z, bay.x, bay.z) ?? [bay.x, bay.z];
+    if (r.task) { r.task.ph = 'back'; r.task.t = 0; }
+    else r.task = { k: 'disk', server: '', i: 0, ph: 'back', t: 0 };
+  }
+
+  private drive(r: Robot, dt: number) {
+    let left = C.ROBOT_SPEED * dt;
+    while (left > 1e-9 && r.path.length >= 2) {
+      const dx = r.path[0] - r.x, dz = r.path[1] - r.z, d = Math.hypot(dx, dz);
+      if (d > 1e-6) r.f = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 3 : 1) : dz > 0 ? 0 : 2;
+      if (d <= left) { r.x = r.path[0]; r.z = r.path[1]; r.path = r.path.slice(2); left -= d; }
+      else { r.x += (dx / d) * left; r.z += (dz / d) * left; left = 0; }
+    }
+    if (r.path.length < 2) r.path = [];
+    r.x = Math.round(r.x * 1000) / 1000; r.z = Math.round(r.z * 1000) / 1000;
   }
 
   // ---------------------------------------------------------------- offers, career, achievements

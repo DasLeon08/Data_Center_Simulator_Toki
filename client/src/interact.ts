@@ -1,9 +1,9 @@
 // What the player can use right now. Everything usable has a footprint on the floor plan and a place on the picture;
 // the nearest one within arm's reach wins, with a preference for what the player faces or the mouse points at.
-import { C, DOORS, FIX, RACK, ROOM, ROOMS, UPLINK_LEVELS, partOf, rackDef, rackId, unitsOf, type SimState } from '@dcs/shared';
+import { C, DOORS, FIBER_LEVELS, FIX, FIX2, RACK, ROOM, ROOMS, SITE_IDS, SITES, UPLINK_LEVELS, partOf, rackDef, rackId, unitsOf, type SimState, type SiteId } from '@dcs/shared';
 import { blocked, type Collider } from './colliders';
 import type { Rect } from './pix/draw';
-import { BENCH, BENCH_LIFT, ROUTER, TERMINAL, UPS, UPS_SPOT, coolerRect, crateRect, doorRect, partRect, rackRect, serverRect, slotRect } from './pix/geo';
+import { BENCH, BENCH_LIFT, FIBER, ROUTER, SHELF, TERMINAL, coolerRect, dockRect, exitRect, upsRect, upsSpot, crateRect, doorRect, partRect, rackRect, serverRect, slotRect } from './pix/geo';
 
 export type Target =
   | { k: 'item'; id: string }
@@ -13,10 +13,17 @@ export type Target =
   | { k: 'rack'; id: string; u: number }
   | { k: 'pdu'; rack: string }
   | { k: 'router' }
+  /** The fibre panel of the second site: the far end of the leased line. */
+  | { k: 'fiber' }
+  /** The parts cabinet of the second site: the same stock as the bench. */
+  | { k: 'shelf' }
+  /** The way out to the other site. */
+  | { k: 'exit'; site: SiteId }
+  | { k: 'dock'; site: SiteId }
   | { k: 'bench' }
   | { k: 'terminal' }
   | { k: 'cooler'; room: string }
-  | { k: 'ups' }
+  | { k: 'ups'; site: SiteId }
   | { k: 'door'; room: string }
   | { k: 'slot'; room: string; slot: number };
 
@@ -41,11 +48,23 @@ export class Interact {
     this.rev = rev;
     const out: Entry[] = [];
     const add = (t: Target, x: number, z: number, hx: number, hz: number, rect: Rect, more: Partial<Entry> = {}) => out.push({ t, x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, rect, ...more });
-    const b = FIX.bench, tm = FIX.terminal, ro = FIX.router, up = FIX.ups;
+    const b = FIX.bench, tm = FIX.terminal, ro = FIX.router;
     add({ k: 'bench' }, b.x, b.z, b.hx, b.hz, BENCH);
     add({ k: 'terminal' }, tm.x, tm.z, 0.4, 0.25, TERMINAL);
     add({ k: 'router' }, ro.x, ro.z, 0.4, 0.14, ROUTER);
-    add({ k: 'ups' }, up.x, up.z, up.hx, up.hz, s.infra.ups > 0 ? UPS : UPS_SPOT);
+    const two = !!s.rooms.dc2?.owned, docks = s.research.done.includes('robots') || Object.keys(s.robots).length > 0;
+    for (const site of SITE_IDS) {
+      if (site === 'dc2' && !two) continue;
+      const def = SITES[site], up = def.ups, ex = def.exit, dk = def.dock;
+      add({ k: 'ups', site }, up.x, up.z, up.hx, up.hz, s.power[site].ups > 0 ? upsRect(site) : upsSpot(site));
+      if (two) add({ k: 'exit', site }, ex.x, ex.z, ex.hx, ex.hz, exitRect(site));
+      if (docks) add({ k: 'dock', site }, dk.x, dk.z, dk.hx, dk.hz, dockRect(site));
+    }
+    if (two) {
+      const fb = FIX2.fiber, sh = FIX2.shelf;
+      add({ k: 'fiber' }, fb.x, fb.z, 0.4, 0.14, FIBER);
+      add({ k: 'shelf' }, sh.x, sh.z, sh.hx, sh.hz, SHELF);
+    }
     for (const room of ROOMS) {
       if (!s.rooms[room.id]?.owned) continue;
       for (const c of room.coolers) add({ k: 'cooler', room: room.id }, c.x, c.z, c.hx, c.hz, coolerRect(c));
@@ -116,6 +135,7 @@ export class Interact {
 export function portsFree(s: SimState, dev: string, k: 'pwr' | 'net'): { used: number; cap: number } {
   let cap = 0;
   if (dev === 'router') cap = k === 'net' ? UPLINK_LEVELS[s.infra.uplink].ports : 0;
+  else if (dev === 'fiber') cap = k === 'net' ? FIBER_LEVELS[s.infra.fiber].ports : 0;
   else if (dev.startsWith('pdu:')) cap = 0;
   else if (s.servers[dev]) cap = k === 'pwr' ? 1 : s.servers[dev].nic ? 1 : 0;
   else if (s.switches[dev]) cap = k === 'pwr' ? 1 : (partOf(s.switches[dev].model, 'switch')?.ports ?? 0);

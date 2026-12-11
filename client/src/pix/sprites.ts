@@ -167,3 +167,39 @@ export function arrow(g: G, cx: number, y: number, dir: 'down' | 'up' | 'left' |
   const rows = ARROW[0].split('').map((_, i) => ARROW.map((r) => r[i]).join(''));
   sprite(g, dir === 'right' ? rows.map((r) => r) : rows.map((r) => [...r].reverse().join('')), cx - 4, y, pal);
 }
+
+// A small service robot on tracks, 14 by 16 pixels. Letters: w/W shell, k dark, s steel, v visor, c eye, h hazard band.
+const BOT_DOWN = ['....kkkkkk....', '...kssssssk...', '...kvcvvcvk...', '...kvvvvvvk...', '....kkkkkk....', '..wwwwwwwwww..', '.kwwwwwwwwwwk.', '.kwWWWWWWWWwk.', '.khkhkhkhkhkk.', '..WWWWWWWWWW..'];
+const BOT_UP = ['....kkkkkk....', '...kssssssk...', '...kssssssk...', '...kskkkkskk..', '....kkkkkk....', '..wwwwwwwwww..', '.kwwwkkkkwwwk.', '.kwWWWWWWWWwk.', '.khkhkhkhkhkk.', '..WWWWWWWWWW..'];
+const BOT_SIDE = ['....kkkkkk....', '...ksssssk....', '...ksvvvvck...', '...ksvvvvvk...', '....kkkkkk....', '..wwwwwwwww...', '.kwwwwwwwwwk..', '.kwWWWWWWWWk..', '.khkhkhkhkhk..', '..WWWWWWWWW...'];
+export const BOT_W = 14, BOT_H = 16;
+
+/** What a robot looks like right now. `phase` turns the tracks, `work` waves the arm, `on` lights the eyes. */
+export interface BotLook { facing: Facing; phase: number; work: boolean; part: boolean; on: boolean; blink: boolean }
+
+/** Paints a service robot; `x`, `y` is the top left corner. */
+export function robot(g: G, x: number, y: number, k: BotLook) {
+  const side = k.facing === 'left' || k.facing === 'right', flip = k.facing === 'left';
+  const pal = { w: PAL.white, W: PAL.whiteLo, k: PAL.boots, s: PAL.steel, v: PAL.screen, c: k.on ? '#22d3ee' : PAL.steelDk, h: PAL.stripe };
+  R(g, 'rgba(0,0,0,0.3)', x + 1, y + BOT_H - 2, 12, 2);
+  // The antenna with its lamp, which blinks while the robot is busy.
+  R(g, PAL.steelDk, x + 6, y - 2, 1, 3);
+  R(g, k.blink ? LED.amber : k.on ? LED.greenDim : LED.off, x + 6, y - 3, 2, 1);
+  sprite(g, side ? BOT_SIDE : k.facing === 'up' ? BOT_UP : BOT_DOWN, x, y, pal, flip);
+  // Tracks: dark belts with marks that run along while the robot drives.
+  const tw = side ? 11 : 12, tx = side && flip ? x + 2 : x + 1;
+  R(g, PAL.boots, tx, y + 10, tw, 4); R(g, PAL.steelDk, tx + 1, y + 11, tw - 2, 2);
+  for (let i = 0; i < tw - 2; i += 3) R(g, PAL.boots, tx + 1 + ((i + Math.floor(k.phase)) % (tw - 2)), y + 11, 1, 2);
+  // A spare part, held in front of the body (behind it when the robot drives away).
+  if (k.part && !k.work && k.facing !== 'up') {
+    const px = k.facing === 'left' ? x + 1 : k.facing === 'right' ? x + 7 : x + 4;
+    R(g, PAL.card, px, y + 6, 6, 4); R(g, PAL.cardLo, px, y + 9, 6, 1); R(g, PAL.white, px + 2, y + 7, 2, 1);
+  }
+  // The arm: folded at the side, or reaching into the rack with a spark at the tool.
+  if (k.work) {
+    const reach = Math.floor(k.phase * 4) % 2;
+    if (k.facing === 'up') { R(g, PAL.steel, x + 11, y - 2 - reach, 2, 9); R(g, LED.amber, x + 11, y - 3 - reach, 2, 1); }
+    else { R(g, PAL.steel, x + 11, y + 6, 2, 6 + reach); R(g, LED.amber, x + 11, y + 12 + reach, 2, 1); }
+    if (reach) R(g, PAL.white, x + 12, k.facing === 'up' ? y - 5 : y + 14, 1, 1);
+  } else if (!side) R(g, PAL.steelDk, x + 12, y + 6, 1, 4);
+}

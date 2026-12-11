@@ -1,6 +1,7 @@
-// Static layout of the building. Units are metres; x points east, z south, y up.
+// Static layout of the two data centers. Units are metres; x points east, z south, y up.
+// Both sites share one floor plan: the second data center lies far to the east, out of sight of the first.
 import { PARTS } from './catalog';
-import type { RoomId, SimState } from './types';
+import type { RoomId, SiteId, SimState } from './types';
 
 export const RACK = { w: 0.6, d: 1.0, h: 2.0, units: 20, u0: 0.14, uh: 0.09 };
 export const CEILING = 3;
@@ -8,6 +9,7 @@ export const CEILING = 3;
 export interface SlotDef { x: number; z: number; dir: 0 | 2 }
 export interface RoomDef {
   id: RoomId;
+  site: SiteId;
   x0: number; z0: number; x1: number; z1: number;
   price: number;
   /** Rent per day. */
@@ -29,26 +31,40 @@ function row(x0: number, z: number, n: number, dir: 0 | 2, step = 0.65): SlotDef
 
 export const ROOMS: RoomDef[] = [
   {
-    id: 'closet', x0: 0, z0: 0, x1: 7, z1: 7, price: 0, rent: 60, cth: 420, loss: 45, maxCool: 2,
+    id: 'closet', site: 'hq', x0: 0, z0: 0, x1: 7, z1: 7, price: 0, rent: 60, cth: 420, loss: 45, maxCool: 2,
     slots: row(4.6, 6.45, 2, 2),
     coolers: [{ x: 6.82, y: 2.0, z: 1.3, hx: 0.14, hy: 0.28, hz: 0.5 }],
   },
   {
-    id: 'roomA', x0: 7, z0: 0, x1: 18, z1: 7, price: 8000, rent: 320, cth: 950, loss: 80, maxCool: 3,
+    id: 'roomA', site: 'hq', x0: 7, z0: 0, x1: 18, z1: 7, price: 8000, rent: 320, cth: 950, loss: 80, maxCool: 3,
     slots: [...row(9.2, 0.6, 5, 0), ...row(9.2, 6.4, 5, 2)],
     coolers: [{ x: 17.45, y: 0.95, z: 2.2, hx: 0.45, hy: 0.95, hz: 0.7 }],
   },
   {
-    id: 'roomB', x0: 0, z0: 7, x1: 11, z1: 17, price: 32000, rent: 800, cth: 1600, loss: 120, maxCool: 4,
+    id: 'roomB', site: 'hq', x0: 0, z0: 7, x1: 11, z1: 17, price: 32000, rent: 800, cth: 1600, loss: 120, maxCool: 4,
     slots: [...row(4.2, 7.6, 8, 0), ...row(4.2, 16.4, 8, 2)],
     coolers: [{ x: 0.55, y: 0.95, z: 12, hx: 0.45, hy: 0.95, hz: 0.8 }],
   },
   {
-    id: 'hall', x0: 11, z0: 7, x1: 29, z1: 21, price: 120000, rent: 2200, cth: 4200, loss: 260, maxCool: 5,
+    id: 'hall', site: 'hq', x0: 11, z0: 7, x1: 29, z1: 21, price: 120000, rent: 2200, cth: 4200, loss: 260, maxCool: 5,
     slots: [...row(15.5, 10, 8, 0), ...row(15.5, 14, 8, 2), ...row(15.5, 15.1, 8, 0), ...row(15.5, 19.5, 8, 2)],
     coolers: [
       { x: 28.45, y: 0.95, z: 10, hx: 0.45, hy: 0.95, hz: 0.9 },
       { x: 28.45, y: 0.95, z: 17, hx: 0.45, hy: 0.95, hz: 0.9 },
+    ],
+  },
+  // The second data center: bought with a fiber line to the first one.
+  {
+    id: 'dc2', site: 'dc2', x0: 46, z0: 0, x1: 60, z1: 9, price: 80000, rent: 1200, cth: 1600, loss: 120, maxCool: 5,
+    slots: [...row(50.5, 0.6, 8, 0), ...row(50.5, 8.4, 8, 2)],
+    coolers: [{ x: 59.45, y: 0.95, z: 4.5, hx: 0.45, hy: 0.95, hz: 0.8 }],
+  },
+  {
+    id: 'dc2hall', site: 'dc2', x0: 46, z0: 9, x1: 60, z1: 21, price: 150000, rent: 2400, cth: 3600, loss: 230, maxCool: 5,
+    slots: [...row(48.5, 11.5, 8, 0), ...row(48.5, 15, 8, 2), ...row(48.5, 16.1, 8, 0), ...row(48.5, 19.9, 8, 2)],
+    coolers: [
+      { x: 59.45, y: 0.95, z: 12.5, hx: 0.45, hy: 0.95, hz: 0.9 },
+      { x: 59.45, y: 0.95, z: 18, hx: 0.45, hy: 0.95, hz: 0.9 },
     ],
   },
 ];
@@ -61,6 +77,7 @@ export const DOORS: DoorDef[] = [
   { a: 'closet', b: 'roomB', axis: 'z', at: 7, from: 1.2, to: 2.6 },
   { a: 'roomA', b: 'hall', axis: 'z', at: 7, from: 15.8, to: 17.2 },
   { a: 'roomB', b: 'hall', axis: 'x', at: 11, from: 11.3, to: 12.7 },
+  { a: 'dc2', b: 'dc2hall', axis: 'z', at: 9, from: 56.5, to: 57.9 },
 ];
 
 /** Fixed furniture of the start room. */
@@ -78,6 +95,43 @@ export const FIX = {
   rampDoor: { from: 2.1, to: 4.9 },
   spawn: { x: 3.4, z: 3.4 },
 };
+
+/** Fixed furniture of the second data center: a cabinet with spare parts and the end of the fiber line. */
+export const FIX2 = {
+  shelf: { x: 47.6, y: 0.9, z: 0.35, hx: 0.6, hy: 0.9, hz: 0.25 } as Box,
+  fiber: { x: 49.2, y: 1.5, z: 0.14, hx: 0.34, hy: 0.2, hz: 0.1 } as Box,
+};
+
+export interface SiteDef {
+  id: SiteId;
+  /** The door to the street: from here one drives to the other site. */
+  exit: Box;
+  /** Where one gets out after the drive. */
+  arrive: { x: number; z: number };
+  ups: Box;
+  /** Charging plate of the robots, and their parking places in front of it. */
+  dock: Box;
+  bays: { x: number; z: number }[];
+}
+export const SITES: Record<SiteId, SiteDef> = {
+  hq: {
+    id: 'hq',
+    exit: { x: 0.12, y: 1, z: 3.5, hx: 0.12, hy: 1, hz: 1.4 },
+    arrive: { x: 2.6, z: 3.5 },
+    ups: FIX.ups,
+    dock: { x: 1.0, y: 0.3, z: 0.3, hx: 0.8, hy: 0.3, hz: 0.2 },
+    bays: [{ x: 0.5, z: 0.88 }, { x: 1.0, z: 0.88 }, { x: 1.5, z: 0.88 }],
+  },
+  dc2: {
+    id: 'dc2',
+    exit: { x: 46.12, y: 1, z: 4.5, hx: 0.12, hy: 1, hz: 0.9 },
+    arrive: { x: 47.3, z: 4.5 },
+    ups: { x: 58.6, y: 0.6, z: 0.75, hx: 0.38, hy: 0.6, hz: 0.45 },
+    dock: { x: 47.0, y: 0.3, z: 8.7, hx: 0.8, hy: 0.3, hz: 0.2 },
+    bays: [{ x: 46.5, z: 8.12 }, { x: 47.0, z: 8.12 }, { x: 47.5, z: 8.12 }],
+  },
+};
+export const SITE_IDS: SiteId[] = ['hq', 'dc2'];
 
 export const rackId = (room: string, slot: number) => `${room}:${slot}`;
 
@@ -103,6 +157,23 @@ export function roomAt(x: number, z: number): RoomDef | null {
   return null;
 }
 
+/** The site a point of the floor plan belongs to. */
+export const siteAt = (x: number, _z = 0): SiteId => (x > 37 ? 'dc2' : 'hq');
+/** The site of a rack. */
+export const rackSite = (rack: string): SiteId => ROOM[rackDef(rack)?.room ?? '']?.site ?? 'hq';
+/** True when the second data center is bought. */
+export const hasSite2 = (s: SimState) => !!s.rooms.dc2?.owned;
+
+/** The site of a device or a carryable thing, where it is now. */
+export function siteOf(s: SimState, id: string): SiteId {
+  if (id === 'router') return 'hq';
+  if (id === 'fiber') return 'dc2';
+  if (id.startsWith('pdu:')) return rackSite(id.slice(4));
+  if (s.switches[id]) return rackSite(s.switches[id].rack);
+  const p = devPos(s, id);
+  return p ? siteAt(p.x, p.z) : 'hq';
+}
+
 /** Height in rack units of a device model (case or switch). */
 export function unitsOf(partId: string): number {
   const p = PARTS[partId];
@@ -121,6 +192,7 @@ export function rackFront(rack: string, u: number, h: number): Vec3 | null {
 /** Position of something a cable can be plugged into, or a carryable. Used for reach checks and rendering. */
 export function devPos(s: SimState, id: string): Vec3 | null {
   if (id === 'router') return { x: FIX.router.x, y: FIX.router.y, z: FIX.router.z - FIX.router.hz };
+  if (id === 'fiber') return { x: FIX2.fiber.x, y: FIX2.fiber.y, z: FIX2.fiber.z + FIX2.fiber.hz };
   if (id.startsWith('pdu:')) {
     const d = rackDef(id.slice(4));
     return d ? { x: d.x - face(d.dir) * (RACK.w / 2 - 0.03), y: 1.1, z: d.z + face(d.dir) * (RACK.d / 2) } : null;

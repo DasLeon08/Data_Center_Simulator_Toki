@@ -1,5 +1,5 @@
 // Detail panels of the infrastructure: switch, PDU, uplink router, cooling unit and UPS.
-import { C, COOL_LEVELS, PDU_LEVELS, ROOM, UPLINK_LEVELS, UPS_LEVELS, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState } from '@dcs/shared';
+import { C, COOL_LEVELS, FIBER2, FIBER_LEVELS, PDU_LEVELS, ROOM, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMbps, fmtMoney, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
@@ -7,7 +7,8 @@ import { devName, portSpeed } from './parts';
 import { icon } from './icons';
 import type { UI } from './ui';
 
-export type DeviceRef = { k: 'switch' | 'pdu' | 'router' | 'cooler' | 'ups'; id: string };
+/** `id` is the switch, the rack of a PDU, the room of a cooling unit or the site of a UPS. */
+export type DeviceRef = { k: 'switch' | 'pdu' | 'router' | 'fiber' | 'cooler' | 'ups'; id: string };
 
 const meter = (v: number, max: number) => {
   const p = max > 0 ? Math.min(1, v / max) : 0;
@@ -15,7 +16,8 @@ const meter = (v: number, max: number) => {
 };
 
 /** The reason an upgrade is not possible right now, or null. */
-function upgradeBlock(s: SimState, what: 'cool' | 'ups' | 'uplink' | 'pdu', next: number, price: number): string | null {
+type Upgrade = 'cool' | 'ups' | 'uplink' | 'pdu' | 'fiber' | 'fiber2';
+function upgradeBlock(s: SimState, what: Upgrade, next: number, price: number): string | null {
   const cap = stageOf(s);
   if (what === 'cool' && next > cap.cool) return t('r.need_stage');
   if (what === 'ups' && next > cap.ups) return t('r.need_stage');
@@ -27,7 +29,7 @@ function upgradeBlock(s: SimState, what: 'cool' | 'ups' | 'uplink' | 'pdu', next
   return null;
 }
 
-export function upgradeButton(s: SimState, send: (c: Cmd) => void, what: 'cool' | 'ups' | 'uplink' | 'pdu', target: string | undefined, next: number, price: number, label: string): HTMLElement {
+export function upgradeButton(s: SimState, send: (c: Cmd) => void, what: Upgrade, target: string | undefined, next: number, price: number, label: string): HTMLElement {
   const why = upgradeBlock(s, what, next, price);
   return h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, label), why ? h('div', { class: 'small warn' }, why) : null),
     btn(t('dev.upgrade', { n: fmtMoney(price) }), () => send({ c: 'upgrade', what, target }), { cls: 'primary', disabled: !!why, id: 'up-' + what }));
@@ -35,9 +37,11 @@ export function upgradeButton(s: SimState, send: (c: Cmd) => void, what: 'cool' 
 
 export function openDevice(ui: UI, d: DeviceRef) {
   const game = ui.game;
-  const title = d.k === 'switch' ? 'Switch' : d.k === 'pdu' ? t('o.pdu') + ' · ' + t('o.rack', { n: rackLabel(d.id) }) : d.k === 'router' ? t('o.router') : d.k === 'cooler' ? t('o.cooler') + ' · ' + t('room.' + d.id) : t('o.ups');
+  const s0 = game.session?.state;
+  if (!s0) return;
+  const title = d.k === 'switch' ? 'Switch' : d.k === 'pdu' ? t('o.pdu') + ' · ' + t('o.rack', { n: rackLabel(d.id) }) : d.k === 'router' ? t('o.router') : d.k === 'fiber' ? t('o.fiber') : d.k === 'cooler' ? t('o.cooler') + ' · ' + t('room.' + d.id) : t('o.ups') + (s0.rooms.dc2?.owned ? ' · ' + t('site.' + (d.id || 'hq')) : '');
   ui.show({
-    id: 'device', title, icon: d.k === 'switch' || d.k === 'router' ? 'net' : d.k === 'cooler' ? 'temp' : 'power',
+    id: 'device', title, icon: d.k === 'switch' || d.k === 'router' || d.k === 'fiber' ? 'net' : d.k === 'cooler' ? 'temp' : 'power',
     render: (body) => {
       const ses = game.session;
       if (!ses) return;
@@ -110,20 +114,33 @@ export function openDevice(ui: UI, d: DeviceRef) {
         );
         const next = COOL_LEVELS[room.cool + 1];
         if (next && room.cool < def.maxCool) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'cool', room.id, room.cool + 1, next.price, t('dev.coolNext', { w: fmtWatts(next.cap) })));
-      } else {
-        const lvl = UPS_LEVELS[s.infra.ups];
-        if (s.infra.ups === 0) body.append(h('p', null, t('dev.noUps')));
-        else body.append(
-          h('div', { class: 'row' }, h('span', null, t('dev.upsLoad')), h('span', { class: 'grow' }, meter(s.infra.itLoad, lvl.cap)), h('b', { class: s.infra.itLoad > lvl.cap ? 'bad' : '' }, fmtWatts(s.infra.itLoad) + ' / ' + fmtWatts(lvl.cap))),
-          h('div', { class: 'row', style: 'margin-top:.4rem' }, h('span', null, t('dev.battery')), h('span', { class: 'grow' }, h('div', { class: 'meter good' }, h('i', { style: `width:${Math.round((s.infra.upsWm / lvl.wm) * 100)}%` }))), h('b', null, Math.round((s.infra.upsWm / lvl.wm) * 100) + ' %')),
-          h('div', { class: 'kv', style: 'margin:.5rem 0' },
-            h('span', null, t('dev.runtime')), h('span', null, s.infra.itLoad > 0 ? fmtDur(upsRuntime(s)) : '∞'),
-            h('span', null, t('dev.grid')), h('span', { class: s.infra.grid ? 'good' : 'bad' }, s.infra.grid ? t('dev.gridOk') : t('dev.gridDown')),
-          ),
-          s.infra.upsTrip ? h('p', { class: 'bad' }, t('t.upsTrip')) : s.infra.itLoad > lvl.cap ? h('p', { class: 'bad' }, t('dev.upsOver')) : h('p', { class: 'dim small' }, t('dev.upsHelp')),
+      } else if (d.k === 'fiber') {
+        const lvl = FIBER_LEVELS[s.infra.fiber], now = fiberMbps(s), f = s.infra;
+        body.append(
+          h('div', { class: 'row' }, h('span', null, t('dev.bandwidth')), h('span', { class: 'grow' }, meter(f.fiberUse, now)), h('b', { class: f.fiberUse > now ? 'bad' : '' }, fmtMbps(f.fiberUse) + ' / ' + fmtMbps(now))),
+          f.fiberCut ? h('p', { class: 'bad' }, t(f.fiber2 ? 'dev.fiberCut2' : 'dev.fiberCut')) : h('p', { class: 'dim small' }, t('dev.fiberHelp')),
+          portList('fiber', 'net', lvl?.ports ?? 0, (o) => fmtMbps(Math.min(now, portSpeed(s, o))), (o) => !f.fiberCut || f.fiber2 ? !!s.switches[o]?.hasPw || s.servers[o]?.pw === 'on' : false),
+          h('div', { class: 'gap' }),
         );
-        const next = UPS_LEVELS[s.infra.ups + 1];
-        if (next) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'ups', undefined, s.infra.ups + 1, next.price, t(s.infra.ups === 0 ? 'dev.upsBuy' : 'dev.upsNext', { w: fmtWatts(next.cap), m: Math.round(next.wm / next.cap) })));
+        const next = FIBER_LEVELS[f.fiber + 1];
+        if (next) body.append(upgradeButton(s, send, 'fiber', undefined, f.fiber + 1, next.price, t('dev.fiberNext', { s: fmtMbps(next.mbps), p: next.ports, f: fmtMoney(next.fee) })));
+        if (!f.fiber2) body.append(upgradeButton(s, send, 'fiber2', undefined, 1, FIBER2.price, t('dev.fiber2', { f: fmtMoney(FIBER2.fee) })));
+        else body.append(h('p', { class: 'good small' }, t('dev.fiber2Have')));
+      } else {
+        const site: SiteId = d.id === 'dc2' ? 'dc2' : 'hq', pw = s.power[site];
+        const lvl = UPS_LEVELS[pw.ups];
+        if (pw.ups === 0) body.append(h('p', null, t('dev.noUps')));
+        else body.append(
+          h('div', { class: 'row' }, h('span', null, t('dev.upsLoad')), h('span', { class: 'grow' }, meter(pw.itLoad, lvl.cap)), h('b', { class: pw.itLoad > lvl.cap ? 'bad' : '' }, fmtWatts(pw.itLoad) + ' / ' + fmtWatts(lvl.cap))),
+          h('div', { class: 'row', style: 'margin-top:.4rem' }, h('span', null, t('dev.battery')), h('span', { class: 'grow' }, h('div', { class: 'meter good' }, h('i', { style: `width:${Math.round((pw.upsWm / lvl.wm) * 100)}%` }))), h('b', null, Math.round((pw.upsWm / lvl.wm) * 100) + ' %')),
+          h('div', { class: 'kv', style: 'margin:.5rem 0' },
+            h('span', null, t('dev.runtime')), h('span', null, pw.itLoad > 0 ? fmtDur(upsRuntime(s, site)) : '∞'),
+            h('span', null, t('dev.grid')), h('span', { class: pw.grid ? 'good' : 'bad' }, pw.grid ? t('dev.gridOk') : t('dev.gridDown')),
+          ),
+          pw.upsTrip ? h('p', { class: 'bad' }, t('dev.upsTripped')) : pw.itLoad > lvl.cap ? h('p', { class: 'bad' }, t('dev.upsOver')) : h('p', { class: 'dim small' }, t('dev.upsHelp')),
+        );
+        const next = UPS_LEVELS[pw.ups + 1];
+        if (next) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'ups', site, pw.ups + 1, next.price, t(pw.ups === 0 ? 'dev.upsBuy' : 'dev.upsNext', { w: fmtWatts(next.cap), m: Math.round(next.wm / next.cap) })));
       }
     },
   });

@@ -1,5 +1,5 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, goalProgress, roomAt, upsRuntime } from '@dcs/shared';
+import { C, COOL_LEVELS, LAST_STAGE, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, totalLoad, upsRuntime, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { clear, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import type { Game } from '../game';
@@ -189,7 +189,7 @@ export class Hud {
     // The bar under the power draw shows the fullest rack: that one trips first.
     let full = 0;
     for (const r of Object.values(s.racks)) full = Math.max(full, r.load / PDU_LEVELS[r.pdu].cap);
-    this.setStat('power', fmtWatts(s.infra.load), full > 1 ? 'bad' : full > 0.85 ? 'warn' : '', '', full);
+    this.setStat('power', fmtWatts(totalLoad(s)), full > 1 ? 'bad' : full > 0.85 ? 'warn' : '', '', full);
     this.setStat('net', fmtMbps(s.infra.wan), s.infra.wan > up.mbps ? 'bad' : s.infra.wan > up.mbps * 0.85 ? 'warn' : '', fmtMbps(up.mbps), s.infra.wan / up.mbps);
     if (ses.code) this.setStat('room', ses.code + ' · ' + Object.values(s.players).filter((p) => p.on).length + '/4', ses.status === 'online' ? '' : 'warn');
     for (const id of tabs) {
@@ -248,16 +248,21 @@ export class Hud {
   private updateAlerts() {
     const s = this.game.session!.state;
     const list: { text: string; lvl: string }[] = [];
+    const two = !!s.rooms.dc2?.owned;
     if (this.game.session!.status === 'reconnecting') list.push({ text: t('al.reconnect'), lvl: 'bad' });
     for (const inc of Object.values(s.incidents)) {
       const left = fmtDur((inc.ph === 0 ? inc.at : inc.until) - s.time);
       const sv = s.servers[inc.target];
       if (inc.ph === 0) {
         const key = 'al.warn.' + inc.k;
-        list.push({ text: t(key, { s: sv?.name ?? '', room: t('room.' + inc.target), c: s.contracts[inc.target]?.cust ?? '', t: left }), lvl: 'warn' });
+        list.push({ text: (two && inc.k === 'outage' ? t('site.' + inc.target) + ': ' : '') + t(key, { s: sv?.name ?? '', room: t('room.' + inc.target), c: s.contracts[inc.target]?.cust ?? '', t: left }), lvl: 'warn' });
       } else if (inc.k === 'outage') {
-        const run = s.infra.ups > 0 && !s.infra.upsTrip ? fmtDur(upsRuntime(s)) : '0 s';
-        list.push({ text: t('al.outage', { t: left, r: run, p: Math.round((s.infra.upsWm / Math.max(1, UPS_LEVELS[s.infra.ups].wm)) * 100) }), lvl: 'bad' });
+        const site = inc.target as SiteId, pw = s.power[site];
+        if (!pw) continue;
+        const run = pw.ups > 0 && !pw.upsTrip ? fmtDur(upsRuntime(s, site)) : '0 s';
+        list.push({ text: (two ? t('site.' + site) + ': ' : '') + t('al.outage', { t: left, r: run, p: Math.round((pw.upsWm / Math.max(1, UPS_LEVELS[pw.ups].wm)) * 100) }), lvl: 'bad' });
+      } else if (inc.k === 'fiber') {
+        list.push({ text: t(s.infra.fiber2 ? 'al.fiberHalf' : 'al.fiberCut', { t: left, m: Math.round(fiberMbps(s)) }), lvl: s.infra.fiber2 ? 'warn' : 'bad' });
       } else if (inc.k === 'ddos') list.push({ text: t('al.ddos', { c: s.contracts[inc.target]?.cust ?? '', t: left }) + (inc.scrub || s.infra.ddosSub ? ' ' + t('al.filtered') : ''), lvl: inc.scrub || s.infra.ddosSub ? 'warn' : 'bad' });
     }
     for (const r of Object.values(s.rooms)) {
@@ -287,7 +292,8 @@ export class Hud {
     if (slow) list.push({ text: t(s.infra.wan > UPLINK_LEVELS[s.infra.uplink].mbps ? 'al.wanFull' : 'al.netSlow', { n: slow }), lvl: 'bad' });
     for (const c of Object.values(s.contracts)) {
       if (c.breach) list.push({ text: t('al.breach', { c: c.cust }), lvl: 'bad' });
-      else if (!c.server) list.push({ text: t('al.unassigned', { c: c.cust, t: s.time < c.grace ? fmtDur(c.grace - s.time) : '0 s' }), lvl: s.time < c.grace ? 'info' : 'bad' });
+      else if (!c.server && !c.server2) list.push({ text: t('al.unassigned', { c: c.cust, t: s.time < c.grace ? fmtDur(c.grace - s.time) : '0 s' }), lvl: s.time < c.grace ? 'info' : 'bad' });
+      else if (c.geo && (!c.server || !c.server2)) list.push({ text: t('al.geoHalf', { c: c.cust, site: t('site.' + (c.server ? 'dc2' : 'hq')) }), lvl: 'warn' });
     }
     const shown = list.slice(0, 7);
     const sig = JSON.stringify(shown) + list.length;

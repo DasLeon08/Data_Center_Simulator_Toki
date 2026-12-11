@@ -312,7 +312,7 @@ describe('offers, research and career data', () => {
       const t = setup({ mode: 'career', diff: 2, seed: 11 });
       t.s.stage = stage;
       t.s.research.done = RESEARCH.map((r) => r.id);
-      t.s.infra.ups = 5; t.s.infra.upsWm = UPS_LEVELS[5].wm;
+      t.s.power.hq.ups = 5; t.s.power.hq.upsWm = UPS_LEVELS[5].wm;
       t.s.rooms.closet.cool = 2;
       const ids = [1, 3, 5, 7].map((u) => t.server({ psu: 'psu550r' }, 'raid1', 'web', u));
       ids.forEach((id) => t.contract(id, { days: 99 }));
@@ -424,7 +424,7 @@ describe('state patches', () => {
     const differ = new Differ();
     const first = differ.diff(t.s)!;
     const client = {} as SimState;
-    Object.assign(client, { rooms: {}, racks: {}, servers: {}, switches: {}, items: {}, cables: {}, offers: {}, contracts: {}, incidents: {}, orders: {}, players: {} });
+    Object.assign(client, { rooms: {}, racks: {}, servers: {}, switches: {}, items: {}, cables: {}, offers: {}, contracts: {}, incidents: {}, orders: {}, robots: {}, players: {} });
     applyPatch(client, JSON.parse(JSON.stringify(first)));
     expect(client).toEqual(JSON.parse(JSON.stringify(t.s)));
     const id = t.server();

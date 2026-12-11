@@ -3,16 +3,17 @@
   "slug": "data-center-simulator",
   "description": "Run a pixel-art data center, alone or with up to four players: build servers from parts, rack and cable them by hand, set up RAID and services, keep your customers' SLAs and survive outages, heat and attacks.",
   "description_de": "Betreibe ein Rechenzentrum in Pixelgrafik, allein oder zu viert: Server aus Einzelteilen bauen, von Hand einbauen und verkabeln, RAID und Dienste einrichten, SLAs halten und Stromausfälle, Hitze und Angriffe überstehen.",
-  "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-8 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
+  "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "2.1",
-  "update_title": "Several contracts per server",
+  "version": "2.2",
+  "update_title": "Robots and a second site",
   "notes": [
-    "A server can now serve several contracts of the same service",
-    "The contracts share its CPU cores, RAM and storage; the server screen shows what is in use",
-    "The tablet lists which servers still have room for a contract",
-    "Saves are converted automatically; in co-op everyone needs the new version"
+    "Late in the career, service robots swap broken disks, power supplies and fans by themselves",
+    "Robots only take over routine repairs: building and expanding stays your job",
+    "Open a second data center in another city, connected to headquarters by a fiber line",
+    "New contracts that need a server in both cities pay much more",
+    "Old saves keep working; in co-op everyone needs the new version"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
@@ -57,6 +58,9 @@
     {"id": "clean-week", "name": "Clean week", "name_de": "Saubere Woche", "description": "Serve five contracts for a week without an SLA breach.", "description_de": "Bediene fünf Aufträge eine Woche lang ohne SLA-Verletzung.", "icon": "🧼"},
     {"id": "the-hall", "name": "The big hall", "name_de": "Die grosse Halle", "description": "Buy the hall.", "description_de": "Kaufe die Halle.", "icon": "🏭"},
     {"id": "ten-contracts", "name": "Ten at once", "name_de": "Zehn auf einmal", "description": "Serve ten contracts at the same time.", "description_de": "Bediene zehn Aufträge gleichzeitig.", "icon": "📈"},
-    {"id": "storage-100", "name": "Data mountain", "name_de": "Datenberg", "description": "Serve 100 TB of usable storage to customers.", "description_de": "Stelle Kunden 100 TB nutzbaren Speicher bereit.", "icon": "💾"}
+    {"id": "storage-100", "name": "Data mountain", "name_de": "Datenberg", "description": "Serve 100 TB of usable storage to customers.", "description_de": "Stelle Kunden 100 TB nutzbaren Speicher bereit.", "icon": "💾"},
+    {"id": "second-site", "name": "Second home", "name_de": "Zweites Standbein", "description": "Buy a second data center in another city.", "description_de": "Kaufe ein zweites Rechenzentrum in einer anderen Stadt.", "icon": "🌉"},
+    {"id": "robot-swap", "name": "Robot colleague", "name_de": "Kollege Roboter", "description": "Let a robot replace a broken part.", "description_de": "Lass einen Roboter ein kaputtes Teil tauschen.", "icon": "🤖"},
+    {"id": "geo-saved", "name": "Plan B", "name_de": "Plan B", "description": "Keep a geo-redundant contract running while one of its servers is down.", "description_de": "Halte einen georedundanten Auftrag am Laufen, während einer seiner Server ausfällt.", "icon": "🛰️"}
   ]
 }

@@ -103,6 +103,16 @@ export const UPLINK_LEVELS = [
   { mbps: 100000, ports: 12, price: 90000, fee: 1500 },
 ];
 
+/** Fiber to the second data center: bandwidth, ports of the panel there, one-time price and fee per day. Level 1 comes with the site. */
+export const FIBER_LEVELS = [
+  { mbps: 0, ports: 0, price: 0, fee: 0 },
+  { mbps: 1000, ports: 4, price: 0, fee: 300 },
+  { mbps: 10000, ports: 8, price: 20000, fee: 900 },
+  { mbps: 40000, ports: 12, price: 60000, fee: 2000 },
+];
+/** A second fiber route on another path: price and fee per day. */
+export const FIBER2 = { price: 30000, fee: 600 };
+
 export const OS_LIST: { id: OsId; price: number; services: ServiceId[] }[] = [
   { id: 'linux', price: 0, services: ['web', 'db', 'storage', 'backup', 'game'] },
   { id: 'windows', price: 350, services: ['web', 'db', 'game', 'storage'] },
@@ -147,4 +157,16 @@ export const C = {
   MAX_PLAYERS: 4,
   RAMP_SPOTS: 6,
   DAY: 1440,
+  ROBOT_PRICE: 18000,
+  /** Upkeep per robot and day. */
+  ROBOT_FEE: 120,
+  ROBOTS_PER_SITE: 3,
+  /** Metres per game minute (one real second). */
+  ROBOT_SPEED: 1.6,
+  /** Minutes a robot needs to swap a part. */
+  ROBOT_WORK: 1.5,
+  /** A geo-redundant contract with only one of its two servers runs at most at this quality. */
+  GEO_SINGLE: 0.85,
+  /** Share of its traffic that the standby server of a geo-redundant contract sees (replication). */
+  GEO_SYNC: 0.25,
 };
