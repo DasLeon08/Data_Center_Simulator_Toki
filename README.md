@@ -5,6 +5,8 @@ gemeinsam ein Rechenzentrum. Server werden aus Einzelteilen zusammengebaut, ins 
 verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop rechnet ein kleiner Node-Server.
 
 Ab Version 2.0 ist das Spiel in Pixelgrafik; die 3D-Fassung (Version 1.3) liegt auf dem Branch `legacy`.
+Ab Version 2.1 kann ein Server mehrere Aufträge mit demselben Dienst bedienen; sie teilen sich CPU-Kerne, RAM und
+Speicher. Ältere Spielstände werden beim Laden automatisch umgewandelt.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

@@ -24,7 +24,7 @@ export const serverState = (s: SimState, id: string): string => {
   if (!sv.raid) return t('st.noRaid');
   if (!sv.os) return t('st.noOs');
   if (!sv.svc) return t('st.noSvc');
-  return t('svc.' + sv.svc) + (sv.contract ? (sv.q >= 0.9 ? ' ✓' : sv.q > 0 ? ' ⚠' : ' ✗') : '');
+  return t('svc.' + sv.svc) + (sv.contracts.length ? (sv.q >= 0.9 ? ' ✓' : sv.q > 0 ? ' ⚠' : ' ✗') : '');
 };
 
 export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {

@@ -1,7 +1,7 @@
 // Research tree, career stages and their goals.
 import ACH_DATA from './achievements.json';
 import { specs } from './build';
-import type { IncidentKind, RoomId, ServiceId, SimState } from './types';
+import type { Contract, IncidentKind, RoomId, ServiceId, SimState } from './types';
 
 export interface ResearchNode { id: string; cost: number; time: number; req: string[]; stage: number }
 
@@ -123,6 +123,13 @@ export function faultsEnabled(s: SimState): IncidentKind[] {
   return out;
 }
 
+/** Usable storage of the servers that serve the given contracts; a server with several contracts counts once. */
+export function servedTb(s: SimState, serving: Contract[]): number {
+  let tb = 0;
+  for (const id of new Set(serving.map((c) => c.server))) if (id && s.servers[id]) tb += specs(s.servers[id]).tb;
+  return tb;
+}
+
 /** Current value and target of a goal. */
 export function goalProgress(s: SimState, g: Goal): { cur: number; need: number; done: boolean } {
   const serving = Object.values(s.contracts).filter((c) => c.up);
@@ -144,7 +151,7 @@ export function goalProgress(s: SimState, g: Goal): { cur: number; need: number;
     case 'outOk': cur = s.stats.outOk; break;
     case 'ddosOk': cur = s.stats.ddosOk; break;
     case 'sla': cur = serving.filter((c) => c.sla >= 0.999).length; break;
-    case 'tb': cur = Math.floor(serving.reduce((a, c) => a + (c.server && s.servers[c.server] ? specs(s.servers[c.server]).tb : 0), 0)); break;
+    case 'tb': cur = Math.floor(servedTb(s, serving)); break;
     case 'clean': need = g.days; cur = serving.length >= g.n ? Math.floor((s.time - s.stats.cleanAt) / 1440) : 0; break;
     case 'money': cur = Math.floor(s.money); break;
   }

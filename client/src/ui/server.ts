@@ -1,5 +1,5 @@
 // The screen of a server: status, power, and the menus for RAID, operating system, service and contract.
-import { C, OS_LIST, RAID_LEVELS, SERVICES, availability, osSupports, partOf, raidInfo, raidState, specs, unmet, type Cmd, type RaidLevel, type Server, type SimState } from '@dcs/shared';
+import { C, OS_LIST, RAID_LEVELS, SERVICES, availability, osSupports, partOf, raidInfo, raidState, sharedUse, specs, unmetShared, type Cmd, type Contract, type RaidLevel, type Req, type Server, type SimState } from '@dcs/shared';
 import { btn, fmtDur, fmtMbps, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
 import { cableOf } from '../interact';
@@ -11,6 +11,9 @@ type Menu = 'raid' | 'os' | 'svc' | 'job' | 'more';
 
 /** How many disk failures an array survives, in words. */
 export const tolText = (n: number) => (n <= 0 ? t('scr.tol0') : n === 1 ? t('scr.tol1') : t('scr.tolN', { n }));
+
+/** A requirement that is used up by other contracts marks the same tag as one the server lacks. */
+export const tagKeys = (miss: string[]) => miss.map((k) => k.replace(/^used_/, ''));
 
 /** Requirements of a contract as short tags. */
 export function reqTags(req: { svc: string; cores?: number; ghz?: number; ram?: number; tb?: number; tier?: number; tol?: number; nic?: number; os?: string }, miss: string[] = []): HTMLElement[] {
@@ -86,7 +89,8 @@ export function openServer(ui: UI, id: string) {
       body.appendChild(pw);
 
       if (sv.pw !== 'on') {
-        if (sv.contract && s.contracts[sv.contract]) body.appendChild(h('p', { class: 'warn' }, t('srv.contractDown', { c: s.contracts[sv.contract].cust })));
+        const waiting = sv.contracts.map((cid) => s.contracts[cid]?.cust).filter(Boolean).join(', ');
+        if (waiting) body.appendChild(h('p', { class: 'warn' }, t('srv.contractDown', { c: waiting })));
         return;
       }
 
@@ -94,7 +98,7 @@ export function openServer(ui: UI, id: string) {
       const tab = (m: Menu, label: string, mark = false) => h('button', { class: 'tab' + (menu === m ? ' on' : ''), 'data-id': 'tab-' + m, onclick: () => { menu = m; confirmRaid = null; ui.renderNow(); } }, label, mark ? h('span', { class: 'badge' }, '!') : null);
       body.appendChild(h('div', { class: 'tabs' },
         tab('raid', 'RAID', !sv.raid && !sv.job), tab('os', t('srv.os'), !!sv.raid && !sv.os && !sv.job), tab('svc', t('srv.svc'), !!sv.os && !sv.svc && !sv.job),
-        tab('job', t('srv.contract'), !!sv.svc && !sv.contract), tab('more', t('srv.more'))));
+        tab('job', t('srv.contract'), !!sv.svc && !sv.contracts.length), tab('more', t('srv.more'))));
 
       const busy = !!sv.job;
       if (busy) body.appendChild(h('div', { class: 'row', style: 'margin-bottom:.5rem' }, h('span', null, t('job.' + sv.job!.k, { v: jobName(sv.job!.k, sv.job!.v) })), h('div', { class: 'meter grow' }, h('i', { style: `width:${Math.round((1 - sv.job!.left / sv.job!.total) * 100)}%` })), h('span', { class: 'dim' }, fmtDur(sv.job!.left))));
@@ -160,29 +164,42 @@ export function openServer(ui: UI, id: string) {
   }
 
   function contractMenu(body: HTMLElement, s: SimState, sv: Server, send: (c: Cmd) => void) {
-    const cur = sv.contract ? s.contracts[sv.contract] : null;
-    if (cur) {
+    const mine = sv.contracts.map((id) => s.contracts[id]).filter((c): c is Contract => !!c);
+    const before: Req[] = [];
+    for (const cur of mine) {
+      // Contracts are served in their order on the server; one that no longer fits says why.
+      const miss = cur.up ? [] : unmetShared(sv, cur.req, before);
+      before.push(cur.req);
       const av = availability(cur);
       body.appendChild(h('div', { class: 'card sel' },
         h('div', { class: 'row spread' }, h('h4', null, cur.cust), h('span', { class: 'good' }, fmtMoney(cur.pay) + '/h')),
-        h('div', { class: 'row' }, reqTags(cur.req)),
+        h('div', { class: 'row' }, reqTags(cur.req, tagKeys(miss))),
         h('div', { class: 'kv' },
-          h('span', null, t('ct.quality')), h('span', { class: sv.q >= 0.9 ? 'good' : sv.q > 0 ? 'warn' : 'bad' }, Math.round(sv.q * 100) + ' %'),
+          h('span', null, t('ct.quality')), cur.up ? h('span', { class: sv.q >= 0.9 ? 'good' : 'warn' }, Math.round(sv.q * 100) + ' %') : h('span', { class: 'bad' }, t('ct.notUp')),
           h('span', null, t('ct.avail')), h('span', { class: cur.breach ? 'bad' : '' }, (av * 100).toFixed(2) + ' % (' + t('ct.sla') + ' ' + (cur.sla * 100).toFixed(cur.sla >= 0.9999 ? 2 : 1) + ' %)'),
           h('span', null, t('ct.left')), h('span', null, fmtDur(cur.end - s.time)),
         ),
-        h('div', { class: 'row right' }, btn(t('ct.unassign'), () => send({ c: 'assign', contract: cur.id, server: null }), { cls: 'small ghost' }))));
-      return;
+        h('div', { class: 'row right' }, miss.length ? h('span', { class: 'small bad grow' }, t('r.req_' + miss[0])) : null,
+          btn(t('ct.unassign'), () => send({ c: 'assign', contract: cur.id, server: null }), { cls: 'small ghost', id: 'unassign-' + cur.id }))));
+    }
+    if (mine.length) {
+      // What the contracts together take from the server; the next one has to fit into the rest.
+      const use = sharedUse(sv, before);
+      const part = (label: string, k: keyof typeof use, fmt: (n: number) => string) =>
+        h('span', { class: use[k].used > use[k].has ? 'bad' : use[k].used >= use[k].has ? 'warn' : '' }, label + ' ' + fmt(use[k].used) + ' / ' + fmt(use[k].has));
+      body.appendChild(h('div', { class: 'row', style: 'margin:.2rem 0 .5rem;gap:.8rem' }, h('span', { class: 'dim' }, t('srv.used')),
+        part(t('u.cores'), 'cores', (n) => String(n)), part('RAM', 'ram', (n) => n + ' GB'), part(t('srv.disk'), 'tb', fmtTb)));
     }
     if (!sv.svc) { body.appendChild(h('p', { class: 'warn' }, t('srv.needSvc'))); }
     const open = Object.values(s.contracts).filter((c) => !c.server);
-    if (!open.length) { body.appendChild(h('p', { class: 'dim' }, t('srv.noOpen'))); return; }
+    if (!open.length) { if (!mine.length) body.appendChild(h('p', { class: 'dim' }, t('srv.noOpen'))); return; }
+    if (mine.length) body.appendChild(h('h4', { style: 'margin:.4rem 0' }, t('srv.addMore')));
+    const rows = open.map((c) => ({ c, miss: unmetShared(sv, c.req, before) })).sort((a, b) => a.miss.length - b.miss.length);
     const list = h('div', { class: 'col' });
-    for (const c of open) {
-      const miss = unmet(sv, c.req);
+    for (const { c, miss } of rows) {
       list.appendChild(h('div', { class: 'card' + (miss.length ? '' : ' sel') },
         h('div', { class: 'row spread' }, h('h4', null, c.cust), h('span', { class: 'good' }, fmtMoney(c.pay) + '/h')),
-        h('div', { class: 'row' }, reqTags(c.req, miss)),
+        h('div', { class: 'row' }, reqTags(c.req, tagKeys(miss))),
         h('div', { class: 'row right' }, miss.length ? h('span', { class: 'small bad grow' }, t('r.req_' + miss[0])) : null,
           btn(t('ct.assign'), () => send({ c: 'assign', contract: c.id, server: sv.id }), { cls: 'small primary', disabled: miss.length > 0, id: 'assign-' + c.id }))));
     }

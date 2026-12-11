@@ -78,7 +78,8 @@ export interface Server {
   os: OsId | null;
   svc: ServiceId | null;
   job: Job | null;
-  contract: string | null;
+  /** Contracts this server serves; they all use its one service and share its cores, RAM and storage. */
+  contracts: string[];
   /** Bandwidth throttle (DDoS counter-measure). */
   thr: boolean;
   /** Unclean shutdown: next boot runs a file system check. */

@@ -1,9 +1,9 @@
 // The authoritative simulation. It runs unchanged in the browser (solo) and on the server (co-op).
-import { canInstall, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, unmet } from './build';
-import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
+import { canInstall, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, unmetShared } from './build';
+import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { C, COOL_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, partOf } from './catalog';
 import { makeOffer, rnd } from './gen';
-import type { Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Player, RoomId, Server, SimEvent, SimState, ToastLevel } from './types';
+import type { Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Player, Req, RoomId, Server, SimEvent, SimState, ToastLevel } from './types';
 import { FIX, RACK, ROOM, ROOMS, devPos, rackDef, rackId, roomAt, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -16,7 +16,7 @@ function newServer(id: string, caseId: string, loc: Server['loc']): Server {
   return {
     id, name: 'SRV-' + id.slice(1).padStart(3, '0'), loc, case: caseId, mb: null, cpus: [], ram: [], disks: [], psu: null, nic: null,
     psuBad: 0, psuWarn: false, fanBad: false, fanWarn: false, pw: 'off', t: 0, post: [], warn: [], okOnce: false,
-    raid: null, lost: false, os: null, svc: null, job: null, contract: null, thr: false, dirty: false,
+    raid: null, lost: false, os: null, svc: null, job: null, contracts: [], thr: false, dirty: false,
     hasPw: false, online: false, q: 0, draw: 0, temp: C.T_AMBIENT, nf: 1,
   };
 }
@@ -217,7 +217,18 @@ export class Sim {
     return res;
   }
   private unassign(sv: Server) {
-    if (sv.contract) { const c = this.s.contracts[sv.contract]; if (c) c.server = null; sv.contract = null; }
+    for (const id of sv.contracts) { const c = this.s.contracts[id]; if (c) c.server = null; }
+    sv.contracts = [];
+  }
+  /** Takes a contract off its server. */
+  private detach(c: Contract) {
+    const sv = c.server ? this.s.servers[c.server] : null;
+    if (sv) sv.contracts = sv.contracts.filter((id) => id !== c.id);
+    c.server = null;
+  }
+  /** Requirements of the contracts a server serves, without `except`. */
+  private reqsOn(sv: Server, except?: string): Req[] {
+    return sv.contracts.flatMap((id) => (id !== except && this.s.contracts[id] ? [this.s.contracts[id].req] : []));
   }
 
   // ---------------------------------------------------------------- players
@@ -665,7 +676,7 @@ export class Sim {
           start: s.time, end: s.time + o.days * C.DAY, server: null, grace: s.time + C.GRACE, D: 0, breach: false, earned: 0, ddos: 1, up: false,
         };
         delete s.offers[o.id];
-        if (sv && !sv.contract && !unmet(sv, o.req).length) { sv.contract = id; s.contracts[id].server = sv.id; }
+        if (sv && !unmetShared(sv, o.req, this.reqsOn(sv)).length) { sv.contracts.push(id); s.contracts[id].server = sv.id; }
         this.toast('t.accepted', 'good', { c: o.cust });
         this.emit({ e: 'save' });
         return;
@@ -677,14 +688,15 @@ export class Sim {
       case 'assign': {
         const c = s.contracts[cmd.contract];
         if (!c) return 'gone';
-        if (cmd.server === null) { if (c.server && s.servers[c.server]) s.servers[c.server].contract = null; c.server = null; return; }
+        if (cmd.server === null) { this.detach(c); return; }
         const sv = s.servers[cmd.server];
         if (!sv) return 'gone';
-        if (sv.contract && sv.contract !== c.id) return 'server_busy';
-        const miss = unmet(sv, c.req);
+        if (c.server === sv.id) return;
+        // A server serves several contracts, as long as each fits and together they fit into its cores, RAM and storage.
+        const miss = unmetShared(sv, c.req, this.reqsOn(sv));
         if (miss.length) return 'req_' + miss[0];
-        if (c.server && s.servers[c.server]) s.servers[c.server].contract = null;
-        c.server = sv.id; sv.contract = c.id;
+        this.detach(c);
+        c.server = sv.id; sv.contracts.push(c.id);
         this.toast('t.assigned', 'good', { s: sv.name, c: c.cust });
         return;
       }
@@ -834,7 +846,7 @@ export class Sim {
   }
 
   private endContract(c: Contract) {
-    if (c.server && this.s.servers[c.server]) this.s.servers[c.server].contract = null;
+    this.detach(c);
     for (const inc of Object.values(this.s.incidents)) if (inc.k === 'ddos' && inc.target === c.id) delete this.s.incidents[inc.id];
     delete this.s.contracts[c.id];
   }
@@ -951,7 +963,7 @@ export class Sim {
         this.hardOff(sv, 't.powerLost');
         if (!f.grid) for (const inc of Object.values(s.incidents)) if (inc.k === 'outage' && inc.ph === 1) inc.hurt = true;
       }
-      const serving = sv.pw === 'on' && !!sv.contract && sv.q > 0;
+      const serving = sv.pw === 'on' && sv.contracts.some((id) => s.contracts[id]?.up);
       sv.draw = sv.hasPw ? serverDraw(sv, sv.pw === 'on' ? (serving ? 1 : 0.2) : sv.pw === 'boot' ? 0.5 : 0.1, eff) : 0;
       if (sv.hasPw) s.racks[feed.get(sv.id)!].load += sv.draw;
     }
@@ -1013,9 +1025,14 @@ export class Sim {
     let total = 0;
     for (const sv of Object.values(s.servers)) {
       sv.online = sv.pw === 'on' && !!sv.nic && seen.has(sv.id);
-      const c = sv.contract ? s.contracts[sv.contract] : null;
-      if (!sv.online || !c || !this.ready(sv, c)) continue;
-      const d = c.traffic * (c.ddos > 1 && !sv.thr ? c.ddos : 1);
+      if (!sv.online) continue;
+      // All contracts of a server share its network card and the path to the router.
+      let d = 0;
+      for (const id of sv.contracts) {
+        const c = s.contracts[id];
+        if (c && this.ready(sv, c)) d += c.traffic * (c.ddos > 1 && !sv.thr ? c.ddos : 1);
+      }
+      if (!d) continue;
       demand.set(sv.id, d);
       total += d;
       for (let n = sv.id; via.has(n); n = via.get(n)!.parent) load.set(via.get(n)!.cable, (load.get(via.get(n)!.cable) ?? 0) + d);
@@ -1034,9 +1051,15 @@ export class Sim {
     }
   }
 
-  /** Is the software side of a server ready to serve the contract? */
+  /**
+   * Is the server ready to serve the contract? Contracts are served in the order they were assigned: when parts
+   * were taken out later and the server no longer has enough for all, the last ones go without.
+   */
   private ready(sv: Server, c: Contract): boolean {
-    return sv.pw === 'on' && !sv.job && !!sv.os && !!sv.svc && !!sv.raid && !sv.lost && unmet(sv, c.req).length === 0;
+    if (sv.pw !== 'on' || sv.job || !sv.os || !sv.svc || !sv.raid || sv.lost) return false;
+    const i = sv.contracts.indexOf(c.id);
+    const before = sv.contracts.slice(0, Math.max(0, i)).flatMap((id) => (this.s.contracts[id] ? [this.s.contracts[id].req] : []));
+    return unmetShared(sv, c.req, before).length === 0;
   }
 
   private stepThermal(dt: number) {
@@ -1078,17 +1101,24 @@ export class Sim {
     const s = this.s;
     let rate = 0;
     const decay = Math.exp(-dt / C.SLA_WINDOW);
+    // Quality per contract; a server shows the worst of its contracts.
+    const quality = new Map<string, number>();
     for (const sv of Object.values(s.servers)) {
-      const c = sv.contract ? s.contracts[sv.contract] : null;
-      if (!c) { sv.q = 0; if (sv.contract) sv.contract = null; continue; }
-      let q = 0;
-      if (sv.online && this.ready(sv, c)) q = Math.min(sv.nf, sv.temp >= C.T_THROTTLE ? 0.6 : 1, sv.thr && c.ddos > 1 ? 0.6 : 1);
-      sv.q = r2(q);
+      if (sv.contracts.some((id) => !s.contracts[id])) sv.contracts = sv.contracts.filter((id) => s.contracts[id]);
+      let worst = sv.contracts.length ? 1 : 0;
+      for (const id of sv.contracts) {
+        const c = s.contracts[id];
+        let q = 0;
+        if (sv.online && this.ready(sv, c)) q = r2(Math.min(sv.nf, sv.temp >= C.T_THROTTLE ? 0.6 : 1, sv.thr && c.ddos > 1 ? 0.6 : 1));
+        quality.set(id, q);
+        worst = Math.min(worst, q);
+      }
+      sv.q = r2(worst);
     }
     for (const c of Object.values(s.contracts)) {
       const sv = c.server ? s.servers[c.server] : null;
-      if (c.server && !sv) c.server = null;
-      const q = sv ? sv.q : 0;
+      if (c.server && !sv?.contracts.includes(c.id)) c.server = null;
+      const q = c.server ? quality.get(c.id) ?? 0 : 0;
       const wasUp = c.up;
       c.up = q >= 0.5;
       if (c.up && !wasUp) { this.ach('first-contract'); c.grace = 0; }
@@ -1371,8 +1401,7 @@ export class Sim {
     if (serving.length >= 10) this.ach('ten-contracts');
     if (serving.length >= 5 && s.time - s.stats.cleanAt >= 7 * C.DAY) this.ach('clean-week');
     if (!s.ach.includes('storage-100')) {
-      const tb = serving.reduce((a, c) => a + (c.server && s.servers[c.server] ? specs(s.servers[c.server]).tb : 0), 0);
-      if (tb >= 100) this.ach('storage-100');
+      if (servedTb(s, serving) >= 100) this.ach('storage-100');
     }
     if (!s.ach.includes('full-rack')) for (const r of Object.keys(s.racks)) if (this.occupied(r).slice(1).every(Boolean)) this.ach('full-rack');
   }

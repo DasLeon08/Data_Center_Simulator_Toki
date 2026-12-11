@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS } from './world';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -26,6 +26,13 @@ const migrations: Record<number, Migration> = {
     s.loan ??= 0;
     s.ledgerPrev ??= { day: -1, inc: 0, power: 0, rent: 0, fees: 0, pen: 0, buy: 0 };
     s.ach ??= [];
+  },
+  // Version 1 had one contract per server (`contract`); from version 2 on a server serves a list of them.
+  1: (save) => {
+    for (const sv of Object.values(save.state.servers ?? {}) as any[]) {
+      sv.contracts = sv.contract ? [sv.contract] : [];
+      delete sv.contract;
+    }
   },
 };
 

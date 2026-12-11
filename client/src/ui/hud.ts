@@ -279,11 +279,11 @@ export class Hud {
       if (sv.fanBad) list.push({ text: t('al.fan', { s: sv.name }), lvl: 'bad' });
       if (sv.psuBad > 0) list.push({ text: t('al.psu', { s: sv.name }), lvl: 'bad' });
       if (sv.pw === 'fail') list.push({ text: t('al.post', { s: sv.name }), lvl: 'warn' });
-      if (sv.contract && sv.pw === 'off') bad++;
+      if (sv.contracts.length && sv.pw === 'off') bad++;
     }
     if (bad) list.push({ text: t('al.down', { n: bad }), lvl: 'bad' });
     // A congested link hurts every contract behind it, so it gets a line of its own.
-    const slow = Object.values(s.servers).filter((v) => v.contract && v.online && v.nf < 0.9).length;
+    const slow = Object.values(s.servers).filter((v) => v.contracts.length && v.online && v.nf < 0.9).length;
     if (slow) list.push({ text: t(s.infra.wan > UPLINK_LEVELS[s.infra.uplink].mbps ? 'al.wanFull' : 'al.netSlow', { n: slow }), lvl: 'bad' });
     for (const c of Object.values(s.contracts)) {
       if (c.breach) list.push({ text: t('al.breach', { c: c.cust }), lvl: 'bad' });

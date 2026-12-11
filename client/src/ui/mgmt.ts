@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   C, COOL_LEVELS, LAST_STAGE, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  referenceBuild, roomUnlocked, slaBudget, unmet, type Cmd, type Contract, type Goal, type PartKind, type Req, type SimState,
+  referenceBuild, roomUnlocked, slaBudget, unmetShared, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
 } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
@@ -118,11 +118,11 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       const rs = raidState(v);
       const state = v.pw === 'on' ? (v.lost ? t('st.lost') : v.job ? t('st.job') : v.svc ? t('svc.' + v.svc) : t('st.noSvc')) : t('st.' + v.pw);
       const bad = v.pw === 'fail' || v.lost || rs === 'degraded' || v.fanBad || v.psuBad > 0;
-      const c = v.contract ? s.contracts[v.contract] : null;
+      const cs = v.contracts.map((id) => s.contracts[id]).filter(Boolean);
       st.appendChild(h('tr', null, h('td', null, h('b', null, v.name)), h('td', null, v.loc.t === 'rack' ? rackLabel(v.loc.rack) + ' · ' + v.loc.u : ''),
         h('td', { class: bad ? 'bad' : v.pw === 'on' ? '' : 'dim' }, state + (rs === 'degraded' || rs === 'rebuild' ? ' · ' + t('raid.' + rs) : '') + (v.fanBad ? ' · ' + t('al.fanShort') : '') + (v.psuBad ? ' · ' + t('al.psuShort') : '')),
-        h('td', { class: 'small dim' }, specLine(v)), h('td', null, c ? c.cust : '–'),
-        h('td', { class: 'num ' + (c ? (v.q >= 0.9 ? 'good' : v.q > 0 ? 'warn' : 'bad') : 'dim') }, c ? Math.round(v.q * 100) + ' %' : '–'),
+        h('td', { class: 'small dim' }, specLine(v)), h('td', null, cs.length ? cs.map((c) => c.cust).join(', ') : '–'),
+        h('td', { class: 'num ' + (cs.length ? (v.q >= 0.9 ? 'good' : v.q > 0 ? 'warn' : 'bad') : 'dim') }, cs.length ? Math.round(v.q * 100) + ' %' : '–'),
         h('td', { class: 'num nowrap' }, ipmi ? [btn(icon('power'), () => sendCmd({ c: 'power', server: v.id, on: v.pw === 'off' }), { cls: 'small ' + (v.pw === 'off' ? 'good' : ''), title: t(v.pw === 'off' ? 'srv.on' : 'srv.shutdown'), disabled: v.pw === 'down' }), ' ', btn(t('a.screen'), () => ui.openServer(v.id), { cls: 'small' })] : null)));
     }
     body.appendChild(st);
@@ -179,11 +179,13 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     );
     if (assignFor === c.id) {
       const list = h('div', { class: 'list' });
-      const cand = Object.values(s.servers).filter((v) => v.loc.t === 'rack' && (!v.contract || v.contract === c.id));
-      cand.sort((a, b) => unmet(a, c.req).length - unmet(b, c.req).length);
-      for (const v of cand.slice(0, 8)) {
-        const miss = unmet(v, c.req);
-        list.appendChild(h('div', { class: 'item' }, h('div', { class: 'grow' }, h('b', null, v.name), h('span', { class: 'small ' + (miss.length ? 'bad' : 'dim') }, miss.length ? t('r.req_' + miss[0]) : specLine(v))),
+      // A server can take this contract next to others of the same service if their share of the hardware leaves enough.
+      const others = (v: Server) => v.contracts.filter((id) => id !== c.id && s.contracts[id]).map((id) => s.contracts[id].req);
+      const cand = Object.values(s.servers).filter((v) => v.loc.t === 'rack' && v.id !== c.server)
+        .map((v) => ({ v, n: others(v).length, miss: unmetShared(v, c.req, others(v)) }))
+        .sort((a, b) => a.miss.length - b.miss.length || a.n - b.n);
+      for (const { v, n, miss } of cand.slice(0, 8)) {
+        list.appendChild(h('div', { class: 'item' }, h('div', { class: 'grow' }, h('b', null, v.name), h('span', { class: 'small ' + (miss.length ? 'bad' : 'dim') }, miss.length ? t('r.req_' + miss[0]) : specLine(v) + (n ? ' · ' + (n === 1 ? t('mg.shares1') : t('mg.sharesN', { n })) : ''))),
           btn(t('ct.assign'), () => { assignFor = ''; send({ c: 'assign', contract: c.id, server: v.id }); }, { cls: 'small primary', disabled: miss.length > 0 })));
       }
       if (!cand.length) list.appendChild(h('span', { class: 'dim small' }, t('mg.noFreeServer')));

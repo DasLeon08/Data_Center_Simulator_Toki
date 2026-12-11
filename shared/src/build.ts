@@ -152,6 +152,31 @@ export function unmet(sv: Server, req: Req): string[] {
   return out;
 }
 
+/** Resources the contracts of one server share; everything else each contract needs on its own. */
+export const SHARED = ['cores', 'ram', 'tb'] as const;
+
+/**
+ * What keeps a server from serving a contract next to `others`, the contracts it serves already: first what the
+ * contract alone needs (see unmet), then 'used_cores', 'used_ram' or 'used_tb' when the others take too much of it.
+ */
+export function unmetShared(sv: Server, req: Req, others: Req[]): string[] {
+  const out = unmet(sv, req);
+  if (out.length || !others.length) return out;
+  const sp = specs(sv);
+  for (const k of SHARED) {
+    const need = req[k] ?? 0;
+    if (need && others.reduce((a, r) => a + (r[k] ?? 0), 0) + need > sp[k]) out.push('used_' + k);
+  }
+  return out;
+}
+
+/** How much of each shared resource the given contracts take, next to what the server has. */
+export function sharedUse(sv: Server, reqs: Req[]): Record<(typeof SHARED)[number], { used: number; has: number }> {
+  const sp = specs(sv);
+  const use = (k: (typeof SHARED)[number]) => ({ used: reqs.reduce((a, r) => a + (r[k] ?? 0), 0), has: sp[k] });
+  return { cores: use('cores'), ram: use('ram'), tb: use('tb') };
+}
+
 /** Electrical draw in watts for a load between 0 and 1. */
 export function serverDraw(sv: Server, load: number, eff = 1): number {
   if (sv.pw === 'off') return 0;

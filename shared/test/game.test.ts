@@ -380,6 +380,21 @@ describe('save games', () => {
     expect(m.state.ledgerPrev.day).toBe(-1);
   });
 
+  it('moves the one contract of a version 1 server into its list', () => {
+    const t = setup();
+    const id = t.server();
+    const cid = t.contract(id);
+    const save = JSON.parse(JSON.stringify(toSave(t.s, { gid: 'g1', name: 'Alt', mode: 'endless', created: 1, updated: 1, played: 0 })));
+    save.v = 1;
+    for (const sv of Object.values(save.state.servers) as any[]) { sv.contract = sv.contracts[0] ?? null; delete sv.contracts; }
+    const m = migrate(save);
+    expect(m.state.servers[id].contracts).toEqual([cid]);
+    expect('contract' in m.state.servers[id]).toBe(false);
+    const sim = new Sim(m.state);
+    for (let i = 0; i < 40; i++) sim.step(0.25);
+    expect(sim.s.contracts[cid].up).toBe(true);
+  });
+
   it('rejects broken or newer saves', () => {
     expect(() => migrate(null)).toThrow();
     expect(() => migrate({ v: 1 })).toThrow();

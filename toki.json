@@ -6,13 +6,13 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-8 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "2.0",
-  "update_title": "Pixel-art edition",
+  "version": "2.1",
+  "update_title": "Several contracts per server",
   "notes": [
-    "The whole game is now 2D pixel art, seen from above",
-    "Press E at a rack to open it large: insert and cable unit by unit",
-    "Own pixel font and icons, sharp on every screen; zoom in the settings",
-    "Runs smoother on phones; saves, co-op and high scores stay the same"
+    "A server can now serve several contracts of the same service",
+    "The contracts share its CPU cores, RAM and storage; the server screen shows what is in use",
+    "The tablet lists which servers still have room for a contract",
+    "Saves are converted automatically; in co-op everyone needs the new version"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

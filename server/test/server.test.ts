@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import { WebSocket } from 'ws';
-import { PROTOCOL, applyPatch, newGame, toSave, type ClientMsg, type SaveGame, type ServerMsg, type SimState } from '@dcs/shared';
+import { PROTOCOL, SAVE_VERSION, applyPatch, newGame, toSave, type ClientMsg, type SaveGame, type ServerMsg, type SimState } from '@dcs/shared';
 import { originCheck, startServer } from '../src/server';
 
 let server: ReturnType<typeof startServer>;
@@ -218,7 +218,7 @@ describe('co-op server', () => {
     const s = await b.next('save');
     expect(s.save.state.rooms.roomA.owned).toBe(true);
     expect(s.save.state.players).toEqual({});
-    expect(s.save.v).toBe(1);
+    expect(s.save.v).toBe(SAVE_VERSION);
     await a.until(() => a.saves.length > 0);
     a.close(); b.close();
   });

@@ -37,7 +37,7 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
     else if (r.coolBad === 3) out.push({ lvl: 'warn', text: t('al.coolRepair', { room: t('room.' + r.id), t: fmtDur(r.fix) }), hint: t('fx.coolRepair') });
     if (r.temp >= C.T_THROTTLE) out.push({ lvl: 'bad', text: t('al.hot', { room: t('room.' + r.id), t: r.temp.toFixed(1) }), hint: t('fx.hot', { a: C.T_SHUTDOWN }) });
   }
-  const slow = Object.values(s.servers).filter((v) => v.contract && v.online && v.nf < 0.9);
+  const slow = Object.values(s.servers).filter((v) => v.contracts.length && v.online && v.nf < 0.9);
   if (slow.length) {
     const wan = s.infra.wan > UPLINK_LEVELS[s.infra.uplink].mbps;
     out.push({ lvl: 'bad', text: t(wan ? 'al.wanFull' : 'al.netSlow', { n: slow.length }), hint: t(wan ? 'fx.wanFull' : 'fx.netSlow', { s: slow.slice(0, 3).map((v) => v.name).join(', ') }) });

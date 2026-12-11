@@ -107,7 +107,7 @@ export class RackView {
       const name = sv ? sv.name : partOf(s.switches[d.id]?.model, 'switch')?.name ?? 'Switch';
       const ty = y + Math.floor((h - 10) / 2);
       const end = text(g, fit(name, 70), LABEL_X, ty, PAL.text);
-      if (sv) text(g, fit(state(d.id), W - end - 8), end + 5, ty, sv.pw === 'fail' || sv.lost ? PAL.bad : sv.contract && sv.q < 0.9 ? PAL.amber : PAL.dim);
+      if (sv) text(g, fit(state(d.id), W - end - 8), end + 5, ty, sv.pw === 'fail' || sv.lost ? PAL.bad : sv.contracts.length && sv.q < 0.9 ? PAL.amber : PAL.dim);
     }
 
     // Cables: power to the strip on the left, network along the right post.

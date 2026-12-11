@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { C, COOL_LEVELS, PDU_LEVELS, UPS_LEVELS, availability, slaBudget, specs, upsRuntime } from '../src/index';
+import { C, COOL_LEVELS, PDU_LEVELS, UPS_LEVELS, availability, sharedUse, slaBudget, specs, upsRuntime, type Req } from '../src/index';
 import { setup } from './helpers';
 
 const HEAVY = { case: 'case2u', mb: 'mb_b2', cpus: ['cpu_a32', 'cpu_a32'], ram: ['ram5_32'], psu: 'psu800' };
@@ -373,7 +373,7 @@ describe('contracts and SLA', () => {
     t.run(70);
     expect(t.s.contracts[cid]).toBeUndefined();
     expect(t.s.stats.lost).toBe(1);
-    expect(t.s.servers[id].contract).toBeNull();
+    expect(t.s.servers[id].contracts).toEqual([]);
     expect(t.toasts()).toContain('t.lost');
   });
 
@@ -416,7 +416,7 @@ describe('contracts and SLA', () => {
     t.cmd({ c: 'accept', offer: renew.id });
     const c2 = Object.values(t.s.contracts)[0];
     expect(c2.server).toBe(id);
-    expect(t.s.servers[id].contract).toBe(c2.id);
+    expect(t.s.servers[id].contracts).toEqual([c2.id]);
   });
 
   it('only a server that meets the requirements can be assigned', () => {
@@ -479,5 +479,83 @@ describe('money', () => {
     t.cmd({ c: 'loan', a: 'repay', n: 5000 });
     expect(t.s.loan).toBeGreaterThan(0);
     expect(t.s.money).toBeLessThan(1);
+  });
+});
+
+describe('several contracts on one server', () => {
+  /** Accepts an offer with the given requirements and returns the contract id. */
+  const accept = (t: ReturnType<typeof setup>, req: Req, traffic = 10, pay = 40) => {
+    const oid = 'o' + t.s.nid++;
+    t.s.offers[oid] = { id: oid, cust: 'Kunde ' + oid, req, sla: 0.99, pay, days: 5, traffic, exp: 1e9, tier: 1 };
+    t.cmd({ c: 'accept', offer: oid });
+    return Object.keys(t.s.contracts).at(-1)!;
+  };
+
+  it('serves contracts of the same service side by side and pays for each', () => {
+    const t = setup();
+    const id = t.server(); // 4 cores, 8 GB, 2 TB mirrored
+    const a = accept(t, { svc: 'web', cores: 2, ram: 4 }, 20);
+    const b = accept(t, { svc: 'web', cores: 2, ram: 4, tb: 1 }, 30);
+    expect(t.cmd({ c: 'assign', contract: a, server: id })).toBe(true);
+    expect(t.cmd({ c: 'assign', contract: b, server: id })).toBe(true);
+    expect(t.s.servers[id].contracts).toEqual([a, b]);
+    t.run(60);
+    expect(t.s.contracts[a].up && t.s.contracts[b].up).toBe(true);
+    expect(t.s.rate).toBe(80);
+    // Their traffic adds up on the way out.
+    expect(t.s.infra.wan).toBe(50);
+    expect(sharedUse(t.s.servers[id], [t.s.contracts[a].req, t.s.contracts[b].req]).cores).toEqual({ used: 4, has: 4 });
+  });
+
+  it('a contract only fits into what the others leave, and only with the same service', () => {
+    const t = setup();
+    const id = t.server();
+    const a = accept(t, { svc: 'web', cores: 3, ram: 4 });
+    const b = accept(t, { svc: 'web', cores: 2, ram: 2 });
+    const c = accept(t, { svc: 'web', ram: 6 });
+    const d = accept(t, { svc: 'db', cores: 1 });
+    expect(t.cmd({ c: 'assign', contract: a, server: id })).toBe(true);
+    expect(t.cmd({ c: 'assign', contract: b, server: id })).toBe(false);
+    expect(t.toasts()).toContain('r.req_used_cores');
+    expect(t.cmd({ c: 'assign', contract: c, server: id })).toBe(false);
+    expect(t.toasts()).toContain('r.req_used_ram');
+    expect(t.cmd({ c: 'assign', contract: d, server: id })).toBe(false);
+    expect(t.toasts()).toContain('r.req_svc');
+    expect(t.s.servers[id].contracts).toEqual([a]);
+    // Unassigning one frees its share for the next.
+    expect(t.cmd({ c: 'assign', contract: a, server: null })).toBe(true);
+    expect(t.s.contracts[a].server).toBeNull();
+    expect(t.cmd({ c: 'assign', contract: b, server: id })).toBe(true);
+    expect(t.cmd({ c: 'assign', contract: c, server: id })).toBe(true); // 2 + 6 GB fill the 8 GB exactly
+    expect(t.s.servers[id].contracts).toEqual([b, c]);
+  });
+
+  it('moving a contract to another server keeps the others where they are', () => {
+    const t = setup();
+    const one = t.server();
+    const two = t.server({}, 'raid1', 'web', 3);
+    const a = accept(t, { svc: 'web', cores: 1 });
+    const b = accept(t, { svc: 'web', cores: 1 });
+    t.cmd({ c: 'assign', contract: a, server: one });
+    t.cmd({ c: 'assign', contract: b, server: one });
+    expect(t.cmd({ c: 'assign', contract: a, server: two })).toBe(true);
+    expect(t.s.servers[one].contracts).toEqual([b]);
+    expect(t.s.servers[two].contracts).toEqual([a]);
+    expect(t.s.contracts[a].server).toBe(two);
+  });
+
+  it('when a server no longer has room for all, the contract assigned last goes without', () => {
+    const t = setup();
+    const id = t.server();
+    const a = accept(t, { svc: 'web', cores: 2 });
+    const b = accept(t, { svc: 'web', cores: 2 });
+    t.cmd({ c: 'assign', contract: a, server: id });
+    t.cmd({ c: 'assign', contract: b, server: id });
+    // Stands in for parts taken out later: the first contract now needs more than its old share.
+    t.s.contracts[a].req.cores = 3;
+    t.run(5);
+    expect(t.s.contracts[a].up).toBe(true);
+    expect(t.s.contracts[b].up).toBe(false);
+    expect(t.s.servers[id].q).toBe(0);
   });
 });

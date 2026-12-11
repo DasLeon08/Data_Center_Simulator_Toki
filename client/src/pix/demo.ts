@@ -36,7 +36,7 @@ export function demoState(): SimState {
           const id = 's' + n++;
           const sv: Server = {
             id, name: id, loc: { t: 'rack', rack: rk, u }, case: size === 1 ? 'case1u' : size === 2 ? 'case2u' : 'case4u', mb: null, cpus: [], ram: [], disks: [], psu: null, nic: null,
-            psuBad: 0, psuWarn: rnd() < 0.03, fanBad: false, fanWarn: false, pw: 'on', t: 0, post: [], warn: [], okOnce: true, raid: null, lost: false, os: null, svc: null, job: null, contract: null,
+            psuBad: 0, psuWarn: rnd() < 0.03, fanBad: false, fanWarn: false, pw: 'on', t: 0, post: [], warn: [], okOnce: true, raid: null, lost: false, os: null, svc: null, job: null, contracts: [],
             thr: false, dirty: false, hasPw: true, online: true, q: rnd() < 0.8 ? 1 : 0, draw: 200, temp: 24, nf: 1,
           };
           s.servers[id] = sv;

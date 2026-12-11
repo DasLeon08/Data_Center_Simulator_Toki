@@ -92,7 +92,7 @@ export class Bot {
       if ((sv.psuBad > 0 || sv.psuWarn) && sv.psu && this.spare(sv.psu)) this.swapIn(sv.psu, sv);
       if ((sv.fanBad || sv.fanWarn) && this.spare('fan')) this.swapIn('fan', sv);
       // A server that went down (heat, power cut, lost array) is started again.
-      if (sv.pw === 'off' && sv.contract && sv.hasPw && !this.shed.has(sv.id)) { this.go(this.posOf(sv)); this.cmd({ c: 'power', server: sv.id, on: true }); }
+      if (sv.pw === 'off' && sv.contracts.length && sv.hasPw && !this.shed.has(sv.id)) { this.go(this.posOf(sv)); this.cmd({ c: 'power', server: sv.id, on: true }); }
       if (sv.lost && sv.pw === 'on' && !sv.job && sv.disks.every((d) => d.h === 0)) { this.go(this.posOf(sv)); this.cmd({ c: 'setRaid', server: sv.id, level: sv.raid ?? 'raid1' }); }
     }
     for (const r of Object.values(s.rooms)) if (r.owned && (r.coolBad === 1 || r.coolBad === 2) && s.money > C.REPAIR_COST) this.cmd({ c: 'repair', room: r.id });
@@ -114,7 +114,7 @@ export class Bot {
     const fits = (load: number) => load <= UPS_LEVELS[s.infra.ups].cap * 0.9 && load * minutes <= s.infra.upsWm;
     if (fits(s.infra.itLoad)) return;
     this.sim.apply(this.pid, { c: 'upgrade', what: 'ups' });
-    const value = (v: Server) => (v.contract ? s.contracts[v.contract]?.pay ?? 0 : -1);
+    const value = (v: Server) => (v.contracts.length ? v.contracts.reduce((a, id) => a + (s.contracts[id]?.pay ?? 0), 0) : -1);
     const on = Object.values(s.servers).filter((v) => v.pw === 'on' && v.loc.t === 'rack').sort((a, b) => value(a) / Math.max(1, a.draw) - value(b) / Math.max(1, b.draw));
     let load = s.infra.itLoad;
     for (const v of on) {
@@ -128,7 +128,7 @@ export class Bot {
   private maintain() {
     const s = this.s;
     for (const sv of Object.values(s.servers)) {
-      const c = sv.contract ? s.contracts[sv.contract] : null;
+      const c = sv.contracts.length ? s.contracts[sv.contracts[0]] : null;
       if (!c || sv.loc.t !== 'rack' || sv.pw !== 'on' || sv.job) continue;
       if (sv.raid && !sv.lost && sv.os && sv.svc === c.req.svc) continue;
       if (sv.disks.some((d) => d.h === 2 || d.h === 1)) continue;
@@ -182,7 +182,7 @@ export class Bot {
       let plan = this.plans.get(c.id);
       if (!plan) {
         // A server whose contract ended can take the new one.
-        const idle = Object.values(s.servers).find((v) => v.loc.t === 'rack' && !v.contract && v.pw === 'on' && !v.job && ![...this.plans.values()].some((p) => p.server === v.id) && this.fits(v, c.req));
+        const idle = Object.values(s.servers).find((v) => v.loc.t === 'rack' && !v.contracts.length && v.pw === 'on' && !v.job && ![...this.plans.values()].some((p) => p.server === v.id) && this.fits(v, c.req));
         if (idle) { plan = { contract: c.id, build: null as never, server: idle.id, ordered: true }; this.plans.set(c.id, plan); }
         else {
           const build = this.buildFor(c.req);
@@ -316,7 +316,7 @@ export class Bot {
     const load = new Map<string, number>();
     let total = 0;
     for (const sv of Object.values(s.servers)) {
-      const t = sv.contract ? s.contracts[sv.contract]?.traffic ?? 0 : planned.get(sv.id) ?? 0;
+      const t = sv.contracts.length ? sv.contracts.reduce((a, id) => a + (s.contracts[id]?.traffic ?? 0), 0) : planned.get(sv.id) ?? 0;
       if (!t) continue;
       total += t;
       for (let n = sv.id; parent.has(n); n = parent.get(n)!) load.set(n, (load.get(n) ?? 0) + t);
@@ -388,7 +388,7 @@ export class Bot {
     const s = this.s;
     const waiting = Object.values(s.contracts).filter((c) => !c.server).length;
     if (waiting >= this.pipeline) return;
-    const idle = (o: SimState['offers'][string]) => Object.values(s.servers).some((v) => v.loc.t === 'rack' && !v.contract && v.pw === 'on' && ![...this.plans.values()].some((p) => p.server === v.id) && this.fits(v, o.req));
+    const idle = (o: SimState['offers'][string]) => Object.values(s.servers).some((v) => v.loc.t === 'rack' && !v.contracts.length && v.pw === 'on' && ![...this.plans.values()].some((p) => p.server === v.id) && this.fits(v, o.req));
     const offers = Object.values(s.offers).map((o) => ({ o, b: this.buildFor(o.req) })).filter((x) => x.b && x.o.exp > s.time + 30 && (idle(x.o) || this.findPlace(unitsOf(x.b.case), x.b.nic, this.watts(x.b), x.o.traffic, true)));
     // What pays best for its price comes first, unless the stage asks for something specific.
     const goals = s.mode === 'career' && s.stage <= LAST_STAGE ? STAGES[s.stage - 1].goals.filter((g) => !goalProgress(s, g).done).map((g) => g.k) : [];
