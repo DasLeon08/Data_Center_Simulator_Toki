@@ -226,4 +226,18 @@ export const C = {
   BILL_MAX: 0.5,
   /** Blueprints a data center can keep. */
   MAX_PLANS: 8,
+  /** Game days per season (spring, summer, autumn, winter). */
+  SEASON_DAYS: 6,
+  /** The green label: a day with at most this power usage effectiveness makes offers pay more the next day. */
+  GREEN_PUE: 1.3,
+  GREEN_PAY: 1.05,
+  /** Waste heat sold to the district heating, per kWh of heat, by season. */
+  HEAT_PRICE: [0.25, 0.05, 0.25, 0.6],
+  HEAT_SALE_PRICE: 8000,
+  MANAGER_PRICE: 6000,
 };
+
+/** Solar roof per site: peak kilowatts and price. */
+export const SOLAR_LEVELS = [{ kw: 0, price: 0 }, { kw: 20, price: 1200 }, { kw: 80, price: 4500 }, { kw: 250, price: 13000 }];
+/** Battery storage per site: capacity in kWh, power in kW, price. */
+export const BATTERY_LEVELS = [{ kwh: 0, kw: 0, price: 0 }, { kwh: 100, kw: 25, price: 1500 }, { kwh: 400, kw: 100, price: 5500 }, { kwh: 1200, kw: 300, price: 15000 }];

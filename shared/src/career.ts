@@ -1,6 +1,7 @@
 // Research tree, career stages and their goals.
 import ACH_DATA from './achievements.json';
 import { specs } from './build';
+import { seasonOf } from './energy';
 import type { Contract, CustSvc, IncidentKind, RoomId, SimState } from './types';
 
 export interface ResearchNode { id: string; cost: number; time: number; req: string[]; stage: number }
@@ -30,6 +31,8 @@ export const RESEARCH: ResearchNode[] = [
   { id: 'cpu64', cost: 60000, time: 600, req: ['dual'], stage: 14 },
   // Robots take over the routine swaps of broken parts; building and wiring stays manual work.
   { id: 'robots', cost: 40000, time: 480, req: ['monitor'], stage: 12 },
+  // Solar roofs, batteries, selling waste heat and the energy manager that picks the cheapest electricity.
+  { id: 'energy', cost: 4000, time: 240, req: [], stage: 5 },
   // The own AI: graphics cards first, then the software to train and run it, then the big cards.
   { id: 'gpu', cost: 15000, time: 360, req: ['platform2'], stage: 10 },
   { id: 'ai', cost: 25000, time: 420, req: ['gpu'], stage: 11 },
@@ -128,6 +131,8 @@ export function faultsEnabled(s: SimState): IncidentKind[] {
   for (let i = 0; i < st && i < STAGES.length; i++) { const f = STAGES[i].fault; if (f) out.push(f); }
   // Construction work on the fiber only threatens a player who has a second site.
   if (s.rooms.dc2?.owned && s.infra.fiber > 0) out.push('fiber');
+  // Heat waves come in summer, once the data center has grown a little.
+  if (st >= 7 && seasonOf(s.time) === 1) out.push('heat');
   // Graphics cards fail like disks, once there are any.
   if (out.includes('disk') && Object.values(s.servers).some((v) => v.gpus?.length)) out.push('gpu');
   return out;

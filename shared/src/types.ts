@@ -200,7 +200,7 @@ export interface Contract {
   up: boolean;
 }
 
-export type IncidentKind = 'disk' | 'psu' | 'fan' | 'gpu' | 'outage' | 'cooling' | 'ddos' | 'fiber';
+export type IncidentKind = 'disk' | 'psu' | 'fan' | 'gpu' | 'outage' | 'cooling' | 'ddos' | 'fiber' | 'heat';
 /** Parts that wear out in a running server and get swapped. */
 export type WearKind = 'disk' | 'psu' | 'fan' | 'gpu';
 export interface Incident {
@@ -290,6 +290,43 @@ export interface Power {
   /** Total electrical load in watts (IT and cooling). */
   load: number;
   itLoad: number;
+  /** Solar roof and battery storage levels, the battery's charge in kWh, and whether waste heat goes to the district heating. */
+  solar: number;
+  battery: number;
+  bat: number;
+  heatSale: boolean;
+  // Derived each step:
+  /** Solar output and what the site draws from the grid, in watts. */
+  sun: number;
+  grid2: number;
+}
+
+/** The electricity contract, the weather and how efficiently the data center uses its power. */
+export interface Energy {
+  /** Fixed price, or a dynamic one that is cheap at night and dear in the evening peak. */
+  tariff: 'fix' | 'dyn';
+  /** The energy manager picks the cheaper tariff hour by hour. */
+  manager: boolean;
+  /** Today's sunshine, 0.3 (overcast) to 1 (clear). */
+  clouds: number;
+  /** A heat wave is going on. */
+  heat: boolean;
+  /** Energy of the current day in kWh: IT equipment, cooling, solar. */
+  it: number;
+  cool: number;
+  solarKwh: number;
+  /** Yesterday's power usage effectiveness reached the green label: offers pay more today. */
+  green: boolean;
+  /** Yesterday's PUE (0: no data yet). */
+  pueDay: number;
+  // Derived each step:
+  /** Price per kWh right now. */
+  price: number;
+  /** Outside temperature in °C. */
+  out: number;
+  pue: number;
+  /** Hourly income from selling waste heat. */
+  heatInc: number;
 }
 
 /** What a robot is doing: fetching a part to a server, swapping it, or driving back to its dock. */
@@ -360,6 +397,11 @@ export interface AiState {
   nodes: Record<string, AiNode>;
 }
 
+/** History for the statistics page: one sample per game hour (last 48) and one per day (last 30). */
+export interface HistHour { h: number; inc: number; kw: number; users: number }
+export interface HistDay { d: number; inc: number; cost: number; profit: number; rep: number; pue: number }
+export interface History { h: HistHour[]; d: HistDay[] }
+
 /** The bill for the time the game was closed: a small share of the income, minus the service technicians' work. */
 export interface OfflineLine { k: 'disk' | 'psu' | 'fan' | 'gpu' | 'other' | 'callout' | 'flat' | 'discount'; part?: string; n: number; sum: number }
 export interface OfflineReport { away: number; counted: number; gross: number; lines: OfflineLine[]; bill: number; net: number; at: number }
@@ -383,6 +425,8 @@ export interface SimState {
   research: { done: string[]; cur: { id: string; left: number } | null };
   infra: Infra;
   power: Record<SiteId, Power>;
+  energy: Energy;
+  hist: History;
   nextInc: number;
   nextOffer: number;
   /** Hourly income currently earned (for display and goals). */
@@ -457,6 +501,8 @@ export type Cmd =
   | { c: 'planDel'; id: string }
   /** Assembles a server from a blueprint on the workbench, with parts from the store. */
   | { c: 'planBuild'; id: string; slot: number }
+  | { c: 'tariff'; tariff: 'fix' | 'dyn' }
+  | { c: 'energy'; what: 'solar' | 'battery' | 'heatSale' | 'manager'; site?: SiteId }
   | { c: 'aiTrain' }
   | { c: 'aiStop' }
   | { c: 'aiDeploy'; v: number }

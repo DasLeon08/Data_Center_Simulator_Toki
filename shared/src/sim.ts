@@ -1,7 +1,8 @@
 // The authoritative simulation. It runs unchanged in the browser (solo) and on the server (co-op).
 import { aiFit, canInstall, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
 import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
-import { AI_SERVICES, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
+import { AI_SERVICES, BATTERY_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
+import { capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, sunFactor } from './energy';
 import { makeOffer, rnd } from './gen';
 import { findPath, workSpot } from './path';
 import type { AiNode, AiState, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
@@ -19,7 +20,7 @@ export function planParts(p: Plan): Record<string, number> {
   return need;
 }
 export const newAi = (): AiState => ({ name: 'Atlas', ver: 0, live: 0, run: null, users: 0, cap: 0, inst: 0, tf: 0, inc: 0, nodes: {} });
-export const newPower = (): Power => ({ ups: 0, upsWm: 0, upsOv: 0, upsTrip: false, grid: true, load: 0, itLoad: 0 });
+export const newPower = (): Power => ({ ups: 0, upsWm: 0, upsOv: 0, upsTrip: false, grid: true, load: 0, itLoad: 0, solar: 0, battery: 0, bat: 0, heatSale: false, sun: 0, grid2: 0 });
 
 function newServer(id: string, caseId: string, loc: Server['loc']): Server {
   return {
@@ -49,6 +50,8 @@ export function newGame(o: NewGameOpts): SimState {
     research: { done: [], cur: null },
     infra: { uplink: 0, ddosSub: false, wan: 0, fiber: 0, fiber2: false, fiberCut: false, fiberUse: 0 },
     power: { hq: newPower(), dc2: newPower() },
+    energy: newEnergy(),
+    hist: { h: [], d: [] },
     nextInc: 8 * 60 + 600,
     nextOffer: 8 * 60 + 5,
     rate: 0,
@@ -912,6 +915,40 @@ export class Sim {
         this.emit({ e: 'save' });
         return;
       }
+      case 'tariff': {
+        if (cmd.tariff !== 'fix' && cmd.tariff !== 'dyn') return 'bad_choice';
+        s.energy.tariff = cmd.tariff;
+        return;
+      }
+      case 'energy': {
+        if (!this.has('energy')) return 'need_research';
+        if (cmd.what === 'manager') {
+          if (s.energy.manager) return 'max_level';
+          if (C.MANAGER_PRICE > s.money) return 'no_money';
+          this.spend(C.MANAGER_PRICE, 'buy');
+          s.energy.manager = true;
+        } else {
+          const site: SiteId = cmd.site === 'dc2' ? 'dc2' : 'hq';
+          if (site === 'dc2' && !hasSite2(s)) return 'bad_choice';
+          const pw = s.power[site];
+          if (cmd.what === 'heatSale') {
+            if (pw.heatSale) return 'max_level';
+            if (C.HEAT_SALE_PRICE > s.money) return 'no_money';
+            this.spend(C.HEAT_SALE_PRICE, 'buy');
+            pw.heatSale = true;
+          } else {
+            const levels = cmd.what === 'solar' ? SOLAR_LEVELS : BATTERY_LEVELS;
+            const next = (cmd.what === 'solar' ? pw.solar : pw.battery) + 1;
+            if (!levels[next]) return 'max_level';
+            if (levels[next].price > s.money) return 'no_money';
+            this.spend(levels[next].price, 'buy');
+            if (cmd.what === 'solar') pw.solar = next; else pw.battery = next;
+          }
+        }
+        this.sfx('cash');
+        this.emit({ e: 'save' });
+        return;
+      }
       case 'planSave': {
         const sv = s.servers[cmd.server];
         if (!sv) return 'gone';
@@ -1076,8 +1113,13 @@ export class Sim {
     this.stepRobots(dt);
     this.stepOffers();
     if (this.tick % 8 === 0) this.stepProgress();
+    this.record();
     const day = Math.floor(s.time / C.DAY);
     if (day > s.ledger.day) {
+      this.endEnergyDay();
+      const L = s.ledger, cost = L.power + L.rent + L.fees + L.pen;
+      s.hist.d.push({ d: L.day, inc: Math.round(L.inc), cost: Math.round(cost), profit: Math.round(L.inc) - Math.round(cost), rep: Math.round(s.rep), pue: s.energy.pueDay });
+      if (s.hist.d.length > 30) s.hist.d.shift();
       s.ledgerPrev = s.ledger;
       s.ledger = emptyLedger(day);
       if (s.loan > 0) s.loan = Math.round(s.loan * 1.03);
@@ -1297,16 +1339,19 @@ export class Sim {
     for (const sv of Object.values(s.servers)) if (sv.loc.t === 'rack' && sv.draw) { const r = s.racks[sv.loc.rack]; if (r) heat[r.room] = (heat[r.room] ?? 0) + sv.draw; }
     for (const sw of Object.values(s.switches)) if (sw.hasPw) { const r = s.racks[sw.rack]; if (r) heat[r.room] = (heat[r.room] ?? 0) + (partOf(sw.model, 'switch')?.watts ?? 0); }
     const coolEl: Record<SiteId, number> = { hq: 0, dc2: 0 };
+    // The weather outside: hot days cost cooling capacity and efficiency, cool ones make cooling cheaper.
+    const out = (s.energy.out = outsideTemp(s));
+    const capF = capFactor(out), copF = copFactor(out);
     for (const room of Object.values(s.rooms)) {
       if (!room.owned) continue;
       const def = ROOM[room.id];
       const h = heat[room.id] ?? 0;
       if (room.coolBad === 3) { room.fix = r2(room.fix - dt); if (room.fix <= 0) { room.coolBad = 0; room.fix = 0; this.toast('t.coolFixed', 'good'); } }
-      let cap = COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1);
+      let cap = COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * capF;
       if (room.coolBad >= 2) cap = 0;
       else if (!s.power[def.site].grid) cap *= C.COOL_EMERGENCY;
       const cool = Math.min(cap, Math.max(0, h + (room.temp - C.T_AMBIENT) * def.loss * 5));
-      coolEl[def.site] += (cool / C.COP) * (s.ai.ver >= 4 ? C.AI_COOL : 1);
+      coolEl[def.site] += (cool / (C.COP * copF)) * (s.ai.ver >= 4 ? C.AI_COOL : 1);
       const dT = ((h - cool - (room.temp - C.T_AMBIENT) * def.loss) / (def.cth + h * C.CTH_PER_W)) * dt;
       room.temp = Math.round(Math.max(10, Math.min(90, room.temp + dT)) * 1000) / 1000;
       room.heat = Math.round(h);
@@ -1421,8 +1466,9 @@ export class Sim {
   private stepCosts(dt: number) {
     const s = this.s;
     const f = costFactor(s);
+    const energy = this.stepEnergy(dt);
     if (!f) return;
-    const power = (totalLoad(s) / 1000) * (C.KWH / 60) * dt * f;
+    const power = energy * f;
     let rent = 0;
     for (const r of Object.values(s.rooms)) if (r.owned) rent += ROOM[r.id].rent;
     rent = (rent / C.DAY) * dt * f;
@@ -1432,6 +1478,78 @@ export class Sim {
     const fees = ((UPLINK_LEVELS[s.infra.uplink].fee + (s.infra.ddosSub ? C.DDOS_SUB_FEE : 0) + fiber + robots) / C.DAY) * dt * f;
     s.ledger.power += power; s.ledger.rent += rent; s.ledger.fees += fees;
     s.money = r2(s.money - power - rent - fees);
+  }
+
+  /**
+   * Electricity of both sites for one step: solar first, then the battery (charged from the sun and at cheap hours,
+   * discharged at dear ones), the rest from the grid at the current price. Also sells waste heat. Returns the cost.
+   */
+  private stepEnergy(dt: number): number {
+    const s = this.s, e = s.energy;
+    e.price = r2(priceNow(s));
+    const cheap = e.price <= C.KWH * 0.6, dear = e.price >= C.KWH;
+    const sunF = sunFactor(s), season = seasonOf(s.time);
+    const kwh = (w: number) => (w * dt) / 60000;
+    let grid = 0, it = 0, cool = 0, solar = 0, heatInc = 0;
+    for (const site of SITE_IDS) {
+      const p = s.power[site];
+      if (site === 'dc2' && !hasSite2(s)) { p.sun = 0; p.grid2 = 0; continue; }
+      const sun = SOLAR_LEVELS[p.solar].kw * 1000 * sunF;
+      let net = p.load - sun;
+      const b = BATTERY_LEVELS[p.battery];
+      if (b.kwh) {
+        const maxW = b.kw * 1000, roomW = ((b.kwh - p.bat) * 60000) / dt, haveW = (p.bat * 60000) / dt;
+        if (net < 0) { const c = Math.min(-net, maxW, roomW); p.bat += kwh(c); net = 0; }
+        else if (cheap) { const c = Math.min(maxW, roomW); p.bat += kwh(c); net += c; }
+        else if (dear) { const d = Math.min(maxW, net, haveW); p.bat -= kwh(d); net -= d; }
+        p.bat = Math.round(Math.max(0, Math.min(b.kwh, p.bat)) * 1e6) / 1e6;
+      }
+      net = Math.max(0, net);
+      p.sun = Math.round(sun); p.grid2 = Math.round(net);
+      grid += net; it += p.itLoad; cool += Math.max(0, p.load - p.itLoad); solar += Math.min(sun, p.load);
+      // The heat the cooling takes out of the rooms warms houses instead.
+      if (p.heatSale) {
+        let heat = 0;
+        for (const r of Object.values(s.rooms)) if (r.owned && ROOM[r.id].site === site && r.coolBad < 2) heat += r.heat;
+        heatInc += (heat / 1000) * C.HEAT_PRICE[season];
+      }
+    }
+    // Fine steps: a small data center uses only a few watt-hours per step.
+    const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
+    e.it = r6(e.it + kwh(it)); e.cool = r6(e.cool + kwh(cool)); e.solarKwh = r6(e.solarKwh + kwh(solar));
+    e.pue = it > 0 ? r2((it + cool) / it) : 1;
+    e.heatInc = r1(heatInc);
+    if (heatInc > 0) {
+      const inc = (heatInc * dt) / 60;
+      s.money += inc; s.ledger.inc += inc; s.stats.earned += inc;
+      s.rate = r1(s.rate + heatInc);
+    }
+    return (grid / 1000) * (e.price / 60) * dt;
+  }
+
+  /** One sample per game hour for the statistics page. */
+  private record() {
+    const s = this.s, h = Math.floor(s.time / 60), list = s.hist.h;
+    if (list.length && list[list.length - 1].h === h) return;
+    list.push({ h, inc: Math.round(s.rate), kw: Math.round(totalLoad(s) / 100) / 10, users: Math.round(s.ai.users) });
+    if (list.length > 48) list.shift();
+  }
+
+  /** At midnight: the day's power usage effectiveness decides the green label, and tomorrow's weather is drawn. */
+  private endEnergyDay() {
+    const s = this.s, e = s.energy;
+    if (e.it > 1) {
+      e.pueDay = r2((e.it + e.cool) / e.it);
+      const green = e.pueDay <= C.GREEN_PUE;
+      if (green && !e.green) this.toast('t.greenOn', 'good', { p: e.pueDay.toFixed(2) });
+      else if (!green && e.green) this.toast('t.greenOff', 'warn', { p: e.pueDay.toFixed(2) });
+      if (green) s.rep = Math.min(100, s.rep + 1);
+      e.green = green;
+    }
+    e.it = 0; e.cool = 0; e.solarKwh = 0;
+    e.clouds = r2(0.3 + 0.7 * rnd(s));
+    const before = seasonOf(s.time - 1);
+    if (seasonOf(s.time) !== before && s.mode !== 'tutorial') this.toast('t.season' + seasonOf(s.time), 'info');
   }
 
   // ---------------------------------------------------------------- incidents
@@ -1466,6 +1584,7 @@ export class Sim {
       case 'gpu': return running.filter((v) => v.gpuH.some((h) => h === 0) && !v.gpuH.some((h) => h === 1)).map((v) => v.id);
       case 'outage': return busy.size ? [] : SITE_IDS.filter((id) => (id === 'hq' || hasSite2(s)) && s.power[id].grid);
       case 'fiber': return hasSite2(s) && s.infra.fiber > 0 && !s.infra.fiberCut && !busy.size ? ['fiber'] : [];
+      case 'heat': return seasonOf(s.time) === 1 && !s.energy.heat && !busy.size ? ['weather'] : [];
       case 'cooling': return Object.values(s.rooms).filter((r) => r.owned && r.coolBad === 0 && r.heat > 0 && !busy.has(r.id)).map((r) => r.id);
       case 'ddos': return Object.values(s.contracts).filter((c) => c.up && c.req.svc !== 'backup' && c.req.svc !== 'storage' && !busy.has(c.id)).map((c) => c.id);
     }
@@ -1473,12 +1592,12 @@ export class Sim {
 
   private chooseIncident(): IncidentKind | null {
     const s = this.s;
-    const major = (k: IncidentKind) => k === 'outage' || k === 'cooling' || k === 'ddos' || k === 'fiber';
+    const major = (k: IncidentKind) => k === 'outage' || k === 'cooling' || k === 'ddos' || k === 'fiber' || k === 'heat';
     const active = Object.values(s.incidents);
     const majors = active.filter((i) => major(i.k)).length;
     const minors = active.length - majors;
     const hard = s.diff === 3 ? 1 : 0;
-    const weights: Record<IncidentKind, number> = { disk: 4, psu: 1.5, fan: 2, gpu: 0.8, cooling: 1.3, outage: 1.2, ddos: 1.5, fiber: 0.8 };
+    const weights: Record<IncidentKind, number> = { disk: 4, psu: 1.5, fan: 2, gpu: 0.8, cooling: 1.3, outage: 1.2, ddos: 1.5, fiber: 0.8, heat: 1 };
     const options = faultsEnabled(s).filter((k) => (major(k) ? majors < 1 + hard : minors < 2 + hard) && this.targetsFor(k).length > 0);
     // Hardware faults come as often as the parts in use are unreliable: enterprise parts make them rarer.
     for (const k of ['disk', 'psu', 'gpu'] as const) if (options.includes(k)) weights[k] *= this.avgRel(k);
@@ -1559,6 +1678,10 @@ export class Sim {
         const cap = COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * C.COOL_EMERGENCY;
         if (room.owned && ROOM[room.id].site === t && room.heat > cap) this.toast('i.coolEmergency', 'warn', { room: room.id, h: room.heat, c: Math.round(cap) });
       }
+    } else if (k === 'heat') {
+      // The weather service warns early: a few hours of heat that cost the cooling some capacity.
+      inc.until = inc.at + 90 + Math.round(rnd(s) * 60);
+      this.toast('i.heatWarn', 'warn', { t: warnFor });
     } else if (k === 'fiber') {
       // Construction work: the line may be dug up. Nothing stops it; a second route or geo-redundancy softens it.
       inc.until = inc.at + 30 + Math.round(rnd(s) * 60);
@@ -1627,6 +1750,10 @@ export class Sim {
         this.sfx('alarm');
         return;
       }
+      case 'heat':
+        s.energy.heat = true;
+        this.toast('i.heat', 'bad', { t: Math.round(inc.until - s.time) });
+        return;
       case 'fiber':
         s.infra.fiberCut = true;
         this.toast(s.infra.fiber2 ? 'i.fiberCut2' : 'i.fiberCut', 'bad', { t: Math.round(inc.until - s.time) });
@@ -1656,6 +1783,11 @@ export class Sim {
       if (pw) pw.grid = true;
       if (!inc.hurt) { s.stats.outOk++; this.ach('first-outage'); }
       this.toast('i.outageOver', 'good');
+      delete s.incidents[inc.id];
+    } else if (inc.k === 'heat') {
+      if (s.time < inc.until) return;
+      s.energy.heat = false;
+      this.toast('i.heatOver', 'good');
       delete s.incidents[inc.id];
     } else if (inc.k === 'fiber') {
       if (s.time < inc.until) return;

@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS } from './world';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -61,6 +61,13 @@ const migrations: Record<number, Migration> = {
     for (const sv of Object.values(s.servers ?? {}) as any[]) sv.gpuH ??= (sv.gpus ?? []).map(() => 0);
     s.plans ??= {};
   },
+  // Version 6 adds the weather, the electricity contract, solar roofs, batteries and the sale of waste heat.
+  5: (save) => {
+    const s = save.state;
+    for (const p of Object.values(s.power ?? {}) as any[]) { p.solar ??= 0; p.battery ??= 0; p.bat ??= 0; p.heatSale ??= false; p.sun ??= 0; p.grid2 ??= 0; }
+    s.hist ??= { h: [], d: [] };
+    s.energy ??= { tariff: 'fix', manager: false, clouds: 1, heat: false, it: 0, cool: 0, solarKwh: 0, green: false, pueDay: 0, price: C.KWH, out: 15, pue: 1, heatInc: 0 };
+  },
 };
 
 export class SaveError extends Error {}
@@ -88,6 +95,8 @@ export function migrate(raw: unknown): SaveGame {
   if (!s.power?.hq || !s.power.dc2 || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
   if (!s.ai || typeof s.ai !== 'object' || typeof s.ai.ver !== 'number' || !s.ai.nodes) throw new SaveError('broken');
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
+  if (!s.energy || typeof s.energy !== 'object' || (s.energy.tariff !== 'fix' && s.energy.tariff !== 'dyn')) throw new SaveError('broken');
+  if (!s.hist || !Array.isArray(s.hist.h) || !Array.isArray(s.hist.d)) throw new SaveError('broken');
   if (!['career', 'endless', 'tutorial'].includes(s.mode)) throw new SaveError('broken');
   for (const r of ROOMS) if (!s.rooms[r.id]) throw new SaveError('broken');
   save.meta = {

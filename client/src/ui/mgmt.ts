@@ -1,6 +1,6 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
-  AI_VERSIONS, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  AI_VERSIONS, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
 } from '@dcs/shared';
 import { rackLabel } from '../actions';
@@ -9,6 +9,7 @@ import { t } from '../i18n';
 import { dayProfit, scores } from '../scores';
 import { ddosBox, upgradeButton } from './device';
 import { invoice } from './offline';
+import { lineChart } from './chart';
 import { PLAYER_COLORS } from '../pix/pal';
 import { icon } from './icons';
 import { faultList, faultRows } from './incidents';
@@ -16,7 +17,7 @@ import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
 import type { UI } from './ui';
 
-export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'robots' | 'ai' | 'money' | 'career' | 'team';
+export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'money' | 'stats' | 'career' | 'team';
 /** Colours of the finance chart: checked as a pair for colour-blind readers and for contrast on the dark display. */
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
@@ -28,14 +29,17 @@ export function goalText(g: Goal): string {
   return t('goal.' + g.k);
 }
 /** Icon of each page of the tablet. */
-export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', robots: 'robot', ai: 'chip', money: 'chart', career: 'career', team: 'team' };
+export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', money: 'chart', stats: 'stats', career: 'career', team: 'team' };
 
 /** The pages this game has, in the order of their number keys. */
 export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
   const tabs: MgmtTab[] = ['over', 'jobs', 'shop', 'research', 'build'];
+  // Electricity and weather matter once the data center has grown out of the closet.
+  if (s.mode === 'endless' || (s.mode === 'career' && s.stage >= 4)) tabs.push('energy');
   if (s.research.done.includes('robots') || Object.keys(s.robots).length) tabs.push('robots');
   if (s.research.done.includes('gpu') || s.ai.ver > 0) tabs.push('ai');
   tabs.push('money');
+  if (s.mode !== 'tutorial') tabs.push('stats');
   if (s.mode === 'career') tabs.push('career');
   if (coop) tabs.push('team');
   return tabs;
@@ -60,6 +64,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   let assignFor = '';
   let cancelAsk = '';
   let loanAmt = 1000;
+  let statTable = false;
 
   ui.show({
     id: 'mgmt', title: atTerminal ? t('o.terminal') : t('mg.title'), icon: atTerminal ? 'shop' : 'tablet', wide: true,
@@ -82,6 +87,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       else if (tab === 'research') research(body, s, send);
       else if (tab === 'build') build(body, s, send);
       else if (tab === 'robots') robots(body, s, send);
+      else if (tab === 'energy') energyTab(body, s, send);
+      else if (tab === 'stats') stats(body, s);
       else if (tab === 'ai') aiTab(body, s, send);
       else if (tab === 'money') money(body, s, send);
       else if (tab === 'career') career(body, s);
@@ -337,6 +344,80 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       h('div', { class: 'card' }, h('h4', null, t('dev.ddos')), ddosBox(s, send)),
       h('p', { class: 'dim small' }, t('mg.pduHint')),
     ));
+  }
+
+  // ------------------------------------------------------------------ statistics
+
+  function stats(body: HTMLElement, s: SimState) {
+    const H = s.hist.h, D = s.hist.d;
+    const short = (v: number) => (Math.abs(v) >= 10000 ? Math.round(v / 1000) + "k" : fmtNum(Math.round(v)));
+    const hourLabel = (x: number) => t('hud.day', { d: Math.floor(x / 24) + 1 }) + ' ' + String(x % 24).padStart(2, '0') + ':00';
+    const dayLabel = (d: number) => t('hud.day', { d: d + 1 });
+    body.appendChild(h('div', { class: 'row' }, h('p', { class: 'dim small grow' }, t('stat.help')),
+      btn(statTable ? t('stat.charts') : t('stat.table'), () => { statTable = !statTable; ui.renderNow(); }, { cls: 'small', id: 'stat-table' })));
+    if (!H.length) { body.appendChild(h('p', { class: 'dim' }, t('stat.none'))); return; }
+    if (statTable) {
+      const tbl = h('table', { class: 't' }, h('tr', null, h('th', null, t('stat.day')), h('th', { class: 'num' }, t('fin.inc')), h('th', { class: 'num' }, t('fin.costs')), h('th', { class: 'num' }, t('fin.op')), h('th', { class: 'num' }, t('hud.rep')), h('th', { class: 'num' }, 'PUE')));
+      for (const d of [...D].reverse()) tbl.appendChild(h('tr', null, h('td', null, dayLabel(d.d)), h('td', { class: 'num' }, fmtNum(d.inc)), h('td', { class: 'num' }, fmtNum(d.cost)),
+        h('td', { class: 'num ' + (d.profit < 0 ? 'bad' : '') }, fmtNum(d.profit)), h('td', { class: 'num' }, d.rep + ' %'), h('td', { class: 'num' }, d.pue ? d.pue.toFixed(2) : '–')));
+      body.appendChild(D.length ? tbl : h('p', { class: 'dim' }, t('stat.noDays')));
+      return;
+    }
+    if (D.length >= 2) body.appendChild(lineChart({ title: t('stat.days'), x: D.map((d) => dayLabel(d.d)), fmt: short,
+      series: [{ name: t('fin.inc'), color: FIN_INCOME, values: D.map((d) => d.inc) }, { name: t('fin.costs'), color: FIN_COST, values: D.map((d) => d.cost) }] }));
+    else body.appendChild(h('p', { class: 'dim small' }, t('stat.noDays')));
+    const hx = H.map((x) => hourLabel(x.h));
+    body.appendChild(lineChart({ title: t('stat.rate'), x: hx, fmt: short, series: [{ name: t('hud.rate'), color: FIN_INCOME, values: H.map((x) => x.inc) }] }));
+    body.appendChild(lineChart({ title: t('stat.power'), x: hx, fmt: (v) => fmtNum(v) + ' kW', series: [{ name: t('hud.power'), color: FIN_COST, values: H.map((x) => x.kw) }] }));
+    if (s.ai.ver > 0 || H.some((x) => x.users > 0)) body.appendChild(lineChart({ title: t('stat.users'), x: hx, fmt: short, series: [{ name: t('ai.users'), color: FIN_INCOME, values: H.map((x) => x.users) }] }));
+    if (D.length >= 2) body.appendChild(lineChart({ title: t('stat.rep'), x: D.map((d) => dayLabel(d.d)), fmt: (v) => v + ' %', series: [{ name: t('hud.rep'), color: FIN_INCOME, values: D.map((d) => d.rep) }] }));
+  }
+
+  // ------------------------------------------------------------------ energy and weather
+
+  function energyTab(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    const e = s.energy, has = s.research.done.includes('energy'), two = !!s.rooms.dc2?.owned;
+    const chf = (v: number) => 'CHF ' + v.toFixed(2);
+    const buy = (label: string, sub: string, price: number, id: string, cmd: Cmd) => {
+      const why = !has ? t('r.need_research') : price > s.money ? t('r.no_money') : '';
+      return h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, label), h('div', { class: 'small ' + (why ? 'warn' : 'dim') }, why || sub)),
+        btn(t('mg.buyRoom', { n: fmtMoney(price) }), () => send(cmd), { cls: 'small primary', disabled: !!why, id }));
+    };
+    body.appendChild(h('p', { class: 'dim small' }, t('en.help')));
+    // Right now.
+    body.appendChild(h('div', { class: 'kv' },
+      h('span', null, t('en.price')), h('span', null, chf(e.price) + ' / kWh · ' + t(e.manager ? 'en.byManager' : e.tariff === 'dyn' ? 'en.dyn' : 'en.fix')),
+      h('span', null, t('en.outside')), h('span', { class: e.heat ? 'bad' : '' }, e.out.toFixed(1) + ' °C · ' + t('season.' + seasonOf(s.time)) + (e.heat ? ' · ' + t('en.heatWave') : '')),
+      h('span', null, t('en.sun')), h('span', null, Math.round((s.power.hq.sun + s.power.dc2.sun) / 100) / 10 + ' kW · ' + t('en.clouds', { p: Math.round(e.clouds * 100) })),
+      h('span', null, t('en.pue')), h('span', { class: e.pue <= C.GREEN_PUE ? 'good' : '' }, e.pue.toFixed(2) + (e.pueDay ? ' · ' + t('en.pueDay', { p: e.pueDay.toFixed(2) }) : '')),
+      h('span', null, t('en.green')), h('span', { class: e.green ? 'good' : 'dim' }, e.green ? t('en.greenOn', { p: Math.round((C.GREEN_PAY - 1) * 100) }) : t('en.greenOff', { p: C.GREEN_PUE.toFixed(2) })),
+      e.heatInc > 0 ? [h('span', null, t('en.heatInc')), h('span', { class: 'good' }, fmtMoney(e.heatInc) + ' / h')] : []));
+
+    // The electricity contract and the manager that takes this decision off the player.
+    body.appendChild(h('h3', null, t('en.contract')));
+    const opt = (id: 'fix' | 'dyn', sub: string) => h('button', { class: 'opt' + (e.tariff === id && !e.manager ? ' on' : ''), 'data-id': 'tariff-' + id, disabled: e.manager, onclick: () => send({ c: 'tariff', tariff: id }) },
+      h('b', null, t('en.' + id)), h('span', null, sub));
+    body.appendChild(h('div', { class: 'opts' },
+      opt('fix', t('en.fixSub', { p: chf(C.KWH) })),
+      opt('dyn', t('en.dynSub', { a: chf(C.KWH * 0.55), b: chf(C.KWH), c: chf(C.KWH * 1.6) }))));
+    body.appendChild(e.manager ? h('p', { class: 'good small' }, t('en.managerOn'))
+      : buy(t('en.manager'), t('en.managerSub'), C.MANAGER_PRICE, 'buy-manager', { c: 'energy', what: 'manager' }));
+
+    // Per site: solar roof, battery and waste heat.
+    for (const site of ['hq', 'dc2'] as const) {
+      if (site === 'dc2' && !two) continue;
+      const p = s.power[site], sol = SOLAR_LEVELS[p.solar], solN = SOLAR_LEVELS[p.solar + 1], bat = BATTERY_LEVELS[p.battery], batN = BATTERY_LEVELS[p.battery + 1];
+      const card = h('div', { class: 'card' }, h('h4', null, t('en.site') + (two ? ' · ' + t('site.' + site) : '')),
+        h('div', { class: 'kv' },
+          h('span', null, t('en.solar')), h('span', null, sol.kw ? sol.kw + ' kWp · ' + t('en.now', { n: (p.sun / 1000).toFixed(1) + ' kW' }) : t('en.none')),
+          h('span', null, t('en.battery')), h('span', null, bat.kwh ? bat.kwh + ' kWh · ' + Math.round((p.bat / bat.kwh) * 100) + ' %' : t('en.none')),
+          h('span', null, t('en.grid')), h('span', null, (p.grid2 / 1000).toFixed(1) + ' kW')));
+      if (solN) card.appendChild(buy(t('en.solarNext', { n: solN.kw }), t('en.solarSub'), solN.price, 'buy-solar-' + site, { c: 'energy', what: 'solar', site }));
+      if (batN) card.appendChild(buy(t('en.batteryNext', { n: batN.kwh, k: batN.kw }), t('en.batterySub'), batN.price, 'buy-battery-' + site, { c: 'energy', what: 'battery', site }));
+      card.appendChild(p.heatSale ? h('p', { class: 'good small' }, t('en.heatSaleOn'))
+        : buy(t('en.heatSale'), t('en.heatSaleSub'), C.HEAT_SALE_PRICE, 'buy-heat-' + site, { c: 'energy', what: 'heatSale', site }));
+      body.appendChild(card);
+    }
   }
 
   // ------------------------------------------------------------------ robots

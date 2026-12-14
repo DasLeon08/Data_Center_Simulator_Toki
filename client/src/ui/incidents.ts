@@ -26,6 +26,7 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
       else if (inc.k === 'gpu' && sv) out.push({ lvl: 'warn', text: t('al.warn.gpu', { s: where(sv.id), n: inc.n + 1, t: left }), hint: t('fx.gpuWarn', { p: partName(sv.gpus[inc.n]), n: inc.n + 1 }) + tip(sv.gpus[inc.n]), action: order(sv.gpus[inc.n]) });
       else if (inc.k === 'fan' && sv) out.push({ lvl: 'warn', text: t('al.warn.fan', { s: where(sv.id), t: left }), hint: t('fx.fanWarn') + tip('fan'), action: order('fan') });
       else if (inc.k === 'outage') { const site = inc.target as SiteId; out.push({ lvl: 'warn', text: at(site) + t('al.warn.outage', { t: left }), hint: s.power[site]?.ups > 0 ? t('fx.outageWarn', { r: fmtDur(upsRuntime(s, site)), d: fmtDur(inc.until - inc.at) }) : t('fx.outageNoUps') }); }
+      else if (inc.k === 'heat') out.push({ lvl: 'warn', text: t('al.warn.heat', { t: left }), hint: t('fx.heatWarn') });
       else if (inc.k === 'fiber') out.push({ lvl: 'warn', text: t('al.warn.fiber', { t: left }), hint: t(s.infra.fiber2 ? 'fx.fiberWarn2' : 'fx.fiberWarn') });
       else if (inc.k === 'cooling') out.push({ lvl: 'warn', text: t('al.warn.cooling', { room: t('room.' + inc.target), t: left }), hint: t('fx.coolWarn'),
         action: btn(t('a.service', { n: fmtMoney(C.REPAIR_COST) }), () => send({ c: 'repair', room: inc.target as never }), { cls: 'small primary' }) });
@@ -35,6 +36,8 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
       if (!pw) continue;
       const lvl = UPS_LEVELS[pw.ups];
       out.push({ lvl: 'bad', text: at(site) + t('al.outage', { t: left, r: pw.ups > 0 && !pw.upsTrip ? fmtDur(upsRuntime(s, site)) : '0 s', p: lvl.wm ? Math.round((pw.upsWm / lvl.wm) * 100) : 0 }), hint: t('fx.outage') });
+    } else if (inc.k === 'heat') {
+      out.push({ lvl: 'warn', text: t('al.heat', { t: left }), hint: t('fx.heat') });
     } else if (inc.k === 'fiber') {
       out.push({ lvl: s.infra.fiber2 ? 'warn' : 'bad', text: t(s.infra.fiber2 ? 'al.fiberHalf' : 'al.fiberCut', { t: left, m: Math.round(fiberMbps(s)) }), hint: t(s.infra.fiber2 ? 'fx.fiberHalf' : 'fx.fiberCut') });
     } else if (inc.k === 'ddos') {

@@ -14,6 +14,8 @@ Instanzen für zahlende Nutzer laufen und bekommt ab Version 2 eine Assistentin 
 verdient offline 10 % der Einnahmen (höchstens 8 Stunden), abzüglich einer Rechnung des Wartungsdienstes.
 Ab Version 2.4 unterscheiden sich Teile in ihrer Zuverlässigkeit, Grafikkarten können ausfallen, und Server lassen sich
 als Bauplan speichern und mit einem Klick (samt automatischer Einrichtung) nachbauen.
+Ab Version 2.5 gibt es Jahreszeiten und Hitzewellen, Stromtarife mit einem Energiemanager, Solardächer, Batterien,
+Abwärme-Verkauf und eine Statistik-Seite mit Verlaufsdiagrammen.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
@@ -173,7 +175,7 @@ Für eine neue Version: `version` (und `notes`) in `toki.json` anpassen, bauen, 
 | Im offenen Rack | W / S wählt die Höheneinheit, A / D wechselt zur Steckerleiste, E F Q R wie oben, Esc schliesst | Einheit antippen, Knöpfe rechts, ✗ schliesst |
 | Mitspielern etwas zeigen | G (zeigt auf den Mauszeiger) | Knopf mit Fadenkreuz |
 | Tablet (Aufträge, Übersicht, Forschung, Ausbau) | Tab | Knopf mit Tablet |
-| Eine Tablet-Seite direkt öffnen | 1 – 9 (oder die Werkzeugknöpfe oben rechts) | im Tablet antippen |
+| Eine Tablet-Seite direkt öffnen | 1 – 9 für die ersten neun Seiten (oder die Werkzeugknöpfe oben rechts) | im Tablet antippen |
 | Zurück, Pause, Einstellungen, Koop | Esc | Pause-Knopf |
 
 ## Grafik

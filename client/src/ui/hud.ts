@@ -1,5 +1,5 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, aiVersion, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, totalLoad, upsRuntime, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, LAST_STAGE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, totalLoad, upsRuntime, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { clear, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import type { Game } from '../game';
@@ -183,7 +183,7 @@ export class Hud {
     const rs = room ? s.rooms[room.id] : null;
     const up = UPLINK_LEVELS[s.infra.uplink];
     this.setStat('money', fmtMoney(s.money), s.money < 0 ? 'bad' : '', '+' + fmtNum(s.rate) + '/h');
-    this.setStat('time', t('hud.day', { d: clock.day }) + ' ' + clock.hm);
+    this.setStat('time', t('hud.day', { d: clock.day }) + ' ' + clock.hm, s.energy.heat ? 'bad' : '', t('season.' + seasonOf(s.time)) + ' · ' + Math.round(s.energy.out) + ' °C');
     this.setStat('rep', Math.floor(s.rep) + ' %', s.rep < 25 ? 'warn' : '', '', s.rep / 100);
     this.setStat('temp', rs ? rs.temp.toFixed(1) + ' °C' : '–', rs && rs.temp >= C.T_THROTTLE ? 'bad' : rs && rs.temp >= 30 ? 'warn' : '', '', rs ? (rs.temp - 16) / (C.T_SHUTDOWN - 16) : 0);
     // The bar under the power draw shows the fullest rack: that one trips first.
@@ -261,6 +261,8 @@ export class Hud {
         if (!pw) continue;
         const run = pw.ups > 0 && !pw.upsTrip ? fmtDur(upsRuntime(s, site)) : '0 s';
         list.push({ text: (two ? t('site.' + site) + ': ' : '') + t('al.outage', { t: left, r: run, p: Math.round((pw.upsWm / Math.max(1, UPS_LEVELS[pw.ups].wm)) * 100) }), lvl: 'bad' });
+      } else if (inc.k === 'heat') {
+        list.push({ text: t('al.heat', { t: left }), lvl: 'warn' });
       } else if (inc.k === 'fiber') {
         list.push({ text: t(s.infra.fiber2 ? 'al.fiberHalf' : 'al.fiberCut', { t: left, m: Math.round(fiberMbps(s)) }), lvl: s.infra.fiber2 ? 'warn' : 'bad' });
       } else if (inc.k === 'ddos') list.push({ text: t('al.ddos', { c: s.contracts[inc.target]?.cust ?? '', t: left }) + (inc.scrub || s.infra.ddosSub ? ' ' + t('al.filtered') : ''), lvl: inc.scrub || s.infra.ddosSub ? 'warn' : 'bad' });

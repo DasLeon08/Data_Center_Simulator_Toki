@@ -466,7 +466,8 @@ describe('money', () => {
     expect(l.power).toBeGreaterThan(5);
     expect(l.power).toBeLessThan(40);
     expect(l.inc).toBeCloseTo(60 * 24, -1);
-    expect(t.s.money - m0).toBeCloseTo(l.inc - l.rent - l.power - l.fees - l.pen - l.buy, 0);
+    // The account is rounded to cents every step, the ledger is not: over a day that may differ by a few francs.
+    expect(t.s.money - m0).toBeCloseTo(l.inc - l.rent - l.power - l.fees - l.pen - l.buy, -1);
   });
 
   it('a loan helps out and accrues interest', () => {
