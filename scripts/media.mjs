@@ -123,18 +123,29 @@ await titlePicture('banner.jpg', STORE, { width: 1600, height: 800 }, 'near', 20
   // The rack in server room A where most servers work for customers.
   const rack = await page.evaluate(() => {
     const n = {};
-    for (const v of Object.values(window.__dcs.game.session.state.servers)) if (v.loc.t === 'rack' && v.contract && v.loc.rack.startsWith('roomA')) n[v.loc.rack] = (n[v.loc.rack] ?? 0) + 1;
+    for (const v of Object.values(window.__dcs.game.session.state.servers)) if (v.loc.t === 'rack' && v.contracts?.length && v.loc.rack.startsWith('roomA')) n[v.loc.rack] = (n[v.loc.rack] ?? 0) + 1;
     return Object.keys(n).sort((a, b) => n[b] - n[a])[0];
   });
 
-  // 1: in server room A, at that rack, with the others at work.
-  await page.evaluate((rack) => { window.atRack(rack); window.view(11.4, 3.2); }, rack);
+  // 1: in server room A, at that rack, with the others at work - and a service robot swapping a disk next door.
+  await page.evaluate((rack) => {
+    const { game } = window.__dcs, s = game.session.state;
+    window.atRack(rack);
+    window.view(11.4, 3.2);
+    if (!s.research.done.includes('robots')) s.research.done.push('robots');
+    const [room, slot] = rack.split(':'), p = game.player;
+    const next = room + ':' + (Number(slot) + 1) in s.racks ? room + ':' + (Number(slot) + 1) : room + ':' + (Number(slot) - 1);
+    const e = game.interact.list.find((x) => !x.inner && x.t.k === 'rack' && x.t.id === next);
+    s.robots.r1 = { id: 'r1', name: 'R-1', site: 'hq', bay: 0, x: (e.x0 + e.x1) / 2, z: p.z, f: p.facing === 'up' ? 2 : 0, on: true, task: { k: 'disk', server: '', i: 0, ph: 'work', t: 999 }, part: null, path: [] };
+    game.session.rev++;
+  }, rack);
+  await page.waitForTimeout(600);
   await quiet();
   await shot(page, 'shot-1.jpg');
 
   // 2: the rack opened large, the cursor on a server that works for a customer, and what can be done with it.
   await page.evaluate((rack) => {
-    const sv = Object.values(window.__dcs.game.session.state.servers).filter((v) => v.loc.t === 'rack' && v.loc.rack === rack && v.contract).sort((a, b) => b.loc.u - a.loc.u)[2];
+    const sv = Object.values(window.__dcs.game.session.state.servers).filter((v) => v.loc.t === 'rack' && v.loc.rack === rack && v.contracts?.length).sort((a, b) => b.loc.u - a.loc.u)[2];
     window.openRack(rack, sv.loc.u);
   }, rack);
   await quiet();
@@ -159,8 +170,22 @@ await titlePicture('banner.jpg', STORE, { width: 1600, height: 800 }, 'near', 20
   await shot(page, 'shot-3.jpg');
   await page.evaluate(() => window.__dcs.game.ui.close());
 
-  // 4: the tablet with the contracts, in the hall.
-  await page.evaluate(() => window.__dcs.game.ui.openMgmt('jobs'));
+  // 4: the own AI in the tablet: version 3 live on inference servers, version 4 in training.
+  await page.evaluate(() => {
+    const { game } = window.__dcs, ses = game.session, s = ses.state;
+    for (const id of ['gpu', 'ai', 'gpu2']) if (!s.research.done.includes(id)) s.research.done.push(id);
+    const hall = Object.values(s.servers).filter((v) => v.loc.t === 'rack' && v.pw === 'on' && v.online && v.raid && v.os === 'linux' && v.loc.rack.startsWith('hall'));
+    hall.slice(0, 7).forEach((v, i) => {
+      for (const c of [...v.contracts]) ses.send({ c: 'assign', contract: c, server: null, from: v.id });
+      v.gpus = ['gpu48', 'gpu48', 'gpu48', 'gpu48']; v.gpuH = [0, 0, 0, 0];
+      v.svc = i < 3 ? 'train' : 'infer';
+      s.racks[v.loc.rack].pdu = 2;
+    });
+    s.ai.ver = 3; s.ai.live = 3; s.ai.users = 3100;
+    s.ai.run = { v: 4, done: 760000, ckpt: 720000, next: s.time + 80 };
+    game.ui.openMgmt('ai');
+  });
+  await page.waitForTimeout(2500);
   await quiet();
   await shot(page, 'shot-4.jpg');
   await page.context().close();

@@ -1,6 +1,6 @@
 // The scene behind the title screen: a data center in full operation, with technicians on their rounds.
 // It is only looked at, never simulated or saved.
-import { RACK, ROOMS as ALL_ROOMS, newGame, rackId, type Server, type SimState } from '@dcs/shared';
+import { RACK, ROOMS as ALL_ROOMS, newGame, rackDef, workSpot, rackId, type Server, type SimState } from '@dcs/shared';
 
 /** The title screen shows the headquarters only. */
 const ROOMS = ALL_ROOMS.filter((r) => r.site === 'hq');
@@ -50,6 +50,19 @@ export function demoState(): SimState {
         u += size;
       }
     });
+  }
+  // A service robot at work on a rack in the middle of the hall.
+  let best: { rk: string; x: number; z: number; d: number } | null = null;
+  for (const rk of Object.keys(s.racks)) {
+    const w = workSpot(rk);
+    if (!w || !rk.startsWith('hall')) continue;
+    const d = Math.hypot(w.x - 22.6, w.z - 12.3);
+    if (!best || d < best.d) best = { rk, x: w.x, z: w.z, d };
+  }
+  if (best) {
+    // It faces the rack it works on.
+    const rackZ = rackDef(best.rk)?.z ?? best.z;
+    s.robots.demo = { id: 'demo', name: 'R-1', site: 'hq', bay: 0, x: best.x, z: best.z, f: rackZ < best.z ? 2 : 0, on: true, task: { k: 'disk', server: '', i: 0, ph: 'work', t: 1 }, part: null, path: [] };
   }
   demoWalk(s, 0);
   return s;

@@ -241,8 +241,10 @@ Titelbild und Screenshots stehen in `toki.json` und werden beim Hochladen mitgen
 auf der Bearbeiten-Seite des Spiels auf Toki setzen («Banner hochladen»); dort können auch Titelbild und
 Screenshots von Hand ersetzt werden.
 
-`scripts/media.mjs` fotografiert für Titelbild und Banner die volle Beispielhalle des Titelbildschirms und
-für die Screenshots den Spielstand `scripts/showcase-save.json`, mit Playwright (kein Teil der Abhängigkeiten):
+`scripts/media.mjs` fotografiert für Titelbild und Banner die volle Beispielhalle des Titelbildschirms (mit einem
+arbeitenden Wartungsroboter) und für die Screenshots den Spielstand `scripts/showcase-save.json`: Serverraum mit
+Roboter, das grosse Rack, die Werkbank mit Selbsttest und die eigene KI im Tablet. Es braucht Playwright (kein Teil
+der Abhängigkeiten):
 
 ```bash
 npm i --no-save playwright && npx playwright install chromium
