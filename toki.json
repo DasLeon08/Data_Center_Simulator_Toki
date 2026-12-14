@@ -6,13 +6,13 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "2.2",
-  "update_title": "Robots and a second site",
+  "version": "2.3",
+  "update_title": "Your own AI",
   "notes": [
-    "Late in the career, service robots swap broken disks, power supplies and fans by themselves",
-    "Robots only take over routine repairs: building and expanding stays your job",
-    "Open a second data center in another city, connected to headquarters by a fiber line",
-    "New contracts that need a server in both cities pay much more",
+    "Build servers with graphics cards and train your own AI, version by version",
+    "Run it on as many servers as you like, several copies on each, and earn money from its users",
+    "From version 2 on, your AI also helps you: earlier warnings, spare part tips, cheaper cooling, better deals",
+    "Your data center now earns a little while the game is closed, minus the bill of the repair service",
     "Old saves keep working; in co-op everyone needs the new version"
   ],
   "cover_image": "media/cover.jpg",
@@ -61,6 +61,8 @@
     {"id": "storage-100", "name": "Data mountain", "name_de": "Datenberg", "description": "Serve 100 TB of usable storage to customers.", "description_de": "Stelle Kunden 100 TB nutzbaren Speicher bereit.", "icon": "💾"},
     {"id": "second-site", "name": "Second home", "name_de": "Zweites Standbein", "description": "Buy a second data center in another city.", "description_de": "Kaufe ein zweites Rechenzentrum in einer anderen Stadt.", "icon": "🌉"},
     {"id": "robot-swap", "name": "Robot colleague", "name_de": "Kollege Roboter", "description": "Let a robot replace a broken part.", "description_de": "Lass einen Roboter ein kaputtes Teil tauschen.", "icon": "🤖"},
-    {"id": "geo-saved", "name": "Plan B", "name_de": "Plan B", "description": "Keep a geo-redundant contract running while one of its servers is down.", "description_de": "Halte einen georedundanten Auftrag am Laufen, während einer seiner Server ausfällt.", "icon": "🛰️"}
+    {"id": "geo-saved", "name": "Plan B", "name_de": "Plan B", "description": "Keep a geo-redundant contract running while one of its servers is down.", "description_de": "Halte einen georedundanten Auftrag am Laufen, während einer seiner Server ausfällt.", "icon": "🛰️"},
+    {"id": "ai-trained", "name": "Made in-house", "name_de": "Selbst trainiert", "description": "Finish training the first version of your own AI.", "description_de": "Trainiere die erste Version deiner eigenen KI fertig.", "icon": "🧠"},
+    {"id": "ai-crowd", "name": "Going viral", "name_de": "Durch die Decke", "description": "Have 5,000 people use your AI at the same time.", "description_de": "Lass 5000 Leute gleichzeitig deine KI nutzen.", "icon": "🚀"}
   ]
 }

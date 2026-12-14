@@ -6,7 +6,7 @@ import { t } from '../i18n';
 import { buildSig, fmtTb, partInfo, partName, postLines } from './parts';
 import type { UI } from './ui';
 
-const KIND_ORDER: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'switch', 'fan'];
+const KIND_ORDER: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
 
 export function openBench(ui: UI, serverId?: string) {
   const game = ui.game;
@@ -65,12 +65,14 @@ export function openBench(ui: UI, serverId?: string) {
           mb && mb.nvmeSlots ? row('NVMe', Array.from({ length: mb.nvmeSlots }, (_, i) => slot(nvme[i] ? short(nvme[i].d.p) : null, 'disk', nvme[i]?.i ?? 0, nvme[i]?.d.h === 2))) : [],
           row(t('kind1.psu'), slot(v.psu ? partName(v.psu) : null, 'psu', 0, v.psuBad > 0)),
           row(t('kind1.nic'), slot(v.nic ? partName(v.nic) : null, 'nic', 0)),
+          sp.gpuSlots ? row(t('kind1.gpu'), Array.from({ length: sp.gpuSlots }, (_, i) => slot(v.gpus[i] ? partName(v.gpus[i]).replace('Vektor ', '') : null, 'gpu', i))) : [],
         );
         const over = sp.psuCap > 0 && sp.peak > sp.psuCap;
         const info = h('div', { class: 'kv' },
           h('span', null, t('sp.cpu')), h('span', null, sp.cores + ' ' + t('u.cores') + ' · ' + sp.ghz.toFixed(1) + ' GHz'),
           h('span', null, t('sp.ram')), h('span', null, sp.ram + ' GB'),
           h('span', null, t('sp.disk')), h('span', null, v.disks.length + ' × · ' + fmtTb(sp.rawTb) + ' ' + t('sp.raw')),
+          sp.gpus ? [h('span', null, t('sp.gpu')), h('span', null, sp.gpus + ' × · ' + sp.vram + ' GB · ' + sp.tf + ' TFLOPS')] : [],
           h('span', null, t('sp.power')), h('span', { class: over ? 'bad' : '' }, sp.peak + ' W ' + t('sp.of') + ' ' + (sp.psuCap || '–') + ' W'),
           h('span', null, t('sp.height')), h('span', null, sp.units + ' ' + t('u.he')),
         );

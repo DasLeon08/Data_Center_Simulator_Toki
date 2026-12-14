@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ACHIEVEMENTS, C, COOL_LEVELS, Differ, LAST_STAGE, PARTS, RESEARCH, ROOMS, SAVE_VERSION, STAGES, Sim, UPLINK_LEVELS, UPS_LEVELS,
   applyPatch, cleanRoomCode, goalProgress, makeOffer, makeRoomCode, migrate, newGame, postCheck, referenceBuild, reqFor, toSave, unmet,
-  type ServiceId, type SimState,
+  type CustSvc, type SimState,
 } from '../src/index';
 import { setup } from './helpers';
 
@@ -202,7 +202,7 @@ describe('offers, research and career data', () => {
 
   it('the reference build really passes the POST and meets the requirement', () => {
     const all = RESEARCH.map((r) => r.id);
-    for (const svc of ['web', 'db', 'storage', 'backup', 'game'] as ServiceId[]) for (let tier = 1; tier <= 6; tier++) {
+    for (const svc of ['web', 'db', 'storage', 'backup', 'game'] as CustSvc[]) for (let tier = 1; tier <= 6; tier++) {
       const { req } = reqFor(svc, tier);
       const ref = referenceBuild(req, all)!;
       expect(ref, `${svc} ${tier}`).not.toBeNull();
@@ -217,7 +217,7 @@ describe('offers, research and career data', () => {
   });
 
   it('the first tier of every service works with the starting parts', () => {
-    for (const svc of ['web', 'db', 'storage', 'backup', 'game'] as ServiceId[]) expect(referenceBuild(reqFor(svc, 1).req, []), svc).not.toBeNull();
+    for (const svc of ['web', 'db', 'storage', 'backup', 'game'] as CustSvc[]) expect(referenceBuild(reqFor(svc, 1).req, []), svc).not.toBeNull();
   });
 
   it('contracts pay back their hardware within a sensible time', () => {

@@ -1,7 +1,7 @@
 // Research tree, career stages and their goals.
 import ACH_DATA from './achievements.json';
 import { specs } from './build';
-import type { Contract, IncidentKind, RoomId, ServiceId, SimState } from './types';
+import type { Contract, CustSvc, IncidentKind, RoomId, SimState } from './types';
 
 export interface ResearchNode { id: string; cost: number; time: number; req: string[]; stage: number }
 
@@ -30,6 +30,10 @@ export const RESEARCH: ResearchNode[] = [
   { id: 'cpu64', cost: 60000, time: 600, req: ['dual'], stage: 14 },
   // Robots take over the routine swaps of broken parts; building and wiring stays manual work.
   { id: 'robots', cost: 40000, time: 480, req: ['monitor'], stage: 12 },
+  // The own AI: graphics cards first, then the software to train and run it, then the big cards.
+  { id: 'gpu', cost: 15000, time: 360, req: ['platform2'], stage: 10 },
+  { id: 'ai', cost: 25000, time: 420, req: ['gpu'], stage: 11 },
+  { id: 'gpu2', cost: 50000, time: 540, req: ['gpu', 'dual'], stage: 13 },
 ];
 export const RESEARCH_BY_ID: Record<string, ResearchNode> = Object.assign(Object.create(null), Object.fromEntries(RESEARCH.map((r) => [r.id, r])));
 
@@ -63,7 +67,7 @@ export interface Stage {
   /** Room that becomes purchasable. */
   room?: RoomId;
   /** Services customers start asking for. */
-  svc?: ServiceId[];
+  svc?: CustSvc[];
   cool: number;
   ups: number;
   uplink: number;
@@ -102,10 +106,10 @@ export function roomUnlocked(s: SimState, room: RoomId): boolean {
   return room === 'closet';
 }
 
-export function servicesUnlocked(s: SimState): ServiceId[] {
+export function servicesUnlocked(s: SimState): CustSvc[] {
   if (s.mode === 'endless') return ['web', 'db', 'storage', 'backup', 'game'];
   if (s.mode === 'tutorial') return ['web'];
-  const out: ServiceId[] = [];
+  const out: CustSvc[] = [];
   for (let i = 0; i < Math.min(s.stage, LAST_STAGE); i++) out.push(...(STAGES[i].svc ?? []));
   return out;
 }
@@ -166,7 +170,7 @@ export const ACHIEVEMENTS = [
   'first-server', 'boot-fail', 'first-contract', 'first-raid', 'hot-swap', 'first-outage', 'ddos-survived', 'cool-head',
   'full-rack', 'tutorial-done', 'coop', 'full-house', 'rep-50', 'rep-90', 'millionaire', 'stage-3', 'stage-6', 'stage-9',
   'stage-12', 'career-done', 'research-all', 'clean-week', 'the-hall', 'ten-contracts', 'storage-100',
-  'second-site', 'robot-swap', 'geo-saved',
+  'second-site', 'robot-swap', 'geo-saved', 'ai-trained', 'ai-crowd',
 ] as const;
 
 /** Names and descriptions of the achievements; the same data goes into toki.json. */

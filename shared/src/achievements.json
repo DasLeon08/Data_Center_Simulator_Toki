@@ -26,5 +26,7 @@
   { "id": "storage-100", "icon": "💾", "name": "Data mountain", "name_de": "Datenberg", "description": "Serve 100 TB of usable storage to customers.", "description_de": "Stelle Kunden 100 TB nutzbaren Speicher bereit." },
   {"id": "second-site", "icon": "🌉", "name": "Second home", "name_de": "Zweites Standbein", "description": "Buy a second data center in another city.", "description_de": "Kaufe ein zweites Rechenzentrum in einer anderen Stadt."},
   {"id": "robot-swap", "icon": "🤖", "name": "Robot colleague", "name_de": "Kollege Roboter", "description": "Let a robot replace a broken part.", "description_de": "Lass einen Roboter ein kaputtes Teil tauschen."},
-  {"id": "geo-saved", "icon": "🛰️", "name": "Plan B", "name_de": "Plan B", "description": "Keep a geo-redundant contract running while one of its servers is down.", "description_de": "Halte einen georedundanten Auftrag am Laufen, während einer seiner Server ausfällt."}
+  {"id": "geo-saved", "icon": "🛰️", "name": "Plan B", "name_de": "Plan B", "description": "Keep a geo-redundant contract running while one of its servers is down.", "description_de": "Halte einen georedundanten Auftrag am Laufen, während einer seiner Server ausfällt."},
+  {"id": "ai-trained", "icon": "🧠", "name": "Made in-house", "name_de": "Selbst trainiert", "description": "Finish training the first version of your own AI.", "description_de": "Trainiere die erste Version deiner eigenen KI fertig."},
+  {"id": "ai-crowd", "icon": "🚀", "name": "Going viral", "name_de": "Durch die Decke", "description": "Have 5,000 people use your AI at the same time.", "description_de": "Lass 5000 Leute gleichzeitig deine KI nutzen."}
 ]

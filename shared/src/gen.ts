@@ -1,7 +1,8 @@
 // Seeded random numbers and the generator for customer offers.
 import { referenceBuild } from './build';
 import { servicesUnlocked, stageOf } from './career';
-import type { Offer, Req, ServiceId, SimState } from './types';
+import { C } from './catalog';
+import type { CustSvc, Offer, Req, SimState } from './types';
 
 /** Deterministic random number in [0, 1). The generator state is part of the game state. */
 export function rnd(s: SimState): number {
@@ -13,7 +14,7 @@ export function rnd(s: SimState): number {
 export const pick = <T>(s: SimState, list: readonly T[]): T => list[Math.floor(rnd(s) * list.length)];
 
 const NAME_A = ['Alpen', 'Nord', 'Rhein', 'Helvet', 'Quanta', 'Pixel', 'Limmat', 'Säntis', 'Nova', 'Delta', 'Kiwi', 'Orbit', 'Lumen', 'Vektor', 'Zephyr', 'Kobalt', 'Aare', 'Gotthard', 'Neon', 'Fjord', 'Mosaik', 'Echo', 'Tessin', 'Bernina'];
-const NAME_B: Record<ServiceId, string[]> = {
+const NAME_B: Record<CustSvc, string[]> = {
   web: ['Shop', 'Media', 'Web', 'Travel', 'News', 'Design', 'Tickets'],
   db: ['Bank', 'Finanz', 'Analytics', 'Logistik', 'Versicherung', 'Labs'],
   storage: ['Archiv', 'Cloud', 'Foto', 'Studio', 'Research', 'Film'],
@@ -33,7 +34,7 @@ export const SLA_MULT: Record<string, number> = { '0.99': 1, '0.995': 1.12, '0.9
 /** A geo-redundant contract needs two servers and pays nearly twice as much. */
 export const GEO_PAY = 1.9;
 
-export function reqFor(svc: ServiceId, tier: number): { req: Req; traffic: number } {
+export function reqFor(svc: CustSvc, tier: number): { req: Req; traffic: number } {
   const i = tier - 1;
   const t = T[svc] as Record<string, number[]>;
   const req: Req = { svc, cores: t.cores[i], ram: t.ram[i] };
@@ -63,9 +64,9 @@ export function maxTier(s: SimState): number {
 }
 
 /** Creates an offer that can be fulfilled with the parts researched so far. */
-export function makeOffer(s: SimState, id: string, force?: { svc?: ServiceId; tier?: number }): Offer {
+export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier?: number }): Offer {
   const svcs = servicesUnlocked(s);
-  const svc = force?.svc ?? pick(s, svcs.length ? svcs : (['web'] as ServiceId[]));
+  const svc = force?.svc ?? pick(s, svcs.length ? svcs : (['web'] as CustSvc[]));
   const top = maxTier(s);
   let tier = force?.tier ?? Math.max(1, top - Math.floor(rnd(s) * rnd(s) * 3));
   let r = reqFor(svc, tier);
@@ -96,5 +97,7 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: ServiceId; ti
     offer.sla = Math.max(sla, 0.999);
     offer.pay = Math.round(payFor(r.req, r.traffic, offer.sla, s.rep, ref?.price ?? 600) * GEO_PAY * (0.92 + rnd(s) * 0.2));
   }
+  // From version 5 on, the own AI negotiates for the data center.
+  if ((s.ai?.ver ?? 0) >= 5) offer.pay = Math.round(offer.pay * C.AI_PAY);
   return offer;
 }

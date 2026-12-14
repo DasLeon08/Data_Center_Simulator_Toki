@@ -8,3 +8,4 @@ export * from './sim';
 export * from './save';
 export * from './protocol';
 export * from './path';
+export * from './offline';

@@ -1,6 +1,6 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
-  C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LAST_STAGE, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  AI_VERSIONS, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
 } from '@dcs/shared';
 import { rackLabel } from '../actions';
@@ -8,6 +8,7 @@ import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '.
 import { t } from '../i18n';
 import { dayProfit, scores } from '../scores';
 import { ddosBox, upgradeButton } from './device';
+import { invoice } from './offline';
 import { PLAYER_COLORS } from '../pix/pal';
 import { icon } from './icons';
 import { faultList, faultRows } from './incidents';
@@ -15,10 +16,10 @@ import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
 import type { UI } from './ui';
 
-export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'robots' | 'money' | 'career' | 'team';
+export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'robots' | 'ai' | 'money' | 'career' | 'team';
 /** Colours of the finance chart: checked as a pair for colour-blind readers and for contrast on the dark display. */
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
-const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'switch', 'fan'];
+const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
 
 /** Text of a career goal. */
 export function goalText(g: Goal): string {
@@ -27,12 +28,13 @@ export function goalText(g: Goal): string {
   return t('goal.' + g.k);
 }
 /** Icon of each page of the tablet. */
-export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', robots: 'robot', money: 'chart', career: 'career', team: 'team' };
+export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', robots: 'robot', ai: 'chip', money: 'chart', career: 'career', team: 'team' };
 
 /** The pages this game has, in the order of their number keys. */
 export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
   const tabs: MgmtTab[] = ['over', 'jobs', 'shop', 'research', 'build'];
   if (s.research.done.includes('robots') || Object.keys(s.robots).length) tabs.push('robots');
+  if (s.research.done.includes('gpu') || s.ai.ver > 0) tabs.push('ai');
   tabs.push('money');
   if (s.mode === 'career') tabs.push('career');
   if (coop) tabs.push('team');
@@ -79,6 +81,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       else if (tab === 'research') research(body, s, send);
       else if (tab === 'build') build(body, s, send);
       else if (tab === 'robots') robots(body, s, send);
+      else if (tab === 'ai') aiTab(body, s, send);
       else if (tab === 'money') money(body, s, send);
       else if (tab === 'career') career(body, s);
       else team(body, s);
@@ -363,6 +366,86 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     }
   }
 
+  // ------------------------------------------------------------------ the own AI
+
+  function aiTab(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    const ai = s.ai, has = s.research.done.includes('ai');
+    const meter = (v: number, max: number, cls = '') => h('div', { class: 'meter grow ' + cls }, h('i', { style: `width:${Math.round(Math.max(0, Math.min(1, max > 0 ? v / max : 0)) * 100)}%` }));
+    const nodes = (k: 'train' | 'infer') => Object.values(s.servers).filter((v) => v.svc === k).map((v) => ({ v, n: ai.nodes[v.id] }));
+    // Name and version.
+    const inp = h('input', { type: 'text', value: ai.name, maxLength: 16, style: 'width:9rem' });
+    body.appendChild(h('div', { class: 'row' }, icon('chip'), h('b', null, ai.name), h('span', { class: 'tag ' + (ai.ver ? 'good' : '') }, ai.ver ? 'v' + ai.ver : t('ai.none')),
+      h('span', { class: 'grow' }), h('span', { class: 'dim small' }, t('ai.name')), inp, btn(t('ui.ok'), () => send({ c: 'aiName', name: inp.value }), { cls: 'small' })));
+    body.appendChild(h('p', { class: 'dim small' }, t('ai.help')));
+    if (!has) body.appendChild(h('p', { class: 'warn' }, t('ai.needResearch')));
+
+    // ----- training -----
+    body.appendChild(h('h3', null, t('ai.training')));
+    const run = ai.run, next = aiVersion(run ? run.v : ai.ver + 1);
+    const train = nodes('train');
+    if (run && next) {
+      const left = ai.tf > 0 ? (next.need - run.done) / ai.tf : Infinity;
+      body.appendChild(h('div', { class: 'card sel' },
+        h('div', { class: 'row spread' }, h('h4', null, t('ai.runTitle', { n: ai.name, v: run.v })), h('b', null, Math.floor((run.done / next.need) * 100) + ' %')),
+        h('div', { class: 'row' }, meter(run.done, next.need, 'good')),
+        h('div', { class: 'kv' },
+          h('span', null, t('ai.speed')), h('span', { class: ai.tf ? '' : 'bad' }, fmtNum(ai.tf) + ' TFLOPS'),
+          h('span', null, t('ai.eta')), h('span', null, Number.isFinite(left) ? fmtDur(left) : t('ai.stalled')),
+          h('span', null, t('ai.ckpt')), h('span', null, Math.floor((run.ckpt / next.need) * 100) + ' % · ' + t('ai.ckptNext', { t: fmtDur(Math.max(0, run.next - s.time)) }))),
+        h('p', { class: 'dim small' }, t('ai.ckptHelp')),
+        h('div', { class: 'row right' }, btn(t('ai.stop'), () => send({ c: 'aiStop' }), { cls: 'small ghost', id: 'ai-stop' }))));
+    } else if (next) {
+      const tf = train.reduce((a, x) => a + (x.v.gpus ?? []).reduce((b, g) => { const p = PARTS[g]; return b + (p?.kind === 'gpu' && p.vram >= next.vram ? p.tf : 0); }, 0), 0);
+      const why = !has ? t('r.need_research') : next.cost > s.money ? t('r.no_money') : '';
+      body.appendChild(h('div', { class: 'card' },
+        h('div', { class: 'row spread' }, h('h4', null, t('ai.next', { n: ai.name, v: next.v })), h('span', { class: 'nowrap' }, fmtMoney(next.cost))),
+        h('div', { class: 'kv' },
+          h('span', null, t('ai.work')), h('span', null, fmtNum(next.need) + ' TFLOPS·min'),
+          h('span', null, t('ai.cards')), h('span', null, t('ai.cardsV', { g: next.vram })),
+          h('span', null, t('ai.etaNow')), h('span', { class: tf ? '' : 'warn' }, tf ? fmtDur(next.need / tf) + ' · ' + fmtNum(tf) + ' TFLOPS' : t('ai.noTrainers'))),
+        h('div', { class: 'row right' }, why ? h('span', { class: 'small warn grow' }, why) : null, btn(t('ai.start'), () => send({ c: 'aiTrain' }), { cls: 'small primary', disabled: !!why, id: 'ai-train' }))));
+    } else body.appendChild(h('p', { class: 'good' }, t('ai.allDone', { n: ai.name })));
+    body.appendChild(serverTable(train, 'train'));
+
+    // ----- running it -----
+    body.appendChild(h('h3', null, t('ai.running')));
+    if (ai.ver) {
+      body.appendChild(h('div', { class: 'row' }, h('span', { class: 'dim' }, t('ai.live')),
+        btn(t('ui.off'), () => send({ c: 'aiDeploy', v: 0 }), { cls: 'small' + (ai.live === 0 ? ' on' : '') }),
+        AI_VERSIONS.filter((x) => x.v <= ai.ver).map((x) => btn('v' + x.v, () => send({ c: 'aiDeploy', v: x.v }), { cls: 'small' + (ai.live === x.v ? ' on' : ''), id: 'ai-live-' + x.v }))));
+      const L = aiVersion(ai.live);
+      const target = L ? Math.round(L.demand * (0.4 + (0.6 * s.rep) / 100)) : 0;
+      body.appendChild(h('div', { class: 'kv', style: 'margin:.5rem 0' },
+        h('span', null, t('ai.users')), h('span', { class: 'row' }, meter(ai.users, target), h('b', null, fmtNum(ai.users) + ' / ' + fmtNum(target))),
+        h('span', null, t('ai.cap')), h('span', { class: ai.cap < target ? 'warn' : 'good' }, fmtNum(ai.cap) + ' · ' + t('ai.instN', { n: ai.inst })),
+        h('span', null, t('ai.income')), h('span', { class: 'good' }, fmtMoney(ai.inc) + ' / h')));
+      if (L && ai.cap < target) body.appendChild(h('p', { class: 'small warn' }, t('ai.moreCap', { n: Math.ceil((target - ai.cap) / L.users) })));
+    } else body.appendChild(h('p', { class: 'dim small' }, t('ai.notYet')));
+    body.appendChild(serverTable(nodes('infer'), 'infer'));
+
+    // ----- versions and what the AI does for the data center -----
+    body.appendChild(h('h3', null, t('ai.versions')));
+    const tbl = h('table', { class: 't' }, h('tr', null, h('th', null, ''), h('th', { class: 'num' }, t('ai.colSize')), h('th', { class: 'num' }, t('ai.colUsers')), h('th', { class: 'num' }, t('ai.colDemand')), h('th', { class: 'num' }, t('ai.colPrice')), h('th', null, t('ai.colPerk'))));
+    for (const x of AI_VERSIONS) {
+      tbl.appendChild(h('tr', { class: x.v <= ai.ver ? '' : 'dim' }, h('td', { class: 'nowrap' }, h('b', null, 'v' + x.v), x.v <= ai.ver ? ' ✓' : ''), h('td', { class: 'num' }, x.vram + ' GB'), h('td', { class: 'num' }, String(x.users)),
+        h('td', { class: 'num' }, fmtNum(x.demand)), h('td', { class: 'num' }, x.price.toFixed(2)), h('td', { class: 'small' }, x.v >= 2 ? t('ai.perk' + x.v) : '–')));
+    }
+    body.appendChild(tbl);
+  }
+
+  /** The servers that train or run the AI, with what they do or why they do nothing. */
+  function serverTable(list: { v: Server; n: SimState['ai']['nodes'][string] | undefined }[], k: 'train' | 'infer'): HTMLElement {
+    if (!list.length) return h('p', { class: 'dim small' }, t(k === 'train' ? 'ai.noTrainServers' : 'ai.noInferServers'));
+    const tbl = h('table', { class: 't' }, h('tr', null, h('th', null, 'Server'), h('th', null, 'GPU'), h('th', { class: 'num' }, k === 'train' ? 'TFLOPS' : t('ai.instances')), k === 'infer' ? h('th', { class: 'num' }, t('ai.users')) : null, h('th', null, '')));
+    for (const { v, n } of list) {
+      tbl.appendChild(h('tr', null, h('td', null, h('b', null, v.name)), h('td', { class: 'small dim' }, v.gpus.length ? v.gpus.length + '× ' + partName(v.gpus[0]).replace('Vektor ', '') : '–'),
+        h('td', { class: 'num' }, n ? String(k === 'train' ? n.tf : n.i) : '–'), k === 'infer' ? h('td', { class: 'num' }, n ? String(n.u) : '–') : null,
+        h('td', { class: 'small ' + (n?.why ? 'warn' : 'good') }, n?.why ? t('ai.why.' + n.why) : n ? t('ai.ok') : '–'),
+        h('td', { class: 'num' }, btn(t('a.screen'), () => ui.openServer(v.id), { cls: 'small' }))));
+    }
+    return tbl;
+  }
+
   // ------------------------------------------------------------------ finances
 
   function money(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
@@ -390,6 +473,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       h('tr', null, h('td', null, h('b', null, t('fin.net'))), h('td', { class: 'num ' + (net(L) < 0 ? 'bad' : 'good') }, h('b', null, fmtNum(net(L)))), h('td', { class: 'num dim' }, fmtNum(net(P))))));
     const day = ROOMS.reduce((a, r) => a + (s.rooms[r.id].owned ? r.rent : 0), 0);
     body.appendChild(h('p', { class: 'dim small' }, t('fin.fixed', { rent: fmtMoney(day), kwh: fmtMoney(C.KWH), load: fmtWatts(totalLoad(s)), fee: fmtMoney(UPLINK_LEVELS[s.infra.uplink].fee + (s.infra.ddosSub ? C.DDOS_SUB_FEE : 0) + (s.rooms.dc2?.owned ? FIBER_LEVELS[s.infra.fiber].fee + (s.infra.fiber2 ? FIBER2.fee : 0) : 0) + Object.keys(s.robots).length * C.ROBOT_FEE) })));
+    // The last bill for time away.
+    if (s.offline) body.append(h('h3', null, t('off.last')), invoice(s.offline));
     // High scores: what counts, and the player's own records.
     if (s.mode !== 'tutorial') {
       const rec = scores.records(), best = s.mode === 'endless' ? rec.endless : rec.career;

@@ -1,5 +1,5 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, totalLoad, upsRuntime, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, LAST_STAGE, aiVersion, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, totalLoad, upsRuntime, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { clear, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import type { Game } from '../game';
@@ -290,6 +290,9 @@ export class Hud {
     // A congested link hurts every contract behind it, so it gets a line of its own.
     const slow = Object.values(s.servers).filter((v) => v.contracts.length && v.online && v.nf < 0.9).length;
     if (slow) list.push({ text: t(s.infra.wan > UPLINK_LEVELS[s.infra.uplink].mbps ? 'al.wanFull' : 'al.netSlow', { n: slow }), lvl: 'bad' });
+    // The training run of the own AI: progress, or that it stands still.
+    const run = s.ai.run, ver = run ? aiVersion(run.v) : null;
+    if (run && ver) list.push(s.ai.tf > 0 ? { text: t('al.aiTrain', { n: s.ai.name, v: run.v, p: Math.floor((run.done / ver.need) * 100) }), lvl: 'info' } : { text: t('al.aiStalled', { n: s.ai.name, v: run.v }), lvl: 'warn' });
     for (const c of Object.values(s.contracts)) {
       if (c.breach) list.push({ text: t('al.breach', { c: c.cust }), lvl: 'bad' });
       else if (!c.server && !c.server2) list.push({ text: t('al.unassigned', { c: c.cust, t: s.time < c.grace ? fmtDur(c.grace - s.time) : '0 s' }), lvl: s.time < c.grace ? 'info' : 'bad' });

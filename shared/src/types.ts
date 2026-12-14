@@ -1,7 +1,7 @@
 // Data types shared by the simulation, the client and the server.
 // Time unit of the simulation: one game minute. One real second advances one game minute.
 
-export type PartKind = 'case' | 'mb' | 'cpu' | 'ram' | 'disk' | 'psu' | 'nic' | 'switch' | 'fan';
+export type PartKind = 'case' | 'mb' | 'cpu' | 'ram' | 'disk' | 'psu' | 'nic' | 'gpu' | 'switch' | 'fan';
 export type RamType = 'DDR4' | 'DDR5';
 export type DiskType = 'hdd' | 'ssd' | 'nvme';
 
@@ -16,19 +16,26 @@ interface PartBase {
   research?: string;
 }
 export interface CasePart extends PartBase { kind: 'case'; u: 1 | 2 | 4; bays: number }
-export interface MbPart extends PartBase { kind: 'mb'; socket: string; ramType: RamType; ramSlots: number; cpuSlots: 1 | 2; nvmeSlots: number; minU: number }
+/** `gpuSlots`: graphics cards the board takes; the case allows one per rack unit on top of that. */
+export interface MbPart extends PartBase { kind: 'mb'; socket: string; ramType: RamType; ramSlots: number; cpuSlots: 1 | 2; nvmeSlots: number; minU: number; gpuSlots?: number }
 export interface CpuPart extends PartBase { kind: 'cpu'; socket: string; cores: number; ghz: number }
 export interface RamPart extends PartBase { kind: 'ram'; ramType: RamType; gb: number }
 export interface DiskPart extends PartBase { kind: 'disk'; dtype: DiskType; tb: number }
 export interface PsuPart extends PartBase { kind: 'psu'; cap: number; redundant: boolean }
 export interface NicPart extends PartBase { kind: 'nic'; mbps: number }
+/** A graphics card for AI work: memory in GB and compute in TFLOPS. */
+export interface GpuPart extends PartBase { kind: 'gpu'; vram: number; tf: number }
 export interface SwitchPart extends PartBase { kind: 'switch'; ports: number; mbps: number }
 export interface FanPart extends PartBase { kind: 'fan' }
-export type Part = CasePart | MbPart | CpuPart | RamPart | DiskPart | PsuPart | NicPart | SwitchPart | FanPart;
+export type Part = CasePart | MbPart | CpuPart | RamPart | DiskPart | PsuPart | NicPart | GpuPart | SwitchPart | FanPart;
 
 export type RaidLevel = 'single' | 'raid0' | 'raid1' | 'raid5' | 'raid10';
 export type OsId = 'linux' | 'windows' | 'nasos';
-export type ServiceId = 'web' | 'db' | 'storage' | 'backup' | 'game';
+/** Services customers rent. */
+export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game';
+/** Services for the own AI: training it, and running it for its users (inference). */
+export type AiSvc = 'train' | 'infer';
+export type ServiceId = CustSvc | AiSvc;
 export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall';
 /** The headquarters and the second data center in another city. */
 export type SiteId = 'hq' | 'dc2';
@@ -60,6 +67,9 @@ export interface Server {
   disks: DiskInst[];
   psu: string | null;
   nic: string | null;
+  gpus: string[];
+  /** Inference: the most instances of the model the player lets this server run (null: as many as fit). */
+  inst: number | null;
   /** Failed power supply modules. */
   psuBad: number;
   psuWarn: boolean;
@@ -301,6 +311,34 @@ export interface Robot {
   path: number[];
 }
 
+/** A training run towards the next version of the own AI. Work is counted in TFLOPS-minutes. */
+export interface AiRun { v: number; done: number; /** Work saved at the last checkpoint. */ ckpt: number; /** Time of the next checkpoint. */ next: number }
+/** What one server does for the AI right now (derived each step). */
+export interface AiNode { k: 'train' | 'infer'; /** Model instances running (inference). */ i: number; /** Users served (inference). */ u: number; /** Compute used in TFLOPS. */ tf: number; /** Why it does nothing, if it does nothing. */ why?: string }
+/** The own AI: its versions, the training run and the users of the version that is live. */
+export interface AiState {
+  name: string;
+  /** Highest version trained (0: none yet). */
+  ver: number;
+  /** Version the inference servers run (0: none). */
+  live: number;
+  run: AiRun | null;
+  users: number;
+  // Derived each step:
+  /** Users the inference servers could serve together. */
+  cap: number;
+  inst: number;
+  /** Training speed in TFLOPS. */
+  tf: number;
+  /** Hourly income from the users. */
+  inc: number;
+  nodes: Record<string, AiNode>;
+}
+
+/** The bill for the time the game was closed: a small share of the income, minus the service technicians' work. */
+export interface OfflineLine { k: 'disk' | 'psu' | 'fan' | 'gpu' | 'other' | 'callout' | 'flat' | 'discount'; part?: string; n: number; sum: number }
+export interface OfflineReport { away: number; counted: number; gross: number; lines: OfflineLine[]; bill: number; net: number; at: number }
+
 export interface SimState {
   mode: Mode;
   /** 0 peaceful, 1 easy, 2 normal, 3 hard. */
@@ -336,6 +374,9 @@ export interface SimState {
   orders: Record<string, Order>;
   robots: Record<string, Robot>;
   players: Record<string, Player>;
+  ai: AiState;
+  /** The last bill for time away (shown under finances). */
+  offline: OfflineReport | null;
 }
 
 /** Entity collections of the state (everything else is a "global"). */
@@ -384,7 +425,13 @@ export type Cmd =
   | { c: 'ping'; x: number; y: number; z: number }
   | { c: 'travel' }
   | { c: 'buyRobot'; site: SiteId }
-  | { c: 'robot'; id: string; on: boolean };
+  | { c: 'robot'; id: string; on: boolean }
+  | { c: 'aiTrain' }
+  | { c: 'aiStop' }
+  | { c: 'aiDeploy'; v: number }
+  | { c: 'aiName'; name: string }
+  /** n null: as many instances as fit. */
+  | { c: 'aiInst'; server: string; n: number | null };
 
 export type ToastLevel = 'info' | 'good' | 'warn' | 'bad';
 export type SimEvent =

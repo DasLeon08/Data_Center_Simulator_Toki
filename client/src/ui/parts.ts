@@ -8,12 +8,13 @@ import { t } from '../i18n';
 export function partInfo(p: Part): string {
   switch (p.kind) {
     case 'case': return t('pi.case', { u: p.u, b: p.bays });
-    case 'mb': return t('pi.mb', { s: p.socket, r: p.ramType, n: p.ramSlots, c: p.cpuSlots }) + (p.nvmeSlots ? ' · ' + t('pi.nvme', { n: p.nvmeSlots }) : '') + (p.minU > 1 ? ' · ' + t('pi.minU', { u: p.minU }) : '');
+    case 'mb': return t('pi.mb', { s: p.socket, r: p.ramType, n: p.ramSlots, c: p.cpuSlots }) + (p.nvmeSlots ? ' · ' + t('pi.nvme', { n: p.nvmeSlots }) : '') + (p.gpuSlots ? ' · ' + t('pi.gpuSlots', { n: p.gpuSlots }) : '') + (p.minU > 1 ? ' · ' + t('pi.minU', { u: p.minU }) : '');
     case 'cpu': return t('pi.cpu', { s: p.socket, c: p.cores, g: p.ghz.toFixed(1), w: p.watts });
     case 'ram': return p.ramType + ' · ' + p.gb + ' GB';
     case 'disk': return p.dtype.toUpperCase() + ' · ' + p.tb + ' TB' + (p.dtype === 'nvme' ? ' · ' + t('pi.nvmeSlot') : '');
     case 'psu': return p.cap + ' W' + (p.redundant ? ' · ' + t('pi.redundant') : '');
     case 'nic': return fmtMbps(p.mbps);
+    case 'gpu': return t('pi.gpu', { g: p.vram, f: p.tf, w: p.watts });
     case 'switch': return t('pi.switch', { n: p.ports, s: fmtMbps(p.mbps) });
     case 'fan': return t('pi.fan');
   }
@@ -41,7 +42,7 @@ export function postLines(sv: Server): Line[] {
 }
 
 /** Signature of a build, to know whether a self-test result is still current. */
-export const buildSig = (sv: Server) => [sv.case, sv.mb, sv.cpus.join(), sv.ram.join(), sv.disks.map((d) => d.p + d.h).join(), sv.psu, sv.psuBad, sv.nic, sv.fanBad].join('|');
+export const buildSig = (sv: Server) => [sv.case, sv.mb, sv.cpus.join(), sv.ram.join(), sv.disks.map((d) => d.p + d.h).join(), sv.psu, sv.psuBad, sv.nic, sv.fanBad, (sv.gpus ?? []).join()].join('|');
 
 /** Name of anything a cable can be plugged into. */
 export function devName(s: SimState, d: string): string {

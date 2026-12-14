@@ -96,7 +96,7 @@ export class WorldView {
     }
     for (const sv of Object.values(s.servers)) {
       if (sv.loc.t !== 'rack') continue;
-      looks.get(sv.loc.rack)?.devices.push({ u: sv.loc.u, n: unitsOf(sv.case), sw: false, leds: serverLeds(sv, on), net: net.get(sv.id) ?? null, pwr: pwr.has(sv.id) });
+      looks.get(sv.loc.rack)?.devices.push({ u: sv.loc.u, n: unitsOf(sv.case), sw: false, leds: serverLeds(sv, on), net: net.get(sv.id) ?? null, pwr: pwr.has(sv.id), ...(sv.gpus?.length ? { gpu: sv.gpus.length } : {}) });
     }
     for (const sw of Object.values(s.switches)) {
       const list = (ports.get(sw.id) ?? []).sort((a, b) => a[0] - b[0]).map((p) => p[1]);

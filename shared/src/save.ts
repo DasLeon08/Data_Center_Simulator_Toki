@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS } from './world';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -48,6 +48,13 @@ const migrations: Record<number, Migration> = {
     for (const inc of Object.values(s.incidents ?? {}) as any[]) if (inc.k === 'outage') inc.target = 'hq';
     if (s.rooms && typeof s.rooms === 'object') for (const r of ROOMS) s.rooms[r.id] ??= { id: r.id, owned: false, temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
   },
+  // Version 4 adds graphics cards, the own AI and the bill for time away.
+  3: (save) => {
+    const s = save.state;
+    for (const sv of Object.values(s.servers ?? {}) as any[]) { sv.gpus ??= []; sv.inst ??= null; }
+    s.ai ??= { name: 'Atlas', ver: 0, live: 0, run: null, users: 0, cap: 0, inst: 0, tf: 0, inc: 0, nodes: {} };
+    s.offline ??= null;
+  },
 };
 
 export class SaveError extends Error {}
@@ -73,6 +80,7 @@ export function migrate(raw: unknown): SaveGame {
   }
   if (!s.infra || !s.stats || !s.ledger || !s.research || !Array.isArray(s.research.done) || !Array.isArray(s.ach) || !s.inv) throw new SaveError('broken');
   if (!s.power?.hq || !s.power.dc2 || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
+  if (!s.ai || typeof s.ai !== 'object' || typeof s.ai.ver !== 'number' || !s.ai.nodes) throw new SaveError('broken');
   if (!['career', 'endless', 'tutorial'].includes(s.mode)) throw new SaveError('broken');
   for (const r of ROOMS) if (!s.rooms[r.id]) throw new SaveError('broken');
   save.meta = {

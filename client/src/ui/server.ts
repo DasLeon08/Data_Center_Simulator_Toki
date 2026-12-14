@@ -1,5 +1,5 @@
 // The screen of a server: status, power, and the menus for RAID, operating system, service and contract.
-import { C, OS_LIST, RAID_LEVELS, SERVICES, availability, osSupports, partOf, raidInfo, raidState, sharedUse, siteOf, specs, unmetShared, type Cmd, type Contract, type RaidLevel, type Req, type Server, type SimState } from '@dcs/shared';
+import { AI_SERVICES, C, OS_LIST, RAID_LEVELS, SERVICES, aiFit, aiVersion, availability, isAiSvc, osSupports, partOf, raidInfo, raidState, sharedUse, siteOf, specs, unmetShared, type Cmd, type Contract, type RaidLevel, type Req, type Server, type SimState } from '@dcs/shared';
 import { btn, fmtDur, fmtMbps, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
 import { cableOf } from '../interact';
@@ -67,12 +67,15 @@ export function openServer(ui: UI, id: string) {
         const cpu = partOf(sv.cpus[0], 'cpu');
         line('CPU    ' + sv.cpus.length + '× ' + (cpu?.name ?? '?') + ' (' + sp.cores + ' ' + t('u.cores') + ', ' + sp.ghz.toFixed(1) + ' GHz)');
         line('RAM    ' + sp.ram + ' GB');
+        if (sv.gpus.length) line('GPU    ' + sv.gpus.length + '× ' + partName(sv.gpus[0]) + (new Set(sv.gpus).size > 1 ? ' …' : '') + ' (' + sp.vram + ' GB, ' + sp.tf + ' TFLOPS)');
         sv.disks.forEach((d, i) => line('DISK ' + (i + 1) + ' ' + partName(d.p) + '  ' + t('dh.' + d.h) + (d.h === 3 && d.rb ? ' ' + fmtDur(d.rb) : ''), d.h === 2 ? 'err' : d.h ? 'wrn' : ''));
         if (!sv.disks.length) line('DISK   ' + t('scr.noDisk'), 'err');
         const rs = raidState(sv);
         line('RAID   ' + (sv.raid ? t('raidl.' + sv.raid) + ' · ' + fmtTb(sp.tb) + ' · ' + tolText(sp.tol) + ' · ' + t('raid.' + rs) : t('raid.none')), rs === 'lost' ? 'err' : rs === 'degraded' || rs === 'rebuild' ? 'wrn' : '');
         line('OS     ' + (sv.os ? t('os.' + sv.os) : '–'));
         line(t('scr.svc') + ' ' + (sv.svc ? t('svc.' + sv.svc) : '–'));
+        const node = s.ai.nodes[sv.id];
+        if (node) line(t('scr.ai') + ' ' + (node.why ? t('ai.why.' + node.why) : node.k === 'train' ? t('ai.nodeTrain', { f: node.tf }) : t('ai.nodeInfer', { i: node.i, u: node.u })), node.why ? 'wrn' : '');
         const net = !sv.nic ? t('scr.noNic') : !cableOf(s, sv.id, 'net') ? t('scr.noNetCable') : !sv.online ? t('scr.noRoute') : fmtMbps(sp.nic) + ' · online' + (sv.nf < 0.99 ? ' · ' + t('scr.congested', { p: Math.round(sv.nf * 100) }) : '');
         line(t('scr.net') + ' ' + net, sv.online ? (sv.nf < 0.99 ? 'wrn' : '') : 'wrn');
         line(t('scr.load') + ' ' + Math.round(sv.draw) + ' W · ' + sv.temp.toFixed(0) + ' °C' + (sv.temp >= C.T_THROTTLE ? ' · ' + t('scr.throttled') : ''), sv.temp >= C.T_THROTTLE ? 'err' : '');
@@ -98,7 +101,7 @@ export function openServer(ui: UI, id: string) {
       const tab = (m: Menu, label: string, mark = false) => h('button', { class: 'tab' + (menu === m ? ' on' : ''), 'data-id': 'tab-' + m, onclick: () => { menu = m; confirmRaid = null; ui.renderNow(); } }, label, mark ? h('span', { class: 'badge' }, '!') : null);
       body.appendChild(h('div', { class: 'tabs' },
         tab('raid', 'RAID', !sv.raid && !sv.job), tab('os', t('srv.os'), !!sv.raid && !sv.os && !sv.job), tab('svc', t('srv.svc'), !!sv.os && !sv.svc && !sv.job),
-        tab('job', t('srv.contract'), !!sv.svc && !sv.contracts.length), tab('more', t('srv.more'))));
+        isAiSvc(sv.svc) ? tab('job', t('srv.ai')) : tab('job', t('srv.contract'), !!sv.svc && !sv.contracts.length), tab('more', t('srv.more'))));
 
       const busy = !!sv.job;
       if (busy) body.appendChild(h('div', { class: 'row', style: 'margin-bottom:.5rem' }, h('span', null, t('job.' + sv.job!.k, { v: jobName(sv.job!.k, sv.job!.v) })), h('div', { class: 'meter grow' }, h('i', { style: `width:${Math.round((1 - sv.job!.left / sv.job!.total) * 100)}%` })), h('span', { class: 'dim' }, fmtDur(sv.job!.left))));
@@ -134,14 +137,18 @@ export function openServer(ui: UI, id: string) {
       } else if (menu === 'svc') {
         if (!sv.os) body.appendChild(h('p', { class: 'warn' }, t('r.need_os')));
         const opts = h('div', { class: 'opts' });
-        for (const svc of SERVICES) {
+        // The services for the own AI come with its research and need a graphics card.
+        const aiOk = s.research.done.includes('ai');
+        for (const svc of [...SERVICES, ...(aiOk ? AI_SERVICES : [])]) {
           const ok = !!sv.os && osSupports(sv.os, svc);
-          opts.appendChild(h('button', { class: 'opt' + (sv.svc === svc ? ' on' : ''), 'data-id': 'svc-' + svc, disabled: busy || !ok || sv.lost, onclick: () => send({ c: 'installSvc', server: id, svc }) },
-            h('b', null, t('svc.' + svc)), h('span', null, sv.os && !ok ? t('r.os_no_svc') : t('svcd.' + svc))));
+          const noGpu = isAiSvc(svc) && !sv.gpus.length;
+          opts.appendChild(h('button', { class: 'opt' + (sv.svc === svc ? ' on' : ''), 'data-id': 'svc-' + svc, disabled: busy || !ok || noGpu || sv.lost, onclick: () => send({ c: 'installSvc', server: id, svc }) },
+            h('b', null, t('svc.' + svc)), h('span', null, sv.os && !ok ? t('r.os_no_svc') : noGpu ? t('r.need_gpu') : t('svcd.' + svc))));
         }
         body.appendChild(opts);
       } else if (menu === 'job') {
-        contractMenu(body, s, sv, send);
+        if (isAiSvc(sv.svc)) aiMenu(body, s, sv, send);
+        else contractMenu(body, s, sv, send);
       } else {
         const inp = h('input', { type: 'text', value: sv.name, maxLength: 14, style: 'width:11rem' });
         body.appendChild(h('div', { class: 'col' },
@@ -161,6 +168,37 @@ export function openServer(ui: UI, id: string) {
 
   function jobName(k: string, v: string): string {
     return k === 'raid' ? t('raidl.' + v) : k === 'os' ? t('os.' + v) : t('svc.' + v);
+  }
+
+  /** What the server does for the own AI: its share of the training, or its model instances and users. */
+  function aiMenu(body: HTMLElement, s: SimState, sv: Server, send: (c: Cmd) => void) {
+    const ai = s.ai, node = ai.nodes[sv.id];
+    const status = node?.why ? h('p', { class: 'warn' }, t('ai.why.' + node.why)) : null;
+    if (sv.svc === 'train') {
+      const run = ai.run, ver = run ? aiVersion(run.v) : null;
+      body.append(
+        h('p', { class: 'dim small' }, t('ai.trainHelp')),
+        status ?? h('div', { class: 'kv' },
+          h('span', null, t('ai.share')), h('span', null, (node?.tf ?? 0) + ' / ' + ai.tf + ' TFLOPS'),
+          h('span', null, t('ai.run')), h('span', null, run && ver ? ai.name + ' v' + run.v + ' · ' + Math.floor((run.done / ver.need) * 100) + ' %' : t('ai.noRun'))),
+      );
+    } else {
+      const fit = ai.live ? aiFit(sv, ai.live) : 0;
+      const lim = sv.inst;
+      body.append(
+        h('p', { class: 'dim small' }, t('ai.inferHelp')),
+        status ?? h('div', { class: 'kv' },
+          h('span', null, t('ai.model')), h('span', null, ai.live ? ai.name + ' v' + ai.live : '–'),
+          h('span', null, t('ai.instances')), h('span', null, (node?.i ?? 0) + ' / ' + fit),
+          h('span', null, t('ai.users')), h('span', null, String(node?.u ?? 0))),
+        h('div', { class: 'row', style: 'margin-top:.5rem' }, h('span', { class: 'grow' }, h('b', null, t('ai.limit')), h('div', { class: 'small dim' }, t('ai.limitHelp'))),
+          btn('−', () => send({ c: 'aiInst', server: sv.id, n: Math.max(0, (lim ?? fit) - 1) }), { cls: 'small', disabled: (lim ?? fit) <= 0, id: 'inst-minus' }),
+          h('b', { style: 'min-width:3rem;text-align:center' }, lim === null ? t('ai.all') : String(lim)),
+          btn('+', () => send({ c: 'aiInst', server: sv.id, n: lim === null ? null : lim + 1 >= fit ? null : lim + 1 }), { cls: 'small', disabled: lim === null, id: 'inst-plus' }),
+          btn(t('ai.all'), () => send({ c: 'aiInst', server: sv.id, n: null }), { cls: 'small' + (lim === null ? ' on' : '') })),
+      );
+    }
+    body.appendChild(h('div', { class: 'row right' }, btn(t('ai.open'), () => ui.openMgmt('ai'), { cls: 'small primary' })));
   }
 
   function contractMenu(body: HTMLElement, s: SimState, sv: Server, send: (c: Cmd) => void) {

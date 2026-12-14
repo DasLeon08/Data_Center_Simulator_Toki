@@ -9,6 +9,9 @@ Ab Version 2.1 kann ein Server mehrere Aufträge mit demselben Dienst bedienen; 
 Speicher. Ältere Spielstände werden beim Laden automatisch umgewandelt.
 Ab Version 2.2 gibt es spät in der Karriere Wartungsroboter, die defekte Disks, Netzteile und Lüfter selbst tauschen,
 und einen zweiten Standort in einer anderen Stadt, verbunden über gemietete Glasfaser (mit georedundanten Aufträgen).
+Ab Version 2.3 trainiert man auf GPU-Servern eine eigene KI, lässt sie auf beliebig vielen Inferenz-Servern in mehreren
+Instanzen für zahlende Nutzer laufen und bekommt ab Version 2 eine Assistentin im Betrieb dazu. Wer das Spiel schliesst,
+verdient offline 10 % der Einnahmen (höchstens 8 Stunden), abzüglich einer Rechnung des Wartungsdienstes.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

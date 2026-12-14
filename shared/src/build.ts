@@ -1,5 +1,5 @@
 // Server hardware rules: compatibility, power-on self-test, RAID maths and derived specs.
-import { OS_LIST, PARTS, partOf } from './catalog';
+import { AI_VERSIONS, OS_LIST, PARTS, partOf } from './catalog';
 import type { DiskInst, Part, RaidLevel, Req, Server } from './types';
 
 export const RAID_LEVELS: RaidLevel[] = ['single', 'raid0', 'raid1', 'raid5', 'raid10'];
@@ -59,6 +59,36 @@ export interface Specs {
   bays: number;
   bayUsed: number;
   nvmeUsed: number;
+  /** Graphics cards: how many, how many fit, their memory (GB) and compute (TFLOPS) together. */
+  gpus: number;
+  gpuSlots: number;
+  vram: number;
+  tf: number;
+}
+
+/** Graphics cards a server takes: what the mainboard offers, and at most one per rack unit of the case. */
+export function gpuSlots(sv: Server): number {
+  const mb = partOf(sv.mb, 'mb'), cs = partOf(sv.case, 'case');
+  return Math.min(mb?.gpuSlots ?? 0, cs?.u ?? 0);
+}
+
+/** Instances of an AI version that fit on a server: each needs its memory on one card and its share of the card's compute. */
+export function aiFit(sv: Server, v: number): number {
+  const ver = AI_VERSIONS[v - 1];
+  if (!ver) return 0;
+  let n = 0;
+  for (const id of sv.gpus ?? []) {
+    const g = partOf(id, 'gpu');
+    if (g) n += Math.min(Math.floor(g.vram / ver.vram), Math.floor(g.tf / ver.tfInst));
+  }
+  return n;
+}
+
+/** Compute of the cards that can train an AI version: each needs room for the whole model. */
+export function trainTf(sv: Server, v: number): number {
+  const ver = AI_VERSIONS[v - 1];
+  if (!ver) return 0;
+  return (sv.gpus ?? []).reduce((a, id) => { const g = partOf(id, 'gpu'); return a + (g && g.vram >= ver.vram ? g.tf : 0); }, 0);
 }
 
 export function specs(sv: Server): Specs {
@@ -66,10 +96,11 @@ export function specs(sv: Server): Specs {
   const cpus = sv.cpus.map((c) => partOf(c, 'cpu')!).filter(Boolean);
   const rams = sv.ram.map((r) => partOf(r, 'ram')!).filter(Boolean);
   const disks = sv.disks.map((d) => partOf(d.p, 'disk')!).filter(Boolean);
+  const gpus = (sv.gpus ?? []).map((g) => partOf(g, 'gpu')!).filter(Boolean);
   const sizes = disks.map((d) => d.tb);
   const info = sv.raid ? raidInfo(sv.raid, sizes) : null;
   let peak = (cs?.watts ?? 0) + (partOf(sv.mb, 'mb')?.watts ?? 0) + (partOf(sv.nic, 'nic')?.watts ?? 0);
-  for (const p of [...cpus, ...rams, ...disks] as Part[]) peak += p.watts;
+  for (const p of [...cpus, ...rams, ...disks, ...gpus] as Part[]) peak += p.watts;
   return {
     units: cs?.u ?? 1,
     cores: cpus.reduce((a, c) => a + c.cores, 0),
@@ -85,6 +116,10 @@ export function specs(sv: Server): Specs {
     bays: cs?.bays ?? 0,
     bayUsed: disks.filter((d) => d.dtype !== 'nvme').length,
     nvmeUsed: disks.filter((d) => d.dtype === 'nvme').length,
+    gpus: gpus.length,
+    gpuSlots: gpuSlots(sv),
+    vram: gpus.reduce((a, g) => a + g.vram, 0),
+    tf: gpus.reduce((a, g) => a + g.tf, 0),
   };
 }
 
@@ -105,6 +140,7 @@ export function canInstall(sv: Server, partId: string): string | null {
     }
     case 'psu': return sv.psu ? 'has_psu' : null;
     case 'nic': return !mb ? 'need_mb' : sv.nic ? 'has_nic' : null;
+    case 'gpu': return !mb ? 'need_mb' : (sv.gpus ?? []).length >= gpuSlots(sv) ? 'gpu_slots' : null;
     default: return 'not_installable';
   }
 }

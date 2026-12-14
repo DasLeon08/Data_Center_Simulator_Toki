@@ -1,10 +1,10 @@
 // The authoritative simulation. It runs unchanged in the browser (solo) and on the server (co-op).
-import { canInstall, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, unmetShared } from './build';
+import { aiFit, canInstall, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
 import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
-import { C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, partOf } from './catalog';
+import { AI_SERVICES, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { makeOffer, rnd } from './gen';
 import { findPath, workSpot } from './path';
-import type { Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
+import type { AiNode, AiState, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
 import { FIX, FIX2, RACK, ROOM, ROOMS, SITES, SITE_IDS, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -12,11 +12,12 @@ const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0 &
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const emptyLedger = (day: number): Ledger => ({ day, inc: 0, power: 0, rent: 0, fees: 0, pen: 0, buy: 0 });
+export const newAi = (): AiState => ({ name: 'Atlas', ver: 0, live: 0, run: null, users: 0, cap: 0, inst: 0, tf: 0, inc: 0, nodes: {} });
 export const newPower = (): Power => ({ ups: 0, upsWm: 0, upsOv: 0, upsTrip: false, grid: true, load: 0, itLoad: 0 });
 
 function newServer(id: string, caseId: string, loc: Server['loc']): Server {
   return {
-    id, name: 'SRV-' + id.slice(1).padStart(3, '0'), loc, case: caseId, mb: null, cpus: [], ram: [], disks: [], psu: null, nic: null,
+    id, name: 'SRV-' + id.slice(1).padStart(3, '0'), loc, case: caseId, mb: null, cpus: [], ram: [], disks: [], psu: null, nic: null, gpus: [], inst: null,
     psuBad: 0, psuWarn: false, fanBad: false, fanWarn: false, pw: 'off', t: 0, post: [], warn: [], okOnce: false,
     raid: null, lost: false, os: null, svc: null, job: null, contracts: [], thr: false, dirty: false,
     hasPw: false, online: false, q: 0, draw: 0, temp: C.T_AMBIENT, nf: 1,
@@ -46,6 +47,8 @@ export function newGame(o: NewGameOpts): SimState {
     nextOffer: 8 * 60 + 5,
     rate: 0,
     rooms: {}, racks: {}, servers: {}, switches: {}, items: {}, cables: {}, offers: {}, contracts: {}, incidents: {}, orders: {}, robots: {}, players: {},
+    ai: newAi(),
+    offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
   const rk = rackId('closet', 0);
@@ -92,6 +95,8 @@ export class Sim {
   emit: (ev: SimEvent) => void = () => {};
   private tick = 0;
   private warned = new Set<string>();
+  /** How busy each AI server was in the last step (0..1), for its power draw. */
+  private aiLoad = new Map<string, number>();
 
   constructor(state: SimState) {
     this.s = state;
@@ -216,6 +221,12 @@ export class Sim {
     sv.pw = 'off'; sv.t = 0; sv.job = null;
     if (wasOn && sv.os) sv.dirty = true;
     this.toast(why, 'bad', { s: sv.name });
+    // A crashed training node throws the run back to its last checkpoint.
+    const run = this.s.ai.run;
+    if (wasOn && run && sv.svc === 'train' && trainTf(sv, run.v) > 0 && run.done > run.ckpt) {
+      run.done = run.ckpt;
+      this.toast('t.aiCrash', 'bad', { n: this.s.ai.name, s: sv.name, p: Math.floor((run.ckpt / aiVersion(run.v).need) * 100) });
+    }
     if (wasOn && this.s.mode !== 'tutorial' && rnd(this.s) < 0.05) {
       const ok = sv.disks.filter((d) => d.h === 0);
       if (ok.length) { ok[Math.floor(rnd(this.s) * ok.length)].h = 2; this.toast('t.diskDamaged', 'warn', { s: sv.name }); this.checkArray(sv); }
@@ -434,6 +445,7 @@ export class Sim {
         else if (p.kind === 'disk') { sv.disks.push({ p: p.id, h: 0 }); this.wipe(sv); }
         else if (p.kind === 'psu') { sv.psu = p.id; sv.psuBad = 0; sv.psuWarn = false; }
         else if (p.kind === 'nic') sv.nic = p.id;
+        else if (p.kind === 'gpu') sv.gpus.push(p.id);
         sv.post = []; sv.warn = [];
         this.sfx('click', FIX.bench);
         return;
@@ -446,6 +458,7 @@ export class Sim {
         if (cmd.kind === 'cpu') back(sv.cpus.splice(i, 1)[0] ?? null);
         else if (cmd.kind === 'ram') back(sv.ram.splice(i, 1)[0] ?? null);
         else if (cmd.kind === 'nic') { back(sv.nic); sv.nic = null; }
+        else if (cmd.kind === 'gpu') back(sv.gpus.splice(i, 1)[0] ?? null);
         else if (cmd.kind === 'psu') { if (sv.psuBad === 0) back(sv.psu); sv.psu = null; sv.psuBad = 0; sv.psuWarn = false; }
         else if (cmd.kind === 'disk') { const d = sv.disks.splice(i, 1)[0]; if (d && d.h !== 2) back(d.p); this.wipe(sv); }
         else if (cmd.kind === 'mb') {
@@ -453,6 +466,7 @@ export class Sim {
           sv.cpus.forEach(back); sv.cpus = [];
           sv.ram.forEach(back); sv.ram = [];
           back(sv.nic); sv.nic = null;
+          sv.gpus.forEach(back); sv.gpus = [];
           const keep = sv.disks.filter((d) => partOf(d.p, 'disk')?.dtype !== 'nvme');
           if (keep.length !== sv.disks.length) { sv.disks.forEach((d) => { if (!keep.includes(d) && d.h !== 2) back(d.p); }); sv.disks = keep; this.wipe(sv); }
         }
@@ -471,7 +485,7 @@ export class Sim {
         const sv = s.servers[cmd.server];
         if (!sv || sv.loc.t !== 'bench') return 'not_on_bench';
         const back = (id: string | null) => { if (id) s.inv[id] = (s.inv[id] ?? 0) + 1; };
-        back(sv.case); back(sv.mb); sv.cpus.forEach(back); sv.ram.forEach(back); back(sv.nic);
+        back(sv.case); back(sv.mb); sv.cpus.forEach(back); sv.ram.forEach(back); back(sv.nic); sv.gpus.forEach(back);
         if (sv.psuBad === 0) back(sv.psu);
         sv.disks.forEach((d) => { if (d.h !== 2) back(d.p); });
         this.unassign(sv);
@@ -630,7 +644,10 @@ export class Sim {
         if (!this.atServer(pl, sv)) return 'need_ipmi';
         if (sv.job) return 'busy';
         if (!sv.os || sv.lost) return 'need_os';
-        if (!SERVICES.includes(cmd.svc) || !osSupports(sv.os, cmd.svc)) return 'os_no_svc';
+        const ai = (AI_SERVICES as string[]).includes(cmd.svc);
+        if (!(ai || (SERVICES as string[]).includes(cmd.svc)) || !osSupports(sv.os, cmd.svc)) return 'os_no_svc';
+        if (ai && !this.has('ai')) return 'need_research';
+        if (ai && !sv.gpus.length) return 'need_gpu';
         const t = Math.round(C.JOB_SVC * (this.hasBackup() ? 0.5 : 1));
         sv.svc = null;
         sv.job = { k: 'svc', v: cmd.svc, left: t, total: t };
@@ -888,6 +905,43 @@ export class Sim {
         this.emit({ e: 'save' });
         return;
       }
+      case 'aiTrain': {
+        const ai = s.ai;
+        if (!this.has('ai')) return 'need_research';
+        if (ai.run) return 'ai_busy';
+        const ver = aiVersion(ai.ver + 1);
+        if (!ver) return 'max_level';
+        if (ver.cost > s.money) return 'no_money';
+        this.spend(ver.cost, 'buy');
+        ai.run = { v: ver.v, done: 0, ckpt: 0, next: s.time + C.AI_CKPT };
+        this.toast('t.aiStart', 'info', { n: ai.name, v: ver.v });
+        this.emit({ e: 'save' });
+        return;
+      }
+      case 'aiStop': {
+        if (!s.ai.run) return 'gone';
+        s.ai.run = null;
+        this.toast('t.aiStopped', 'warn', { n: s.ai.name });
+        return;
+      }
+      case 'aiDeploy': {
+        if (!num(cmd.v)) return 'bad_choice';
+        const v = Math.floor(cmd.v);
+        if (v < 0 || v > s.ai.ver) return 'bad_choice';
+        s.ai.live = v;
+        if (v) this.toast('t.aiLive', 'good', { n: s.ai.name, v });
+        return;
+      }
+      case 'aiName': {
+        if (typeof cmd.name === 'string') s.ai.name = cmd.name.replace(/[<>&"']/g, '').trim().slice(0, 16) || s.ai.name;
+        return;
+      }
+      case 'aiInst': {
+        const sv = s.servers[cmd.server];
+        if (!sv) return 'gone';
+        sv.inst = cmd.n === null ? null : num(cmd.n) ? Math.max(0, Math.min(64, Math.floor(cmd.n))) : sv.inst;
+        return;
+      }
       case 'robot': {
         const r = s.robots[cmd.id];
         if (!r) return 'gone';
@@ -967,6 +1021,7 @@ export class Sim {
     this.stepNetwork();
     this.stepThermal(dt);
     this.stepContracts(dt);
+    this.stepAi(dt);
     this.stepCosts(dt);
     this.stepIncidents();
     this.stepRobots(dt);
@@ -1067,7 +1122,8 @@ export class Sim {
         if (site && !s.power[site].grid) for (const inc of Object.values(s.incidents)) if (inc.k === 'outage' && inc.ph === 1 && inc.target === site) inc.hurt = true;
       }
       const serving = sv.pw === 'on' && sv.contracts.some((id) => s.contracts[id]?.up);
-      sv.draw = sv.hasPw ? serverDraw(sv, sv.pw === 'on' ? (serving ? 1 : 0.2) : sv.pw === 'boot' ? 0.5 : 0.1, eff) : 0;
+      const busy = sv.pw === 'on' ? Math.max(serving ? 1 : 0.2, this.aiLoad.get(sv.id) ?? 0) : 0;
+      sv.draw = sv.hasPw ? serverDraw(sv, sv.pw === 'on' ? busy : sv.pw === 'boot' ? 0.5 : 0.1, eff) : 0;
       if (sv.hasPw) s.racks[feed.get(sv.id)!].load += sv.draw;
     }
     for (const sw of Object.values(s.switches)) {
@@ -1152,6 +1208,8 @@ export class Sim {
         const c = s.contracts[id];
         if (c && this.ready(sv, c)) d += c.traffic * (c.ddos > 1 && !sv.thr ? c.ddos : 1) * share(sv, c);
       }
+      // The users of the own AI talk to the inference servers.
+      if (sv.svc === 'infer') d += (s.ai.nodes[sv.id]?.u ?? 0) * C.AI_MBPS;
       if (!d) continue;
       demand.set(sv.id, d);
       total += d;
@@ -1198,7 +1256,7 @@ export class Sim {
       if (room.coolBad >= 2) cap = 0;
       else if (!s.power[def.site].grid) cap *= C.COOL_EMERGENCY;
       const cool = Math.min(cap, Math.max(0, h + (room.temp - C.T_AMBIENT) * def.loss * 5));
-      coolEl[def.site] += cool / C.COP;
+      coolEl[def.site] += (cool / C.COP) * (s.ai.ver >= 4 ? C.AI_COOL : 1);
       const dT = ((h - cool - (room.temp - C.T_AMBIENT) * def.loss) / (def.cth + h * C.CTH_PER_W)) * dt;
       room.temp = Math.round(Math.max(10, Math.min(90, room.temp + dT)) * 1000) / 1000;
       room.heat = Math.round(h);
@@ -1385,7 +1443,8 @@ export class Sim {
     const targets = target ? [target] : this.targetsFor(k);
     if (!targets.length) return null;
     const t = targets[Math.floor(rnd(s) * targets.length)];
-    const warnFor = lead ?? (s.diff === 3 ? 80 : 120) + (this.has('monitor') ? 60 : 0);
+    const hw = k === 'disk' || k === 'psu' || k === 'fan';
+    const warnFor = lead ?? (s.diff === 3 ? 80 : 120) + (this.has('monitor') ? 60 : 0) + (hw && s.ai.ver >= 2 ? C.AI_WARN : 0);
     const st = faultStage(s);
     const inc: Incident = { id: this.nid('x'), k, target: t, n: 0, at: s.time + warnFor, until: 0, ph: 0, scrub: false, hurt: false };
     if (!s.ach.includes('seen:' + k)) s.ach.push('seen:' + k);
@@ -1627,6 +1686,87 @@ export class Sim {
     }
     if (r.path.length < 2) r.path = [];
     r.x = Math.round(r.x * 1000) / 1000; r.z = Math.round(r.z * 1000) / 1000;
+  }
+
+  // ---------------------------------------------------------------- the own AI
+
+  /** Why a server cannot do AI work right now, or null. */
+  private aiWhy(sv: Server): string | null {
+    if (sv.loc.t !== 'rack') return 'not_racked';
+    if (sv.pw !== 'on') return 'off';
+    if (sv.job || !sv.os || !sv.raid || sv.lost) return 'setup';
+    if (!sv.gpus.length) return 'no_gpu';
+    return null;
+  }
+
+  private stepAi(dt: number) {
+    const s = this.s, ai = s.ai;
+    const nodes: Record<string, AiNode> = {};
+    const hot = (sv: Server) => (sv.temp >= C.T_THROTTLE ? 0.6 : 1);
+    this.aiLoad.clear();
+    // Training: every card that holds the whole model works on the run.
+    const run = ai.run;
+    let tf = 0;
+    for (const sv of Object.values(s.servers)) {
+      if (sv.svc !== 'train') continue;
+      let why = this.aiWhy(sv) ?? (run ? null : 'idle');
+      const t = why || !run ? 0 : trainTf(sv, run.v) * hot(sv);
+      if (!why && !t) why = 'vram';
+      nodes[sv.id] = why ? { k: 'train', i: 0, u: 0, tf: 0, why } : { k: 'train', i: 0, u: 0, tf: Math.round(t) };
+      if (t) { tf += t; this.aiLoad.set(sv.id, 1); }
+    }
+    ai.tf = Math.round(tf);
+    if (run) {
+      const need = aiVersion(run.v).need;
+      run.done = Math.min(need, Math.round(run.done + tf * dt));
+      if (s.time >= run.next) { run.ckpt = run.done; run.next = s.time + C.AI_CKPT; }
+      if (run.done >= need) {
+        ai.ver = run.v; ai.run = null;
+        if (!ai.live) ai.live = run.v;
+        this.toast('t.aiTrained', 'good', { n: ai.name, v: run.v });
+        this.sfx('good');
+        this.ach('ai-trained');
+        this.emit({ e: 'save' });
+      }
+    }
+    // Inference: each server runs as many instances of the live version as fit (or as the player allows).
+    const L = aiVersion(ai.live);
+    let cap = 0, inst = 0;
+    const caps: [Server, number][] = [];
+    for (const sv of Object.values(s.servers)) {
+      if (sv.svc !== 'infer') continue;
+      let why = this.aiWhy(sv) ?? (!L ? 'no_model' : !sv.online ? 'offline' : null);
+      let n = 0, c = 0;
+      if (!why && L) {
+        const fit = aiFit(sv, L.v);
+        n = sv.inst === null ? fit : Math.min(fit, sv.inst);
+        if (!fit) why = 'vram';
+        else if (!n) why = 'limit';
+        c = n * L.users * Math.min(1, sv.nf) * hot(sv);
+      }
+      nodes[sv.id] = why ? { k: 'infer', i: 0, u: 0, tf: 0, why } : { k: 'infer', i: n, u: 0, tf: n * (L?.tfInst ?? 0) };
+      if (c > 0) { caps.push([sv, c]); cap += c; inst += n; }
+    }
+    // Users come while there is demand and room for them, and leave quickly when there is none.
+    const target = L ? L.demand * (0.4 + (0.6 * s.rep) / 100) : 0;
+    const goal = Math.min(target, cap);
+    const k = 1 - Math.exp(-dt / (goal >= ai.users ? C.AI_GROW : C.AI_LEAVE));
+    const next = ai.users + (goal - ai.users) * k;
+    ai.users = !L ? 0 : Math.abs(goal - next) < 0.5 ? r1(goal) : r2(next);
+    const served = Math.min(ai.users, cap);
+    for (const [sv, c] of caps) {
+      const u = (served * c) / cap;
+      nodes[sv.id].u = Math.round(u);
+      this.aiLoad.set(sv.id, 0.2 + 0.8 * (u / c));
+    }
+    const hourly = L ? served * L.price : 0;
+    if (hourly > 0) {
+      const inc = (hourly * dt) / 60;
+      s.money = r2(s.money + inc); s.ledger.inc += inc; s.stats.earned += inc;
+      s.rate = r1(s.rate + hourly);
+    }
+    ai.cap = Math.round(cap); ai.inst = inst; ai.inc = r1(hourly); ai.nodes = nodes;
+    if (served >= 5000) this.ach('ai-crowd');
   }
 
   // ---------------------------------------------------------------- offers, career, achievements

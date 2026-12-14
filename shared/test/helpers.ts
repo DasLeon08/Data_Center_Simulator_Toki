@@ -1,6 +1,6 @@
 import { Sim, newGame, type Cmd, type NewGameOpts, type RaidLevel, type ServiceId, type SimEvent } from '../src/index';
 
-export interface Build { case?: string; mb?: string; cpus?: string[]; ram?: string[]; disks?: string[]; psu?: string | null; nic?: string | null }
+export interface Build { case?: string; mb?: string; cpus?: string[]; ram?: string[]; disks?: string[]; psu?: string | null; nic?: string | null; gpus?: string[] }
 
 export function setup(o: Partial<NewGameOpts> = {}) {
   const s = newGame({ mode: 'endless', diff: 0, capital: 100000, seed: 7, ...o });
@@ -15,7 +15,7 @@ export function setup(o: Partial<NewGameOpts> = {}) {
   /** Puts parts into the store and assembles a server on the workbench. Returns its id. */
   const build = (b: Build = {}): string => {
     const spec = { case: 'case1u', mb: 'mb_a1', cpus: ['cpu_v4'], ram: ['ram4_8'], disks: ['hdd2', 'hdd2'], psu: 'psu300', nic: 'nic1', ...b };
-    const all = [spec.case, spec.mb, ...spec.cpus, ...spec.ram, ...spec.disks, spec.psu, spec.nic].filter(Boolean) as string[];
+    const all = [spec.case, spec.mb, ...spec.cpus, ...spec.ram, ...spec.disks, spec.psu, spec.nic, ...(spec.gpus ?? [])].filter(Boolean) as string[];
     for (const p of all) s.inv[p] = (s.inv[p] ?? 0) + 1;
     const before = new Set(Object.keys(s.servers));
     if (!cmd({ c: 'benchNew', case: spec.case, slot: 0 })) throw new Error('benchNew failed');

@@ -76,6 +76,8 @@ export interface RackDevice {
   net: string | null; pwr: boolean;
   /** Switch: colours of the plugged ports, in order. */
   ports?: string[];
+  /** Graphics cards in a server: they show as green slits in front of the drive bays. */
+  gpu?: number;
 }
 export interface RackLook { label: string; front: boolean; lamp: string; devices: RackDevice[]; bundle: string[] }
 
@@ -104,13 +106,17 @@ export function rack(g: G, x: number, y: number, k: RackLook) {
     } else if (k.front) {
       R(g, PAL.srv, ix, yy, 20, h); R(g, PAL.srvHi, ix, yy, 20, 1);
       R(g, PAL.ear, ix, yy, 1, h); R(g, PAL.ear, ix + 19, yy, 1, h);
-      for (let r = 1; r < h; r += 2) for (let i = 0; i < 4; i++) R(g, PAL.bay, ix + 2 + i * 2, yy + r);
+      if (d.gpu) {
+        R(g, '#123222', ix + 2, yy + 1, 8, h - 1);
+        for (let i = 0; i < Math.min(4, d.gpu); i++) R(g, '#3ddc84', ix + 3 + i * 2, yy + 1, 1, Math.max(1, h - 2));
+      } else for (let r = 1; r < h; r += 2) for (let i = 0; i < 4; i++) R(g, PAL.bay, ix + 2 + i * 2, yy + r);
       for (let r = 3; r < h; r += 2) R(g, PAL.srvLo, ix + 11, yy + r, 7, 1);
       d.leds.forEach((c, i) => { if (c !== LED.off || i < 2) R(g, c, ix + 12 + i * 2, yy + 1); });
     } else {
       // The back of a server: fans, the power supply and its lights.
       R(g, PAL.rear, ix, yy, 20, h); R(g, PAL.rearHi, ix, yy, 20, 1);
       for (let r = 1; r < h; r += 2) for (let i = 0; i < 4; i++) R(g, PAL.hole, ix + 2 + i * 3, yy + r);
+      for (let i = 0; i < Math.min(4, d.gpu ?? 0); i++) R(g, '#2a9d5c', ix + 2 + i * 3, yy + 1, 2, 1);
       R(g, PAL.srvLo, ix + 14, yy + 1, 5, h - 1);
       R(g, d.leds[0], ix + 15, yy + 1);
       if (d.leds[2] !== LED.off) R(g, d.leds[2], ix + 17, yy + 1);

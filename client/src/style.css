@@ -410,3 +410,11 @@ input[type='range']::-moz-range-thumb { width: 0.8rem; height: 1.4rem; border: 0
 .narrow .shop, .narrow .bench { grid-template-columns: 1fr; height: auto; flex: none; }
 .narrow .shop-cart { order: -1; }
 .narrow .stat[data-stat='rep'] { display: none; }
+
+/* The service bill for time away: a sheet of paper on the dark display. */
+.invoice { background: #ece6d3; color: #22252a; padding: 0.6rem 0.8rem 0.4rem; box-shadow: 0.2rem 0.2rem 0 #0b0d10; margin: 0.4rem 0; }
+.invoice table.t td { color: #22252a; border-bottom-color: #c9c0a6; background: none !important; }
+.invoice table.t tr.sub td { color: #22252a; border-top: 0.2rem solid #22252a; }
+.invoice table.t tr.good td { color: #1a7a3c; }
+.invoice .small { color: #5b5f66; }
+.invoice b { color: #22252a; }

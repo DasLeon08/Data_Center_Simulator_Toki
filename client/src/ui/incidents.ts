@@ -11,14 +11,19 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
   const out: FaultRow[] = [];
   // With two sites, power faults say which one they hit.
   const at = (site: SiteId) => (s.rooms.dc2?.owned ? t('site.' + site) + ': ' : '');
+  // From version 3 on, the own AI says whether the spare part is in stock, and offers to order it.
+  const helps = s.ai.ver >= 3;
+  const ordered = (p: string) => Object.values(s.orders).some((o) => (o.parts[p] ?? 0) > 0);
+  const tip = (p: string | null | undefined) => (helps && p ? ' ' + t((s.inv[p] ?? 0) > 0 ? 'ai.tipHave' : ordered(p) ? 'ai.tipOrdered' : 'ai.tipNone', { n: s.inv[p] ?? 0 }) : '');
+  const order = (p: string | null | undefined) => (helps && p && !(s.inv[p] > 0) && !ordered(p) ? btn(t('ai.order'), () => send({ c: 'order', parts: { [p]: 1 }, express: false }), { cls: 'small primary' }) : undefined);
   const where = (id: string) => { const v = s.servers[id]; return v && v.loc.t === 'rack' ? v.name + ' (' + rackLabel(v.loc.rack) + ')' : v?.name ?? ''; };
   for (const inc of Object.values(s.incidents)) {
     const left = fmtDur((inc.ph === 0 ? inc.at : inc.until) - s.time);
     const sv = s.servers[inc.target];
     if (inc.ph === 0) {
-      if (inc.k === 'disk' && sv) out.push({ lvl: 'warn', text: t('al.warn.disk', { s: where(sv.id), t: left }), hint: t('fx.diskWarn', { p: partName(sv.disks[inc.n]?.p), n: inc.n + 1 }) });
-      else if (inc.k === 'psu' && sv) out.push({ lvl: 'warn', text: t('al.warn.psu', { s: where(sv.id), t: left }), hint: t('fx.psuWarn', { p: partName(sv.psu) }) });
-      else if (inc.k === 'fan' && sv) out.push({ lvl: 'warn', text: t('al.warn.fan', { s: where(sv.id), t: left }), hint: t('fx.fanWarn') });
+      if (inc.k === 'disk' && sv) out.push({ lvl: 'warn', text: t('al.warn.disk', { s: where(sv.id), t: left }), hint: t('fx.diskWarn', { p: partName(sv.disks[inc.n]?.p), n: inc.n + 1 }) + tip(sv.disks[inc.n]?.p), action: order(sv.disks[inc.n]?.p) });
+      else if (inc.k === 'psu' && sv) out.push({ lvl: 'warn', text: t('al.warn.psu', { s: where(sv.id), t: left }), hint: t('fx.psuWarn', { p: partName(sv.psu) }) + tip(sv.psu), action: order(sv.psu) });
+      else if (inc.k === 'fan' && sv) out.push({ lvl: 'warn', text: t('al.warn.fan', { s: where(sv.id), t: left }), hint: t('fx.fanWarn') + tip('fan'), action: order('fan') });
       else if (inc.k === 'outage') { const site = inc.target as SiteId; out.push({ lvl: 'warn', text: at(site) + t('al.warn.outage', { t: left }), hint: s.power[site]?.ups > 0 ? t('fx.outageWarn', { r: fmtDur(upsRuntime(s, site)), d: fmtDur(inc.until - inc.at) }) : t('fx.outageNoUps') }); }
       else if (inc.k === 'fiber') out.push({ lvl: 'warn', text: t('al.warn.fiber', { t: left }), hint: t(s.infra.fiber2 ? 'fx.fiberWarn2' : 'fx.fiberWarn') });
       else if (inc.k === 'cooling') out.push({ lvl: 'warn', text: t('al.warn.cooling', { room: t('room.' + inc.target), t: left }), hint: t('fx.coolWarn'),

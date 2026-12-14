@@ -1,5 +1,5 @@
 // Parts, infrastructure levels, operating systems and services.
-import type { CasePart, CpuPart, DiskPart, MbPart, NicPart, OsId, Part, PsuPart, RamPart, ServiceId, SwitchPart } from './types';
+import type { AiSvc, CasePart, CpuPart, CustSvc, DiskPart, GpuPart, MbPart, NicPart, OsId, Part, PsuPart, RamPart, ServiceId, SwitchPart } from './types';
 
 const P = <T extends Part>(p: T): T => p;
 
@@ -11,8 +11,9 @@ export const PART_LIST: Part[] = [
   // Mainboards.
   P<MbPart>({ id: 'mb_a1', kind: 'mb', name: 'Basis A1', price: 130, watts: 25, socket: 'FX1', ramType: 'DDR4', ramSlots: 4, cpuSlots: 1, nvmeSlots: 0, minU: 1 }),
   P<MbPart>({ id: 'mb_a2', kind: 'mb', name: 'Pro A2', price: 250, watts: 30, socket: 'FX1', ramType: 'DDR4', ramSlots: 8, cpuSlots: 1, nvmeSlots: 2, minU: 1, research: 'cpu12' }),
-  P<MbPart>({ id: 'mb_b1', kind: 'mb', name: 'Titan B1', price: 420, watts: 40, socket: 'FX2', ramType: 'DDR5', ramSlots: 8, cpuSlots: 1, nvmeSlots: 2, minU: 1, research: 'platform2' }),
-  P<MbPart>({ id: 'mb_b2', kind: 'mb', name: 'Titan Dual B2', price: 780, watts: 60, socket: 'FX2', ramType: 'DDR5', ramSlots: 16, cpuSlots: 2, nvmeSlots: 4, minU: 2, research: 'dual' }),
+  P<MbPart>({ id: 'mb_b1', kind: 'mb', name: 'Titan B1', price: 420, watts: 40, socket: 'FX2', ramType: 'DDR5', ramSlots: 8, cpuSlots: 1, nvmeSlots: 2, minU: 1, gpuSlots: 1, research: 'platform2' }),
+  P<MbPart>({ id: 'mb_b2', kind: 'mb', name: 'Titan Dual B2', price: 780, watts: 60, socket: 'FX2', ramType: 'DDR5', ramSlots: 16, cpuSlots: 2, nvmeSlots: 4, minU: 2, gpuSlots: 2, research: 'dual' }),
+  P<MbPart>({ id: 'mb_g4', kind: 'mb', name: 'Tensor G4', price: 1500, watts: 60, socket: 'FX2', ramType: 'DDR5', ramSlots: 8, cpuSlots: 1, nvmeSlots: 2, minU: 4, gpuSlots: 4, research: 'gpu' }),
   // Processors.
   P<CpuPart>({ id: 'cpu_v4', kind: 'cpu', name: 'Vertex 4C', price: 110, watts: 65, socket: 'FX1', cores: 4, ghz: 3.4 }),
   P<CpuPart>({ id: 'cpu_v8', kind: 'cpu', name: 'Vertex 8C', price: 240, watts: 95, socket: 'FX1', cores: 8, ghz: 3.6 }),
@@ -43,10 +44,16 @@ export const PART_LIST: Part[] = [
   P<PsuPart>({ id: 'psu1200', kind: 'psu', name: 'PowerOne 1200 W', price: 300, watts: 0, cap: 1200, redundant: false, research: 'platform2' }),
   P<PsuPart>({ id: 'psu550r', kind: 'psu', name: 'TwinPower 2×550 W', price: 260, watts: 0, cap: 550, redundant: true, research: 'psuR' }),
   P<PsuPart>({ id: 'psu1200r', kind: 'psu', name: 'TwinPower 2×1200 W', price: 640, watts: 0, cap: 1200, redundant: true, research: 'psuR' }),
+  P<PsuPart>({ id: 'psu2400', kind: 'psu', name: 'PowerOne 2400 W', price: 620, watts: 0, cap: 2400, redundant: false, research: 'gpu' }),
+  P<PsuPart>({ id: 'psu3600r', kind: 'psu', name: 'TwinPower 2×3600 W', price: 1900, watts: 0, cap: 3600, redundant: true, research: 'gpu2' }),
   // Network cards.
   P<NicPart>({ id: 'nic1', kind: 'nic', name: 'NetCard 1 GbE', price: 40, watts: 5, mbps: 1000 }),
   P<NicPart>({ id: 'nic10', kind: 'nic', name: 'NetCard 10 GbE', price: 180, watts: 10, mbps: 10000, research: 'net10' }),
   P<NicPart>({ id: 'nic25', kind: 'nic', name: 'NetCard 25 GbE', price: 420, watts: 15, mbps: 25000, research: 'net25' }),
+  // Graphics cards for training and running the own AI.
+  P<GpuPart>({ id: 'gpu16', kind: 'gpu', name: 'Vektor G16', price: 1600, watts: 75, vram: 16, tf: 30, research: 'gpu' }),
+  P<GpuPart>({ id: 'gpu48', kind: 'gpu', name: 'Vektor G48', price: 6000, watts: 300, vram: 48, tf: 100, research: 'gpu' }),
+  P<GpuPart>({ id: 'gpu80', kind: 'gpu', name: 'Vektor X80', price: 16000, watts: 700, vram: 80, tf: 260, research: 'gpu2' }),
   // Switches (rack devices, 1U).
   P<SwitchPart>({ id: 'sw8', kind: 'switch', name: 'Switch 8×1G', price: 150, watts: 20, ports: 8, mbps: 1000 }),
   P<SwitchPart>({ id: 'sw16', kind: 'switch', name: 'Switch 16×1G', price: 320, watts: 35, ports: 16, mbps: 1000 }),
@@ -114,12 +121,31 @@ export const FIBER_LEVELS = [
 export const FIBER2 = { price: 30000, fee: 600 };
 
 export const OS_LIST: { id: OsId; price: number; services: ServiceId[] }[] = [
-  { id: 'linux', price: 0, services: ['web', 'db', 'storage', 'backup', 'game'] },
+  { id: 'linux', price: 0, services: ['web', 'db', 'storage', 'backup', 'game', 'train', 'infer'] },
   { id: 'windows', price: 350, services: ['web', 'db', 'game', 'storage'] },
   { id: 'nasos', price: 0, services: ['storage', 'backup'] },
 ];
 
-export const SERVICES: ServiceId[] = ['web', 'db', 'storage', 'backup', 'game'];
+/** Services customers ask for in contracts. */
+export const SERVICES: CustSvc[] = ['web', 'db', 'storage', 'backup', 'game'];
+/** Services for the own AI (research 'ai', at least one graphics card). */
+export const AI_SERVICES: AiSvc[] = ['train', 'infer'];
+export const isAiSvc = (svc: ServiceId | null | undefined): svc is AiSvc => svc === 'train' || svc === 'infer';
+
+/**
+ * Versions of the own AI. `need`: training work in TFLOPS-minutes; `cost`: price to start the run (data and licences);
+ * `vram`: memory one instance takes, and that every training card needs; `tfInst`: compute one instance takes;
+ * `users`: users one instance serves; `price`: hourly income per user; `demand`: users who want it at full reputation.
+ */
+export const AI_VERSIONS = [
+  { v: 1, need: 20000, cost: 5000, vram: 8, tfInst: 10, users: 40, price: 0.8, demand: 400 },
+  { v: 2, need: 150000, cost: 20000, vram: 16, tfInst: 25, users: 70, price: 1.1, demand: 1500 },
+  { v: 3, need: 500000, cost: 60000, vram: 32, tfInst: 50, users: 200, price: 1.4, demand: 4000 },
+  { v: 4, need: 1800000, cost: 150000, vram: 48, tfInst: 90, users: 320, price: 1.8, demand: 8000 },
+  { v: 5, need: 5000000, cost: 400000, vram: 72, tfInst: 150, users: 500, price: 2.4, demand: 15000 },
+];
+export const AI_MAX = AI_VERSIONS.length;
+export const aiVersion = (v: number) => AI_VERSIONS[v - 1];
 
 export const C = {
   /** Minutes in the SLA window (7 game days). */
@@ -169,4 +195,25 @@ export const C = {
   GEO_SINGLE: 0.85,
   /** Share of its traffic that the standby server of a geo-redundant contract sees (replication). */
   GEO_SYNC: 0.25,
+  /** Minutes between checkpoints of an AI training run: a crash loses the work since the last one. */
+  AI_CKPT: 120,
+  /** Network traffic per AI user in Mbit/s. */
+  AI_MBPS: 0.2,
+  /** Minutes in which the users of the AI grow towards the demand, and leave when there is no room for them. */
+  AI_GROW: 90,
+  AI_LEAVE: 15,
+  /** AI version 2 warns of failing hardware this many minutes earlier. */
+  AI_WARN: 30,
+  /** AI version 4 runs the cooling with this share of the electricity. */
+  AI_COOL: 0.85,
+  /** AI version 5 negotiates better contracts. */
+  AI_PAY: 1.1,
+  /** Offline: this share of the hourly income per real hour away, for at most this many hours. */
+  OFFLINE_SHARE: 0.1,
+  OFFLINE_MAX_H: 8,
+  /** Shorter breaks do not count as time away (minutes). */
+  OFFLINE_MIN: 10,
+  /** The service bill takes between these shares of the offline income. */
+  BILL_MIN: 0.2,
+  BILL_MAX: 0.5,
 };

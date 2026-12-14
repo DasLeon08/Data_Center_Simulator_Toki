@@ -1,5 +1,5 @@
 // Starts, loads, saves and ends games. Sits between the menus and the Game.
-import type { NewGameOpts, SaveGame } from '@dcs/shared';
+import { applyOffline, offlineReport, type NewGameOpts, type SaveGame } from '@dcs/shared';
 import type { Game } from './game';
 import { t } from './i18n';
 import { LocalSession, type Session } from './session';
@@ -13,6 +13,8 @@ export class App {
   slot = -1;
   private sinceSave = 0;
   private dirty = false;
+  /** When the page was hidden: a long break counts as time away, like closing the game. */
+  private hiddenAt = 0;
 
   constructor(public game: Game) {
     game.app = this;
@@ -23,7 +25,10 @@ export class App {
     });
     game.onSimEvent.push((ev) => { if (ev.e === 'save') this.dirty = true; });
     addEventListener('pagehide', () => this.save());
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { this.save(); this.hiddenAt = Date.now(); }
+      else if (this.hiddenAt) { const away = Date.now() - this.hiddenAt; this.hiddenAt = 0; this.away(away); }
+    });
   }
 
   playerName(): string {
@@ -42,7 +47,23 @@ export class App {
     const save = readSlot(slot);
     if (!save) return false;
     this.begin(new LocalSession(save, this.playerName()), slot);
+    this.away(Date.now() - save.meta.updated);
     return true;
+  }
+
+  /**
+   * Solo only: pays the small offline income for a break and shows the bill. Saved at once, so reloading the page
+   * does not pay the same break twice.
+   */
+  private away(ms: number) {
+    const ses = this.game.session;
+    if (!(ses instanceof LocalSession) || this.slot < 0) return;
+    const r = offlineReport(ses.state, ms);
+    if (!r) return;
+    applyOffline(ses.state, r);
+    ses.rev++;
+    this.save();
+    this.game.ui.openOffline(r);
   }
 
   /** Starts a game from a save that is not in a slot yet (import). */
