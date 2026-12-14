@@ -12,6 +12,8 @@ und einen zweiten Standort in einer anderen Stadt, verbunden über gemietete Gla
 Ab Version 2.3 trainiert man auf GPU-Servern eine eigene KI, lässt sie auf beliebig vielen Inferenz-Servern in mehreren
 Instanzen für zahlende Nutzer laufen und bekommt ab Version 2 eine Assistentin im Betrieb dazu. Wer das Spiel schliesst,
 verdient offline 10 % der Einnahmen (höchstens 8 Stunden), abzüglich einer Rechnung des Wartungsdienstes.
+Ab Version 2.4 unterscheiden sich Teile in ihrer Zuverlässigkeit, Grafikkarten können ausfallen, und Server lassen sich
+als Bauplan speichern und mit einem Klick (samt automatischer Einrichtung) nachbauen.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

@@ -1,6 +1,6 @@
 // Server hardware rules: compatibility, power-on self-test, RAID maths and derived specs.
 import { AI_VERSIONS, OS_LIST, PARTS, partOf } from './catalog';
-import type { DiskInst, Part, RaidLevel, Req, Server } from './types';
+import type { DiskInst, GpuPart, Part, RaidLevel, Req, Server } from './types';
 
 export const RAID_LEVELS: RaidLevel[] = ['single', 'raid0', 'raid1', 'raid5', 'raid10'];
 
@@ -77,10 +77,7 @@ export function aiFit(sv: Server, v: number): number {
   const ver = AI_VERSIONS[v - 1];
   if (!ver) return 0;
   let n = 0;
-  for (const id of sv.gpus ?? []) {
-    const g = partOf(id, 'gpu');
-    if (g) n += Math.min(Math.floor(g.vram / ver.vram), Math.floor(g.tf / ver.tfInst));
-  }
+  for (const g of liveGpus(sv)) n += Math.min(Math.floor(g.vram / ver.vram), Math.floor(g.tf / ver.tfInst));
   return n;
 }
 
@@ -88,7 +85,12 @@ export function aiFit(sv: Server, v: number): number {
 export function trainTf(sv: Server, v: number): number {
   const ver = AI_VERSIONS[v - 1];
   if (!ver) return 0;
-  return (sv.gpus ?? []).reduce((a, id) => { const g = partOf(id, 'gpu'); return a + (g && g.vram >= ver.vram ? g.tf : 0); }, 0);
+  return liveGpus(sv).reduce((a, g) => a + (g.vram >= ver.vram ? g.tf : 0), 0);
+}
+
+/** The graphics cards of a server that work (a failed one does nothing until it is swapped). */
+export function liveGpus(sv: Server): GpuPart[] {
+  return (sv.gpus ?? []).flatMap((id, i) => { const g = partOf(id, 'gpu'); return g && sv.gpuH?.[i] !== 2 ? [g] : []; });
 }
 
 export function specs(sv: Server): Specs {
@@ -169,6 +171,7 @@ export function postCheck(sv: Server): { errors: string[]; warnings: string[] } 
   if (sv.fanBad) warnings.push('fan_bad');
   if (psu?.redundant && sv.psuBad === 1) warnings.push('psu_degraded');
   if (sv.disks.some((d) => d.h === 2)) warnings.push('disk_bad');
+  if (sv.gpuH?.some((h) => h === 2)) warnings.push('gpu_bad');
   return { errors, warnings };
 }
 

@@ -14,6 +14,8 @@ interface PartBase {
   watts: number;
   /** Research node that unlocks the part (none: available from the start). */
   research?: string;
+  /** How often it fails compared to a normal part: below 1 more reliable, above 1 less (disks, power supplies, graphics cards). */
+  rel?: number;
 }
 export interface CasePart extends PartBase { kind: 'case'; u: 1 | 2 | 4; bays: number }
 /** `gpuSlots`: graphics cards the board takes; the case allows one per rack unit on top of that. */
@@ -68,6 +70,10 @@ export interface Server {
   psu: string | null;
   nic: string | null;
   gpus: string[];
+  /** Health of each graphics card, like the disks: 0 ok, 1 warning, 2 failed. */
+  gpuH: (0 | 1 | 2)[];
+  /** Set up by itself after the first boot (built from a blueprint with setup): RAID, then system, then service. */
+  auto?: { raid: RaidLevel | null; os: OsId | null; svc: ServiceId | null } | null;
   /** Inference: the most instances of the model the player lets this server run (null: as many as fit). */
   inst: number | null;
   /** Failed power supply modules. */
@@ -194,7 +200,9 @@ export interface Contract {
   up: boolean;
 }
 
-export type IncidentKind = 'disk' | 'psu' | 'fan' | 'outage' | 'cooling' | 'ddos' | 'fiber';
+export type IncidentKind = 'disk' | 'psu' | 'fan' | 'gpu' | 'outage' | 'cooling' | 'ddos' | 'fiber';
+/** Parts that wear out in a running server and get swapped. */
+export type WearKind = 'disk' | 'psu' | 'fan' | 'gpu';
 export interface Incident {
   id: string;
   k: IncidentKind;
@@ -286,7 +294,7 @@ export interface Power {
 
 /** What a robot is doing: fetching a part to a server, swapping it, or driving back to its dock. */
 export interface RobotTask {
-  k: 'disk' | 'psu' | 'fan';
+  k: WearKind;
   server: string;
   /** Disk index. */
   i: number;
@@ -309,6 +317,23 @@ export interface Robot {
   part: string | null;
   /** Waypoints still to drive, flattened x, z pairs. */
   path: number[];
+}
+
+/** A saved server build: its parts, and optionally the RAID, system and service it sets up by itself. */
+export interface Plan {
+  id: string;
+  name: string;
+  case: string;
+  mb: string | null;
+  cpus: string[];
+  ram: string[];
+  disks: string[];
+  psu: string | null;
+  nic: string | null;
+  gpus: string[];
+  raid: RaidLevel | null;
+  os: OsId | null;
+  svc: ServiceId | null;
 }
 
 /** A training run towards the next version of the own AI. Work is counted in TFLOPS-minutes. */
@@ -375,6 +400,7 @@ export interface SimState {
   robots: Record<string, Robot>;
   players: Record<string, Player>;
   ai: AiState;
+  plans: Record<string, Plan>;
   /** The last bill for time away (shown under finances). */
   offline: OfflineReport | null;
 }
@@ -426,6 +452,11 @@ export type Cmd =
   | { c: 'travel' }
   | { c: 'buyRobot'; site: SiteId }
   | { c: 'robot'; id: string; on: boolean }
+  /** Saves a server as a blueprint; `setup` includes its RAID, system and service. */
+  | { c: 'planSave'; server: string; name: string; setup: boolean }
+  | { c: 'planDel'; id: string }
+  /** Assembles a server from a blueprint on the workbench, with parts from the store. */
+  | { c: 'planBuild'; id: string; slot: number }
   | { c: 'aiTrain' }
   | { c: 'aiStop' }
   | { c: 'aiDeploy'; v: number }

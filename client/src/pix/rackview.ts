@@ -192,7 +192,17 @@ export class RackView {
     const px = x + 68;
     serverLeds(sv, on).forEach((c, i) => { R(g, PAL.hole, px + i * 6, y + 2, 4, 4); R(g, c, px + i * 6 + 1, y + 3, 2, 2); });
     R(g, PAL.steelDk, px + 20, y + 2, 4, 4); R(g, sv.pw === 'off' ? PAL.srvLo : LED.green, px + 21, y + 3, 2, 2);
-    for (let r = 9; r + 2 < h; r += 3) for (let i = 0; i < 8; i++) R(g, PAL.srvLo, px + i * 3, y + r, 2, 1);
+    if (sv.gpus.length && h >= 16) {
+      // Graphics cards: a green card per slot with its light; a failed one glows red.
+      sv.gpus.slice(0, 4).forEach((_, i) => {
+        const cx = px + i * 6, hh = sv.gpuH[i];
+        R(g, '#123222', cx, y + 8, 5, h - 10); R(g, '#3ddc84', cx + 1, y + 10, 1, h - 13); R(g, '#2a9d5c', cx + 3, y + 10, 1, h - 13);
+        R(g, hh === 2 ? LED.red : hh === 1 ? LED.amber : sv.pw === 'on' ? LED.green : LED.off, cx + 1, y + 8, 3, 1);
+      });
+    } else {
+      for (let r = 9; r + 2 < h; r += 3) for (let i = 0; i < 8; i++) R(g, PAL.srvLo, px + i * 3, y + r, 2, 1);
+      if (sv.gpus.length) R(g, sv.gpuH.some((x) => x === 2) ? LED.red : '#3ddc84', px, y + h - 2, 24, 1);
+    }
   }
 
   private switch(g: G, y: number, s: SimState, id: string, on: boolean) {

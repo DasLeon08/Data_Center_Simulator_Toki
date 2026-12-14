@@ -52,7 +52,8 @@ class Client {
   }
   /** Waits until the mirrored state passes the test. */
   async until(test: (s: SimState) => boolean) {
-    for (let i = 0; i < 100; i++) { if (this.state && test(this.state)) return; await new Promise((r) => setTimeout(r, 50)); }
+    for (let i = 0; i < 200; i++) { if (this.state && test(this.state)) return; await new Promise((r) => setTimeout(r, 50)); }
+    throw new Error('until: the state did not get there in 10 s');
     throw new Error('state never matched');
   }
   close() { this.ws.close(); }

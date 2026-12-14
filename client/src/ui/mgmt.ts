@@ -70,11 +70,12 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       const send = (c: Cmd) => { ses.send(c); ui.renderNow(); };
       const tabBtn = (id: MgmtTab) => {
         const b = tabBadge(s, id);
-        return h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'data-id': 'tab-' + id, onclick: () => { tab = id; ui.renderNow(); } }, icon(TAB_ICON[id]), t('mg.tab.' + id), b.n ? h('span', { class: 'badge' + (b.bad ? ' bad' : '') }, b.n) : null);
+        return h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'data-id': 'tab-' + id, title: t('mg.tab.' + id), onclick: () => { tab = id; ui.renderNow(); } }, icon(TAB_ICON[id]), h('span', { class: 'lbl' }, t('mg.tab.' + id)), b.n ? h('span', { class: 'badge' + (b.bad ? ' bad' : '') }, b.n) : null);
       };
       const tabs = mgmtTabs(s, !!ses.code).map(tabBtn);
       body.classList.toggle('fill', tab === 'shop');
-      body.appendChild(h('div', { class: 'tabs' }, tabs));
+      // With many pages the inactive ones show only their icon (the name is the tooltip), so the row never wraps.
+      body.appendChild(h('div', { class: 'tabs' + (tabs.length > 8 ? ' icons' : '') }, tabs));
       if (tab === 'over') overview(body, s, send);
       else if (tab === 'jobs') jobs(body, s, send);
       else if (tab === 'shop') shop(body, s, send);

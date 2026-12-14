@@ -1,6 +1,6 @@
 // Money earned while the game was closed: a small share of the hourly income, minus the bill of the service
 // technicians who replaced worn parts in the meantime. Nothing in the data center changes; only the account does.
-import { C, PARTS } from './catalog';
+import { C, PARTS, relOf } from './catalog';
 import type { OfflineLine, OfflineReport, SimState } from './types';
 
 /** Failures per real hour of one running part. */
@@ -37,7 +37,7 @@ export function offlineReport(s: SimState, awayMs: number, rand: () => number = 
   const add = (k: keyof typeof WEAR, part: string | null) => {
     if (!part || !PARTS[part]) return;
     const e = mean.get(k + ':' + part) ?? { k, part, m: 0 };
-    e.m += WEAR[k] * hours;
+    e.m += WEAR[k] * hours * relOf(part);
     mean.set(k + ':' + part, e);
   };
   for (const sv of Object.values(s.servers)) {

@@ -29,18 +29,22 @@ export const PART_LIST: Part[] = [
   P<RamPart>({ id: 'ram5_64', kind: 'ram', name: 'DDR5 64 GB', price: 280, watts: 6, ramType: 'DDR5', gb: 64, research: 'platform2' }),
   P<RamPart>({ id: 'ram5_128', kind: 'ram', name: 'DDR5 128 GB', price: 560, watts: 8, ramType: 'DDR5', gb: 128, research: 'ram128' }),
   // Disks.
-  P<DiskPart>({ id: 'hdd2', kind: 'disk', name: 'HDD 2 TB', price: 60, watts: 8, dtype: 'hdd', tb: 2 }),
+  P<DiskPart>({ id: 'hdd2', kind: 'disk', name: 'HDD 2 TB', price: 60, watts: 8, dtype: 'hdd', tb: 2, rel: 1.4 }),
   P<DiskPart>({ id: 'hdd8', kind: 'disk', name: 'HDD 8 TB', price: 160, watts: 9, dtype: 'hdd', tb: 8, research: 'hddBig' }),
   P<DiskPart>({ id: 'hdd16', kind: 'disk', name: 'HDD 16 TB', price: 300, watts: 10, dtype: 'hdd', tb: 16, research: 'hddBig' }),
-  P<DiskPart>({ id: 'ssd05', kind: 'disk', name: 'SSD 0.5 TB', price: 70, watts: 3, dtype: 'ssd', tb: 0.5, research: 'ssd' }),
+  P<DiskPart>({ id: 'hdd8e', kind: 'disk', name: 'HDD 8 TB Enterprise', price: 250, watts: 9, dtype: 'hdd', tb: 8, rel: 0.45, research: 'hddBig' }),
+  P<DiskPart>({ id: 'ssd05', kind: 'disk', name: 'SSD 0.5 TB', price: 70, watts: 3, dtype: 'ssd', tb: 0.5, rel: 1.3, research: 'ssd' }),
   P<DiskPart>({ id: 'ssd2', kind: 'disk', name: 'SSD 2 TB', price: 190, watts: 3, dtype: 'ssd', tb: 2, research: 'ssd' }),
   P<DiskPart>({ id: 'ssd4', kind: 'disk', name: 'SSD 4 TB', price: 360, watts: 4, dtype: 'ssd', tb: 4, research: 'ssd' }),
+  P<DiskPart>({ id: 'ssd2e', kind: 'disk', name: 'SSD 2 TB Enterprise', price: 300, watts: 3, dtype: 'ssd', tb: 2, rel: 0.45, research: 'ssd' }),
   P<DiskPart>({ id: 'nvme1', kind: 'disk', name: 'NVMe 1 TB', price: 150, watts: 5, dtype: 'nvme', tb: 1, research: 'nvme' }),
   P<DiskPart>({ id: 'nvme4', kind: 'disk', name: 'NVMe 4 TB', price: 480, watts: 6, dtype: 'nvme', tb: 4, research: 'nvme' }),
+  P<DiskPart>({ id: 'nvme4e', kind: 'disk', name: 'NVMe 4 TB Enterprise', price: 760, watts: 6, dtype: 'nvme', tb: 4, rel: 0.45, research: 'nvme' }),
   // Power supplies.
-  P<PsuPart>({ id: 'psu300', kind: 'psu', name: 'PowerOne 300 W', price: 60, watts: 0, cap: 300, redundant: false }),
+  P<PsuPart>({ id: 'psu300', kind: 'psu', name: 'PowerOne 300 W', price: 60, watts: 0, cap: 300, redundant: false, rel: 1.5 }),
   P<PsuPart>({ id: 'psu550', kind: 'psu', name: 'PowerOne 550 W', price: 110, watts: 0, cap: 550, redundant: false }),
   P<PsuPart>({ id: 'psu800', kind: 'psu', name: 'PowerOne 800 W', price: 180, watts: 0, cap: 800, redundant: false }),
+  P<PsuPart>({ id: 'psu800p', kind: 'psu', name: 'Platinum 800 W', price: 340, watts: 0, cap: 800, redundant: false, rel: 0.4, research: 'psuR' }),
   P<PsuPart>({ id: 'psu1200', kind: 'psu', name: 'PowerOne 1200 W', price: 300, watts: 0, cap: 1200, redundant: false, research: 'platform2' }),
   P<PsuPart>({ id: 'psu550r', kind: 'psu', name: 'TwinPower 2×550 W', price: 260, watts: 0, cap: 550, redundant: true, research: 'psuR' }),
   P<PsuPart>({ id: 'psu1200r', kind: 'psu', name: 'TwinPower 2×1200 W', price: 640, watts: 0, cap: 1200, redundant: true, research: 'psuR' }),
@@ -53,7 +57,8 @@ export const PART_LIST: Part[] = [
   // Graphics cards for training and running the own AI.
   P<GpuPart>({ id: 'gpu16', kind: 'gpu', name: 'Vektor G16', price: 1600, watts: 75, vram: 16, tf: 30, research: 'gpu' }),
   P<GpuPart>({ id: 'gpu48', kind: 'gpu', name: 'Vektor G48', price: 6000, watts: 300, vram: 48, tf: 100, research: 'gpu' }),
-  P<GpuPart>({ id: 'gpu80', kind: 'gpu', name: 'Vektor X80', price: 16000, watts: 700, vram: 80, tf: 260, research: 'gpu2' }),
+  P<GpuPart>({ id: 'gpu48p', kind: 'gpu', name: 'Vektor G48 Pro', price: 8400, watts: 300, vram: 48, tf: 100, rel: 0.4, research: 'gpu' }),
+  P<GpuPart>({ id: 'gpu80', kind: 'gpu', name: 'Vektor X80', price: 16000, watts: 700, vram: 80, tf: 260, rel: 0.8, research: 'gpu2' }),
   // Switches (rack devices, 1U).
   P<SwitchPart>({ id: 'sw8', kind: 'switch', name: 'Switch 8×1G', price: 150, watts: 20, ports: 8, mbps: 1000 }),
   P<SwitchPart>({ id: 'sw16', kind: 'switch', name: 'Switch 16×1G', price: 320, watts: 35, ports: 16, mbps: 1000 }),
@@ -65,6 +70,9 @@ export const PART_LIST: Part[] = [
 
 /** Lookup without a prototype, so ids sent by clients can never hit inherited properties. */
 export const PARTS: Record<string, Part> = Object.assign(Object.create(null), Object.fromEntries(PART_LIST.map((p) => [p.id, p])));
+
+/** Failure factor of a part (1 when it has none). */
+export const relOf = (id: string | null | undefined): number => (id ? PARTS[id]?.rel ?? 1 : 1);
 
 export function part(id: string | null | undefined): Part | undefined {
   return id ? PARTS[id] : undefined;
@@ -216,4 +224,6 @@ export const C = {
   /** The service bill takes between these shares of the offline income. */
   BILL_MIN: 0.2,
   BILL_MAX: 0.5,
+  /** Blueprints a data center can keep. */
+  MAX_PLANS: 8,
 };

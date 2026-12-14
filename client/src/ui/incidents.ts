@@ -23,6 +23,7 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
     if (inc.ph === 0) {
       if (inc.k === 'disk' && sv) out.push({ lvl: 'warn', text: t('al.warn.disk', { s: where(sv.id), t: left }), hint: t('fx.diskWarn', { p: partName(sv.disks[inc.n]?.p), n: inc.n + 1 }) + tip(sv.disks[inc.n]?.p), action: order(sv.disks[inc.n]?.p) });
       else if (inc.k === 'psu' && sv) out.push({ lvl: 'warn', text: t('al.warn.psu', { s: where(sv.id), t: left }), hint: t('fx.psuWarn', { p: partName(sv.psu) }) + tip(sv.psu), action: order(sv.psu) });
+      else if (inc.k === 'gpu' && sv) out.push({ lvl: 'warn', text: t('al.warn.gpu', { s: where(sv.id), n: inc.n + 1, t: left }), hint: t('fx.gpuWarn', { p: partName(sv.gpus[inc.n]), n: inc.n + 1 }) + tip(sv.gpus[inc.n]), action: order(sv.gpus[inc.n]) });
       else if (inc.k === 'fan' && sv) out.push({ lvl: 'warn', text: t('al.warn.fan', { s: where(sv.id), t: left }), hint: t('fx.fanWarn') + tip('fan'), action: order('fan') });
       else if (inc.k === 'outage') { const site = inc.target as SiteId; out.push({ lvl: 'warn', text: at(site) + t('al.warn.outage', { t: left }), hint: s.power[site]?.ups > 0 ? t('fx.outageWarn', { r: fmtDur(upsRuntime(s, site)), d: fmtDur(inc.until - inc.at) }) : t('fx.outageNoUps') }); }
       else if (inc.k === 'fiber') out.push({ lvl: 'warn', text: t('al.warn.fiber', { t: left }), hint: t(s.infra.fiber2 ? 'fx.fiberWarn2' : 'fx.fiberWarn') });
@@ -64,6 +65,8 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
     if (v.lost) out.push({ lvl: 'bad', text: t('al.lost', { s: where(v.id) }), hint: t('fx.lost') });
     else if (bad >= 0) out.push({ lvl: 'bad', text: t('al.disk', { s: where(v.id) }), hint: t('fx.disk', { p: partName(v.disks[bad].p), n: bad + 1 }) + (raidState(v) === 'degraded' ? ' ' + t('fx.degraded') : '') });
     if (v.fanBad) out.push({ lvl: 'bad', text: t('al.fan', { s: where(v.id) }), hint: t('fx.fan') });
+    const gBad = v.gpuH?.findIndex((x) => x === 2) ?? -1;
+    if (gBad >= 0) out.push({ lvl: 'bad', text: t('al.gpu', { s: where(v.id) }), hint: t('fx.gpu', { p: partName(v.gpus[gBad]), n: gBad + 1 }) });
     if (v.psuBad > 0) out.push({ lvl: 'bad', text: t('al.psu', { s: where(v.id) }), hint: t(partOf(v.psu, 'psu')?.redundant && v.psuBad < 2 ? 'fx.psuDegraded' : 'fx.psu', { p: partName(v.psu) }) });
     if (v.pw === 'fail') out.push({ lvl: 'warn', text: t('al.post', { s: where(v.id) }), hint: t('scr.fixHint') });
   }

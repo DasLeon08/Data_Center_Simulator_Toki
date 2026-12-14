@@ -161,6 +161,9 @@ export function openServer(ui: UI, id: string) {
             h('span', null, t('sp.fan')), h('span', { class: sv.fanBad ? 'bad' : sv.fanWarn ? 'warn' : '' }, t(sv.fanBad ? 'dh.2' : sv.fanWarn ? 'dh.1' : 'dh.0')),
           ),
           h('p', { class: 'dim small' }, t('srv.swapHelp')),
+          // A running, set-up server can become a blueprint that copies its setup too.
+          h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, t('plan.saveSetup')), h('div', { class: 'small dim' }, t('plan.saveSetupHelp'))),
+            btn(t('plan.save'), () => send({ c: 'planSave', server: id, name: (sv.svc ? t('svc.' + sv.svc) : 'Server') + ' ' + sp.cores + 'C', setup: true }), { cls: 'small', disabled: Object.keys(s.plans).length >= C.MAX_PLANS, id: 'plan-save' })),
         ));
       }
     },

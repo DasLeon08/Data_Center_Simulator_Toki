@@ -1,10 +1,10 @@
 // The authoritative simulation. It runs unchanged in the browser (solo) and on the server (co-op).
 import { aiFit, canInstall, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
 import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
-import { AI_SERVICES, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
+import { AI_SERVICES, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { makeOffer, rnd } from './gen';
 import { findPath, workSpot } from './path';
-import type { AiNode, AiState, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
+import type { AiNode, AiState, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
 import { FIX, FIX2, RACK, ROOM, ROOMS, SITES, SITE_IDS, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -12,12 +12,18 @@ const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0 &
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const emptyLedger = (day: number): Ledger => ({ day, inc: 0, power: 0, rent: 0, fees: 0, pen: 0, buy: 0 });
+/** Parts a blueprint takes from the store, by part id. */
+export function planParts(p: Plan): Record<string, number> {
+  const need: Record<string, number> = {};
+  for (const id of [p.case, p.mb, ...p.cpus, ...p.ram, ...p.disks, p.psu, p.nic, ...p.gpus]) if (id) need[id] = (need[id] ?? 0) + 1;
+  return need;
+}
 export const newAi = (): AiState => ({ name: 'Atlas', ver: 0, live: 0, run: null, users: 0, cap: 0, inst: 0, tf: 0, inc: 0, nodes: {} });
 export const newPower = (): Power => ({ ups: 0, upsWm: 0, upsOv: 0, upsTrip: false, grid: true, load: 0, itLoad: 0 });
 
 function newServer(id: string, caseId: string, loc: Server['loc']): Server {
   return {
-    id, name: 'SRV-' + id.slice(1).padStart(3, '0'), loc, case: caseId, mb: null, cpus: [], ram: [], disks: [], psu: null, nic: null, gpus: [], inst: null,
+    id, name: 'SRV-' + id.slice(1).padStart(3, '0'), loc, case: caseId, mb: null, cpus: [], ram: [], disks: [], psu: null, nic: null, gpus: [], gpuH: [], inst: null,
     psuBad: 0, psuWarn: false, fanBad: false, fanWarn: false, pw: 'off', t: 0, post: [], warn: [], okOnce: false,
     raid: null, lost: false, os: null, svc: null, job: null, contracts: [], thr: false, dirty: false,
     hasPw: false, online: false, q: 0, draw: 0, temp: C.T_AMBIENT, nf: 1,
@@ -48,6 +54,7 @@ export function newGame(o: NewGameOpts): SimState {
     rate: 0,
     rooms: {}, racks: {}, servers: {}, switches: {}, items: {}, cables: {}, offers: {}, contracts: {}, incidents: {}, orders: {}, robots: {}, players: {},
     ai: newAi(),
+    plans: {},
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -445,7 +452,7 @@ export class Sim {
         else if (p.kind === 'disk') { sv.disks.push({ p: p.id, h: 0 }); this.wipe(sv); }
         else if (p.kind === 'psu') { sv.psu = p.id; sv.psuBad = 0; sv.psuWarn = false; }
         else if (p.kind === 'nic') sv.nic = p.id;
-        else if (p.kind === 'gpu') sv.gpus.push(p.id);
+        else if (p.kind === 'gpu') { sv.gpus.push(p.id); sv.gpuH.push(0); }
         sv.post = []; sv.warn = [];
         this.sfx('click', FIX.bench);
         return;
@@ -458,7 +465,7 @@ export class Sim {
         if (cmd.kind === 'cpu') back(sv.cpus.splice(i, 1)[0] ?? null);
         else if (cmd.kind === 'ram') back(sv.ram.splice(i, 1)[0] ?? null);
         else if (cmd.kind === 'nic') { back(sv.nic); sv.nic = null; }
-        else if (cmd.kind === 'gpu') back(sv.gpus.splice(i, 1)[0] ?? null);
+        else if (cmd.kind === 'gpu') { const h = sv.gpuH.splice(i, 1)[0]; const g = sv.gpus.splice(i, 1)[0] ?? null; if (h !== 2) back(g); }
         else if (cmd.kind === 'psu') { if (sv.psuBad === 0) back(sv.psu); sv.psu = null; sv.psuBad = 0; sv.psuWarn = false; }
         else if (cmd.kind === 'disk') { const d = sv.disks.splice(i, 1)[0]; if (d && d.h !== 2) back(d.p); this.wipe(sv); }
         else if (cmd.kind === 'mb') {
@@ -466,7 +473,7 @@ export class Sim {
           sv.cpus.forEach(back); sv.cpus = [];
           sv.ram.forEach(back); sv.ram = [];
           back(sv.nic); sv.nic = null;
-          sv.gpus.forEach(back); sv.gpus = [];
+          sv.gpus.forEach((g, k) => { if (sv.gpuH[k] !== 2) back(g); }); sv.gpus = []; sv.gpuH = [];
           const keep = sv.disks.filter((d) => partOf(d.p, 'disk')?.dtype !== 'nvme');
           if (keep.length !== sv.disks.length) { sv.disks.forEach((d) => { if (!keep.includes(d) && d.h !== 2) back(d.p); }); sv.disks = keep; this.wipe(sv); }
         }
@@ -485,7 +492,7 @@ export class Sim {
         const sv = s.servers[cmd.server];
         if (!sv || sv.loc.t !== 'bench') return 'not_on_bench';
         const back = (id: string | null) => { if (id) s.inv[id] = (s.inv[id] ?? 0) + 1; };
-        back(sv.case); back(sv.mb); sv.cpus.forEach(back); sv.ram.forEach(back); back(sv.nic); sv.gpus.forEach(back);
+        back(sv.case); back(sv.mb); sv.cpus.forEach(back); sv.ram.forEach(back); back(sv.nic); sv.gpus.forEach((g, k) => { if (sv.gpuH[k] !== 2) back(g); });
         if (sv.psuBad === 0) back(sv.psu);
         sv.disks.forEach((d) => { if (d.h !== 2) back(d.p); });
         this.unassign(sv);
@@ -504,7 +511,7 @@ export class Sim {
       case 'take': {
         if (pl.hold) return 'hands_full';
         const p = PARTS[cmd.part];
-        if (!p || !['disk', 'psu', 'fan', 'switch'].includes(p.kind)) return 'no_part';
+        if (!p || !['disk', 'psu', 'fan', 'gpu', 'switch'].includes(p.kind)) return 'no_part';
         if (!(s.inv[cmd.part] > 0)) return 'no_part';
         if (!this.atStock(pl)) return 'too_far';
         s.inv[cmd.part]--;
@@ -619,7 +626,7 @@ export class Sim {
         const info = raidInfo(cmd.level, sv.disks.map((d) => partOf(d.p, 'disk')?.tb ?? 0));
         if (!info || !info.valid) return 'raid_disks';
         if (sv.disks.some((d) => d.h >= 2)) return 'raid_bad_disk';
-        sv.raid = null; sv.lost = false; sv.os = null; sv.svc = null;
+        sv.raid = null; sv.lost = false; sv.os = null; sv.svc = null; sv.auto = null;
         sv.job = { k: 'raid', v: cmd.level, left: C.JOB_RAID, total: C.JOB_RAID };
         return;
       }
@@ -634,7 +641,7 @@ export class Sim {
         if (os.price > s.money) return 'no_money';
         if (os.price) this.spend(os.price, 'buy');
         const t = Math.round(C.JOB_OS * (this.hasBackup() ? 0.5 : 1));
-        sv.os = null; sv.svc = null;
+        sv.os = null; sv.svc = null; sv.auto = null;
         sv.job = { k: 'os', v: os.id, left: t, total: t };
         return;
       }
@@ -649,7 +656,7 @@ export class Sim {
         if (ai && !this.has('ai')) return 'need_research';
         if (ai && !sv.gpus.length) return 'need_gpu';
         const t = Math.round(C.JOB_SVC * (this.hasBackup() ? 0.5 : 1));
-        sv.svc = null;
+        sv.svc = null; sv.auto = null;
         sv.job = { k: 'svc', v: cmd.svc, left: t, total: t };
         return;
       }
@@ -905,6 +912,43 @@ export class Sim {
         this.emit({ e: 'save' });
         return;
       }
+      case 'planSave': {
+        const sv = s.servers[cmd.server];
+        if (!sv) return 'gone';
+        if (Object.keys(s.plans).length >= C.MAX_PLANS) return 'plans_full';
+        const name = typeof cmd.name === 'string' ? cmd.name.replace(/[<>&"']/g, '').trim().slice(0, 20) : '';
+        const id = this.nid('b');
+        const setup = !!cmd.setup && !!sv.raid;
+        s.plans[id] = {
+          id, name: name || sv.name, case: sv.case, mb: sv.mb, cpus: [...sv.cpus], ram: [...sv.ram], disks: sv.disks.map((d) => d.p), psu: sv.psu, nic: sv.nic, gpus: [...sv.gpus],
+          raid: setup ? sv.raid : null, os: setup ? sv.os : null, svc: setup ? sv.svc : null,
+        };
+        this.toast('t.planSaved', 'good', { n: s.plans[id].name }, pl.id);
+        return;
+      }
+      case 'planDel': {
+        if (!s.plans[cmd.id]) return 'gone';
+        delete s.plans[cmd.id];
+        return;
+      }
+      case 'planBuild': {
+        const plan = s.plans[cmd.id];
+        if (!plan) return 'gone';
+        const need = planParts(plan);
+        if (Object.entries(need).some(([p, n]) => (s.inv[p] ?? 0) < n)) return 'plan_missing';
+        const slot = this.freeBench(num(cmd.slot) ? cmd.slot : 0);
+        if (slot < 0) return 'bench_full';
+        for (const [p, n] of Object.entries(need)) s.inv[p] -= n;
+        const id = this.nid('s');
+        const sv = newServer(id, plan.case, { t: 'bench', slot });
+        sv.mb = plan.mb; sv.cpus = [...plan.cpus]; sv.ram = [...plan.ram]; sv.disks = plan.disks.map((p) => ({ p, h: 0 as const }));
+        sv.psu = plan.psu; sv.nic = plan.nic; sv.gpus = [...plan.gpus]; sv.gpuH = plan.gpus.map(() => 0 as const);
+        if (plan.raid) sv.auto = { raid: plan.raid, os: plan.os, svc: plan.svc };
+        s.servers[id] = sv;
+        this.sfx('click', FIX.bench);
+        this.toast('t.planBuilt', 'good', { n: plan.name, s: sv.name }, pl.id);
+        return;
+      }
       case 'aiTrain': {
         const ai = s.ai;
         if (!this.has('ai')) return 'need_research';
@@ -989,6 +1033,11 @@ export class Sim {
       sv.disks[i] = live ? { p: p.id, h: 3, rb: rebuildTime(p.id) } : { p: p.id, h: 0 };
       if (live) this.checkArray(sv);
       if (sv.pw === 'on' && !sv.lost) { s.stats.swaps++; this.ach('hot-swap'); }
+    } else if (p.kind === 'gpu') {
+      let i = at ?? sv.gpuH.findIndex((h) => h === 2);
+      if (i < 0) i = sv.gpuH.findIndex((h) => h === 1);
+      if (i < 0 || !sv.gpus[i] || sv.gpuH[i] === 0) return 'nothing_to_swap';
+      sv.gpus[i] = p.id; sv.gpuH[i] = 0;
     } else return 'need_spare';
   }
 
@@ -1084,6 +1133,7 @@ export class Sim {
         sv.t -= dt;
         if (sv.t <= 0) { sv.pw = 'off'; sv.t = 0; sv.dirty = false; }
       } else if (sv.pw === 'on') {
+        if (sv.auto && !sv.job) this.autoSetup(sv);
         const job = sv.job;
         if (job) {
           job.left = r2(job.left - dt);
@@ -1413,6 +1463,7 @@ export class Sim {
       case 'disk': return running.filter((v) => v.disks.some((d) => d.h === 0) && !v.disks.some((d) => d.h === 1)).map((v) => v.id);
       case 'psu': return running.filter((v) => v.psu && !v.psuWarn && v.psuBad === 0).map((v) => v.id);
       case 'fan': return running.filter((v) => !v.fanBad && !v.fanWarn).map((v) => v.id);
+      case 'gpu': return running.filter((v) => v.gpuH.some((h) => h === 0) && !v.gpuH.some((h) => h === 1)).map((v) => v.id);
       case 'outage': return busy.size ? [] : SITE_IDS.filter((id) => (id === 'hq' || hasSite2(s)) && s.power[id].grid);
       case 'fiber': return hasSite2(s) && s.infra.fiber > 0 && !s.infra.fiberCut && !busy.size ? ['fiber'] : [];
       case 'cooling': return Object.values(s.rooms).filter((r) => r.owned && r.coolBad === 0 && r.heat > 0 && !busy.has(r.id)).map((r) => r.id);
@@ -1427,8 +1478,10 @@ export class Sim {
     const majors = active.filter((i) => major(i.k)).length;
     const minors = active.length - majors;
     const hard = s.diff === 3 ? 1 : 0;
-    const weights: Record<IncidentKind, number> = { disk: 4, psu: 1.5, fan: 2, cooling: 1.3, outage: 1.2, ddos: 1.5, fiber: 0.8 };
+    const weights: Record<IncidentKind, number> = { disk: 4, psu: 1.5, fan: 2, gpu: 0.8, cooling: 1.3, outage: 1.2, ddos: 1.5, fiber: 0.8 };
     const options = faultsEnabled(s).filter((k) => (major(k) ? majors < 1 + hard : minors < 2 + hard) && this.targetsFor(k).length > 0);
+    // Hardware faults come as often as the parts in use are unreliable: enterprise parts make them rarer.
+    for (const k of ['disk', 'psu', 'gpu'] as const) if (options.includes(k)) weights[k] *= this.avgRel(k);
     if (!options.length) return null;
     const fresh = options.find((k) => !s.ach.includes('seen:' + k));
     if (fresh) return fresh;
@@ -1437,13 +1490,44 @@ export class Sim {
     return options[0];
   }
 
+  /** A random element, drawn with the given weights. */
+  private pickWeighted<T>(list: T[], w: (x: T) => number): T {
+    const ws = list.map(w), sum = ws.reduce((a, b) => a + b, 0);
+    let roll = rnd(this.s) * sum;
+    for (let i = 0; i < list.length; i++) { roll -= ws[i]; if (roll < 0) return list[i]; }
+    return list[list.length - 1];
+  }
+
+  /** How likely a server is to have this kind of fault: the failure factors of its healthy parts of that kind. */
+  private wearWeight(k: IncidentKind, id: string): number {
+    const sv = this.s.servers[id];
+    if (!sv) return 1;
+    if (k === 'disk') return sv.disks.reduce((a, d) => a + (d.h === 0 ? relOf(d.p) : 0), 0) || 1;
+    if (k === 'gpu') return sv.gpus.reduce((a, g, i) => a + (sv.gpuH[i] === 0 ? relOf(g) : 0), 0) || 1;
+    if (k === 'psu') return relOf(sv.psu);
+    return 1;
+  }
+
+  /** Average failure factor of the parts of one kind that could fail right now. */
+  private avgRel(k: 'disk' | 'psu' | 'gpu'): number {
+    let sum = 0, n = 0;
+    for (const id of this.targetsFor(k)) {
+      const sv = this.s.servers[id];
+      if (k === 'disk') for (const d of sv.disks) { if (d.h === 0) { sum += relOf(d.p); n++; } }
+      else if (k === 'gpu') sv.gpus.forEach((g, i) => { if (sv.gpuH[i] === 0) { sum += relOf(g); n++; } });
+      else { sum += relOf(sv.psu); n++; }
+    }
+    return n ? sum / n : 1;
+  }
+
   /** Starts an incident with a warning phase. Also used by tests. */
   spawnIncident(k: IncidentKind, target?: string, lead?: number): Incident | null {
     const s = this.s;
     const targets = target ? [target] : this.targetsFor(k);
     if (!targets.length) return null;
-    const t = targets[Math.floor(rnd(s) * targets.length)];
-    const hw = k === 'disk' || k === 'psu' || k === 'fan';
+    // Less reliable parts fail more often: the target is drawn by the failure factors of its parts.
+    const t = this.pickWeighted(targets, (id) => this.wearWeight(k, id));
+    const hw = k === 'disk' || k === 'psu' || k === 'fan' || k === 'gpu';
     const warnFor = lead ?? (s.diff === 3 ? 80 : 120) + (this.has('monitor') ? 60 : 0) + (hw && s.ai.ver >= 2 ? C.AI_WARN : 0);
     const st = faultStage(s);
     const inc: Incident = { id: this.nid('x'), k, target: t, n: 0, at: s.time + warnFor, until: 0, ph: 0, scrub: false, hurt: false };
@@ -1451,11 +1535,17 @@ export class Sim {
     const sv = s.servers[t];
     if (k === 'disk') {
       const idx = sv.disks.map((d, i) => (d.h === 0 ? i : -1)).filter((i) => i >= 0);
-      inc.n = idx[Math.floor(rnd(s) * idx.length)];
+      inc.n = this.pickWeighted(idx, (i) => relOf(sv.disks[i].p));
       sv.disks[inc.n].h = 1;
       this.toast('i.diskWarn', 'warn', { s: sv.name, n: inc.n + 1, t: warnFor });
     } else if (k === 'psu') { sv.psuWarn = true; this.toast('i.psuWarn', 'warn', { s: sv.name, t: warnFor }); }
     else if (k === 'fan') { sv.fanWarn = true; this.toast('i.fanWarn', 'warn', { s: sv.name, t: warnFor }); }
+    else if (k === 'gpu') {
+      const idx = sv.gpuH.map((h, i) => (h === 0 ? i : -1)).filter((i) => i >= 0);
+      inc.n = this.pickWeighted(idx, (i) => relOf(sv.gpus[i]));
+      sv.gpuH[inc.n] = 1;
+      this.toast('i.gpuWarn', 'warn', { s: sv.name, n: inc.n + 1, t: warnFor });
+    }
     else if (k === 'outage') {
       // One to a little over three hours: a battery sized for the load bridges it, an overloaded one does not.
       inc.until = inc.at + 60 + Math.round(rnd(s) * (60 + st * 5));
@@ -1513,6 +1603,20 @@ export class Sim {
         sv.fanWarn = false; sv.fanBad = true;
         this.toast('i.fanFail', 'bad', { s: sv.name });
         this.sfx('error', devPos(s, sv.id));
+        return end();
+      }
+      case 'gpu': {
+        if (!sv || sv.gpuH[inc.n] !== 1) { if (sv) this.toast('i.avoided', 'good', { s: sv.name }); return end(); }
+        const run = s.ai.run;
+        const counted = !!run && sv.svc === 'train' && sv.pw === 'on' && trainTf(sv, run.v) > 0;
+        sv.gpuH[inc.n] = 2;
+        this.toast('i.gpuFail', 'bad', { s: sv.name, n: inc.n + 1 });
+        this.sfx('error', devPos(s, sv.id));
+        // A card that dies in the middle of training takes the run down with it.
+        if (counted && run && run.done > run.ckpt) {
+          run.done = run.ckpt;
+          this.toast('t.aiCrash', 'bad', { n: s.ai.name, s: sv.name, p: Math.floor((run.ckpt / aiVersion(run.v).need) * 100) });
+        }
         return end();
       }
       case 'outage': {
@@ -1596,7 +1700,7 @@ export class Sim {
       } else if (t.ph === 'work') {
         t.t = r2(t.t - dt);
         if (t.t > 0) continue;
-        if (r.part && sv && this.stillBroken(r, sv, t.k, t.i) && !this.swapIn(sv, r.part, t.k === 'disk' ? t.i : undefined)) {
+        if (r.part && sv && this.stillBroken(r, sv, t.k, t.i) && !this.swapIn(sv, r.part, t.k === 'disk' || t.k === 'gpu' ? t.i : undefined)) {
           r.part = null;
           this.toast('t.robotSwapped', 'good', { r: r.name, s: sv.name, p: t.k });
           this.sfx('click', devPos(s, sv.id));
@@ -1611,17 +1715,22 @@ export class Sim {
     }
   }
 
-  private stillBroken(r: Robot, sv: Server, k: 'disk' | 'psu' | 'fan', i: number): boolean {
+  private stillBroken(r: Robot, sv: Server, k: WearKind, i: number): boolean {
     if (sv.loc.t !== 'rack' || rackSite(sv.loc.rack) !== r.site) return false;
-    return k === 'disk' ? sv.disks[i]?.h === 2 : k === 'psu' ? sv.psuBad > 0 : sv.fanBad;
+    return k === 'disk' ? sv.disks[i]?.h === 2 : k === 'gpu' ? sv.gpuH[i] === 2 : k === 'psu' ? sv.psuBad > 0 : sv.fanBad;
   }
 
   /** The spare part for a job: the same model if it is in stock, else the cheapest one that fits. */
-  private spareFor(sv: Server, k: 'disk' | 'psu' | 'fan', i: number): string | null {
+  private spareFor(sv: Server, k: WearKind, i: number): string | null {
     const s = this.s;
     const have = (id: string | null | undefined): id is string => !!id && (s.inv[id] ?? 0) > 0;
     const cheapest = (ok: (id: string) => boolean) => Object.values(PARTS).filter((p) => have(p.id) && ok(p.id)).sort((a, b) => a.price - b.price || (a.id < b.id ? -1 : 1))[0]?.id ?? null;
     if (k === 'fan') return cheapest((id) => !!partOf(id, 'fan'));
+    if (k === 'gpu') {
+      const old = partOf(sv.gpus[i], 'gpu');
+      if (!old) return null;
+      return have(old.id) ? old.id : cheapest((id) => { const g = partOf(id, 'gpu'); return !!g && g.vram >= old.vram; });
+    }
     if (k === 'psu') {
       const cur = partOf(sv.psu, 'psu');
       if (have(sv.psu)) return sv.psu;
@@ -1638,12 +1747,13 @@ export class Sim {
   private robotPick(r: Robot) {
     const s = this.s;
     const taken = new Set(Object.values(s.robots).flatMap((o) => (o.task ? [o.task.server + ':' + o.task.k + ':' + o.task.i] : [])));
-    const jobs: { sv: Server; k: 'disk' | 'psu' | 'fan'; i: number }[] = [];
+    const jobs: { sv: Server; k: WearKind; i: number }[] = [];
     for (const sv of Object.values(s.servers)) {
       if (sv.loc.t !== 'rack' || rackSite(sv.loc.rack) !== r.site) continue;
       if (sv.psuBad > 0) jobs.push({ sv, k: 'psu', i: 0 });
       if (sv.fanBad) jobs.push({ sv, k: 'fan', i: 0 });
       sv.disks.forEach((d, i) => { if (d.h === 2) jobs.push({ sv, k: 'disk', i }); });
+      sv.gpuH.forEach((h, i) => { if (h === 2) jobs.push({ sv, k: 'gpu', i }); });
     }
     for (const j of jobs) {
       if (taken.has(j.sv.id + ':' + j.k + ':' + j.i) || j.sv.loc.t !== 'rack') continue;
@@ -1686,6 +1796,38 @@ export class Sim {
     }
     if (r.path.length < 2) r.path = [];
     r.x = Math.round(r.x * 1000) / 1000; r.z = Math.round(r.z * 1000) / 1000;
+  }
+
+  /** A server built from a blueprint sets itself up: RAID, then system, then service, one job after the other. */
+  private autoSetup(sv: Server) {
+    const a = sv.auto!, s = this.s;
+    const stop = () => { sv.auto = null; this.toast('t.autoStop', 'warn', { s: sv.name }); };
+    if (a.raid && sv.raid !== a.raid) {
+      const info = raidInfo(a.raid, sv.disks.map((d) => partOf(d.p, 'disk')?.tb ?? 0));
+      if (!info.valid || sv.disks.some((d) => d.h >= 2) || ((a.raid === 'raid5' || a.raid === 'raid10') && !this.has('raid5'))) return stop();
+      sv.raid = null; sv.lost = false; sv.os = null; sv.svc = null;
+      sv.job = { k: 'raid', v: a.raid, left: C.JOB_RAID, total: C.JOB_RAID };
+      return;
+    }
+    if (a.os && sv.os !== a.os) {
+      const os = OS_LIST.find((o) => o.id === a.os);
+      if (!os || sv.lost) return stop();
+      if (os.price > s.money) return;
+      if (os.price) this.spend(os.price, 'buy');
+      const t = Math.round(C.JOB_OS * (this.hasBackup() ? 0.5 : 1));
+      sv.svc = null;
+      sv.job = { k: 'os', v: os.id, left: t, total: t };
+      return;
+    }
+    if (a.svc && sv.svc !== a.svc) {
+      const ai = (AI_SERVICES as string[]).includes(a.svc);
+      if (!sv.os || !osSupports(sv.os, a.svc) || (ai && (!this.has('ai') || !sv.gpus.length))) return stop();
+      const t = Math.round(C.JOB_SVC * (this.hasBackup() ? 0.5 : 1));
+      sv.job = { k: 'svc', v: a.svc, left: t, total: t };
+      return;
+    }
+    sv.auto = null;
+    this.toast('t.autoDone', 'good', { s: sv.name });
   }
 
   // ---------------------------------------------------------------- the own AI

@@ -6,6 +6,13 @@ import { t } from '../i18n';
 
 /** One line of key data for a part, e.g. "Sockel FX1 · 8 Kerne · 3.6 GHz". */
 export function partInfo(p: Part): string {
+  return partSpec(p) + (p.kind === 'disk' || p.kind === 'psu' || p.kind === 'gpu' ? ' · ' + relText(p.rel ?? 1) : '');
+}
+
+/** Reliability in words: enterprise parts fail rarely, cheap ones more often. */
+export const relText = (rel: number) => t(rel < 0.7 ? 'rel.high' : rel > 1.1 ? 'rel.low' : 'rel.normal');
+
+function partSpec(p: Part): string {
   switch (p.kind) {
     case 'case': return t('pi.case', { u: p.u, b: p.bays });
     case 'mb': return t('pi.mb', { s: p.socket, r: p.ramType, n: p.ramSlots, c: p.cpuSlots }) + (p.nvmeSlots ? ' · ' + t('pi.nvme', { n: p.nvmeSlots }) : '') + (p.gpuSlots ? ' · ' + t('pi.gpuSlots', { n: p.gpuSlots }) : '') + (p.minU > 1 ? ' · ' + t('pi.minU', { u: p.minU }) : '');

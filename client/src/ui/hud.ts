@@ -282,6 +282,7 @@ export class Hud {
       if (sv.lost) list.push({ text: t('al.lost', { s: sv.name }), lvl: 'bad' });
       else if (sv.disks.some((d) => d.h === 2)) list.push({ text: t('al.disk', { s: sv.name }), lvl: 'bad' });
       if (sv.fanBad) list.push({ text: t('al.fan', { s: sv.name }), lvl: 'bad' });
+      if (sv.gpuH?.some((x) => x === 2)) list.push({ text: t('al.gpu', { s: sv.name }), lvl: 'bad' });
       if (sv.psuBad > 0) list.push({ text: t('al.psu', { s: sv.name }), lvl: 'bad' });
       if (sv.pw === 'fail') list.push({ text: t('al.post', { s: sv.name }), lvl: 'warn' });
       if (sv.contracts.length && sv.pw === 'off') bad++;

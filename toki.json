@@ -6,14 +6,14 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "2.3",
-  "update_title": "Your own AI",
+  "version": "2.4",
+  "update_title": "Blueprints and reliable parts",
   "notes": [
-    "Build servers with graphics cards and train your own AI, version by version",
-    "Run it on as many servers as you like, several copies on each, and earn money from its users",
-    "From version 2 on, your AI also helps you: earlier warnings, spare part tips, cheaper cooling, better deals",
-    "Your data center now earns a little while the game is closed, minus the bill of the repair service",
-    "Old saves keep working; in co-op everyone needs the new version"
+    "Save a finished server as a blueprint and build copies with one click, missing parts can be ordered right there",
+    "Copies of a running server set up RAID, system and service by themselves",
+    "Parts now differ in reliability: enterprise disks and better power supplies fail much less often",
+    "Graphics cards can fail too, and robots swap them",
+    "The tablet tabs stay in one row even with many pages"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

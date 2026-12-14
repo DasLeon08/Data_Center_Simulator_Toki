@@ -37,7 +37,7 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
   const heldServer = hold?.k === 'server' ? s.servers[hold.id] : null;
   const heldItem = hold?.k === 'item' ? s.items[hold.id] : null;
   const heldCable = hold?.k === 'cable' ? s.cables[hold.id] : null;
-  const heldPart = heldItem?.kind === 'part' ? partOf(heldItem.part, 'switch') ?? partOf(heldItem.part, 'disk') ?? partOf(heldItem.part, 'psu') ?? partOf(heldItem.part, 'fan') : null;
+  const heldPart = heldItem?.kind === 'part' ? partOf(heldItem.part, 'switch') ?? partOf(heldItem.part, 'disk') ?? partOf(heldItem.part, 'psu') ?? partOf(heldItem.part, 'fan') ?? partOf(heldItem.part, 'gpu') : null;
   const actions: Action[] = [];
   let title = '', sub: string | undefined;
 

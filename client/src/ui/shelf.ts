@@ -6,7 +6,7 @@ import { t } from '../i18n';
 import { partInfo, partName } from './parts';
 import type { UI } from './ui';
 
-const KINDS: PartKind[] = ['disk', 'psu', 'fan', 'switch'];
+const KINDS: PartKind[] = ['disk', 'psu', 'fan', 'gpu', 'switch'];
 
 export function openShelf(ui: UI) {
   const game = ui.game;

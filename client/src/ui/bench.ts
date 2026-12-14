@@ -1,9 +1,9 @@
 // Workbench: assemble servers from the parts in the store.
-import { PART_LIST, canInstall, partOf, specs, type Part, type PartKind, type Server } from '@dcs/shared';
+import { C, PARTS, PART_LIST, canInstall, partOf, planParts, specs, type Part, type PartKind, type Plan, type Server } from '@dcs/shared';
 import { audio } from '../audio';
 import { btn, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
-import { buildSig, fmtTb, partInfo, partName, postLines } from './parts';
+import { buildSig, fmtTb, partInfo, partName, postLines, specLine } from './parts';
 import type { UI } from './ui';
 
 const KIND_ORDER: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
@@ -16,6 +16,8 @@ export function openBench(ui: UI, serverId?: string) {
   /** Co-op answers arrive a moment later: remember what the last click was waiting for. */
   let wantSlot = -1;
   let closeWhenHolding = false;
+  /** The name field for a new blueprint is open. */
+  let naming = false;
 
   ui.show({
     id: 'bench', title: t('bench.title'), icon: 'bench', wide: true,
@@ -42,8 +44,40 @@ export function openBench(ui: UI, serverId?: string) {
         left.appendChild(h('div', { class: 'row' }, h('span', { class: 'dim' }, t('bench.newCase')),
           cases.length ? cases.map((p) => btn(p.name + ' (' + s.inv[p.id] + ')', () => { wantSlot = free; send({ c: 'benchNew', case: p.id, slot: free }); }, { cls: 'small primary', id: 'new-' + p.id })) : h('span', { class: 'small warn' }, t('bench.noCase'))));
       }
+      left.appendChild(plans());
       if (sv) left.appendChild(chassis(sv));
       else left.appendChild(h('p', { class: 'dim' }, t('bench.empty')));
+
+      /** Saved builds: one click puts a copy on the bench, or orders what is missing for it. */
+      function plans(): HTMLElement {
+        const list = Object.values(s.plans);
+        const box = h('div', { class: 'col plans' });
+        const head = h('div', { class: 'row' }, h('b', { class: 'grow' }, t('plan.title')));
+        if (sv && !naming) head.appendChild(btn(t('plan.save'), () => { naming = true; ui.renderNow(); }, { cls: 'small', disabled: list.length >= C.MAX_PLANS, id: 'plan-save' }));
+        box.appendChild(head);
+        if (sv && naming) {
+          const inp = h('input', { type: 'text', value: sv.name, maxLength: 20, style: 'width:10rem' }) as HTMLInputElement;
+          box.appendChild(h('div', { class: 'row' }, inp,
+            btn(t('ui.ok'), () => { naming = false; send({ c: 'planSave', server: sv.id, name: inp.value, setup: false }); }, { cls: 'small primary', id: 'plan-ok' }),
+            btn(t('ui.cancel'), () => { naming = false; ui.renderNow(); }, { cls: 'small' })));
+          setTimeout(() => inp.focus(), 0);
+        }
+        if (!list.length) box.appendChild(h('span', { class: 'small dim' }, t('plan.none')));
+        for (const p of list) {
+          const missing: Record<string, number> = {};
+          for (const [id, n] of Object.entries(planParts(p))) { const m = n - (s.inv[id] ?? 0); if (m > 0) missing[id] = m; }
+          const nMiss = Object.values(missing).reduce((a, b) => a + b, 0);
+          const cost = Object.entries(missing).reduce((a, [id, n]) => a + (PARTS[id]?.price ?? 0) * n, 0) + (nMiss ? C.SHIPPING : 0);
+          const setup = p.raid ? [t('raidl.' + p.raid), p.os ? t('os.' + p.os) : '', p.svc ? t('svc.' + p.svc) : ''].filter(Boolean).join(' · ') : t('plan.noSetup');
+          box.appendChild(h('div', { class: 'item' },
+            h('div', { class: 'grow' }, h('b', null, p.name), h('div', { class: 'small dim' }, specLine(asServer(p)) + ' · ' + setup),
+              nMiss ? h('div', { class: 'small warn' }, t('plan.missing', { n: nMiss })) : null),
+            nMiss ? btn(t('plan.order', { n: fmtMoney(cost) }), () => send({ c: 'order', parts: missing, express: false }), { cls: 'small', disabled: cost > s.money, id: 'plan-order-' + p.id })
+              : btn(t('plan.build'), () => { wantSlot = free; send({ c: 'planBuild', id: p.id, slot: free }); }, { cls: 'small primary', disabled: free < 0, id: 'plan-build-' + p.id }),
+            btn('×', () => send({ c: 'planDel', id: p.id }), { cls: 'small ghost', title: t('plan.delete') })));
+        }
+        return box;
+      }
 
       function chassis(v: Server): HTMLElement {
         const mb = partOf(v.mb, 'mb');
@@ -65,7 +99,7 @@ export function openBench(ui: UI, serverId?: string) {
           mb && mb.nvmeSlots ? row('NVMe', Array.from({ length: mb.nvmeSlots }, (_, i) => slot(nvme[i] ? short(nvme[i].d.p) : null, 'disk', nvme[i]?.i ?? 0, nvme[i]?.d.h === 2))) : [],
           row(t('kind1.psu'), slot(v.psu ? partName(v.psu) : null, 'psu', 0, v.psuBad > 0)),
           row(t('kind1.nic'), slot(v.nic ? partName(v.nic) : null, 'nic', 0)),
-          sp.gpuSlots ? row(t('kind1.gpu'), Array.from({ length: sp.gpuSlots }, (_, i) => slot(v.gpus[i] ? partName(v.gpus[i]).replace('Vektor ', '') : null, 'gpu', i))) : [],
+          sp.gpuSlots ? row(t('kind1.gpu'), Array.from({ length: sp.gpuSlots }, (_, i) => slot(v.gpus[i] ? partName(v.gpus[i]).replace('Vektor ', '') : null, 'gpu', i, v.gpuH[i] === 2))) : [],
         );
         const over = sp.psuCap > 0 && sp.peak > sp.psuCap;
         const info = h('div', { class: 'kv' },
@@ -105,7 +139,7 @@ export function openBench(ui: UI, serverId?: string) {
 
       function storeRow(p: Part): HTMLElement {
         const why = sv && p.kind !== 'case' && p.kind !== 'switch' && p.kind !== 'fan' ? canInstall(sv, p.id) : 'x';
-        const canTake = p.kind === 'disk' || p.kind === 'psu' || p.kind === 'fan' || p.kind === 'switch';
+        const canTake = p.kind === 'disk' || p.kind === 'psu' || p.kind === 'fan' || p.kind === 'gpu' || p.kind === 'switch';
         return h('div', { class: 'item' },
           h('div', { class: 'grow' }, h('b', null, partName(p.id) + '  ×' + s.inv[p.id]), h('span', { class: 'small dim' }, partInfo(p))),
           p.kind !== 'case' && p.kind !== 'switch' && p.kind !== 'fan'
@@ -118,4 +152,9 @@ export function openBench(ui: UI, serverId?: string) {
       body.appendChild(h('div', { class: 'bench' }, left, right));
     },
   });
+}
+
+/** A blueprint as a server, to describe it with the same words as a real one. */
+function asServer(p: Plan): Server {
+  return { ...p, disks: p.disks.map((d) => ({ p: d, h: 0 })), gpuH: p.gpus.map(() => 0) } as unknown as Server;
 }

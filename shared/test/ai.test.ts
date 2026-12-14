@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AI_VERSIONS, C, SAVE_VERSION, aiFit, applyOffline, makeOffer, migrate, offlineReport, specs, toSave, type SimState } from '../src/index';
+import { AI_VERSIONS, C, FIX, SAVE_VERSION, aiFit, devPos, applyOffline, makeOffer, migrate, offlineReport, specs, toSave, type SimState } from '../src/index';
 import { setup, type Build } from './helpers';
 
 /** A 4U server with the AI mainboard and the given cards. */
@@ -151,6 +151,64 @@ describe('running the own AI', () => {
     t.run(2);
     expect(t.s.ai.nodes[b].why).toBe('vram');
     expect(t.s.ai.nodes[a].i).toBe(1);
+  });
+});
+
+describe('failing graphics cards', () => {
+  it('warn, fail, throw a training run back and get swapped by the player or a robot', () => {
+    const t = aiGame();
+    const id = t.server(gpuBuild(['gpu16', 'gpu16']), 'raid1', 'train', 1);
+    const sv = t.s.servers[id];
+    t.cmd({ c: 'aiTrain' });
+    t.run(C.AI_CKPT + 5);
+    const inc = t.sim.spawnIncident('gpu', id, 5)!;
+    expect(sv.gpuH[inc.n]).toBe(1);
+    t.run(6);
+    expect(sv.gpuH[inc.n]).toBe(2);
+    const run = t.s.ai.run!;
+    expect(run.done).toBeLessThanOrEqual(run.ckpt + 30 * 7);
+    expect(t.toasts()).toContain('t.aiCrash');
+    expect(t.s.ai.tf).toBe(30);
+    // The player takes a spare at the workbench and swaps it at the server.
+    t.s.inv.gpu16 = 1;
+    t.cmd({ c: 'move', x: FIX.bench.x, z: FIX.bench.z + 0.8, yaw: 0, pitch: 0 });
+    expect(t.cmd({ c: 'take', part: 'gpu16' })).toBe(true);
+    const at = devPos(t.s, id)!;
+    t.cmd({ c: 'move', x: at.x, z: at.z - 0.9, yaw: 0, pitch: 0 });
+    expect(t.cmd({ c: 'swap', server: id })).toBe(true);
+    expect(sv.gpuH).toEqual([0, 0]);
+    t.run(1);
+    expect(t.s.ai.tf).toBe(60);
+  });
+
+  it('are swapped by robots with a card of the same model or a bigger one', () => {
+    const t = aiGame();
+    t.s.research.done.push('robots', 'monitor');
+    const id = t.server(gpuBuild(['gpu16', 'gpu16']), 'raid1', 'infer', 1);
+    t.cmd({ c: 'buyRobot', site: 'hq' });
+    t.s.inv.gpu48 = 1;
+    t.s.servers[id].gpuH[1] = 2;
+    t.run(60);
+    expect(t.s.servers[id].gpuH).toEqual([0, 0]);
+    expect(t.s.servers[id].gpus[1]).toBe('gpu48');
+    expect(t.toasts()).toContain('t.robotSwapped');
+  });
+});
+
+describe('reliability', () => {
+  it('makes cheap parts fail more often than enterprise parts', () => {
+    const t = setup({ capital: 1_000_000 });
+    t.s.research.done.push('hddBig');
+    const cheap = t.server({ disks: ['hdd2', 'hdd2'] }, 'raid1', 'web', 1);
+    const good = t.server({ disks: ['hdd8e', 'hdd8e'] }, 'raid1', 'web', 2);
+    const hits: Record<string, number> = { [cheap]: 0, [good]: 0 };
+    for (let i = 0; i < 300; i++) {
+      const inc = t.sim.spawnIncident('disk')!;
+      hits[inc.target]++;
+      t.s.servers[inc.target].disks[inc.n].h = 0;
+      delete t.s.incidents[inc.id];
+    }
+    expect(hits[cheap]).toBeGreaterThan(hits[good] * 2);
   });
 });
 

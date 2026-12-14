@@ -22,9 +22,9 @@ export function serverLeds(sv: Server, on: boolean): [string, string, string] {
   const pw = sv.pw === 'on' ? LED.green : sv.pw === 'boot' ? (on ? LED.amber : LED.off) : sv.pw === 'down' ? LED.amber : sv.pw === 'fail' ? LED.red : LED.off;
   const net = sv.online ? (sv.q > 0 && on ? LED.blueDim : LED.blue) : LED.off;
   let alert: string = LED.off;
-  if (sv.lost || sv.disks.some((d) => d.h === 2) || sv.fanBad || sv.psuBad > 0) alert = on ? LED.red : LED.off;
+  if (sv.lost || sv.disks.some((d) => d.h === 2) || sv.fanBad || sv.psuBad > 0 || sv.gpuH?.some((h) => h === 2)) alert = on ? LED.red : LED.off;
   else if (sv.disks.some((d) => d.h === 3)) alert = on ? LED.amber : LED.off;
-  else if (sv.disks.some((d) => d.h === 1) || sv.fanWarn || sv.psuWarn) alert = LED.amber;
+  else if (sv.disks.some((d) => d.h === 1) || sv.fanWarn || sv.psuWarn || sv.gpuH?.some((h) => h === 1)) alert = LED.amber;
   return [pw, net, alert];
 }
 

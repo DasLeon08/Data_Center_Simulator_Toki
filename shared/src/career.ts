@@ -128,6 +128,8 @@ export function faultsEnabled(s: SimState): IncidentKind[] {
   for (let i = 0; i < st && i < STAGES.length; i++) { const f = STAGES[i].fault; if (f) out.push(f); }
   // Construction work on the fiber only threatens a player who has a second site.
   if (s.rooms.dc2?.owned && s.infra.fiber > 0) out.push('fiber');
+  // Graphics cards fail like disks, once there are any.
+  if (out.includes('disk') && Object.values(s.servers).some((v) => v.gpus?.length)) out.push('gpu');
   return out;
 }
 
