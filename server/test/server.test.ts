@@ -117,7 +117,7 @@ describe('co-op server', () => {
     await a.until((s) => Object.keys(s.racks).length === 2);
     await b.until((s) => Object.keys(s.racks).length === 2 && s.time > t0);
     b.send({ t: 'cmd', cmd: { c: 'move', x: 3.5, z: 2.5, yaw: 1, pitch: 0 } });
-    await a.until((s) => s.players[b.me].x === 3.5);
+    await a.until((s) => s.players[b.me]?.x === 3.5);
     await new Promise((r) => setTimeout(r, 300));
     const strip = (s: SimState) => JSON.stringify(s);
     await a.until((s) => strip(s) === strip(b.state));
@@ -144,13 +144,13 @@ describe('co-op server', () => {
     const pid = b.me;
     b.send({ t: 'cmd', cmd: { c: 'cableStart', dev: 'pdu:' + Object.keys(b.state.racks)[0], k: 'pwr' } });
     b.send({ t: 'cmd', cmd: { c: 'move', x: 4, z: 3, yaw: 0, pitch: 0 } });
-    await a.until((s) => s.players[pid].x === 4);
+    await a.until((s) => s.players[pid]?.x === 4);
     b.ws.terminate();
-    await a.until((s) => s.players[pid].on === false && s.players[pid].hold === null);
+    await a.until((s) => s.players[pid]?.on === false && s.players[pid]?.hold === null);
     const b2 = await join(a.code, 'token-guest-4', 'Bob again');
     await b2.next('joined');
     expect(b2.me).toBe(pid);
-    await a.until((s) => s.players[pid].on === true && s.players[pid].name === 'Bob again');
+    await a.until((s) => s.players[pid]?.on === true && s.players[pid]?.name === 'Bob again');
     a.close(); b2.close();
   });
 
