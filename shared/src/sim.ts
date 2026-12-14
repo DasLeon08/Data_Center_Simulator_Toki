@@ -1502,7 +1502,7 @@ export class Sim {
         s.stats.cleanAt = s.time;
         this.toast('t.breach', 'bad', { c: c.cust, n: pen });
         this.sfx('alarm');
-        this.hurtDdos();
+        this.hurtDdos(c);
       } else if (!breach && c.breach) this.toast('t.breachOver', 'good', { c: c.cust });
       c.breach = breach;
       if (breach) s.rep = Math.max(0, s.rep - (dt / C.DAY) * 4);
@@ -1514,7 +1514,7 @@ export class Sim {
         s.stats.lost++;
         this.endContract(c);
         this.toast('t.lost', 'bad', { c: c.cust, n: pen });
-        this.hurtDdos();
+        this.hurtDdos(c);
         this.emit({ e: 'save' });
         continue;
       }
@@ -1539,8 +1539,13 @@ export class Sim {
     s.money = r2(s.money);
   }
 
-  private hurtDdos() {
-    for (const inc of Object.values(this.s.incidents)) if (inc.k === 'ddos' && inc.ph === 1) inc.hurt = true;
+  /**
+   * A breach spoils a running attack only when the attack caused it: the attacked customer, or a customer whose server
+   * sat behind a congested link. A broken disk elsewhere does not count.
+   */
+  private hurtDdos(c: Contract) {
+    const congested = [c.server, c.server2].some((id) => id && (this.s.servers[id]?.nf ?? 1) < 0.9);
+    for (const inc of Object.values(this.s.incidents)) if (inc.k === 'ddos' && inc.ph === 1 && (inc.target === c.id || congested)) inc.hurt = true;
   }
 
   private stepCosts(dt: number) {
@@ -1678,7 +1683,8 @@ export class Sim {
   private chooseIncident(): IncidentKind | null {
     const s = this.s;
     const major = (k: IncidentKind) => k === 'outage' || k === 'cooling' || k === 'ddos' || k === 'fiber' || k === 'heat';
-    const active = Object.values(s.incidents);
+    // A failed cooling unit waits for the player's repair; it must not hold back every other fault meanwhile.
+    const active = Object.values(s.incidents).filter((i) => !(i.k === 'cooling' && i.ph === 1));
     const majors = active.filter((i) => major(i.k)).length;
     const minors = active.length - majors;
     const hard = s.diff === 3 ? 1 : 0;
@@ -1686,6 +1692,11 @@ export class Sim {
     const options = faultsEnabled(s).filter((k) => (major(k) ? majors < 1 + hard : minors < 2 + hard) && this.targetsFor(k).length > 0);
     // Hardware faults come as often as the parts in use are unreliable: enterprise parts make them rarer.
     for (const k of ['disk', 'psu', 'gpu'] as const) if (options.includes(k)) weights[k] *= this.avgRel(k);
+    // A career goal that needs an attack or an outage to get through: another chance comes soon, not by luck.
+    if (s.mode === 'career' && s.stage <= LAST_STAGE) for (const g of STAGES[s.stage - 1].goals) {
+      if (g.k === 'ddosOk' && !goalProgress(s, g).done) weights.ddos *= 8;
+      if (g.k === 'outOk' && !goalProgress(s, g).done) weights.outage *= 8;
+    }
     if (!options.length) return null;
     const fresh = options.find((k) => !s.ach.includes('seen:' + k));
     if (fresh) return fresh;
@@ -1887,7 +1898,7 @@ export class Sim {
       const pw = s.power[inc.target as SiteId];
       if (pw) pw.grid = true;
       if (!inc.hurt) { s.stats.outOk++; this.ach('first-outage'); }
-      this.toast('i.outageOver', 'good');
+      this.toast(inc.hurt ? 'i.outageOverHurt' : 'i.outageOver', inc.hurt ? 'warn' : 'good');
       delete s.incidents[inc.id];
     } else if (inc.k === 'thief') {
       if (!s.intruder || s.intruder.inc !== inc.id) delete s.incidents[inc.id];
@@ -1912,7 +1923,8 @@ export class Sim {
       if (s.time >= inc.until) {
         c.ddos = 1;
         if (!inc.hurt) { s.stats.ddosOk++; this.ach('ddos-survived'); }
-        this.toast('i.ddosOver', 'good', { c: c.cust });
+        // Say why it did not count, so nobody waits for a goal without knowing what went wrong.
+        this.toast(inc.hurt ? 'i.ddosOverHurt' : 'i.ddosOver', inc.hurt ? 'warn' : 'good', { c: c.cust });
         delete s.incidents[inc.id];
         return;
       }
