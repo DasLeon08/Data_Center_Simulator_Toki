@@ -2,7 +2,7 @@
 import { referenceBuild } from './build';
 import { servicesUnlocked, stageOf } from './career';
 import { C } from './catalog';
-import type { CustSvc, Offer, Req, SimState } from './types';
+import type { CustEvent, CustSvc, Offer, Req, SimState, Tender, TrainJob } from './types';
 
 /** Deterministic random number in [0, 1). The generator state is part of the game state. */
 export function rnd(s: SimState): number {
@@ -20,6 +20,7 @@ const NAME_B: Record<CustSvc, string[]> = {
   storage: ['Archiv', 'Cloud', 'Foto', 'Studio', 'Research', 'Film'],
   backup: ['Treuhand', 'Praxis', 'Kanzlei', 'Backup', 'Verwaltung'],
   game: ['Games', 'Arena', 'Play', 'Esports', 'Craft', 'Quest'],
+  gpu: ['Render', 'Vision', 'Robotik', 'Labor', 'Pixelwerk', 'Simulation'],
 };
 
 const T = {
@@ -28,6 +29,7 @@ const T = {
   storage: { cores: [4, 4, 4, 8, 8, 16], ram: [8, 8, 16, 32, 64, 64], tb: [4, 10, 24, 60, 140, 320], tol: [0, 1, 1, 1, 1, 1], traffic: [10, 30, 80, 250, 700, 2000] },
   backup: { cores: [4, 4, 4, 4, 8, 8], ram: [8, 8, 8, 16, 16, 32], tb: [6, 14, 36, 90, 200, 340], tol: [0, 0, 1, 1, 1, 1], traffic: [8, 20, 60, 150, 400, 1000] },
   game: { cores: [4, 8, 8, 12, 16, 32], ghz: [3.4, 3.6, 4.0, 4.0, 4.2, 4.4], ram: [16, 16, 32, 64, 128, 256], traffic: [10, 25, 60, 150, 400, 1000] },
+  gpu: { cores: [4, 8, 8, 16, 16, 32], ram: [16, 32, 64, 128, 128, 256], gpus: [1, 1, 2, 2, 4, 4], vram: [16, 16, 16, 48, 48, 80], traffic: [20, 40, 80, 150, 300, 600] },
 };
 const SLA_BY_TIER = [[0.99], [0.99, 0.995], [0.99, 0.995, 0.999], [0.995, 0.999], [0.995, 0.999, 0.9999], [0.999, 0.9999]];
 export const SLA_MULT: Record<string, number> = { '0.99': 1, '0.995': 1.12, '0.999': 1.35, '0.9999': 1.75 };
@@ -42,6 +44,7 @@ export function reqFor(svc: CustSvc, tier: number): { req: Req; traffic: number 
   if (t.tier && t.tier[i] > 1) req.tier = t.tier[i];
   if (t.tol && t.tol[i]) req.tol = t.tol[i];
   if (t.ghz) req.ghz = t.ghz[i];
+  if (t.gpus) { req.gpus = t.gpus[i]; req.vram = t.vram[i]; }
   const traffic = t.traffic[i];
   if (traffic > 800) req.nic = 10000;
   return { req, traffic };
@@ -52,6 +55,7 @@ export function payFor(req: Req, traffic: number, sla: number, rep: number, refP
   const diskVal = req.tier === 3 ? 2.2 : req.tier === 2 ? 1.2 : 0.35;
   let v = (req.cores ?? 0) * 1.1 + (req.ram ?? 0) * 0.12 + (req.tb ?? 0) * diskVal + traffic * 0.02;
   if (req.tol) v += 3;
+  if (req.gpus) v += req.gpus * (req.vram ?? 16) * 0.4;
   if (req.ghz) v += (req.ghz - 3) * 10;
   if (req.os === 'windows') v *= 1.1;
   const base = (10 + v * 1.8) * (SLA_MULT[String(sla)] ?? 1) * (1 + rep / 250);
@@ -102,4 +106,54 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier
   // An efficient data center (green label from yesterday) wins customers that pay a little more.
   if (s.energy?.green) offer.pay = Math.round(offer.pay * C.GREEN_PAY);
   return offer;
+}
+
+/** Customer rushes: which service they hit, how much more traffic it gets and how much better it pays. */
+const EVENT_KINDS: { k: CustEvent['k']; svc: CustSvc; mult: number; bonus: number }[] = [
+  { k: 'shop', svc: 'web', mult: 3, bonus: 1.5 },
+  { k: 'launch', svc: 'game', mult: 3, bonus: 1.6 },
+  { k: 'quarter', svc: 'db', mult: 2.5, bonus: 1.5 },
+];
+
+/** A rush announced one game day ahead, for a service customers already ask for. */
+export function makeEvent(s: SimState, id: string): CustEvent | null {
+  const svcs = servicesUnlocked(s);
+  const kinds = EVENT_KINDS.filter((k) => svcs.includes(k.svc));
+  if (!kinds.length) return null;
+  const e = pick(s, kinds);
+  const at = s.time + C.DAY;
+  return { id, k: e.k, svc: e.svc, at, until: at + 180 + Math.round(rnd(s) * 120), mult: e.mult, bonus: e.bonus, earned: 0 };
+}
+
+const TENDER_CUST = ['Kanton', 'Stadtverwaltung', 'Spitalverbund', 'Bundesamt', 'Verkehrsbetriebe', 'Hochschule', 'Kantonalbank', 'Energiewerk'];
+
+/** A tender: several servers of one kind for one large customer, with time to prepare and a bonus for being on time. */
+export function makeTender(s: SimState, id: string): Tender | null {
+  const svcs = servicesUnlocked(s).filter((x) => x !== 'backup');
+  if (!svcs.length) return null;
+  const svc = pick(s, svcs);
+  let tier = Math.max(1, maxTier(s) - 1);
+  let r = reqFor(svc, tier), ref = referenceBuild(r.req, s.research.done);
+  while (!ref && tier > 1) { tier--; r = reqFor(svc, tier); ref = referenceBuild(r.req, s.research.done); }
+  if (!ref) return null;
+  const n = Math.min(8, 3 + Math.floor(rnd(s) * (2 + s.stage / 4)));
+  const sla = pick(s, SLA_BY_TIER[tier - 1]);
+  const pay = Math.round(payFor(r.req, r.traffic, sla, s.rep, ref.price) * 1.3 * (0.95 + rnd(s) * 0.15));
+  return {
+    id, cust: pick(s, NAME_A) + ' ' + pick(s, TENDER_CUST), n, req: r.req, sla, pay, days: 4 + Math.floor(rnd(s) * 4), traffic: r.traffic, tier,
+    exp: s.time + C.DAY, prep: 360 + n * 60, bonus: Math.round(pay * n * 12), rep: Math.min(60, 10 + tier * 8),
+  };
+}
+
+const JOB_CUST = ['Robotik', 'Sprachlabor', 'Bildanalyse', 'Wetterdienst', 'Genomik', 'Übersetzung', 'Chatwerk', 'Prognose'];
+
+/** A customer's training job: bigger with the stage, paid on completion, with a deadline that leaves room. */
+export function makeTrainJob(s: SimState, id: string): TrainJob {
+  const big = s.research.done.includes('gpu2');
+  const need = Math.round((30000 + rnd(s) * 120000) * (1 + (s.ai?.ver ?? 0) * 0.4) / 1000) * 1000;
+  const vram = pick(s, big ? [16, 48, 48, 80] : [16, 16, 48]);
+  return {
+    id, cust: pick(s, NAME_A) + ' ' + pick(s, JOB_CUST), need, vram, pay: Math.round(need * 0.05 * (vram >= 48 ? 1.2 : 1)),
+    dur: Math.max(360, Math.round(need / 100)), exp: s.time + 720, done: 0,
+  };
 }

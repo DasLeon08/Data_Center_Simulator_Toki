@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS } from './world';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -52,7 +52,7 @@ const migrations: Record<number, Migration> = {
   3: (save) => {
     const s = save.state;
     for (const sv of Object.values(s.servers ?? {}) as any[]) { sv.gpus ??= []; sv.inst ??= null; }
-    s.ai ??= { name: 'Atlas', ver: 0, live: 0, run: null, users: 0, cap: 0, inst: 0, tf: 0, inc: 0, nodes: {} };
+    s.ai ??= { name: 'Atlas', ver: 0, live: 0, run: null, users: 0, offers: [], jobs: [], nextJob: 0, cap: 0, inst: 0, tf: 0, inc: 0, nodes: {} };
     s.offline ??= null;
   },
   // Version 5 adds the health of graphics cards and server blueprints.
@@ -67,6 +67,17 @@ const migrations: Record<number, Migration> = {
     for (const p of Object.values(s.power ?? {}) as any[]) { p.solar ??= 0; p.battery ??= 0; p.bat ??= 0; p.heatSale ??= false; p.sun ??= 0; p.grid2 ??= 0; }
     s.hist ??= { h: [], d: [] };
     s.energy ??= { tariff: 'fix', manager: false, clouds: 1, heat: false, it: 0, cool: 0, solarKwh: 0, green: false, pueDay: 0, price: C.KWH, out: 15, pue: 1, heatInc: 0 };
+  },
+  // Version 7 adds customer rushes, tenders, the GPU cloud and security.
+  6: (save) => {
+    const s = save.state;
+    s.events ??= [];
+    s.tenders ??= {};
+    s.nextEvent ??= (s.time ?? 0) + C.DAY;
+    s.nextTender ??= (s.time ?? 0) + C.DAY;
+    if (s.ai) { s.ai.offers ??= []; s.ai.jobs ??= []; s.ai.nextJob ??= 0; }
+    s.security ??= { sub: false, access: { hq: false, dc2: false } };
+    s.intruder ??= null;
   },
 };
 
@@ -97,6 +108,7 @@ export function migrate(raw: unknown): SaveGame {
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
   if (!s.energy || typeof s.energy !== 'object' || (s.energy.tariff !== 'fix' && s.energy.tariff !== 'dyn')) throw new SaveError('broken');
   if (!s.hist || !Array.isArray(s.hist.h) || !Array.isArray(s.hist.d)) throw new SaveError('broken');
+  if (!Array.isArray(s.events) || !s.tenders || typeof s.tenders !== 'object' || !s.security?.access) throw new SaveError('broken');
   if (!['career', 'endless', 'tutorial'].includes(s.mode)) throw new SaveError('broken');
   for (const r of ROOMS) if (!s.rooms[r.id]) throw new SaveError('broken');
   save.meta = {

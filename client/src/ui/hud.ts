@@ -263,6 +263,8 @@ export class Hud {
         list.push({ text: (two ? t('site.' + site) + ': ' : '') + t('al.outage', { t: left, r: run, p: Math.round((pw.upsWm / Math.max(1, UPS_LEVELS[pw.ups].wm)) * 100) }), lvl: 'bad' });
       } else if (inc.k === 'heat') {
         list.push({ text: t('al.heat', { t: left }), lvl: 'warn' });
+      } else if (inc.k === 'thief') {
+        list.push({ text: (two ? t('site.' + inc.target) + ': ' : '') + t('al.thief'), lvl: 'bad' });
       } else if (inc.k === 'fiber') {
         list.push({ text: t(s.infra.fiber2 ? 'al.fiberHalf' : 'al.fiberCut', { t: left, m: Math.round(fiberMbps(s)) }), lvl: s.infra.fiber2 ? 'warn' : 'bad' });
       } else if (inc.k === 'ddos') list.push({ text: t('al.ddos', { c: s.contracts[inc.target]?.cust ?? '', t: left }) + (inc.scrub || s.infra.ddosSub ? ' ' + t('al.filtered') : ''), lvl: inc.scrub || s.infra.ddosSub ? 'warn' : 'bad' });
@@ -285,6 +287,7 @@ export class Hud {
       else if (sv.disks.some((d) => d.h === 2)) list.push({ text: t('al.disk', { s: sv.name }), lvl: 'bad' });
       if (sv.fanBad) list.push({ text: t('al.fan', { s: sv.name }), lvl: 'bad' });
       if (sv.gpuH?.some((x) => x === 2)) list.push({ text: t('al.gpu', { s: sv.name }), lvl: 'bad' });
+      if (sv.enc) list.push({ text: t('al.enc', { s: sv.name }), lvl: 'bad' });
       if (sv.psuBad > 0) list.push({ text: t('al.psu', { s: sv.name }), lvl: 'bad' });
       if (sv.pw === 'fail') list.push({ text: t('al.post', { s: sv.name }), lvl: 'warn' });
       if (sv.contracts.length && sv.pw === 'off') bad++;
@@ -293,6 +296,8 @@ export class Hud {
     // A congested link hurts every contract behind it, so it gets a line of its own.
     const slow = Object.values(s.servers).filter((v) => v.contracts.length && v.online && v.nf < 0.9).length;
     if (slow) list.push({ text: t(s.infra.wan > UPLINK_LEVELS[s.infra.uplink].mbps ? 'al.wanFull' : 'al.netSlow', { n: slow }), lvl: 'bad' });
+    // A customer rush that is running.
+    for (const e of s.events) if (s.time >= e.at && s.time < e.until) list.push({ text: t('al.rush', { k: t('rush.' + e.k), t: fmtDur(e.until - s.time) }), lvl: 'info' });
     // The training run of the own AI: progress, or that it stands still.
     const run = s.ai.run, ver = run ? aiVersion(run.v) : null;
     if (run && ver) list.push(s.ai.tf > 0 ? { text: t('al.aiTrain', { n: s.ai.name, v: run.v, p: Math.floor((run.done / ver.need) * 100) }), lvl: 'info' } : { text: t('al.aiStalled', { n: s.ai.name, v: run.v }), lvl: 'warn' });

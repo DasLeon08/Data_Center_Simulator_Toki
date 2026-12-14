@@ -26,8 +26,8 @@ const LEGS_SIDE = [
 export const TECH_W = 14, TECH_H = 20;
 
 /** Paints a technician; `x`, `y` is the top left corner. `step` is 0 standing, 1 or 2 walking. */
-export function technician(g: G, x: number, y: number, facing: Facing, step: number, jacket: string) {
-  const pal = { y: PAL.hat, Y: PAL.hatLo, h: PAL.hair, s: PAL.skin, e: PAL.boots, j: jacket, v: PAL.vest, p: PAL.pants, b: PAL.boots };
+export function technician(g: G, x: number, y: number, facing: Facing, step: number, jacket: string, vest: string = PAL.vest) {
+  const pal = { y: PAL.hat, Y: PAL.hatLo, h: PAL.hair, s: PAL.skin, e: PAL.boots, j: jacket, v: vest, p: PAL.pants, b: PAL.boots };
   const side = facing === 'left' || facing === 'right', flip = facing === 'left';
   // A soft shadow under the feet.
   R(g, 'rgba(0,0,0,0.28)', x + 2, y + TECH_H - 1, 10, 2);

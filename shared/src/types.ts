@@ -34,7 +34,7 @@ export type Part = CasePart | MbPart | CpuPart | RamPart | DiskPart | PsuPart | 
 export type RaidLevel = 'single' | 'raid0' | 'raid1' | 'raid5' | 'raid10';
 export type OsId = 'linux' | 'windows' | 'nasos';
 /** Services customers rent. */
-export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game';
+export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game' | 'gpu';
 /** Services for the own AI: training it, and running it for its users (inference). */
 export type AiSvc = 'train' | 'infer';
 export type ServiceId = CustSvc | AiSvc;
@@ -56,7 +56,7 @@ export interface DiskInst { p: string; h: 0 | 1 | 2 | 3; rb?: number }
 
 export type PowerState = 'off' | 'boot' | 'on' | 'down' | 'fail';
 
-export interface Job { k: 'raid' | 'os' | 'svc'; v: string; left: number; total: number }
+export interface Job { k: 'raid' | 'os' | 'svc' | 'restore'; v: string; left: number; total: number }
 
 export interface Server {
   id: string;
@@ -102,6 +102,8 @@ export interface Server {
   thr: boolean;
   /** Unclean shutdown: next boot runs a file system check. */
   dirty: boolean;
+  /** Its data was encrypted by ransomware: nothing runs until it is restored from a backup or set up anew. */
+  enc?: boolean;
   // Derived each step:
   hasPw: boolean;
   online: boolean;
@@ -153,6 +155,9 @@ export interface Req {
   tol?: number;
   /** Minimum link speed of the network card in Mbit/s. */
   nic?: number;
+  /** GPU cloud: working graphics cards, and the memory each of them needs at least (GB). */
+  gpus?: number;
+  vram?: number;
   os?: OsId;
 }
 
@@ -198,9 +203,53 @@ export interface Contract {
   /** Traffic multiplier while under attack. */
   ddos: number;
   up: boolean;
+  /** The tender this contract belongs to. */
+  grp?: string;
 }
 
-export type IncidentKind = 'disk' | 'psu' | 'fan' | 'gpu' | 'outage' | 'cooling' | 'ddos' | 'fiber' | 'heat';
+/** Protection: a subscription that blocks ransomware, and access control per building that keeps burglars out. */
+export interface Security { sub: boolean; access: Record<SiteId, boolean> }
+export interface Intruder { site: SiteId; x: number; z: number; f: number; path: number[]; ph: 'in' | 'steal' | 'out'; t: number; inc: string }
+
+/** A rush for one kind of service (a shopping day, a game launch): more traffic, and better pay for who keeps up. */
+export interface CustEvent {
+  id: string;
+  k: 'shop' | 'launch' | 'quarter';
+  svc: CustSvc;
+  at: number;
+  until: number;
+  /** Traffic and pay multipliers while it runs. */
+  mult: number;
+  bonus: number;
+  /** Extra money earned during it. */
+  earned: number;
+}
+
+/** A big order for several identical servers: open until `exp`, then a long preparation time and a bonus when all run. */
+export interface Tender {
+  id: string;
+  cust: string;
+  n: number;
+  req: Req;
+  sla: number;
+  /** Pay per server and hour. */
+  pay: number;
+  days: number;
+  traffic: number;
+  tier: number;
+  exp: number;
+  /** Minutes from acceptance until all servers must run. */
+  prep: number;
+  bonus: number;
+  /** Reputation needed to take part. */
+  rep: number;
+  /** After acceptance: its contracts and the time they must all be up by; done once decided. */
+  contracts?: string[];
+  due?: number;
+  done?: boolean;
+}
+
+export type IncidentKind = 'disk' | 'psu' | 'fan' | 'gpu' | 'outage' | 'cooling' | 'ddos' | 'fiber' | 'heat' | 'ransom' | 'thief';
 /** Parts that wear out in a running server and get swapped. */
 export type WearKind = 'disk' | 'psu' | 'fan' | 'gpu';
 export interface Incident {
@@ -375,6 +424,26 @@ export interface Plan {
 
 /** A training run towards the next version of the own AI. Work is counted in TFLOPS-minutes. */
 export interface AiRun { v: number; done: number; /** Work saved at the last checkpoint. */ ckpt: number; /** Time of the next checkpoint. */ next: number }
+/** A customer's model to train on the own training servers: work in TFLOPS-minutes, cards with enough memory, a deadline. */
+export interface TrainJob {
+  id: string;
+  cust: string;
+  need: number;
+  /** Memory each card needs to work on it (GB). */
+  vram: number;
+  /** Paid on completion. */
+  pay: number;
+  /** Minutes from acceptance to the deadline. */
+  dur: number;
+  /** Offers: open until then. */
+  exp: number;
+  done: number;
+  /** Accepted: the deadline. */
+  due?: number;
+  /** Derived: compute on it right now. */
+  tf?: number;
+}
+
 /** What one server does for the AI right now (derived each step). */
 export interface AiNode { k: 'train' | 'infer'; /** Model instances running (inference). */ i: number; /** Users served (inference). */ u: number; /** Compute used in TFLOPS. */ tf: number; /** Why it does nothing, if it does nothing. */ why?: string }
 /** The own AI: its versions, the training run and the users of the version that is live. */
@@ -386,6 +455,10 @@ export interface AiState {
   live: number;
   run: AiRun | null;
   users: number;
+  /** Customers' training jobs: offered, and accepted (they come before the own run). */
+  offers: TrainJob[];
+  jobs: TrainJob[];
+  nextJob: number;
   // Derived each step:
   /** Users the inference servers could serve together. */
   cap: number;
@@ -427,6 +500,13 @@ export interface SimState {
   power: Record<SiteId, Power>;
   energy: Energy;
   hist: History;
+  security: Security;
+  /** A burglar on the way to the parts store, there, or on the way out. */
+  intruder: Intruder | null;
+  events: CustEvent[];
+  tenders: Record<string, Tender>;
+  nextEvent: number;
+  nextTender: number;
   nextInc: number;
   nextOffer: number;
   /** Hourly income currently earned (for display and goals). */
@@ -501,6 +581,13 @@ export type Cmd =
   | { c: 'planDel'; id: string }
   /** Assembles a server from a blueprint on the workbench, with parts from the store. */
   | { c: 'planBuild'; id: string; slot: number }
+  | { c: 'tender'; id: string; accept: boolean }
+  /** Ransomware: lock the accounts while the attack is only being prepared. */
+  | { c: 'secure'; server: string }
+  /** After ransomware: restore from a backup, or wipe and set up anew. */
+  | { c: 'restore'; server: string; how: 'backup' | 'wipe' }
+  | { c: 'security'; what: 'sub' | 'unsub' | 'access'; site?: SiteId }
+  | { c: 'trainJob'; id: string; accept: boolean }
   | { c: 'tariff'; tariff: 'fix' | 'dyn' }
   | { c: 'energy'; what: 'solar' | 'battery' | 'heatSale' | 'manager'; site?: SiteId }
   | { c: 'aiTrain' }

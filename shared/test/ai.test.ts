@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AI_VERSIONS, C, FIX, SAVE_VERSION, aiFit, devPos, applyOffline, makeOffer, migrate, offlineReport, specs, toSave, type SimState } from '../src/index';
+import { AI_VERSIONS, C, FIX, SAVE_VERSION, aiFit, devPos, makeTrainJob, referenceBuild, reqFor, unmet, applyOffline, makeOffer, migrate, offlineReport, specs, toSave, type SimState } from '../src/index';
 import { setup, type Build } from './helpers';
 
 /** A 4U server with the AI mainboard and the given cards. */
@@ -192,6 +192,62 @@ describe('failing graphics cards', () => {
     expect(t.s.servers[id].gpuH).toEqual([0, 0]);
     expect(t.s.servers[id].gpus[1]).toBe('gpu48');
     expect(t.toasts()).toContain('t.robotSwapped');
+  });
+});
+
+describe('GPU cloud', () => {
+  it('rents working graphics cards with enough memory to customers', () => {
+    const t = aiGame();
+    const id = t.server(gpuBuild(['gpu48', 'gpu16']), 'raid1', 'gpu', 1);
+    const sv = t.s.servers[id];
+    expect(sv.svc).toBe('gpu');
+    expect(unmet(sv, { svc: 'gpu', gpus: 2, vram: 16 })).toEqual([]);
+    expect(unmet(sv, { svc: 'gpu', gpus: 2, vram: 48 })).toEqual(['vram']);
+    expect(unmet(sv, { svc: 'gpu', gpus: 3, vram: 16 })).toEqual(['gpus']);
+    sv.gpuH[0] = 2;
+    expect(unmet(sv, { svc: 'gpu', gpus: 2, vram: 16 })).toEqual(['gpus']);
+    sv.gpuH[0] = 0;
+    // Two contracts share the cards: the second does not fit beside the first.
+    const a = 'o' + t.s.nid++;
+    t.s.offers[a] = { id: a, cust: 'Render AG', req: { svc: 'gpu', cores: 4, ram: 8, gpus: 1, vram: 16 }, sla: 0.99, pay: 90, days: 3, traffic: 20, exp: 1e9, tier: 2 };
+    t.cmd({ c: 'accept', offer: a });
+    const cids = Object.keys(t.s.contracts);
+    expect(t.cmd({ c: 'assign', contract: cids[0], server: id })).toBe(true);
+    t.run(2);
+    expect(t.s.contracts[cids[0]].up).toBe(true);
+    // Offers can always be built with what is researched.
+    for (let tier = 1; tier <= 6; tier++) expect(referenceBuild(reqFor('gpu', tier).req, t.s.research.done), 'tier ' + tier).not.toBeNull();
+  });
+});
+
+describe('customer training jobs', () => {
+  it('run on the training servers before the own run, pay when done and cost when late', () => {
+    const t = aiGame();
+    t.server(gpuBuild(['gpu48', 'gpu16']), 'raid1', 'train', 1);
+    t.cmd({ c: 'aiTrain' });
+    const job = makeTrainJob(t.s, 'j1');
+    job.need = 6000; job.vram = 48; job.pay = 1000;
+    t.s.ai.offers.push(job);
+    expect(t.cmd({ c: 'trainJob', id: 'j1', accept: true })).toBe(true);
+    t.run(2);
+    // The G48 works for the customer, the G16 on the own run.
+    expect(job.tf).toBe(100);
+    expect(t.s.ai.tf).toBe(30);
+    const money = t.s.money;
+    t.run(70);
+    expect(t.s.ai.jobs.length).toBe(0);
+    expect(t.s.money - money).toBeGreaterThan(900);
+    expect(t.toasts()).toContain('t.jobDone');
+    // A job nobody can work on misses its deadline.
+    const late = makeTrainJob(t.s, 'j2');
+    late.vram = 80; late.dur = 30;
+    t.s.ai.offers.push(late);
+    t.cmd({ c: 'trainJob', id: 'j2', accept: true });
+    const rep = t.s.rep;
+    t.run(32);
+    expect(t.s.ai.jobs.length).toBe(0);
+    expect(t.toasts()).toContain('t.jobLate');
+    expect(t.s.rep).toBeLessThan(rep);
   });
 });
 

@@ -20,6 +20,7 @@ export const serverState = (s: SimState, id: string): string => {
   if (sv.pw === 'down') return t('st.down');
   if (sv.pw === 'fail') return t('st.fail');
   if (sv.lost) return t('st.lost');
+  if (sv.enc) return t('st.enc');
   if (sv.job) return t('st.job');
   if (!sv.raid) return t('st.noRaid');
   if (!sv.os) return t('st.noOs');

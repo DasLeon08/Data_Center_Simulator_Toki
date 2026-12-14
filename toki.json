@@ -6,14 +6,14 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "2.5",
-  "update_title": "Power, weather and statistics",
+  "version": "2.6",
+  "update_title": "Rushes, tenders, GPU cloud and security",
   "notes": [
-    "Seasons and the weather: cooling is cheaper in winter, and summer brings the odd heat wave (always announced)",
-    "Choose a fixed or a dynamic power price, or let the new energy manager pick the cheaper one every hour",
-    "Solar roofs, batteries and selling waste heat for district heating",
-    "An efficient day earns a green label: new contracts pay more",
-    "New statistics page with charts of income, costs, power and AI users"
+    "Customer rushes like Black Friday are announced in a calendar: be ready and earn a lot more",
+    "Tenders: big orders for several servers, with time to prepare and a bonus for being on time",
+    "GPU cloud: rent graphics cards to customers, or train their models on your training servers",
+    "Watch out for ransomware and burglars, or let the security subscription and access control handle them",
+    "Old saves keep working; in co-op everyone needs the new version"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

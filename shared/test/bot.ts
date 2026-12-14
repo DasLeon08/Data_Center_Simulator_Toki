@@ -101,6 +101,9 @@ export class Bot {
     for (const r of Object.values(s.rooms)) if (r.owned && (r.coolBad === 1 || r.coolBad === 2) && s.money > C.REPAIR_COST) this.cmd({ c: 'repair', room: r.id });
     for (const r of Object.values(s.racks)) if (r.trip) this.cmd({ c: 'breaker', rack: r.id });
     if (Object.values(s.incidents).some((i) => i.k === 'ddos' && i.ph === 1 && !i.scrub) && !s.infra.ddosSub && s.money > C.SCRUB_PRICE * 2) this.cmd({ c: 'ddos', a: 'scrub' });
+    // Ransomware: lock the accounts while it is announced; an encrypted server is restored or set up anew.
+    for (const i of Object.values(s.incidents)) if (i.k === 'ransom' && i.ph === 0) this.cmd({ c: 'secure', server: i.target });
+    for (const sv of Object.values(s.servers)) if (sv.enc && !this.cmd({ c: 'restore', server: sv.id, how: 'backup' })) this.cmd({ c: 'restore', server: sv.id, how: 'wipe' });
   }
 
   /** Power cut ahead and the battery too small: the least important servers are shut down until it fits. */
@@ -392,7 +395,8 @@ export class Bot {
     const waiting = Object.values(s.contracts).filter((c) => !c.server).length;
     if (waiting >= this.pipeline) return;
     const idle = (o: SimState['offers'][string]) => Object.values(s.servers).some((v) => v.loc.t === 'rack' && !v.contracts.length && v.pw === 'on' && ![...this.plans.values()].some((p) => p.server === v.id) && this.fits(v, o.req));
-    const offers = Object.values(s.offers).map((o) => ({ o, b: this.buildFor(o.req) })).filter((x) => x.b && x.o.exp > s.time + 30 && (idle(x.o) || this.findPlace(unitsOf(x.b.case), x.b.nic, this.watts(x.b), x.o.traffic, true)));
+    // The bot does not build graphics cards: GPU cloud offers are left to human players.
+    const offers = Object.values(s.offers).filter((o) => !o.req.gpus).map((o) => ({ o, b: this.buildFor(o.req) })).filter((x) => x.b && x.o.exp > s.time + 30 && (idle(x.o) || this.findPlace(unitsOf(x.b.case), x.b.nic, this.watts(x.b), x.o.traffic, true)));
     // What pays best for its price comes first, unless the stage asks for something specific.
     const goals = s.mode === 'career' && s.stage <= LAST_STAGE ? STAGES[s.stage - 1].goals.filter((g) => !goalProgress(s, g).done).map((g) => g.k) : [];
     const want = (o: SimState['offers'][string]) => (goals.includes('tb') ? (o.req.tb ?? 0) / 20 : 0) + (goals.includes('sla') && o.sla >= 0.999 ? 5 : 0);

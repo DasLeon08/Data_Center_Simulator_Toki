@@ -129,13 +129,13 @@ export const FIBER_LEVELS = [
 export const FIBER2 = { price: 30000, fee: 600 };
 
 export const OS_LIST: { id: OsId; price: number; services: ServiceId[] }[] = [
-  { id: 'linux', price: 0, services: ['web', 'db', 'storage', 'backup', 'game', 'train', 'infer'] },
+  { id: 'linux', price: 0, services: ['web', 'db', 'storage', 'backup', 'game', 'gpu', 'train', 'infer'] },
   { id: 'windows', price: 350, services: ['web', 'db', 'game', 'storage'] },
   { id: 'nasos', price: 0, services: ['storage', 'backup'] },
 ];
 
 /** Services customers ask for in contracts. */
-export const SERVICES: CustSvc[] = ['web', 'db', 'storage', 'backup', 'game'];
+export const SERVICES: CustSvc[] = ['web', 'db', 'storage', 'backup', 'game', 'gpu'];
 /** Services for the own AI (research 'ai', at least one graphics card). */
 export const AI_SERVICES: AiSvc[] = ['train', 'infer'];
 export const isAiSvc = (svc: ServiceId | null | undefined): svc is AiSvc => svc === 'train' || svc === 'infer';
@@ -235,6 +235,17 @@ export const C = {
   HEAT_PRICE: [0.25, 0.05, 0.25, 0.6],
   HEAT_SALE_PRICE: 8000,
   MANAGER_PRICE: 6000,
+  /** Customer rushes and tenders start with this career stage. */
+  EVENT_STAGE: 6,
+  TENDER_STAGE: 7,
+  /** Security: the subscription per day, access control per building, restoring a server from the backup (minutes). */
+  SEC_FEE: 300,
+  ACCESS_PRICE: 9000,
+  RESTORE: 20,
+  /** A burglar takes at most this share of the store's value, and needs this long at the store (minutes). */
+  THEFT_SHARE: 0.15,
+  THEFT_TIME: 30,
+  INTRUDER_SPEED: 1.2,
 };
 
 /** Solar roof per site: peak kilowatts and price. */

@@ -27,6 +27,9 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
       else if (inc.k === 'fan' && sv) out.push({ lvl: 'warn', text: t('al.warn.fan', { s: where(sv.id), t: left }), hint: t('fx.fanWarn') + tip('fan'), action: order('fan') });
       else if (inc.k === 'outage') { const site = inc.target as SiteId; out.push({ lvl: 'warn', text: at(site) + t('al.warn.outage', { t: left }), hint: s.power[site]?.ups > 0 ? t('fx.outageWarn', { r: fmtDur(upsRuntime(s, site)), d: fmtDur(inc.until - inc.at) }) : t('fx.outageNoUps') }); }
       else if (inc.k === 'heat') out.push({ lvl: 'warn', text: t('al.warn.heat', { t: left }), hint: t('fx.heatWarn') });
+      else if (inc.k === 'ransom' && sv) out.push({ lvl: 'warn', text: t('al.warn.ransom', { s: where(sv.id), t: left }), hint: t('fx.ransomWarn'),
+        action: btn(t('a.secure'), () => send({ c: 'secure', server: sv.id }), { cls: 'small primary' }) });
+      else if (inc.k === 'thief') out.push({ lvl: 'warn', text: at(inc.target as SiteId) + t('al.warn.thief', { t: left }), hint: t('fx.thiefWarn') });
       else if (inc.k === 'fiber') out.push({ lvl: 'warn', text: t('al.warn.fiber', { t: left }), hint: t(s.infra.fiber2 ? 'fx.fiberWarn2' : 'fx.fiberWarn') });
       else if (inc.k === 'cooling') out.push({ lvl: 'warn', text: t('al.warn.cooling', { room: t('room.' + inc.target), t: left }), hint: t('fx.coolWarn'),
         action: btn(t('a.service', { n: fmtMoney(C.REPAIR_COST) }), () => send({ c: 'repair', room: inc.target as never }), { cls: 'small primary' }) });
@@ -36,6 +39,8 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
       if (!pw) continue;
       const lvl = UPS_LEVELS[pw.ups];
       out.push({ lvl: 'bad', text: at(site) + t('al.outage', { t: left, r: pw.ups > 0 && !pw.upsTrip ? fmtDur(upsRuntime(s, site)) : '0 s', p: lvl.wm ? Math.round((pw.upsWm / lvl.wm) * 100) : 0 }), hint: t('fx.outage') });
+    } else if (inc.k === 'thief') {
+      out.push({ lvl: 'bad', text: at(inc.target as SiteId) + t('al.thief'), hint: t('fx.thief') });
     } else if (inc.k === 'heat') {
       out.push({ lvl: 'warn', text: t('al.heat', { t: left }), hint: t('fx.heat') });
     } else if (inc.k === 'fiber') {
@@ -68,6 +73,7 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
     if (v.lost) out.push({ lvl: 'bad', text: t('al.lost', { s: where(v.id) }), hint: t('fx.lost') });
     else if (bad >= 0) out.push({ lvl: 'bad', text: t('al.disk', { s: where(v.id) }), hint: t('fx.disk', { p: partName(v.disks[bad].p), n: bad + 1 }) + (raidState(v) === 'degraded' ? ' ' + t('fx.degraded') : '') });
     if (v.fanBad) out.push({ lvl: 'bad', text: t('al.fan', { s: where(v.id) }), hint: t('fx.fan') });
+    if (v.enc) out.push({ lvl: 'bad', text: t('al.enc', { s: where(v.id) }), hint: t('fx.enc') });
     const gBad = v.gpuH?.findIndex((x) => x === 2) ?? -1;
     if (gBad >= 0) out.push({ lvl: 'bad', text: t('al.gpu', { s: where(v.id) }), hint: t('fx.gpu', { p: partName(v.gpus[gBad]), n: gBad + 1 }) });
     if (v.psuBad > 0) out.push({ lvl: 'bad', text: t('al.psu', { s: where(v.id) }), hint: t(partOf(v.psu, 'psu')?.redundant && v.psuBad < 2 ? 'fx.psuDegraded' : 'fx.psu', { p: partName(v.psu) }) });

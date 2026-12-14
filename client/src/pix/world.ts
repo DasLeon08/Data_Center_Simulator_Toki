@@ -42,6 +42,7 @@ export class WorldView {
   private carry = new Map<string, Carry>();
   private avatars = new Map<string, Avatar>();
   private bots = new Map<string, Bot>();
+  private thief: Bot | null = null;
   private pings: Ping[] = [];
   /** The frame around what the player can use right now, and the spot the tutorial points at (pixels of the world). */
   highlight: Rect | null = null;
@@ -173,6 +174,13 @@ export class WorldView {
       if (r.task?.ph === 'work') b.phase += dt * 1.5;
     }
     for (const id of [...this.bots.keys()]) if (!s.robots?.[id]) this.bots.delete(id);
+    const b = s.intruder;
+    if (!b) this.thief = null;
+    else {
+      const th = (this.thief ??= { x: b.x, z: b.z, phase: 0 });
+      const dx = (b.x - th.x) * k, dz = (b.z - th.z) * k;
+      th.x += dx; th.z += dz; th.phase += Math.hypot(dx, dz) * 3.2;
+    }
   }
 
   /** Shows a marker where a player pointed. */
@@ -209,6 +217,18 @@ export class WorldView {
       const bx = wx(b.x) - 7, by = wy(b.z) - BOT_H + 3, busy = !!r.task;
       const look = { facing: BOT_FACING[r.f] ?? 'down', phase: b.phase, work: r.task?.ph === 'work', part: !!r.part, on: r.on, blink: busy && Math.floor(now * 3) % 2 === 0 };
       list.push([by + BOT_H, () => robot(g, bx, by, look)]);
+    }
+    // A burglar: dark clothes, a cap instead of the hard hat, a bag once they have taken something.
+    const b = s.intruder;
+    if (b && this.thief) {
+      const th = this.thief, fx = wx(th.x) - 7, fy = wy(th.z) - TECH_H + 3, facing = BOT_FACING[b.f] ?? 'down';
+      const moving = b.path.length > 0, step = moving ? 1 + (Math.floor(th.phase) % 2) : 0;
+      list.push([fy + TECH_H, () => {
+        technician(g, fx, fy, facing, step, '#1b1f27', '#2c323b');
+        R(g, '#0b0d0f', fx + 2, fy, 10, 4); R(g, '#2a2f37', fx + 2, fy + 3, 10, 1);
+        if (b.ph === 'out' && b.t < 0) { R(g, '#3b3226', fx + (facing === 'left' ? -2 : 10), fy + 10, 6, 6); R(g, '#5a4a36', fx + (facing === 'left' ? -2 : 10), fy + 10, 6, 1); }
+        if (b.ph !== 'out' && Math.floor(now * 3) % 2 === 0) tag(g, '!', fx + 7, fy - 12, '#f87171');
+      }]);
     }
     for (const p of Object.values(s.players)) {
       if (p.id === meId && me) person(p.id, me.x, me.z, me.facing, me.step, p.col);

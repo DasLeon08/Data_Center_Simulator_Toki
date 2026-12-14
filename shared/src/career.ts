@@ -31,6 +31,8 @@ export const RESEARCH: ResearchNode[] = [
   { id: 'cpu64', cost: 60000, time: 600, req: ['dual'], stage: 14 },
   // Robots take over the routine swaps of broken parts; building and wiring stays manual work.
   { id: 'robots', cost: 40000, time: 480, req: ['monitor'], stage: 12 },
+  // Security subscription against ransomware and access control against burglars.
+  { id: 'security', cost: 6000, time: 300, req: ['monitor'], stage: 8 },
   // Solar roofs, batteries, selling waste heat and the energy manager that picks the cheapest electricity.
   { id: 'energy', cost: 4000, time: 240, req: [], stage: 5 },
   // The own AI: graphics cards first, then the software to train and run it, then the big cards.
@@ -110,10 +112,11 @@ export function roomUnlocked(s: SimState, room: RoomId): boolean {
 }
 
 export function servicesUnlocked(s: SimState): CustSvc[] {
-  if (s.mode === 'endless') return ['web', 'db', 'storage', 'backup', 'game'];
   if (s.mode === 'tutorial') return ['web'];
-  const out: CustSvc[] = [];
-  for (let i = 0; i < Math.min(s.stage, LAST_STAGE); i++) out.push(...(STAGES[i].svc ?? []));
+  const out: CustSvc[] = s.mode === 'endless' ? ['web', 'db', 'storage', 'backup', 'game'] : [];
+  if (s.mode === 'career') for (let i = 0; i < Math.min(s.stage, LAST_STAGE); i++) out.push(...(STAGES[i].svc ?? []));
+  // Customers rent graphics cards once the data center can build GPU servers.
+  if (s.research.done.includes('gpu')) out.push('gpu');
   return out;
 }
 
@@ -131,6 +134,9 @@ export function faultsEnabled(s: SimState): IncidentKind[] {
   for (let i = 0; i < st && i < STAGES.length; i++) { const f = STAGES[i].fault; if (f) out.push(f); }
   // Construction work on the fiber only threatens a player who has a second site.
   if (s.rooms.dc2?.owned && s.infra.fiber > 0) out.push('fiber');
+  // Burglars and ransomware come with a bigger data center (and have their own protection to research).
+  if (st >= 8) out.push('thief');
+  if (st >= 9) out.push('ransom');
   // Heat waves come in summer, once the data center has grown a little.
   if (st >= 7 && seasonOf(s.time) === 1) out.push('heat');
   // Graphics cards fail like disks, once there are any.

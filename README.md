@@ -16,6 +16,8 @@ Ab Version 2.4 unterscheiden sich Teile in ihrer Zuverlässigkeit, Grafikkarten 
 als Bauplan speichern und mit einem Klick (samt automatischer Einrichtung) nachbauen.
 Ab Version 2.5 gibt es Jahreszeiten und Hitzewellen, Stromtarife mit einem Energiemanager, Solardächer, Batterien,
 Abwärme-Verkauf und eine Statistik-Seite mit Verlaufsdiagrammen.
+Ab Version 2.6 gibt es angekündigte Kunden-Ereignisse (z. B. Black Friday), Ausschreibungen für mehrere Server, eine
+GPU-Cloud mit Trainingsaufträgen von Kunden sowie Ransomware und Einbrecher – jeweils mit automatischem Schutz zum Erforschen.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

@@ -16,7 +16,7 @@ export const tolText = (n: number) => (n <= 0 ? t('scr.tol0') : n === 1 ? t('scr
 export const tagKeys = (miss: string[]) => miss.map((k) => k.replace(/^used_/, ''));
 
 /** Requirements of a contract as short tags. */
-export function reqTags(req: { svc: string; cores?: number; ghz?: number; ram?: number; tb?: number; tier?: number; tol?: number; nic?: number; os?: string }, miss: string[] = []): HTMLElement[] {
+export function reqTags(req: { svc: string; cores?: number; ghz?: number; ram?: number; tb?: number; tier?: number; tol?: number; nic?: number; os?: string; gpus?: number; vram?: number }, miss: string[] = []): HTMLElement[] {
   const tag = (key: string, text: string) => h('span', { class: 'tag' + (miss.includes(key) ? ' bad' : '') }, text);
   const out = [tag('svc', t('svc.' + req.svc))];
   if (req.cores) out.push(tag('cores', req.cores + ' ' + t('u.cores')));
@@ -27,6 +27,7 @@ export function reqTags(req: { svc: string; cores?: number; ghz?: number; ram?: 
   if (req.tol) out.push(tag('tol', t('req.tol', { n: req.tol })));
   if (req.nic && req.nic > 1000) out.push(tag('nic', fmtMbps(req.nic)));
   if (req.os) out.push(tag('os', t('os.' + req.os)));
+  if (req.gpus) out.push(tag(miss.includes('vram') ? 'vram' : 'gpus', t('req.gpus', { n: req.gpus, g: req.vram ?? 16 })));
   return out;
 }
 
@@ -70,6 +71,7 @@ export function openServer(ui: UI, id: string) {
         if (sv.gpus.length) line('GPU    ' + sv.gpus.length + '× ' + partName(sv.gpus[0]) + (new Set(sv.gpus).size > 1 ? ' …' : '') + ' (' + sp.vram + ' GB, ' + sp.tf + ' TFLOPS)');
         sv.disks.forEach((d, i) => line('DISK ' + (i + 1) + ' ' + partName(d.p) + '  ' + t('dh.' + d.h) + (d.h === 3 && d.rb ? ' ' + fmtDur(d.rb) : ''), d.h === 2 ? 'err' : d.h ? 'wrn' : ''));
         if (!sv.disks.length) line('DISK   ' + t('scr.noDisk'), 'err');
+        if (sv.enc) line('!! ' + t('scr.enc'), 'err');
         const rs = raidState(sv);
         line('RAID   ' + (sv.raid ? t('raidl.' + sv.raid) + ' · ' + fmtTb(sp.tb) + ' · ' + tolText(sp.tol) + ' · ' + t('raid.' + rs) : t('raid.none')), rs === 'lost' ? 'err' : rs === 'degraded' || rs === 'rebuild' ? 'wrn' : '');
         line('OS     ' + (sv.os ? t('os.' + sv.os) : '–'));
@@ -83,6 +85,16 @@ export function openServer(ui: UI, id: string) {
         if (sv.job) line('▶ ' + t('job.' + sv.job.k, { v: jobName(sv.job.k, sv.job.v) }) + ' … ' + Math.round((1 - sv.job.left / sv.job.total) * 100) + ' %', 'hd');
       }
       body.appendChild(scr);
+
+      // ----- ransomware: restore from the backup, or wipe and set up anew -----
+      if (sv.enc) {
+        const backup = Object.values(s.servers).some((v) => v.svc === 'backup' && v.pw === 'on' && v.online && !v.lost);
+        body.appendChild(h('div', { class: 'card', style: 'margin-top:.5rem;border-color:var(--bad)' }, h('b', { class: 'bad' }, t('enc.title')),
+          h('span', { class: 'small' }, t(backup ? 'enc.withBackup' : 'enc.noBackup')),
+          h('div', { class: 'row right' },
+            btn(t('enc.wipe'), () => send({ c: 'restore', server: id, how: 'wipe' }), { cls: 'small danger', id: 'enc-wipe' }),
+            btn(t('enc.restore'), () => send({ c: 'restore', server: id, how: 'backup' }), { cls: 'small primary', disabled: !backup || sv.pw !== 'on' || !!sv.job, id: 'enc-restore' }))));
+      }
 
       // ----- power -----
       const pw = h('div', { class: 'row', style: 'margin:.6rem 0' });
@@ -141,7 +153,7 @@ export function openServer(ui: UI, id: string) {
         const aiOk = s.research.done.includes('ai');
         for (const svc of [...SERVICES, ...(aiOk ? AI_SERVICES : [])]) {
           const ok = !!sv.os && osSupports(sv.os, svc);
-          const noGpu = isAiSvc(svc) && !sv.gpus.length;
+          const noGpu = (isAiSvc(svc) || svc === 'gpu') && !sv.gpus.length;
           opts.appendChild(h('button', { class: 'opt' + (sv.svc === svc ? ' on' : ''), 'data-id': 'svc-' + svc, disabled: busy || !ok || noGpu || sv.lost, onclick: () => send({ c: 'installSvc', server: id, svc }) },
             h('b', null, t('svc.' + svc)), h('span', null, sv.os && !ok ? t('r.os_no_svc') : noGpu ? t('r.need_gpu') : t('svcd.' + svc))));
         }
@@ -170,7 +182,7 @@ export function openServer(ui: UI, id: string) {
   });
 
   function jobName(k: string, v: string): string {
-    return k === 'raid' ? t('raidl.' + v) : k === 'os' ? t('os.' + v) : t('svc.' + v);
+    return k === 'raid' ? t('raidl.' + v) : k === 'os' ? t('os.' + v) : k === 'restore' ? t('enc.backup') : t('svc.' + v);
   }
 
   /** What the server does for the own AI: its share of the training, or its model instances and users. */

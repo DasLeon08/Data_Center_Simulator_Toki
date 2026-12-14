@@ -1,11 +1,11 @@
 // The authoritative simulation. It runs unchanged in the browser (solo) and on the server (co-op).
-import { aiFit, canInstall, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
+import { aiFit, canInstall, liveGpus, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
 import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, BATTERY_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, sunFactor } from './energy';
-import { makeOffer, rnd } from './gen';
+import { makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
-import type { AiNode, AiState, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
+import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
 import { FIX, FIX2, RACK, ROOM, ROOMS, SITES, SITE_IDS, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -19,7 +19,9 @@ export function planParts(p: Plan): Record<string, number> {
   for (const id of [p.case, p.mb, ...p.cpus, ...p.ram, ...p.disks, p.psu, p.nic, ...p.gpus]) if (id) need[id] = (need[id] ?? 0) + 1;
   return need;
 }
-export const newAi = (): AiState => ({ name: 'Atlas', ver: 0, live: 0, run: null, users: 0, cap: 0, inst: 0, tf: 0, inc: 0, nodes: {} });
+/** The customer rush running right now for a service, if any. */
+export const rushFor = (s: SimState, svc: string): CustEvent | undefined => s.events?.find((e) => e.svc === svc && s.time >= e.at && s.time < e.until);
+export const newAi = (): AiState => ({ name: 'Atlas', ver: 0, live: 0, run: null, users: 0, offers: [], jobs: [], nextJob: 0, cap: 0, inst: 0, tf: 0, inc: 0, nodes: {} });
 export const newPower = (): Power => ({ ups: 0, upsWm: 0, upsOv: 0, upsTrip: false, grid: true, load: 0, itLoad: 0, solar: 0, battery: 0, bat: 0, heatSale: false, sun: 0, grid2: 0 });
 
 function newServer(id: string, caseId: string, loc: Server['loc']): Server {
@@ -52,6 +54,12 @@ export function newGame(o: NewGameOpts): SimState {
     power: { hq: newPower(), dc2: newPower() },
     energy: newEnergy(),
     hist: { h: [], d: [] },
+    security: { sub: false, access: { hq: false, dc2: false } },
+    intruder: null,
+    events: [],
+    tenders: {},
+    nextEvent: 8 * 60 + C.DAY,
+    nextTender: 8 * 60 + C.DAY,
     nextInc: 8 * 60 + 600,
     nextOffer: 8 * 60 + 5,
     rate: 0,
@@ -658,6 +666,8 @@ export class Sim {
         if (!(ai || (SERVICES as string[]).includes(cmd.svc)) || !osSupports(sv.os, cmd.svc)) return 'os_no_svc';
         if (ai && !this.has('ai')) return 'need_research';
         if (ai && !sv.gpus.length) return 'need_gpu';
+        if (cmd.svc === 'gpu' && !this.has('gpu')) return 'need_research';
+        if (cmd.svc === 'gpu' && !sv.gpus.length) return 'need_gpu';
         const t = Math.round(C.JOB_SVC * (this.hasBackup() ? 0.5 : 1));
         sv.svc = null; sv.auto = null;
         sv.job = { k: 'svc', v: cmd.svc, left: t, total: t };
@@ -915,6 +925,68 @@ export class Sim {
         this.emit({ e: 'save' });
         return;
       }
+      case 'trainJob': {
+        const ai = s.ai, o = ai.offers.find((x) => x.id === cmd.id);
+        if (!o) return 'gone';
+        ai.offers.splice(ai.offers.indexOf(o), 1);
+        if (!cmd.accept) return;
+        if (!this.has('ai')) return 'need_research';
+        o.due = s.time + o.dur;
+        ai.jobs.push(o);
+        this.toast('t.jobAccepted', 'info', { c: o.cust });
+        return;
+      }
+      case 'secure': {
+        const inc = Object.values(s.incidents).find((i) => i.k === 'ransom' && i.ph === 0 && i.target === cmd.server);
+        if (!inc) return 'nothing_to_secure';
+        delete s.incidents[inc.id];
+        this.toast('t.secured', 'good', { s: s.servers[cmd.server]?.name ?? '' });
+        return;
+      }
+      case 'restore': {
+        const sv = s.servers[cmd.server];
+        if (!sv || !sv.enc) return 'gone';
+        if (cmd.how === 'wipe') { sv.enc = false; sv.os = null; sv.svc = null; sv.job = null; this.toast('t.wiped', 'warn', { s: sv.name }); return; }
+        if (!this.hasBackup()) return 'need_backup';
+        if (sv.pw !== 'on') return 'not_running';
+        if (sv.job) return 'busy';
+        sv.job = { k: 'restore', v: '', left: C.RESTORE, total: C.RESTORE };
+        return;
+      }
+      case 'security': {
+        const sec = s.security;
+        if (cmd.what === 'unsub') { sec.sub = false; return; }
+        if (!this.has('security')) return 'need_research';
+        if (cmd.what === 'sub') { sec.sub = true; return; }
+        const site: SiteId = cmd.site === 'dc2' ? 'dc2' : 'hq';
+        if (site === 'dc2' && !hasSite2(s)) return 'bad_choice';
+        if (sec.access[site]) return 'max_level';
+        if (C.ACCESS_PRICE > s.money) return 'no_money';
+        this.spend(C.ACCESS_PRICE, 'buy');
+        sec.access[site] = true;
+        this.sfx('cash');
+        return;
+      }
+      case 'tender': {
+        const tn = s.tenders[cmd.id];
+        if (!tn || tn.contracts) return 'gone';
+        if (!cmd.accept) { delete s.tenders[tn.id]; return; }
+        if (s.rep < tn.rep) return 'tender_rep';
+        tn.contracts = [];
+        tn.due = s.time + tn.prep;
+        for (let i = 0; i < tn.n; i++) {
+          const id = this.nid('k');
+          s.contracts[id] = {
+            id, cust: tn.cust + ' ' + (i + 1) + '/' + tn.n, req: { ...tn.req }, sla: tn.sla, pay: tn.pay, days: tn.days, traffic: tn.traffic, tier: tn.tier,
+            start: s.time, end: s.time + tn.prep + tn.days * C.DAY, server: null, server2: null, grace: tn.due, D: 0, breach: false, earned: 0, ddos: 1, up: false, grp: tn.id,
+          };
+          tn.contracts.push(id);
+        }
+        this.toast('t.tenderWon', 'good', { c: tn.cust, n: tn.n });
+        this.sfx('cash');
+        this.emit({ e: 'save' });
+        return;
+      }
       case 'tariff': {
         if (cmd.tariff !== 'fix' && cmd.tariff !== 'dyn') return 'bad_choice';
         s.energy.tariff = cmd.tariff;
@@ -1111,7 +1183,9 @@ export class Sim {
     this.stepCosts(dt);
     this.stepIncidents();
     this.stepRobots(dt);
+    this.stepIntruder(dt);
     this.stepOffers();
+    this.stepEvents();
     if (this.tick % 8 === 0) this.stepProgress();
     this.record();
     const day = Math.floor(s.time / C.DAY);
@@ -1183,6 +1257,7 @@ export class Sim {
             sv.job = null;
             if (job.k === 'raid') { sv.raid = job.v as Server['raid']; sv.lost = false; if (job.v !== 'single' && job.v !== 'raid0') this.ach('first-raid'); }
             else if (job.k === 'os') sv.os = job.v as Server['os'];
+            else if (job.k === 'restore') { sv.enc = false; this.toast('t.restored', 'good', { s: sv.name }); }
             else sv.svc = job.v as Server['svc'];
             this.sfx('beep', devPos(this.s, sv.id));
           }
@@ -1298,7 +1373,7 @@ export class Sim {
       let d = 0;
       for (const id of sv.contracts) {
         const c = s.contracts[id];
-        if (c && this.ready(sv, c)) d += c.traffic * (c.ddos > 1 && !sv.thr ? c.ddos : 1) * share(sv, c);
+        if (c && this.ready(sv, c)) d += c.traffic * (c.ddos > 1 && !sv.thr ? c.ddos : 1) * share(sv, c) * (rushFor(s, c.req.svc)?.mult ?? 1);
       }
       // The users of the own AI talk to the inference servers.
       if (sv.svc === 'infer') d += (s.ai.nodes[sv.id]?.u ?? 0) * C.AI_MBPS;
@@ -1327,7 +1402,7 @@ export class Sim {
    * were taken out later and the server no longer has enough for all, the last ones go without.
    */
   private ready(sv: Server, c: Contract): boolean {
-    if (sv.pw !== 'on' || sv.job || !sv.os || !sv.svc || !sv.raid || sv.lost) return false;
+    if (sv.pw !== 'on' || sv.job || !sv.os || !sv.svc || !sv.raid || sv.lost || sv.enc) return false;
     const i = sv.contracts.indexOf(c.id);
     const before = sv.contracts.slice(0, Math.max(0, i)).flatMap((id) => (this.s.contracts[id] ? [this.s.contracts[id].req] : []));
     return unmetShared(sv, c.req, before).length === 0;
@@ -1405,13 +1480,18 @@ export class Sim {
       }
       c.up = q >= 0.5;
       if (c.up && !wasUp) { this.ach('first-contract'); c.grace = 0; }
+      // A rush pays more to whoever keeps up. While one runs, slowdowns are forgiven for every customer (the rush
+      // shares the uplink with everybody); only a real outage counts.
+      const rush = rushFor(s, c.req.svc), rushing = s.events.some((e) => s.time >= e.at && s.time < e.until);
       if (q > 0) {
-        const hourly = c.pay * (q >= 0.9 ? 1 : q) * (c.breach ? 0.5 : 1);
+        const base = c.pay * (q >= 0.9 ? 1 : q) * (c.breach ? 0.5 : 1);
+        const hourly = base * (rush && q >= 0.9 ? rush.bonus : 1);
         const inc = (hourly * dt) / 60;
         s.money += inc; s.ledger.inc += inc; s.stats.earned += inc; c.earned = r2(c.earned + inc);
+        if (rush) rush.earned = r2(rush.earned + ((hourly - base) * dt) / 60);
         rate += hourly;
       }
-      if (s.time >= c.grace) c.D += (q >= 0.9 ? 0 : 1 - q) * dt;
+      if (s.time >= c.grace && !(rushing && q >= 0.5)) c.D += (q >= 0.9 ? 0 : 1 - q) * dt;
       c.D = Math.round(c.D * decay * 1000) / 1000;
       const budget = slaBudget(c.sla);
       const breach = c.D > budget;
@@ -1475,7 +1555,7 @@ export class Sim {
     const site2 = hasSite2(s);
     const fiber = site2 ? (FIBER_LEVELS[s.infra.fiber]?.fee ?? 0) + (s.infra.fiber2 ? FIBER2.fee : 0) : 0;
     const robots = Object.keys(s.robots).length * C.ROBOT_FEE;
-    const fees = ((UPLINK_LEVELS[s.infra.uplink].fee + (s.infra.ddosSub ? C.DDOS_SUB_FEE : 0) + fiber + robots) / C.DAY) * dt * f;
+    const fees = ((UPLINK_LEVELS[s.infra.uplink].fee + (s.infra.ddosSub ? C.DDOS_SUB_FEE : 0) + (s.security.sub ? C.SEC_FEE : 0) + fiber + robots) / C.DAY) * dt * f;
     s.ledger.power += power; s.ledger.rent += rent; s.ledger.fees += fees;
     s.money = r2(s.money - power - rent - fees);
   }
@@ -1585,6 +1665,11 @@ export class Sim {
       case 'outage': return busy.size ? [] : SITE_IDS.filter((id) => (id === 'hq' || hasSite2(s)) && s.power[id].grid);
       case 'fiber': return hasSite2(s) && s.infra.fiber > 0 && !s.infra.fiberCut && !busy.size ? ['fiber'] : [];
       case 'heat': return seasonOf(s.time) === 1 && !s.energy.heat && !busy.size ? ['weather'] : [];
+      case 'ransom': return running.filter((v) => v.online && v.contracts.length && !v.enc).map((v) => v.id);
+      case 'thief': {
+        const stock = Object.values(s.inv).some((n) => n > 0);
+        return busy.size || s.intruder || !stock ? [] : SITE_IDS.filter((id) => (id === 'hq' || hasSite2(s)) && !s.security.access[id]);
+      }
       case 'cooling': return Object.values(s.rooms).filter((r) => r.owned && r.coolBad === 0 && r.heat > 0 && !busy.has(r.id)).map((r) => r.id);
       case 'ddos': return Object.values(s.contracts).filter((c) => c.up && c.req.svc !== 'backup' && c.req.svc !== 'storage' && !busy.has(c.id)).map((c) => c.id);
     }
@@ -1597,7 +1682,7 @@ export class Sim {
     const majors = active.filter((i) => major(i.k)).length;
     const minors = active.length - majors;
     const hard = s.diff === 3 ? 1 : 0;
-    const weights: Record<IncidentKind, number> = { disk: 4, psu: 1.5, fan: 2, gpu: 0.8, cooling: 1.3, outage: 1.2, ddos: 1.5, fiber: 0.8, heat: 1 };
+    const weights: Record<IncidentKind, number> = { disk: 4, psu: 1.5, fan: 2, gpu: 0.8, cooling: 1.3, outage: 1.2, ddos: 1.5, fiber: 0.8, heat: 1, ransom: 0.7, thief: 0.7 };
     const options = faultsEnabled(s).filter((k) => (major(k) ? majors < 1 + hard : minors < 2 + hard) && this.targetsFor(k).length > 0);
     // Hardware faults come as often as the parts in use are unreliable: enterprise parts make them rarer.
     for (const k of ['disk', 'psu', 'gpu'] as const) if (options.includes(k)) weights[k] *= this.avgRel(k);
@@ -1678,7 +1763,9 @@ export class Sim {
         const cap = COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * C.COOL_EMERGENCY;
         if (room.owned && ROOM[room.id].site === t && room.heat > cap) this.toast('i.coolEmergency', 'warn', { room: room.id, h: room.heat, c: Math.round(cap) });
       }
-    } else if (k === 'heat') {
+    } else if (k === 'ransom') this.toast('i.ransomWarn', 'warn', { s: sv.name, t: warnFor });
+    else if (k === 'thief') this.toast('i.thiefWarn', 'warn', { site: t, t: warnFor });
+    else if (k === 'heat') {
       // The weather service warns early: a few hours of heat that cost the cooling some capacity.
       inc.until = inc.at + 90 + Math.round(rnd(s) * 60);
       this.toast('i.heatWarn', 'warn', { t: warnFor });
@@ -1750,6 +1837,24 @@ export class Sim {
         this.sfx('alarm');
         return;
       }
+      case 'ransom': {
+        if (!sv) return end();
+        if (s.security.sub) { this.toast('i.ransomBlocked', 'good', { s: sv.name }); return end(); }
+        if (!sv.online) { this.toast('i.ransomOffline', 'good', { s: sv.name }); return end(); }
+        sv.enc = true; sv.job = null;
+        this.toast('i.ransom', 'bad', { s: sv.name });
+        this.sfx('alarm');
+        return end();
+      }
+      case 'thief': {
+        const site = inc.target as SiteId;
+        if (s.security.access[site] || s.intruder) return end();
+        const a = SITES[site].arrive, to = this.stockSpot(site);
+        s.intruder = { site, x: a.x, z: a.z, f: 3, path: findPath(s, site, a.x, a.z, to.x, to.z) ?? [to.x, to.z], ph: 'in', t: 0, inc: inc.id };
+        this.toast('i.thief', 'bad', { site });
+        this.sfx('alarm');
+        return;
+      }
       case 'heat':
         s.energy.heat = true;
         this.toast('i.heat', 'bad', { t: Math.round(inc.until - s.time) });
@@ -1784,6 +1889,8 @@ export class Sim {
       if (!inc.hurt) { s.stats.outOk++; this.ach('first-outage'); }
       this.toast('i.outageOver', 'good');
       delete s.incidents[inc.id];
+    } else if (inc.k === 'thief') {
+      if (!s.intruder || s.intruder.inc !== inc.id) delete s.incidents[inc.id];
     } else if (inc.k === 'heat') {
       if (s.time < inc.until) return;
       s.energy.heat = false;
@@ -1910,6 +2017,46 @@ export class Sim {
     }
   }
 
+  /** Where a burglar heads for: in front of the workbench, or of the parts cabinet of the second site. */
+  private stockSpot(site: SiteId): { x: number; z: number } {
+    return site === 'hq' ? { x: FIX.bench.x, z: FIX.bench.z + FIX.bench.hz + 0.45 } : { x: FIX2.shelf.x, z: FIX2.shelf.z + FIX2.shelf.hz + 0.45 };
+  }
+
+  /** The burglar walks to the store, takes parts, and leaves; anybody coming close chases them away. */
+  private stepIntruder(dt: number) {
+    const s = this.s, b = s.intruder;
+    if (!b) return;
+    const home = SITES[b.site].arrive;
+    const leave = () => { b.ph = 'out'; b.path = findPath(s, b.site, b.x, b.z, home.x, home.z) ?? [home.x, home.z]; };
+    if (b.ph !== 'out' && Object.values(s.players).some((p) => p.on && siteAt(p.x, p.z) === b.site && Math.hypot(p.x - b.x, p.z - b.z) < 3)) {
+      leave();
+      this.toast('t.thiefFled', 'good');
+      return;
+    }
+    if (b.path.length) { this.drive(b, dt, C.INTRUDER_SPEED); return; }
+    if (b.ph === 'in') { b.ph = 'steal'; b.t = C.THEFT_TIME; b.f = 2; return; }
+    if (b.ph === 'steal') {
+      b.t = r2(b.t - dt);
+      if (b.t > 0) return;
+      // A bag full of parts: random ones, up to a share of what the store is worth.
+      const all = Object.entries(s.inv).filter(([, n]) => n > 0);
+      const worth = all.reduce((a, [id, n]) => a + (PARTS[id]?.price ?? 0) * n, 0);
+      let took = 0, n = 0;
+      while (n < 10 && took < worth * C.THEFT_SHARE) {
+        const left = Object.entries(s.inv).filter(([, k]) => k > 0);
+        if (!left.length) break;
+        const [id] = left[Math.floor(rnd(s) * left.length)];
+        s.inv[id]--; took += PARTS[id]?.price ?? 0; n++;
+      }
+      this.toast(n ? 't.stolen' : 't.stolenNothing', n ? 'bad' : 'info', { n: Math.round(took) });
+      // A negative timer marks a burglar who carries loot (for the picture).
+      b.t = n ? -1 : 0;
+      leave();
+      return;
+    }
+    s.intruder = null;
+  }
+
   /** Sends a robot back to its parking place at the dock. */
   private robotHome(r: Robot) {
     const bay = SITES[r.site].bays[r.bay] ?? SITES[r.site].bays[0];
@@ -1918,8 +2065,8 @@ export class Sim {
     else r.task = { k: 'disk', server: '', i: 0, ph: 'back', t: 0 };
   }
 
-  private drive(r: Robot, dt: number) {
-    let left = C.ROBOT_SPEED * dt;
+  private drive(r: { x: number; z: number; f: number; path: number[] }, dt: number, speed = C.ROBOT_SPEED) {
+    let left = speed * dt;
     while (left > 1e-9 && r.path.length >= 2) {
       const dx = r.path[0] - r.x, dz = r.path[1] - r.z, d = Math.hypot(dx, dz);
       if (d > 1e-6) r.f = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 3 : 1) : dz > 0 ? 0 : 2;
@@ -1968,7 +2115,7 @@ export class Sim {
   private aiWhy(sv: Server): string | null {
     if (sv.loc.t !== 'rack') return 'not_racked';
     if (sv.pw !== 'on') return 'off';
-    if (sv.job || !sv.os || !sv.raid || sv.lost) return 'setup';
+    if (sv.job || !sv.os || !sv.raid || sv.lost || sv.enc) return 'setup';
     if (!sv.gpus.length) return 'no_gpu';
     return null;
   }
@@ -1978,18 +2125,47 @@ export class Sim {
     const nodes: Record<string, AiNode> = {};
     const hot = (sv: Server) => (sv.temp >= C.T_THROTTLE ? 0.6 : 1);
     this.aiLoad.clear();
-    // Training: every card that holds the whole model works on the run.
+    // Training: each card works on the first job it can hold - customers' jobs by deadline, then the own run.
     const run = ai.run;
-    let tf = 0;
+    const jobs = [...ai.jobs].sort((a, b) => (a.due ?? 0) - (b.due ?? 0));
+    const tasks: { vram: number; tf: number; job?: (typeof jobs)[number] }[] = jobs.map((j) => ({ vram: j.vram, tf: 0, job: j }));
+    const own = run ? { vram: aiVersion(run.v).vram, tf: 0 } : null;
+    if (own) tasks.push(own);
     for (const sv of Object.values(s.servers)) {
       if (sv.svc !== 'train') continue;
-      let why = this.aiWhy(sv) ?? (run ? null : 'idle');
-      const t = why || !run ? 0 : trainTf(sv, run.v) * hot(sv);
+      let why = this.aiWhy(sv) ?? (tasks.length ? null : 'idle');
+      let t = 0;
+      if (!why) for (const g of liveGpus(sv)) { const task = tasks.find((x) => g.vram >= x.vram); if (task) { task.tf += g.tf * hot(sv); t += g.tf * hot(sv); } }
       if (!why && !t) why = 'vram';
       nodes[sv.id] = why ? { k: 'train', i: 0, u: 0, tf: 0, why } : { k: 'train', i: 0, u: 0, tf: Math.round(t) };
-      if (t) { tf += t; this.aiLoad.set(sv.id, 1); }
+      if (t) this.aiLoad.set(sv.id, 1);
     }
+    const tf = own?.tf ?? 0;
     ai.tf = Math.round(tf);
+    for (const task of tasks) {
+      const j = task.job;
+      if (!j) continue;
+      j.tf = Math.round(task.tf);
+      j.done = Math.min(j.need, Math.round(j.done + task.tf * dt));
+      if (j.done >= j.need) {
+        s.money += j.pay; s.ledger.inc += j.pay; s.stats.earned += j.pay;
+        ai.jobs.splice(ai.jobs.indexOf(j), 1);
+        this.toast('t.jobDone', 'good', { c: j.cust, n: j.pay });
+        this.sfx('cash');
+      } else if (s.time >= (j.due ?? 0)) {
+        const pen = Math.round(j.pay * 0.25);
+        this.spend(pen, 'pen');
+        s.rep = Math.max(0, s.rep - 2);
+        ai.jobs.splice(ai.jobs.indexOf(j), 1);
+        this.toast('t.jobLate', 'bad', { c: j.cust, n: pen });
+      }
+    }
+    // New customer jobs now and then, once the data center can train; offers stay open half a day.
+    ai.offers = ai.offers.filter((o) => s.time < o.exp);
+    if (this.has('ai') && s.mode !== 'tutorial' && s.time >= ai.nextJob) {
+      ai.nextJob = s.time + Math.round((1 + rnd(s)) * C.DAY);
+      if (ai.offers.length < 2) { const o = makeTrainJob(s, this.nid('j')); ai.offers.push(o); this.toast('t.jobNew', 'info', { c: o.cust }); }
+    }
     if (run) {
       const need = aiVersion(run.v).need;
       run.done = Math.min(need, Math.round(run.done + tf * dt));
@@ -2041,6 +2217,55 @@ export class Sim {
     }
     ai.cap = Math.round(cap); ai.inst = inst; ai.inc = r1(hourly); ai.nodes = nodes;
     if (served >= 5000) this.ach('ai-crowd');
+  }
+
+  // ---------------------------------------------------------------- customer rushes and tenders
+
+  private stepEvents() {
+    const s = this.s;
+    if (s.mode === 'tutorial') return;
+    const career = s.mode === 'career';
+    // Rushes: announced a day ahead, a toast when they start and a summary when they end.
+    if (s.time >= s.nextEvent) {
+      s.nextEvent = s.time + Math.round((2 + rnd(s)) * C.DAY);
+      if (!career || s.stage >= C.EVENT_STAGE) {
+        const e = makeEvent(s, this.nid('e'));
+        if (e) { s.events.push(e); this.toast('t.rushAnnounced', 'info', { k: e.k, t: Math.round((e.at - s.time) / 60) }); }
+      }
+    }
+    for (const e of s.events) {
+      const key = 'rush:' + e.id;
+      if (s.time >= e.at && s.time < e.until && !this.warned.has(key)) { this.warned.add(key); this.toast('t.rushStart', 'info', { k: e.k }); this.sfx('offer'); }
+    }
+    for (const e of s.events.filter((x) => s.time >= x.until)) {
+      this.toast('t.rushEnd', e.earned > 0 ? 'good' : 'info', { k: e.k, n: Math.round(e.earned) });
+      s.events.splice(s.events.indexOf(e), 1);
+    }
+    // Tenders: one now and then; open for a day; once accepted, a bonus if all servers run in time.
+    if (s.time >= s.nextTender) {
+      s.nextTender = s.time + Math.round((2.5 + rnd(s) * 1.5) * C.DAY);
+      if ((!career || s.stage >= C.TENDER_STAGE) && !Object.values(s.tenders).some((x) => !x.contracts)) {
+        const tn = makeTender(s, this.nid('n'));
+        if (tn) { s.tenders[tn.id] = tn; this.toast('t.tenderNew', 'info', { c: tn.cust, n: tn.n }); this.sfx('offer'); }
+      }
+    }
+    for (const tn of Object.values(s.tenders)) {
+      if (!tn.contracts) { if (s.time >= tn.exp) delete s.tenders[tn.id]; continue; }
+      const live = tn.contracts.filter((id) => s.contracts[id]);
+      if (!live.length) { delete s.tenders[tn.id]; continue; }
+      if (tn.done) continue;
+      if (live.length === tn.n && live.every((id) => s.contracts[id].up)) {
+        tn.done = true;
+        s.money += tn.bonus; s.ledger.inc += tn.bonus; s.stats.earned += tn.bonus;
+        s.rep = Math.min(100, s.rep + 3);
+        this.toast('t.tenderDone', 'good', { c: tn.cust, n: tn.bonus });
+        this.sfx('good');
+        this.emit({ e: 'save' });
+      } else if (s.time >= (tn.due ?? 0)) {
+        tn.done = true;
+        this.toast('t.tenderLate', 'warn', { c: tn.cust });
+      }
+    }
   }
 
   // ---------------------------------------------------------------- offers, career, achievements

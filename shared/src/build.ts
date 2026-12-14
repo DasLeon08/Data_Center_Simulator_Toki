@@ -59,7 +59,7 @@ export interface Specs {
   bays: number;
   bayUsed: number;
   nvmeUsed: number;
-  /** Graphics cards: how many, how many fit, their memory (GB) and compute (TFLOPS) together. */
+  /** Working graphics cards: how many, how many fit, their memory (GB) and compute (TFLOPS) together. */
   gpus: number;
   gpuSlots: number;
   vram: number;
@@ -99,6 +99,7 @@ export function specs(sv: Server): Specs {
   const rams = sv.ram.map((r) => partOf(r, 'ram')!).filter(Boolean);
   const disks = sv.disks.map((d) => partOf(d.p, 'disk')!).filter(Boolean);
   const gpus = (sv.gpus ?? []).map((g) => partOf(g, 'gpu')!).filter(Boolean);
+  const live = liveGpus(sv);
   const sizes = disks.map((d) => d.tb);
   const info = sv.raid ? raidInfo(sv.raid, sizes) : null;
   let peak = (cs?.watts ?? 0) + (partOf(sv.mb, 'mb')?.watts ?? 0) + (partOf(sv.nic, 'nic')?.watts ?? 0);
@@ -118,10 +119,10 @@ export function specs(sv: Server): Specs {
     bays: cs?.bays ?? 0,
     bayUsed: disks.filter((d) => d.dtype !== 'nvme').length,
     nvmeUsed: disks.filter((d) => d.dtype === 'nvme').length,
-    gpus: gpus.length,
+    gpus: live.length,
     gpuSlots: gpuSlots(sv),
-    vram: gpus.reduce((a, g) => a + g.vram, 0),
-    tf: gpus.reduce((a, g) => a + g.tf, 0),
+    vram: live.reduce((a, g) => a + g.vram, 0),
+    tf: live.reduce((a, g) => a + g.tf, 0),
   };
 }
 
@@ -188,11 +189,12 @@ export function unmet(sv: Server, req: Req): string[] {
   if (req.tier && sp.tier < req.tier) out.push('tier');
   if (req.tol && sp.tol < req.tol) out.push('tol');
   if (req.nic && sp.nic < req.nic) out.push('nic');
+  if (req.gpus && liveGpus(sv).filter((g) => g.vram >= (req.vram ?? 0)).length < req.gpus) out.push(req.vram && sp.gpus >= req.gpus ? 'vram' : 'gpus');
   return out;
 }
 
 /** Resources the contracts of one server share; everything else each contract needs on its own. */
-export const SHARED = ['cores', 'ram', 'tb'] as const;
+export const SHARED = ['cores', 'ram', 'tb', 'gpus'] as const;
 
 /**
  * What keeps a server from serving a contract next to `others`, the contracts it serves already: first what the
@@ -213,7 +215,7 @@ export function unmetShared(sv: Server, req: Req, others: Req[]): string[] {
 export function sharedUse(sv: Server, reqs: Req[]): Record<(typeof SHARED)[number], { used: number; has: number }> {
   const sp = specs(sv);
   const use = (k: (typeof SHARED)[number]) => ({ used: reqs.reduce((a, r) => a + (r[k] ?? 0), 0), has: sp[k] });
-  return { cores: use('cores'), ram: use('ram'), tb: use('tb') };
+  return { cores: use('cores'), ram: use('ram'), tb: use('tb'), gpus: use('gpus') };
 }
 
 /** Electrical draw in watts for a load between 0 and 1. */
@@ -241,7 +243,7 @@ export function unlocked(done: string[]): Part[] {
   return Object.values(PARTS).filter((p) => !p.research || done.includes(p.research));
 }
 
-export interface RefBuild { case: string; mb: string; cpu: string; cpus: number; ram: string; rams: number; disk: string; disks: number; raid: RaidLevel; nic: string; psu: string; price: number }
+export interface RefBuild { case: string; mb: string; cpu: string; cpus: number; ram: string; rams: number; disk: string; disks: number; raid: RaidLevel; nic: string; psu: string; price: number; gpu?: string; gpuN?: number }
 
 /** Cheapest reference build that satisfies the requirement with the researched parts, or null. */
 export function referenceBuild(req: Req, done: string[]): RefBuild | null {
@@ -283,12 +285,20 @@ export function referenceBuild(req: Req, done: string[]): RefBuild | null {
     }
     if (!disk) continue;
     const nic = nics[0];
-    const peak = cs.watts + mb.watts + cpu.watts + ram.watts + disk.watts + nic.watts;
+    // GPU cloud: the cheapest card with enough memory, as many as asked, if board and case take them.
+    let gpu: { id: string; n: number; price: number; watts: number } | null = null;
+    if (req.gpus) {
+      if (Math.min(mb.gpuSlots ?? 0, cs.u) < req.gpus) continue;
+      const g = of('gpu').filter((x) => x.vram >= (req.vram ?? 0)).sort((a, b) => a.price - b.price)[0];
+      if (!g) continue;
+      gpu = { id: g.id, n: req.gpus, price: g.price * req.gpus, watts: g.watts * req.gpus };
+    }
+    const peak = cs.watts + mb.watts + cpu.watts + ram.watts + disk.watts + nic.watts + (gpu?.watts ?? 0);
     const psu = of('psu').filter((p) => p.cap >= peak).sort((a, b) => a.price - b.price)[0];
     if (!psu) continue;
-    const price = cs.price + mb.price + cpu.price + ram.price + disk.price + nic.price + psu.price;
+    const price = cs.price + mb.price + cpu.price + ram.price + disk.price + nic.price + psu.price + (gpu?.price ?? 0);
     if (!best || price < best.price) {
-      best = { case: cs.id, mb: mb.id, cpu: cpu.id, cpus: cpu.n, ram: ram.id, rams: ram.n, disk: disk.id, disks: disk.n, raid: disk.raid, nic: nic.id, psu: psu.id, price };
+      best = { case: cs.id, mb: mb.id, cpu: cpu.id, cpus: cpu.n, ram: ram.id, rams: ram.n, disk: disk.id, disks: disk.n, raid: disk.raid, nic: nic.id, psu: psu.id, price, ...(gpu ? { gpu: gpu.id, gpuN: gpu.n } : {}) };
     }
   }
   return best;
