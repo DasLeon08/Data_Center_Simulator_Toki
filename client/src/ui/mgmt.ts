@@ -701,6 +701,11 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
           const p = state === 'now' ? goalProgress(s, g) : { cur: 0, need: 'n' in g ? g.n : 1, done: false };
           card.appendChild(h('div', { class: 'goal' + (p.done ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, goalText(g)), h('span', { class: 'n' }, state === 'now' ? fmtNum(p.cur) + ' / ' + fmtNum(p.need) : fmtNum(p.need)),
             state === 'now' ? h('div', { class: 'bar' }, h('i', { style: `width:${Math.round((p.done ? 1 : Math.min(1, p.cur / Math.max(1, p.need))) * 100)}%` })) : null));
+          // An attack or a power cut for the goal is sure to come: say when, or that it is under way.
+          if (state === 'now' && !p.done && (g.k === 'ddosOk' || g.k === 'outOk')) {
+            const k = g.k === 'ddosOk' ? 'ddos' : 'outage', inc = Object.values(s.incidents).find((x) => x.k === k);
+            card.appendChild(h('div', { class: 'small ' + (inc ? 'warn' : 'dim') }, inc ? t('goal.faultNow.' + k) : s.goalAt !== undefined ? t('goal.faultSoon.' + k, { t: fmtDur(Math.max(0, s.goalAt - s.time)) }) : t('goal.faultWait')));
+          }
         }
         const news: string[] = [];
         if (st.room) news.push(t('room.' + st.room));

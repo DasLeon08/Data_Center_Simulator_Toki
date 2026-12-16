@@ -235,6 +235,8 @@ export const C = {
   HEAT_PRICE: [0.25, 0.05, 0.25, 0.6],
   HEAT_SALE_PRICE: 8000,
   MANAGER_PRICE: 6000,
+  /** Minutes until the attack or power cut a career goal needs is announced (after reaching the stage, and after a try). */
+  GOAL_FAULT_WAIT: 90,
   /** Customer rushes and tenders start with this career stage. */
   EVENT_STAGE: 6,
   TENDER_STAGE: 7,

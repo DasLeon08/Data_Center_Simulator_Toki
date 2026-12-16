@@ -6,12 +6,13 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "update_title": "DDoS goal fixed",
   "notes": [
-    "A DDoS attack now counts as survived when the attacked customer keeps its SLA; trouble elsewhere no longer spoils it",
-    "While the career needs an attack or a power cut, the next one comes much sooner",
-    "The message at the end of an attack says why it did not count"
+    "From career stage 9 a DDoS attack is sure to come soon (and again after a failed try); the career page says when",
+    "The traffic filter can be booked during the warning already",
+    "Throttling the attacked server now keeps the customer within its SLA",
+    "Only the attacked customer counts for surviving an attack"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Sim, newGame } from '../src/index';
+import { C, Sim, newGame } from '../src/index';
 import { setup } from './helpers';
 
 describe('DDoS attacks', () => {
@@ -39,21 +39,50 @@ describe('DDoS attacks', () => {
     expect(t.toasts()).toContain('i.ddosOverHurt');
   });
 
-  it('come again soon while a career goal needs one, even with a broken cooling unit waiting for repair', () => {
-    const s = newGame({ mode: 'career', diff: 2, seed: 3 });
-    const sim = new Sim(s);
-    sim.addPlayer('p1', 'P');
-    s.stage = 9;
-    for (const k of ['disk', 'psu', 'fan', 'cooling', 'outage', 'ddos', 'thief', 'ransom']) s.ach.push('seen:' + k);
-    // A running web contract on a running server, and a cooling unit that failed and was never repaired.
-    s.contracts.k1 = { id: 'k1', cust: 'X', req: { svc: 'web' }, sla: 0.99, pay: 10, days: 9, traffic: 5, tier: 1, start: 0, end: 1e9, server: null, server2: null, grace: 0, D: 0, breach: false, earned: 0, ddos: 1, up: true };
-    s.rooms.closet.coolBad = 2;
-    s.incidents.c1 = { id: 'c1', k: 'cooling', target: 'closet', n: 0, at: 0, until: 0, ph: 1, scrub: false, hurt: false };
-    const kinds: string[] = [];
-    for (let i = 0; i < 40; i++) {
-      const k = (sim as unknown as { chooseIncident(): string | null }).chooseIncident();
-      if (k) kinds.push(k);
-    }
-    expect(kinds.filter((k) => k === 'ddos').length).toBeGreaterThan(10);
+  it('are sure to come on stage 9, even while another major fault runs, and again after a failed try', () => {
+    const t = setup({ capital: 100000, diff: 2 });
+    const id = t.server({}, 'raid1', 'storage', 1);
+    const k1 = t.contract(id, { traffic: 5 });
+    t.run(3);
+    const s = t.s, sim = t.sim;
+    s.mode = 'career'; s.stage = 9; s.nextInc = 1e9;
+    // A heat wave already takes the slot for major faults.
+    s.incidents.h1 = { id: 'h1', k: 'heat', target: 'weather', n: 0, at: 0, until: 1e9, ph: 1, scrub: false, hurt: false };
+    const run = (m: number) => { for (let t = 0; t < m; t += 0.5) sim.step(0.5); };
+    run(C.GOAL_FAULT_WAIT + 2);
+    const first = Object.values(s.incidents).find((i) => i.k === 'ddos')!;
+    expect(first).toBeDefined();
+    expect(first.target).toBe(k1);
+    // It ends spoiled; the next one comes about a goal wait later.
+    first.hurt = true;
+    run(first.until - s.time + 2);
+    expect(Object.values(s.incidents).some((i) => i.k === 'ddos')).toBe(false);
+    run(C.GOAL_FAULT_WAIT + 2);
+    expect(Object.values(s.incidents).some((i) => i.k === 'ddos')).toBe(true);
+  });
+
+  it('are survived by throttling the attacked server, and only the attacked customer counts', () => {
+    const t = setup({ capital: 100000 });
+    const a = t.server({}, 'raid1', 'web', 1), b = t.server({}, 'raid1', 'web', 2);
+    const target = t.contract(a, { traffic: 60, sla: 0.999 }), other = t.contract(b, { traffic: 60, sla: 0.9999 });
+    t.run(3);
+    const inc = t.sim.spawnIncident('ddos', target, 2)!;
+    t.run(3);
+    t.cmd({ c: 'throttle', server: a, on: true });
+    t.run(inc.until - t.s.time + 2);
+    expect(t.s.contracts[target].breach).toBe(false);
+    expect(t.s.stats.ddosOk).toBe(1);
+    expect(other).toBeDefined();
+  });
+
+  it('can be filtered already during the warning', () => {
+    const t = setup({ capital: 100000 });
+    const a = t.server();
+    const target = t.contract(a, { traffic: 60, sla: 0.999 });
+    t.run(3);
+    const inc = t.sim.spawnIncident('ddos', target, 20)!;
+    expect(t.cmd({ c: 'ddos', a: 'scrub' })).toBe(true);
+    t.run(inc.until - t.s.time + 2);
+    expect(t.s.stats.ddosOk).toBe(1);
   });
 });

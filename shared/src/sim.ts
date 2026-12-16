@@ -1491,7 +1491,9 @@ export class Sim {
         if (rush) rush.earned = r2(rush.earned + ((hourly - base) * dt) / 60);
         rate += hourly;
       }
-      if (s.time >= c.grace && !(rushing && q >= 0.5)) c.D += (q >= 0.9 ? 0 : 1 - q) * dt;
+      // A throttled server under attack serves its customer slowly on purpose: that keeps the SLA, it only pays less.
+      const shielded = c.ddos > 1 && [c.server, c.server2].some((id) => id && s.servers[id]?.thr);
+      if (s.time >= c.grace && !((rushing || shielded) && q >= 0.5)) c.D += (q >= 0.9 ? 0 : 1 - q) * dt;
       c.D = Math.round(c.D * decay * 1000) / 1000;
       const budget = slaBudget(c.sla);
       const breach = c.D > budget;
@@ -1544,8 +1546,7 @@ export class Sim {
    * sat behind a congested link. A broken disk elsewhere does not count.
    */
   private hurtDdos(c: Contract) {
-    const congested = [c.server, c.server2].some((id) => id && (this.s.servers[id]?.nf ?? 1) < 0.9);
-    for (const inc of Object.values(this.s.incidents)) if (inc.k === 'ddos' && inc.ph === 1 && (inc.target === c.id || congested)) inc.hurt = true;
+    for (const inc of Object.values(this.s.incidents)) if (inc.k === 'ddos' && inc.ph === 1 && inc.target === c.id) inc.hurt = true;
   }
 
   private stepCosts(dt: number) {
@@ -1645,6 +1646,7 @@ export class Sim {
       if (inc.ph === 0) { if (s.time >= inc.at) this.activate(inc); }
       else this.runIncident(inc);
     }
+    this.goalFaults();
     if (s.diff === 0 || s.mode === 'tutorial' || s.time < s.nextInc) return;
     const serving = Object.values(s.contracts).some((c) => c.up);
     if (!serving) { s.nextInc = s.time + 120; return; }
@@ -1656,6 +1658,22 @@ export class Sim {
     const base = s.diff === 1 ? 800 : s.diff === 3 ? 380 : 560;
     const stageF = 1.3 - 0.75 * Math.min(1, Math.max(0, (st - 2) / 14));
     s.nextInc = Math.round(s.time + base * stageF * (0.7 + rnd(s) * 0.6));
+  }
+
+  /**
+   * A career goal that needs a DDoS attack or a power cut to get through does not wait for chance: one is announced
+   * soon after the stage is reached, and again soon after every try, whatever else is going on.
+   */
+  private goalFaults() {
+    const s = this.s;
+    if (s.mode !== 'career' || s.stage > LAST_STAGE) { s.goalAt = undefined; return; }
+    const need = STAGES[s.stage - 1].goals.find((g) => (g.k === 'ddosOk' || g.k === 'outOk') && !goalProgress(s, g).done);
+    const k: IncidentKind | null = need ? (need.k === 'ddosOk' ? 'ddos' : 'outage') : null;
+    if (!k || Object.values(s.incidents).some((i) => i.k === k)) { s.goalAt = undefined; return; }
+    if (s.goalAt === undefined) { s.goalAt = s.time + C.GOAL_FAULT_WAIT; return; }
+    if (s.time < s.goalAt) return;
+    // Without a running contract there is nothing to attack yet: try again in a minute.
+    s.goalAt = this.spawnIncident(k) ? undefined : s.time + 60;
   }
 
   private targetsFor(k: IncidentKind): string[] {
@@ -1676,7 +1694,8 @@ export class Sim {
         return busy.size || s.intruder || !stock ? [] : SITE_IDS.filter((id) => (id === 'hq' || hasSite2(s)) && !s.security.access[id]);
       }
       case 'cooling': return Object.values(s.rooms).filter((r) => r.owned && r.coolBad === 0 && r.heat > 0 && !busy.has(r.id)).map((r) => r.id);
-      case 'ddos': return Object.values(s.contracts).filter((c) => c.up && c.req.svc !== 'backup' && c.req.svc !== 'storage' && !busy.has(c.id)).map((c) => c.id);
+      // A healthy running contract that lasts beyond the attack (warning and attack take at most eight minutes).
+      case 'ddos': return Object.values(s.contracts).filter((c) => c.up && !c.breach && c.end - s.time > 600 && !busy.has(c.id)).map((c) => c.id);
     }
   }
 
@@ -1692,11 +1711,6 @@ export class Sim {
     const options = faultsEnabled(s).filter((k) => (major(k) ? majors < 1 + hard : minors < 2 + hard) && this.targetsFor(k).length > 0);
     // Hardware faults come as often as the parts in use are unreliable: enterprise parts make them rarer.
     for (const k of ['disk', 'psu', 'gpu'] as const) if (options.includes(k)) weights[k] *= this.avgRel(k);
-    // A career goal that needs an attack or an outage to get through: another chance comes soon, not by luck.
-    if (s.mode === 'career' && s.stage <= LAST_STAGE) for (const g of STAGES[s.stage - 1].goals) {
-      if (g.k === 'ddosOk' && !goalProgress(s, g).done) weights.ddos *= 8;
-      if (g.k === 'outOk' && !goalProgress(s, g).done) weights.outage *= 8;
-    }
     if (!options.length) return null;
     const fresh = options.find((k) => !s.ach.includes('seen:' + k));
     if (fresh) return fresh;

@@ -509,6 +509,8 @@ export interface SimState {
   nextTender: number;
   nextInc: number;
   nextOffer: number;
+  /** When the career needs an attack or a power cut for its goal: the time the next one is sure to be announced. */
+  goalAt?: number;
   /** Hourly income currently earned (for display and goals). */
   rate: number;
   rooms: Record<string, RoomState>;

@@ -33,7 +33,8 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
       else if (inc.k === 'fiber') out.push({ lvl: 'warn', text: t('al.warn.fiber', { t: left }), hint: t(s.infra.fiber2 ? 'fx.fiberWarn2' : 'fx.fiberWarn') });
       else if (inc.k === 'cooling') out.push({ lvl: 'warn', text: t('al.warn.cooling', { room: t('room.' + inc.target), t: left }), hint: t('fx.coolWarn'),
         action: btn(t('a.service', { n: fmtMoney(C.REPAIR_COST) }), () => send({ c: 'repair', room: inc.target as never }), { cls: 'small primary' }) });
-      else if (inc.k === 'ddos') out.push({ lvl: 'warn', text: t('al.warn.ddos', { c: s.contracts[inc.target]?.cust ?? '', t: left }), hint: t('fx.ddosWarn') });
+      else if (inc.k === 'ddos') out.push({ lvl: 'warn', text: t('al.warn.ddos', { c: s.contracts[inc.target]?.cust ?? '', t: left }), hint: inc.scrub || s.infra.ddosSub ? t('fx.ddosReady') : t('fx.ddosWarn'),
+        action: inc.scrub || s.infra.ddosSub ? undefined : btn(t('dev.scrub', { n: fmtMoney(C.SCRUB_PRICE) }), () => send({ c: 'ddos', a: 'scrub' }), { cls: 'small primary', disabled: C.SCRUB_PRICE > s.money }) });
     } else if (inc.k === 'outage') {
       const site = inc.target as SiteId, pw = s.power[site];
       if (!pw) continue;
