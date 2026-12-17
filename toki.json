@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "5.0",
-  "update_title": "A rival",
+  "version": "5.1",
+  "update_title": "More life",
   "notes": [
-    "A rival data center company grows alongside you",
-    "Lead the market for better offers; its outages send customers your way",
-    "The race can be switched off in the tablet"
+    "An office cat, a janitor and visitor groups with a guide",
+    "Windows show the sky of the game's hour, from sunrise to starry night",
+    "All cosmetic; can be switched off in the settings"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

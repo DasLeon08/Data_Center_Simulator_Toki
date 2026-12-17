@@ -60,6 +60,28 @@ function northFace(g: G, r: RoomDef, x0: number, x1: number, tall: boolean, rnd:
   R(g, PAL.base, X0, y + 6, w, WALL_IN - 6); R(g, PAL.baseLo, X0, y + WALL_IN - 1, w, 1);
 }
 
+/** The colour of the sky at a minute of the game's day: night, dawn, day, dusk. */
+const SKY: [number, number[]][] = [[0, [11, 21, 48]], [5, [11, 21, 48]], [6.2, [245, 158, 107]], [8, [124, 196, 240]], [17, [124, 196, 240]], [18.8, [240, 138, 75]], [20.3, [42, 35, 80]], [21.5, [11, 21, 48]], [24, [11, 21, 48]]];
+export function skyAt(min: number): number[] {
+  const h = (min % 1440) / 60;
+  for (let i = 1; i < SKY.length; i++) {
+    const [h1, c1] = SKY[i];
+    if (h > h1) continue;
+    const [h0, c0] = SKY[i - 1], k = (h - h0) / Math.max(0.001, h1 - h0);
+    return c0.map((v, j) => Math.round(v + (c1[j] - v) * k));
+  }
+  return SKY[0][1];
+}
+/** A window in a tall wall: a steel frame, the sky behind it, a cross bar; stars at night. */
+function skyWindow(g: G, x: number, y: number, min: number) {
+  const [r, gr, b] = skyAt(min), night = r + gr + b < 120;
+  R(g, PAL.steelDk, x, y, 26, 16);
+  R(g, `rgb(${r},${gr},${b})`, x + 2, y + 2, 22, 12);
+  R(g, `rgb(${Math.min(255, r + 30)},${Math.min(255, gr + 30)},${Math.min(255, b + 30)})`, x + 2, y + 2, 22, 2);
+  if (night) { R(g, '#e5e7eb', x + 6, y + 5); R(g, '#e5e7eb', x + 17, y + 8); R(g, '#9ca3af', x + 11, y + 4); }
+  R(g, PAL.steelDk, x + 12, y + 2, 2, 12); R(g, PAL.steelDk, x + 2, y + 7, 22, 1);
+}
+
 /** The top of a wall as seen from above, with a light edge. */
 function wallTop(g: G, x: number, y: number, w: number, h: number) {
   if (w <= 0 || h <= 0) return;
@@ -133,6 +155,17 @@ export class Scene {
     for (const r of rooms) this.markings(g, r);
     if (owned('closet')) this.rampZone(g);
     for (const r of rooms) for (const seg of northSegs(r, owned)) northFace(g, r, seg.x0, seg.x1, seg.tall, rnd);
+    // Windows in the tall outer walls (not in the parts closet, not under water): they show the sky of the game's hour.
+    const wins: { x: number; y: number }[] = [];
+    for (const r of rooms) {
+      if (r.id === 'closet' || r.water || r.office) continue;
+      for (const seg of northSegs(r, owned)) {
+        if (!seg.tall) continue;
+        const X0 = wx(seg.x0), X1 = wx(seg.x1), y = wy(r.z0) - WALL_UP + 9;
+        for (let x = X0 + 56; x + 26 < X1 - 30; x += 160) wins.push({ x, y });
+      }
+    }
+    if (wins.length) this.props.push({ sortY: 0, draw: (g2, st) => { if (settings.life) for (const w of wins) skyWindow(g2, w.x, w.y, st.time); } });
     for (const r of rooms) this.tops(g, r, owned);
     for (const d of DOORS) if (owned(d.a) || owned(d.b)) this.door(g, d, owned);
     for (const r of rooms) this.signs(g, r);

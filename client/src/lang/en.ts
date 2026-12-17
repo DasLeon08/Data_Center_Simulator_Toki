@@ -1616,4 +1616,5 @@ export const en: Record<string, string> = {
   't.rival.ad': '{co} starts an ad campaign.',
   'hl.rival': 'Competition',
   'hld.rival': 'Another data center grows alongside you. The tablet shows the comparison under «Company». Whoever earns more per hour leads the market: new offers then pay 5 % more. When the rival has an outage, two of its customers want to switch to you and pay 20 % more. When it cuts prices, a better reputation protects you. The race can be switched off there too.',
+  'set.life': 'Life in the data center (cat, visitors, daylight)',
 };

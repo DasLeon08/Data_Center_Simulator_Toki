@@ -1626,4 +1626,5 @@ export const de: Record<string, string> = {
   't.rival.ad': '{co} startet eine Werbekampagne.',
   'hl.rival': 'Konkurrenz',
   'hld.rival': 'Ein anderes Rechenzentrum wächst mit dir. Im Tablet unter «Firma» siehst du den Vergleich. Wer pro Stunde mehr einnimmt, ist Marktführer: dann zahlen neue Angebote 5 % mehr. Hat die Konkurrenz einen Ausfall, wollen zwei ihrer Kunden zu dir wechseln und zahlen 20 % mehr. Senkt sie die Preise, schützt dich ein besserer Ruf. Das Rennen lässt sich dort auch ausschalten.',
+  'set.life': 'Leben im RZ (Katze, Besucher, Tageslicht)',
 };

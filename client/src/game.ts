@@ -378,6 +378,8 @@ export class Game {
         this.ui.toast(this.formatToast(ev.key, ev.p), ev.lvl);
         // Something needs attention: the time-lapse stops, so nothing runs away while the player looks.
         if (ev.lvl === 'bad' || (ev.lvl === 'warn' && !calmWarn(ev.key, this.session?.state))) this.slowDown();
+        // A press tour: the visitors come at once.
+        if (ev.key === 't.decYes' && ev.p?.k === 'press' && this.session) this.gfx.view.life.visit(this.session.state);
         break;
       case 'sfx': {
         const d = ev.x === undefined ? 0 : Math.hypot(ev.x - this.player.x, (ev.z ?? 0) - this.player.z);

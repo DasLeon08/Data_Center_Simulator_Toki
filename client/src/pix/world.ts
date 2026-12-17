@@ -5,6 +5,8 @@ import { R, dashRect, line, makeCanvas, tag, type G, type Rect } from './draw';
 import { BENCH, BENCH_LIFT, RACK_H, RACK_W, ROUTER, fiberRect, crateRect, partRect, rackLabel, rackRect, serverRect, slotRect, wx, wy } from './geo';
 import { LED, PAL, PLAYER_COLORS, cableColor, idHash } from './pal';
 import type { Prop } from './scene';
+import { Life } from './life';
+import { settings } from '../settings';
 import { BOT_H, TECH_H, arrow, carried, crate, handAt, looseServer, part, qpu, rack, robot, technician, type Carry, type Facing, type RackDevice, type RackLook } from './sprites';
 
 /** The local player as the picture needs it. */
@@ -35,6 +37,8 @@ const facingOf = (yaw: number): Facing => {
 };
 
 export class WorldView {
+  /** The cat, the janitor and the visitors (only in this browser, see life.ts). */
+  life = new Life();
   private racks = new Map<string, RackPic>();
   private things: Thing[] = [];
   private slots: Rect[] = [];
@@ -157,6 +161,7 @@ export class WorldView {
 
   /** Per-frame work: the other players glide to where the game says they are, and walk while they do. */
   frame(s: SimState, me: string, dt: number) {
+    if (settings.life) this.life.update(s, dt);
     const k = 1 - Math.exp(-dt * 12);
     for (const p of Object.values(s.players)) {
       if (p.id === me) continue;
@@ -250,6 +255,7 @@ export class WorldView {
       if (p.id === meId && me) person(p.id, me.x, me.z, me.facing, me.step, p.col);
       else if (p.on) { const av = this.avatars.get(p.id); if (av) person(p.id, av.x, av.z, av.facing, av.step, p.col); }
     }
+    if (settings.life) for (const it of this.life.items(g)) list.push(it);
     list.sort((a, b) => a[0] - b[0]);
     for (const [, f] of list) f();
 

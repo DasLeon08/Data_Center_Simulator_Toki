@@ -86,6 +86,16 @@ export class Gfx {
     g.translate(-cx, -cy);
     this.view.draw(g, s, meId, me, this.scene.props, now, { x: cx, y: cy, w: this.W, h: this.H });
     g.restore();
+    // Night: the hall gets a little darker and bluer (with the life setting); the server lights stay bright.
+    if (settings.life) {
+      const h = (s.time % 1440) / 60, n = h >= 21 || h < 5 ? 1 : h >= 19 ? (h - 19) / 2 : h < 7 ? (7 - h) / 2 : 0;
+      if (n > 0.01) {
+        g.globalCompositeOperation = 'multiply';
+        g.fillStyle = `rgb(${Math.round(255 - 46 * n)},${Math.round(255 - 38 * n)},${Math.round(255 - 10 * n)})`;
+        g.fillRect(0, 0, this.W, this.H);
+        g.globalCompositeOperation = 'source-over';
+      }
+    }
     if (this.mood < 0.999) {
       // Emergency light: everything dims towards a dark red.
       const m = this.mood, mix = (a: number) => Math.round(a + (255 - a) * m);

@@ -12,13 +12,15 @@ export interface Settings {
   lastSlot: number;
   /** Decision cards in the HUD; when off they run out unanswered, which costs nothing. */
   decisions: boolean;
+  /** The cat, the janitor, visitors and daylight through the windows. */
+  life: boolean;
 }
 
 const KEY = 'dcs.settings';
 
 function defaults(): Settings {
   const nav = (navigator.language || 'en').toLowerCase();
-  return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, name: '', fps: false, tutorialSeen: false, lastSlot: -1, decisions: true };
+  return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, name: '', fps: false, tutorialSeen: false, lastSlot: -1, decisions: true, life: true };
 }
 
 export const settings: Settings = load();

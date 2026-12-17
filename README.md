@@ -46,6 +46,7 @@ Ab Version 4.7 erscheinen ab und zu Entscheidungs-Karten (Kampagne, Wette, Start
 Ab Version 4.8 bewertet am Ende jeder Saison eine Jury Verfügbarkeit, Effizienz, Grünstrom und Ordnung – mit Medaillen, Pokalen und dem «RZ des Jahres».
 Ab Version 4.9 gibt es im Spätspiel vier Megaprojekte (Unterseekabel, Fusionsreaktor, Satellit, Supercomputer) in je drei Etappen.
 Ab Version 5.0 wächst ein Konkurrent mit: Marktführer bekommen bessere Angebote, nach seinen Ausfällen wechseln Kunden zu dir.
+Ab Version 5.1 leben eine Katze, ein Hausmeister und Besuchergruppen im Hauptsitz, und Fenster zeigen die Tageszeit.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
