@@ -343,6 +343,7 @@ export class Game {
     if (typeof q.ch === 'string') q.ch = t('ch.' + q.ch);
     if (typeof q.k === 'string' && (key === 't.scDone' || key === 't.scFail')) q.k = t('sc.name.' + q.k);
     if (typeof q.k === 'string' && /^t\.dec(New|Gone|Yes|No)$/.test(key)) q.k = t('dec.t.' + q.k);
+    if (typeof q.k === 'string' && /^t\.mega(Start|Stage|Done)$/.test(key)) q.k = t('mega.n.' + q.k);
     if (key === 't.newTitle' && typeof q.k === 'number') q.k = t('title.' + q.k);
     if (key === 't.hired' && typeof q.r === 'string') q.r = t('staff.name.' + q.r) + ' (' + t('staff.' + q.r) + ')';
     if (typeof q.k === 'string' && key.startsWith('t.fair')) q.k = t('kind.' + q.k);

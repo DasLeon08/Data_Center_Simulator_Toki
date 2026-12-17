@@ -1,5 +1,5 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, totalLoad, upsRuntime, type SimState, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, totalLoad, upsRuntime, uplinkMbps, type SimState, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { btn, clear, fmtClock, fmtDur, fmtGameDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import type { Game } from '../game';
@@ -248,7 +248,8 @@ export class Hud {
     let full = 0;
     for (const r of Object.values(s.racks)) full = Math.max(full, r.load / PDU_LEVELS[r.pdu].cap);
     this.setStat('power', fmtWatts(totalLoad(s)), full > 1 ? 'bad' : full > 0.85 ? 'warn' : '', '', full);
-    this.setStat('net', fmtMbps(s.infra.wan), s.infra.wan > up.mbps ? 'bad' : s.infra.wan > up.mbps * 0.85 ? 'warn' : '', fmtMbps(up.mbps), s.infra.wan / up.mbps);
+    const upMbps = uplinkMbps(s);
+    this.setStat('net', fmtMbps(s.infra.wan), s.infra.wan > upMbps ? 'bad' : s.infra.wan > upMbps * 0.85 ? 'warn' : '', fmtMbps(upMbps), s.infra.wan / upMbps);
     if (ses.code) this.setStat('room', ses.code + ' · ' + Object.values(s.players).filter((p) => p.on).length + '/4', ses.status === 'online' ? '' : 'warn');
     // The overview's badge builds the whole fault list: once a second is enough for a number.
     const slow = (this.badgeTick = (this.badgeTick + 1) % 4) === 0;
@@ -381,7 +382,7 @@ export class Hud {
     if (bad) list.push({ text: t('al.down', { n: bad }), lvl: 'bad' });
     // A congested link hurts every contract behind it, so it gets a line of its own.
     const slow = Object.values(s.servers).filter((v) => v.contracts.length && v.online && v.nf < 0.9).length;
-    if (slow) list.push({ text: t(s.infra.wan > UPLINK_LEVELS[s.infra.uplink].mbps ? 'al.wanFull' : 'al.netSlow', { n: slow }), lvl: 'bad' });
+    if (slow) list.push({ text: t(s.infra.wan > uplinkMbps(s) ? 'al.wanFull' : 'al.netSlow', { n: slow }), lvl: 'bad' });
     // A customer rush that is running.
     for (const e of s.events) if (s.time >= e.at && s.time < e.until) list.push({ text: t('al.rush', { k: t('rush.' + e.k), t: fmtDur(e.until - s.time) }), lvl: 'info' });
     // The training run of the own AI: progress, or that it stands still.

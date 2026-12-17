@@ -1,6 +1,7 @@
 // The weather, the seasons and the price of electricity. Pure functions of the game time and state.
 import { C, HYDRO_LEVELS, WIND_LEVELS } from './catalog';
 import { modMul } from './decisions';
+import { fusionW } from './mega';
 import type { Energy, SimState, SiteId } from './types';
 
 /** 0 spring, 1 summer, 2 autumn, 3 winter. */
@@ -64,7 +65,7 @@ export function windNow(time: number): number {
 export function plantPower(s: SimState): number {
   const p = s.plant;
   if (!p) return 0;
-  return (WIND_LEVELS[p.wind]?.kw ?? 0) * 1000 * windNow(s.time) + (HYDRO_LEVELS[p.hydro]?.kw ?? 0) * 1000;
+  return (WIND_LEVELS[p.wind]?.kw ?? 0) * 1000 * windNow(s.time) + (HYDRO_LEVELS[p.hydro]?.kw ?? 0) * 1000 + fusionW(s);
 }
 
 /** The dynamic tariff compared with the fixed price: cheap at night, dear in the evening peak. */

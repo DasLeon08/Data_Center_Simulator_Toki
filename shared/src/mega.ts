@@ -1,0 +1,30 @@
+// Megaprojects: big, expensive late-game projects built in three stages. Every finished stage brings a part of the
+// bonus at once, so the money already works while the next stage is saved for. Nothing can go wrong with them.
+import { UPLINK_LEVELS } from './catalog';
+import type { SimState } from './types';
+
+export type MegaId = 'cable' | 'fusion' | 'satellite' | 'super';
+export interface MegaDef { id: MegaId; cost: number[]; hours: number[] }
+
+export const MEGAS: MegaDef[] = [
+  { id: 'cable', cost: [250_000, 500_000, 900_000], hours: [8, 16, 24] },
+  { id: 'fusion', cost: [400_000, 900_000, 1_800_000], hours: [12, 24, 36] },
+  { id: 'satellite', cost: [300_000, 700_000, 1_400_000], hours: [10, 20, 30] },
+  { id: 'super', cost: [350_000, 800_000, 1_600_000], hours: [10, 20, 30] },
+];
+export const MEGA_BY_ID: Record<string, MegaDef> = Object.fromEntries(MEGAS.map((m) => [m.id, m]));
+export const MEGA_STAGES = 3;
+/** From this career stage (and in every endless game but scenarios and the tutorial). */
+export const MEGA_STAGE = 14;
+
+export const megaOpen = (s: SimState) => !s.scenario && s.mode !== 'tutorial' && (s.mode === 'endless' || s.stage >= MEGA_STAGE);
+/** Finished stages of a project (0–3). */
+export const megaStage = (s: SimState, id: MegaId) => s.mega?.[id]?.stage ?? 0;
+
+/** What every finished stage brings: uplink capacity, megawatts of fusion power, hourly income, faster research and training. */
+export const CABLE_UP = 0.15, FUSION_W = 2_000_000, SAT_PAY = 1500, SUPER_RES = 0.3, SUPER_TRAIN = 0.15;
+
+/** The uplink's capacity with the own submarine cable. */
+export const uplinkMbps = (s: SimState) => UPLINK_LEVELS[s.infra.uplink].mbps * (1 + CABLE_UP * megaStage(s, 'cable'));
+/** The fusion share's power in watts (green, like the other plants). */
+export const fusionW = (s: SimState) => FUSION_W * megaStage(s, 'fusion');

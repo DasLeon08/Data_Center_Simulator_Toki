@@ -19,3 +19,4 @@ export * from './stories';
 export * from './scenarios';
 export * from './decisions';
 export * from './awards';
+export * from './mega';

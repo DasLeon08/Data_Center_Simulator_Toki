@@ -1,10 +1,11 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
-  AI_VERSIONS, awardsOpen, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { awardCard } from './award';
+import { megaCards } from './mega';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
 import { dayProfit, scores } from '../scores';
@@ -143,7 +144,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(h('div', { class: 'gauges' },
       gauge('money', t('hud.money'), fmtMoney(s.money), s.money < 0 ? 'bad' : 'good'), gauge('chart', t('hud.rate'), '+' + fmtNum(s.rate) + '/h', 'good'), gauge('rep', t('hud.rep'), Math.floor(s.rep) + ' %', '', s.rep / 100),
       gauge('server', t('mg.serversOn'), on + ' / ' + servers.length, '', servers.length ? on / servers.length : 0), gauge('power', t('hud.power'), fmtWatts(totalLoad(s))),
-      gauge('net', t('hud.net'), fmtMbps(s.infra.wan), s.infra.wan > up.mbps ? 'bad' : '', s.infra.wan / up.mbps),
+      gauge('net', t('hud.net'), fmtMbps(s.infra.wan), s.infra.wan > uplinkMbps(s) ? 'bad' : '', s.infra.wan / uplinkMbps(s)),
     ));
     const daily = dailyCard(s);
     if (daily) body.append(daily);
@@ -583,7 +584,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     };
     const fb = FIBER_LEVELS[s.infra.fiber], fbN = FIBER_LEVELS[s.infra.fiber + 1];
     body.appendChild(h('div', { class: 'col' },
-      h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('o.router')), h('span', null, fmtMbps(up.mbps) + ' · ' + up.ports + ' Ports')),
+      h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('o.router')), h('span', null, fmtMbps(uplinkMbps(s)) + ' · ' + up.ports + ' Ports')),
         upN ? upgradeButton(s, send, 'uplink', undefined, s.infra.uplink + 1, upN.price, t('dev.uplinkNext', { s: fmtMbps(upN.mbps), p: upN.ports, f: fmtMoney(upN.fee) })) : h('span', { class: 'dim small' }, t('r.max_level'))),
       ...sites.map((site) => upsCard(site)),
       away ? h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('o.fiber')), h('span', null, fmtMbps(fb.mbps) + ' · ' + fb.ports + ' Ports' + (s.infra.fiber2 ? ' · ' + t('dev.fiber2Short') : ''))),
@@ -867,6 +868,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       h('div', { class: 'grow' }, h('h4', null, name), h('span', { class: 'small', style: 'color:' + col }, t('title.' + title)),
         h('div', { class: 'small dim' }, TITLES[title + 1] !== undefined ? t('co.nextTitle', { t: t('title.' + (title + 1)), n: TITLES[title + 1] }) : t('co.topTitle'))))));
     if (awardsOpen(s)) body.appendChild(awardCard(s));
+    if (megaOpen(s)) body.appendChild(megaCards(s, send));
     const inp = h('input', { type: 'text', value: co.name, maxLength: 24, placeholder: t('co.defaultName'), style: 'width:14rem' }) as HTMLInputElement;
     body.appendChild(h('div', { class: 'row', style: 'margin:.5rem 0' }, h('b', null, t('co.name')), inp, btn(t('ui.ok'), () => send({ c: 'company', name: inp.value }), { cls: 'small primary', id: 'co-save' })));
     body.appendChild(h('div', { class: 'row', style: 'margin-bottom:.4rem' }, h('b', null, t('co.color')),

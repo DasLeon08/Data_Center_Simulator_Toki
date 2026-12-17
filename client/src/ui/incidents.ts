@@ -1,5 +1,5 @@
 // Faults in words: what is wrong and what to do about it. Shown in the tablet.
-import { C, REMOTE, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, raidState, upsRuntime, type Cmd, type SimState, type SiteId } from '@dcs/shared';
+import { C, REMOTE, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, raidState, upsRuntime, type Cmd, type SimState, type SiteId, uplinkMbps } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
@@ -61,7 +61,7 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
   }
   const slow = Object.values(s.servers).filter((v) => v.contracts.length && v.online && v.nf < 0.9);
   if (slow.length) {
-    const wan = s.infra.wan > UPLINK_LEVELS[s.infra.uplink].mbps;
+    const wan = s.infra.wan > uplinkMbps(s);
     out.push({ lvl: 'bad', text: t(wan ? 'al.wanFull' : 'al.netSlow', { n: slow.length }), hint: t(wan ? 'fx.wanFull' : 'fx.netSlow', { s: slow.slice(0, 3).map((v) => v.name).join(', ') }) });
   }
   for (const k of Object.values(s.racks)) {

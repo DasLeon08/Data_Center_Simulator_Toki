@@ -628,6 +628,8 @@ export interface SimState {
   /** The jury's notes for the running season, and the awards so far. */
   award: AwardTrack;
   awards: Award[];
+  /** Megaprojects: finished stages, and when the stage being built is done. */
+  mega: Record<string, { stage: number; until: number | null }>;
   /** Shares in a wind farm and a hydro plant (levels). */
   plant: { wind: number; hydro: number };
   /** The last bill for time away (shown under finances). */
@@ -672,6 +674,7 @@ export type Cmd =
   | { c: 'autoAssign'; on: boolean }
   | { c: 'restock'; on?: boolean; part?: string; min?: number }
   | { c: 'decide'; id: string; opt: number }
+  | { c: 'mega'; id: string }
   | { c: 'company'; name?: string; color?: number; logo?: number }
   | { c: 'deco'; room: RoomId; k: DecoKind }
   | { c: 'take'; part: string }
@@ -735,6 +738,7 @@ export type SimEvent =
   | { e: 'stage'; n: number }
   /** A scenario ended: reached (with the game minutes it took) or not. */
   | { e: 'scenario'; id: string; done: boolean; time: number }
+  | { e: 'mega'; id: string; stage: number }
   | { e: 'award'; k: 'season' | 'year'; medal: number; score: number; prize: number; parts?: { up: number; pue: number; green: number; tidy: number } }
   | { e: 'save' };
 

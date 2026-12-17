@@ -1,0 +1,28 @@
+// Megaprojects in the tablet: what each brings, its stages, and the one being built.
+import { MEGAS, MEGA_STAGES, CABLE_UP, FUSION_W, SAT_PAY, SUPER_RES, SUPER_TRAIN, type Cmd, type SimState } from '@dcs/shared';
+import { btn, fmtGameDur, fmtMoney, h } from '../dom';
+import { t } from '../i18n';
+
+/** The bonus a project gives after `n` finished stages. */
+function bonus(id: string, n: number): string {
+  if (id === 'cable') return t('mega.b.cable', { p: Math.round(CABLE_UP * 100 * n) }) + (n >= MEGA_STAGES ? ' ' + t('mega.b.cableIs') : '');
+  if (id === 'fusion') return t('mega.b.fusion', { p: (FUSION_W / 1e6) * n });
+  if (id === 'satellite') return t('mega.b.satellite', { p: fmtMoney(SAT_PAY * n) });
+  return t('mega.b.super', { p: Math.round(SUPER_RES * 100 * n), q: Math.round(SUPER_TRAIN * 100 * n) });
+}
+
+export function megaCards(s: SimState, send: (c: Cmd) => void): HTMLElement {
+  return h('div', { 'data-id': 'mega' }, h('h3', null, t('mega.title')), h('p', { class: 'small dim' }, t('mega.help')),
+    h('div', { class: 'cards' }, MEGAS.map((d) => {
+      const m = s.mega[d.id], st = m?.stage ?? 0, busy = m?.until != null;
+      const pips = h('div', { class: 'pips', title: t('mega.stages', { n: st, m: MEGA_STAGES }) }, [0, 1, 2].map((i) => h('i', { class: i < st ? 'on' : i === st && busy ? 'busy' : '' })));
+      const left = busy ? m!.until! - s.time : 0, prog = busy ? 1 - left / (d.hours[st] * 60) : 0;
+      return h('div', { class: 'card' + (st >= MEGA_STAGES ? ' sel' : ''), 'data-id': 'mega-' + d.id },
+        h('div', { class: 'row spread' }, h('h4', null, t('mega.n.' + d.id)), pips),
+        h('span', { class: 'small' }, t('mega.d.' + d.id)),
+        h('span', { class: 'small ' + (st ? 'good' : 'dim') }, st ? t('mega.now', { b: bonus(d.id, st) }) : t('mega.full', { b: bonus(d.id, MEGA_STAGES) })),
+        busy ? [h('div', { class: 'bar acc', style: 'height:.4rem' }, h('i', { style: `width:${Math.round(prog * 100)}%` })), h('span', { class: 'small' }, t('mega.building', { n: st + 1, t: fmtGameDur(left) }))]
+          : st < MEGA_STAGES ? h('div', { class: 'row right' }, btn(t('mega.start', { n: st + 1, c: fmtMoney(d.cost[st]), t: fmtGameDur(d.hours[st] * 60) }), () => send({ c: 'mega', id: d.id }), { cls: 'small primary', disabled: d.cost[st] > s.money, id: 'mega-go-' + d.id }))
+          : h('b', { class: 'good' }, t('mega.done')));
+    })));
+}

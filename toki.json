@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "4.8",
-  "update_title": "Data center award",
+  "version": "4.9",
+  "update_title": "Megaprojects",
   "notes": [
-    "A jury rates your data center at the end of every season",
-    "Gold, silver or bronze with prize money and a trophy on the shelf",
-    "Four good seasons in a row: data center of the year"
+    "Four megaprojects for the late game: submarine cable, fusion share, satellite, supercomputer",
+    "Built in three stages, each brings part of the bonus at once",
+    "Watch them grow on the map"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

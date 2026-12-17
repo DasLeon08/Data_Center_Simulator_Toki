@@ -5,6 +5,7 @@ import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } fro
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
+import { MEGA_BY_ID, MEGA_STAGES, SAT_PAY, SUPER_RES, SUPER_TRAIN, megaOpen, megaStage, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
 import { ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
@@ -94,6 +95,7 @@ export function newGame(o: NewGameOpts): SimState {
     mods: [],
     award: newAward(),
     awards: [],
+    mega: {},
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -664,6 +666,21 @@ export class Sim {
         this.toast('t.decYes', 'good', { k: d.k });
         this.sfx('cash');
         this.emit({ e: 'save' });
+        return;
+      }
+      case 'mega': {
+        const d = MEGA_BY_ID[cmd.id];
+        if (!d) return 'bad_choice';
+        if (!megaOpen(s)) return 'need_stage';
+        const m = (s.mega[d.id] ??= { stage: 0, until: null });
+        if (m.until !== null) return 'busy';
+        if (m.stage >= MEGA_STAGES) return 'max_level';
+        const cost = d.cost[m.stage];
+        if (cost > s.money) return 'no_money';
+        this.spend(cost, 'buy');
+        m.until = s.time + d.hours[m.stage] * 60;
+        this.toast('t.megaStart', 'good', { k: d.id, n: m.stage + 1 });
+        this.sfx('cash');
         return;
       }
       case 'restock': {
@@ -1419,6 +1436,7 @@ export class Sim {
     this.stepAi(dt);
     this.stepSpot(dt);
     this.stepQuantum(dt);
+    this.stepMega(dt);
     this.stepCosts(dt);
     this.stepIncidents();
     this.stepRobots(dt);
@@ -1476,7 +1494,7 @@ export class Sim {
   private stepResearch(dt: number) {
     const cur = this.s.research.cur;
     if (!cur) return;
-    cur.left -= dt * (this.s.staff.res ? C.RES_FAST : 1) * modMul(this.s, 'res');
+    cur.left -= dt * (this.s.staff.res ? C.RES_FAST : 1) * modMul(this.s, 'res') * (1 + SUPER_RES * megaStage(this.s, 'super'));
     if (cur.left > 0) return;
     this.s.research.done.push(cur.id);
     this.s.research.cur = null;
@@ -1604,7 +1622,7 @@ export class Sim {
     const fiberCap = new Map<string, number>();
     for (const site of REMOTE) {
       if (!siteOwned(s, site)) continue;
-      const mbps = (site === 'dc2' ? this.fiberMbps() : FIBER_LEVELS[s.infra.fiber]?.mbps ?? 0) * (site === 'island' ? C.ISLAND_FIBER : 1);
+      const mbps = (site === 'dc2' ? this.fiberMbps() : FIBER_LEVELS[s.infra.fiber]?.mbps ?? 0) * (site === 'island' && megaStage(s, 'cable') < MEGA_STAGES ? C.ISLAND_FIBER : 1);
       if (mbps <= 0) continue;
       const dev = fiberDev(site), cable = site === 'dc2' ? 'fiber-link' : 'fiber-link:' + site;
       fiberCap.set(dev, mbps);
@@ -1624,7 +1642,7 @@ export class Sim {
       }
     }
     for (const sw of Object.values(s.switches)) sw.up = sw.hasPw && seen.has(sw.id);
-    const speed = (d: string) => (d === 'router' ? Math.max(1000, UPLINK_LEVELS[s.infra.uplink].mbps) : fiberSite(d) ? fiberCap.get(d) ?? 0 : s.servers[d] ? (partOf(s.servers[d].nic, 'nic')?.mbps ?? 0) : (partOf(s.switches[d]?.model, 'switch')?.mbps ?? 0));
+    const speed = (d: string) => (d === 'router' ? Math.max(1000, uplinkMbps(s)) : fiberSite(d) ? fiberCap.get(d) ?? 0 : s.servers[d] ? (partOf(s.servers[d].nic, 'nic')?.mbps ?? 0) : (partOf(s.switches[d]?.model, 'switch')?.mbps ?? 0));
     const load = new Map<string, number>();
     const demand = new Map<string, number>();
     let total = 0;
@@ -1651,7 +1669,7 @@ export class Sim {
       total += d;
       for (let n = sv.id; via.has(n); n = via.get(n)!.parent) load.set(via.get(n)!.cable, (load.get(via.get(n)!.cable) ?? 0) + d);
     }
-    const wanF = total > 0 ? Math.min(1, UPLINK_LEVELS[s.infra.uplink].mbps / total) : 1;
+    const wanF = total > 0 ? Math.min(1, uplinkMbps(s) / total) : 1;
     s.infra.wan = Math.round(total);
     s.infra.fiberUse = Math.round(load.get('fiber-link') ?? 0);
     s.infra.uses = Object.fromEntries(REMOTE.filter((r) => siteOwned(s, r)).map((r) => [r, Math.round(load.get(r === 'dc2' ? 'fiber-link' : 'fiber-link:' + r) ?? 0)]));
@@ -2523,7 +2541,7 @@ export class Sim {
       let t = 0;
       // Training servers that share a rack with a GPU bridge work faster together.
       const rack = sv.loc.t === 'rack' ? s.racks[sv.loc.rack] : null;
-      const boost = rack?.cluster && (trainMates.get(rack.id) ?? 0) > 1 ? C.CLUSTER_BOOST : 1;
+      const boost = (rack?.cluster && (trainMates.get(rack.id) ?? 0) > 1 ? C.CLUSTER_BOOST : 1) * (1 + SUPER_TRAIN * megaStage(s, 'super'));
       if (!why) for (const g of liveGpus(sv)) { const task = tasks.find((x) => g.vram >= x.vram); if (task) { const tf = cardTf(g) * hot(sv) * boost; task.tf += tf; t += tf; } }
       if (!why && !t) why = 'vram';
       nodes[sv.id] = why ? { k: 'train', i: 0, u: 0, tf: 0, why } : { k: 'train', i: 0, u: 0, tf: Math.round(t) };
@@ -2682,6 +2700,26 @@ export class Sim {
   // ---------------------------------------------------------------- automatic restocking
 
   /** Every half game hour: order what is missing to reach each minimum, counting what is in store, on the way or still in a crate. */
+  /** Megaprojects: stages finish, and the satellite data center earns its fixed hourly income. */
+  private stepMega(dt: number) {
+    const s = this.s;
+    for (const [id, m] of Object.entries(s.mega)) {
+      if (m.until === null || s.time < m.until) continue;
+      m.until = null;
+      m.stage++;
+      this.toast(m.stage >= MEGA_STAGES ? 't.megaDone' : 't.megaStage', 'good', { k: id, n: m.stage });
+      this.emit({ e: 'mega', id, stage: m.stage });
+      this.sfx('good');
+      this.emit({ e: 'save' });
+    }
+    const sat = megaStage(s, 'satellite');
+    if (sat) {
+      const hourly = SAT_PAY * sat, inc = (hourly * dt) / 60;
+      s.money += inc; s.ledger.inc += inc; s.stats.earned += inc;
+      s.rate = r1(s.rate + hourly);
+    }
+  }
+
   /** Decision cards: a new one now and then, the old one runs out unanswered, effects end and pay out. */
   private stepDecisions() {
     const s = this.s, min = Math.floor(s.time);

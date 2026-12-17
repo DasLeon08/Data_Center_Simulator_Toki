@@ -41,6 +41,7 @@ function paint(g: CanvasRenderingContext2D, s: SimState, here: SiteId) {
     g.beginPath(); g.moveTo(hx + 0.5, hy + 0.5); g.lineTo(x + 0.5, y + 0.5); g.stroke();
   }
   g.setLineDash([]);
+  megaMarks(g, s);
   // Markers: owned sites in their colour, the others as grey rings; a white ring where the player is.
   for (const site of SITE_IDS) {
     const [x, y] = SPOTS[site], own = siteOwned(s, site), col = roomColor(site === 'hq' ? 'closet' : site);
@@ -58,6 +59,35 @@ function paint(g: CanvasRenderingContext2D, s: SimState, here: SiteId) {
       R(g, 'rgba(11,13,15,0.7)', lx - 1, ly - 1, w + 2, 7);
       tiny(g, name, lx, ly, '#e5e7eb');
     }
+  }
+}
+
+/** The megaprojects on the map: the cable across the sea, the fusion plant, the satellite and the supercomputer.
+ *  Something being built shows in orange; every finished stage makes it a little bigger. */
+function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
+  const st = (id: string) => s.mega?.[id]?.stage ?? 0, busy = (id: string) => s.mega?.[id]?.until != null;
+  const [hx, hy] = SPOTS.hq;
+  if (st('cable') || busy('cable')) {
+    g.strokeStyle = st('cable') ? '#38bdf8' : '#f59e0b'; g.lineWidth = Math.max(1, st('cable'));
+    if (!st('cable')) g.setLineDash([2, 2]);
+    g.beginPath(); g.moveTo(hx, hy); g.lineTo(60, 100); g.lineTo(0, 112); g.stroke();
+    g.setLineDash([]); g.lineWidth = 1;
+  }
+  if (st('fusion') || busy('fusion')) {
+    const x = 182, y = 36, r = 3 + st('fusion');
+    g.fillStyle = busy('fusion') ? '#f59e0b' : '#9ca3af'; g.beginPath(); g.arc(x, y, r, Math.PI, 0); g.fill();
+    R(g, '#6b7280', x - r, y, r * 2 + 1, 2);
+    if (st('fusion')) { g.fillStyle = 'rgba(125,211,252,0.35)'; g.beginPath(); g.arc(x, y - 1, r + 3, 0, Math.PI * 2); g.fill(); }
+  }
+  if (st('satellite') || busy('satellite')) {
+    const x = 214, y = 14, c = busy('satellite') ? '#f59e0b' : '#e5e7eb';
+    R(g, '#60a5fa', x - 6 - st('satellite'), y - 1, 4 + st('satellite'), 3); R(g, '#60a5fa', x + 3, y - 1, 4 + st('satellite'), 3); R(g, c, x - 2, y - 2, 5, 5);
+    if (st('satellite')) { g.strokeStyle = 'rgba(229,231,235,0.4)'; g.setLineDash([1, 3]); g.beginPath(); g.moveTo(x, y + 3); g.lineTo(hx, hy); g.stroke(); g.setLineDash([]); }
+  }
+  if (st('super') || busy('super')) {
+    const x = 166, y = 52, hgt = 6 + st('super') * 3;
+    R(g, busy('super') ? '#f59e0b' : '#1f2937', x - 3, y - hgt, 7, hgt); R(g, '#0b0d0f', x - 3, y - hgt, 7, 1);
+    for (let i = 0; i < st('super') * 2; i++) R(g, '#4ade80', x - 2 + (i % 2) * 4, y - hgt + 2 + Math.floor(i / 2) * 3, 1, 1);
   }
 }
 
