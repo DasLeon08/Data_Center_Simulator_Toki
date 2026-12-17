@@ -1,5 +1,5 @@
 // Turns "what am I looking at" and "what am I carrying" into the context actions on E, F, Q and R.
-import { C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, STAFF, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
+import { C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, SITE_IDS, STAFF, fiberDev, siteOwned, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
 import { fmtMoney } from './dom';
 import type { Game } from './game';
 import { t } from './i18n';
@@ -189,13 +189,13 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       if (hold) dropAction();
       break;
     case 'fiber': {
-      const p = portsFree(s, 'fiber', 'net');
+      const dev = fiberDev(tg.site), p = portsFree(s, dev, 'net');
       title = t('o.fiber');
-      sub = s.infra.fiberCut ? t(s.infra.fiber2 ? 'o.fiberHalf' : 'o.fiberCut') : t('o.ports', { a: p.used, b: p.cap });
-      if (heldCable) { plug('fiber'); dropAction(); }
+      sub = tg.site === 'dc2' && s.infra.fiberCut ? t(s.infra.fiber2 ? 'o.fiberHalf' : 'o.fiberCut') : t('o.ports', { a: p.used, b: p.cap });
+      if (heldCable) { plug(dev); dropAction(); }
       else if (!hold) {
-        actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openDevice({ k: 'fiber', id: '' }) });
-        actions.push({ slot: 'R', label: t('a.cableNet'), run: () => send({ c: 'cableStart', dev: 'fiber', k: 'net' }) });
+        actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openDevice({ k: 'fiber', id: tg.site }) });
+        actions.push({ slot: 'R', label: t('a.cableNet'), run: () => send({ c: 'cableStart', dev, k: 'net' }) });
       } else dropAction();
       break;
     }
@@ -207,10 +207,11 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       dropAction();
       break;
     case 'exit': {
-      const to = tg.site === 'hq' ? 'dc2' : 'hq';
+      // Every other site one can drive to, the headquarters first; one key each.
+      const dests = SITE_IDS.filter((id) => id !== tg.site && siteOwned(s, id));
       title = t('o.exit');
-      sub = t('site.' + to);
-      actions.push({ slot: 'E', label: t('a.travel', { n: t('site.' + to) }), run: () => game.travel(to) });
+      sub = dests.map((d) => t('site.' + d)).join(' · ');
+      dests.slice(0, 3).forEach((to, i) => actions.push({ slot: (['E', 'F', 'Q'] as const)[i], label: t('a.travel', { n: t('site.' + to) }), run: () => game.travel(to) }));
       if (hold && !heldCable) sub += ' · ' + t('o.travelCarry');
       if (heldCable) sub += ' · ' + t('o.travelCable');
       break;

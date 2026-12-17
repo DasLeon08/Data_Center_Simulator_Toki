@@ -72,6 +72,17 @@ export const ROOMS: RoomDef[] = [
       { x: 59.45, y: 0.95, z: 18, hx: 0.45, hy: 0.95, hz: 0.9 },
     ],
   },
+  // Two more sites far away, each one room like the first room of the second site: the cold north and the sunny south.
+  {
+    id: 'nord', site: 'nord', x0: 92, z0: 0, x1: 106, z1: 9, price: 110000, rent: 900, cth: 1600, loss: 140, maxCool: 5,
+    slots: [...row(96.5, 0.6, 8, 0), ...row(96.5, 8.4, 8, 2)],
+    coolers: [{ x: 105.45, y: 0.95, z: 4.5, hx: 0.45, hy: 0.95, hz: 0.8 }],
+  },
+  {
+    id: 'sued', site: 'sued', x0: 138, z0: 0, x1: 152, z1: 9, price: 90000, rent: 1000, cth: 1600, loss: 120, maxCool: 5,
+    slots: [...row(142.5, 0.6, 8, 0), ...row(142.5, 8.4, 8, 2)],
+    coolers: [{ x: 151.45, y: 0.95, z: 4.5, hx: 0.45, hy: 0.95, hz: 0.8 }],
+  },
   // The office: north of the hall, next to server room A. Desks for the team, a break room with a coffee machine.
   {
     id: 'office', site: 'hq', x0: 18, z0: 0, x1: 29, z1: 7, price: 25000, rent: 150, cth: 900, loss: 80, maxCool: 0, office: true,
@@ -145,6 +156,24 @@ export interface SiteDef {
   /** Charging plate of the robots, and their parking places in front of it. */
   dock: Box;
   bays: { x: number; z: number }[];
+  /** Remote sites: the cabinet with spare parts and the end of the fiber line to the headquarters. */
+  shelf?: Box;
+  fiber?: Box;
+}
+
+/** A remote site laid out like the second one, shifted east by dx metres. */
+function remote(id: SiteId, dx: number): SiteDef {
+  const m = <T extends { x: number }>(b: T): T => ({ ...b, x: +(b.x + dx).toFixed(2) });
+  return {
+    id,
+    exit: m({ x: 46.12, y: 1, z: 4.5, hx: 0.12, hy: 1, hz: 0.9 }),
+    arrive: m({ x: 47.3, z: 4.5 }),
+    ups: m({ x: 58.6, y: 0.6, z: 0.75, hx: 0.38, hy: 0.6, hz: 0.45 }),
+    dock: m({ x: 47.0, y: 0.3, z: 8.7, hx: 0.8, hy: 0.3, hz: 0.2 }),
+    bays: [{ x: 46.5, z: 8.12 }, { x: 47.0, z: 8.12 }, { x: 47.5, z: 8.12 }].map(m),
+    shelf: m(FIX2.shelf),
+    fiber: m(FIX2.fiber),
+  };
 }
 export const SITES: Record<SiteId, SiteDef> = {
   hq: {
@@ -155,16 +184,22 @@ export const SITES: Record<SiteId, SiteDef> = {
     dock: { x: 1.0, y: 0.3, z: 0.3, hx: 0.8, hy: 0.3, hz: 0.2 },
     bays: [{ x: 0.5, z: 0.88 }, { x: 1.0, z: 0.88 }, { x: 1.5, z: 0.88 }],
   },
-  dc2: {
-    id: 'dc2',
-    exit: { x: 46.12, y: 1, z: 4.5, hx: 0.12, hy: 1, hz: 0.9 },
-    arrive: { x: 47.3, z: 4.5 },
-    ups: { x: 58.6, y: 0.6, z: 0.75, hx: 0.38, hy: 0.6, hz: 0.45 },
-    dock: { x: 47.0, y: 0.3, z: 8.7, hx: 0.8, hy: 0.3, hz: 0.2 },
-    bays: [{ x: 46.5, z: 8.12 }, { x: 47.0, z: 8.12 }, { x: 47.5, z: 8.12 }],
-  },
+  dc2: remote('dc2', 0),
+  nord: remote('nord', 46),
+  sued: remote('sued', 92),
 };
-export const SITE_IDS: SiteId[] = ['hq', 'dc2'];
+export const SITE_IDS: SiteId[] = ['hq', 'dc2', 'nord', 'sued'];
+/** The sites away from the headquarters, each joined to it by a fiber line. */
+export const REMOTE: SiteId[] = ['dc2', 'nord', 'sued'];
+/** A record with a value for every site. */
+export const perSite = <T>(f: (site: SiteId) => T): Record<SiteId, T> => Object.fromEntries(SITE_IDS.map((id) => [id, f(id)])) as Record<SiteId, T>;
+/** A site is there when its first room is bought (the headquarters always). */
+export const siteOwned = (s: SimState, site: SiteId) => site === 'hq' || !!s.rooms[site]?.owned;
+/** A command's site argument, checked: one that exists and is owned, else null. */
+export const siteArg = (s: SimState, v: unknown): SiteId | null => (SITE_IDS as unknown[]).includes(v) && siteOwned(s, v as SiteId) ? (v as SiteId) : null;
+/** The end of a site's fiber line as a device: 'fiber' at the second site (as before), 'fiber:nord' and so on. */
+export const fiberDev = (site: SiteId) => (site === 'dc2' ? 'fiber' : 'fiber:' + site);
+export const fiberSite = (dev: string): SiteId | null => (dev === 'fiber' ? 'dc2' : dev.startsWith('fiber:') && (REMOTE as string[]).includes(dev.slice(6)) ? (dev.slice(6) as SiteId) : null);
 
 export const rackId = (room: string, slot: number) => `${room}:${slot}`;
 
@@ -191,7 +226,7 @@ export function roomAt(x: number, z: number): RoomDef | null {
 }
 
 /** The site a point of the floor plan belongs to. */
-export const siteAt = (x: number, _z = 0): SiteId => (x > 37 ? 'dc2' : 'hq');
+export const siteAt = (x: number, _z = 0): SiteId => (x > 122 ? 'sued' : x > 86 ? 'nord' : x > 37 ? 'dc2' : 'hq');
 /** The site of a rack. */
 export const rackSite = (rack: string): SiteId => ROOM[rackDef(rack)?.room ?? '']?.site ?? 'hq';
 /** True when the second data center is bought. */
@@ -200,7 +235,8 @@ export const hasSite2 = (s: SimState) => !!s.rooms.dc2?.owned;
 /** The site of a device or a carryable thing, where it is now. */
 export function siteOf(s: SimState, id: string): SiteId {
   if (id === 'router') return 'hq';
-  if (id === 'fiber') return 'dc2';
+  const fs = fiberSite(id);
+  if (fs) return fs;
   if (id.startsWith('pdu:')) return rackSite(id.slice(4));
   if (s.switches[id]) return rackSite(s.switches[id].rack);
   const p = devPos(s, id);
@@ -225,7 +261,8 @@ export function rackFront(rack: string, u: number, h: number): Vec3 | null {
 /** Position of something a cable can be plugged into, or a carryable. Used for reach checks and rendering. */
 export function devPos(s: SimState, id: string): Vec3 | null {
   if (id === 'router') return { x: FIX.router.x, y: FIX.router.y, z: FIX.router.z - FIX.router.hz };
-  if (id === 'fiber') return { x: FIX2.fiber.x, y: FIX2.fiber.y, z: FIX2.fiber.z + FIX2.fiber.hz };
+  const fs = fiberSite(id);
+  if (fs) { const f = SITES[fs].fiber!; return { x: f.x, y: f.y, z: f.z + f.hz }; }
   if (id.startsWith('pdu:')) {
     const d = rackDef(id.slice(4));
     return d ? { x: d.x - face(d.dir) * (RACK.w / 2 - 0.03), y: 1.1, z: d.z + face(d.dir) * (RACK.d / 2) } : null;

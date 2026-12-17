@@ -1,5 +1,5 @@
 // Texts about parts and servers that several panels share.
-import { PARTS, partOf, postCheck, specs, type Part, type Server, type SimState } from '@dcs/shared';
+import { PARTS, fiberSite, partOf, postCheck, specs, type Part, type Server, type SimState } from '@dcs/shared';
 import { partName, rackLabel } from '../actions';
 import { fmtMbps } from '../dom';
 import { t } from '../i18n';
@@ -54,7 +54,7 @@ export const buildSig = (sv: Server) => [sv.case, sv.mb, sv.cpus.join(), sv.ram.
 /** Name of anything a cable can be plugged into. */
 export function devName(s: SimState, d: string): string {
   if (d === 'router') return t('o.router');
-  if (d === 'fiber') return t('o.fiber');
+  if (fiberSite(d)) return t('o.fiber');
   if (d.startsWith('pdu:')) return 'PDU ' + rackLabel(d.slice(4));
   const sv = s.servers[d];
   if (sv) return sv.name;
@@ -65,7 +65,7 @@ export function devName(s: SimState, d: string): string {
 
 /** Port speed of a device in Mbit/s. */
 export function portSpeed(s: SimState, d: string): number {
-  if (d === 'router' || d === 'fiber') return Infinity;
+  if (d === 'router' || fiberSite(d)) return Infinity;
   const sv = s.servers[d];
   if (sv) return partOf(sv.nic, 'nic')?.mbps ?? 0;
   const sw = s.switches[d];

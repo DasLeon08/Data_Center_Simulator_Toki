@@ -1,10 +1,10 @@
 // The part of the world that stands still: floors, walls, doors, signs and the furniture of the first room.
 // It is painted once into a large picture and only painted again when a room is bought or the language changes.
-import { COOL_LEVELS, DOORS, FIX, OFFICE, ROOM, ROOMS, SITES, STAFF, UPS_LEVELS, face, type Box, type DoorDef, type RoomDef, type SimState, type SiteId } from '@dcs/shared';
+import { COOL_LEVELS, DOORS, FIX, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, type Box, type DoorDef, type RoomDef, type SimState, type SiteId } from '@dcs/shared';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { R, frame, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
-import { BENCH, FIBER, OX, OY, ROUTER, S, SHELF, TERMINAL, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, boxRect, coolerRect, dockRect, doorsOn, exitRect, lamps, northSegs, onFloor, rackRows, sidesOf, upsRect, upsSpot, wx, wy } from './geo';
+import { BENCH, OX, OY, ROUTER, S, TERMINAL, fiberRect, shelfRect, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, boxRect, coolerRect, dockRect, doorsOn, exitRect, lamps, northSegs, onFloor, rackRows, sidesOf, upsRect, upsSpot, wx, wy } from './geo';
 import { LED, PAL, STAFF_COLORS, STAFF_VEST, roomColor } from './pal';
 import { TECH_H, technician } from './sprites';
 
@@ -19,6 +19,8 @@ function floor(g: G, r: RoomDef, rnd: () => number) {
   const [f1, f2, hi1, hi2, grout] = dark ? [PAL.dark1, PAL.dark2, PAL.darkHi1, PAL.darkHi2, PAL.darkGrout]
     : r.campus ? [PAL.camp1, PAL.camp2, PAL.campHi1, PAL.campHi2, PAL.campGrout]
       : r.office ? [PAL.wood1, PAL.wood2, PAL.woodHi1, PAL.woodHi2, PAL.woodGrout]
+        : r.id === 'nord' ? [PAL.ice1, PAL.ice2, PAL.iceHi1, PAL.iceHi2, PAL.iceGrout]
+          : r.id === 'sued' ? [PAL.terra1, PAL.terra2, PAL.terraHi1, PAL.terraHi2, PAL.terraGrout]
       : [PAL.floor1, PAL.floor2, PAL.floorHi1, PAL.floorHi2, PAL.grout];
   const X0 = wx(r.x0), Y0 = wy(r.z0), X1 = wx(r.x1), Y1 = wy(r.z1);
   const pools = lamps(r).map(([x, z]) => [wx(x), wy(z)]);
@@ -85,7 +87,7 @@ export class Scene {
     const owned = ROOMS.filter((r) => s.rooms[r.id]?.owned).map((r) => r.id);
     // The door signs carry text, so a change of language paints the rooms again too.
     const robots = s.research.done.includes('robots') || Object.keys(s.robots).length > 0;
-    const sig = owned.join(',') + '|' + (s.power.hq.ups > 0 ? 1 : 0) + (s.power.dc2.ups > 0 ? 1 : 0) + '|' + robots + '|' + settings.lang;
+    const sig = owned.join(',') + '|' + SITE_IDS.map((id) => (s.power[id]?.ups > 0 ? 1 : 0)).join('') + '|' + robots + '|' + settings.lang;
     if (sig === this.sig) return false;
     this.sig = sig;
     this.paint(s, (id) => owned.includes(id as never));
@@ -116,25 +118,28 @@ export class Scene {
     for (const r of rooms) this.signs(g, r);
     if (owned('closet')) this.closet(g, s);
     if (owned('office')) this.office(g);
-    if (owned('dc2')) { this.site2(g, s); this.exitSign(g, 'hq'); }
+    const away = REMOTE.filter((id) => owned(id));
+    for (const site of away) this.remoteSite(g, s, site, away);
+    if (away.length) this.exitSign(g, 'hq', away);
     if (s.research.done.includes('robots') || Object.keys(s.robots).length) {
       this.dock(g, 'hq');
-      if (owned('dc2')) this.dock(g, 'dc2');
+      for (const site of away) this.dock(g, site);
     }
     for (const r of rooms) for (const c of r.coolers) this.cooler(g, r, c);
   }
 
   /** The second site: its entrance from the street, the spare parts cabinet, the end of the fiber line and the UPS. */
-  private site2(g: G, s: SimState) {
+  /** A remote site: its entrance, the parts cabinet, the end of its fiber line and its UPS. */
+  private remoteSite(g: G, s: SimState, site: SiteId, away: SiteId[]) {
     // Entrance: a steel door in the west wall, with the way to the street marked on the floor.
-    const e = exitRect('dc2'), x = wx(46);
+    const e = exitRect(site), x = wx(ROOM[site].x0);
     R(g, PAL.steelLo, x - H, e.y, WALL_T, e.h);
     R(g, PAL.steel, x - H, e.y + Math.round(e.h / 2) - 1, WALL_T, 2);
     R(g, PAL.rack, x - H - 1, e.y - 2, WALL_T + 2, 2); R(g, PAL.rack, x - H - 1, e.y + e.h, WALL_T + 2, 2);
     for (let y = e.y; y < e.y + e.h; y += 10) R(g, PAL.stripe, x + H + 2, y, 2, 5);
-    this.exitSign(g, 'dc2');
+    this.exitSign(g, site, away);
     // Spare parts cabinet: steel, with drawers and their labels.
-    const c = SHELF;
+    const c = shelfRect(site);
     R(g, 'rgba(0,0,0,0.3)', c.x - 1, c.y + c.h - 1, c.w + 2, 2);
     frame(g, c.x, c.y, c.w, c.h, '#4a5560', '#232a31');
     R(g, '#5d6a77', c.x + 1, c.y + 1, c.w - 2, 1);
@@ -145,21 +150,22 @@ export class Scene {
     }
     R(g, '#2b333b', c.x + 2, c.y + 30, c.w - 4, c.h - 32);
     // The fiber panel on the wall: where the line from the headquarters ends.
-    const f = FIBER;
+    const f = fiberRect(site);
     frame(g, f.x, f.y, f.w, f.h, '#24313d', '#121a22');
     tiny(g, settings.lang === 'de' ? 'GLAS' : 'FIBR', f.x + 3, f.y + 3, '#c4b5fd');
     for (let i = 0; i < 6; i++) R(g, PAL.hole, f.x + 3 + i * 4, f.y + 12, 3, 3);
     R(g, '#a78bfa', f.x + f.w - 4, f.y + f.h, 2, 6);
     this.props.push({ sortY: 0, draw: (g2, st, now) => {
-      const cut = st.infra.fiberCut, on = Math.floor(now * 2.5) % 2 === 0;
+      const cut = site === 'dc2' && st.infra.fiberCut, on = Math.floor(now * 2.5) % 2 === 0;
       R(g2, cut ? (on ? LED.red : LED.off) : LED.green, f.x + f.w - 6, f.y + 4, 2, 2);
     } });
-    this.ups(g, s, 'dc2');
+    this.ups(g, s, site);
   }
 
-  /** A sign beside the door to the street that names the other site. */
-  private exitSign(g: G, site: SiteId) {
-    const e = exitRect(site), name = t(site === 'hq' ? 'site.toDc2' : 'site.toHq');
+  /** A sign beside the door to the street that names where it leads. */
+  private exitSign(g: G, site: SiteId, away: SiteId[]) {
+    // From the headquarters to the one other site, or back; with more sites the door leads to all of them.
+    const e = exitRect(site), name = away.length > 1 ? t('site.toSites') : site === 'hq' ? t('site.to.' + away[0]) : t('site.toHq');
     plate(g, name, e.x + 10, e.y - 12, roomColor(site === 'hq' ? 'dc2' : 'closet'));
   }
 

@@ -39,9 +39,9 @@ export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game' | 'gpu' | 'ma
 /** Services for the own AI: training it, and running it for its users (inference). */
 export type AiSvc = 'train' | 'infer';
 export type ServiceId = CustSvc | AiSvc;
-export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall' | 'campus' | 'office';
+export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall' | 'campus' | 'office' | 'nord' | 'sued';
 /** The headquarters and the second data center in another city. */
-export type SiteId = 'hq' | 'dc2';
+export type SiteId = 'hq' | 'dc2' | 'nord' | 'sued';
 export type Mode = 'career' | 'endless' | 'tutorial';
 
 /** Where a carryable thing is. */
@@ -345,6 +345,8 @@ export interface Infra {
   fiberCut: boolean;
   /** Traffic on the fiber in Mbit/s. */
   fiberUse: number;
+  /** Traffic on the fiber line of each remote site (derived). */
+  uses?: Partial<Record<SiteId, number>>;
 }
 
 /** Power of one site: its grid connection and its UPS. */
@@ -635,7 +637,7 @@ export type Cmd =
   | { c: 'breaker'; rack: string }
   | { c: 'loan'; a: 'take' | 'repay'; n: number }
   | { c: 'ping'; x: number; y: number; z: number }
-  | { c: 'travel' }
+  | { c: 'travel'; to?: SiteId }
   | { c: 'buyRobot'; site: SiteId }
   | { c: 'robot'; id: string; on: boolean }
   /** Saves a server as a blueprint; `setup` includes its RAID, system and service. */

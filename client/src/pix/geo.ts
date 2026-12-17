@@ -36,8 +36,10 @@ export const UPS: Rect = upsRect('hq');
 export const UPS_SPOT: Rect = upsSpot('hq');
 
 /** Furniture of the second site: the spare parts cabinet against the north wall and the fiber panel on it. */
-export const SHELF: Rect = { x: wx(FIX2.shelf.x - FIX2.shelf.hx), y: wy(FIX2.shelf.z - FIX2.shelf.hz) - 34, w: Math.round(FIX2.shelf.hx * 2 * S), h: Math.round(FIX2.shelf.hz * 2 * S) + 34 };
-export const FIBER: Rect = { x: wx(FIX2.fiber.x) - 14, y: wy(0) - 30, w: 28, h: 24 };
+export const shelfRect = (site: SiteId): Rect => { const b = SITES[site].shelf ?? FIX2.shelf; return { x: wx(b.x - b.hx), y: wy(b.z - b.hz) - 34, w: Math.round(b.hx * 2 * S), h: Math.round(b.hz * 2 * S) + 34 }; };
+export const fiberRect = (site: SiteId): Rect => ({ x: wx((SITES[site].fiber ?? FIX2.fiber).x) - 14, y: wy(0) - 30, w: 28, h: 24 });
+export const SHELF: Rect = shelfRect('dc2');
+export const FIBER: Rect = fiberRect('dc2');
 /** The doors to the street: the roller shutter of the ramp, and the entrance of the second site. */
 export const exitRect = (site: SiteId): Rect => {
   const e = SITES[site].exit;
@@ -107,6 +109,6 @@ export function northSegs(r: RoomDef, owned: (id: string) => boolean): { x0: num
 /** "A-3" style label for a rack. */
 export function rackLabel(id: string): string {
   const [room, slot] = id.split(':');
-  const letter = room === 'closet' ? 'L' : room === 'roomA' ? 'A' : room === 'roomB' ? 'B' : room === 'hall' ? 'H' : room === 'dc2' ? 'Z' : room === 'campus' ? 'K' : room === 'office' ? 'O' : 'Y';
+  const letter = room === 'closet' ? 'L' : room === 'roomA' ? 'A' : room === 'roomB' ? 'B' : room === 'hall' ? 'H' : room === 'dc2' ? 'Z' : room === 'campus' ? 'K' : room === 'office' ? 'O' : room === 'nord' ? 'N' : room === 'sued' ? 'S' : 'Y';
   return letter + (Number(slot) + 1);
 }

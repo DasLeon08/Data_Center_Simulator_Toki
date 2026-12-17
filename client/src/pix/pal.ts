@@ -3,6 +3,9 @@ export const PAL = {
   void: '#0d0f12', blueprint: '#1c2229',
   floor1: '#3a4149', floor2: '#414952', grout: '#30363d', floorHi1: '#4a535d', floorHi2: '#525c67',
   // The first room has an older, darker floor.
+  // The far sites: a pale, cold floor in the north, terracotta tiles in the south.
+  ice1: '#4a5865', ice2: '#52616f', iceGrout: '#3d4954', iceHi1: '#5c6c7b', iceHi2: '#657686',
+  terra1: '#5c4136', terra2: '#65483c', terraGrout: '#4b342b', terraHi1: '#6f5144', terraHi2: '#78594b',
   // The office: a warm wooden floor.
   wood1: '#5a4632', wood2: '#614c37', woodGrout: '#4a3a29', woodHi1: '#6b553e', woodHi2: '#735c43',
   // The AI campus: a cool blue epoxy floor.
@@ -29,7 +32,7 @@ export const PLAYER_COLORS = ['#2f8fed', '#f97316', '#22a06b', '#d95be0'];
 /** Jackets of the team in the office: technician, sales, buyer, researcher (a white lab coat). */
 export const STAFF_COLORS: Record<string, string> = { tech: '#f97316', sales: '#16a34a', buy: '#7c3aed', res: '#e5e7eb' };
 export const STAFF_VEST: Record<string, string> = { tech: '#facc15', sales: '#15803d', buy: '#6d28d9', res: '#cbd5e1' };
-export const ROOM_COLORS: Record<string, string> = { closet: '#f97316', roomA: '#3b82f6', roomB: '#22c55e', hall: '#ef4444', dc2: '#a78bfa', dc2hall: '#22d3ee', campus: '#f472b6', office: '#facc15' };
+export const ROOM_COLORS: Record<string, string> = { closet: '#f97316', roomA: '#3b82f6', roomB: '#22c55e', hall: '#ef4444', dc2: '#a78bfa', dc2hall: '#22d3ee', campus: '#f472b6', office: '#facc15', nord: '#93c5fd', sued: '#fb923c' };
 export const roomColor = (id: string) => ROOM_COLORS[id] ?? '#94a3b8';
 
 export const PWR_CABLE = '#f97316';

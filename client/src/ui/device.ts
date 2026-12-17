@@ -1,5 +1,5 @@
 // Detail panels of the infrastructure: switch, PDU, uplink router, cooling unit and UPS.
-import { C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LIQUID_LEVELS, PDU_LEVELS, ROOM, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LIQUID_LEVELS, PDU_LEVELS, REMOTE, ROOM, SITE_IDS, fiberDev, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMbps, fmtMoney, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
@@ -40,7 +40,7 @@ export function openDevice(ui: UI, d: DeviceRef) {
   const game = ui.game;
   const s0 = game.session?.state;
   if (!s0) return;
-  const title = d.k === 'switch' ? 'Switch' : d.k === 'pdu' ? t('o.pdu') + ' · ' + t('o.rack', { n: rackLabel(d.id) }) : d.k === 'router' ? t('o.router') : d.k === 'fiber' ? t('o.fiber') : d.k === 'cooler' ? t('o.cooler') + ' · ' + t('room.' + d.id) : t('o.ups') + (s0.rooms.dc2?.owned ? ' · ' + t('site.' + (d.id || 'hq')) : '');
+  const title = d.k === 'switch' ? 'Switch' : d.k === 'pdu' ? t('o.pdu') + ' · ' + t('o.rack', { n: rackLabel(d.id) }) : d.k === 'router' ? t('o.router') : d.k === 'fiber' ? t('o.fiber') : d.k === 'cooler' ? t('o.cooler') + ' · ' + t('room.' + d.id) : t('o.ups') + (REMOTE.some((r) => s0.rooms[r]?.owned) ? ' · ' + t('site.' + (d.id || 'hq')) : '');
   ui.show({
     id: 'device', title, icon: d.k === 'switch' || d.k === 'router' || d.k === 'fiber' ? 'net' : d.k === 'cooler' ? 'temp' : 'power',
     render: (body) => {
@@ -121,19 +121,21 @@ export function openDevice(ui: UI, d: DeviceRef) {
         const next = COOL_LEVELS[room.cool + 1];
         if (next && room.cool < def.maxCool) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'cool', room.id, room.cool + 1, next.price, t('dev.coolNext', { w: fmtWatts(next.cap) })));
       } else if (d.k === 'fiber') {
-        const lvl = FIBER_LEVELS[s.infra.fiber], now = fiberMbps(s), f = s.infra;
+        // The end of a remote site's line: the second site's can be cut and has a second route, the others not.
+        const site: SiteId = (REMOTE as string[]).includes(d.id) ? (d.id as SiteId) : 'dc2', two = site === 'dc2';
+        const lvl = FIBER_LEVELS[s.infra.fiber], f = s.infra, now = two ? fiberMbps(s) : lvl?.mbps ?? 0, use = two ? f.fiberUse : f.uses?.[site] ?? 0;
         body.append(
-          h('div', { class: 'row' }, h('span', null, t('dev.bandwidth')), h('span', { class: 'grow' }, meter(f.fiberUse, now)), h('b', { class: f.fiberUse > now ? 'bad' : '' }, fmtMbps(f.fiberUse) + ' / ' + fmtMbps(now))),
-          f.fiberCut ? h('p', { class: 'bad' }, t(f.fiber2 ? 'dev.fiberCut2' : 'dev.fiberCut')) : h('p', { class: 'dim small' }, t('dev.fiberHelp')),
-          portList('fiber', 'net', lvl?.ports ?? 0, (o) => fmtMbps(Math.min(now, portSpeed(s, o))), (o) => !f.fiberCut || f.fiber2 ? !!s.switches[o]?.hasPw || s.servers[o]?.pw === 'on' : false),
+          h('div', { class: 'row' }, h('span', null, t('dev.bandwidth')), h('span', { class: 'grow' }, meter(use, now)), h('b', { class: use > now ? 'bad' : '' }, fmtMbps(use) + ' / ' + fmtMbps(now))),
+          two && f.fiberCut ? h('p', { class: 'bad' }, t(f.fiber2 ? 'dev.fiberCut2' : 'dev.fiberCut')) : h('p', { class: 'dim small' }, t('dev.fiberHelp')),
+          portList(fiberDev(site), 'net', lvl?.ports ?? 0, (o) => fmtMbps(Math.min(now, portSpeed(s, o))), (o) => !two || !f.fiberCut || f.fiber2 ? !!s.switches[o]?.hasPw || s.servers[o]?.pw === 'on' : false),
           h('div', { class: 'gap' }),
         );
         const next = FIBER_LEVELS[f.fiber + 1];
         if (next) body.append(upgradeButton(s, send, 'fiber', undefined, f.fiber + 1, next.price, t('dev.fiberNext', { s: fmtMbps(next.mbps), p: next.ports, f: fmtMoney(next.fee) })));
-        if (!f.fiber2) body.append(upgradeButton(s, send, 'fiber2', undefined, 1, FIBER2.price, t('dev.fiber2', { f: fmtMoney(FIBER2.fee) })));
-        else body.append(h('p', { class: 'good small' }, t('dev.fiber2Have')));
+        if (two && !f.fiber2) body.append(upgradeButton(s, send, 'fiber2', undefined, 1, FIBER2.price, t('dev.fiber2', { f: fmtMoney(FIBER2.fee) })));
+        else if (two) body.append(h('p', { class: 'good small' }, t('dev.fiber2Have')));
       } else {
-        const site: SiteId = d.id === 'dc2' ? 'dc2' : 'hq', pw = s.power[site];
+        const site: SiteId = (SITE_IDS as string[]).includes(d.id) ? (d.id as SiteId) : 'hq', pw = s.power[site];
         const lvl = UPS_LEVELS[pw.ups];
         if (pw.ups === 0) body.append(h('p', null, t('dev.noUps')));
         else body.append(

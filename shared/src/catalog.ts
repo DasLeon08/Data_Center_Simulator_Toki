@@ -302,6 +302,8 @@ export const C = {
   QPU_TEMP_BAD: 32,
   /** The office from career stage 5; a coffee makes a player walk faster for two game hours. */
   OFFICE_STAGE: 5,
+  /** The sites in the north and the south: from the last career stage. */
+  FAR_STAGE: 16,
   COFFEE_TIME: 120,
   COFFEE_SPEED: 1.3,
   /** What the team does: setup jobs and repairs faster, offers pay more (and one more is open), parts cheaper, research faster. */

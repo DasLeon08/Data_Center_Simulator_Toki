@@ -28,7 +28,7 @@ function obstacles(s: SimState, site: SiteId): Box[] {
   if (s.power?.[site]?.ups > 0) out.push(def.ups);
   if (site === 'hq') out.push(FIX.bench, { ...FIX.terminal, hz: 0.3 });
   if (site === 'hq' && s.rooms.office?.owned) out.push(...OFFICE.desks, OFFICE.coffee, OFFICE.sofa, OFFICE.plant);
-  else out.push(FIX2.shelf);
+  else if (SITES[site].shelf) out.push(SITES[site].shelf!);
   return out;
 }
 

@@ -1,8 +1,8 @@
 // Everything that changes during play: racks and their devices, loose things, cables, the players and the marks above them.
 // Racks are painted into small pictures of their own and only painted again when something in them changed.
-import { FIX, ROOMS, partOf, rackDef, rackId, slotFree, unitsOf, type Server, type SimState } from '@dcs/shared';
+import { FIX, ROOMS, fiberSite, partOf, rackDef, rackId, slotFree, unitsOf, type Server, type SimState } from '@dcs/shared';
 import { R, dashRect, line, makeCanvas, tag, type G, type Rect } from './draw';
-import { BENCH, BENCH_LIFT, FIBER, RACK_H, RACK_W, ROUTER, crateRect, partRect, rackLabel, rackRect, serverRect, slotRect, wx, wy } from './geo';
+import { BENCH, BENCH_LIFT, RACK_H, RACK_W, ROUTER, fiberRect, crateRect, partRect, rackLabel, rackRect, serverRect, slotRect, wx, wy } from './geo';
 import { LED, PAL, PLAYER_COLORS, cableColor, idHash } from './pal';
 import type { Prop } from './scene';
 import { BOT_H, TECH_H, arrow, carried, crate, handAt, looseServer, part, qpu, rack, robot, technician, type Carry, type Facing, type RackDevice, type RackLook } from './sprites';
@@ -51,7 +51,8 @@ export class WorldView {
   /** Where a cable leaves a device, as a point of the picture. */
   private outlet(s: SimState, dev: string): [number, number] | null {
     if (dev === 'router') return [ROUTER.x + ROUTER.w - 3, ROUTER.y + 2];
-    if (dev === 'fiber') return [FIBER.x + FIBER.w - 3, FIBER.y + 2];
+    const fs = fiberSite(dev);
+    if (fs) { const f = fiberRect(fs); return [f.x + f.w - 3, f.y + 2]; }
     const sv = s.servers[dev];
     const id = dev.startsWith('pdu:') ? dev.slice(4) : sv?.loc.t === 'rack' ? sv.loc.rack : s.switches[dev]?.rack;
     const r = id ? rackRect(id) : null;
@@ -62,7 +63,7 @@ export class WorldView {
   sync(s: SimState, on: boolean) {
     const net = new Map<string, string>(), pwr = new Set<string>(), ports = new Map<string, [number, string][]>(), bundle = new Map<string, string[]>();
     const rackOf = (dev: string): string | null => {
-      if (dev === 'router' || dev === 'fiber') return dev;
+      if (dev === 'router' || fiberSite(dev)) return dev;
       const sv = s.servers[dev];
       return sv ? (sv.loc.t === 'rack' ? sv.loc.rack : null) : s.switches[dev]?.rack ?? null;
     };
@@ -84,7 +85,7 @@ export class WorldView {
       if (!ra || !rb || ra === rb) continue;
       const a = this.outlet(s, c.a.d), b = this.outlet(s, c.b.d);
       if (a && b) this.links.push({ a, b, col, lane: idHash(c.id) % 3 });
-      for (const r of [ra, rb]) if (r !== 'router' && r !== 'fiber') { const l = bundle.get(r) ?? []; l.push(col); bundle.set(r, l); }
+      for (const r of [ra, rb]) if (r !== 'router' && !fiberSite(r)) { const l = bundle.get(r) ?? []; l.push(col); bundle.set(r, l); }
     }
 
     // Racks: collect what is in each, then paint those that changed.

@@ -1,5 +1,5 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, totalLoad, upsRuntime, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, totalLoad, upsRuntime, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { clear, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import type { Game } from '../game';
@@ -248,7 +248,7 @@ export class Hud {
   private updateAlerts() {
     const s = this.game.session!.state;
     const list: { text: string; lvl: string }[] = [];
-    const two = !!s.rooms.dc2?.owned;
+    const two = REMOTE.some((r) => s.rooms[r]?.owned);
     if (this.game.session!.status === 'reconnecting') list.push({ text: t('al.reconnect'), lvl: 'bad' });
     for (const inc of Object.values(s.incidents)) {
       const left = fmtDur((inc.ph === 0 ? inc.at : inc.until) - s.time);

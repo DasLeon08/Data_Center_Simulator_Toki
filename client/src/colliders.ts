@@ -1,5 +1,5 @@
 // What the player cannot walk through: walls, locked doors, furniture and racks. Boxes on the floor plan, in metres.
-import { DOORS, FIX, FIX2, OFFICE, RACK, ROOM, ROOMS, SITE_IDS, SITES, rackDef, type Box, type RoomDef, type SimState } from '@dcs/shared';
+import { DOORS, FIX, OFFICE, RACK, ROOM, ROOMS, SITE_IDS, SITES, rackDef, siteOwned, type Box, type RoomDef, type SimState } from '@dcs/shared';
 
 export interface Collider { x0: number; z0: number; x1: number; z1: number }
 
@@ -41,12 +41,13 @@ export function allColliders(s: SimState, walls: Collider[]): Collider[] {
   out.push({ x0: tm.x - 0.3, x1: tm.x + 0.3, z0: 0, z1: tm.z + 0.3 });
   const docks = s.research.done.includes('robots') || Object.keys(s.robots).length > 0;
   for (const site of SITE_IDS) {
-    if (site === 'dc2' && !s.rooms.dc2?.owned) continue;
+    if (!siteOwned(s, site)) continue;
     if (s.power[site].ups > 0) box(SITES[site].ups);
     if (docks) box(SITES[site].dock);
+    const sh = SITES[site].shelf;
+    if (sh) box({ ...sh, z: sh.z / 2 + 0.05, hz: sh.z / 2 + sh.hz - 0.05 });
   }
   if (s.rooms.office?.owned) for (const b of [...OFFICE.desks, OFFICE.coffee, OFFICE.sofa, OFFICE.plant]) box(b);
-  if (s.rooms.dc2?.owned) box({ ...FIX2.shelf, z: FIX2.shelf.z / 2 + 0.05, hz: FIX2.shelf.z / 2 + FIX2.shelf.hz - 0.05 });
   for (const r of ROOMS) {
     if (!s.rooms[r.id]?.owned) continue;
     for (const c of r.coolers) if (c.y - c.hy < 0.5) out.push({ x0: c.x - c.hx, x1: c.x + c.hx, z0: c.z - c.hz, z1: c.z + c.hz });

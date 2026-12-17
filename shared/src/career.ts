@@ -115,6 +115,8 @@ export function roomUnlocked(s: SimState, room: RoomId): boolean {
   // The AI campus comes at the very end of the career.
   if (room === 'campus') return s.stage >= C.CAMPUS_STAGE;
   if (room === 'office') return s.stage >= C.OFFICE_STAGE;
+  // The far sites in the north and the south come at the end of the career.
+  if (room === 'nord' || room === 'sued') return s.stage >= C.FAR_STAGE;
   for (let i = 0; i < Math.min(s.stage, LAST_STAGE); i++) if (STAGES[i].room === room) return true;
   return room === 'closet';
 }
@@ -175,7 +177,7 @@ export function goalProgress(s: SimState, g: Goal): { cur: number; need: number;
     case 'research': cur = s.research.done.length; break;
     case 'rate': cur = Math.floor(s.rate); break;
     case 'cool': cur = Math.max(...Object.values(s.rooms).map((r) => (r.owned ? r.cool : 0))); break;
-    case 'ups': cur = Math.max(s.power.hq.ups, s.power.dc2?.ups ?? 0); break;
+    case 'ups': cur = Math.max(...Object.values(s.power).map((p) => p.ups)); break;
     case 'uplink': cur = s.infra.uplink; break;
     case 'outOk': cur = s.stats.outOk; break;
     case 'ddosOk': cur = s.stats.ddosOk; break;

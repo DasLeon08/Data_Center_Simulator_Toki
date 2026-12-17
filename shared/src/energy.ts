@@ -1,6 +1,6 @@
 // The weather, the seasons and the price of electricity. Pure functions of the game time and state.
 import { C } from './catalog';
-import type { Energy, SimState } from './types';
+import type { Energy, SimState, SiteId } from './types';
 
 /** 0 spring, 1 summer, 2 autumn, 3 winter. */
 export const seasonOf = (time: number): number => Math.floor(time / C.DAY / C.SEASON_DAYS) % 4;
@@ -17,6 +17,18 @@ export function outsideTemp(s: SimState): number {
   const swing = 5 * Math.cos(((h - 15) / 24) * 2 * Math.PI);
   return Math.round((SEASON_TEMP[seasonOf(s.time)] + swing + (s.energy?.heat ? 12 : 0)) * 10) / 10;
 }
+
+/** Where a site lies: how much colder or warmer than the headquarters, how much sun, and its electricity price. */
+export const SITE_CLIMATE: Record<SiteId, { dt: number; sun: number; price: number }> = {
+  hq: { dt: 0, sun: 1, price: 1 },
+  dc2: { dt: 0, sun: 1, price: 1 },
+  // The cold north: free cooling most of the year and cheap hydro power, but little sun.
+  nord: { dt: -9, sun: 0.55, price: 0.7 },
+  // The sunny south: solar roofs pay off, but the heat costs cooling.
+  sued: { dt: 5, sun: 1.6, price: 1.05 },
+};
+/** Outside temperature at a site. */
+export const siteTemp = (s: SimState, site: SiteId) => Math.round((outsideTemp(s) + SITE_CLIMATE[site].dt) * 10) / 10;
 
 /** Cooling needs less electricity when it is cool outside and more when it is hot (a factor on its efficiency). */
 export const copFactor = (out: number) => Math.max(0.7, Math.min(1.35, 1 + (18 - out) * 0.02));

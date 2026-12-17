@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, C, PDU_LEVELS, RACK, SITES, SITE_IDS, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
@@ -256,7 +256,7 @@ export class Game {
     const ses = this.session;
     if (!ses) return;
     // The command goes first, so the simulation still sees the player at the exit; then the player stands at the other one.
-    ses.send({ c: 'travel' });
+    ses.send({ c: 'travel', to });
     const a = SITES[to].arrive;
     this.player.x = a.x; this.player.z = a.z;
     this.player.facing = 'right';
@@ -313,7 +313,8 @@ export class Game {
     let site = '';
     if (typeof q.site === 'string') q.site = site = t('site.' + q.site);
     const text = hasKey(key) ? t(key, q) : t('r.generic');
-    return site && this.session?.state.rooms.dc2?.owned && !text.includes(site) ? site + ': ' + text : text;
+    const away = REMOTE.some((r) => this.session?.state.rooms[r]?.owned);
+    return site && away && !text.includes(site) ? site + ': ' + text : text;
   }
 
   /** Reports an achievement to Toki and shows it. Toki ignores repeats. */
@@ -412,7 +413,7 @@ export class Game {
         const heat = room ? s.rooms[room.id]?.heat ?? 0 : 0;
         audio.setFan(Math.min(1, heat / 4000) * 0.8 + (heat > 0 ? 0.2 : 0));
         // A quiet repeating alarm while something is acutely wrong.
-        const acute = SITE_IDS.some((id) => !s.power[id].grid && (id === 'hq' || !!s.rooms.dc2?.owned)) || Object.values(s.rooms).some((r) => r.owned && r.temp >= C.T_THROTTLE) || Object.values(s.incidents).some((i) => i.k === 'ddos' && i.ph === 1 && !i.scrub && !s.infra.ddosSub);
+        const acute = SITE_IDS.some((id) => !s.power[id].grid && siteOwned(s, id)) || Object.values(s.rooms).some((r) => r.owned && r.temp >= C.T_THROTTLE) || Object.values(s.incidents).some((i) => i.k === 'ddos' && i.ph === 1 && !i.scrub && !s.infra.ddosSub);
         if (acute && this.now - this.lastAlarm > 6 && !paused) { this.lastAlarm = this.now; audio.play('alarm', 0.35); }
       }
       for (const f of this.onFrame) f(dt);

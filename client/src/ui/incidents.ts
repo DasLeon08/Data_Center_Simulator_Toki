@@ -1,5 +1,5 @@
 // Faults in words: what is wrong and what to do about it. Shown in the tablet.
-import { C, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, raidState, upsRuntime, type Cmd, type SimState, type SiteId } from '@dcs/shared';
+import { C, REMOTE, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, raidState, upsRuntime, type Cmd, type SimState, type SiteId } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
@@ -10,7 +10,7 @@ export interface FaultRow { text: string; hint: string; lvl: 'warn' | 'bad'; act
 export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
   const out: FaultRow[] = [];
   // With two sites, power faults say which one they hit.
-  const at = (site: SiteId) => (s.rooms.dc2?.owned ? t('site.' + site) + ': ' : '');
+  const at = (site: SiteId) => (REMOTE.some((r) => s.rooms[r]?.owned) ? t('site.' + site) + ': ' : '');
   // From version 3 on, the own AI says whether the spare part is in stock, and offers to order it.
   const helps = s.ai.ver >= 3;
   const ordered = (p: string) => Object.values(s.orders).some((o) => (o.parts[p] ?? 0) > 0);

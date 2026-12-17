@@ -6,13 +6,13 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "3.2",
-  "update_title": "Office and team",
+  "version": "3.3",
+  "update_title": "More sites: north and south",
   "notes": [
-    "Buy an office next to server room A, from career stage 5",
-    "Hire a technician, a salesperson, a buyer and a researcher: each helps automatically for a daily wage",
-    "Your team works visibly at their desks",
-    "Coffee from the break room makes you walk faster for a while"
+    "Two new sites at the end of the career and in endless mode, each with its own fiber line, power and UPS",
+    "The cold north: cooling is almost free and electricity cheaper, but little sun",
+    "The sunny south: solar roofs bring much more, but the heat costs cooling",
+    "Pick your destination at the exit when you drive between sites"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
