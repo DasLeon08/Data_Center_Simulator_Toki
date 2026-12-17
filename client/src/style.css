@@ -482,3 +482,7 @@ table.log td { padding: 0.15rem 0.4rem; vertical-align: top; }
 .stars i { font-style: normal; color: #4b5563; }
 .stars i.on { color: #f5c542; }
 .rev { padding: 0.3rem 0; border-top: 1px solid var(--line); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.4rem; margin: 0.5rem 0; }
+.badge-card { display: flex; gap: 0.5rem; align-items: center; padding: 0.4rem 0.5rem; background: var(--raise); opacity: 0.45; filter: grayscale(1); }
+.badge-card.on { opacity: 1; filter: none; box-shadow: inset 0 0 0 2px #f5c542; }
+.bd-icon { font-size: 1.6rem; line-height: 1; }

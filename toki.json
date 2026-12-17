@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "5.6",
-  "update_title": "Seasons",
+  "version": "5.7",
+  "update_title": "Badges",
   "notes": [
-    "Seasonal decorations: spring flowers, a summer palm, an autumn pumpkin, winter lights and snow",
-    "Christmas shopping rush in winter",
-    "Summer sports tournament rush"
+    "15 new badges for the newest parts of the game",
+    "Collected across all your games, shown in the main menu",
+    "Golden jury, takeover, petabyte, weather wizard and more"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

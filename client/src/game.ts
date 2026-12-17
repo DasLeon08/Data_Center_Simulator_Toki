@@ -1,9 +1,10 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, SCENARIOS, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
-import { scenarioRecord } from './ui/menu';
+import { scenarioBest, scenarioRecord } from './ui/menu';
 import { showAward } from './ui/award';
+import { checkBadges, earn } from './badges';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
 import { fmtMoney } from './dom';
 import { hasKey, t } from './i18n';
@@ -62,6 +63,7 @@ export class Game {
   private demo: SimState | null = null;
   private blinkPhase = -1;
   private moveTimer = 0;
+  private badgeTick = 0;
   private slowTimer = 0;
   private promptTimer = 0;
   private sentPos = '';
@@ -378,6 +380,8 @@ export class Game {
         this.ui.toast(this.formatToast(ev.key, ev.p), ev.lvl);
         // Something needs attention: the time-lapse stops, so nothing runs away while the player looks.
         if (ev.lvl === 'bad' || (ev.lvl === 'warn' && !calmWarn(ev.key, this.session?.state))) this.slowDown();
+        if (ev.key === 't.rival.passed') earn(this.ui, 'overtake', this.session?.state);
+        if (ev.key === 't.decYes') earn(this.ui, 'decider', this.session?.state);
         // A press tour: the visitors come at once.
         if (ev.key === 't.decYes' && ev.p?.k === 'press' && this.session) this.gfx.view.life.visit(this.session.state);
         break;
@@ -394,10 +398,15 @@ export class Game {
         break;
       }
       case 'stage': this.ui.toast('⬆ ' + t('hud.stageUp', { n: Math.min(ev.n, 16), name: t('stage.' + Math.min(ev.n, 17)) }), 'good'); break;
-      case 'award': showAward(this.ui, ev); break;
-      case 'takeover': if (!this.ui.blocking) this.ui.openTakeover(ev.name, ev.pay); break;
+      case 'award':
+        showAward(this.ui, ev);
+        if (ev.k === 'year') earn(this.ui, 'dc-year', this.session?.state); else if (ev.medal === 3) earn(this.ui, 'gold', this.session?.state);
+        break;
+      case 'mega': if (ev.stage >= 3) earn(this.ui, 'mega', this.session?.state); break;
+      case 'takeover': if (!this.ui.blocking) this.ui.openTakeover(ev.name, ev.pay); earn(this.ui, 'takeover', this.session?.state); break;
       case 'scenario': {
         const best = ev.done && scenarioRecord(ev.id, ev.time);
+        if (ev.done && SCENARIOS.every((x) => scenarioBest()[x.id])) earn(this.ui, 'scenarios', this.session?.state);
         this.ui.openScenarioEnd(ev.id, ev.done, ev.time, !!best);
         audio.play(ev.done ? 'good' : 'alarm', 0.8);
         break;
@@ -461,6 +470,8 @@ export class Game {
         this.ui.hud.update();
         this.ui.tick();
         for (const n of scores.watch(ses, s)) this.scoreNews(n);
+        // Badges that follow from the state: every two seconds is enough.
+        if ((this.badgeTick = (this.badgeTick + 1) % 8) === 0) checkBadges(this.ui, s, ses.speed ?? 1);
         // Fan noise from the running servers in the room the player stands in.
         const room = roomAt(this.player.x, this.player.z);
         const heat = room ? s.rooms[room.id]?.heat ?? 0 : 0;

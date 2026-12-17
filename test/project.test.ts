@@ -135,6 +135,8 @@ describe('translations', () => {
     for (const d of DECISIONS) for (const k of ['t', 'd', 'a', 'b']) need.push('dec.' + k + '.' + d.id);
     for (const d of MEGAS) need.push('mega.n.' + d.id, 'mega.d.' + d.id);
     for (let st = 1; st <= 5; st++) for (let i = 0; i < 3; i++) need.push('rev.' + st + '.' + i);
+    // The badges are listed in client/src/badges.ts.
+    for (const m of read('client/src/badges.ts').matchAll(/\{ id: '([\w-]+)', icon:/g)) need.push('bd.' + m[1], 'bdd.' + m[1]);
     for (const k of ['hello', 'passed', 'behind', 'expand', 'outage', 'price', 'priceNo', 'ad']) need.push('t.rival.' + k);
     expect(need.length).toBeGreaterThan(100);
     expect(need.filter((k) => !(k in E) || !(k in D))).toEqual([]);

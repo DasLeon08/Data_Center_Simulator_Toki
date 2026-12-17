@@ -2,6 +2,7 @@
 import { SCENARIOS, SaveError, type NewGameOpts } from '@dcs/shared';
 import { audio } from '../audio';
 import { btn, fmtDur, fmtGameDur, fmtMoney, h } from '../dom';
+import { BADGES, badgesEarned, openBadges } from '../badges';
 import { t } from '../i18n';
 import { saveSettings, settings, type Zoom } from '../settings';
 import { SLOTS, deleteSlot, exportSave, importSave, listSlots, readSlot, writeSlot, type SlotInfo } from '../storage';
@@ -41,6 +42,7 @@ export function openMainMenu(ui: UI) {
         mbtn('career', t('menu.newCareer'), t('menu.newCareerSub'), () => start('career'), 'career', last < 0),
         mbtn('build', t('menu.newEndless'), t('menu.newEndlessSub'), () => start('endless'), 'endless'),
         mbtn('medal', t('menu.scenarios'), t('menu.scenariosSub'), () => openScenarios(ui), 'scenarios'),
+        mbtn('badge', t('bd.title'), t('bd.sub', { n: BADGES.filter((b) => badgesEarned()[b.id]).length, m: BADGES.length }), () => openBadges(ui, () => openMainMenu(ui)), 'badges'),
         mbtn('folder', t('menu.slots'), slots.some((x) => x) ? t('menu.slotsUsed', { n: slots.filter((x) => x).length, m: SLOTS }) : t('menu.slotsSub'), () => openSlots(ui), 'slots'),
         mbtn('team', t('menu.coop'), t('menu.coopSub'), () => openCoop(ui), 'coop'),
         mbtn('book', t('menu.tutorial'), t('menu.tutorialSub'), () => app.startTutorial(), 'tutorial'),
@@ -197,6 +199,7 @@ export function openPause(ui: UI) {
         !co && !tut ? btn([icon('team'), t('pause.host')], () => game.net?.hostCurrent(), { cls: 'big', id: 'host', disabled: !game.net?.available, title: t('menu.hostHelp') }) : null,
         tut ? null : btn([icon('down'), t('pause.export')], () => exportSave(ses.snapshot()), { cls: 'big', id: 'export' }),
         btn([icon('gear'), t('menu.settings')], () => openSettings(ui, () => openPause(ui)), { cls: 'big', id: 'settings' }),
+        btn([icon('badge'), t('bd.title')], () => openBadges(ui, () => openPause(ui)), { cls: 'big', id: 'badges' }),
         tut ? btn([icon('book'), t('tut.skip')], () => game.tutorial?.skip(), { cls: 'big', id: 'skip' }) : btn([icon('book'), t('pause.tutorial2')], () => { game.app.quit(); game.app.startTutorial(); }, { cls: 'big', id: 'to-tutorial' }),
         btn([icon('door'), t(co ? 'pause.leave' : 'pause.quit')], () => { if (co) game.net?.leave(); else game.app.quit(); }, { cls: 'big danger', id: 'quit' }),
         h('p', { class: 'dim small' }, t('pause.keys')),
