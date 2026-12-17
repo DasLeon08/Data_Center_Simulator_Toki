@@ -72,7 +72,7 @@ export function lineChart(o: LineChart): HTMLElement {
   plot.addEventListener('pointermove', (e) => at(e.clientX));
   plot.addEventListener('pointerdown', (e) => at(e.clientX));
   plot.addEventListener('pointerleave', hide);
-  const box = h('div', { class: 'chart', tabindex: 0, 'aria-label': o.title },
+  const box = h('div', { class: 'chart', tabindex: 0, 'aria-label': o.title, 'data-atomic': '' },
     h('div', { class: 'chart-title' }, o.title),
     many ? h('div', { class: 'chart-legend' }, o.series.map((s) => h('span', null, h('i', { style: 'background:' + s.color }), s.name))) : null,
     plot);

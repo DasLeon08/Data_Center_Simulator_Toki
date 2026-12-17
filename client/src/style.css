@@ -209,6 +209,7 @@ b, strong { color: #fff; }
 .row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .row.right { justify-content: flex-end; }
 .row.spread { justify-content: space-between; }
+.row.center { justify-content: center; margin: 0.4rem 0; }
 .col { display: flex; flex-direction: column; gap: 0.5rem; }
 .grow { flex: 1; min-width: 0; }
 .gap { height: 0.6rem; }

@@ -1483,4 +1483,5 @@ export const en: Record<string, string> = {
   't.scFail': 'Scenario «{k}»: deadline passed.',
   'gd.day': '{n} day',
   'gd.days': '{n} days',
+  'mg.showMore': 'Show more ({n} left)',
 };

@@ -45,6 +45,8 @@ export function sprite(g: G, rows: readonly string[], x: number, y: number, pal:
 export function line(g: G, c: string, x0: number, y0: number, x1: number, y1: number) {
   x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
   g.fillStyle = c;
+  // Straight lines (most cables) are one rectangle instead of a pixel each.
+  if (x0 === x1 || y0 === y1) { g.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) + 1, Math.abs(y1 - y0) + 1); return; }
   const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
   let e = dx + dy;
   for (let n = 0; n < 4000; n++) {

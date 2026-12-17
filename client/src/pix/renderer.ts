@@ -82,9 +82,9 @@ export class Gfx {
       const y0 = wy(Math.min(...rooms.map((r) => r.z0))) - 70 - cy, y1 = wy(Math.max(...rooms.map((r) => r.z1))) + 40 - cy;
       g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip();
     }
-    g.drawImage(this.scene.canvas, -cx, -cy);
+    g.drawImage(this.scene.canvas, this.scene.x - cx, this.scene.y - cy);
     g.translate(-cx, -cy);
-    this.view.draw(g, s, meId, me, this.scene.props, now);
+    this.view.draw(g, s, meId, me, this.scene.props, now, { x: cx, y: cy, w: this.W, h: this.H });
     g.restore();
     if (this.mood < 0.999) {
       // Emergency light: everything dims towards a dark red.

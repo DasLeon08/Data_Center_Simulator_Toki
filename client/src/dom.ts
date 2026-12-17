@@ -8,12 +8,50 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props?: Record<
     if (v === null || v === undefined || v === false) continue;
     if (k === 'class') el.className = String(v);
     else if (k === 'style') el.style.cssText = String(v);
-    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v as EventListener);
+    else if (k.startsWith('on') && typeof v === 'function') on(el, k.slice(2), v as EventListener);
     else if (k in el && k !== 'list') (el as unknown as Record<string, unknown>)[k] = v;
     else el.setAttribute(k, String(v));
   }
   add(el, children);
   return el;
+}
+
+type Handlers = Record<string, EventListener>;
+const HANDLERS = Symbol('handlers');
+/** Event handlers sit in a table on the element, behind one listener per event: `morph` can then hand an element
+ *  the handlers of its newer copy, whose closures see the current state. */
+function on(el: HTMLElement, ev: string, fn: EventListener) {
+  const box = el as unknown as { [HANDLERS]?: Handlers };
+  const map = (box[HANDLERS] ??= {});
+  if (!map[ev]) el.addEventListener(ev, (e) => box[HANDLERS]![ev]?.(e));
+  map[ev] = fn;
+}
+
+/** Makes `from` look like `to` by changing only what differs, so the browser does not lay out a whole long list again
+ *  and scroll positions, focus and hover stay. Canvases are pictures drawn when built, and elements marked `data-atomic`
+ *  carry listeners of their own: both are always taken new. */
+export function morph(from: Element, to: Element) {
+  const a = [...from.childNodes], b = [...to.childNodes];
+  for (let i = 0; i < b.length; i++) {
+    const x = a[i], y = b[i];
+    if (!x) { from.appendChild(y); continue; }
+    if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || x.nodeName === 'CANVAS' || (x.nodeType === 1 && (x as Element).hasAttribute('data-atomic'))) { from.replaceChild(y, x); continue; }
+    if (x.nodeType !== 1) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
+    const ex = x as HTMLElement, ey = y as HTMLElement;
+    const ax = ex.attributes, ay = ey.attributes;
+    for (let k = ax.length - 1; k >= 0; k--) { const n = ax[k].name; if (!ey.hasAttribute(n)) ex.removeAttribute(n); }
+    for (let k = 0; k < ay.length; k++) { const at = ay[k]; if (ex.getAttribute(at.name) !== at.value) ex.setAttribute(at.name, at.value); }
+    // Form state lives in properties, not in attributes.
+    if (ex instanceof HTMLInputElement) { const iy = ey as HTMLInputElement; if (ex.checked !== iy.checked) ex.checked = iy.checked; if (ex.value !== iy.value) ex.value = iy.value; }
+    else if (ex instanceof HTMLOptionElement) { if (ex.selected !== (ey as HTMLOptionElement).selected) ex.selected = (ey as HTMLOptionElement).selected; }
+    else if (ex instanceof HTMLButtonElement && ex.disabled !== (ey as HTMLButtonElement).disabled) ex.disabled = (ey as HTMLButtonElement).disabled;
+    const hy = (ey as unknown as { [HANDLERS]?: Handlers })[HANDLERS];
+    if (hy) for (const [ev, fn] of Object.entries(hy)) on(ex, ev, fn);
+    const hx = (ex as unknown as { [HANDLERS]?: Handlers })[HANDLERS];
+    if (hx) for (const ev of Object.keys(hx)) if (!hy?.[ev]) delete hx[ev];
+    morph(ex, ey);
+  }
+  for (let i = a.length - 1; i >= b.length; i--) from.removeChild(a[i]);
 }
 
 function add(el: Node, c: Child) {

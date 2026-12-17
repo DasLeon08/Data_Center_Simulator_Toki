@@ -10,6 +10,14 @@ export const OX = 24, OY = 72;
 export const wx = (x: number) => Math.round(x * S) + OX;
 export const wy = (z: number) => Math.round(z * S) + OY;
 export const WORLD_W = wx(Math.max(...ROOMS.map((r) => r.x1))) + 24;
+/** The part of the world picture that shows one site: its rooms, with room for the tall walls, the signs and the way out.
+ *  Only this part is drawn while the player is there. */
+export function siteBounds(site: SiteId): Rect {
+  const rooms = ROOMS.filter((r) => r.site === site);
+  const x0 = wx(Math.min(...rooms.map((r) => r.x0))) - 34, x1 = wx(Math.max(...rooms.map((r) => r.x1))) + 34;
+  const y0 = wy(Math.min(...rooms.map((r) => r.z0))) - 70, y1 = wy(Math.max(...rooms.map((r) => r.z1))) + 40;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
 export const WORLD_H = wy(Math.max(...ROOMS.map((r) => r.z1))) + 24;
 
 /** Walls: how far the face of a north wall reaches into the room and above its line, and how thick a wall is seen from above. */

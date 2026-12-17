@@ -1,10 +1,11 @@
 // The part of the world that stands still: floors, walls, doors, signs and the furniture of the first room.
-// It is painted once into a large picture and only painted again when a room is bought or the language changes.
+// It is painted into a picture of the site the player is at, and only painted again when a room is bought, the language
+// changes or the player travels: one small picture per site instead of one huge one keeps phones fast.
 import { COOL_LEVELS, DOORS, FIX, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, type Box, type DoorDef, type RoomDef, type SimState, type SiteId } from '@dcs/shared';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { R, frame, logoMark, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
-import { BENCH, OX, OY, ROUTER, S, TERMINAL, fiberRect, shelfRect, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, boxRect, coolerRect, dockRect, doorsOn, exitRect, lamps, northSegs, onFloor, rackRows, sidesOf, upsRect, upsSpot, wx, wy } from './geo';
+import { BENCH, OX, OY, ROUTER, S, TERMINAL, fiberRect, shelfRect, siteBounds, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, boxRect, coolerRect, dockRect, doorsOn, exitRect, lamps, northSegs, onFloor, rackRows, sidesOf, upsRect, upsSpot, wx, wy } from './geo';
 import { CO_COLORS, LED, PAL, STAFF_COLORS, STAFF_VEST, roomColor } from './pal';
 import { TECH_H, technician } from './sprites';
 
@@ -76,25 +77,37 @@ function doorLeaf(g: G, x: number, y: number, w: number, h: number) {
 }
 
 export class Scene {
+  /** The picture of the current site and where it lies on the world picture. */
   canvas: HTMLCanvasElement;
+  x = 0; y = 0;
   private g: G;
   props: Prop[] = [];
   private sig = '';
+  private site: SiteId | null = null;
 
   constructor() {
-    [this.canvas, this.g] = makeCanvas(WORLD_W, WORLD_H);
+    [this.canvas, this.g] = makeCanvas(1, 1);
   }
 
-  /** Paints the rooms anew when the set of rooms changed. Returns true when it did. */
-  sync(s: SimState): boolean {
+  /** Paints the site anew when the player arrived there or the set of rooms changed. Returns true when it did. */
+  sync(s: SimState, site: SiteId = 'hq'): boolean {
     const owned = ROOMS.filter((r) => s.rooms[r.id]?.owned).map((r) => r.id);
     // The door signs carry text, so a change of language paints the rooms again too.
     const robots = s.research.done.includes('robots') || Object.keys(s.robots).length > 0;
     const co = s.company ? JSON.stringify([s.company.name, s.company.color, s.company.logo, s.company.deco]) : '';
     const sig = co + '|' + owned.join(',') + '|' + SITE_IDS.map((id) => (s.power[id]?.ups > 0 ? 1 : 0)).join('') + '|' + robots + '|' + settings.lang;
-    if (sig === this.sig) return false;
+    if (sig === this.sig && site === this.site) return false;
     this.sig = sig;
+    if (site !== this.site) {
+      // A new picture for the new site; the old one is left to the garbage collector.
+      const b = siteBounds(site);
+      [this.canvas, this.g] = makeCanvas(b.w, b.h);
+      this.x = b.x; this.y = b.y; this.site = site;
+    }
+    // The painting works in world pixels: shift it so the site lands on its own picture.
+    this.g.setTransform(1, 0, 0, 1, -this.x, -this.y);
     this.paint(s, (id) => owned.includes(id as never));
+    this.g.setTransform(1, 0, 0, 1, 0, 0);
     return true;
   }
 

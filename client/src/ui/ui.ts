@@ -1,5 +1,5 @@
 // The HTML layer above the picture of the world: HUD, toasts and one modal panel at a time.
-import { btn, clear, fmtGameDur, h } from '../dom';
+import { btn, clear, fmtGameDur, h, morph } from '../dom';
 import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
@@ -42,6 +42,8 @@ export class UI {
   private body: HTMLElement | null = null;
   private pointerDown = false;
   private lastRender = 0;
+  /** How long the last refresh of the panel took: a heavy panel is refreshed less often, so the game keeps running smoothly. */
+  private renderCost = 0;
   private lastHtml = '';
 
   constructor(public game: Game) {
@@ -90,29 +92,25 @@ export class UI {
   /** Re-renders the open panel. The page is only touched when something changed, so buttons stay put while idle. */
   renderNow() {
     if (!this.panel || !this.body) return;
-    const body = this.body;
+    const body = this.body, t0 = performance.now();
     const next = h('div');
     this.panel.render(next);
     // A panel may close itself (or open another one) while rendering.
     if (this.body !== body) return;
     this.lastRender = performance.now();
+    this.renderCost = this.lastRender - t0;
     const html = next.innerHTML;
     if (html === this.lastHtml) return;
     this.lastHtml = html;
-    const scroll = new Map<string, number>();
-    body.querySelectorAll<HTMLElement>('[data-scroll]').forEach((el) => scroll.set(el.dataset.scroll!, el.scrollTop));
-    const top = body.scrollTop;
-    clear(body);
-    while (next.firstChild) body.appendChild(next.firstChild);
-    body.scrollTop = top;
-    body.querySelectorAll<HTMLElement>('[data-scroll]').forEach((el) => { const v = scroll.get(el.dataset.scroll!); if (v) el.scrollTop = v; });
+    // Only what changed is touched: long lists are not laid out anew, scroll positions and focus stay where they are.
+    morph(body, next);
   }
 
   /** Called from the game loop: refreshes the panel a few times per second unless the player is mid-click or typing. */
   tick() {
     if (!this.panel) return;
     const now = performance.now();
-    if (now - this.lastRender < 400 || this.pointerDown) return;
+    if (now - this.lastRender < Math.max(400, this.renderCost * 8) || this.pointerDown) return;
     const a = document.activeElement;
     if (a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA')) return;
     this.renderNow();

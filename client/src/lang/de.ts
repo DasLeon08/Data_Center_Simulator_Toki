@@ -1493,4 +1493,5 @@ export const de: Record<string, string> = {
   't.scFail': 'Szenario «{k}»: Frist abgelaufen.',
   'gd.day': '{n} Tag',
   'gd.days': '{n} Tage',
+  'mg.showMore': 'Weitere anzeigen ({n} übrig)',
 };

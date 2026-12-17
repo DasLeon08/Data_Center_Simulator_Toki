@@ -10,7 +10,8 @@ import { BOT_H, TECH_H, arrow, carried, crate, handAt, looseServer, part, qpu, r
 /** The local player as the picture needs it. */
 export interface Me { x: number; z: number; facing: Facing; step: number }
 
-interface RackPic { rect: Rect; canvas: HTMLCanvasElement; g: G; key: string }
+/** A rack's picture for each phase of the blinking lights: switching phase only swaps pictures, it paints nothing. */
+interface RackPic { rect: Rect; pics: { canvas: HTMLCanvasElement; g: G; key: string }[]; cur: number }
 interface Thing { sortY: number; draw: (g: G) => void }
 interface Avatar { x: number; z: number; facing: Facing; phase: number; step: number }
 interface Bot { x: number; z: number; phase: number }
@@ -90,10 +91,12 @@ export class WorldView {
 
     // Racks: collect what is in each, then paint those that changed.
     const looks = new Map<string, RackLook>();
+    const liveRacks = new Set<string>();
+    for (const v of Object.values(s.servers)) if (v.loc.t === 'rack' && v.pw !== 'off') liveRacks.add(v.loc.rack);
     for (const r of Object.values(s.racks)) {
       const d = rackDef(r.id);
       if (!d) continue;
-      const live = Object.values(s.servers).some((v) => v.loc.t === 'rack' && v.loc.rack === r.id && v.pw !== 'off');
+      const live = liveRacks.has(r.id);
       looks.set(r.id, { label: rackLabel(r.id), front: d.dir === 0, liq: !!r.liq, cluster: !!r.cluster, lamp: r.trip ? (on ? LED.red : LED.off) : r.ov > 0 ? LED.amber : live ? LED.green : LED.greenDim, devices: [], bundle: bundle.get(r.id) ?? [] });
     }
     for (const sv of Object.values(s.servers)) {
@@ -110,14 +113,16 @@ export class WorldView {
       const key = JSON.stringify(look);
       let pic = this.racks.get(id);
       if (!pic) {
-        const [canvas, g] = makeCanvas(RACK_W + 2, RACK_H + 1);
-        pic = { rect: rackRect(id)!, canvas, g, key: '' };
+        const two = [0, 1].map(() => { const [canvas, g] = makeCanvas(RACK_W + 2, RACK_H + 1); return { canvas, g, key: '' }; });
+        pic = { rect: rackRect(id)!, pics: two, cur: 0 };
         this.racks.set(id, pic);
       }
-      if (pic.key === key) continue;
-      pic.key = key;
-      pic.g.clearRect(0, 0, RACK_W + 2, RACK_H + 1);
-      rack(pic.g, 1, 0, look);
+      pic.cur = on ? 1 : 0;
+      const p = pic.pics[pic.cur];
+      if (p.key === key) continue;
+      p.key = key;
+      p.g.clearRect(0, 0, RACK_W + 2, RACK_H + 1);
+      rack(p.g, 1, 0, look);
     }
     for (const id of [...this.racks.keys()]) if (!looks.has(id)) this.racks.delete(id);
 
@@ -190,9 +195,12 @@ export class WorldView {
   }
 
   /** Paints the moving part of the world. The canvas is already shifted to the camera. */
-  draw(g: G, s: SimState, meId: string, me: Me | null, props: Prop[], now: number) {
+  draw(g: G, s: SimState, meId: string, me: Me | null, props: Prop[], now: number, vis?: Rect) {
+    // What lies outside the picture (or at another site) is not painted at all.
+    const out = (x: number, y: number, w: number, h: number) => !!vis && (x > vis.x + vis.w || y > vis.y + vis.h || x + w < vis.x || y + h < vis.y);
     // On the floor: free rack places.
     for (const r of this.slots) {
+      if (out(r.x, r.y, r.w, r.h)) continue;
       g.globalAlpha = 0.1; R(g, PAL.stripe, r.x + 1, r.y + 1, r.w - 2, r.h - 2); g.globalAlpha = 1;
       dashRect(g, PAL.line, r, 0, 3);
       R(g, PAL.line, r.x + r.w / 2 - 3, r.y + r.h / 2, 7, 1); R(g, PAL.line, r.x + r.w / 2, r.y + r.h / 2 - 3, 1, 7);
@@ -200,8 +208,9 @@ export class WorldView {
     // Everything that stands up, from the back of the picture to the front.
     const list: [number, () => void][] = [];
     for (const p of props) list.push([p.sortY, () => p.draw(g, s, now)]);
-    for (const r of this.racks.values()) list.push([r.rect.y + r.rect.h, () => g.drawImage(r.canvas, r.rect.x - 1, r.rect.y)]);
-    for (const th of this.things) list.push([th.sortY, () => th.draw(g)]);
+    for (const r of this.racks.values()) if (!out(r.rect.x - 1, r.rect.y, RACK_W + 2, RACK_H + 1)) list.push([r.rect.y + r.rect.h, () => g.drawImage(r.pics[r.cur].canvas, r.rect.x - 1, r.rect.y)]);
+    // Loose things are small: their foot point tells well enough whether they can be seen.
+    for (const th of this.things) if (!vis || (th.sortY > vis.y - 8 && th.sortY < vis.y + vis.h + 60)) list.push([th.sortY, () => th.draw(g)]);
     for (const q of Object.values(s.qpus ?? {})) {
       const r = rackRect(q.id);
       if (!r) continue;
@@ -248,6 +257,7 @@ export class WorldView {
     g.globalAlpha = 0.85;
     for (const l of this.links) {
       const m = Math.min(l.a[1], l.b[1]) - 4 - l.lane * 2;
+      if (out(Math.min(l.a[0], l.b[0]), m, Math.abs(l.a[0] - l.b[0]) + 1, Math.max(l.a[1], l.b[1]) - m + 1)) continue;
       line(g, l.col, l.a[0], l.a[1], l.a[0], m); line(g, l.col, l.a[0], m, l.b[0], m); line(g, l.col, l.b[0], m, l.b[0], l.b[1]);
     }
     g.globalAlpha = 1;

@@ -38,6 +38,7 @@ export class Hud {
   private topSig = '';
   private alertSig = '';
   private goalSig = '';
+  private badgeTick = 0;
   private stats: Record<string, Stat> = {};
   private tools: Partial<Record<MgmtTab, Tool>> = {};
   /** Box of the career goals; the tutorial puts its own box next to it. */
@@ -202,6 +203,8 @@ export class Hud {
     const tabs = mgmtTabs(s, !!ses.code);
     const topSig = settings.lang + statIds.length + tabs.join();
     if (topSig !== this.topSig) { this.topSig = topSig; this.buildTop(statIds, tabs); }
+    // Layout is read before anything below writes to the page, so the browser does not have to lay it out twice.
+    const fits = this.statsEl.offsetWidth + this.toolsEl.offsetWidth + this.statsEl.offsetHeight <= this.el.clientWidth;
     this.news(s);
 
     const clock = fmtClock(s.time);
@@ -219,8 +222,11 @@ export class Hud {
     this.setStat('power', fmtWatts(totalLoad(s)), full > 1 ? 'bad' : full > 0.85 ? 'warn' : '', '', full);
     this.setStat('net', fmtMbps(s.infra.wan), s.infra.wan > up.mbps ? 'bad' : s.infra.wan > up.mbps * 0.85 ? 'warn' : '', fmtMbps(up.mbps), s.infra.wan / up.mbps);
     if (ses.code) this.setStat('room', ses.code + ' · ' + Object.values(s.players).filter((p) => p.on).length + '/4', ses.status === 'online' ? '' : 'warn');
+    // The overview's badge builds the whole fault list: once a second is enough for a number.
+    const slow = (this.badgeTick = (this.badgeTick + 1) % 4) === 0;
     for (const id of tabs) {
       const tool = this.tools[id]!;
+      if (id === 'over' && !slow && tool.sig) continue;
       const b = tabBadge(s, id);
       const sig = b.n + '|' + b.bad;
       if (sig === tool.sig) continue;
@@ -232,8 +238,8 @@ export class Hud {
     }
 
     // The tool buttons only show when they fit beside the read-outs; the tablet button opens the same pages.
-    const fits = this.statsEl.offsetWidth + this.toolsEl.offsetWidth + this.statsEl.offsetHeight <= this.el.clientWidth;
-    this.toolsEl.style.visibility = fits ? '' : 'hidden';
+    const vis = fits ? '' : 'hidden';
+    if (this.toolsEl.style.visibility !== vis) this.toolsEl.style.visibility = vis;
 
     // What the player carries.
     const me = s.players[ses.me];

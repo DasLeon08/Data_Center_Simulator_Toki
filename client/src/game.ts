@@ -394,7 +394,7 @@ export class Game {
         const pos = `${this.player.x.toFixed(2)},${this.player.z.toFixed(2)},${this.player.yaw.toFixed(2)}`;
         if (pos !== this.sentPos) { this.sentPos = pos; ses.send({ c: 'move', x: this.player.x, z: this.player.z, yaw: this.player.yaw, pitch: 0 }); }
       }
-      this.gfx.scene.sync(s);
+      this.gfx.scene.sync(s, siteAt(this.player.x, this.player.z));
       if (ses.rev !== this.lastRev || phase !== this.blinkPhase) {
         if (ses.rev !== this.lastRev) {
           this.walls = wallColliders(s);
@@ -434,7 +434,7 @@ export class Game {
       // Title screen: the view drifts through a hall in full operation.
       const demo = (this.demo ??= demoState());
       demoWalk(demo, this.now);
-      this.gfx.scene.sync(demo);
+      this.gfx.scene.sync(demo, 'hq');
       if (this.lastRev !== -2 || phase !== this.blinkPhase) {
         this.lastRev = -2; this.blinkPhase = phase;
         this.gfx.view.sync(demo, phase % 2 === 0);

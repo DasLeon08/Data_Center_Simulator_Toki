@@ -6,13 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "4.4",
-  "update_title": "Balancing",
+  "version": "4.5",
+  "update_title": "Smoother on phones",
   "notes": [
-    "Career stage 15 needs three clean days instead of five",
-    "Easy forgives more: half the reputation loss for breaches",
-    "Power in the north and in Iceland counts as green",
-    "Scenario goals tuned after test runs"
+    "Much smoother with big data centers, especially on phones",
+    "Less memory: only the site you are at is kept as a picture",
+    "Long lists in the tablet show a page at a time"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

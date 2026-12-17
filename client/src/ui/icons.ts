@@ -67,10 +67,13 @@ function svg(name: string): string {
 }
 
 /** An icon as an element. The drawings above are fixed texts of the game, never user input. */
+const made: Record<string, HTMLElement> = {};
 export function icon(name: string, cls = ''): HTMLElement {
-  const el = document.createElement('span');
+  // Parsed once per icon, then copied: the tablet builds hundreds of icons a second.
+  let tpl = made[name];
+  if (!tpl) { tpl = document.createElement('span'); tpl.innerHTML = svg(name); made[name] = tpl; }
+  const el = tpl.cloneNode(true) as HTMLElement;
   el.className = 'ico ' + cls;
-  el.innerHTML = svg(name);
   return el;
 }
 

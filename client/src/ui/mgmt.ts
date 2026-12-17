@@ -62,6 +62,17 @@ export function tabBadge(s: SimState, id: MgmtTab): { n: number; bad: boolean } 
   return { n: 0, bad: false };
 }
 
+/** Reference builds of the offers, kept while the research stays the same: an offer's needs never change. */
+const refCache = new Map<string, { n: number; ref: ReturnType<typeof referenceBuild> }>();
+function refFor(id: string, req: Req, done: string[]) {
+  const hit = refCache.get(id);
+  if (hit && hit.n === done.length) return hit.ref;
+  if (refCache.size > 400) refCache.clear();
+  const ref = referenceBuild(req, done);
+  refCache.set(id, { n: done.length, ref });
+  return ref;
+}
+
 export const slaText = (sla: number) => (sla * 100).toFixed(sla >= 0.9999 ? 2 : sla >= 0.995 ? 1 : 0) + ' %';
 
 export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
@@ -79,6 +90,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   const srvSel = new Set<string>();
   const helpOpen = new Set<string>();
   let logBad = false;
+  // Long lists show a page at a time: building hundreds of rows several times a second would make the game stutter.
+  let srvLimit = 40, ctLimit = 30;
   const chip = (label: string, on: boolean, run: () => void, id?: string) => h('button', { class: 'chip' + (on ? ' on' : ''), 'data-id': id, onclick: () => { run(); ui.renderNow(); } }, label);
 
   ui.show({
@@ -183,7 +196,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       h('th', null, 'Server'), h('th', null, 'Rack'), h('th', null, t('mg.state')), h('th', null, t('mg.hw')), h('th', null, t('srv.contract')), h('th', { class: 'num' }, t('ct.quality')), h('th', null, '')));
     shown.sort((a, b) => srvSort === 'name' ? a.name.localeCompare(b.name) : srvSort === 'q' ? (a.contracts.length ? a.q : 2) - (b.contracts.length ? b.q : 2)
       : (a.loc.t === 'rack' && b.loc.t === 'rack' ? a.loc.rack.localeCompare(b.loc.rack) || b.loc.u - a.loc.u : 0));
-    for (const v of shown) {
+    for (const v of shown.slice(0, srvLimit)) {
       const rs = raidState(v);
       const state = v.pw === 'on' ? (v.lost ? t('st.lost') : v.job ? t('st.job') : v.svc ? t('svc.' + v.svc) : t('st.noSvc')) : t('st.' + v.pw);
       const bad = v.pw === 'fail' || v.lost || rs === 'degraded' || v.fanBad || v.psuBad > 0;
@@ -197,6 +210,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         h('td', { class: 'num nowrap' }, ipmi ? [btn(icon('power'), () => sendCmd({ c: 'power', server: v.id, on: v.pw === 'off' }), { cls: 'small ' + (v.pw === 'off' ? 'good' : ''), title: t(v.pw === 'off' ? 'srv.on' : 'srv.shutdown'), disabled: v.pw === 'down' }), ' ', btn(t('a.screen'), () => ui.openServer(v.id), { cls: 'small' })] : null)));
     }
     body.appendChild(st);
+    if (shown.length > srvLimit) body.appendChild(h('div', { class: 'row center' }, btn(t('mg.showMore', { n: shown.length - srvLimit }), () => { srvLimit += 40; ui.renderNow(); }, { cls: 'small', id: 'srv-more' })));
     if (!ipmi) body.appendChild(h('p', { class: 'dim small' }, t('mg.ipmiHint')));
   }
 
@@ -236,7 +250,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     if (!offers.length) body.appendChild(h('p', { class: 'dim' }, t('mg.noOffers')));
     const oc = h('div', { class: 'cards' });
     for (const o of offers) {
-      const ref = referenceBuild(o.req, s.research.done);
+      const ref = refFor(o.id, o.req, s.research.done);
       const sd = o.story ? STORY_BY_ID[o.story] : null;
       oc.appendChild(h('div', { class: 'card' + (sd ? ' sel' : ''), 'data-id': 'offer-' + o.id },
         sd ? h('div', { class: 'small story' }, '★ ' + t('st.chapter', { n: (o.chap ?? 0) + 1, m: sd.chapters.length }) + ' · ' + t('story.' + sd.id + '.' + (o.chap ?? 0))) : null,
@@ -255,8 +269,9 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       chip(t('flt.problems', { n: Object.values(s.contracts).filter(problem).length }), ctProblems, () => { ctProblems = !ctProblems; }, 'flt-problems')));
     if (!cs.length) body.appendChild(h('p', { class: 'dim' }, t('mg.noContracts')));
     const cc = h('div', { class: 'cards' });
-    for (const c of cs) cc.appendChild(contractCard(s, c, send));
+    for (const c of cs.slice(0, ctLimit)) cc.appendChild(contractCard(s, c, send));
     body.appendChild(cc);
+    if (cs.length > ctLimit) body.appendChild(h('div', { class: 'row center' }, btn(t('mg.showMore', { n: cs.length - ctLimit }), () => { ctLimit += 30; ui.renderNow(); }, { cls: 'small', id: 'ct-more' })));
   }
 
   /** Customer rushes ahead and running: when, for whom, and whether the network is ready for them. */
