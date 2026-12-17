@@ -1,6 +1,6 @@
 // The jury of the data center award: the running season in the tablet, and the result when it comes.
-import { awardParts, awardTotal, juryIn, medalOf, type AwardParts, type SimState } from '@dcs/shared';
-import { btn, fmtGameDur, fmtMoney, h } from '../dom';
+import { awardParts, awardTotal, juryIn, medalOf, myServers, type AwardParts, type Cmd, type SimState } from '@dcs/shared';
+import { btn, fmtGameDur, fmtMoney, fmtNum, h } from '../dom';
 import { t } from '../i18n';
 import type { UI } from './ui';
 
@@ -43,4 +43,27 @@ export function showAward(ui: UI, ev: { k: 'season' | 'year'; medal: number; sco
       body.appendChild(h('div', { class: 'row right' }, btn(t('ui.ok'), () => ui.close(), { cls: 'primary', id: 'award-ok' })));
     },
   });
+}
+
+/** The race against the rival: four numbers side by side, and a switch to leave it alone. */
+export function rivalCard(s: SimState, send: (c: Cmd) => void): HTMLElement | null {
+  const r = s.rival;
+  if (!r) return null;
+  const mine = { rate: s.rate, srv: myServers(s), cust: Object.values(s.contracts).filter((c) => c.up).length, rep: s.rep };
+  const row = (label: string, a: number, b: number, fmt: (n: number) => string) => {
+    const share = a + b > 0 ? a / (a + b) : 0.5;
+    return h('div', { class: 'aw-row rival' }, h('span', null, label),
+      h('div', { class: 'vs' }, h('i', { style: `width:${Math.round(share * 100)}%` })),
+      h('b', { class: 'num' }, fmt(a) + ' : ' + fmt(b)));
+  };
+  return h('div', { class: 'card' + (r.on && r.ahead ? ' sel' : ''), 'data-id': 'rival' },
+    h('div', { class: 'row spread' }, h('h4', null, t('rv.title', { co: r.name })),
+      btn(r.on ? t('ui.on') : t('ui.off'), () => send({ c: 'rival', on: !r.on }), { cls: 'small ' + (r.on ? 'on' : ''), id: 'rival-toggle' })),
+    r.on ? [
+      h('span', { class: 'small dim' }, t('rv.help')),
+      h('div', { class: 'aw-marks' },
+        row(t('rv.rate'), mine.rate, r.rate, (n) => fmtNum(n)), row(t('rv.servers'), mine.srv, Math.floor(r.servers), (n) => fmtNum(n)),
+        row(t('rv.cust'), mine.cust, r.cust, (n) => fmtNum(n)), row(t('rv.rep'), Math.round(mine.rep), Math.round(r.rep), (n) => n + ' %')),
+      h('b', { class: r.ahead ? 'good' : '' }, r.ahead ? t('rv.ahead') : t('rv.behind')),
+    ] : h('span', { class: 'small dim' }, t('rv.offHelp')));
 }

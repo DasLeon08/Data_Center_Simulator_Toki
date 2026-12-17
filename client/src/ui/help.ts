@@ -23,6 +23,7 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'decisions', open: (s) => decisionsOpen(s) },
   { id: 'award', open: (s) => awardsOpen(s) },
   { id: 'mega', open: (s) => megaOpen(s) && s.rate >= 2000 },
+  { id: 'rival', open: (s) => !!s.rival },
   { id: 'faults', open: (s) => stageAt(s, 2) },
   { id: 'rooms', open: (s) => roomUnlocked(s, 'roomA') },
   { id: 'market', open: notTutorial },

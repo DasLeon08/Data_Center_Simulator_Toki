@@ -5,6 +5,7 @@ import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } fro
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
+import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, growRival, newRival, rivalFar, rivalOn, rivalOpen } from './rival';
 import { MEGA_BY_ID, MEGA_STAGES, SAT_PAY, SUPER_RES, SUPER_TRAIN, megaOpen, megaStage, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
 import { ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
@@ -96,6 +97,7 @@ export function newGame(o: NewGameOpts): SimState {
     award: newAward(),
     awards: [],
     mega: {},
+    rival: null,
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -149,6 +151,7 @@ export class Sim {
   /** Game minute of the last challenge check, and of the last spot price move. */
   private chalAt = -1;
   private decAt = -1;
+  private rivalAt = -1;
   private lastDecision = '';
   private spotAt = -1;
   /** When automatic restocking looks next. */
@@ -681,6 +684,11 @@ export class Sim {
         m.until = s.time + d.hours[m.stage] * 60;
         this.toast('t.megaStart', 'good', { k: d.id, n: m.stage + 1 });
         this.sfx('cash');
+        return;
+      }
+      case 'rival': {
+        if (!s.rival) return 'bad_choice';
+        s.rival.on = !!cmd.on;
         return;
       }
       case 'restock': {
@@ -1448,6 +1456,7 @@ export class Sim {
     this.stepAutoAssign();
     this.stepRestock();
     this.stepDecisions();
+    this.stepRival();
     if (this.tick % 8 === 0) this.stepProgress();
     this.record();
     const day = Math.floor(s.time / C.DAY);
@@ -2700,6 +2709,48 @@ export class Sim {
   // ---------------------------------------------------------------- automatic restocking
 
   /** Every half game hour: order what is missing to reach each minimum, counting what is in store, on the way or still in a crate. */
+  /** The rival grows every game hour; now and then there is news about it, and the race changes leader. */
+  private stepRival() {
+    const s = this.s, hour = Math.floor(s.time / 60);
+    if (hour === this.rivalAt) return;
+    this.rivalAt = hour;
+    if (!rivalOpen(s)) return;
+    if (!s.rival) { s.rival = newRival(RIVAL_NAMES[Math.floor(rnd(s) * RIVAL_NAMES.length)], s.time); this.toast('t.rival.hello', 'info', { co: s.rival.name }); }
+    const r = s.rival;
+    if (!rivalOn(s)) return;
+    growRival(s, r);
+    // The lead changes only after a clear margin, so that it does not flicker.
+    const ahead = r.ahead ? s.rate > r.rate * 0.95 : s.rate > r.rate * 1.05 && s.rate > 50;
+    if (ahead !== r.ahead) {
+      r.ahead = ahead;
+      if (s.time - r.flip > 12 * 60) {
+        if (ahead) { s.rep = Math.min(100, s.rep + 3); this.toast('t.rival.passed', 'good', { co: r.name }); this.sfx('good'); }
+        else this.toast('t.rival.behind', 'info', { co: r.name });
+      }
+      r.flip = s.time;
+    }
+    if (s.time < r.next) return;
+    r.next = s.time + RIVAL_GAP + Math.floor(rnd(s) * RIVAL_SPREAD);
+    const k = rnd(s);
+    // It expands only while the race is open; far ahead it advertises instead.
+    if (k < 0.3 && !rivalFar(s, r)) { r.servers = Math.round(r.servers + 3 + rnd(s) * 3); this.toast('t.rival.expand', 'info', { co: r.name }); }
+    else if (k < 0.55) {
+      // Its outage: two of its customers look for a new data center and pay more for the change.
+      r.rep = Math.max(5, r.rep - 3);
+      for (let i = 0; i < 2; i++) {
+        const id = this.nid('o'), o = makeOffer(s, id);
+        o.pay = Math.round(o.pay * RIVAL_SWITCH); o.switch = true; o.exp = s.time + 240;
+        s.offers[id] = o;
+      }
+      this.toast('t.rival.outage', 'good', { co: r.name });
+      this.sfx('offer');
+    } else if (k < 0.8) {
+      // A price war: customers who know the better name stay.
+      if (s.rep >= r.rep) this.toast('t.rival.priceNo', 'good', { co: r.name });
+      else { s.mods.push({ k: 'pay', v: 0.95, until: s.time + C.DAY }); this.toast('t.rival.price', 'warn', { co: r.name }); }
+    } else { r.rep = Math.min(95, r.rep + 3); this.toast('t.rival.ad', 'info', { co: r.name }); }
+  }
+
   /** Megaprojects: stages finish, and the satellite data center earns its fixed hourly income. */
   private stepMega(dt: number) {
     const s = this.s;

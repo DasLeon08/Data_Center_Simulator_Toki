@@ -4,7 +4,7 @@ import {
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
-import { awardCard } from './award';
+import { awardCard, rivalCard } from './award';
 import { megaCards } from './mega';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
@@ -256,7 +256,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       const sd = o.story ? STORY_BY_ID[o.story] : null;
       oc.appendChild(h('div', { class: 'card' + (sd ? ' sel' : ''), 'data-id': 'offer-' + o.id },
         sd ? h('div', { class: 'small story' }, '★ ' + t('st.chapter', { n: (o.chap ?? 0) + 1, m: sd.chapters.length }) + ' · ' + t('story.' + sd.id + '.' + (o.chap ?? 0))) : null,
-        h('div', { class: 'row spread' }, h('h4', null, o.cust + (o.renew ? ' ↻' : ''), o.eco ? h('span', { class: 'tag eco', title: t('ct.ecoHelp') }, t('ct.eco')) : null, o.geo ? h('span', { class: 'tag geo', title: t('ct.geoHelp') }, t('ct.geo')) : null), h('span', { class: 'small dim' }, o.exp > 1e8 ? '' : t('mg.expires', { t: fmtDur(o.exp - s.time) }))),
+        h('div', { class: 'row spread' }, h('h4', null, o.cust + (o.renew ? ' ↻' : ''), o.eco ? h('span', { class: 'tag eco', title: t('ct.ecoHelp') }, t('ct.eco')) : null, o.geo ? h('span', { class: 'tag geo', title: t('ct.geoHelp') }, t('ct.geo')) : null, o.switch ? h('span', { class: 'tag good', title: t('ct.switchHelp', { co: s.rival?.name ?? '' }) }, t('ct.switch')) : null), h('span', { class: 'small dim' }, o.exp > 1e8 ? '' : t('mg.expires', { t: fmtDur(o.exp - s.time) }))),
         h('div', { class: 'row' }, reqTags(o.req)),
         offerMeta(o),
         h('div', { class: 'small dim' }, o.renew ? t('mg.renewHint') : ref ? t('mg.refPrice', { n: fmtMoney(ref.price) }) : t('mg.refNone')),
@@ -867,6 +867,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(h('div', { class: 'card sel', 'data-id': 'co-badge' }, h('div', { class: 'row' }, logo(co.logo, col, 20),
       h('div', { class: 'grow' }, h('h4', null, name), h('span', { class: 'small', style: 'color:' + col }, t('title.' + title)),
         h('div', { class: 'small dim' }, TITLES[title + 1] !== undefined ? t('co.nextTitle', { t: t('title.' + (title + 1)), n: TITLES[title + 1] }) : t('co.topTitle'))))));
+    const rc = rivalCard(s, send);
+    if (rc) body.appendChild(rc);
     if (awardsOpen(s)) body.appendChild(awardCard(s));
     if (megaOpen(s)) body.appendChild(megaCards(s, send));
     const inp = h('input', { type: 'text', value: co.name, maxLength: 24, placeholder: t('co.defaultName'), style: 'width:14rem' }) as HTMLInputElement;

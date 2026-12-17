@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ADS_PAY, C, DECISION_GAP, DECISION_SPREAD, DECISION_TTL, SAVE_VERSION, STARTUP_TIME, makeDecision, migrate, modMul, priceNow, toSave } from '../src/index';
+import { ADS_PAY, C, DECISION_GAP, DECISION_SPREAD, DECISION_TTL, SAVE_VERSION, STARTUP_TIME, makeDecision, migrate, modMul, newRival, priceNow, toSave } from '../src/index';
 import { setup } from './helpers';
 
 function withDecision(k: Parameters<typeof makeDecision>[2], o: Parameters<typeof setup>[0] = {}) {
   const t = setup({ capital: 200_000, ...o });
+  // No rival here: its price war would mix into the measured offer factor.
+  t.s.rival = { ...newRival('X', 0), on: false };
   t.s.rate = 1000;
   t.s.decision = makeDecision(t.s, 'd1', k);
   return t;

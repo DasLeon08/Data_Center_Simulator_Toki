@@ -29,7 +29,7 @@ export interface TutorialApi { offer(): void; skip(): void; readonly active: boo
 
 /** Warnings that do not stop the time-lapse: the robots swap worn parts by themselves, and some are only news. */
 const HW_WARN = new Set(['i.diskWarn', 'i.psuWarn', 'i.fanWarn', 'i.gpuWarn']);
-const NEWS_WARN = new Set(['t.greenOff', 't.restockMoney', 't.cancelled', 't.tenderLate']);
+const NEWS_WARN = new Set(['t.greenOff', 't.restockMoney', 't.cancelled', 't.tenderLate', 't.rival.price']);
 const calmWarn = (key: string, s?: SimState) => NEWS_WARN.has(key) || (HW_WARN.has(key) && !!s && Object.keys(s.robots ?? {}).length > 0);
 
 export class Game {

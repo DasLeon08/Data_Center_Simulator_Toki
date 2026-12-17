@@ -476,3 +476,6 @@ table.log td { padding: 0.15rem 0.4rem; vertical-align: top; }
 .pips i { width: 0.6rem; height: 0.6rem; background: var(--lcd); box-shadow: inset 0 0 0 1px #0b0d0f; }
 .pips i.on { background: var(--good); }
 .pips i.busy { background: var(--acc); }
+.aw-row.rival { grid-template-columns: minmax(6rem, 8rem) 1fr 6.5rem; }
+.vs { height: 0.45rem; background: #c2410c; }
+.vs > i { display: block; height: 100%; background: var(--good); }

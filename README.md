@@ -45,6 +45,7 @@ Ab Version 4.6 gibt es im Einzelspiel einen Zeitraffer (2×/3×, Taste T), der b
 Ab Version 4.7 erscheinen ab und zu Entscheidungs-Karten (Kampagne, Wette, Startup, Spartarif …), die ohne Antwort folgenlos verfallen.
 Ab Version 4.8 bewertet am Ende jeder Saison eine Jury Verfügbarkeit, Effizienz, Grünstrom und Ordnung – mit Medaillen, Pokalen und dem «RZ des Jahres».
 Ab Version 4.9 gibt es im Spätspiel vier Megaprojekte (Unterseekabel, Fusionsreaktor, Satellit, Supercomputer) in je drei Etappen.
+Ab Version 5.0 wächst ein Konkurrent mit: Marktführer bekommen bessere Angebote, nach seinen Ausfällen wechseln Kunden zu dir.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

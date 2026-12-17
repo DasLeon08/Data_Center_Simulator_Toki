@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "4.9",
-  "update_title": "Megaprojects",
+  "version": "5.0",
+  "update_title": "A rival",
   "notes": [
-    "Four megaprojects for the late game: submarine cable, fusion share, satellite, supercomputer",
-    "Built in three stages, each brings part of the bonus at once",
-    "Watch them grow on the map"
+    "A rival data center company grows alongside you",
+    "Lead the market for better offers; its outages send customers your way",
+    "The race can be switched off in the tablet"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

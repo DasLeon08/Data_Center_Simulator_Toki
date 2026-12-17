@@ -180,6 +180,8 @@ export interface Offer {
   geo?: boolean;
   /** A customer who wants green power. */
   eco?: boolean;
+  /** A customer coming over from the rival after its outage. */
+  switch?: boolean;
   /** A chapter of a customer story. */
   story?: string;
   chap?: number;
@@ -630,6 +632,8 @@ export interface SimState {
   awards: Award[];
   /** Megaprojects: finished stages, and when the stage being built is done. */
   mega: Record<string, { stage: number; until: number | null }>;
+  /** The rival company (created when it first appears). */
+  rival: Rival | null;
   /** Shares in a wind farm and a hydro plant (levels). */
   plant: { wind: number; hydro: number };
   /** The last bill for time away (shown under finances). */
@@ -646,6 +650,9 @@ export interface Mod { k: ModKind; until: number; v: number; from?: number; win?
 export interface AwardTrack { breaches: number; lost: number; pue: number[]; green: number[] }
 /** An award: at time `t`, for a season or the year, its medal (3 gold … 0 none) and score. */
 export interface Award { t: number; k: 'season' | 'year'; medal: number; score: number }
+
+/** The rival: its size, reputation and hourly income, when the next news comes, whether the player is ahead (and since when). */
+export interface Rival { on: boolean; name: string; servers: number; cust: number; rep: number; rate: number; next: number; ahead: boolean; flip: number }
 
 /** Entity collections of the state (everything else is a "global"). */
 export const COLLECTIONS = ['rooms', 'racks', 'servers', 'switches', 'items', 'cables', 'offers', 'contracts', 'incidents', 'orders', 'robots', 'players'] as const;
@@ -675,6 +682,7 @@ export type Cmd =
   | { c: 'restock'; on?: boolean; part?: string; min?: number }
   | { c: 'decide'; id: string; opt: number }
   | { c: 'mega'; id: string }
+  | { c: 'rival'; on: boolean }
   | { c: 'company'; name?: string; color?: number; logo?: number }
   | { c: 'deco'; room: RoomId; k: DecoKind }
   | { c: 'take'; part: string }
