@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "5.2",
-  "update_title": "Takeover",
+  "version": "5.3",
+  "update_title": "New hardware",
   "notes": [
-    "Earn 50 % more than the rival and buy it",
-    "Its customers keep paying you every hour",
-    "Then a new, faster rival appears"
+    "ARM servers: many frugal cores, Linux only",
+    "Storage arrays with 60 bays and 24 TB disks",
+    "100 Gbit network cards and switch for busy racks"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

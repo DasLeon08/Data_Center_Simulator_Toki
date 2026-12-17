@@ -897,6 +897,7 @@ export class Sim {
         if (!sv.raid || sv.lost) return 'need_raid';
         const os = OS_LIST.find((o) => o.id === cmd.os);
         if (!os) return 'bad_choice';
+        if (os.id === 'windows' && partOf(sv.mb, 'mb')?.socket === 'ARM1') return 'arm_windows';
         if (os.price > s.money) return 'no_money';
         if (os.price) this.spend(os.price, 'buy');
         const t = Math.round(C.JOB_OS * (this.hasBackup() ? 0.5 : 1));

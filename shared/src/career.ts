@@ -49,6 +49,13 @@ export const RESEARCH: ResearchNode[] = [
   { id: 'cluster', cost: 60000, time: 480, req: ['gpu2'], stage: 14 },
   { id: 'gpu3', cost: 120000, time: 600, req: ['gpu2'], stage: 15 },
   { id: 'gpu4', cost: 260000, time: 720, req: ['gpu3', 'liquid'], stage: 16 },
+  // ARM servers: many cores for little power, but a lower clock and Linux only.
+  { id: 'arm', cost: 30000, time: 420, req: ['platform2'], stage: 11 },
+  { id: 'arm2', cost: 70000, time: 540, req: ['arm', 'dual'], stage: 14 },
+  // Storage arrays: a 60-bay case and 24 TB disks, for big storage customers who share one server.
+  { id: 'jbod', cost: 45000, time: 480, req: ['chassis4u', 'hddBig'], stage: 12 },
+  // 100 Gbit/s: network cards and a switch for racks full of busy servers.
+  { id: 'net100', cost: 90000, time: 600, req: ['net25'], stage: 15 },
 ];
 export const RESEARCH_BY_ID: Record<string, ResearchNode> = Object.assign(Object.create(null), Object.fromEntries(RESEARCH.map((r) => [r.id, r])));
 

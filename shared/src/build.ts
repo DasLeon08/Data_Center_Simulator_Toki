@@ -261,6 +261,8 @@ export function referenceBuild(req: Req, done: string[]): RefBuild | null {
   if (!nics.length) return null;
   for (const cs of of('case')) for (const mb of of('mb')) {
     if (mb.minU > cs.u) continue;
+    // Windows does not run on the ARM boards.
+    if (req.os === 'windows' && mb.socket === 'ARM1') continue;
     // CPU: cheapest count x model reaching the cores at the needed clock.
     let cpu: { id: string; n: number; price: number; watts: number } | null = null;
     for (const c of of('cpu')) {

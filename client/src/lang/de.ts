@@ -1636,4 +1636,13 @@ export const de: Record<string, string> = {
   'rv.boughtText': 'Seine Kunden bleiben und bringen dir {n} pro Stunde. Doch der Markt schläft nicht: {co} will dir den Rang ablaufen – und wächst schneller als der letzte Rivale.',
   't.rival.bought': 'Übernahme: {co} gehört jetzt dir (+{n} pro Stunde).',
   'r.not_ahead': 'Dafür musst du deutlich mehr einnehmen als die Konkurrenz.',
+  'res.arm': 'ARM-Server',
+  'resd.arm': 'Arcus-Plattform: 48 Kerne bei nur 110 W. Ideal für viele Kunden auf einem Server – aber nur 3,0 GHz und kein Windows.',
+  'res.arm2': 'ARM-Dichte',
+  'resd.arm2': 'Arcus 96C und ein Dual-Board für 1U: bis zu 192 sparsame Kerne in einer Höheneinheit.',
+  'res.jbod': 'Speicher-Arrays',
+  'resd.jbod': 'StorVault JBOD mit 60 Schächten und 24-TB-Disks: ein Server für mehrere grosse Speicherkunden.',
+  'res.net100': '100-Gbit-Netz',
+  'resd.net100': 'Netzkarten und ein Switch mit 100 Gbit/s – damit volle Racks nicht am eigenen Switch hängen bleiben.',
+  'r.arm_windows': 'Windows läuft nicht auf ARM-Mainboards – nimm Linux.',
 };

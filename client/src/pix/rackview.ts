@@ -182,13 +182,14 @@ export class RackView {
     R(g, PAL.srv, x, y, w, h); R(g, PAL.srvHi, x, y, w, 1); R(g, PAL.srvLo, x, y + h - 1, w, 1);
     for (const ex of [x, x + w - 4]) { R(g, PAL.ear, ex, y, 4, h); R(g, PAL.steelDk, ex + 1, y + 2, 2, 2); if (n > 1) R(g, PAL.steelDk, ex + 1, y + h - 4, 2, 2); }
     // Drive bays: a tray with its light where a disk sits, a dark hole where none does.
-    const bays = partOf(sv.case, 'case')?.bays ?? 4, cols = n >= 4 ? 6 : 4, bw = n >= 4 ? 9 : 13;
+    // A storage array packs its sixty bays in small rows.
+    const bays = partOf(sv.case, 'case')?.bays ?? 4, dense = bays > 24, cols = dense ? 10 : n >= 4 ? 6 : 4, bw = dense ? 5 : n >= 4 ? 9 : 13, rh = dense ? 5 : 7, bh = dense ? 4 : 6;
     for (let i = 0; i < bays; i++) {
-      const bx = x + 6 + (i % cols) * (bw + 1), by = y + 1 + Math.floor(i / cols) * 7 + (n === 1 ? 0 : 1), d = sv.disks[i];
-      if (by + 6 > y + h) break;
-      if (!d) { R(g, PAL.bay, bx, by, bw, 6); continue; }
-      R(g, '#5b6570', bx, by, bw, 6); R(g, '#77828e', bx, by, bw, 1); R(g, PAL.bay, bx + 1, by + 4, bw - 5, 1);
-      R(g, d.h === 2 ? LED.red : d.h === 3 ? (on ? LED.amber : LED.off) : d.h === 1 ? LED.amber : sv.pw === 'on' ? LED.green : LED.off, bx + bw - 3, by + 2, 2, 2);
+      const bx = x + 6 + (i % cols) * (bw + 1), by = y + 1 + Math.floor(i / cols) * rh + (n === 1 ? 0 : 1), d = sv.disks[i];
+      if (by + bh > y + h) break;
+      if (!d) { R(g, PAL.bay, bx, by, bw, bh); continue; }
+      R(g, '#5b6570', bx, by, bw, bh); R(g, '#77828e', bx, by, bw, 1); if (!dense) R(g, PAL.bay, bx + 1, by + 4, bw - 5, 1);
+      R(g, d.h === 2 ? LED.red : d.h === 3 ? (on ? LED.amber : LED.off) : d.h === 1 ? LED.amber : sv.pw === 'on' ? LED.green : LED.off, bx + bw - (dense ? 2 : 3), by + (dense ? 1 : 2), dense ? 1 : 2, 2);
     }
     // Lights for power, network and alerts, and the power button.
     const px = x + 68;

@@ -1626,4 +1626,13 @@ export const en: Record<string, string> = {
   'rv.boughtText': 'Its customers stay and bring you {n} per hour. But the market never sleeps: {co} wants your place – and grows faster than the last rival.',
   't.rival.bought': 'Takeover: {co} is yours now (+{n} per hour).',
   'r.not_ahead': 'You need to earn clearly more than the rival for that.',
+  'res.arm': 'ARM servers',
+  'resd.arm': 'Arcus platform: 48 cores at only 110 W. Ideal for many customers on one server – but only 3.0 GHz and no Windows.',
+  'res.arm2': 'ARM density',
+  'resd.arm2': 'Arcus 96C and a dual board for 1U: up to 192 frugal cores in one rack unit.',
+  'res.jbod': 'Storage arrays',
+  'resd.jbod': 'StorVault JBOD with 60 bays and 24 TB disks: one server for several big storage customers.',
+  'res.net100': '100 Gbit network',
+  'resd.net100': 'Network cards and a switch with 100 Gbit/s – so full racks do not get stuck at their own switch.',
+  'r.arm_windows': 'Windows does not run on ARM boards – use Linux.',
 };

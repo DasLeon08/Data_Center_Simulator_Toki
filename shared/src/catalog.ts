@@ -9,12 +9,17 @@ export const PART_LIST: Part[] = [
   P<CasePart>({ id: 'case2u', kind: 'case', name: 'RackLine 2U', price: 200, watts: 18, u: 2, bays: 8 }),
   P<CasePart>({ id: 'case4u', kind: 'case', name: 'StorVault 4U', price: 460, watts: 30, u: 4, bays: 24, research: 'chassis4u' }),
   P<CasePart>({ id: 'case4g', kind: 'case', name: 'HyperRack 4U GPU', price: 900, watts: 40, u: 4, bays: 8, gpuMax: 8, research: 'gpu2' }),
+  // A storage array: sixty bays for big customers who share it.
+  P<CasePart>({ id: 'case4j', kind: 'case', name: 'StorVault JBOD 4U', price: 1800, watts: 45, u: 4, bays: 60, research: 'jbod' }),
   // Mainboards.
   P<MbPart>({ id: 'mb_a1', kind: 'mb', name: 'Basis A1', price: 130, watts: 25, socket: 'FX1', ramType: 'DDR4', ramSlots: 4, cpuSlots: 1, nvmeSlots: 0, minU: 1 }),
   P<MbPart>({ id: 'mb_a2', kind: 'mb', name: 'Pro A2', price: 250, watts: 30, socket: 'FX1', ramType: 'DDR4', ramSlots: 8, cpuSlots: 1, nvmeSlots: 2, minU: 1, research: 'cpu12' }),
   P<MbPart>({ id: 'mb_b1', kind: 'mb', name: 'Titan B1', price: 420, watts: 40, socket: 'FX2', ramType: 'DDR5', ramSlots: 8, cpuSlots: 1, nvmeSlots: 2, minU: 1, gpuSlots: 1, research: 'platform2' }),
   P<MbPart>({ id: 'mb_b2', kind: 'mb', name: 'Titan Dual B2', price: 780, watts: 60, socket: 'FX2', ramType: 'DDR5', ramSlots: 16, cpuSlots: 2, nvmeSlots: 4, minU: 2, gpuSlots: 2, research: 'dual' }),
   P<MbPart>({ id: 'mb_g8', kind: 'mb', name: 'Tensor G8', price: 3200, watts: 90, socket: 'FX2', ramType: 'DDR5', ramSlots: 16, cpuSlots: 2, nvmeSlots: 4, minU: 4, gpuSlots: 8, research: 'gpu2' }),
+  // ARM boards: many frugal cores at a lower clock, Linux only.
+  P<MbPart>({ id: 'mb_r1', kind: 'mb', name: 'Arcus R1', price: 520, watts: 20, socket: 'ARM1', ramType: 'DDR5', ramSlots: 8, cpuSlots: 1, nvmeSlots: 4, minU: 1, research: 'arm' }),
+  P<MbPart>({ id: 'mb_r2', kind: 'mb', name: 'Arcus Dual R2', price: 980, watts: 30, socket: 'ARM1', ramType: 'DDR5', ramSlots: 16, cpuSlots: 2, nvmeSlots: 4, minU: 1, research: 'arm2' }),
   P<MbPart>({ id: 'mb_g4', kind: 'mb', name: 'Tensor G4', price: 1500, watts: 60, socket: 'FX2', ramType: 'DDR5', ramSlots: 8, cpuSlots: 1, nvmeSlots: 2, minU: 4, gpuSlots: 4, research: 'gpu' }),
   // Processors.
   P<CpuPart>({ id: 'cpu_v4', kind: 'cpu', name: 'Vertex 4C', price: 110, watts: 65, socket: 'FX1', cores: 4, ghz: 3.4 }),
@@ -23,6 +28,8 @@ export const PART_LIST: Part[] = [
   P<CpuPart>({ id: 'cpu_a16', kind: 'cpu', name: 'Apex 16C', price: 900, watts: 150, socket: 'FX2', cores: 16, ghz: 4.2, research: 'platform2' }),
   P<CpuPart>({ id: 'cpu_a32', kind: 'cpu', name: 'Apex 32C', price: 1900, watts: 225, socket: 'FX2', cores: 32, ghz: 4.4, research: 'platform2' }),
   P<CpuPart>({ id: 'cpu_a64', kind: 'cpu', name: 'Apex 64C', price: 4200, watts: 320, socket: 'FX2', cores: 64, ghz: 4.6, research: 'cpu64' }),
+  P<CpuPart>({ id: 'cpu_r48', kind: 'cpu', name: 'Arcus 48C', price: 1600, watts: 110, socket: 'ARM1', cores: 48, ghz: 3.0, research: 'arm' }),
+  P<CpuPart>({ id: 'cpu_r96', kind: 'cpu', name: 'Arcus 96C', price: 3900, watts: 190, socket: 'ARM1', cores: 96, ghz: 3.0, research: 'arm2' }),
   // Memory.
   P<RamPart>({ id: 'ram4_8', kind: 'ram', name: 'DDR4 8 GB', price: 35, watts: 3, ramType: 'DDR4', gb: 8 }),
   P<RamPart>({ id: 'ram4_16', kind: 'ram', name: 'DDR4 16 GB', price: 60, watts: 4, ramType: 'DDR4', gb: 16 }),
@@ -35,6 +42,8 @@ export const PART_LIST: Part[] = [
   P<DiskPart>({ id: 'hdd8', kind: 'disk', name: 'HDD 8 TB', price: 160, watts: 9, dtype: 'hdd', tb: 8, research: 'hddBig' }),
   P<DiskPart>({ id: 'hdd16', kind: 'disk', name: 'HDD 16 TB', price: 300, watts: 10, dtype: 'hdd', tb: 16, research: 'hddBig' }),
   P<DiskPart>({ id: 'hdd8e', kind: 'disk', name: 'HDD 8 TB Enterprise', price: 250, watts: 9, dtype: 'hdd', tb: 8, rel: 0.45, research: 'hddBig' }),
+  P<DiskPart>({ id: 'hdd24', kind: 'disk', name: 'HDD 24 TB', price: 420, watts: 11, dtype: 'hdd', tb: 24, research: 'jbod' }),
+  P<DiskPart>({ id: 'hdd24e', kind: 'disk', name: 'HDD 24 TB Enterprise', price: 640, watts: 11, dtype: 'hdd', tb: 24, rel: 0.45, research: 'jbod' }),
   P<DiskPart>({ id: 'ssd05', kind: 'disk', name: 'SSD 0.5 TB', price: 70, watts: 3, dtype: 'ssd', tb: 0.5, rel: 1.3, research: 'ssd' }),
   P<DiskPart>({ id: 'ssd2', kind: 'disk', name: 'SSD 2 TB', price: 190, watts: 3, dtype: 'ssd', tb: 2, research: 'ssd' }),
   P<DiskPart>({ id: 'ssd4', kind: 'disk', name: 'SSD 4 TB', price: 360, watts: 4, dtype: 'ssd', tb: 4, research: 'ssd' }),
@@ -58,6 +67,7 @@ export const PART_LIST: Part[] = [
   P<NicPart>({ id: 'nic1', kind: 'nic', name: 'NetCard 1 GbE', price: 40, watts: 5, mbps: 1000 }),
   P<NicPart>({ id: 'nic10', kind: 'nic', name: 'NetCard 10 GbE', price: 180, watts: 10, mbps: 10000, research: 'net10' }),
   P<NicPart>({ id: 'nic25', kind: 'nic', name: 'NetCard 25 GbE', price: 420, watts: 15, mbps: 25000, research: 'net25' }),
+  P<NicPart>({ id: 'nic100', kind: 'nic', name: 'NetCard 100 GbE', price: 1200, watts: 22, mbps: 100000, research: 'net100' }),
   // Graphics cards for training and running the own AI.
   P<GpuPart>({ id: 'gpu16', kind: 'gpu', name: 'Vektor G16', price: 1600, watts: 75, vram: 16, tf: 30, research: 'gpu' }),
   P<GpuPart>({ id: 'gpu48', kind: 'gpu', name: 'Vektor G48', price: 6000, watts: 300, vram: 48, tf: 100, research: 'gpu' }),
@@ -71,6 +81,7 @@ export const PART_LIST: Part[] = [
   P<SwitchPart>({ id: 'sw16', kind: 'switch', name: 'Switch 16×1G', price: 320, watts: 35, ports: 16, mbps: 1000 }),
   P<SwitchPart>({ id: 'sw24x', kind: 'switch', name: 'Switch 24×10G', price: 1400, watts: 90, ports: 24, mbps: 10000, research: 'net10' }),
   P<SwitchPart>({ id: 'sw48x', kind: 'switch', name: 'Switch 48×25G', price: 3800, watts: 160, ports: 48, mbps: 25000, research: 'net25' }),
+  P<SwitchPart>({ id: 'sw32h', kind: 'switch', name: 'Switch 32×100G', price: 9000, watts: 260, ports: 32, mbps: 100000, research: 'net100' }),
   // Spare fan unit.
   { id: 'fan', kind: 'fan', name: 'Fan unit', price: 25, watts: 0 },
 ];
