@@ -1,6 +1,7 @@
 // The handbook in the tablet: every system of the game in a few sentences, shown once it is available.
 // A short notice tells the player when something new opens up, with a link to its entry.
 import { C, RESEARCH_BY_ID, REMOTE, awardsOpen, megaOpen, servicesUnlocked, challengesOpen, dailyOpen, decisionsOpen, roomUnlocked, siteOwned, spotOpen, storyOpen, STORIES, SITE_IDS, type SimState } from '@dcs/shared';
+import { toki } from '../toki';
 import { h } from '../dom';
 import { t } from '../i18n';
 
@@ -27,6 +28,7 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'bank', open: (s) => servicesUnlocked(s).includes('bank') },
   { id: 'weather', open: (s) => servicesUnlocked(s).includes('weather') },
   { id: 'reviews', open: (s) => s.revN > 0 },
+  { id: 'share', open: (s) => s.mode !== 'tutorial' && toki.inToki() },
   { id: 'faults', open: (s) => stageAt(s, 2) },
   { id: 'rooms', open: (s) => roomUnlocked(s, 'roomA') },
   { id: 'market', open: notTutorial },

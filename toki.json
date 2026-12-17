@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "5.7",
-  "update_title": "Badges",
+  "version": "5.8",
+  "update_title": "Share your data center",
   "notes": [
-    "15 new badges for the newest parts of the game",
-    "Collected across all your games, shown in the main menu",
-    "Golden jury, takeover, petabyte, weather wizard and more"
+    "Publish your data center with a picture from the pause menu",
+    "Visit other players' data centers from the gallery and walk through their halls",
+    "Take your own down or report others at any time"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
@@ -23,6 +23,7 @@
   "score_order": "high",
   "score_format": "points",
   "multiplayer": true,
+  "creations": true,
   "max_players": 4,
   "join_param": "room",
   "folder": "client/dist",

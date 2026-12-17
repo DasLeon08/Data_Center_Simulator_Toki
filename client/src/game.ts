@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, SCENARIOS, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, SCENARIOS, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { scenarioBest, scenarioRecord } from './ui/menu';
@@ -18,7 +18,8 @@ import { PlayerCtl } from './player';
 import { scores, type ScoreNews } from './scores';
 import type { Session } from './session';
 import { settings } from './settings';
-import { toki } from './toki';
+import { toki, tokiError } from './toki';
+import { btn, fmtNum, h } from './dom';
 import { mgmtTabs } from './ui/mgmt';
 import { UI } from './ui/ui';
 import type { App } from './app';
@@ -61,6 +62,9 @@ export class Game {
   private lastRev = -1;
   /** What the title screen shows behind the menu. */
   private demo: SimState | null = null;
+  /** A shared data center being visited: its state, the numbers it came with, and who shared it. */
+  visit: { s: SimState; st: ShowcaseStats; id: string; name: string; by: string; mine: boolean; colliders: Collider[] } | null = null;
+  private visitBar: HTMLElement | null = null;
   private blinkPhase = -1;
   private moveTimer = 0;
   private badgeTick = 0;
@@ -159,10 +163,60 @@ export class Game {
     this.ui.hud.update();
   }
 
+  /** Opens a shared data center from Toki (from the gallery, or when Toki opened the game to show one). */
+  openCreation(id: string) {
+    toki.creation(id)
+      .then((c) => this.startVisit(String(c?.data ?? ''), { id, name: String(c?.name ?? '').slice(0, 40), by: String(c?.by ?? '').slice(0, 40), mine: !!c?.mine }))
+      .catch((e) => this.ui.toast(t('sh.err.' + tokiError(e)), 'bad'));
+  }
+
+  /** Starts a visit from a showcase; a running game is saved and left first. */
+  startVisit(data: string, meta: { id: string; name: string; by: string; mine: boolean }) {
+    const got = fromShowcase(data);
+    if (!got) { this.ui.toast(t('sh.broken'), 'bad'); return; }
+    if (this.session) this.app.quit();
+    this.ui.close();
+    const vs = got.s;
+    vs.players.v = { id: 'v', name: '', col: 0, x: VISIT_START.x, z: VISIT_START.z, yaw: 0, pitch: 0, on: true, hold: null };
+    this.player.x = VISIT_START.x; this.player.z = VISIT_START.z;
+    this.snap = true;
+    this.lastRev = -4;
+    this.visit = { s: vs, st: got.st, ...meta, colliders: allColliders(vs, wallColliders(vs)) };
+    this.ui.hud.setVisible(false);
+    this.showVisitBar();
+  }
+
+  endVisit() {
+    this.visit = null;
+    this.visitBar?.remove();
+    this.visitBar = null;
+    this.ui.openMainMenu();
+  }
+
+  /** The bar over a visit: whose data center, its numbers, its sites, and the way out. */
+  private showVisitBar() {
+    const v = this.visit!;
+    this.visitBar?.remove();
+    const sites = SITE_IDS.filter((id) => isSiteOwned(v.s, id));
+    const st = v.st;
+    this.visitBar = h('div', { class: 'visit-bar', 'data-id': 'visit-bar' },
+      h('div', null, h('b', null, v.name || t('sh.defaultName')), ' ', h('span', { class: 'small dim' }, v.by ? t('sh.by', { n: v.by }) : '')),
+      h('span', { class: 'small' }, t('sh.stats', { s: fmtNum(st.srv), c: fmtNum(st.cust), r: fmtMoney(st.rate), rep: st.rep, d: st.day }) + (st.rev ? ' · ' + (st.rev / 10).toFixed(1) + ' ★' : '')),
+      sites.length > 1 ? h('div', { class: 'row' }, sites.map((id) => btn(t('map.short.' + id), () => {
+        const e = VSITES[id].exit;
+        this.player.x = e.x + 1.2; this.player.z = e.z; this.snap = true;
+      }, { cls: 'small' }))) : null,
+      h('div', { class: 'row' },
+        v.id && !v.mine ? btn(t('sh.report'), () => { toki.report(v.id).catch((e) => this.ui.toast(t('sh.err.' + tokiError(e)), 'bad')); }, { cls: 'small ghost' }) : null,
+        btn(t('sh.leave'), () => this.endVisit(), { cls: 'small primary', id: 'visit-leave' })));
+    this.ui.root.appendChild(this.visitBar);
+    this.ui.toast(t('sh.visitHelp'), 'info');
+  }
+
   onAction(k: ActionKey) {
     audio.unlock();
     if (k === 'ESC') {
-      if (this.ui.blocking) this.ui.escape(); else if (this.rack) this.closeRack(); else if (this.session) this.ui.openPause();
+      if (this.ui.blocking) this.ui.escape(); else if (this.rack) this.closeRack(); else if (this.session) this.ui.openPause(); else if (this.visit) this.endVisit();
       return;
     }
     if (!this.session) return;
@@ -482,6 +536,24 @@ export class Game {
         if (acute) this.slowDown();
       }
       for (const f of this.onFrame) f(dt);
+    } else if (this.visit) {
+      // A visit: walk through someone else's data center; nothing can be changed there.
+      const v = this.visit, vs = v.s;
+      this.input.enabled = !this.ui.blocking;
+      this.input.nav = false;
+      this.input.poll();
+      this.player.update(dt, this.input, v.colliders, 1);
+      const me = vs.players.v;
+      me.x = this.player.x; me.z = this.player.z;
+      this.gfx.follow(this.player.x, this.player.z, dt, this.snap);
+      this.snap = false;
+      this.gfx.scene.sync(vs, siteAt(this.player.x, this.player.z));
+      if (this.lastRev !== -3 || phase !== this.blinkPhase) { this.lastRev = -3; this.blinkPhase = phase; this.gfx.view.sync(vs, phase % 2 === 0); }
+      this.gfx.view.frame(vs, 'v', dt);
+      this.gfx.setMood(1, dt);
+      this.gfx.render(vs, 'v', { x: this.player.x, z: this.player.z, facing: this.player.facing, step: this.player.step }, this.now);
+      this.slowTimer -= dt;
+      if (this.slowTimer <= 0) { this.slowTimer = 0.25; this.ui.tick(); }
     } else {
       // Title screen: the view drifts through a hall in full operation.
       const demo = (this.demo ??= demoState());

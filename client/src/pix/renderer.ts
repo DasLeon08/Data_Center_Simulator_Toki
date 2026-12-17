@@ -1,8 +1,8 @@
 // The canvas of the world: a small picture enlarged by a whole number, so every pixel stays a sharp square.
 // It holds the camera, paints the standing and the moving parts, and darkens the hall during a power outage.
-import { ROOMS, siteAt, type SimState } from '@dcs/shared';
+import { ROOMS, siteAt, type SimState, type SiteId } from '@dcs/shared';
 import { settings } from '../settings';
-import type { G } from './draw';
+import { makeCanvas, type G } from './draw';
 import { S, wx, wy } from './geo';
 import { PAL } from './pal';
 import { Scene } from './scene';
@@ -67,6 +67,29 @@ export class Gfx {
   setMood(target: number, dt: number) {
     if (Math.abs(target - this.mood) < 0.002) { this.mood = target; return; }
     this.mood += Math.sign(target - this.mood) * Math.min(Math.abs(target - this.mood), dt * 1.5);
+  }
+
+  /** A picture of a whole site, for sharing: the rooms and everything that stands in them, scaled down. */
+  snapshot(s: SimState, site: SiteId, maxW = 720, maxH = 460): string {
+    this.scene.sync(s, site);
+    this.view.sync(s, true);
+    const sc = this.scene, W = sc.canvas.width, H = sc.canvas.height;
+    const [full, g] = makeCanvas(W, H);
+    g.fillStyle = PAL.void; g.fillRect(0, 0, W, H);
+    g.drawImage(sc.canvas, 0, 0);
+    g.translate(-sc.x, -sc.y);
+    this.view.draw(g, s, '', null, sc.props, performance.now() / 1000);
+    const k = Math.min(1, maxW / W, maxH / H);
+    const [out, g2] = makeCanvas(W * k, H * k);
+    g2.imageSmoothingEnabled = true;
+    g2.drawImage(full, 0, 0, out.width, out.height);
+    // Toki takes pictures up to 300 KB: webp where the browser can, else jpeg, smaller if needed.
+    for (const q of [0.82, 0.6, 0.4]) {
+      let url = out.toDataURL('image/webp', q);
+      if (!url.startsWith('data:image/webp')) url = out.toDataURL('image/jpeg', q);
+      if (url.length * 0.75 < 290_000) return url;
+    }
+    return out.toDataURL('image/jpeg', 0.3);
   }
 
   render(s: SimState, meId: string, me: Me | null, now: number) {

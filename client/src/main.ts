@@ -7,6 +7,7 @@ import { Net } from './net';
 import { t } from './i18n';
 import { settings } from './settings';
 import { Tutorial } from './tutorial';
+import { toki } from './toki';
 
 fitUi();
 addEventListener('resize', fitUi);
@@ -20,6 +21,10 @@ document.documentElement.lang = settings.lang;
 if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __dcs: unknown }).__dcs = { game, app, settings };
 
 game.ui.openMainMenu();
+
+// Shared data centers: Toki tells whether publishing works, and may open the game to show one.
+toki.onShare(() => { if (game.ui.open) game.ui.renderNow(); });
+toki.onCreation((id) => game.openCreation(id));
 
 // The game is built for landscape. A phone held upright gets a hint instead of a squeezed picture.
 const rotateText = h('div', null);

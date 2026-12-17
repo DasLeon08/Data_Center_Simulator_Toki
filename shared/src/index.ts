@@ -21,3 +21,4 @@ export * from './decisions';
 export * from './awards';
 export * from './mega';
 export * from './rival';
+export * from './showcase';
