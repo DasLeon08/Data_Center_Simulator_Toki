@@ -1664,4 +1664,6 @@ export const en: Record<string, string> = {
   't.revAvg': 'Reviews: {a} stars on average from {k} reviews.',
   'hl.reviews': 'Customer reviews',
   'hld.reviews': 'When a contract ends, the customer rates you with 1 to 5 stars – depending on how much of the allowed downtime it saw. Five stars bring some reputation, four a little. The average and the latest reviews are in the tablet under «Company».',
+  'rush.xmas': 'Christmas shopping',
+  'rush.summer': 'Summer sports tournament',
 };

@@ -4,6 +4,7 @@ import { modMul } from './decisions';
 import { RIVAL_LEAD } from './rival';
 import { servicesUnlocked, stageOf } from './career';
 import { C } from './catalog';
+import { seasonOf } from './energy';
 import type { CustEvent, CustSvc, Offer, Req, SimState, Tender, TrainJob } from './types';
 
 /** Deterministic random number in [0, 1). The generator state is part of the game state. */
@@ -134,20 +135,25 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier
 }
 
 /** Customer rushes: which service they hit, how much more traffic it gets and how much better it pays. */
-const EVENT_KINDS: { k: CustEvent['k']; svc: CustSvc; mult: number; bonus: number }[] = [
+/** `season`: a rush that only comes in that season (1 summer, 3 winter), and then more often than the others. */
+const EVENT_KINDS: { k: CustEvent['k']; svc: CustSvc; mult: number; bonus: number; season?: number }[] = [
   { k: 'shop', svc: 'web', mult: 3, bonus: 1.5 },
   { k: 'launch', svc: 'game', mult: 3, bonus: 1.6 },
   { k: 'quarter', svc: 'db', mult: 2.5, bonus: 1.5 },
   { k: 'final', svc: 'stream', mult: 2.5, bonus: 1.6 },
+  { k: 'xmas', svc: 'web', mult: 3.5, bonus: 1.8, season: 3 },
+  { k: 'summer', svc: 'stream', mult: 3, bonus: 1.7, season: 1 },
 ];
 
 /** A rush announced one game day ahead, for a service customers already ask for. */
 export function makeEvent(s: SimState, id: string): CustEvent | null {
   const svcs = servicesUnlocked(s);
-  const kinds = EVENT_KINDS.filter((k) => svcs.includes(k.svc));
+  // The rush starts a day later: it belongs to the season of that day.
+  const at = s.time + C.DAY, season = seasonOf(at);
+  const kinds = EVENT_KINDS.filter((k) => svcs.includes(k.svc) && (k.season === undefined || k.season === season));
   if (!kinds.length) return null;
-  const e = pick(s, kinds);
-  const at = s.time + C.DAY;
+  const seasonal = kinds.filter((k) => k.season !== undefined);
+  const e = seasonal.length && rnd(s) < 0.5 ? pick(s, seasonal) : pick(s, kinds);
   return { id, k: e.k, svc: e.svc, at, until: at + 180 + Math.round(rnd(s) * 120), mult: e.mult, bonus: e.bonus, earned: 0 };
 }
 

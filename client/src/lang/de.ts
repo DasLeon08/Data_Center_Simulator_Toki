@@ -1674,4 +1674,6 @@ export const de: Record<string, string> = {
   't.revAvg': 'Bewertungen: im Schnitt {a} Sterne aus {k} Bewertungen.',
   'hl.reviews': 'Kundenbewertungen',
   'hld.reviews': 'Endet ein Vertrag, bewertet dich der Kunde mit 1 bis 5 Sternen – je nachdem, wie viel vom erlaubten Ausfall er erlebt hat. Fünf Sterne bringen etwas Ruf, vier ein wenig. Den Schnitt und die letzten Bewertungen findest du im Tablet unter «Firma».',
+  'rush.xmas': 'Weihnachtsgeschäft',
+  'rush.summer': 'Sommer-Sportturnier',
 };

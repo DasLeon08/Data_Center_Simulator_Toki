@@ -1,7 +1,7 @@
 // The part of the world that stands still: floors, walls, doors, signs and the furniture of the first room.
 // It is painted into a picture of the site the player is at, and only painted again when a room is bought, the language
 // changes or the player travels: one small picture per site instead of one huge one keeps phones fast.
-import { COOL_LEVELS, DOORS, FIX, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, type Box, type DoorDef, type RoomDef, type SimState, type SiteId } from '@dcs/shared';
+import { COOL_LEVELS, DOORS, FIX, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId } from '@dcs/shared';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { R, frame, logoMark, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
@@ -82,6 +82,59 @@ function skyWindow(g: G, x: number, y: number, min: number) {
   R(g, PAL.steelDk, x + 12, y + 2, 2, 12); R(g, PAL.steelDk, x + 2, y + 7, 22, 1);
 }
 
+const FAIRY = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#f472b6'];
+
+/** What the season adds to a window: blossoms below it, the summer sun, falling leaves, snow and snowflakes. */
+function seasonWindow(g: G, x: number, y: number, season: number, min: number, now: number) {
+  const h = (min % 1440) / 60, day = h > 7 && h < 18.5;
+  if (season === 0) {
+    // Spring: a flower box under the window.
+    R(g, '#7c4a1f', x + 1, y + 16, 24, 3); R(g, '#4d7c0f', x + 2, y + 14, 22, 2);
+    for (let i = 0; i < 6; i++) R(g, ['#f472b6', '#facc15', '#f87171'][i % 3], x + 3 + i * 4, y + 13, 2, 2);
+  } else if (season === 1 && day) {
+    // Summer: the sun in the corner of the window.
+    R(g, '#fde047', x + 18, y + 3, 4, 3); R(g, '#fef9c3', x + 19, y + 4, 2, 1);
+  } else if (season === 2) {
+    // Autumn: leaves drifting past.
+    for (let i = 0; i < 3; i++) {
+      const p = (now * (0.35 + i * 0.12) + i * 0.37) % 1, lx = x + 3 + ((i * 7 + Math.floor(now * 3 + i)) % 18), ly = y + 2 + Math.floor(p * 11);
+      R(g, ['#ea580c', '#b45309', '#facc15'][i], lx, ly, 2, 1);
+    }
+  } else if (season === 3) {
+    // Winter: snow on the sill and flakes falling.
+    R(g, '#f8fafc', x + 1, y + 14, 24, 2); R(g, '#e2e8f0', x + 2, y + 13, 6, 1); R(g, '#e2e8f0', x + 15, y + 13, 8, 1);
+    for (let i = 0; i < 4; i++) {
+      const p = (now * (0.2 + i * 0.07) + i * 0.29) % 1;
+      R(g, '#ffffff', x + 3 + i * 5 + (Math.floor(now + i) % 2), y + 2 + Math.floor(p * 11), 1, 1);
+    }
+  }
+}
+
+/** The season's decoration standing in the parts closet. */
+function seasonDecor(g: G, x: number, y: number, season: number, now: number) {
+  R(g, 'rgba(0,0,0,0.25)', x - 6, y, 13, 3);
+  if (season === 0) {
+    // A tub of tulips.
+    R(g, '#9a3412', x - 5, y - 6, 11, 7); R(g, '#c2410c', x - 5, y - 6, 11, 1);
+    for (let i = 0; i < 4; i++) { R(g, '#4d7c0f', x - 3 + i * 3, y - 12, 1, 6); R(g, ['#f43f5e', '#facc15', '#f472b6', '#f97316'][i], x - 4 + i * 3, y - 14, 3, 3); }
+  } else if (season === 1) {
+    // A potted palm.
+    R(g, '#b45309', x - 4, y - 6, 9, 7); R(g, '#78350f', x, y - 18, 2, 12);
+    for (const [dx, dy, w] of [[-8, -20, 9], [1, -21, 9], [-6, -23, 7], [0, -24, 7], [-3, -26, 6]]) R(g, '#15803d', x + dx, y + dy, w, 2);
+  } else if (season === 2) {
+    // A pumpkin with a candle that flickers.
+    R(g, '#ea580c', x - 6, y - 8, 13, 9); R(g, '#c2410c', x - 2, y - 8, 1, 9); R(g, '#c2410c', x + 3, y - 8, 1, 9); R(g, '#3f6212', x, y - 11, 2, 3);
+    const fl = Math.floor(now * 6) % 2 ? '#fde047' : '#f59e0b';
+    R(g, fl, x - 4, y - 5, 2, 2); R(g, fl, x + 3, y - 5, 2, 2); R(g, fl, x - 2, y - 2, 6, 1);
+  } else {
+    // A little fir tree with lights.
+    R(g, '#78350f', x, y - 3, 2, 4);
+    for (let i = 0; i < 4; i++) R(g, '#166534', x - 6 + i * 1.5, y - 6 - i * 4, 14 - i * 3, 4);
+    R(g, '#facc15', x, y - 23, 2, 2);
+    for (let i = 0; i < 5; i++) R(g, (Math.floor(now * 2) + i) % 2 ? FAIRY[i] : '#14532d', x - 4 + ((i * 5) % 11), y - 8 - i * 3, 1, 1);
+  }
+}
+
 /** The top of a wall as seen from above, with a light edge. */
 function wallTop(g: G, x: number, y: number, w: number, h: number) {
   if (w <= 0 || h <= 0) return;
@@ -156,16 +209,33 @@ export class Scene {
     if (owned('closet')) this.rampZone(g);
     for (const r of rooms) for (const seg of northSegs(r, owned)) northFace(g, r, seg.x0, seg.x1, seg.tall, rnd);
     // Windows in the tall outer walls (not in the parts closet, not under water): they show the sky of the game's hour.
-    const wins: { x: number; y: number }[] = [];
+    const wins: { x: number; y: number }[] = [], walls: { x0: number; x1: number; y: number }[] = [];
     for (const r of rooms) {
       if (r.id === 'closet' || r.water || r.office) continue;
       for (const seg of northSegs(r, owned)) {
         if (!seg.tall) continue;
         const X0 = wx(seg.x0), X1 = wx(seg.x1), y = wy(r.z0) - WALL_UP + 9;
+        walls.push({ x0: X0 + 4, x1: X1 - 4, y: y - 5 });
         for (let x = X0 + 56; x + 26 < X1 - 30; x += 160) wins.push({ x, y });
       }
     }
-    if (wins.length) this.props.push({ sortY: 0, draw: (g2, st) => { if (settings.life) for (const w of wins) skyWindow(g2, w.x, w.y, st.time); } });
+    if (wins.length) this.props.push({ sortY: 0, draw: (g2, st, now) => {
+      if (!settings.life) return;
+      const season = seasonOf(st.time);
+      for (const w of wins) { skyWindow(g2, w.x, w.y, st.time); seasonWindow(g2, w.x, w.y, season, st.time, now); }
+      // Winter: fairy lights along the tall walls, blinking in turns.
+      if (season === 3) for (const wl of walls) for (let x = wl.x0, i = 0; x < wl.x1; x += 8, i++) {
+        const sag = Math.round(Math.sin(((x - wl.x0) / 80) * Math.PI) * 2);
+        R(g2, '#1f2937', x, wl.y + sag, 8, 1);
+        const on = (Math.floor(now * 2) + i) % 3 !== 0;
+        R(g2, on ? FAIRY[i % FAIRY.length] : '#374151', x + 3, wl.y + sag + 1, 2, 2);
+      }
+    } });
+    // A decoration of the season in the parts closet: flowers, a palm, a pumpkin, a little tree.
+    if (owned('closet')) {
+      const dx = wx(6.2), dy = wy(1.05);
+      this.props.push({ sortY: dy + 2, draw: (g2, st, now) => { if (settings.life) seasonDecor(g2, dx, dy, seasonOf(st.time), now); } });
+    }
     for (const r of rooms) this.tops(g, r, owned);
     for (const d of DOORS) if (owned(d.a) || owned(d.b)) this.door(g, d, owned);
     for (const r of rooms) this.signs(g, r);

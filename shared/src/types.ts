@@ -238,7 +238,7 @@ export interface Intruder { site: SiteId; x: number; z: number; f: number; path:
 /** A rush for one kind of service (a shopping day, a game launch): more traffic, and better pay for who keeps up. */
 export interface CustEvent {
   id: string;
-  k: 'shop' | 'launch' | 'quarter' | 'final';
+  k: 'shop' | 'launch' | 'quarter' | 'final' | 'xmas' | 'summer';
   svc: CustSvc;
   at: number;
   until: number;

@@ -51,6 +51,7 @@ Ab Version 5.2 lässt sich der Rivale übernehmen, wenn man 50 % mehr einnimmt; 
 Ab Version 5.3 gibt es ARM-Server (viele sparsame Kerne), Speicher-Arrays mit 60 Schächten und ein 100-Gbit-Netz.
 Ab Version 5.4 gibt es Banken (strenge SLA, mit Sicherheits-Abo) und Wetter-Simulationen (viele Kerne, kurze Aufträge) als neue Kunden.
 Ab Version 5.5 bewerten Kunden am Vertragsende mit Sternen; der Schnitt steht im Tablet.
+Ab Version 5.6 schmückt sich das Rechenzentrum je nach Jahreszeit, mit Weihnachtsgeschäft und Sommer-Sportturnier als saisonalen Anstürmen.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

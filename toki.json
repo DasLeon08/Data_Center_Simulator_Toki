@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "5.5",
-  "update_title": "Customer reviews",
+  "version": "5.6",
+  "update_title": "Seasons",
   "notes": [
-    "Customers leave 1 to 5 stars and a short line when a contract ends",
-    "Good reviews bring reputation",
-    "Average and latest reviews in the tablet"
+    "Seasonal decorations: spring flowers, a summer palm, an autumn pumpkin, winter lights and snow",
+    "Christmas shopping rush in winter",
+    "Summer sports tournament rush"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
