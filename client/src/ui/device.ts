@@ -130,7 +130,7 @@ export function openDevice(ui: UI, d: DeviceRef) {
       } else if (d.k === 'fiber') {
         // The end of a remote site's line: the second site's can be cut and has a second route, the others not.
         const site: SiteId = (REMOTE as string[]).includes(d.id) ? (d.id as SiteId) : 'dc2', two = site === 'dc2';
-        const lvl = FIBER_LEVELS[s.infra.fiber], f = s.infra, now = two ? fiberMbps(s) : lvl?.mbps ?? 0, use = two ? f.fiberUse : f.uses?.[site] ?? 0;
+        const lvl = FIBER_LEVELS[s.infra.fiber], f = s.infra, now = two ? fiberMbps(s) : (lvl?.mbps ?? 0) * (site === 'island' ? C.ISLAND_FIBER : 1), use = two ? f.fiberUse : f.uses?.[site] ?? 0;
         body.append(
           h('div', { class: 'row' }, h('span', null, t('dev.bandwidth')), h('span', { class: 'grow' }, meter(use, now)), h('b', { class: use > now ? 'bad' : '' }, fmtMbps(use) + ' / ' + fmtMbps(now))),
           two && f.fiberCut ? h('p', { class: 'bad' }, t(f.fiber2 ? 'dev.fiberCut2' : 'dev.fiberCut')) : h('p', { class: 'dim small' }, t('dev.fiberHelp')),

@@ -322,6 +322,14 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(cards);
   }
 
+  /** A bonus for where the contract runs: close to the customers in the city, safe in the bunker for strict SLAs. */
+  function sitePayTag(s: SimState, c: Contract) {
+    const site = c.server ? siteOf(s, c.server) : null;
+    if (site === 'stadt') return h('span', { class: 'tag eco', title: t('ct.cityHelp') }, '+' + Math.round((C.CITY_PAY - 1) * 100) + ' %');
+    if (site === 'bunker' && c.sla >= 0.999) return h('span', { class: 'tag eco', title: t('ct.bunkerHelp') }, '+' + Math.round((C.BUNKER_PAY - 1) * 100) + ' %');
+    return null;
+  }
+
   function contractCard(s: SimState, c: Contract, send: (c: Cmd) => void): HTMLElement {
     const sv = c.server ? s.servers[c.server] : null, sv2 = c.server2 ? s.servers[c.server2] : null;
     const av = availability(c);
@@ -333,7 +341,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         h('span', null, t('site.dc2')), h('span', { class: sv2 ? '' : 'bad' }, sv2 ? sv2.name + (sv2.online ? ' ✓' : ' ✗') : none())]
       : [h('span', null, 'Server'), h('span', { class: sv ? '' : 'bad' }, sv ? sv.name + (c.up ? ' ✓' : ' ✗') : none())];
     const el = h('div', { class: 'card' + (c.breach ? ' sel' : ''), style: c.breach ? 'border-color:var(--bad)' : '' },
-      h('div', { class: 'row spread' }, h('h4', null, (c.story ? '★ ' : '') + c.cust, c.geo ? h('span', { class: 'tag geo', title: t('ct.geoHelp') }, t('ct.geo')) : null, c.eco ? h('span', { class: 'tag eco', title: t('ct.ecoHelp') }, t('ct.eco')) : null), h('span', { class: 'good' }, fmtMoney(c.pay) + '/h')),
+      h('div', { class: 'row spread' }, h('h4', null, (c.story ? '★ ' : '') + c.cust, c.geo ? h('span', { class: 'tag geo', title: t('ct.geoHelp') }, t('ct.geo')) : null, c.eco ? h('span', { class: 'tag eco', title: t('ct.ecoHelp') }, t('ct.eco')) : null, sitePayTag(s, c)), h('span', { class: 'good' }, fmtMoney(c.pay) + '/h')),
       c.eco && s.energy.greenShare < C.ECO_SHARE ? h('span', { class: 'small warn' }, t('ct.ecoLow', { p: C.ECO_SHARE })) : null,
       h('div', { class: 'row' }, reqTags(c.req)),
       h('div', { class: 'kv' },
@@ -485,7 +493,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       if (def.id === def.site) {
         body.appendChild(cards);
         const owned = s.rooms[def.id].owned;
-        body.append(h('h3', null, t('site.' + def.site)), h('p', { class: 'dim small' }, (def.site === 'dc2' ? t(owned ? 'mg.site2Have' : 'mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.siteInfo', { f: fmtMoney(FIBER_LEVELS[1].fee) })) + (def.site === 'nord' || def.site === 'sued' || def.site === 'see' ? ' ' + t('mg.climate.' + def.site) : '')));
+        body.append(h('h3', null, t('site.' + def.site)), h('p', { class: 'dim small' }, (def.site === 'dc2' ? t(owned ? 'mg.site2Have' : 'mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.siteInfo', { f: fmtMoney(FIBER_LEVELS[1].fee) })) + (def.site !== 'dc2' ? ' ' + t('mg.climate.' + def.site) : '')));
         cards = h('div', { class: 'cards' });
       }
       const rs = s.rooms[def.id];

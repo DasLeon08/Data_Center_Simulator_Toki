@@ -318,6 +318,13 @@ export const C = {
   FAR_STAGE: 16,
   /** The underwater pod: from career stage 14, with robots; its parts fail this much less, its pumps use this share of the heat as power. */
   SEE_STAGE: 14,
+  /** The second row of sites: from which career stage, and what makes each special. */
+  CITY_STAGE: 10,
+  BUNKER_STAGE: 12,
+  FAR2_STAGE: 15,
+  CITY_PAY: 1.15,
+  BUNKER_PAY: 1.2,
+  ISLAND_FIBER: 0.5,
   WATER_FAIL: 0.35,
   WATER_PUMP: 0.03,
   /** Customer stories: at most this many at once, chapters pay this much more (and a little more each), hours between chapters. */

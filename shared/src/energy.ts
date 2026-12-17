@@ -28,6 +28,14 @@ export const SITE_CLIMATE: Record<SiteId, { dt: number; sun: number; price: numb
   sued: { dt: 5, sun: 1.6, price: 1.05 },
   // Under water: no sun at all; the lake does the cooling.
   see: { dt: -6, sun: 0, price: 1 },
+  // The city: a little warmer, dearer power.
+  stadt: { dt: 2, sun: 0.7, price: 1.15 },
+  // Inside the mountain: cool rock, no sun.
+  bunker: { dt: -8, sun: 0, price: 1 },
+  // Iceland: very cold and cheap geothermal power.
+  island: { dt: -14, sun: 0.4, price: 0.45 },
+  // The desert: scorching, and the strongest sun.
+  wueste: { dt: 14, sun: 2.2, price: 0.9 },
 };
 /** Outside temperature at a site. */
 export const siteTemp = (s: SimState, site: SiteId) => Math.round((outsideTemp(s) + SITE_CLIMATE[site].dt) * 10) / 10;

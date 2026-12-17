@@ -123,6 +123,9 @@ export function roomUnlocked(s: SimState, room: RoomId): boolean {
   // The far sites in the north and the south come at the end of the career.
   if (room === 'nord' || room === 'sued') return s.stage >= C.FAR_STAGE;
   if (room === 'see') return s.stage >= C.SEE_STAGE;
+  if (room === 'stadt') return s.stage >= C.CITY_STAGE;
+  if (room === 'bunker') return s.stage >= C.BUNKER_STAGE;
+  if (room === 'island' || room === 'wueste') return s.stage >= C.FAR2_STAGE;
   for (let i = 0; i < Math.min(s.stage, LAST_STAGE); i++) if (STAGES[i].room === room) return true;
   return room === 'closet';
 }

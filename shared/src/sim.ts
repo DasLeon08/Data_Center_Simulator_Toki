@@ -326,6 +326,11 @@ export class Sim {
       c[k] = null;
     }
   }
+  /** Where a contract runs can be worth more: close to the customers in the city, and safe in the bunker for strict SLAs. */
+  private sitePay(c: Contract): number {
+    const site = c.server ? siteOf(this.s, c.server) : null;
+    return site === 'stadt' ? C.CITY_PAY : site === 'bunker' && c.sla >= 0.999 ? C.BUNKER_PAY : 1;
+  }
   /** Which of its two places a geo-redundant contract would take on a server: one per site. */
   private geoSlot(sv: Server): 'server' | 'server2' {
     return siteOf(this.s, sv.id) === 'dc2' ? 'server2' : 'server';
@@ -370,7 +375,7 @@ export class Sim {
     const h = p.hold;
     if (!h) return;
     const room = roomAt(p.x, p.z);
-    const at = room && this.s.rooms[room.id].owned ? { x: p.x, z: p.z } : SITES[siteAt(p.x)].arrive;
+    const at = room && this.s.rooms[room.id].owned ? { x: p.x, z: p.z } : SITES[siteAt(p.x, p.z)].arrive;
     const loc = { t: 'floor' as const, x: r2(at.x), z: r2(at.z), r: 0 };
     if (h.k === 'server' && this.s.servers[h.id]) this.s.servers[h.id].loc = loc;
     if (h.k === 'item' && this.s.items[h.id]) this.s.items[h.id].loc = loc;
@@ -1534,7 +1539,7 @@ export class Sim {
     const fiberCap = new Map<string, number>();
     for (const site of REMOTE) {
       if (!siteOwned(s, site)) continue;
-      const mbps = site === 'dc2' ? this.fiberMbps() : FIBER_LEVELS[s.infra.fiber]?.mbps ?? 0;
+      const mbps = (site === 'dc2' ? this.fiberMbps() : FIBER_LEVELS[s.infra.fiber]?.mbps ?? 0) * (site === 'island' ? C.ISLAND_FIBER : 1);
       if (mbps <= 0) continue;
       const dev = fiberDev(site), cable = site === 'dc2' ? 'fiber-link' : 'fiber-link:' + site;
       fiberCap.set(dev, mbps);
@@ -1703,7 +1708,7 @@ export class Sim {
       if (q > 0) {
         // A green customer pays the extra only while the data center runs on green power.
         const eco = c.eco && (s.energy.greenShare ?? 0) < C.ECO_SHARE ? 1 / C.ECO_PAY : 1;
-        const base = c.pay * eco * (q >= 0.9 ? 1 : q) * (c.breach ? 0.5 : 1);
+        const base = c.pay * eco * this.sitePay(c) * (q >= 0.9 ? 1 : q) * (c.breach ? 0.5 : 1);
         const hourly = base * (rush && q >= 0.9 ? rush.bonus : 1);
         const inc = (hourly * dt) / 60;
         s.money += inc; s.ledger.inc += inc; s.stats.earned += inc; c.earned = r2(c.earned + inc);
@@ -1932,13 +1937,14 @@ export class Sim {
       case 'psu': return running.filter((v) => v.psu && !v.psuWarn && v.psuBad === 0).map((v) => v.id);
       case 'fan': return running.filter((v) => !v.fanBad && !v.fanWarn).map((v) => v.id);
       case 'gpu': return running.filter((v) => v.gpuH.some((h) => h === 0) && !v.gpuH.some((h) => h === 1)).map((v) => v.id);
-      case 'outage': return busy.size ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && s.power[id].grid);
+      // The bunker in the mountain has its own protected supply: no power cuts from outside.
+      case 'outage': return busy.size ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && s.power[id].grid && id !== 'bunker');
       case 'fiber': return hasSite2(s) && s.infra.fiber > 0 && !s.infra.fiberCut && !busy.size ? ['fiber'] : [];
       case 'heat': return seasonOf(s.time) === 1 && !s.energy.heat && !busy.size ? ['weather'] : [];
       case 'ransom': return running.filter((v) => v.online && v.contracts.length && !v.enc).map((v) => v.id);
       case 'thief': {
         const stock = Object.values(s.inv).some((n) => n > 0);
-        return busy.size || s.intruder || !stock ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && !s.security.access[id] && id !== 'see');
+        return busy.size || s.intruder || !stock ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && !s.security.access[id] && id !== 'see' && id !== 'bunker');
       }
       case 'cooling': return Object.values(s.rooms).filter((r) => r.owned && r.coolBad === 0 && r.heat > 0 && !busy.has(r.id) && !ROOM[r.id].water).map((r) => r.id);
       // A healthy running contract that lasts beyond the attack (warning and attack take at most eight minutes).

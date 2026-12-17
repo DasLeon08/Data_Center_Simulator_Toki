@@ -1,6 +1,6 @@
 // The canvas of the world: a small picture enlarged by a whole number, so every pixel stays a sharp square.
 // It holds the camera, paints the standing and the moving parts, and darkens the hall during a power outage.
-import type { SimState } from '@dcs/shared';
+import { ROOMS, siteAt, type SimState } from '@dcs/shared';
 import { settings } from '../settings';
 import type { G } from './draw';
 import { S, wx, wy } from './geo';
@@ -73,8 +73,16 @@ export class Gfx {
     const g = this.g, cx = Math.round(this.camX), cy = Math.round(this.camY);
     g.fillStyle = PAL.void;
     g.fillRect(0, 0, this.W, this.H);
-    g.drawImage(this.scene.canvas, -cx, -cy);
+    // Only the site where the player stands is drawn: the others are in other cities, even where the plan has them close.
+    const site = me ? siteAt(me.x, me.z) : null;
+    const rooms = site ? ROOMS.filter((r) => r.site === site) : [];
     g.save();
+    if (rooms.length) {
+      const x0 = wx(Math.min(...rooms.map((r) => r.x0))) - 34 - cx, x1 = wx(Math.max(...rooms.map((r) => r.x1))) + 34 - cx;
+      const y0 = wy(Math.min(...rooms.map((r) => r.z0))) - 70 - cy, y1 = wy(Math.max(...rooms.map((r) => r.z1))) + 40 - cy;
+      g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip();
+    }
+    g.drawImage(this.scene.canvas, -cx, -cy);
     g.translate(-cx, -cy);
     this.view.draw(g, s, meId, me, this.scene.props, now);
     g.restore();

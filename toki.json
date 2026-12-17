@@ -6,13 +6,13 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "3.8",
-  "update_title": "More graphics cards",
+  "version": "3.9",
+  "update_title": "Four new sites",
   "notes": [
-    "Two new graphics card generations: Vektor X120 and X200, with the power and cooling to fill whole racks",
-    "AI version 6 for the largest cards",
-    "Lumen I48 inference card: frugal and twice the instances for AI users",
-    "GPU bridge: training servers in the same rack work 25 % faster together"
+    "City: small and dear, but contracts there pay 15 % more",
+    "Bunker: no burglars, no power cuts from outside, strict SLAs pay more",
+    "Iceland: very cold and cheap geothermal power, but half the fiber bandwidth",
+    "Desert: the biggest hall and the strongest sun, but scorching heat"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

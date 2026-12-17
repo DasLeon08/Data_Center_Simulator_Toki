@@ -395,7 +395,7 @@ export class Game {
       this.promptTimer -= dt;
       if (this.promptTimer <= 0) { this.promptTimer = 0.08; this.refreshPrompt(); }
       this.gfx.view.frame(s, ses.me, dt);
-      this.gfx.setMood(s.power[siteAt(this.player.x)].grid ? 1 : 0, dt);
+      this.gfx.setMood(s.power[siteAt(this.player.x, this.player.z)].grid ? 1 : 0, dt);
       this.gfx.render(s, ses.me, { x: this.player.x, z: this.player.z, facing: this.player.facing, step: this.player.step }, this.now);
       if (this.rack && !busy) {
         const rack = s.racks[this.rack.id];

@@ -210,8 +210,10 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       // Every other site one can drive to, the headquarters first; one key each.
       const dests = SITE_IDS.filter((id) => id !== tg.site && siteOwned(s, id));
       title = t('o.exit');
-      sub = dests.map((d) => t('site.' + d)).join(' · ');
-      dests.slice(0, 3).forEach((to, i) => actions.push({ slot: (['E', 'F', 'Q'] as const)[i], label: t('a.travel', { n: t('site.' + to) }), run: () => game.travel(to) }));
+      sub = dests.length > 3 ? t('tv.count', { n: dests.length }) : dests.map((d) => t('site.' + d)).join(' · ');
+      // With many sites the door opens a list to choose from; with a few, one key each.
+      if (dests.length > 3) actions.push({ slot: 'E', label: t('a.travelPick'), run: () => game.ui.openTravel() });
+      else dests.forEach((to, i) => actions.push({ slot: (['E', 'F', 'Q'] as const)[i], label: t('a.travel', { n: t('site.' + to) }), run: () => game.travel(to) }));
       if (hold && !heldCable) sub += ' · ' + t('o.travelCarry');
       if (heldCable) sub += ' · ' + t('o.travelCable');
       break;
