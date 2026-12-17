@@ -1087,4 +1087,10 @@ export const en: Record<string, string> = {
   'r.market_full': 'There are too many listings already.',
   'r.not_now': 'That is not possible here.',
   'u.core': 'core',
+  'mg.campusInfo': 'AI only: every rack already has the largest power strip and liquid cooling, and its own power line with a built-in UPS keeps the campus running through power cuts. Reached through the east door of the second site.',
+  'r.need_site2': 'Buy the second site first.',
+  'r.campus_ai': 'Only AI training, AI inference and the GPU cloud run in the AI campus.',
+  'ch.campus128': 'Campus at full power',
+  'chd.campus128': '128 graphics cards running at once in the AI campus.',
+  'room.campus': 'East: AI campus',
 };

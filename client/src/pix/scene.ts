@@ -15,7 +15,9 @@ const H = WALL_T / 2;
 
 function floor(g: G, r: RoomDef, rnd: () => number) {
   const dark = r.id === 'closet';
-  const [f1, f2, hi1, hi2, grout] = dark ? [PAL.dark1, PAL.dark2, PAL.darkHi1, PAL.darkHi2, PAL.darkGrout] : [PAL.floor1, PAL.floor2, PAL.floorHi1, PAL.floorHi2, PAL.grout];
+  const [f1, f2, hi1, hi2, grout] = dark ? [PAL.dark1, PAL.dark2, PAL.darkHi1, PAL.darkHi2, PAL.darkGrout]
+    : r.campus ? [PAL.camp1, PAL.camp2, PAL.campHi1, PAL.campHi2, PAL.campGrout]
+      : [PAL.floor1, PAL.floor2, PAL.floorHi1, PAL.floorHi2, PAL.grout];
   const X0 = wx(r.x0), Y0 = wy(r.z0), X1 = wx(r.x1), Y1 = wy(r.z1);
   const pools = lamps(r).map(([x, z]) => [wx(x), wy(z)]);
   g.save();

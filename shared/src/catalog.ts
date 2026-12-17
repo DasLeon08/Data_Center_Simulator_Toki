@@ -149,6 +149,8 @@ export const OS_LIST: { id: OsId; price: number; services: ServiceId[] }[] = [
 export const SERVICES: CustSvc[] = ['web', 'db', 'storage', 'backup', 'game', 'mail', 'stream', 'gpu'];
 /** Services for the own AI (research 'ai', at least one graphics card). */
 export const AI_SERVICES: AiSvc[] = ['train', 'infer'];
+/** Services allowed in the AI campus: training, inference and the GPU cloud. */
+export const isCampusSvc = (svc: string) => svc === 'train' || svc === 'infer' || svc === 'gpu';
 export const isAiSvc = (svc: ServiceId | null | undefined): svc is AiSvc => svc === 'train' || svc === 'infer';
 
 /**
@@ -268,6 +270,9 @@ export const C = {
   MARKET_MIN: 90,
   MARKET_SPREAD: 240,
   MARKET_MAX: 12,
+  /** The AI campus: from career stage 16; its room comes with this air cooling level. */
+  CAMPUS_STAGE: 16,
+  CAMPUS_COOL: 3,
   /** Security: the subscription per day, access control per building, restoring a server from the backup (minutes). */
   SEC_FEE: 300,
   ACCESS_PRICE: 9000,

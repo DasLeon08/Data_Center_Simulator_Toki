@@ -1097,4 +1097,10 @@ export const de: Record<string, string> = {
   'r.market_full': 'Es laufen schon zu viele Inserate.',
   'r.not_now': 'Das geht hier nicht.',
   'u.core': 'Kern',
+  'mg.campusInfo': 'Nur für KI: jedes Rack hat schon die grösste Steckerleiste und Flüssigkühlung, eine eigene Stromleitung mit eingebauter USV hält den Campus bei Stromausfällen am Laufen. Erreichbar durch die Osttür des zweiten Standorts.',
+  'r.need_site2': 'Zuerst den zweiten Standort kaufen.',
+  'r.campus_ai': 'Im KI-Campus laufen nur KI-Training, KI-Inferenz und GPU-Cloud.',
+  'ch.campus128': 'Campus unter Volllast',
+  'chd.campus128': '128 Grafikkarten laufen gleichzeitig im KI-Campus.',
+  'room.campus': 'Ost: KI-Campus',
 };

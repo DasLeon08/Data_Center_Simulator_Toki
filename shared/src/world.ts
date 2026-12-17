@@ -22,6 +22,9 @@ export interface RoomDef {
   slots: SlotDef[];
   /** Cooling unit boxes: centre and half extents. */
   coolers: Box[];
+  /** The AI campus: its own power line with a built-in UPS (no power cuts), racks that come with the largest
+   *  power strip and liquid cooling, and only AI services. */
+  campus?: boolean;
 }
 export interface Box { x: number; y: number; z: number; hx: number; hy: number; hz: number }
 
@@ -67,7 +70,19 @@ export const ROOMS: RoomDef[] = [
       { x: 59.45, y: 0.95, z: 18, hx: 0.45, hy: 0.95, hz: 0.9 },
     ],
   },
+  // The AI campus: a third building next to the second data center, reached through its east door.
+  {
+    id: 'campus', site: 'dc2', x0: 60, z0: 0, x1: 78, z1: 17, price: 350000, rent: 3500, cth: 6000, loss: 300, maxCool: 5, campus: true,
+    slots: [...row(63, 3.2, 14, 0), ...row(63, 7.2, 14, 2), ...row(63, 8.3, 14, 0), ...row(63, 12.3, 14, 2)],
+    coolers: [
+      { x: 77.45, y: 0.95, z: 4.5, hx: 0.45, hy: 0.95, hz: 0.9 },
+      { x: 77.45, y: 0.95, z: 11.5, hx: 0.45, hy: 0.95, hz: 0.9 },
+    ],
+  },
 ];
+/** Outer bounds of the floor plan (a player can stand up to two metres outside a wall). */
+export const WORLD_X = Math.max(...ROOMS.map((r) => r.x1)) + 2;
+export const WORLD_Z = Math.max(...ROOMS.map((r) => r.z1)) + 3;
 export const ROOM: Record<string, RoomDef> = Object.assign(Object.create(null), Object.fromEntries(ROOMS.map((r) => [r.id, r])));
 
 export interface DoorDef { a: RoomId; b: RoomId; axis: 'x' | 'z'; at: number; from: number; to: number }
@@ -78,6 +93,7 @@ export const DOORS: DoorDef[] = [
   { a: 'roomA', b: 'hall', axis: 'z', at: 7, from: 15.8, to: 17.2 },
   { a: 'roomB', b: 'hall', axis: 'x', at: 11, from: 11.3, to: 12.7 },
   { a: 'dc2', b: 'dc2hall', axis: 'z', at: 9, from: 56.5, to: 57.9 },
+  { a: 'dc2', b: 'campus', axis: 'x', at: 60, from: 6.4, to: 7.8 },
 ];
 
 /** Fixed furniture of the start room. */

@@ -39,7 +39,7 @@ export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game' | 'gpu' | 'ma
 /** Services for the own AI: training it, and running it for its users (inference). */
 export type AiSvc = 'train' | 'infer';
 export type ServiceId = CustSvc | AiSvc;
-export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall';
+export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall' | 'campus';
 /** The headquarters and the second data center in another city. */
 export type SiteId = 'hq' | 'dc2';
 export type Mode = 'career' | 'endless' | 'tutorial';

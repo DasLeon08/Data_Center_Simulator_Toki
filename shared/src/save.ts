@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS } from './world';
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -92,6 +92,11 @@ const migrations: Record<number, Migration> = {
     s.fair ??= null;
     s.nextFair ??= (s.time ?? 0) + 2 * C.DAY;
     s.market ??= [];
+  },
+  // Version 10 adds the AI campus.
+  9: (save) => {
+    const s = save.state;
+    if (s.rooms && typeof s.rooms === 'object') for (const r of ROOMS) s.rooms[r.id] ??= { id: r.id, owned: false, temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
   },
 };
 

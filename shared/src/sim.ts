@@ -3,12 +3,12 @@ import { aiFit, canInstall, liveGpus, osSupports, postCheck, raidAlive, raidInfo
 import { CHALLENGES, chalProgress, challengesOpen } from './challenges';
 import { fairNow, listingPrice, listingTime, makeFair, partPrice } from './market';
 import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
-import { AI_SERVICES, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
+import { AI_SERVICES, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, sunFactor } from './energy';
 import { makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
 import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
-import { FIX, FIX2, RACK, ROOM, ROOMS, SITES, SITE_IDS, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteOf, unitsOf, type Vec3 } from './world';
+import { FIX, FIX2, RACK, ROOM, ROOMS, SITES, SITE_IDS, WORLD_X, WORLD_Z, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length < 64;
@@ -382,7 +382,7 @@ export class Sim {
     switch (cmd.c) {
       case 'move': {
         if (!num(cmd.x) || !num(cmd.z) || !num(cmd.yaw) || !num(cmd.pitch)) return;
-        pl.x = r2(Math.max(-2, Math.min(62, cmd.x))); pl.z = r2(Math.max(-2, Math.min(24, cmd.z)));
+        pl.x = r2(Math.max(-2, Math.min(WORLD_X, cmd.x))); pl.z = r2(Math.max(-2, Math.min(WORLD_Z, cmd.z)));
         pl.yaw = r2(cmd.yaw); pl.pitch = r2(cmd.pitch);
         return;
       }
@@ -582,6 +582,8 @@ export class Sim {
         if (!this.near(pl, { x: d.x, y: 0, z: d.z })) return 'too_far';
         if (h.k === 'server') {
           const sv = s.servers[h.id];
+          const svc = sv.svc ?? sv.auto?.svc ?? null;
+          if (ROOM[rack.room]?.campus && svc && !isCampusSvc(svc)) return 'campus_ai';
           const u = this.fitUnit(rack.id, Math.floor(cmd.u), unitsOf(sv.case));
           if (u < 0) return 'no_space';
           sv.loc = { t: 'rack', rack: rack.id, u };
@@ -705,6 +707,7 @@ export class Sim {
         if (!sv.os || sv.lost) return 'need_os';
         const ai = (AI_SERVICES as string[]).includes(cmd.svc);
         if (!(ai || (SERVICES as string[]).includes(cmd.svc)) || !osSupports(sv.os, cmd.svc)) return 'os_no_svc';
+        if (sv.loc.t === 'rack' && ROOM[s.racks[sv.loc.rack]?.room]?.campus && !isCampusSvc(cmd.svc)) return 'campus_ai';
         if (ai && !this.has('ai')) return 'need_research';
         if (ai && !sv.gpus.length) return 'need_gpu';
         if (cmd.svc === 'gpu' && !this.has('gpu')) return 'need_research';
@@ -815,9 +818,11 @@ export class Sim {
         const room = s.rooms[cmd.room];
         if (!def || !room || room.owned) return 'bad_choice';
         if (!roomUnlocked(s, def.id)) return 'need_stage';
+        if (def.campus && !s.rooms.dc2?.owned) return 'need_site2';
         if (def.price > s.money) return 'no_money';
         this.spend(def.price, 'buy');
         room.owned = true; room.temp = C.T_AMBIENT;
+        if (def.campus) room.cool = Math.max(room.cool, C.CAMPUS_COOL);
         if (def.id === 'hall') this.ach('the-hall');
         // The second data center comes with a first fiber line to the headquarters.
         if (def.id === 'dc2') { s.infra.fiber = Math.max(1, s.infra.fiber); this.ach('second-site'); }
@@ -834,7 +839,9 @@ export class Sim {
         if (!def.slots[slot] || s.racks[id]) return 'bad_choice';
         if (C.RACK_PRICE > s.money) return 'no_money';
         this.spend(C.RACK_PRICE, 'buy');
-        s.racks[id] = { id, room: def.id, slot, pdu: 0, liq: 0, trip: false, ov: 0, load: 0 };
+        // In the AI campus every rack comes with the largest power strip and liquid cooling.
+        const top = def.campus;
+        s.racks[id] = { id, room: def.id, slot, pdu: top ? PDU_LEVELS.length - 1 : 0, liq: top ? LIQUID_LEVELS.length - 1 : 0, trip: false, ov: 0, load: 0 };
         this.sfx('cash');
         return;
       }
@@ -1318,7 +1325,8 @@ export class Sim {
       feed.set(pdu === c.a.d ? c.b.d : c.a.d, pdu.slice(4));
     }
     for (const r of Object.values(s.racks)) r.load = 0;
-    const live = (dev: string) => { const r = s.racks[feed.get(dev) ?? '']; return !!r && !r.trip && supply[rackSite(r.id)]; };
+    // The AI campus has its own power line with a built-in UPS: it never loses power.
+    const live = (dev: string) => { const r = s.racks[feed.get(dev) ?? '']; return !!r && !r.trip && (supply[rackSite(r.id)] || !!ROOM[r.room]?.campus); };
     for (const sv of Object.values(s.servers)) {
       sv.hasPw = sv.loc.t === 'rack' && live(sv.id);
       if (!sv.hasPw && sv.pw !== 'off') {
@@ -1336,6 +1344,8 @@ export class Sim {
       if (sw.hasPw) s.racks[feed.get(sw.id)!].load += partOf(sw.model, 'switch')?.watts ?? 0;
     }
     const it: Record<SiteId, number> = { hq: 0, dc2: 0 };
+    /** Load on the site's own UPS: everything but the campus. */
+    const onUps: Record<SiteId, number> = { hq: 0, dc2: 0 };
     for (const r of Object.values(s.racks)) {
       const cap = PDU_LEVELS[r.pdu].cap;
       if (r.trip) { r.load = 0; continue; }
@@ -1345,6 +1355,7 @@ export class Sim {
         if (r.ov >= C.PDU_TRIP_AFTER) { r.trip = true; r.ov = 0; this.toast('t.pduTrip', 'bad', { r: r.id }); this.sfx('trip'); }
       } else r.ov = 0;
       it[rackSite(r.id)] += r.load;
+      if (!ROOM[r.room]?.campus) onUps[rackSite(r.id)] += r.load;
     }
     // Every site has its own grid connection and its own UPS.
     for (const site of SITE_IDS) {
@@ -1353,8 +1364,8 @@ export class Sim {
       const ups = UPS_LEVELS[f.ups];
       if (!f.grid) {
         if (f.ups > 0 && !f.upsTrip && f.upsWm > 0) {
-          f.upsWm = Math.max(0, Math.round(f.upsWm - it[site] * dt));
-          if (it[site] > ups.cap) {
+          f.upsWm = Math.max(0, Math.round(f.upsWm - onUps[site] * dt));
+          if (onUps[site] > ups.cap) {
             if (f.upsOv === 0) this.toast('t.upsOver', 'bad', { t: C.UPS_TRIP_AFTER, site });
             f.upsOv = r2(f.upsOv + dt);
             if (f.upsOv >= C.UPS_TRIP_AFTER) { f.upsTrip = true; this.toast('t.upsTrip', 'bad', { site }); this.sfx('trip'); }
@@ -1458,7 +1469,7 @@ export class Sim {
       if (!r) continue;
       const site = rackSite(id);
       const liq = LIQUID_LEVELS[r.liq ?? 0]?.cap ?? 0;
-      const took = liq ? Math.min(w, liq * (s.power[site].grid ? 1 : C.COOL_EMERGENCY)) : 0;
+      const took = liq ? Math.min(w, liq * (s.power[site].grid || ROOM[r.room]?.campus ? 1 : C.COOL_EMERGENCY)) : 0;
       if (took) coolEl[site] += took / C.LIQ_COP;
       heat[r.room] = (heat[r.room] ?? 0) + w - took;
     }
@@ -1472,7 +1483,7 @@ export class Sim {
       if (room.coolBad === 3) { room.fix = r2(room.fix - dt); if (room.fix <= 0) { room.coolBad = 0; room.fix = 0; this.toast('t.coolFixed', 'good'); } }
       let cap = COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * capF;
       if (room.coolBad >= 2) cap = 0;
-      else if (!s.power[def.site].grid) cap *= C.COOL_EMERGENCY;
+      else if (!s.power[def.site].grid && !def.campus) cap *= C.COOL_EMERGENCY;
       const cool = Math.min(cap, Math.max(0, h + (room.temp - C.T_AMBIENT) * def.loss * 5));
       coolEl[def.site] += (cool / (C.COP * copF)) * (s.ai.ver >= 4 ? C.AI_COOL : 1);
       const dT = ((h - cool - (room.temp - C.T_AMBIENT) * def.loss) / (def.cth + h * C.CTH_PER_W)) * dt;

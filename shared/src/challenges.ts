@@ -1,5 +1,6 @@
 import { C } from './catalog';
 import { specs } from './build';
+import { ROOM, rackDef } from './world';
 import type { SimState } from './types';
 
 /** Big extra goals for the late career and endless mode: each pays a reward once. */
@@ -7,6 +8,7 @@ export interface Challenge { id: string; need: number; reward: number }
 
 export const CHALLENGES: Challenge[] = [
   { id: 'airack', need: 32, reward: 150000 },
+  { id: 'campus128', need: 128, reward: 400000 },
   { id: 'ai5', need: 5, reward: 250000 },
   { id: 'users10k', need: 10000, reward: 150000 },
   { id: 'greenweek', need: 7, reward: 80000 },
@@ -27,6 +29,13 @@ export function challengesOpen(s: SimState): boolean {
   return s.mode === 'endless' || (s.mode === 'career' && s.stage >= C.CHAL_STAGE);
 }
 
+/** GPUs running in the AI campus. */
+export function campusGpus(s: SimState): number {
+  let n = 0;
+  for (const sv of Object.values(s.servers)) if (sv.pw === 'on' && sv.loc.t === 'rack' && ROOM[rackDef(sv.loc.rack)?.room ?? '']?.campus) n += specs(sv).gpus;
+  return n;
+}
+
 /** Most GPUs running in one rack. */
 export function gpusInRack(s: SimState): number {
   const per = new Map<string, number>();
@@ -42,6 +51,7 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
   let cur = 0;
   switch (ch.id) {
     case 'airack': cur = gpusInRack(s); break;
+    case 'campus128': cur = campusGpus(s); break;
     case 'ai5': cur = s.ai.ver; break;
     case 'users10k': cur = Math.floor(s.ai.users); break;
     case 'greenweek': cur = s.stats.greenRun ?? 0; break;

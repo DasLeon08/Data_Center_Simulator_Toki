@@ -407,9 +407,10 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
             btn(t('mg.buyRack', { n: fmtMoney(C.RACK_PRICE) }), () => send({ c: 'buyRack', room: def.id, slot: free }), { cls: 'small', disabled: free < 0 || C.RACK_PRICE > s.money, id: 'rack-' + def.id }),
             btn(t('mg.coolBtn'), () => ui.openDevice({ k: 'cooler', id: def.id }), { cls: 'small' })));
       } else {
-        const ok = roomUnlocked(s, def.id);
+        const site2 = !def.campus || !!s.rooms.dc2?.owned, ok = roomUnlocked(s, def.id) && site2;
+        if (def.campus) card.append(h('span', { class: 'small' }, t('mg.campusInfo')));
         card.append(h('span', { class: 'small dim' }, t('mg.roomInfo', { n: def.slots.length })),
-          h('div', { class: 'row right' }, ok ? null : h('span', { class: 'small warn grow' }, t('r.need_stage')), btn(t('mg.buyRoom', { n: fmtMoney(def.price) }), () => send({ c: 'buyRoom', room: def.id }), { cls: 'small primary', disabled: !ok || def.price > s.money, id: 'room-' + def.id })));
+          h('div', { class: 'row right' }, ok ? null : h('span', { class: 'small warn grow' }, t(site2 ? 'r.need_stage' : 'r.need_site2')), btn(t('mg.buyRoom', { n: fmtMoney(def.price) }), () => send({ c: 'buyRoom', room: def.id }), { cls: 'small primary', disabled: !ok || def.price > s.money, id: 'room-' + def.id })));
       }
       cards.appendChild(card);
     }
@@ -745,6 +746,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         }
         const news: string[] = [];
         if (st.room) news.push(t('room.' + st.room));
+        if (n === C.CAMPUS_STAGE) news.push(t('room.campus'));
         if (st.svc) news.push(...st.svc.map((x) => t('svc.' + x)));
         if (st.fault) news.push(t('car.fault', { f: t('fault.' + st.fault) }));
         const res = RESEARCH.filter((r) => r.stage === n).map((r) => t('res.' + r.id));

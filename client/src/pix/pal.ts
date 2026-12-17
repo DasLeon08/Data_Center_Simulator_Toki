@@ -3,6 +3,8 @@ export const PAL = {
   void: '#0d0f12', blueprint: '#1c2229',
   floor1: '#3a4149', floor2: '#414952', grout: '#30363d', floorHi1: '#4a535d', floorHi2: '#525c67',
   // The first room has an older, darker floor.
+  // The AI campus: a cool blue epoxy floor.
+  camp1: '#2f3c48', camp2: '#344351', campGrout: '#26313b', campHi1: '#3c4e5f', campHi2: '#42566a',
   dark1: '#32383f', dark2: '#383f47', darkGrout: '#282d33', darkHi1: '#414952', darkHi2: '#4a535d',
   wall: '#8b929a', wallHi: '#a2a9b1', wallLo: '#767d85', seam: '#6b727a', base: '#2a2f37', baseLo: '#22262d', stripe: '#e6b422',
   wallTop: '#1b1f25', wallTopHi: '#2c323a',
@@ -22,7 +24,7 @@ export const LED = { off: '#15181c', green: '#4ade80', greenDim: '#1f7a43', blue
 export const PLAYER_COLORS = ['#2f8fed', '#f97316', '#22a06b', '#d95be0'];
 
 /** Each room has its own colour, so players can tell them apart at a glance. */
-export const ROOM_COLORS: Record<string, string> = { closet: '#f97316', roomA: '#3b82f6', roomB: '#22c55e', hall: '#ef4444', dc2: '#a78bfa', dc2hall: '#22d3ee' };
+export const ROOM_COLORS: Record<string, string> = { closet: '#f97316', roomA: '#3b82f6', roomB: '#22c55e', hall: '#ef4444', dc2: '#a78bfa', dc2hall: '#22d3ee', campus: '#f472b6' };
 export const roomColor = (id: string) => ROOM_COLORS[id] ?? '#94a3b8';
 
 export const PWR_CABLE = '#f97316';

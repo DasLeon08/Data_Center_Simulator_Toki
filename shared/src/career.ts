@@ -1,6 +1,7 @@
 // Research tree, career stages and their goals.
 import ACH_DATA from './achievements.json';
 import { specs } from './build';
+import { C } from './catalog';
 import { seasonOf } from './energy';
 import type { Contract, CustSvc, IncidentKind, RoomId, SimState } from './types';
 
@@ -109,6 +110,8 @@ export function stageOf(s: SimState): Stage {
 
 export function roomUnlocked(s: SimState, room: RoomId): boolean {
   if (s.mode !== 'career') return s.mode === 'endless';
+  // The AI campus comes at the very end of the career.
+  if (room === 'campus') return s.stage >= C.CAMPUS_STAGE;
   for (let i = 0; i < Math.min(s.stage, LAST_STAGE); i++) if (STAGES[i].room === room) return true;
   return room === 'closet';
 }
