@@ -53,6 +53,15 @@ describe('city, bunker, Iceland and desert', () => {
     }
   });
 
+  it('power in Iceland is green: it counts toward the green share', () => {
+    const t = setup({ capital: 3_000_000 });
+    t.cmd({ c: 'buyRoom', room: 'island' });
+    siteServer(t, 'island');
+    t.run(C.DAY + 10, 1);
+    expect(t.s.power.island.itLoad).toBeGreaterThan(t.s.power.hq.itLoad);
+    expect(t.s.energy.greenShare).toBeGreaterThan(50);
+  });
+
   it('the city pays more, the bunker pays more for strict SLAs', () => {
     const t = setup({ capital: 3_000_000 });
     t.cmd({ c: 'buyRoom', room: 'stadt' });

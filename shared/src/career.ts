@@ -96,7 +96,7 @@ export const STAGES: Stage[] = [
   { goals: [{ k: 'servers', n: 5 }, { k: 'racks', n: 2 }, { k: 'cool', n: 1 }], reward: 1500, tier: 2, fault: 'fan', svc: ['game'], cool: 2, ups: 0, uplink: 1 },
   { goals: [{ k: 'room', id: 'roomA' }, { k: 'contracts', n: 6 }, { k: 'rate', n: 150 }], reward: 3000, tier: 3, fault: 'cooling', room: 'roomA', svc: ['mail'], cool: 2, ups: 0, uplink: 1 },
   { goals: [{ k: 'cool', n: 2 }, { k: 'research', n: 5 }, { k: 'earned', n: 30000 }], reward: 3000, tier: 3, cool: 3, ups: 0, uplink: 1 },
-  { goals: [{ k: 'ups', n: 1 }, { k: 'contracts', n: 9 }, { k: 'rep', n: 40 }], reward: 4000, tier: 3, svc: ['stream'], cool: 3, ups: 1, uplink: 1 },
+  { goals: [{ k: 'ups', n: 1 }, { k: 'contracts', n: 9 }, { k: 'rep', n: 36 }], reward: 4000, tier: 3, svc: ['stream'], cool: 3, ups: 1, uplink: 1 },
   { goals: [{ k: 'outOk', n: 1 }, { k: 'uplink', n: 1 }, { k: 'servers', n: 10 }], reward: 5000, tier: 4, fault: 'outage', cool: 3, ups: 2, uplink: 1 },
   { goals: [{ k: 'ddosOk', n: 1 }, { k: 'rate', n: 600 }, { k: 'rep', n: 55 }], reward: 8000, tier: 4, fault: 'ddos', cool: 3, ups: 2, uplink: 2 },
   { goals: [{ k: 'room', id: 'roomB' }, { k: 'contracts', n: 14 }, { k: 'research', n: 10 }], reward: 12000, tier: 5, room: 'roomB', cool: 4, ups: 3, uplink: 2 },
@@ -104,7 +104,7 @@ export const STAGES: Stage[] = [
   { goals: [{ k: 'tb', n: 150 }, { k: 'servers', n: 18 }], reward: 20000, tier: 5, cool: 4, ups: 3, uplink: 3 },
   { goals: [{ k: 'rate', n: 2500 }, { k: 'racks', n: 12 }, { k: 'research', n: 16 }], reward: 30000, tier: 6, cool: 4, ups: 4, uplink: 3 },
   { goals: [{ k: 'room', id: 'hall' }, { k: 'contracts', n: 24 }], reward: 50000, tier: 6, room: 'hall', cool: 5, ups: 5, uplink: 4 },
-  { goals: [{ k: 'clean', days: 5, n: 15 }, { k: 'rep', n: 90 }], reward: 60000, tier: 6, room: 'dc2', cool: 5, ups: 6, uplink: 4 },
+  { goals: [{ k: 'clean', days: 3, n: 15 }, { k: 'rep', n: 90 }], reward: 60000, tier: 6, room: 'dc2', cool: 5, ups: 6, uplink: 4 },
   { goals: [{ k: 'servers', n: 32 }, { k: 'rate', n: 7000 }, { k: 'money', n: 600000 }], reward: 100000, tier: 6, room: 'dc2hall', cool: 5, ups: 7, uplink: 4 },
 ];
 export const LAST_STAGE = STAGES.length;

@@ -114,6 +114,8 @@ export function newGame(o: NewGameOpts): SimState {
 
 /** Largest loan the bank grants. */
 export const maxLoan = (s: SimState) => 2000 * Math.max(1, Math.min(s.stage, LAST_STAGE)) * (s.mode === 'endless' ? 5 : 1);
+/** Customers forgive more on the easy difficulty: reputation losses from breaches and lost contracts are halved. */
+export const repLoss = (s: SimState) => (s.diff <= 1 ? 0.5 : 1);
 export const costFactor = (s: SimState) => (s.mode === 'tutorial' ? 0 : s.diff === 3 ? 1.25 : s.diff <= 1 ? 0.8 : 1);
 export const slaBudget = (sla: number) => (1 - sla) * C.SLA_WINDOW;
 export const availability = (c: Contract) => 1 - c.D / C.SLA_WINDOW;
@@ -1749,19 +1751,19 @@ export class Sim {
       if (breach && !c.breach) {
         const pen = Math.round(c.pay * 6);
         this.spend(pen, 'pen');
-        s.rep = Math.max(0, s.rep - 2);
+        s.rep = Math.max(0, s.rep - 2 * repLoss(s));
         s.stats.cleanAt = s.time;
         this.toast('t.breach', 'bad', { c: c.cust, n: pen });
         this.sfx('alarm');
         this.hurtDdos(c);
       } else if (!breach && c.breach) this.toast('t.breachOver', 'good', { c: c.cust });
       c.breach = breach;
-      if (breach) s.rep = Math.max(0, s.rep - (dt / C.DAY) * 4);
-      else if (c.up) s.rep = Math.min(100, s.rep + (dt / C.DAY) * 0.9 * (1 - s.rep / 108));
+      if (breach) s.rep = Math.max(0, s.rep - (dt / C.DAY) * 4 * repLoss(s));
+      else if (c.up) s.rep = Math.min(100, s.rep + (dt / C.DAY) * 1.0 * (1 - s.rep / 108));
       if (c.D > budget * 3 + 45) {
         const pen = Math.round(c.pay * 24);
         this.spend(pen, 'pen');
-        s.rep = Math.max(0, s.rep - 4 - c.tier);
+        s.rep = Math.max(0, s.rep - (4 + c.tier) * repLoss(s));
         s.stats.lost++;
         this.endContract(c);
         this.storyAgain(c);
@@ -1834,7 +1836,7 @@ export class Sim {
     const cheap = e.price <= C.KWH * 0.6, dear = e.price >= C.KWH;
     const sunF = sunFactor(s), season = seasonOf(s.time);
     const kwh = (w: number) => (w * dt) / 60000;
-    let grid = 0, raw = 0, it = 0, cool = 0, solar = 0, heatInc = 0;
+    let grid = 0, raw = 0, it = 0, cool = 0, solar = 0, heatInc = 0, greenGrid = 0;
     for (const site of SITE_IDS) {
       const p = s.power[site];
       if (!siteOwned(s, site)) { p.sun = 0; p.grid2 = 0; continue; }
@@ -1851,7 +1853,9 @@ export class Sim {
       }
       net = Math.max(0, net);
       p.sun = Math.round(sun); p.grid2 = Math.round(net);
-      grid += net * clim.price; raw += net; it += p.itLoad; cool += Math.max(0, p.load - p.itLoad); solar += Math.min(sun, p.load);
+      // Hydro in the north and geothermal power in Iceland are green too.
+      const gg = net * (clim.green ?? 0);
+      grid += net * clim.price; raw += net; greenGrid += gg; it += p.itLoad; cool += Math.max(0, p.load - p.itLoad); solar += Math.min(sun, p.load) + gg;
       // The heat the cooling takes out of the rooms warms houses instead.
       if (p.heatSale) {
         let heat = 0;
@@ -1862,11 +1866,11 @@ export class Sim {
     // Fine steps: a small data center uses only a few watt-hours per step.
     const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
     // Own power plants: their output stands in for grid power at every site; what is left over is sold.
-    const plantW = plantPower(s), used = Math.min(plantW, raw), surplus = plantW - used;
+    const plantW = plantPower(s), used = Math.min(plantW, raw - greenGrid), surplus = plantW - used;
     grid = Math.max(0, grid - used);
     e.plantW = Math.round(plantW);
     e.plantKwh = r6(e.plantKwh + kwh(used));
-    e.co2 = r6(e.co2 + kwh(Math.max(0, raw - used)) * C.CO2_KG);
+    e.co2 = r6(e.co2 + kwh(Math.max(0, raw - greenGrid - used)) * C.CO2_KG);
     const feed = (surplus / 1000) * e.price * C.FEED_IN;
     e.feedInc = r1(feed);
     if (feed > 0) {

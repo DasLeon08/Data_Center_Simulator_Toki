@@ -39,6 +39,7 @@ Ab Version 4.0 gibt es eine Karte aller Standorte (Taste M), von der aus man sof
 Ab Version 4.1 gibt es ein Lexikon im Tablet, Hinweise bei neuen Freischaltungen und einen Meldungs-Verlauf.
 Ab Version 4.2 hält ein automatischer Nachschub die Ersatzteile im Lager auf dem gewünschten Stand.
 Ab Version 4.3 gibt es einen Sandkasten (alles frei, 100 Mio.) und fünf Szenarien mit Ziel und Frist im Hauptmenü.
+Ab Version 4.4 sind Karriere, Schwierigkeiten und Szenarien nach Bot-Messungen nachjustiert; Norden und Island liefern Ökostrom.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

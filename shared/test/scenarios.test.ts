@@ -68,11 +68,11 @@ describe('sandbox and scenarios', () => {
     expect(t.events.filter((e) => e.e === 'scenario')).toHaveLength(1);
   });
 
-  it('the green goal needs ten customers served', () => {
+  it('the green goal needs many customers served', () => {
     const t = setup({ scenario: 'green' });
     t.s.energy.greenShare = 90;
     expect(scenarioProgress(t.s)!.cur).toBe(0);
-    expect(SCENARIO_BY_ID.green.need).toBe(70);
+    expect(SCENARIO_BY_ID.green.need).toBe(80);
   });
 
   it('a version 21 save gets no scenario', () => {

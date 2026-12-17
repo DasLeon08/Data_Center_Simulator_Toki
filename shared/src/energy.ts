@@ -19,11 +19,12 @@ export function outsideTemp(s: SimState): number {
 }
 
 /** Where a site lies: how much colder or warmer than the headquarters, how much sun, and its electricity price. */
-export const SITE_CLIMATE: Record<SiteId, { dt: number; sun: number; price: number }> = {
+/** `green`: share of the site's grid power that is renewable (counts like own green power). */
+export const SITE_CLIMATE: Record<SiteId, { dt: number; sun: number; price: number; green?: number }> = {
   hq: { dt: 0, sun: 1, price: 1 },
   dc2: { dt: 0, sun: 1, price: 1 },
   // The cold north: free cooling most of the year and cheap hydro power, but little sun.
-  nord: { dt: -9, sun: 0.55, price: 0.7 },
+  nord: { dt: -9, sun: 0.55, price: 0.7, green: 0.9 },
   // The sunny south: solar roofs pay off, but the heat costs cooling.
   sued: { dt: 5, sun: 1.6, price: 1.05 },
   // Under water: no sun at all; the lake does the cooling.
@@ -33,7 +34,7 @@ export const SITE_CLIMATE: Record<SiteId, { dt: number; sun: number; price: numb
   // Inside the mountain: cool rock, no sun.
   bunker: { dt: -8, sun: 0, price: 1 },
   // Iceland: very cold and cheap geothermal power.
-  island: { dt: -14, sun: 0.4, price: 0.45 },
+  island: { dt: -14, sun: 0.4, price: 0.45, green: 1 },
   // The desert: scorching, and the strongest sun.
   wueste: { dt: 14, sun: 2.2, price: 0.9 },
 };

@@ -18,12 +18,16 @@ export interface ScenarioDef {
 }
 
 export const SCENARIOS: ScenarioDef[] = [
-  { id: 'rush', capital: 8000, diff: 2, days: 3, research: [], need: 600 },
-  { id: 'ai', capital: 150000, diff: 2, days: 6, research: ['cpu12', 'platform2', 'dual', 'chassis4u', 'gpu', 'ai'], need: 1500 },
-  { id: 'green', capital: 80000, diff: 1, days: 8, research: ['energy'], need: 70 },
-  { id: 'heat', capital: 40000, diff: 2, days: 6, research: ['cool2'], season: 1, need: 12 },
-  { id: 'cities', capital: 600000, diff: 1, days: 6, research: ['cpu12', 'platform2', 'monitor', 'robots'], need: 4 },
+  { id: 'rush', capital: 8000, diff: 2, days: 3, research: [], need: 400 },
+  { id: 'ai', capital: 150000, diff: 2, days: 4, research: ['cpu12', 'platform2', 'dual', 'chassis4u', 'pdu2', 'cool2', 'gpu', 'ai'], need: 1500 },
+  { id: 'green', capital: 60000, diff: 1, days: 8, research: ['energy'], need: 80 },
+  { id: 'heat', capital: 40000, diff: 2, days: 6, research: ['cool2'], season: 1, need: 16 },
+  { id: 'cities', capital: 320000, diff: 1, days: 4, research: ['cpu12', 'platform2', 'monitor', 'robots'], need: 4 },
 ];
+/** Days without an SLA breach the heat scenario needs. */
+export const HEAT_CLEAN = 3;
+/** Customers served the green scenario needs. */
+export const GREEN_CUST = 20;
 export const SCENARIO_BY_ID: Record<string, ScenarioDef> = Object.fromEntries(SCENARIOS.map((x) => [x.id, x]));
 
 /** The scenario's progress toward its goal right now. */
@@ -35,10 +39,10 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
   switch (d.id) {
     case 'rush': cur = Math.floor(s.rate); break;
     case 'ai': cur = Math.floor(s.ai.users); break;
-    // A day with this much green power, while at least ten customers are served.
-    case 'green': cur = serving.length >= 10 ? s.energy.greenShare : 0; break;
-    // Twelve customers at once, the last two days without an SLA breach.
-    case 'heat': cur = s.time - s.stats.cleanAt >= 2 * C.DAY ? serving.length : 0; break;
+    // A day with this much green power, while many customers are served.
+    case 'green': cur = serving.length >= GREEN_CUST ? s.energy.greenShare : 0; break;
+    // Many customers at once, the last three days without an SLA breach.
+    case 'heat': cur = s.time - s.stats.cleanAt >= HEAT_CLEAN * C.DAY ? serving.length : 0; break;
     case 'cities': cur = SITE_IDS.filter((id) => Object.values(s.servers).some((v) => v.pw === 'on' && v.loc.t === 'rack' && siteOf(s, v.id) === id)).length; break;
   }
   return { cur: Math.max(0, Math.min(cur, d.need)), need: d.need, done: cur >= d.need };
@@ -60,6 +64,9 @@ export function applyStart(s: SimState, scenario?: string, sandbox?: boolean) {
   s.diff = d.diff;
   for (const r of d.research) if (!s.research.done.includes(r)) s.research.done.push(r);
   if (d.season) s.time += d.season * C.SEASON_DAYS * C.DAY;
+  // Clean days count from the start of the scenario, not from the start of the calendar.
+  s.stats.cleanAt = s.time;
+  s.ledger.day = Math.floor(s.time / C.DAY);
   s.scenario = { id: d.id, until: s.time + d.days * C.DAY, done: false, failed: false };
 }
 
