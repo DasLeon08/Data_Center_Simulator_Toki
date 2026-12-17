@@ -3,6 +3,7 @@ import { ACHIEVEMENT_INFO, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwn
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { scenarioRecord } from './ui/menu';
+import { showAward } from './ui/award';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
 import { fmtMoney } from './dom';
 import { hasKey, t } from './i18n';
@@ -390,6 +391,7 @@ export class Game {
         break;
       }
       case 'stage': this.ui.toast('⬆ ' + t('hud.stageUp', { n: Math.min(ev.n, 16), name: t('stage.' + Math.min(ev.n, 17)) }), 'good'); break;
+      case 'award': showAward(this.ui, ev); break;
       case 'scenario': {
         const best = ev.done && scenarioRecord(ev.id, ev.time);
         this.ui.openScenarioEnd(ev.id, ev.done, ev.time, !!best);

@@ -5,6 +5,7 @@ import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } fro
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
+import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
 import { ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
@@ -91,6 +92,8 @@ export function newGame(o: NewGameOpts): SimState {
     decision: null,
     nextDecision: 0,
     mods: [],
+    award: newAward(),
+    awards: [],
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -1788,6 +1791,7 @@ export class Sim {
         this.spend(pen, 'pen');
         s.rep = Math.max(0, s.rep - 2 * repLoss(s));
         s.stats.cleanAt = s.time;
+        s.award.breaches++;
         this.toast('t.breach', 'bad', { c: c.cust, n: pen });
         this.sfx('alarm');
         this.hurtDdos(c);
@@ -1800,6 +1804,7 @@ export class Sim {
         this.spend(pen, 'pen');
         s.rep = Math.max(0, s.rep - (4 + c.tier) * repLoss(s));
         s.stats.lost++;
+        s.award.lost++;
         this.endContract(c);
         this.storyAgain(c);
         this.toast('t.lost', 'bad', { c: c.cust, n: pen });
@@ -1937,6 +1942,7 @@ export class Sim {
     const s = this.s, e = s.energy;
     if (e.it > 1) {
       e.pueDay = r2((e.it + e.cool) / e.it);
+      s.award.pue.push(e.pueDay);
       const green = e.pueDay <= C.GREEN_PUE;
       if (green && !e.green) this.toast('t.greenOn', 'good', { p: e.pueDay.toFixed(2) });
       else if (!green && e.green) this.toast('t.greenOff', 'warn', { p: e.pueDay.toFixed(2) });
@@ -1947,11 +1953,40 @@ export class Sim {
     // Yesterday's share of green power (sun and own plants) and its CO2.
     const total = e.it + e.cool;
     e.greenShare = total > 0.01 ? Math.min(100, Math.round(((e.solarKwh + e.plantKwh) / total) * 100)) : 0;
+    if (total > 0.01) s.award.green.push(e.greenShare);
     e.co2Day = Math.round(e.co2);
     e.it = 0; e.cool = 0; e.solarKwh = 0; e.plantKwh = 0; e.co2 = 0;
     e.clouds = r2(0.3 + 0.7 * rnd(s));
     const before = seasonOf(s.time - 1);
-    if (seasonOf(s.time) !== before && s.mode !== 'tutorial') this.toast('t.season' + seasonOf(s.time), 'info');
+    if (seasonOf(s.time) !== before && s.mode !== 'tutorial') { this.toast('t.season' + seasonOf(s.time), 'info'); this.endSeason(); }
+  }
+
+  /** The jury at the end of a season, and at the end of a year the data center of the year. */
+  private endSeason() {
+    const s = this.s, a = s.award;
+    s.award = newAward();
+    if (!awardsOpen(s)) return;
+    if (Object.values(s.contracts).filter((c) => c.up).length < AWARD_MIN_CUST) { this.toast('t.awardSkip', 'info'); return; }
+    const parts = awardParts(s, a), score = awardTotal(parts), medal = medalOf(score);
+    const round = (n: number) => Math.round(n / 100) * 100;
+    // Prizes are not income from operations: they stay out of the daily profit, like the challenge rewards.
+    const prize = medal ? round(Math.max(AWARD_MIN[medal], s.rate * AWARD_HOURS[medal])) : 0;
+    s.money += prize;
+    s.rep = Math.min(100, s.rep + AWARD_REP[medal]);
+    s.awards.push({ t: s.time, k: 'season', medal, score });
+    this.emit({ e: 'award', k: 'season', medal, score, prize, parts });
+    if (medal) this.sfx('good');
+    // A new year begins with spring: four good seasons in a row make the data center of the year.
+    if (seasonOf(s.time) !== 0) return;
+    const last = s.awards.filter((x) => x.k === 'season').slice(-4);
+    if (last.length < 4 || s.time - last[0].t > 4 * C.SEASON_DAYS * C.DAY) return;
+    const yr = Math.round(last.reduce((x, y) => x + y.score, 0) / 4);
+    if (yr < YEAR_SCORE) return;
+    const big = round(Math.max(YEAR_MIN, s.rate * YEAR_HOURS));
+    s.money += big;
+    s.rep = Math.min(100, s.rep + YEAR_REP);
+    s.awards.push({ t: s.time, k: 'year', medal: 3, score: yr });
+    this.emit({ e: 'award', k: 'year', medal: 3, score: yr, prize: big });
   }
 
   // ---------------------------------------------------------------- incidents

@@ -76,6 +76,9 @@ function doorLeaf(g: G, x: number, y: number, w: number, h: number) {
   R(g, PAL.hole, x + w / 2 - 3, y - 6, 6, 4); R(g, LED.red, x + w / 2 - 2, y - 5, 4, 2);
 }
 
+/** Trophy colours: none, bronze, silver, gold, and the data center of the year. */
+const TROPHY = ['#000000', '#c27c3a', '#c8d0d8', '#f5c542', '#ffd84a'];
+
 export class Scene {
   /** The picture of the current site and where it lies on the world picture. */
   canvas: HTMLCanvasElement;
@@ -427,6 +430,18 @@ export class Scene {
     R(g, PAL.steelDk, b.x, b.y + b.h - 8, b.w, 8); R(g, PAL.steelLo, b.x, b.y + b.h - 8, b.w, 2);
     R(g, PAL.hole, b.x + 4, b.y + b.h - 5, b.w - 8, 5);
     R(g, PAL.steel, b.x + 1, b.y + b.h - 6, 3, 6); R(g, PAL.steel, b.x + b.w - 4, b.y + b.h - 6, 3, 6);
+    // The trophy shelf right of the terminal: the jury's medals, drawn from the state so a new one shows at once.
+    const shx = TERMINAL.x + 34, shy = OY - 26, shw = wx(7) - H - 4 - shx;
+    this.props.push({ sortY: 0, draw: (g2, st) => {
+      const won = (st.awards ?? []).filter((a) => a.medal > 0).slice(-12);
+      if (!won.length) return;
+      for (const row of [0, 1]) { R(g2, PAL.woodLo, shx, shy + 11 + row * 12, shw, 2); R(g2, PAL.wood, shx, shy + 11 + row * 12, shw, 1); }
+      won.forEach((a, i) => {
+        const x = shx + 2 + (i % 6) * 6, y = shy + 3 + Math.floor(i / 6) * 12, c = TROPHY[a.k === 'year' ? 4 : a.medal];
+        R(g2, c, x, y, 5, 2); R(g2, c, x + 1, y + 2, 3, 1); R(g2, c, x + 2, y + 3, 1, 3); R(g2, PAL.steelDk, x + 1, y + 6, 3, 2);
+        if (a.k === 'year') R(g2, '#ffffff', x + 2, y, 1, 1);
+      });
+    } });
     // Shop terminal: a screen on a post.
     const tm = TERMINAL, cx = tm.x + 14;
     R(g, PAL.base, cx - 3, tm.y + 24, 6, 14);

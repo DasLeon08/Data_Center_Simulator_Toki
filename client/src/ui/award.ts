@@ -1,0 +1,46 @@
+// The jury of the data center award: the running season in the tablet, and the result when it comes.
+import { awardParts, awardTotal, juryIn, medalOf, type AwardParts, type SimState } from '@dcs/shared';
+import { btn, fmtGameDur, fmtMoney, h } from '../dom';
+import { t } from '../i18n';
+import type { UI } from './ui';
+
+const KEYS: (keyof AwardParts)[] = ['up', 'pue', 'green', 'tidy'];
+export const MEDAL_COL = ['#8b95a1', '#c27c3a', '#c8d0d8', '#f5c542'];
+
+/** Four marks with their bars. */
+function marks(p: AwardParts) {
+  return h('div', { class: 'aw-marks' }, KEYS.map((k) => h('div', { class: 'aw-row' },
+    h('span', null, t('aw.' + k)),
+    h('div', { class: 'bar ' + (p[k] >= 70 ? '' : p[k] >= 45 ? 'warn' : 'bad') }, h('i', { style: `width:${p[k]}%` })),
+    h('b', { class: 'num' }, String(p[k])))));
+}
+
+/** The weakest mark, with a tip how to do better. */
+const tip = (p: AwardParts) => t('aw.tip.' + KEYS.reduce((a, b) => (p[b] < p[a] ? b : a)));
+
+export function awardCard(s: SimState): HTMLElement {
+  const p = awardParts(s), score = awardTotal(p), medal = medalOf(score);
+  const n = (m: number, k = 'season') => s.awards.filter((a) => a.k === k && (k === 'year' || a.medal === m)).length;
+  return h('div', { class: 'card', 'data-id': 'award' },
+    h('div', { class: 'row spread' }, h('h4', null, t('aw.title')), h('span', { class: 'small dim' }, t('aw.juryIn', { t: fmtGameDur(juryIn(s)) }))),
+    h('span', { class: 'small dim' }, t('aw.help')),
+    marks(p),
+    h('div', { class: 'row spread' }, h('span', null, t('aw.now', { n: score })), h('b', { style: 'color:' + MEDAL_COL[medal] }, t('aw.medal.' + medal))),
+    h('span', { class: 'small' }, tip(p)),
+    s.awards.length ? h('div', { class: 'small dim' }, t('aw.tally', { g: n(3), s: n(2), b: n(1), y: n(0, 'year') })) : null);
+}
+
+/** The jury's verdict. Shown as a window when nothing else is open, else as a message. */
+export function showAward(ui: UI, ev: { k: 'season' | 'year'; medal: number; score: number; prize: number; parts?: AwardParts }) {
+  const head = ev.k === 'year' ? t('aw.year') : t('aw.result', { m: t('aw.medal.' + ev.medal) });
+  if (ui.blocking) { ui.toast(head + (ev.prize ? ' ' + t('aw.prize', { n: fmtMoney(ev.prize) }) : ''), ev.medal ? 'good' : 'info'); return; }
+  ui.show({
+    id: 'award', title: t('aw.title'), icon: 'medal',
+    render: (body) => {
+      body.appendChild(h('h3', { style: 'color:' + MEDAL_COL[ev.medal] }, head));
+      body.appendChild(h('p', null, ev.k === 'year' ? t('aw.yearText', { n: ev.score }) : t('aw.score', { n: ev.score }) + (ev.prize ? ' ' + t('aw.prize', { n: fmtMoney(ev.prize) }) : ' ' + t('aw.noPrize'))));
+      if (ev.parts) { body.appendChild(marks(ev.parts)); body.appendChild(h('p', { class: 'small' }, tip(ev.parts))); }
+      body.appendChild(h('div', { class: 'row right' }, btn(t('ui.ok'), () => ui.close(), { cls: 'primary', id: 'award-ok' })));
+    },
+  });
+}

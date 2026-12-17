@@ -625,6 +625,9 @@ export interface SimState {
   decision: Decision | null;
   nextDecision: number;
   mods: Mod[];
+  /** The jury's notes for the running season, and the awards so far. */
+  award: AwardTrack;
+  awards: Award[];
   /** Shares in a wind farm and a hydro plant (levels). */
   plant: { wind: number; hydro: number };
   /** The last bill for time away (shown under finances). */
@@ -636,6 +639,11 @@ export interface Decision { id: string; k: string; until: number; cost: number; 
 export type ModKind = 'pay' | 'res' | 'jobs' | 'kwh' | 'invest' | 'bet';
 /** An effect for a while: a factor (`pay`, `res`, `jobs`, `kwh`), or money that comes at the end (`invest`, `bet` from `from`). */
 export interface Mod { k: ModKind; until: number; v: number; from?: number; win?: boolean }
+
+/** What the jury counts during a season: SLA breaches, lost customers, each day's PUE and green share. */
+export interface AwardTrack { breaches: number; lost: number; pue: number[]; green: number[] }
+/** An award: at time `t`, for a season or the year, its medal (3 gold … 0 none) and score. */
+export interface Award { t: number; k: 'season' | 'year'; medal: number; score: number }
 
 /** Entity collections of the state (everything else is a "global"). */
 export const COLLECTIONS = ['rooms', 'racks', 'servers', 'switches', 'items', 'cables', 'offers', 'contracts', 'incidents', 'orders', 'robots', 'players'] as const;
@@ -727,6 +735,7 @@ export type SimEvent =
   | { e: 'stage'; n: number }
   /** A scenario ended: reached (with the game minutes it took) or not. */
   | { e: 'scenario'; id: string; done: boolean; time: number }
+  | { e: 'award'; k: 'season' | 'year'; medal: number; score: number; prize: number; parts?: { up: number; pue: number; green: number; tidy: number } }
   | { e: 'save' };
 
 /** `scenario`: start one of the scenarios; `sandbox`: everything unlocked, plenty of money, no faults. */
