@@ -222,7 +222,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     return h('div', { class: 'kv' },
       h('span', null, t('ct.pay')), h('span', { class: 'good' }, fmtMoney(o.pay) + ' / h'),
       h('span', null, t('ct.sla')), h('span', null, slaText(o.sla) + ' · ' + t('ct.budget', { t: fmtDur(slaBudget(o.sla)) })),
-      h('span', null, t('ct.days')), h('span', null, t('ct.daysV', { n: o.days })),
+      h('span', null, t('ct.days')), h('span', null, t(o.days === 1 ? 'ct.daysV1' : 'ct.daysV', { n: o.days })),
       h('span', null, t('ct.traffic')), h('span', null, fmtMbps(o.traffic)));
   }
 

@@ -194,7 +194,7 @@ describe('offers, research and career data', () => {
           const o = makeOffer(s, 'o' + i);
           expect(referenceBuild(o.req, done), JSON.stringify(o.req)).not.toBeNull();
           expect(o.pay).toBeGreaterThan(5);
-          expect(o.days).toBeGreaterThanOrEqual(2);
+          expect(o.days).toBeGreaterThanOrEqual(o.req.svc === 'weather' ? 1 : 2);
         }
       }
     }

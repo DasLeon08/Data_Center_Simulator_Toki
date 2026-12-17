@@ -156,13 +156,13 @@ export const FIBER_LEVELS = [
 export const FIBER2 = { price: 30000, fee: 600 };
 
 export const OS_LIST: { id: OsId; price: number; services: ServiceId[] }[] = [
-  { id: 'linux', price: 0, services: ['web', 'db', 'storage', 'backup', 'game', 'mail', 'stream', 'gpu', 'train', 'infer'] },
-  { id: 'windows', price: 350, services: ['web', 'db', 'game', 'storage', 'mail'] },
+  { id: 'linux', price: 0, services: ['web', 'db', 'storage', 'backup', 'game', 'mail', 'stream', 'gpu', 'train', 'infer', 'bank', 'weather'] },
+  { id: 'windows', price: 350, services: ['web', 'db', 'game', 'storage', 'mail', 'bank'] },
   { id: 'nasos', price: 0, services: ['storage', 'backup'] },
 ];
 
 /** Services customers ask for in contracts. */
-export const SERVICES: CustSvc[] = ['web', 'db', 'storage', 'backup', 'game', 'mail', 'stream', 'gpu'];
+export const SERVICES: CustSvc[] = ['web', 'db', 'storage', 'backup', 'game', 'mail', 'stream', 'gpu', 'bank', 'weather'];
 /** Services for the own AI (research 'ai', at least one graphics card). */
 export const AI_SERVICES: AiSvc[] = ['train', 'infer'];
 /** The team: daily wage of each role. */
@@ -334,6 +334,12 @@ export const C = {
   BUNKER_STAGE: 12,
   FAR2_STAGE: 15,
   CITY_PAY: 1.15,
+  /** Banks pay this much more for their strict demands; weather centres this much more for short, urgent runs. */
+  BANK_PAY: 1.3,
+  WEATHER_PAY: 1.25,
+  /** Weather simulations come from this career stage, banks from this one (and only with the security subscription). */
+  WEATHER_STAGE: 8,
+  BANK_STAGE: 9,
   BUNKER_PAY: 1.2,
   ISLAND_FIBER: 0.5,
   WATER_FAIL: 0.35,

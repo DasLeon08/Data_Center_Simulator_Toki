@@ -25,6 +25,8 @@ const NAME_B: Record<CustSvc, string[]> = {
   gpu: ['Render', 'Vision', 'Robotik', 'Labor', 'Pixelwerk', 'Simulation'],
   mail: ['Bäckerei', 'Garage', 'Verein', 'Praxis', 'Schreinerei', 'Coiffeur', 'Gemeinde'],
   stream: ['TV', 'Stream', 'Kino', 'Sport', 'Radio', 'Live'],
+  bank: ['Privatbank', 'Kantonalbank', 'Börse', 'Vermögen', 'Bank', 'Zahlungen'],
+  weather: ['Meteo', 'Wetterdienst', 'Klima', 'Prognose', 'Lawinendienst'],
 };
 
 const T = {
@@ -38,6 +40,10 @@ const T = {
   mail: { cores: [1, 1, 2, 2, 4, 4], ram: [2, 4, 4, 8, 8, 16], tb: [0.2, 0.5, 1, 1, 2, 4], tol: [0, 0, 1, 1, 1, 1], traffic: [2, 3, 5, 8, 15, 30] },
   // Video: lots of bandwidth and storage.
   stream: { cores: [4, 4, 8, 8, 16, 32], ram: [8, 16, 16, 32, 64, 128], tb: [2, 4, 10, 24, 60, 120], tol: [0, 0, 1, 1, 1, 1], traffic: [40, 100, 280, 700, 1800, 4500] },
+  // Banks: fast and redundant disks, strict SLAs (and the security subscription), little traffic.
+  bank: { cores: [4, 8, 8, 16, 32, 64], ram: [16, 32, 64, 128, 256, 512], tb: [0.5, 1, 2, 4, 8, 16], tier: [2, 2, 2, 3, 3, 3], tol: [1, 1, 1, 1, 1, 1], traffic: [5, 10, 25, 60, 150, 400] },
+  // Weather simulations: many cores and much memory for a day or two.
+  weather: { cores: [16, 24, 32, 48, 96, 128], ram: [32, 64, 96, 128, 256, 512], tb: [0.5, 1, 1, 2, 4, 8], tier: [1, 1, 2, 2, 3, 3], traffic: [5, 10, 15, 30, 60, 100] },
 };
 const SLA_BY_TIER = [[0.99], [0.99, 0.995], [0.99, 0.995, 0.999], [0.995, 0.999], [0.995, 0.999, 0.9999], [0.999, 0.9999]];
 export const SLA_MULT: Record<string, number> = { '0.99': 1, '0.995': 1.12, '0.999': 1.35, '0.9999': 1.75 };
@@ -88,19 +94,19 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier
     r = reqFor(svc, tier);
     ref = referenceBuild(r.req, s.research.done);
   }
-  const slas = svc === 'backup' ? [0.99] : SLA_BY_TIER[tier - 1];
+  const slas = svc === 'backup' || svc === 'weather' ? [0.99, 0.995].slice(0, svc === 'backup' ? 1 : 2) : svc === 'bank' ? [0.999, 0.9999] : SLA_BY_TIER[tier - 1];
   const sla = pick(s, slas);
-  if (svc !== 'storage' && svc !== 'backup' && svc !== 'stream' && tier >= 2 && rnd(s) < 0.2) r.req.os = 'windows';
+  if (svc !== 'storage' && svc !== 'backup' && svc !== 'stream' && svc !== 'weather' && (tier >= 2 || svc === 'bank') && rnd(s) < (svc === 'bank' ? 0.4 : 0.2)) r.req.os = 'windows';
   // Mail customers share a server, so the hardware floor counts only a part of one.
   const refPrice = (ref?.price ?? 600) / (svc === 'mail' ? C.MAIL_SHARE : 1);
-  const pay = payFor(r.req, r.traffic, sla, s.rep, refPrice) * (0.92 + rnd(s) * 0.2);
+  const pay = payFor(r.req, r.traffic, sla, s.rep, refPrice) * (0.92 + rnd(s) * 0.2) * (svc === 'bank' ? C.BANK_PAY : svc === 'weather' ? C.WEATHER_PAY : 1);
   const offer: Offer = {
     id,
     cust: pick(s, NAME_A) + ' ' + pick(s, NAME_B[svc]),
     req: r.req,
     sla,
     pay: Math.round(pay),
-    days: (2 + Math.floor(rnd(s) * (3 + tier))) * (svc === 'mail' ? 2 : 1),
+    days: svc === 'weather' ? 1 + Math.floor(rnd(s) * 2) : (2 + Math.floor(rnd(s) * (3 + tier))) * (svc === 'mail' ? 2 : 1),
     traffic: r.traffic,
     exp: s.time + 420 + Math.floor(rnd(s) * 240),
     tier,

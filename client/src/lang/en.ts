@@ -1635,4 +1635,13 @@ export const en: Record<string, string> = {
   'res.net100': '100 Gbit network',
   'resd.net100': 'Network cards and a switch with 100 Gbit/s – so full racks do not get stuck at their own switch.',
   'r.arm_windows': 'Windows does not run on ARM boards – use Linux.',
+  'svc.bank': 'Banking system',
+  'svcd.bank': 'strict SLA, fast redundant disks, only with the security subscription – pays 30 % more',
+  'svc.weather': 'Weather simulation',
+  'svcd.weather': 'very many cores and much RAM for one or two days, Linux only – pays 25 % more',
+  'hl.bank': 'Banks',
+  'hld.bank': 'Banks want fast, redundant disks (SSD or NVMe) and strict SLAs of 99.9 % or more – and pay 30 % more for it. They only come while the security subscription runs. A bank server with many cores can serve several banks at once.',
+  'hl.weather': 'Weather simulations',
+  'hld.weather': 'Weather services compute for one or two days with very many cores and much memory, and pay 25 % more for the rush. Linux only, the SLA is relaxed. ARM servers with many cores suit them especially well.',
+  'ct.daysV1': '1 day',
 };

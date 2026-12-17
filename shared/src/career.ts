@@ -143,6 +143,10 @@ export function servicesUnlocked(s: SimState): CustSvc[] {
   if (s.mode === 'career') for (let i = 0; i < Math.min(s.stage, LAST_STAGE); i++) out.push(...(STAGES[i].svc ?? []));
   // Customers rent graphics cards once the data center can build GPU servers.
   if (s.research.done.includes('gpu')) out.push('gpu');
+  // Weather simulations need the big platform; banks fast disks and the security subscription.
+  const late = (n: number) => s.mode === 'endless' || s.stage >= n;
+  if (late(C.WEATHER_STAGE) && s.research.done.includes('platform2')) out.push('weather');
+  if (late(C.BANK_STAGE) && s.research.done.includes('ssd') && s.security?.sub) out.push('bank');
   return out;
 }
 

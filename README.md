@@ -49,6 +49,7 @@ Ab Version 5.0 wächst ein Konkurrent mit: Marktführer bekommen bessere Angebot
 Ab Version 5.1 leben eine Katze, ein Hausmeister und Besuchergruppen im Hauptsitz, und Fenster zeigen die Tageszeit.
 Ab Version 5.2 lässt sich der Rivale übernehmen, wenn man 50 % mehr einnimmt; seine Kunden zahlen danach mit, und ein neuer Rivale kommt.
 Ab Version 5.3 gibt es ARM-Server (viele sparsame Kerne), Speicher-Arrays mit 60 Schächten und ein 100-Gbit-Netz.
+Ab Version 5.4 gibt es Banken (strenge SLA, mit Sicherheits-Abo) und Wetter-Simulationen (viele Kerne, kurze Aufträge) als neue Kunden.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

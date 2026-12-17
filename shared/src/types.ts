@@ -36,7 +36,7 @@ export type Part = CasePart | MbPart | CpuPart | RamPart | DiskPart | PsuPart | 
 export type RaidLevel = 'single' | 'raid0' | 'raid1' | 'raid5' | 'raid10';
 export type OsId = 'linux' | 'windows' | 'nasos';
 /** Services customers rent. */
-export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game' | 'gpu' | 'mail' | 'stream';
+export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game' | 'gpu' | 'mail' | 'stream' | 'bank' | 'weather';
 /** Services for the own AI: training it, and running it for its users (inference). */
 export type AiSvc = 'train' | 'infer';
 export type ServiceId = CustSvc | AiSvc;
