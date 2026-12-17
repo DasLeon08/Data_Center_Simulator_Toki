@@ -19,7 +19,7 @@ export const tagKeys = (miss: string[]) => miss.map((k) => k.replace(/^used_/, '
 export function reqTags(req: { svc: string; cores?: number; ghz?: number; ram?: number; tb?: number; tier?: number; tol?: number; nic?: number; os?: string; gpus?: number; vram?: number }, miss: string[] = []): HTMLElement[] {
   const tag = (key: string, text: string) => h('span', { class: 'tag' + (miss.includes(key) ? ' bad' : '') }, text);
   const out = [tag('svc', t('svc.' + req.svc))];
-  if (req.cores) out.push(tag('cores', req.cores + ' ' + t('u.cores')));
+  if (req.cores) out.push(tag('cores', req.cores + ' ' + t(req.cores === 1 ? 'u.core' : 'u.cores')));
   if (req.ghz) out.push(tag('ghz', '≥ ' + req.ghz.toFixed(1) + ' GHz'));
   if (req.ram) out.push(tag('ram', req.ram + ' GB RAM'));
   if (req.tb) out.push(tag('tb', fmtTb(req.tb)));

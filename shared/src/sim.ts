@@ -1,12 +1,13 @@
 // The authoritative simulation. It runs unchanged in the browser (solo) and on the server (co-op).
 import { aiFit, canInstall, liveGpus, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
 import { CHALLENGES, chalProgress, challengesOpen } from './challenges';
+import { fairNow, listingPrice, listingTime, makeFair, partPrice } from './market';
 import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, sunFactor } from './energy';
 import { makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
-import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
+import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
 import { FIX, FIX2, RACK, ROOM, ROOMS, SITES, SITE_IDS, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -68,6 +69,9 @@ export function newGame(o: NewGameOpts): SimState {
     ai: newAi(),
     plans: {},
     chal: [],
+    fair: null,
+    nextFair: 2 * C.DAY,
+    market: [],
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -139,6 +143,22 @@ export class Sim {
     if (this.s.ach.includes(id)) return;
     this.s.ach.push(id);
     this.emit({ e: 'ach', id });
+  }
+  /** Turns an offer into a contract; a renewal stays on the server (or the two servers) that served it so far, if they still fit. */
+  private acceptOffer(o: Offer): Contract {
+    const s = this.s, id = this.nid('k');
+    const c: Contract = {
+      id, cust: o.cust, req: o.req, sla: o.sla, pay: o.pay, days: o.days, traffic: o.traffic, tier: o.tier,
+      start: s.time, end: s.time + o.days * C.DAY, server: null, server2: null, grace: s.time + C.GRACE, D: 0, breach: false, earned: 0, ddos: 1, up: false,
+    };
+    if (o.geo) c.geo = true;
+    s.contracts[id] = c;
+    delete s.offers[o.id];
+    for (const [k, sid] of [['server', o.renew], ['server2', o.renew2]] as const) {
+      const v = sid ? s.servers[sid] : null;
+      if (v && !unmetShared(v, o.req, this.reqsOn(v)).length) { v.contracts.push(id); c[k] = v.id; }
+    }
+    return c;
   }
   private has(research: string) {
     return this.s.research.done.includes(research);
@@ -519,8 +539,25 @@ export class Sim {
         const n = num(cmd.n) ? Math.floor(cmd.n) : 0;
         if (!p || n < 1 || !(s.inv[cmd.part] >= n)) return 'no_part';
         s.inv[cmd.part] -= n;
-        s.money += Math.round(p.price * 0.5 * n);
+        s.money += Math.round(p.price * C.SELL_SHARE * n);
         this.sfx('cash');
+        return;
+      }
+      case 'list': {
+        const p = PARTS[cmd.part];
+        const n = num(cmd.n) ? Math.floor(cmd.n) : 0;
+        if (!p || n < 1 || n > 99 || !(s.inv[cmd.part] >= n)) return 'no_part';
+        if (s.mode === 'tutorial') return 'not_now';
+        if (s.market.length >= C.MARKET_MAX) return 'market_full';
+        s.inv[cmd.part] -= n;
+        s.market.push({ id: this.nid('m'), part: p.id, n, price: listingPrice(s, p.id, n), sells: listingTime(s) });
+        return;
+      }
+      case 'unlist': {
+        const l = s.market.find((x) => x.id === cmd.id);
+        if (!l) return 'gone';
+        s.market.splice(s.market.indexOf(l), 1);
+        s.inv[l.part] = (s.inv[l.part] ?? 0) + l.n;
         return;
       }
       case 'take': {
@@ -710,7 +747,7 @@ export class Sim {
           const p = PARTS[id];
           if (!p || !num(n) || n < 1 || n > 99) return 'bad_order';
           if (p.research && !this.has(p.research)) return 'need_research';
-          parts[id] = Math.floor(n); cost += p.price * Math.floor(n); count += Math.floor(n);
+          parts[id] = Math.floor(n); cost += partPrice(s, id) * Math.floor(n); count += Math.floor(n);
         }
         if (!count || count > 200) return 'bad_order';
         cost += cmd.express ? Math.max(60, Math.round(cost * 0.12)) : C.SHIPPING;
@@ -726,19 +763,7 @@ export class Sim {
       case 'accept': {
         const o = s.offers[cmd.offer];
         if (!o) return 'gone';
-        const id = this.nid('k');
-        const sv = o.renew ? s.servers[o.renew] : null;
-        s.contracts[id] = {
-          id, cust: o.cust, req: o.req, sla: o.sla, pay: o.pay, days: o.days, traffic: o.traffic, tier: o.tier,
-          start: s.time, end: s.time + o.days * C.DAY, server: null, server2: null, grace: s.time + C.GRACE, D: 0, breach: false, earned: 0, ddos: 1, up: false,
-        };
-        if (o.geo) s.contracts[id].geo = true;
-        delete s.offers[o.id];
-        // A renewal stays on the server (or the two servers) that served it so far, if they still fit.
-        for (const [k, sid] of [['server', o.renew], ['server2', o.renew2]] as const) {
-          const v = sid ? s.servers[sid] : null;
-          if (v && !unmetShared(v, o.req, this.reqsOn(v)).length) { v.contracts.push(id); s.contracts[id][k] = v.id; }
-        }
+        this.acceptOffer(o);
         this.toast('t.accepted', 'good', { c: o.cust });
         this.emit({ e: 'save' });
         return;
@@ -1555,6 +1580,8 @@ export class Sim {
           const id = this.nid('o');
           s.offers[id] = { id, cust: c.cust, req: c.req, sla: c.sla, pay: Math.round(c.pay * 1.06), days: c.days, traffic: c.traffic, exp: s.time + 600, tier: c.tier, renew: server ?? undefined };
           if (c.geo) { s.offers[id].geo = true; if (server2) s.offers[id].renew2 = server2; }
+          // Mail customers are loyal: they simply stay, on the same server.
+          if (c.req.svc === 'mail') { this.acceptOffer(s.offers[id]); this.toast('t.mailRenewed', 'good', { c: c.cust }); }
         }
         this.emit({ e: 'save' });
       }
@@ -2293,6 +2320,24 @@ export class Sim {
       this.toast('t.rushEnd', e.earned > 0 ? 'good' : 'info', { k: e.k, n: Math.round(e.earned) });
       if (e.earned > 0) s.stats.rushes++;
       s.events.splice(s.events.indexOf(e), 1);
+    }
+    // Hardware fair: announced a day ahead, a few hours of discounts in the shop, then again in about a week.
+    if ((!career || s.stage >= C.FAIR_STAGE) && !s.fair && s.time >= s.nextFair) {
+      s.fair = makeFair(s);
+      s.nextFair = s.fair.until + Math.round((5 + rnd(s) * 2) * C.DAY);
+      this.toast('t.fairAnnounced', 'info', { k: s.fair.kind });
+    }
+    if (s.fair) {
+      const key = 'fair:' + s.fair.at;
+      if (fairNow(s) && !this.warned.has(key)) { this.warned.add(key); this.toast('t.fairStart', 'info', { k: s.fair.kind }); this.sfx('offer'); }
+      if (s.time >= s.fair.until) s.fair = null;
+    }
+    // Used market: a buyer pays when the time comes. Like selling at the bench, this is not income from operations.
+    for (const l of s.market.filter((x) => s.time >= x.sells)) {
+      s.market.splice(s.market.indexOf(l), 1);
+      s.money += l.price;
+      this.toast('t.marketSold', 'good', { p: l.part, k: l.n, n: l.price });
+      this.sfx('cash');
     }
     // Tenders: one now and then; open for a day; once accepted, a bonus if all servers run in time.
     if (s.time >= s.nextTender) {

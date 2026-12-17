@@ -86,9 +86,9 @@ export const STAGES: Stage[] = [
   { goals: [{ k: 'contracts', n: 2 }, { k: 'earned', n: 1500 }], reward: 800, tier: 1, fault: 'disk', svc: ['storage', 'backup'], cool: 1, ups: 0, uplink: 0 },
   { goals: [{ k: 'research', n: 2 }, { k: 'contracts', n: 3 }, { k: 'rep', n: 16 }], reward: 1000, tier: 2, fault: 'psu', svc: ['db'], cool: 1, ups: 0, uplink: 0 },
   { goals: [{ k: 'servers', n: 5 }, { k: 'racks', n: 2 }, { k: 'cool', n: 1 }], reward: 1500, tier: 2, fault: 'fan', svc: ['game'], cool: 2, ups: 0, uplink: 1 },
-  { goals: [{ k: 'room', id: 'roomA' }, { k: 'contracts', n: 6 }, { k: 'rate', n: 150 }], reward: 3000, tier: 3, fault: 'cooling', room: 'roomA', cool: 2, ups: 0, uplink: 1 },
+  { goals: [{ k: 'room', id: 'roomA' }, { k: 'contracts', n: 6 }, { k: 'rate', n: 150 }], reward: 3000, tier: 3, fault: 'cooling', room: 'roomA', svc: ['mail'], cool: 2, ups: 0, uplink: 1 },
   { goals: [{ k: 'cool', n: 2 }, { k: 'research', n: 5 }, { k: 'earned', n: 30000 }], reward: 3000, tier: 3, cool: 3, ups: 0, uplink: 1 },
-  { goals: [{ k: 'ups', n: 1 }, { k: 'contracts', n: 9 }, { k: 'rep', n: 40 }], reward: 4000, tier: 3, cool: 3, ups: 1, uplink: 1 },
+  { goals: [{ k: 'ups', n: 1 }, { k: 'contracts', n: 9 }, { k: 'rep', n: 40 }], reward: 4000, tier: 3, svc: ['stream'], cool: 3, ups: 1, uplink: 1 },
   { goals: [{ k: 'outOk', n: 1 }, { k: 'uplink', n: 1 }, { k: 'servers', n: 10 }], reward: 5000, tier: 4, fault: 'outage', cool: 3, ups: 2, uplink: 1 },
   { goals: [{ k: 'ddosOk', n: 1 }, { k: 'rate', n: 600 }, { k: 'rep', n: 55 }], reward: 8000, tier: 4, fault: 'ddos', cool: 3, ups: 2, uplink: 2 },
   { goals: [{ k: 'room', id: 'roomB' }, { k: 'contracts', n: 14 }, { k: 'research', n: 10 }], reward: 12000, tier: 5, room: 'roomB', cool: 4, ups: 3, uplink: 2 },
@@ -115,7 +115,7 @@ export function roomUnlocked(s: SimState, room: RoomId): boolean {
 
 export function servicesUnlocked(s: SimState): CustSvc[] {
   if (s.mode === 'tutorial') return ['web'];
-  const out: CustSvc[] = s.mode === 'endless' ? ['web', 'db', 'storage', 'backup', 'game'] : [];
+  const out: CustSvc[] = s.mode === 'endless' ? ['web', 'db', 'storage', 'backup', 'game', 'mail', 'stream'] : [];
   if (s.mode === 'career') for (let i = 0; i < Math.min(s.stage, LAST_STAGE); i++) out.push(...(STAGES[i].svc ?? []));
   // Customers rent graphics cards once the data center can build GPU servers.
   if (s.research.done.includes('gpu')) out.push('gpu');

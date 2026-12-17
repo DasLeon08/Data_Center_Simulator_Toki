@@ -21,6 +21,8 @@ const NAME_B: Record<CustSvc, string[]> = {
   backup: ['Treuhand', 'Praxis', 'Kanzlei', 'Backup', 'Verwaltung'],
   game: ['Games', 'Arena', 'Play', 'Esports', 'Craft', 'Quest'],
   gpu: ['Render', 'Vision', 'Robotik', 'Labor', 'Pixelwerk', 'Simulation'],
+  mail: ['Bäckerei', 'Garage', 'Verein', 'Praxis', 'Schreinerei', 'Coiffeur', 'Gemeinde'],
+  stream: ['TV', 'Stream', 'Kino', 'Sport', 'Radio', 'Live'],
 };
 
 const T = {
@@ -30,6 +32,10 @@ const T = {
   backup: { cores: [4, 4, 4, 4, 8, 8], ram: [8, 8, 8, 16, 16, 32], tb: [6, 14, 36, 90, 200, 340], tol: [0, 0, 1, 1, 1, 1], traffic: [8, 20, 60, 150, 400, 1000] },
   game: { cores: [4, 8, 8, 12, 16, 32], ghz: [3.4, 3.6, 4.0, 4.0, 4.2, 4.4], ram: [16, 16, 32, 64, 128, 256], traffic: [10, 25, 60, 150, 400, 1000] },
   gpu: { cores: [4, 8, 8, 16, 16, 32], ram: [16, 32, 64, 128, 128, 256], gpus: [1, 1, 2, 2, 4, 4], vram: [16, 16, 16, 48, 48, 80], traffic: [20, 40, 80, 150, 300, 600] },
+  // Small businesses: a few of them fit on one server, they pay little but stay for a long time.
+  mail: { cores: [1, 1, 2, 2, 4, 4], ram: [2, 4, 4, 8, 8, 16], tb: [0.2, 0.5, 1, 1, 2, 4], tol: [0, 0, 1, 1, 1, 1], traffic: [2, 3, 5, 8, 15, 30] },
+  // Video: lots of bandwidth and storage.
+  stream: { cores: [4, 4, 8, 8, 16, 32], ram: [8, 16, 16, 32, 64, 128], tb: [2, 4, 10, 24, 60, 120], tol: [0, 0, 1, 1, 1, 1], traffic: [40, 100, 280, 700, 1800, 4500] },
 };
 const SLA_BY_TIER = [[0.99], [0.99, 0.995], [0.99, 0.995, 0.999], [0.995, 0.999], [0.995, 0.999, 0.9999], [0.999, 0.9999]];
 export const SLA_MULT: Record<string, number> = { '0.99': 1, '0.995': 1.12, '0.999': 1.35, '0.9999': 1.75 };
@@ -82,15 +88,17 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier
   }
   const slas = svc === 'backup' ? [0.99] : SLA_BY_TIER[tier - 1];
   const sla = pick(s, slas);
-  if (svc !== 'storage' && svc !== 'backup' && tier >= 2 && rnd(s) < 0.2) r.req.os = 'windows';
-  const pay = payFor(r.req, r.traffic, sla, s.rep, ref?.price ?? 600) * (0.92 + rnd(s) * 0.2);
+  if (svc !== 'storage' && svc !== 'backup' && svc !== 'stream' && tier >= 2 && rnd(s) < 0.2) r.req.os = 'windows';
+  // Mail customers share a server, so the hardware floor counts only a part of one.
+  const refPrice = (ref?.price ?? 600) / (svc === 'mail' ? C.MAIL_SHARE : 1);
+  const pay = payFor(r.req, r.traffic, sla, s.rep, refPrice) * (0.92 + rnd(s) * 0.2);
   const offer: Offer = {
     id,
     cust: pick(s, NAME_A) + ' ' + pick(s, NAME_B[svc]),
     req: r.req,
     sla,
     pay: Math.round(pay),
-    days: 2 + Math.floor(rnd(s) * (3 + tier)),
+    days: (2 + Math.floor(rnd(s) * (3 + tier))) * (svc === 'mail' ? 2 : 1),
     traffic: r.traffic,
     exp: s.time + 420 + Math.floor(rnd(s) * 240),
     tier,
@@ -99,7 +107,7 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier
   if (!force && s.rooms.dc2?.owned && s.infra.fiber > 0 && tier >= 3 && svc !== 'backup' && rnd(s) < 0.3) {
     offer.geo = true;
     offer.sla = Math.max(sla, 0.999);
-    offer.pay = Math.round(payFor(r.req, r.traffic, offer.sla, s.rep, ref?.price ?? 600) * GEO_PAY * (0.92 + rnd(s) * 0.2));
+    offer.pay = Math.round(payFor(r.req, r.traffic, offer.sla, s.rep, refPrice) * GEO_PAY * (0.92 + rnd(s) * 0.2));
   }
   // From version 5 on, the own AI negotiates for the data center.
   if ((s.ai?.ver ?? 0) >= 5) offer.pay = Math.round(offer.pay * C.AI_PAY);
@@ -113,6 +121,7 @@ const EVENT_KINDS: { k: CustEvent['k']; svc: CustSvc; mult: number; bonus: numbe
   { k: 'shop', svc: 'web', mult: 3, bonus: 1.5 },
   { k: 'launch', svc: 'game', mult: 3, bonus: 1.6 },
   { k: 'quarter', svc: 'db', mult: 2.5, bonus: 1.5 },
+  { k: 'final', svc: 'stream', mult: 2.5, bonus: 1.6 },
 ];
 
 /** A rush announced one game day ahead, for a service customers already ask for. */
@@ -129,7 +138,7 @@ const TENDER_CUST = ['Kanton', 'Stadtverwaltung', 'Spitalverbund', 'Bundesamt', 
 
 /** A tender: several servers of one kind for one large customer, with time to prepare and a bonus for being on time. */
 export function makeTender(s: SimState, id: string): Tender | null {
-  const svcs = servicesUnlocked(s).filter((x) => x !== 'backup');
+  const svcs = servicesUnlocked(s).filter((x) => x !== 'backup' && x !== 'mail');
   if (!svcs.length) return null;
   const svc = pick(s, svcs);
   let tier = Math.max(1, maxTier(s) - 1);

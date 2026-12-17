@@ -20,6 +20,8 @@ Ab Version 2.6 gibt es angekündigte Kunden-Ereignisse (z. B. Black Friday), Aus
 GPU-Cloud mit Trainingsaufträgen von Kunden sowie Ransomware und Einbrecher – jeweils mit automatischem Schutz zum Erforschen.
 Ab Version 2.7 lässt sich ein ganzes Rack mit KI-Servern füllen (acht Grafikkarten pro Server, Steckerleisten bis 30 kW,
 Flüssigkühlung pro Rack), und es gibt 14 Herausforderungen mit Prämien für Endlos und die späte Karriere.
+Ab Version 2.8 gibt es E-Mail- und Streaming-Kunden, eine regelmässige Hardware-Messe mit Rabatten und einen
+Gebrauchtmarkt, der für alte Teile mehr zahlt als der Sofortverkauf.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

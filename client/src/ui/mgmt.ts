@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  CHALLENGES, chalProgress, challengesOpen, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
+  CHALLENGES, chalProgress, challengesOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
 } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
@@ -183,9 +183,10 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   /** Customer rushes ahead and running: when, for whom, and whether the network is ready for them. */
   function calendar(body: HTMLElement, s: SimState) {
-    if (!s.events.length) return;
+    if (!s.events.length && !s.fair) return;
     body.appendChild(h('h3', null, t('ev.title')));
     const list = h('div', { class: 'col' });
+    if (s.fair) list.appendChild(fairCard(s));
     for (const e of [...s.events].sort((a, b) => a.at - b.at)) {
       const on = s.time >= e.at;
       // The traffic of this service today, times the rush: does the uplink have room for it?
@@ -292,6 +293,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   function shop(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
     const list = h('div', { class: 'shop-list', 'data-scroll': 'shop' });
     if (!atTerminal) list.appendChild(h('p', { class: 'warn' }, t('shop.onlyTerminal')));
+    if (s.fair) list.appendChild(fairCard(s));
     const need = Object.values(s.contracts).filter(needsServer);
     if (need.length) {
       list.appendChild(h('div', { class: 'card', style: 'margin-bottom:.5rem' }, h('b', null, t('shop.suggest')), h('span', { class: 'small dim' }, t('shop.suggestHelp')),
@@ -304,19 +306,20 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         const n = cart[p.id] ?? 0;
         list.appendChild(h('div', { class: 'shop-item' + (locked ? ' locked' : '') },
           h('div', null, h('b', null, partName(p.id)), h('div', { class: 'small dim' }, locked ? t('shop.locked', { r: t('res.' + p.research) }) : partInfo(p) + (s.inv[p.id] ? ' · ' + t('shop.have', { n: s.inv[p.id] }) : ''))),
-          h('span', { class: 'nowrap' }, fmtMoney(p.price)),
+          partPrice(s, p.id) < p.price ? h('span', { class: 'nowrap' }, h('s', { class: 'dim small' }, fmtMoney(p.price)), ' ', h('b', { class: 'good' }, fmtMoney(partPrice(s, p.id)))) : h('span', { class: 'nowrap' }, fmtMoney(p.price)),
           locked ? h('span') : h('span', { class: 'qty' },
             btn('−', () => { if (cart[p.id] > 1) cart[p.id]--; else delete cart[p.id]; ui.renderNow(); }, { cls: 'small', disabled: !n }),
             h('b', null, n), btn('+', () => { cart[p.id] = Math.min(99, n + 1); ui.renderNow(); }, { cls: 'small', id: 'plus-' + p.id }))));
       }
     }
+    usedMarket(list, s, send);
     const lines = Object.entries(cart);
-    const sum = lines.reduce((a, [p, n]) => a + PARTS[p].price * n, 0);
+    const sum = lines.reduce((a, [p, n]) => a + partPrice(s, p) * n, 0);
     const ship = lines.length ? (express ? Math.max(60, Math.round(sum * 0.12)) : C.SHIPPING) : 0;
     const total = sum + ship;
     const cartEl = h('div', { class: 'shop-cart' },
       h('b', null, t('shop.cart')),
-      h('div', { class: 'lines', 'data-scroll': 'cart' }, lines.length ? lines.map(([p, n]) => h('div', { class: 'row spread small' }, h('span', null, n + '× ' + partName(p)), h('span', null, fmtMoney(PARTS[p].price * n)))) : h('span', { class: 'dim small' }, t('shop.empty'))),
+      h('div', { class: 'lines', 'data-scroll': 'cart' }, lines.length ? lines.map(([p, n]) => h('div', { class: 'row spread small' }, h('span', null, n + '× ' + partName(p)), h('span', null, fmtMoney(partPrice(s, p) * n)))) : h('span', { class: 'dim small' }, t('shop.empty'))),
       h('div', { class: 'seg' }, h('button', { class: express ? '' : 'on', onclick: () => { express = false; ui.renderNow(); } }, t('shop.standard', { t: C.DELIVERY })), h('button', { class: express ? 'on' : '', onclick: () => { express = true; ui.renderNow(); } }, t('shop.express', { t: C.DELIVERY_EXPRESS }))),
       h('div', { class: 'kv' }, h('span', null, t('shop.shipping')), h('span', null, fmtMoney(ship)), h('span', null, t('shop.total')), h('span', { class: total > s.money ? 'bad' : '' }, h('b', null, fmtMoney(total)))),
       h('div', { class: 'row' }, btn(t('shop.clear'), () => { for (const k of Object.keys(cart)) delete cart[k]; ui.renderNow(); }, { cls: 'small ghost', disabled: !lines.length }),
@@ -324,6 +327,37 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       Object.values(s.orders).length ? h('div', { class: 'small dim' }, t('shop.pending'), Object.values(s.orders).map((o) => h('div', null, '• ' + Object.values(o.parts).reduce((a, b) => a + b, 0) + ' ' + t('shop.parts') + ' – ' + fmtDur(o.eta - s.time)))) : null,
     );
     body.appendChild(h('div', { class: 'shop' }, list, cartEl));
+  }
+
+  /** The hardware fair: when, and what is cheaper. */
+  function fairCard(s: SimState) {
+    const f = s.fair!, on = !!fairNow(s);
+    return h('div', { class: 'card' + (on ? ' sel' : ''), 'data-id': 'fair', style: 'margin-bottom:.5rem' },
+      h('div', { class: 'row spread' }, h('h4', null, t('fair.title')), h('span', { class: on ? 'good' : 'dim' }, on ? t('ev.running', { t: fmtDur(f.until - s.time) }) : t('ev.in', { t: fmtDur(f.at - s.time) }))),
+      h('span', { class: 'small' }, t('fair.what', { a: Math.round(C.FAIR_OFF * 100), b: Math.round(C.FAIR_OFF_KIND * 100), k: t('kind.' + f.kind) })),
+      h('span', { class: 'small dim' }, t('fair.help')));
+  }
+
+  /** The used market: parts from the store are listed and sold to a buyer a few hours later, for more than at the bench. */
+  function usedMarket(list: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    if (s.mode === 'tutorial') return;
+    list.appendChild(h('h3', { 'data-id': 'market' }, t('mk.title')));
+    list.appendChild(h('p', { class: 'small dim' }, t('mk.help')));
+    for (const l of s.market) list.appendChild(h('div', { class: 'shop-item' },
+      h('div', null, h('b', null, l.n + '× ' + partName(l.part)), h('div', { class: 'small dim' }, t('mk.sells', { n: fmtMoney(l.price), t: fmtDur(Math.max(0, l.sells - s.time)) }))),
+      h('span', { class: 'tag acc' }, t('mk.listed')),
+      btn(t('mk.unlist'), () => send({ c: 'unlist', id: l.id }), { cls: 'small ghost', id: 'unlist-' + l.id })));
+    const full = s.market.length >= C.MARKET_MAX;
+    if (full) list.appendChild(h('p', { class: 'small warn' }, t('mk.full', { n: C.MARKET_MAX })));
+    const have = PART_LIST.filter((p) => (s.inv[p.id] ?? 0) > 0);
+    if (!have.length) list.appendChild(h('p', { class: 'small dim' }, t('mk.empty')));
+    for (const p of have) {
+      const n = s.inv[p.id];
+      list.appendChild(h('div', { class: 'shop-item' },
+        h('div', null, h('b', null, partName(p.id) + '  ×' + n), h('div', { class: 'small dim' }, partInfo(p))),
+        btn(t('mk.list', { n: fmtMoney(Math.round(p.price * (C.MARKET_SHARE + 0.05))) }), () => send({ c: 'list', part: p.id, n: 1 }), { cls: 'small', disabled: full, id: 'list-' + p.id }),
+        n > 1 ? btn(t('mk.listAll', { n }), () => send({ c: 'list', part: p.id, n }), { cls: 'small ghost', disabled: full }) : h('span')));
+    }
   }
 
   // ------------------------------------------------------------------ research

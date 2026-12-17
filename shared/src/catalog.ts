@@ -140,13 +140,13 @@ export const FIBER_LEVELS = [
 export const FIBER2 = { price: 30000, fee: 600 };
 
 export const OS_LIST: { id: OsId; price: number; services: ServiceId[] }[] = [
-  { id: 'linux', price: 0, services: ['web', 'db', 'storage', 'backup', 'game', 'gpu', 'train', 'infer'] },
-  { id: 'windows', price: 350, services: ['web', 'db', 'game', 'storage'] },
+  { id: 'linux', price: 0, services: ['web', 'db', 'storage', 'backup', 'game', 'mail', 'stream', 'gpu', 'train', 'infer'] },
+  { id: 'windows', price: 350, services: ['web', 'db', 'game', 'storage', 'mail'] },
   { id: 'nasos', price: 0, services: ['storage', 'backup'] },
 ];
 
 /** Services customers ask for in contracts. */
-export const SERVICES: CustSvc[] = ['web', 'db', 'storage', 'backup', 'game', 'gpu'];
+export const SERVICES: CustSvc[] = ['web', 'db', 'storage', 'backup', 'game', 'mail', 'stream', 'gpu'];
 /** Services for the own AI (research 'ai', at least one graphics card). */
 export const AI_SERVICES: AiSvc[] = ['train', 'infer'];
 export const isAiSvc = (svc: ServiceId | null | undefined): svc is AiSvc => svc === 'train' || svc === 'infer';
@@ -255,6 +255,19 @@ export const C = {
   TENDER_STAGE: 7,
   /** Career stage from which the challenges count. */
   CHAL_STAGE: 12,
+  /** About this many mail customers share one server. */
+  MAIL_SHARE: 4,
+  /** Hardware fair: from career stage 4, every five to seven days, six game hours long. */
+  FAIR_STAGE: 4,
+  FAIR_LEN: 360,
+  FAIR_OFF: 0.15,
+  FAIR_OFF_KIND: 0.35,
+  /** Instant sale at the workbench, and the used market: share of the new price and how long a buyer takes. */
+  SELL_SHARE: 0.5,
+  MARKET_SHARE: 0.7,
+  MARKET_MIN: 90,
+  MARKET_SPREAD: 240,
+  MARKET_MAX: 12,
   /** Security: the subscription per day, access control per building, restoring a server from the backup (minutes). */
   SEC_FEE: 300,
   ACCESS_PRICE: 9000,

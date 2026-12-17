@@ -11,3 +11,4 @@ export * from './path';
 export * from './offline';
 export * from './energy';
 export * from './challenges';
+export * from './market';

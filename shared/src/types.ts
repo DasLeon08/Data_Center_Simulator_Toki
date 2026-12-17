@@ -35,7 +35,7 @@ export type Part = CasePart | MbPart | CpuPart | RamPart | DiskPart | PsuPart | 
 export type RaidLevel = 'single' | 'raid0' | 'raid1' | 'raid5' | 'raid10';
 export type OsId = 'linux' | 'windows' | 'nasos';
 /** Services customers rent. */
-export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game' | 'gpu';
+export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game' | 'gpu' | 'mail' | 'stream';
 /** Services for the own AI: training it, and running it for its users (inference). */
 export type AiSvc = 'train' | 'infer';
 export type ServiceId = CustSvc | AiSvc;
@@ -215,7 +215,7 @@ export interface Intruder { site: SiteId; x: number; z: number; f: number; path:
 /** A rush for one kind of service (a shopping day, a game launch): more traffic, and better pay for who keeps up. */
 export interface CustEvent {
   id: string;
-  k: 'shop' | 'launch' | 'quarter';
+  k: 'shop' | 'launch' | 'quarter' | 'final';
   svc: CustSvc;
   at: number;
   until: number;
@@ -359,6 +359,11 @@ export interface Power {
 }
 
 /** The electricity contract, the weather and how efficiently the data center uses its power. */
+/** A hardware fair: everything is cheaper for a few hours, one kind of part even more. */
+export interface Fair { at: number; until: number; kind: PartKind }
+/** Parts offered on the used market: a buyer pays the price at the time `sells`. */
+export interface Listing { id: string; part: string; n: number; price: number; sells: number }
+
 export interface Energy {
   /** Fixed price, or a dynamic one that is cheap at night and dear in the evening peak. */
   tariff: 'fix' | 'dyn';
@@ -537,6 +542,11 @@ export interface SimState {
   plans: Record<string, Plan>;
   /** Challenges completed. */
   chal: string[];
+  /** The next or current hardware fair, and when the one after it is planned. */
+  fair: Fair | null;
+  nextFair: number;
+  /** Parts on the used market. */
+  market: Listing[];
   /** The last bill for time away (shown under finances). */
   offline: OfflineReport | null;
 }
@@ -557,6 +567,8 @@ export type Cmd =
   | { c: 'benchTest'; server: string }
   | { c: 'scrap'; server: string }
   | { c: 'sell'; part: string; n: number }
+  | { c: 'list'; part: string; n: number }
+  | { c: 'unlist'; id: string }
   | { c: 'take'; part: string }
   | { c: 'rackInsert'; rack: string; u: number }
   | { c: 'cableStart'; dev: string; k: 'pwr' | 'net' }

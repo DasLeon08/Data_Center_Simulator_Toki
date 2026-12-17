@@ -6,13 +6,13 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "2.7",
-  "update_title": "Full AI racks and challenges",
+  "version": "2.8",
+  "update_title": "New customers, hardware fair and used market",
   "notes": [
-    "Fill a whole rack with AI servers: a new GPU case and mainboard for eight cards, 6500 W power supplies and power strips up to 32 outlets and 30 kW",
-    "Liquid cooling per rack takes the heat of a full AI rack away before it reaches the room",
-    "14 challenges with big rewards in endless mode and from career stage 12: a rack with 32 GPUs, AI v5, a green week and more",
-    "Two larger UPS levels for the biggest data centers"
+    "E-mail hosting: small, loyal customers who share a server and renew on their own",
+    "Video streaming: customers who need lots of bandwidth and storage, with a cup final rush",
+    "A hardware fair about once a week: everything cheaper for a few hours, one kind of part even more",
+    "Used market: list old parts and get more than at the workbench"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
