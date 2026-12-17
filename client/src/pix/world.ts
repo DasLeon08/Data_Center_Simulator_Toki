@@ -93,7 +93,7 @@ export class WorldView {
       const d = rackDef(r.id);
       if (!d) continue;
       const live = Object.values(s.servers).some((v) => v.loc.t === 'rack' && v.loc.rack === r.id && v.pw !== 'off');
-      looks.set(r.id, { label: rackLabel(r.id), front: d.dir === 0, lamp: r.trip ? (on ? LED.red : LED.off) : r.ov > 0 ? LED.amber : live ? LED.green : LED.greenDim, devices: [], bundle: bundle.get(r.id) ?? [] });
+      looks.set(r.id, { label: rackLabel(r.id), front: d.dir === 0, liq: !!r.liq, lamp: r.trip ? (on ? LED.red : LED.off) : r.ov > 0 ? LED.amber : live ? LED.green : LED.greenDim, devices: [], bundle: bundle.get(r.id) ?? [] });
     }
     for (const sv of Object.values(s.servers)) {
       if (sv.loc.t !== 'rack') continue;

@@ -1,0 +1,60 @@
+import { C } from './catalog';
+import { specs } from './build';
+import type { SimState } from './types';
+
+/** Big extra goals for the late career and endless mode: each pays a reward once. */
+export interface Challenge { id: string; need: number; reward: number }
+
+export const CHALLENGES: Challenge[] = [
+  { id: 'airack', need: 32, reward: 150000 },
+  { id: 'ai5', need: 5, reward: 250000 },
+  { id: 'users10k', need: 10000, reward: 150000 },
+  { id: 'greenweek', need: 7, reward: 80000 },
+  { id: 'servers60', need: 60, reward: 120000 },
+  { id: 'contracts40', need: 40, reward: 150000 },
+  { id: 'geo10', need: 10, reward: 120000 },
+  { id: 'clean30', need: 30, reward: 200000 },
+  { id: 'tenders5', need: 5, reward: 100000 },
+  { id: 'rush5', need: 5, reward: 60000 },
+  { id: 'jobs10', need: 10, reward: 120000 },
+  { id: 'robot50', need: 50, reward: 60000 },
+  { id: 'rep95', need: 95, reward: 100000 },
+  { id: 'money10m', need: 10000000, reward: 500000 },
+];
+
+/** Challenges count in endless mode, and in the career from stage 12 on. */
+export function challengesOpen(s: SimState): boolean {
+  return s.mode === 'endless' || (s.mode === 'career' && s.stage >= C.CHAL_STAGE);
+}
+
+/** Most GPUs running in one rack. */
+export function gpusInRack(s: SimState): number {
+  const per = new Map<string, number>();
+  for (const sv of Object.values(s.servers)) {
+    if (sv.pw !== 'on' || sv.loc.t !== 'rack') continue;
+    per.set(sv.loc.rack, (per.get(sv.loc.rack) ?? 0) + specs(sv).gpus);
+  }
+  return Math.max(0, ...per.values());
+}
+
+export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: number; done: boolean } {
+  const serving = Object.values(s.contracts).filter((c) => c.up);
+  let cur = 0;
+  switch (ch.id) {
+    case 'airack': cur = gpusInRack(s); break;
+    case 'ai5': cur = s.ai.ver; break;
+    case 'users10k': cur = Math.floor(s.ai.users); break;
+    case 'greenweek': cur = s.stats.greenRun ?? 0; break;
+    case 'servers60': cur = Object.values(s.servers).filter((v) => v.pw === 'on').length; break;
+    case 'contracts40': cur = serving.length; break;
+    case 'geo10': cur = serving.filter((c) => c.geo).length; break;
+    case 'clean30': cur = serving.length >= 20 ? Math.floor((s.time - s.stats.cleanAt) / C.DAY) : 0; break;
+    case 'tenders5': cur = s.stats.tenders ?? 0; break;
+    case 'rush5': cur = s.stats.rushes ?? 0; break;
+    case 'jobs10': cur = s.stats.jobs ?? 0; break;
+    case 'robot50': cur = s.stats.rswaps ?? 0; break;
+    case 'rep95': cur = Math.floor(s.rep); break;
+    case 'money10m': cur = Math.floor(s.money); break;
+  }
+  return { cur: Math.max(0, Math.min(cur, ch.need)), need: ch.need, done: cur >= ch.need };
+}

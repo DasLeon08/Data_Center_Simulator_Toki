@@ -10,3 +10,4 @@ export * from './protocol';
 export * from './path';
 export * from './offline';
 export * from './energy';
+export * from './challenges';

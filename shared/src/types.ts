@@ -17,7 +17,8 @@ interface PartBase {
   /** How often it fails compared to a normal part: below 1 more reliable, above 1 less (disks, power supplies, graphics cards). */
   rel?: number;
 }
-export interface CasePart extends PartBase { kind: 'case'; u: 1 | 2 | 4; bays: number }
+/** `gpuMax`: graphics cards the case holds (else one per rack unit). */
+export interface CasePart extends PartBase { kind: 'case'; u: 1 | 2 | 4; bays: number; gpuMax?: number }
 /** `gpuSlots`: graphics cards the board takes; the case allows one per rack unit on top of that. */
 export interface MbPart extends PartBase { kind: 'mb'; socket: string; ramType: RamType; ramSlots: number; cpuSlots: 1 | 2; nvmeSlots: number; minU: number; gpuSlots?: number }
 export interface CpuPart extends PartBase { kind: 'cpu'; socket: string; cores: number; ghz: number }
@@ -281,7 +282,8 @@ export interface RoomState {
   heat: number;
 }
 
-export interface Rack { id: string; room: RoomId; slot: number; pdu: number; trip: boolean; ov: number; load: number }
+/** `liq`: level of direct liquid cooling, which takes the heat of the rack's servers out before it reaches the room. */
+export interface Rack { id: string; room: RoomId; slot: number; pdu: number; trip: boolean; ov: number; load: number; liq?: number }
 
 export interface Player {
   id: string;
@@ -311,6 +313,12 @@ export interface Stats {
   cleanAt: number;
   /** Consecutive days a 99.99 % contract was served within its SLA. */
   premiumDays: number;
+  /** Counters for the challenges: tenders delivered, rushes with income, customer training jobs finished, robot swaps, green days in a row. */
+  tenders: number;
+  rushes: number;
+  jobs: number;
+  rswaps: number;
+  greenRun: number;
 }
 
 export interface Infra {
@@ -527,6 +535,8 @@ export interface SimState {
   players: Record<string, Player>;
   ai: AiState;
   plans: Record<string, Plan>;
+  /** Challenges completed. */
+  chal: string[];
   /** The last bill for time away (shown under finances). */
   offline: OfflineReport | null;
 }
@@ -569,7 +579,7 @@ export type Cmd =
   | { c: 'research'; id: string }
   | { c: 'buyRoom'; room: RoomId }
   | { c: 'buyRack'; room: RoomId; slot: number }
-  | { c: 'upgrade'; what: 'cool' | 'ups' | 'uplink' | 'pdu' | 'fiber' | 'fiber2'; target?: string }
+  | { c: 'upgrade'; what: 'cool' | 'ups' | 'uplink' | 'pdu' | 'fiber' | 'fiber2' | 'liquid'; target?: string }
   | { c: 'ddos'; a: 'sub' | 'unsub' | 'scrub' }
   | { c: 'repair'; room: RoomId }
   | { c: 'breaker'; rack: string }

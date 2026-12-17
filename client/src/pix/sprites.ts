@@ -79,7 +79,8 @@ export interface RackDevice {
   /** Graphics cards in a server: they show as green slits in front of the drive bays. */
   gpu?: number;
 }
-export interface RackLook { label: string; front: boolean; lamp: string; devices: RackDevice[]; bundle: string[] }
+/** `liq`: the rack has direct liquid cooling (blue hoses over the top). */
+export interface RackLook { label: string; front: boolean; lamp: string; devices: RackDevice[]; bundle: string[]; liq?: boolean }
 
 /** Paints a rack as seen in the world: its top, and below it the side facing the viewer with every device in its unit. */
 export function rack(g: G, x: number, y: number, k: RackLook) {
@@ -126,6 +127,12 @@ export function rack(g: G, x: number, y: number, k: RackLook) {
   }
   // Cables that leave the rack run up the right rail and over the top.
   k.bundle.slice(0, 2).forEach((c, i) => R(g, c, x + 21 + i, y, 1, RACK_BAY + 1));
+  // Liquid cooling: a supply and a return hose over the top and down the left rail.
+  if (k.liq) {
+    // Turquoise, so they never look like network cables: a manifold box on top and two hoses down the left rail.
+    R(g, '#0e7490', x + 3, y + 1, 10, 3); R(g, '#22d3ee', x + 3, y + 1, 10, 1); R(g, '#67e8f9', x + 11, y + 2, 1, 1);
+    R(g, '#22d3ee', x + 1, y + 2, 1, RACK_BAY - 2); R(g, '#0e7490', x + 2, y + 3, 1, RACK_BAY - 3);
+  }
 }
 
 /** A delivery crate. `x`, `y` is the top left corner of its 22 by 24 picture. */

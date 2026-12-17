@@ -66,10 +66,10 @@ export interface Specs {
   tf: number;
 }
 
-/** Graphics cards a server takes: what the mainboard offers, and at most one per rack unit of the case. */
+/** Graphics cards a server takes: what the mainboard offers, and at most one per rack unit of the case (a GPU case holds more). */
 export function gpuSlots(sv: Server): number {
   const mb = partOf(sv.mb, 'mb'), cs = partOf(sv.case, 'case');
-  return Math.min(mb?.gpuSlots ?? 0, cs?.u ?? 0);
+  return Math.min(mb?.gpuSlots ?? 0, cs?.gpuMax ?? cs?.u ?? 0);
 }
 
 /** Instances of an AI version that fit on a server: each needs its memory on one card and its share of the card's compute. */
@@ -288,7 +288,7 @@ export function referenceBuild(req: Req, done: string[]): RefBuild | null {
     // GPU cloud: the cheapest card with enough memory, as many as asked, if board and case take them.
     let gpu: { id: string; n: number; price: number; watts: number } | null = null;
     if (req.gpus) {
-      if (Math.min(mb.gpuSlots ?? 0, cs.u) < req.gpus) continue;
+      if (Math.min(mb.gpuSlots ?? 0, cs.gpuMax ?? cs.u) < req.gpus) continue;
       const g = of('gpu').filter((x) => x.vram >= (req.vram ?? 0)).sort((a, b) => a.price - b.price)[0];
       if (!g) continue;
       gpu = { id: g.id, n: req.gpus, price: g.price * req.gpus, watts: g.watts * req.gpus };

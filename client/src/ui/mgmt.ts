@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
+  CHALLENGES, chalProgress, challengesOpen, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
 } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
@@ -17,7 +17,7 @@ import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
 import type { UI } from './ui';
 
-export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'money' | 'stats' | 'career' | 'team';
+export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'money' | 'stats' | 'career' | 'chal' | 'team';
 /** Colours of the finance chart: checked as a pair for colour-blind readers and for contrast on the dark display. */
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
@@ -29,7 +29,7 @@ export function goalText(g: Goal): string {
   return t('goal.' + g.k);
 }
 /** Icon of each page of the tablet. */
-export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', money: 'chart', stats: 'stats', career: 'career', team: 'team' };
+export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', money: 'chart', stats: 'stats', career: 'career', chal: 'medal', team: 'team' };
 
 /** The pages this game has, in the order of their number keys. */
 export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
@@ -41,6 +41,7 @@ export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
   tabs.push('money');
   if (s.mode !== 'tutorial') tabs.push('stats');
   if (s.mode === 'career') tabs.push('career');
+  if (challengesOpen(s)) tabs.push('chal');
   if (coop) tabs.push('team');
   return tabs;
 }
@@ -92,6 +93,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       else if (tab === 'ai') aiTab(body, s, send);
       else if (tab === 'money') money(body, s, send);
       else if (tab === 'career') career(body, s);
+      else if (tab === 'chal') challenges(body, s);
       else team(body, s);
     },
   });
@@ -717,6 +719,27 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       }
       list.appendChild(card);
     });
+    body.appendChild(list);
+  }
+
+  // ------------------------------------------------------------------ challenges
+
+  function challenges(body: HTMLElement, s: SimState) {
+    const done = CHALLENGES.filter((c) => s.chal.includes(c.id)).length;
+    body.appendChild(h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('mg.tab.chal')), h('span', { class: 'tag' + (done === CHALLENGES.length ? ' good' : '') }, t('ch.count', { n: done, m: CHALLENGES.length }))),
+      h('span', { class: 'small dim' }, t('ch.intro'))));
+    const list = h('div', { class: 'col' });
+    // Open ones first, the closest to done at the top.
+    const rows = CHALLENGES.map((ch) => ({ ch, p: chalProgress(s, ch), ok: s.chal.includes(ch.id) }))
+      .sort((a, b) => Number(a.ok) - Number(b.ok) || b.p.cur / b.p.need - a.p.cur / a.p.need);
+    for (const { ch, p, ok } of rows) {
+      const num = (n: number) => (ch.id === 'money10m' ? fmtMoney(n) : fmtNum(n));
+      list.appendChild(h('div', { class: 'card' + (ok ? '' : ' sel'), 'data-id': 'ch-' + ch.id },
+        h('div', { class: 'row spread' }, h('h4', null, t('ch.' + ch.id)), ok ? h('span', { class: 'tag good' }, t('res.done')) : h('span', { class: 'small dim' }, t('car.reward', { n: fmtMoney(ch.reward) }))),
+        h('span', { class: 'small dim' }, t('chd.' + ch.id)),
+        ok ? null : h('div', { class: 'goal' }, h('span', { class: 'led' }), h('span', null, num(p.cur) + ' / ' + num(p.need)),
+          h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(Math.min(1, p.cur / Math.max(1, p.need)) * 100)}%` })))));
+    }
     body.appendChild(list);
   }
 

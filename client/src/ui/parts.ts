@@ -14,7 +14,7 @@ export const relText = (rel: number) => t(rel < 0.7 ? 'rel.high' : rel > 1.1 ? '
 
 function partSpec(p: Part): string {
   switch (p.kind) {
-    case 'case': return t('pi.case', { u: p.u, b: p.bays });
+    case 'case': return t('pi.case', { u: p.u, b: p.bays }) + (p.gpuMax ? ' · ' + t('pi.gpuSlots', { n: p.gpuMax }) : '');
     case 'mb': return t('pi.mb', { s: p.socket, r: p.ramType, n: p.ramSlots, c: p.cpuSlots }) + (p.nvmeSlots ? ' · ' + t('pi.nvme', { n: p.nvmeSlots }) : '') + (p.gpuSlots ? ' · ' + t('pi.gpuSlots', { n: p.gpuSlots }) : '') + (p.minU > 1 ? ' · ' + t('pi.minU', { u: p.minU }) : '');
     case 'cpu': return t('pi.cpu', { s: p.socket, c: p.cores, g: p.ghz.toFixed(1), w: p.watts });
     case 'ram': return p.ramType + ' · ' + p.gb + ' GB';

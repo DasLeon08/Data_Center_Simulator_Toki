@@ -6,13 +6,13 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "2.6.2",
-  "update_title": "DDoS goal fixed",
+  "version": "2.7",
+  "update_title": "Full AI racks and challenges",
   "notes": [
-    "From career stage 9 a DDoS attack is sure to come soon (and again after a failed try); the career page says when",
-    "The traffic filter can be booked during the warning already",
-    "Throttling the attacked server now keeps the customer within its SLA",
-    "Only the attacked customer counts for surviving an attack"
+    "Fill a whole rack with AI servers: a new GPU case and mainboard for eight cards, 6500 W power supplies and power strips up to 32 outlets and 30 kW",
+    "Liquid cooling per rack takes the heat of a full AI rack away before it reaches the room",
+    "14 challenges with big rewards in endless mode and from career stage 12: a rack with 32 GPUs, AI v5, a green week and more",
+    "Two larger UPS levels for the biggest data centers"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

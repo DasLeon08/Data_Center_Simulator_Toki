@@ -1,7 +1,8 @@
 // The authoritative simulation. It runs unchanged in the browser (solo) and on the server (co-op).
 import { aiFit, canInstall, liveGpus, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
+import { CHALLENGES, chalProgress, challengesOpen } from './challenges';
 import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
-import { AI_SERVICES, BATTERY_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
+import { AI_SERVICES, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, sunFactor } from './energy';
 import { makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
@@ -44,7 +45,7 @@ export function newGame(o: NewGameOpts): SimState {
     loan: 0,
     rep: 10,
     stage: 1,
-    stats: { earned: 0, built: 0, done: 0, lost: 0, outOk: 0, ddosOk: 0, coolOk: 0, swaps: 0, postFail: 0, cleanAt: 0, premiumDays: 0 },
+    stats: { earned: 0, built: 0, done: 0, lost: 0, outOk: 0, ddosOk: 0, coolOk: 0, swaps: 0, postFail: 0, cleanAt: 0, premiumDays: 0, tenders: 0, rushes: 0, jobs: 0, rswaps: 0, greenRun: 0 },
     ledger: emptyLedger(0),
     ledgerPrev: emptyLedger(-1),
     ach: [],
@@ -66,11 +67,12 @@ export function newGame(o: NewGameOpts): SimState {
     rooms: {}, racks: {}, servers: {}, switches: {}, items: {}, cables: {}, offers: {}, contracts: {}, incidents: {}, orders: {}, robots: {}, players: {},
     ai: newAi(),
     plans: {},
+    chal: [],
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
   const rk = rackId('closet', 0);
-  s.racks[rk] = { id: rk, room: 'closet', slot: 0, pdu: 0, trip: false, ov: 0, load: 0 };
+  s.racks[rk] = { id: rk, room: 'closet', slot: 0, pdu: 0, liq: 0, trip: false, ov: 0, load: 0 };
   // The first rack comes with a small switch that is already powered.
   const sw = 'w' + s.nid++;
   s.switches[sw] = { id: sw, model: 'sw8', rack: rk, u: RACK.units, hasPw: true, up: false };
@@ -113,6 +115,8 @@ export class Sim {
   emit: (ev: SimEvent) => void = () => {};
   private tick = 0;
   private warned = new Set<string>();
+  /** Game minute of the last challenge check. */
+  private chalAt = -1;
   /** How busy each AI server was in the last step (0..1), for its power draw. */
   private aiLoad = new Map<string, number>();
 
@@ -805,7 +809,7 @@ export class Sim {
         if (!def.slots[slot] || s.racks[id]) return 'bad_choice';
         if (C.RACK_PRICE > s.money) return 'no_money';
         this.spend(C.RACK_PRICE, 'buy');
-        s.racks[id] = { id, room: def.id, slot, pdu: 0, trip: false, ov: 0, load: 0 };
+        s.racks[id] = { id, room: def.id, slot, pdu: 0, liq: 0, trip: false, ov: 0, load: 0 };
         this.sfx('cash');
         return;
       }
@@ -858,10 +862,19 @@ export class Sim {
           if (!rack) return 'bad_choice';
           const next = rack.pdu + 1;
           if (!PDU_LEVELS[next]) return 'max_level';
-          if (!this.has('pdu2')) return 'need_research';
+          if (!this.has(PDU_LEVELS[next].research ?? 'pdu2')) return 'need_research';
           if (PDU_LEVELS[next].price > s.money) return 'no_money';
           this.spend(PDU_LEVELS[next].price, 'buy');
           rack.pdu = next;
+        } else if (cmd.what === 'liquid') {
+          const rack = s.racks[cmd.target ?? ''];
+          if (!rack) return 'bad_choice';
+          const next = (rack.liq ?? 0) + 1;
+          if (!LIQUID_LEVELS[next]) return 'max_level';
+          if (!this.has('liquid')) return 'need_research';
+          if (LIQUID_LEVELS[next].price > s.money) return 'no_money';
+          this.spend(LIQUID_LEVELS[next].price, 'buy');
+          rack.liq = next;
         } else return 'bad_choice';
         this.sfx('cash');
         this.emit({ e: 'save' });
@@ -1410,10 +1423,20 @@ export class Sim {
 
   private stepThermal(dt: number) {
     const s = this.s;
-    const heat: Record<string, number> = {};
-    for (const sv of Object.values(s.servers)) if (sv.loc.t === 'rack' && sv.draw) { const r = s.racks[sv.loc.rack]; if (r) heat[r.room] = (heat[r.room] ?? 0) + sv.draw; }
-    for (const sw of Object.values(s.switches)) if (sw.hasPw) { const r = s.racks[sw.rack]; if (r) heat[r.room] = (heat[r.room] ?? 0) + (partOf(sw.model, 'switch')?.watts ?? 0); }
+    const heat: Record<string, number> = {}, rackHeat: Record<string, number> = {};
+    for (const sv of Object.values(s.servers)) if (sv.loc.t === 'rack' && sv.draw) rackHeat[sv.loc.rack] = (rackHeat[sv.loc.rack] ?? 0) + sv.draw;
+    for (const sw of Object.values(s.switches)) if (sw.hasPw) rackHeat[sw.rack] = (rackHeat[sw.rack] ?? 0) + (partOf(sw.model, 'switch')?.watts ?? 0);
     const coolEl: Record<SiteId, number> = { hq: 0, dc2: 0 };
+    // Liquid-cooled racks give most of their heat to the water loop; only the rest warms the room.
+    for (const [id, w] of Object.entries(rackHeat)) {
+      const r = s.racks[id];
+      if (!r) continue;
+      const site = rackSite(id);
+      const liq = LIQUID_LEVELS[r.liq ?? 0]?.cap ?? 0;
+      const took = liq ? Math.min(w, liq * (s.power[site].grid ? 1 : C.COOL_EMERGENCY)) : 0;
+      if (took) coolEl[site] += took / C.LIQ_COP;
+      heat[r.room] = (heat[r.room] ?? 0) + w - took;
+    }
     // The weather outside: hot days cost cooling capacity and efficiency, cool ones make cooling cheaper.
     const out = (s.energy.out = outsideTemp(s));
     const capF = capFactor(out), copF = copFactor(out);
@@ -1630,6 +1653,7 @@ export class Sim {
       if (green && !e.green) this.toast('t.greenOn', 'good', { p: e.pueDay.toFixed(2) });
       else if (!green && e.green) this.toast('t.greenOff', 'warn', { p: e.pueDay.toFixed(2) });
       if (green) s.rep = Math.min(100, s.rep + 1);
+      s.stats.greenRun = green ? s.stats.greenRun + 1 : 0;
       e.green = green;
     }
     e.it = 0; e.cool = 0; e.solarKwh = 0;
@@ -1970,6 +1994,7 @@ export class Sim {
           this.toast('t.robotSwapped', 'good', { r: r.name, s: sv.name, p: t.k });
           this.sfx('click', devPos(s, sv.id));
           this.ach('robot-swap');
+          s.stats.rswaps++;
         }
         this.robotHome(r);
       } else {
@@ -2176,6 +2201,7 @@ export class Sim {
       if (j.done >= j.need) {
         s.money += j.pay; s.ledger.inc += j.pay; s.stats.earned += j.pay;
         ai.jobs.splice(ai.jobs.indexOf(j), 1);
+        s.stats.jobs++;
         this.toast('t.jobDone', 'good', { c: j.cust, n: j.pay });
         this.sfx('cash');
       } else if (s.time >= (j.due ?? 0)) {
@@ -2265,6 +2291,7 @@ export class Sim {
     }
     for (const e of s.events.filter((x) => s.time >= x.until)) {
       this.toast('t.rushEnd', e.earned > 0 ? 'good' : 'info', { k: e.k, n: Math.round(e.earned) });
+      if (e.earned > 0) s.stats.rushes++;
       s.events.splice(s.events.indexOf(e), 1);
     }
     // Tenders: one now and then; open for a day; once accepted, a bonus if all servers run in time.
@@ -2284,6 +2311,7 @@ export class Sim {
         tn.done = true;
         s.money += tn.bonus; s.ledger.inc += tn.bonus; s.stats.earned += tn.bonus;
         s.rep = Math.min(100, s.rep + 3);
+        s.stats.tenders++;
         this.toast('t.tenderDone', 'good', { c: tn.cust, n: tn.bonus });
         this.sfx('good');
         this.emit({ e: 'save' });
@@ -2319,6 +2347,7 @@ export class Sim {
         if (n === 9) this.ach('stage-9');
         if (n === 12) this.ach('stage-12');
         if (n === LAST_STAGE) this.ach('career-done');
+        if (s.stage === C.CHAL_STAGE) this.toast('t.chalOpen', 'info');
         this.emit({ e: 'stage', n: s.stage });
         this.sfx('good');
         this.emit({ e: 'save' });
@@ -2334,6 +2363,19 @@ export class Sim {
       if (servedTb(s, serving) >= 100) this.ach('storage-100');
     }
     if (!s.ach.includes('full-rack')) for (const r of Object.keys(s.racks)) if (this.occupied(r).slice(1).every(Boolean)) this.ach('full-rack');
+    // Checked once a game minute: some of them look at every contract and server.
+    if (challengesOpen(s) && Math.floor(s.time) !== this.chalAt) {
+      this.chalAt = Math.floor(s.time);
+      for (const ch of CHALLENGES) {
+        if (s.chal.includes(ch.id) || !chalProgress(s, ch).done) continue;
+        s.chal.push(ch.id);
+        s.money += ch.reward; s.ledger.inc += ch.reward;
+        s.rep = Math.min(100, s.rep + 2);
+        this.toast('t.chalDone', 'good', { ch: ch.id, n: ch.reward });
+        this.sfx('good');
+        this.emit({ e: 'save' });
+      }
+    }
   }
 }
 

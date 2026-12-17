@@ -1,5 +1,5 @@
 // Detail panels of the infrastructure: switch, PDU, uplink router, cooling unit and UPS.
-import { C, COOL_LEVELS, FIBER2, FIBER_LEVELS, PDU_LEVELS, ROOM, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LIQUID_LEVELS, PDU_LEVELS, ROOM, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMbps, fmtMoney, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
@@ -16,7 +16,7 @@ const meter = (v: number, max: number) => {
 };
 
 /** The reason an upgrade is not possible right now, or null. */
-type Upgrade = 'cool' | 'ups' | 'uplink' | 'pdu' | 'fiber' | 'fiber2';
+type Upgrade = 'cool' | 'ups' | 'uplink' | 'pdu' | 'fiber' | 'fiber2' | 'liquid';
 function upgradeBlock(s: SimState, what: Upgrade, next: number, price: number): string | null {
   const cap = stageOf(s);
   if (what === 'cool' && next > cap.cool) return t('r.need_stage');
@@ -24,7 +24,8 @@ function upgradeBlock(s: SimState, what: Upgrade, next: number, price: number): 
   if (what === 'uplink' && next > cap.uplink) return t('r.need_stage');
   if (what === 'cool' && next >= 3 && !s.research.done.includes('cool2')) return t('r.need_research');
   if (what === 'ups' && next >= 3 && !s.research.done.includes('ups2')) return t('r.need_research');
-  if (what === 'pdu' && !s.research.done.includes('pdu2')) return t('r.need_research');
+  if (what === 'pdu' && !s.research.done.includes(PDU_LEVELS[next]?.research ?? 'pdu2')) return t('r.need_research');
+  if (what === 'liquid' && !s.research.done.includes('liquid')) return t('r.need_research');
   if (price > s.money) return t('r.no_money');
   return null;
 }
@@ -84,6 +85,11 @@ export function openDevice(ui: UI, d: DeviceRef) {
         );
         const next = PDU_LEVELS[rack.pdu + 1];
         if (next) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'pdu', rack.id, rack.pdu + 1, next.price, t('dev.pduNext', { o: next.outlets, w: next.cap })));
+        // Direct liquid cooling: the rack's heat goes into a water loop instead of the room.
+        const liq = LIQUID_LEVELS[rack.liq ?? 0], liqN = LIQUID_LEVELS[(rack.liq ?? 0) + 1];
+        body.append(h('h3', null, t('dev.liquid')),
+          h('p', { class: 'dim small' }, liq.cap ? t('dev.liquidOn', { w: fmtWatts(liq.cap), n: fmtWatts(Math.min(liq.cap, rack.load)) }) : t('dev.liquidHelp')));
+        if (liqN) body.append(upgradeButton(s, send, 'liquid', rack.id, (rack.liq ?? 0) + 1, liqN.price, t('dev.liquidNext', { w: fmtWatts(liqN.cap) })));
       } else if (d.k === 'router') {
         const lvl = UPLINK_LEVELS[s.infra.uplink];
         body.append(

@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS } from './world';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -79,6 +79,13 @@ const migrations: Record<number, Migration> = {
     s.security ??= { sub: false, access: { hq: false, dc2: false } };
     s.intruder ??= null;
   },
+  // Version 8 adds liquid cooling per rack and the challenges.
+  7: (save) => {
+    const s = save.state;
+    for (const r of Object.values(s.racks ?? {}) as any[]) r.liq ??= 0;
+    s.chal ??= [];
+    if (s.stats) for (const k of ['tenders', 'rushes', 'jobs', 'rswaps', 'greenRun']) s.stats[k] ??= 0;
+  },
 };
 
 export class SaveError extends Error {}
@@ -106,6 +113,7 @@ export function migrate(raw: unknown): SaveGame {
   if (!s.power?.hq || !s.power.dc2 || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
   if (!s.ai || typeof s.ai !== 'object' || typeof s.ai.ver !== 'number' || !s.ai.nodes) throw new SaveError('broken');
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
+  if (!Array.isArray(s.chal)) throw new SaveError('broken');
   if (!s.energy || typeof s.energy !== 'object' || (s.energy.tariff !== 'fix' && s.energy.tariff !== 'dyn')) throw new SaveError('broken');
   if (!s.hist || !Array.isArray(s.hist.h) || !Array.isArray(s.hist.d)) throw new SaveError('broken');
   if (!Array.isArray(s.events) || !s.tenders || typeof s.tenders !== 'object' || !s.security?.access) throw new SaveError('broken');

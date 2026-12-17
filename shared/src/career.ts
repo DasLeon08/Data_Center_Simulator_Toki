@@ -33,6 +33,8 @@ export const RESEARCH: ResearchNode[] = [
   { id: 'robots', cost: 40000, time: 480, req: ['monitor'], stage: 12 },
   // Security subscription against ransomware and access control against burglars.
   { id: 'security', cost: 6000, time: 300, req: ['monitor'], stage: 8 },
+  // Direct liquid cooling per rack: full racks of graphics cards without overheating the room.
+  { id: 'liquid', cost: 35000, time: 420, req: ['gpu', 'cool2'], stage: 12 },
   // Solar roofs, batteries, selling waste heat and the energy manager that picks the cheapest electricity.
   { id: 'energy', cost: 4000, time: 240, req: [], stage: 5 },
   // The own AI: graphics cards first, then the software to train and run it, then the big cards.
@@ -94,14 +96,14 @@ export const STAGES: Stage[] = [
   { goals: [{ k: 'tb', n: 150 }, { k: 'servers', n: 18 }], reward: 20000, tier: 5, cool: 4, ups: 3, uplink: 3 },
   { goals: [{ k: 'rate', n: 2500 }, { k: 'racks', n: 12 }, { k: 'research', n: 16 }], reward: 30000, tier: 6, cool: 4, ups: 4, uplink: 3 },
   { goals: [{ k: 'room', id: 'hall' }, { k: 'contracts', n: 24 }], reward: 50000, tier: 6, room: 'hall', cool: 5, ups: 5, uplink: 4 },
-  { goals: [{ k: 'clean', days: 5, n: 15 }, { k: 'rep', n: 90 }], reward: 60000, tier: 6, room: 'dc2', cool: 5, ups: 5, uplink: 4 },
-  { goals: [{ k: 'servers', n: 32 }, { k: 'rate', n: 7000 }, { k: 'money', n: 600000 }], reward: 100000, tier: 6, room: 'dc2hall', cool: 5, ups: 5, uplink: 4 },
+  { goals: [{ k: 'clean', days: 5, n: 15 }, { k: 'rep', n: 90 }], reward: 60000, tier: 6, room: 'dc2', cool: 5, ups: 6, uplink: 4 },
+  { goals: [{ k: 'servers', n: 32 }, { k: 'rate', n: 7000 }, { k: 'money', n: 600000 }], reward: 100000, tier: 6, room: 'dc2hall', cool: 5, ups: 7, uplink: 4 },
 ];
 export const LAST_STAGE = STAGES.length;
 
 /** Stage data for the current state (endless mode: everything unlocked). */
 export function stageOf(s: SimState): Stage {
-  if (s.mode !== 'career') return { goals: [], reward: 0, tier: 6, cool: 5, ups: 5, uplink: 4 };
+  if (s.mode !== 'career') return { goals: [], reward: 0, tier: 6, cool: 5, ups: 7, uplink: 4 };
   return STAGES[Math.min(s.stage, LAST_STAGE) - 1];
 }
 

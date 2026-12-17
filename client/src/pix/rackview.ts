@@ -94,7 +94,9 @@ export class RackView {
     R(g, PAL.hole, PDU_X + 3, Y0, 6, 6); R(g, rack.trip ? (on ? LED.red : LED.off) : rack.ov > 0 ? LED.amber : LED.green, PDU_X + 4, Y0 + 1, 4, 4);
     const usedOutlets = new Set<number>();
     for (const c of Object.values(s.cables)) if (c.k === 'pwr' && c.b) for (const e of [c.a, c.b]) if (e.d === 'pdu:' + cur.id) usedOutlets.add(e.p % outlets);
-    for (let p = 0; p < outlets; p++) { R(g, PAL.hole, PDU_X + 3, outletY(p) - 2, 6, 5); if (usedOutlets.has(p)) R(g, PWR_CABLE, PDU_X + 4, outletY(p) - 1, 4, 3); }
+    // The big strips have their outlets closer together.
+    const oh = Math.max(2, Math.min(5, Math.floor(pitch) - 1));
+    for (let p = 0; p < outlets; p++) { R(g, PAL.hole, PDU_X + 3, outletY(p) - 2, 6, oh); if (usedOutlets.has(p)) R(g, PWR_CABLE, PDU_X + 4, outletY(p) - 1, 4, Math.max(1, oh - 2)); }
 
     // Devices.
     const rows = new Map<string, { y: number; h: number }>();
@@ -194,10 +196,12 @@ export class RackView {
     R(g, PAL.steelDk, px + 20, y + 2, 4, 4); R(g, sv.pw === 'off' ? PAL.srvLo : LED.green, px + 21, y + 3, 2, 2);
     if (sv.gpus.length && h >= 16) {
       // Graphics cards: a green card per slot with its light; a failed one glows red.
-      sv.gpus.slice(0, 4).forEach((_, i) => {
-        const cx = px + i * 6, hh = sv.gpuH[i];
-        R(g, '#123222', cx, y + 8, 5, h - 10); R(g, '#3ddc84', cx + 1, y + 10, 1, h - 13); R(g, '#2a9d5c', cx + 3, y + 10, 1, h - 13);
-        R(g, hh === 2 ? LED.red : hh === 1 ? LED.amber : sv.pw === 'on' ? LED.green : LED.off, cx + 1, y + 8, 3, 1);
+      // Eight cards in a tall case: two rows of four.
+      const rows = sv.gpus.length > 4 && h >= 28 ? 2 : 1, ch = Math.floor((h - 10 - (rows - 1)) / rows);
+      sv.gpus.slice(0, rows * 4).forEach((_, i) => {
+        const cx = px + (i % 4) * 6, cy = y + 8 + Math.floor(i / 4) * (ch + 1), hh = sv.gpuH[i];
+        R(g, '#123222', cx, cy, 5, ch); R(g, '#3ddc84', cx + 1, cy + 2, 1, ch - 3); R(g, '#2a9d5c', cx + 3, cy + 2, 1, ch - 3);
+        R(g, hh === 2 ? LED.red : hh === 1 ? LED.amber : sv.pw === 'on' ? LED.green : LED.off, cx + 1, cy, 3, 1);
       });
     } else {
       for (let r = 9; r + 2 < h; r += 3) for (let i = 0; i < 8; i++) R(g, PAL.srvLo, px + i * 3, y + r, 2, 1);

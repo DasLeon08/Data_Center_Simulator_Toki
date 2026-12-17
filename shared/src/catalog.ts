@@ -8,11 +8,13 @@ export const PART_LIST: Part[] = [
   P<CasePart>({ id: 'case1u', kind: 'case', name: 'RackLine 1U', price: 110, watts: 12, u: 1, bays: 4 }),
   P<CasePart>({ id: 'case2u', kind: 'case', name: 'RackLine 2U', price: 200, watts: 18, u: 2, bays: 8 }),
   P<CasePart>({ id: 'case4u', kind: 'case', name: 'StorVault 4U', price: 460, watts: 30, u: 4, bays: 24, research: 'chassis4u' }),
+  P<CasePart>({ id: 'case4g', kind: 'case', name: 'HyperRack 4U GPU', price: 900, watts: 40, u: 4, bays: 8, gpuMax: 8, research: 'gpu2' }),
   // Mainboards.
   P<MbPart>({ id: 'mb_a1', kind: 'mb', name: 'Basis A1', price: 130, watts: 25, socket: 'FX1', ramType: 'DDR4', ramSlots: 4, cpuSlots: 1, nvmeSlots: 0, minU: 1 }),
   P<MbPart>({ id: 'mb_a2', kind: 'mb', name: 'Pro A2', price: 250, watts: 30, socket: 'FX1', ramType: 'DDR4', ramSlots: 8, cpuSlots: 1, nvmeSlots: 2, minU: 1, research: 'cpu12' }),
   P<MbPart>({ id: 'mb_b1', kind: 'mb', name: 'Titan B1', price: 420, watts: 40, socket: 'FX2', ramType: 'DDR5', ramSlots: 8, cpuSlots: 1, nvmeSlots: 2, minU: 1, gpuSlots: 1, research: 'platform2' }),
   P<MbPart>({ id: 'mb_b2', kind: 'mb', name: 'Titan Dual B2', price: 780, watts: 60, socket: 'FX2', ramType: 'DDR5', ramSlots: 16, cpuSlots: 2, nvmeSlots: 4, minU: 2, gpuSlots: 2, research: 'dual' }),
+  P<MbPart>({ id: 'mb_g8', kind: 'mb', name: 'Tensor G8', price: 3200, watts: 90, socket: 'FX2', ramType: 'DDR5', ramSlots: 16, cpuSlots: 2, nvmeSlots: 4, minU: 4, gpuSlots: 8, research: 'gpu2' }),
   P<MbPart>({ id: 'mb_g4', kind: 'mb', name: 'Tensor G4', price: 1500, watts: 60, socket: 'FX2', ramType: 'DDR5', ramSlots: 8, cpuSlots: 1, nvmeSlots: 2, minU: 4, gpuSlots: 4, research: 'gpu' }),
   // Processors.
   P<CpuPart>({ id: 'cpu_v4', kind: 'cpu', name: 'Vertex 4C', price: 110, watts: 65, socket: 'FX1', cores: 4, ghz: 3.4 }),
@@ -49,6 +51,7 @@ export const PART_LIST: Part[] = [
   P<PsuPart>({ id: 'psu550r', kind: 'psu', name: 'TwinPower 2×550 W', price: 260, watts: 0, cap: 550, redundant: true, research: 'psuR' }),
   P<PsuPart>({ id: 'psu1200r', kind: 'psu', name: 'TwinPower 2×1200 W', price: 640, watts: 0, cap: 1200, redundant: true, research: 'psuR' }),
   P<PsuPart>({ id: 'psu2400', kind: 'psu', name: 'PowerOne 2400 W', price: 620, watts: 0, cap: 2400, redundant: false, research: 'gpu' }),
+  P<PsuPart>({ id: 'psu6500r', kind: 'psu', name: 'TwinPower 2×6500 W', price: 4200, watts: 0, cap: 6500, redundant: true, rel: 0.7, research: 'gpu2' }),
   P<PsuPart>({ id: 'psu3600r', kind: 'psu', name: 'TwinPower 2×3600 W', price: 1900, watts: 0, cap: 3600, redundant: true, research: 'gpu2' }),
   // Network cards.
   P<NicPart>({ id: 'nic1', kind: 'nic', name: 'NetCard 1 GbE', price: 40, watts: 5, mbps: 1000 }),
@@ -83,11 +86,17 @@ export function partOf<K extends Part['kind']>(id: string | null | undefined, ki
 }
 
 /** PDU levels: outlets and breaker rating in watts. Index 0 is level 1. */
-export const PDU_LEVELS = [
+/** PDU levels: outlets, breaker rating in watts, and the research each needs. The two last ones carry GPU racks. */
+export const PDU_LEVELS: { outlets: number; cap: number; price: number; research?: string }[] = [
   { outlets: 8, cap: 1500, price: 0 },
-  { outlets: 12, cap: 3200, price: 900 },
-  { outlets: 16, cap: 6500, price: 2600 },
+  { outlets: 12, cap: 3200, price: 900, research: 'pdu2' },
+  { outlets: 16, cap: 6500, price: 2600, research: 'pdu2' },
+  { outlets: 24, cap: 12000, price: 6000, research: 'gpu' },
+  { outlets: 32, cap: 30000, price: 16000, research: 'gpu2' },
 ];
+
+/** Direct liquid cooling per rack: heat it takes out (W) before it reaches the room, and price. Research 'liquid'. */
+export const LIQUID_LEVELS = [{ cap: 0, price: 0 }, { cap: 15000, price: 8000 }, { cap: 32000, price: 20000 }];
 
 /** Cooling levels per room. cap in watts of heat. Index is the level. */
 export const COOL_LEVELS = [
@@ -107,6 +116,8 @@ export const UPS_LEVELS = [
   { cap: 16000, wm: 3200000, price: 22000 },
   { cap: 40000, wm: 8000000, price: 70000 },
   { cap: 100000, wm: 20000000, price: 190000 },
+  { cap: 250000, wm: 50000000, price: 420000 },
+  { cap: 600000, wm: 120000000, price: 950000 },
 ];
 
 /** Uplink levels: bandwidth in Mbit/s, router ports, one-time price and fee per day. */
@@ -235,11 +246,15 @@ export const C = {
   HEAT_PRICE: [0.25, 0.05, 0.25, 0.6],
   HEAT_SALE_PRICE: 8000,
   MANAGER_PRICE: 6000,
+  /** Liquid cooling moves this many watts of heat per watt of electricity, far better than room air. */
+  LIQ_COP: 8,
   /** Minutes until the attack or power cut a career goal needs is announced (after reaching the stage, and after a try). */
   GOAL_FAULT_WAIT: 90,
   /** Customer rushes and tenders start with this career stage. */
   EVENT_STAGE: 6,
   TENDER_STAGE: 7,
+  /** Career stage from which the challenges count. */
+  CHAL_STAGE: 12,
   /** Security: the subscription per day, access control per building, restoring a server from the backup (minutes). */
   SEC_FEE: 300,
   ACCESS_PRICE: 9000,
