@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  AI_SERVICES, CHALLENGES, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
+  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
@@ -398,6 +398,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const list = h('div', { class: 'shop-list', 'data-scroll': 'shop' });
     if (!atTerminal) list.appendChild(h('p', { class: 'warn' }, t('shop.onlyTerminal')));
     if (s.fair) list.appendChild(fairCard(s));
+    if (s.mode !== 'tutorial') list.appendChild(restockCard(s, send));
     const need = Object.values(s.contracts).filter(needsServer);
     if (need.length) {
       list.appendChild(h('div', { class: 'card', style: 'margin-bottom:.5rem' }, h('b', null, t('shop.suggest')), h('span', { class: 'small dim' }, t('shop.suggestHelp')),
@@ -431,6 +432,37 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       Object.values(s.orders).length ? h('div', { class: 'small dim' }, t('shop.pending'), Object.values(s.orders).map((o) => h('div', null, '• ' + Object.values(o.parts).reduce((a, b) => a + b, 0) + ' ' + t('shop.parts') + ' – ' + fmtDur(o.eta - s.time)))) : null,
     );
     body.appendChild(h('div', { class: 'shop' }, list, cartEl));
+  }
+
+  /** Automatic restocking: a switch, a minimum per spare part, and a suggestion from what the servers use. */
+  function restockCard(s: SimState, send: (c: Cmd) => void) {
+    const r = s.restock;
+    // How many of each spare part the servers hold: the base for the suggestion.
+    const used: Record<string, number> = {};
+    const add = (id: string | null | undefined) => { if (id) used[id] = (used[id] ?? 0) + 1; };
+    for (const v of Object.values(s.servers)) {
+      if (v.loc.t !== 'rack') continue;
+      for (const d of v.disks) add(d.p);
+      add(v.psu); add('fan');
+      for (const g of v.gpus ?? []) add(g);
+    }
+    const ids = [...new Set([...Object.keys(used), ...Object.keys(r.min)])].filter((id) => PARTS[id] && isSpare(PARTS[id].kind))
+      .sort((a, b) => PARTS[a].kind.localeCompare(PARTS[b].kind) || PARTS[a].price - PARTS[b].price);
+    const suggest = () => { for (const id of ids) send({ c: 'restock', part: id, min: Math.max(1, Math.ceil((used[id] ?? 0) / 8)) }); send({ c: 'restock', on: true }); };
+    const card = h('div', { class: 'card' + (r.on ? ' sel' : ''), 'data-id': 'restock', style: 'margin-bottom:.5rem' },
+      h('div', { class: 'row spread' }, h('h4', null, t('rs.title')), btn(r.on ? t('ui.on') : t('ui.off'), () => send({ c: 'restock', on: !r.on }), { cls: 'small ' + (r.on ? 'on' : ''), id: 'restock-toggle' })),
+      h('span', { class: 'small dim' }, t('rs.help', { n: fmtMoney(C.RESTOCK_RESERVE) })));
+    if (!ids.length) { card.appendChild(h('span', { class: 'small dim' }, t('rs.none'))); return card; }
+    for (const id of ids) {
+      const n = r.min[id] ?? 0;
+      card.appendChild(h('div', { class: 'row', 'data-id': 'restock-' + id },
+        h('span', { class: 'grow small' }, partName(id) + ' · ' + t('rs.have', { n: s.inv[id] ?? 0 }) + (used[id] ? ' · ' + t('rs.used', { n: used[id] }) : '')),
+        h('span', { class: 'qty' },
+          btn('−', () => send({ c: 'restock', part: id, min: n - 1 }), { cls: 'small', disabled: !n }),
+          h('b', null, n), btn('+', () => send({ c: 'restock', part: id, min: n + 1 }), { cls: 'small', disabled: n >= C.RESTOCK_MAX, id: 'restock-plus-' + id }))));
+    }
+    card.appendChild(h('div', { class: 'row right' }, btn(t('rs.suggest'), suggest, { cls: 'small', id: 'restock-suggest' })));
+    return card;
   }
 
   /** The hardware fair: when, and what is cheaper. */

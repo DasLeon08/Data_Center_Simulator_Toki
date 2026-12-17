@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "4.1",
-  "update_title": "Handbook and message history",
+  "version": "4.2",
+  "update_title": "Automatic restocking",
   "notes": [
-    "A handbook in the tablet explains every system in a few sentences",
-    "A short notice tells you when something new is unlocked, with a link to its entry",
-    "All messages of the session to read again, or just the warnings"
+    "Set a minimum stock for every spare part in the shop",
+    "The game orders what is missing and delivers it straight into the store",
+    "A suggestion button picks sensible numbers from what your servers use"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

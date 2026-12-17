@@ -37,6 +37,7 @@ Ab Version 3.8 gibt es zwei neue Grafikkarten-Generationen, sparsame Inferenz-Ka
 Ab Version 3.9 gibt es die Standorte Stadt, Bunker, Island und Wüste, jeder mit eigener Stärke.
 Ab Version 4.0 gibt es eine Karte aller Standorte (Taste M), von der aus man sofort überallhin reist.
 Ab Version 4.1 gibt es ein Lexikon im Tablet, Hinweise bei neuen Freischaltungen und einen Meldungs-Verlauf.
+Ab Version 4.2 hält ein automatischer Nachschub die Ersatzteile im Lager auf dem gewünschten Stand.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

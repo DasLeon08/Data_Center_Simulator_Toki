@@ -7,7 +7,7 @@ import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
-import { AI_SERVICES, HYDRO_LEVELS, STAFF, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
+import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { SITE_CLIMATE, plantPower, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor } from './energy';
 import { SLA_MULT, makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
@@ -85,6 +85,7 @@ export function newGame(o: NewGameOpts): SimState {
     company: { name: '', color: 0, logo: 0, deco: {}, title: 0 },
     plant: { wind: 0, hydro: 0 },
     autoAssign: false,
+    restock: { on: false, min: {} },
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -135,6 +136,8 @@ export class Sim {
   /** Game minute of the last challenge check, and of the last spot price move. */
   private chalAt = -1;
   private spotAt = -1;
+  /** When automatic restocking looks next. */
+  private restockAt = 0;
   /** Game minute of the last automatic assignment. */
   private autoAt = -1;
   /** How busy renting out on the spot market makes each server (0..1), for its power draw. */
@@ -619,6 +622,16 @@ export class Sim {
         if (cmd.on && !s.rooms.office?.owned) return 'need_office';
         s.staff[role.id] = !!cmd.on;
         if (cmd.on) { this.toast('t.hired', 'good', { r: role.id }); this.sfx('good'); }
+        return;
+      }
+      case 'restock': {
+        if (typeof cmd.on === 'boolean') s.restock.on = cmd.on;
+        if (typeof cmd.part === 'string') {
+          const p = PARTS[cmd.part];
+          if (!p || !isSpare(p.kind)) return 'bad_choice';
+          const n = num(cmd.min) ? Math.max(0, Math.min(C.RESTOCK_MAX, Math.floor(cmd.min))) : 0;
+          if (n) s.restock.min[p.id] = n; else delete s.restock.min[p.id];
+        }
         return;
       }
       case 'autoAssign': {
@@ -1373,6 +1386,7 @@ export class Sim {
     this.stepDaily();
     this.stepStories();
     this.stepAutoAssign();
+    this.stepRestock();
     if (this.tick % 8 === 0) this.stepProgress();
     this.record();
     const day = Math.floor(s.time / C.DAY);
@@ -1392,6 +1406,13 @@ export class Sim {
     const s = this.s;
     for (const o of Object.values(s.orders)) {
       if (s.time < o.eta) continue;
+      // Restocking orders go straight into the store: nobody has to unpack them.
+      if (o.auto) {
+        for (const [p, n] of Object.entries(o.parts)) s.inv[p] = (s.inv[p] ?? 0) + n;
+        delete s.orders[o.id];
+        this.toast('t.restocked', 'info', { n: Object.values(o.parts).reduce((a, b) => a + b, 0) });
+        continue;
+      }
       const used = new Set<number>();
       for (const it of Object.values(s.items)) if (it.loc.t === 'ramp') used.add(it.loc.i);
       let spot = -1;
@@ -2579,6 +2600,34 @@ export class Sim {
         this.toast('t.tenderLate', 'warn', { c: tn.cust });
       }
     }
+  }
+
+  // ---------------------------------------------------------------- automatic restocking
+
+  /** Every half game hour: order what is missing to reach each minimum, counting what is in store, on the way or still in a crate. */
+  private stepRestock() {
+    const s = this.s, r = s.restock;
+    if (!r.on || s.mode === 'tutorial' || s.time < this.restockAt) return;
+    this.restockAt = s.time + C.RESTOCK_EVERY;
+    const have = (id: string) => (s.inv[id] ?? 0)
+      + Object.values(s.orders).reduce((a, o) => a + (o.parts[id] ?? 0), 0)
+      + Object.values(s.items).reduce((a, it) => a + (it.kind === 'crate' ? it.parts?.[id] ?? 0 : it.part === id ? 1 : 0), 0);
+    const parts: Record<string, number> = {};
+    let cost = 0;
+    for (const [id, min] of Object.entries(r.min)) {
+      const p = PARTS[id];
+      if (!p || (p.research && !this.has(p.research))) continue;
+      const n = min - have(id);
+      if (n > 0) { parts[id] = n; cost += partPrice(s, id) * n; }
+    }
+    if (!cost) return;
+    cost += shipping(s);
+    // Never spend the last money on spare parts.
+    if (s.money - cost < C.RESTOCK_RESERVE) { if (!this.warned.has('restock')) { this.warned.add('restock'); this.toast('t.restockMoney', 'warn'); } return; }
+    this.warned.delete('restock');
+    this.spend(cost, 'buy');
+    const id = this.nid('d');
+    s.orders[id] = { id, parts, eta: s.time + C.DELIVERY, auto: true };
   }
 
   // ---------------------------------------------------------------- automatic assignment

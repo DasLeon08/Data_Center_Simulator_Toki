@@ -25,6 +25,7 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'company', open: notTutorial },
   { id: 'offline', open: notTutorial },
   { id: 'auto', open: notTutorial },
+  { id: 'restock', open: (s) => notTutorial(s) && Object.keys(s.servers).length > 2 },
   { id: 'daily', open: (s) => dailyOpen(s) },
   { id: 'stories', open: (s) => notTutorial(s) && STORIES.some((d) => storyOpen(s, d)) },
   { id: 'fair', open: (s) => stageAt(s, C.FAIR_STAGE) },

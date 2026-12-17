@@ -288,7 +288,8 @@ export interface Incident {
   hurt: boolean;
 }
 
-export interface Order { id: string; parts: Record<string, number>; eta: number }
+/** `auto`: placed by the automatic restocking, delivered straight into the store. */
+export interface Order { id: string; parts: Record<string, number>; eta: number; auto?: boolean }
 
 export interface RoomState {
   id: RoomId;
@@ -614,6 +615,8 @@ export interface SimState {
   company: Company;
   /** Contracts without a server get one automatically, when a fitting one is free. */
   autoAssign: boolean;
+  /** Automatic restocking: keep at least `min` of each spare part in store; deliveries go straight into the store. */
+  restock: { on: boolean; min: Record<string, number> };
   /** Shares in a wind farm and a hydro plant (levels). */
   plant: { wind: number; hydro: number };
   /** The last bill for time away (shown under finances). */
@@ -645,6 +648,7 @@ export type Cmd =
   | { c: 'hire'; role: StaffRole; on: boolean }
   | { c: 'coffee' }
   | { c: 'autoAssign'; on: boolean }
+  | { c: 'restock'; on?: boolean; part?: string; min?: number }
   | { c: 'company'; name?: string; color?: number; logo?: number }
   | { c: 'deco'; room: RoomId; k: DecoKind }
   | { c: 'take'; part: string }

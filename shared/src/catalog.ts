@@ -340,6 +340,10 @@ export const C = {
   CO2_KG: 0.13,
   ECO_PAY: 1.2,
   ECO_SHARE: 50,
+  /** Automatic restocking: checked every half game hour; it keeps this much money untouched. */
+  RESTOCK_EVERY: 30,
+  RESTOCK_RESERVE: 2000,
+  RESTOCK_MAX: 20,
   CO_COLORS: 8,
   CO_LOGOS: 4,
   DECO_PRICE: { sign: 3000, plants: 800, logo: 1500, lights: 2000 } as Record<string, number>,
@@ -363,6 +367,9 @@ export const C = {
 /** Solar roof per site: peak kilowatts and price. */
 export const SOLAR_LEVELS = [{ kw: 0, price: 0 }, { kw: 20, price: 1200 }, { kw: 80, price: 4500 }, { kw: 250, price: 13000 }];
 /** Battery storage per site: capacity in kWh, power in kW, price. */
+/** Parts that wear out and are kept as spares: what the automatic restocking can keep in store. */
+export const isSpare = (k: string) => k === 'disk' || k === 'psu' || k === 'fan' || k === 'gpu';
+
 /** Shares in a wind farm (output follows the wind) and in a hydro plant (steady output). */
 export const WIND_LEVELS = [{ kw: 0, price: 0 }, { kw: 300, price: 40000 }, { kw: 900, price: 110000 }, { kw: 2500, price: 280000 }];
 export const HYDRO_LEVELS = [{ kw: 0, price: 0 }, { kw: 150, price: 50000 }, { kw: 500, price: 140000 }, { kw: 1500, price: 380000 }];
