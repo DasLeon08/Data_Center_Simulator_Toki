@@ -26,6 +26,8 @@ export class Hud {
   private alertsEl: HTMLElement;
   goalsEl: HTMLElement;
   private sideBtns: HTMLElement;
+  private speedBtn: HTMLButtonElement;
+  private speedSig = '-';
   private focus: HTMLElement;
   private rackEl: HTMLElement;
   private rackTitle = h('b');
@@ -53,8 +55,10 @@ export class Hud {
     this.alertsEl = h('div', { class: 'alerts' });
     this.goalsEl = h('div', { class: 'goals' });
     this.fps = h('div', { class: 'fps', style: 'display:none' });
+    this.speedBtn = h('button', { class: 'round speed', 'data-id': 'speed', onclick: () => game.onAction('FAST'), title: 'T' }, icon('fast'), h('span', { class: 'spd' }, '1×'));
     this.sideBtns = h('div', { class: 'side-btns' },
       h('button', { class: 'round', 'data-id': 'tablet', onclick: () => game.onAction('TAB'), title: 'Tab' }, icon('tablet')),
+      this.speedBtn,
       h('button', { class: 'round', 'data-id': 'map', onclick: () => game.onAction('MAP'), title: 'M' }, icon('map')),
       h('button', { class: 'round', 'data-id': 'ping', onclick: () => game.onAction('G'), title: 'G' }, icon('ping')),
       h('button', { class: 'round', 'data-id': 'pause', onclick: () => game.onAction('ESC'), title: 'Esc' }, icon('pause')),
@@ -248,6 +252,15 @@ export class Hud {
       if (me.hold.k === 'server') hold = s.servers[me.hold.id]?.name ?? '';
       else if (me.hold.k === 'cable') hold = t(s.cables[me.hold.id]?.k === 'pwr' ? 'hold.pwr' : 'hold.net');
       else { const it = s.items[me.hold.id]; hold = it?.kind === 'crate' ? t('o.crate') : this.game.partName(it?.part); }
+    }
+    // The time-lapse button: only in solo games.
+    const can = this.game.canSpeed(), sp = ses.speed ?? 1, spSig = can ? sp + settings.lang : '';
+    if (spSig !== this.speedSig) {
+      this.speedSig = spSig;
+      this.speedBtn.style.display = can ? '' : 'none';
+      this.speedBtn.classList.toggle('on', sp > 1);
+      this.speedBtn.lastChild!.textContent = sp + '×';
+      this.speedBtn.title = t('spd.title') + ' (T)';
     }
     this.holdEl.textContent = hold ? t('hud.carrying', { x: hold }) : '';
     this.holdEl.style.display = hold ? 'block' : 'none';

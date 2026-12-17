@@ -139,6 +139,9 @@ b, strong { color: #fff; }
 .side-btns { position: absolute; right: calc(0.6rem + var(--safe-r)); bottom: calc(1rem + var(--safe-b)); display: flex; gap: 0.6rem; }
 .round { pointer-events: auto; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border: 0; color: #cfd6de; background: var(--raise); box-shadow: var(--bevel), var(--out), 0 0.2rem 0 var(--line); cursor: pointer; }
 .round:hover { color: var(--acc); }
+.round.speed { grid-template-rows: auto auto; align-content: center; gap: 0.05rem; line-height: 1; }
+.round.speed .spd { font-size: 0.6rem; }
+.round.speed.on { color: var(--acc); box-shadow: var(--bevel), var(--out), 0 0.2rem 0 var(--acc); }
 .round:active { transform: translateY(0.1rem); box-shadow: var(--bevel), var(--out), 0 0.1rem 0 var(--line); }
 .fps { position: absolute; left: calc(0.6rem + var(--safe-l)); bottom: calc(3.4rem + var(--safe-b)); color: var(--good); text-shadow: 0.1rem 0.1rem 0 #000; }
 

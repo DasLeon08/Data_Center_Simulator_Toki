@@ -15,6 +15,8 @@ export interface Session {
   code: string | null;
   /** Co-op: round trip to the server in milliseconds. */
   latency?: number;
+  /** Time-lapse factor; only a local game has one. */
+  speed?: number;
   onEvent: (ev: SimEvent) => void;
   send(cmd: Cmd): void;
   update(dt: number): void;
@@ -35,7 +37,7 @@ export class LocalSession implements Session {
   meta: SaveMeta;
   private acc = 0;
   private played = 0;
-  /** Simulation speed, used by tests and the debug hook. */
+  /** Simulation speed: the time-lapse of solo games (1, 2 or 3), and the debug hook. */
   speed = 1;
 
   constructor(save: SaveGame, playerName: string) {

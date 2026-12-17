@@ -41,6 +41,7 @@ Ab Version 4.2 hält ein automatischer Nachschub die Ersatzteile im Lager auf de
 Ab Version 4.3 gibt es einen Sandkasten (alles frei, 100 Mio.) und fünf Szenarien mit Ziel und Frist im Hauptmenü.
 Ab Version 4.4 sind Karriere, Schwierigkeiten und Szenarien nach Bot-Messungen nachjustiert; Norden und Island liefern Ökostrom.
 Ab Version 4.5 läuft das Spiel auch mit grossen Rechenzentren auf langsamen Handys flüssig (eigenes Bild pro Standort, Tablet ändert nur Geändertes).
+Ab Version 4.6 gibt es im Einzelspiel einen Zeitraffer (2×/3×, Taste T), der bei Gefahr selbst abschaltet.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

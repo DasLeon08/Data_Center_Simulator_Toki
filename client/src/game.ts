@@ -26,6 +26,11 @@ export interface NetApi { available: boolean; pendingCode: string; host(slot: nu
 /** The tutorial as the menus see it (see tutorial.ts). */
 export interface TutorialApi { offer(): void; skip(): void; readonly active: boolean }
 
+/** Warnings that do not stop the time-lapse: the robots swap worn parts by themselves, and some are only news. */
+const HW_WARN = new Set(['i.diskWarn', 'i.psuWarn', 'i.fanWarn', 'i.gpuWarn']);
+const NEWS_WARN = new Set(['t.greenOff', 't.restockMoney', 't.cancelled', 't.tenderLate']);
+const calmWarn = (key: string, s?: SimState) => NEWS_WARN.has(key) || (HW_WARN.has(key) && !!s && Object.keys(s.robots ?? {}).length > 0);
+
 export class Game {
   gfx: Gfx;
   input: Input;
@@ -128,6 +133,29 @@ export class Game {
     this.sentPos = '';
   }
 
+  /** The time-lapse of solo games: off in co-op (the server keeps the time) and in the tutorial. */
+  canSpeed(): boolean {
+    const ses = this.session;
+    return !!ses && ses.status === 'local' && ses.state.mode !== 'tutorial';
+  }
+  /** 1× → 2× → 3× → 1×. */
+  cycleSpeed() {
+    const ses = this.session;
+    if (!ses || !this.canSpeed()) return;
+    const sp = ses.speed ?? 1;
+    ses.speed = sp >= 3 ? 1 : sp + 1;
+    this.ui.toast(ses.speed > 1 ? t('spd.on', { n: ses.speed }) : t('spd.off'), 'info');
+    this.ui.hud.update();
+  }
+  /** Back to normal speed, with a word why. */
+  slowDown() {
+    const ses = this.session;
+    if (!ses || (ses.speed ?? 1) <= 1) return;
+    ses.speed = 1;
+    this.ui.toast(t('spd.auto'), 'info');
+    this.ui.hud.update();
+  }
+
   onAction(k: ActionKey) {
     audio.unlock();
     if (k === 'ESC') {
@@ -143,6 +171,7 @@ export class Game {
       if (this.ui.open === 'travel') this.ui.close(); else if (!this.ui.blocking) this.ui.openTravel();
       return;
     }
+    if (k === 'FAST') { this.cycleSpeed(); return; }
     if (this.ui.blocking) return;
     if (k === 'G') return this.ping();
     this.runAction(k);
@@ -342,7 +371,11 @@ export class Game {
     const ses = this.session;
     if (!ses) return;
     switch (ev.e) {
-      case 'toast': this.ui.toast(this.formatToast(ev.key, ev.p), ev.lvl); break;
+      case 'toast':
+        this.ui.toast(this.formatToast(ev.key, ev.p), ev.lvl);
+        // Something needs attention: the time-lapse stops, so nothing runs away while the player looks.
+        if (ev.lvl === 'bad' || (ev.lvl === 'warn' && !calmWarn(ev.key, this.session?.state))) this.slowDown();
+        break;
       case 'sfx': {
         const d = ev.x === undefined ? 0 : Math.hypot(ev.x - this.player.x, (ev.z ?? 0) - this.player.z);
         audio.play(ev.id, Math.max(0, 1 - d / 22));
@@ -428,6 +461,7 @@ export class Game {
         // A quiet repeating alarm while something is acutely wrong.
         const acute = SITE_IDS.some((id) => !s.power[id].grid && siteOwned(s, id)) || Object.values(s.rooms).some((r) => r.owned && r.temp >= C.T_THROTTLE) || Object.values(s.incidents).some((i) => i.k === 'ddos' && i.ph === 1 && !i.scrub && !s.infra.ddosSub);
         if (acute && this.now - this.lastAlarm > 6 && !paused) { this.lastAlarm = this.now; audio.play('alarm', 0.35); }
+        if (acute) this.slowDown();
       }
       for (const f of this.onFrame) f(dt);
     } else {
