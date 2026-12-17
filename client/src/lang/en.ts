@@ -1278,4 +1278,9 @@ export const en: Record<string, string> = {
   'ct.ecoLow': 'Green share below {p} %: the customer pays without the extra right now.',
   'ch.green90': 'Green as the Alps',
   'chd.green90': 'A day with at least 90 % green power.',
+  'site.see': 'Lake site',
+  'site.to.see': 'TO THE LAKE',
+  'room.see': 'Lake: underwater pod',
+  'mg.climate.see': 'The pod lies at the bottom of a cold lake: the water cools for free, no air conditioning is needed, and in the dry nitrogen air parts fail far less. But nobody can repair inside – only robots swap broken parts. Burglars cannot get in, and neither can the sun.',
+  'r.robots_only': 'In the underwater pod only robots swap parts.',
 };

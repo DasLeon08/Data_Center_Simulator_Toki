@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS } from './world';
 
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -140,6 +140,13 @@ const migrations: Record<number, Migration> = {
     s.plant ??= { wind: 0, hydro: 0 };
     if (s.energy) for (const k of ['plantW', 'plantKwh', 'co2', 'co2Day', 'greenShare', 'feedInc']) s.energy[k] ??= 0;
   },
+  // Version 17 adds the underwater pod.
+  16: (save) => {
+    const s = save.state;
+    if (s.power) s.power.see ??= { ups: 0, upsWm: 0, upsOv: 0, upsTrip: false, grid: true, load: 0, itLoad: 0, solar: 0, battery: 0, bat: 0, heatSale: false, sun: 0, grid2: 0 };
+    if (s.security?.access) s.security.access.see ??= false;
+    if (s.rooms && typeof s.rooms === 'object') for (const r of ROOMS) s.rooms[r.id] ??= { id: r.id, owned: false, temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
+  },
 };
 
 export class SaveError extends Error {}
@@ -164,7 +171,7 @@ export function migrate(raw: unknown): SaveGame {
     if (typeof s[k] !== 'number' || !Number.isFinite(s[k])) throw new SaveError('broken');
   }
   if (!s.infra || !s.stats || !s.ledger || !s.research || !Array.isArray(s.research.done) || !Array.isArray(s.ach) || !s.inv) throw new SaveError('broken');
-  if (!s.power?.hq || !s.power.dc2 || !s.power.nord || !s.power.sued || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
+  if (!s.power?.hq || !s.power.dc2 || !s.power.nord || !s.power.sued || !s.power.see || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
   if (!s.ai || typeof s.ai !== 'object' || typeof s.ai.ver !== 'number' || !s.ai.nodes) throw new SaveError('broken');
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
   if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.company || !s.stories || !s.plant) throw new SaveError('broken');

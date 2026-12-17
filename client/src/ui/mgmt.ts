@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  CHALLENGES, HYDRO_LEVELS, REMOTE, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
+  CHALLENGES, HYDRO_LEVELS, REMOTE, SITE_CLIMATE, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
@@ -427,7 +427,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       if (def.id === def.site) {
         body.appendChild(cards);
         const owned = s.rooms[def.id].owned;
-        body.append(h('h3', null, t('site.' + def.site)), h('p', { class: 'dim small' }, (def.site === 'dc2' ? t(owned ? 'mg.site2Have' : 'mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.siteInfo', { f: fmtMoney(FIBER_LEVELS[1].fee) })) + (def.site === 'nord' || def.site === 'sued' ? ' ' + t('mg.climate.' + def.site) : '')));
+        body.append(h('h3', null, t('site.' + def.site)), h('p', { class: 'dim small' }, (def.site === 'dc2' ? t(owned ? 'mg.site2Have' : 'mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.siteInfo', { f: fmtMoney(FIBER_LEVELS[1].fee) })) + (def.site === 'nord' || def.site === 'sued' || def.site === 'see' ? ' ' + t('mg.climate.' + def.site) : '')));
         cards = h('div', { class: 'cards' });
       }
       const rs = s.rooms[def.id];
@@ -573,7 +573,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
           h('span', null, t('en.solar')), h('span', null, sol.kw ? sol.kw + ' kWp · ' + t('en.now', { n: (p.sun / 1000).toFixed(1) + ' kW' }) : t('en.none')),
           h('span', null, t('en.battery')), h('span', null, bat.kwh ? bat.kwh + ' kWh · ' + Math.round((p.bat / bat.kwh) * 100) + ' %' : t('en.none')),
           h('span', null, t('en.grid')), h('span', null, (p.grid2 / 1000).toFixed(1) + ' kW')));
-      if (solN) card.appendChild(buy(t('en.solarNext', { n: solN.kw }), t('en.solarSub'), solN.price, 'buy-solar-' + site, { c: 'energy', what: 'solar', site }));
+      // No sun reaches the bottom of a lake.
+      if (solN && SITE_CLIMATE[site].sun > 0) card.appendChild(buy(t('en.solarNext', { n: solN.kw }), t('en.solarSub'), solN.price, 'buy-solar-' + site, { c: 'energy', what: 'solar', site }));
       if (batN) card.appendChild(buy(t('en.batteryNext', { n: batN.kwh, k: batN.kw }), t('en.batterySub'), batN.price, 'buy-battery-' + site, { c: 'energy', what: 'battery', site }));
       card.appendChild(p.heatSale ? h('p', { class: 'good small' }, t('en.heatSaleOn'))
         : buy(t('en.heatSale'), t('en.heatSaleSub'), C.HEAT_SALE_PRICE, 'buy-heat-' + site, { c: 'energy', what: 'heatSale', site }));

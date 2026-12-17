@@ -304,6 +304,10 @@ export const C = {
   OFFICE_STAGE: 5,
   /** The sites in the north and the south: from the last career stage. */
   FAR_STAGE: 16,
+  /** The underwater pod: from career stage 14, with robots; its parts fail this much less, its pumps use this share of the heat as power. */
+  SEE_STAGE: 14,
+  WATER_FAIL: 0.35,
+  WATER_PUMP: 0.03,
   /** Customer stories: at most this many at once, chapters pay this much more (and a little more each), hours between chapters. */
   STORIES_AT_ONCE: 2,
   STORY_PAY: 1.15,

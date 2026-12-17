@@ -828,6 +828,8 @@ export class Sim {
         const p = it?.part ? PARTS[it.part] : null;
         if (!sv || !it || !p) return 'need_spare';
         if (!this.near(pl, devPos(s, sv.id))) return 'too_far';
+        // The pod is sealed and full of dry nitrogen: only robots swap parts there.
+        if (sv.loc.t === 'rack' && ROOM[s.racks[sv.loc.rack]?.room]?.water) return 'robots_only';
         const err = this.swapIn(sv, p.id, num(cmd.i) ? Math.floor(cmd.i) : undefined);
         if (err) return err;
         delete s.items[it.id];
@@ -919,6 +921,8 @@ export class Sim {
         if (!def || !room || room.owned) return 'bad_choice';
         if (!roomUnlocked(s, def.id)) return 'need_stage';
         if (def.campus && !s.rooms.dc2?.owned) return 'need_site2';
+        // Nobody works inside the pod: without robots it could not be maintained.
+        if (def.water && !this.has('robots')) return 'need_research';
         if (def.price > s.money) return 'no_money';
         this.spend(def.price, 'buy');
         room.owned = true; room.temp = C.T_AMBIENT;
@@ -1618,11 +1622,12 @@ export class Sim {
       const h = heat[room.id] ?? 0;
       if (room.coolBad === 3) { room.fix = r2(room.fix - dt); if (room.fix <= 0) { room.coolBad = 0; room.fix = 0; this.toast('t.coolFixed', 'good'); } }
       const capF = capFactor(outAt[def.site]), copF = copFactor(outAt[def.site]);
-      let cap = COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * capF;
+      // Under water the lake takes all the heat; only the pumps need a little power.
+      let cap = def.water ? h * 2 + 100000 : COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * capF;
       if (room.coolBad >= 2) cap = 0;
       else if (!s.power[def.site].grid && !def.campus) cap *= C.COOL_EMERGENCY;
       const cool = Math.min(cap, Math.max(0, h + (room.temp - C.T_AMBIENT) * def.loss * 5));
-      coolEl[def.site] += (cool / (C.COP * copF)) * (s.ai.ver >= 4 ? C.AI_COOL : 1);
+      coolEl[def.site] += def.water ? cool * C.WATER_PUMP : (cool / (C.COP * copF)) * (s.ai.ver >= 4 ? C.AI_COOL : 1);
       const dT = ((h - cool - (room.temp - C.T_AMBIENT) * def.loss) / (def.cth + h * C.CTH_PER_W)) * dt;
       room.temp = Math.round(Math.max(10, Math.min(90, room.temp + dT)) * 1000) / 1000;
       room.heat = Math.round(h);
@@ -1917,9 +1922,9 @@ export class Sim {
       case 'ransom': return running.filter((v) => v.online && v.contracts.length && !v.enc).map((v) => v.id);
       case 'thief': {
         const stock = Object.values(s.inv).some((n) => n > 0);
-        return busy.size || s.intruder || !stock ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && !s.security.access[id]);
+        return busy.size || s.intruder || !stock ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && !s.security.access[id] && id !== 'see');
       }
-      case 'cooling': return Object.values(s.rooms).filter((r) => r.owned && r.coolBad === 0 && r.heat > 0 && !busy.has(r.id)).map((r) => r.id);
+      case 'cooling': return Object.values(s.rooms).filter((r) => r.owned && r.coolBad === 0 && r.heat > 0 && !busy.has(r.id) && !ROOM[r.id].water).map((r) => r.id);
       // A healthy running contract that lasts beyond the attack (warning and attack take at most eight minutes).
       case 'ddos': return Object.values(s.contracts).filter((c) => c.up && !c.breach && c.end - s.time > 600 && !busy.has(c.id)).map((c) => c.id);
     }
@@ -1982,6 +1987,9 @@ export class Sim {
     if (!targets.length) return null;
     // Less reliable parts fail more often: the target is drawn by the failure factors of its parts.
     const t = this.pickWeighted(targets, (id) => this.wearWeight(k, id));
+    // Parts in the sealed underwater pod fail far less often.
+    const hwKind = k === 'disk' || k === 'psu' || k === 'fan' || k === 'gpu';
+    if (hwKind && !target && s.servers[t]?.loc.t === 'rack' && ROOM[s.racks[(s.servers[t].loc as { rack: string }).rack]?.room]?.water && rnd(s) > C.WATER_FAIL) return null;
     const hw = k === 'disk' || k === 'psu' || k === 'fan' || k === 'gpu';
     const warnFor = lead ?? (s.diff === 3 ? 80 : 120) + (this.has('monitor') ? 60 : 0) + (hw && s.ai.ver >= 2 ? C.AI_WARN : 0);
     const st = faultStage(s);

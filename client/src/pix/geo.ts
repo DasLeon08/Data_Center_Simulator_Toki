@@ -109,6 +109,6 @@ export function northSegs(r: RoomDef, owned: (id: string) => boolean): { x0: num
 /** "A-3" style label for a rack. */
 export function rackLabel(id: string): string {
   const [room, slot] = id.split(':');
-  const letter = room === 'closet' ? 'L' : room === 'roomA' ? 'A' : room === 'roomB' ? 'B' : room === 'hall' ? 'H' : room === 'dc2' ? 'Z' : room === 'campus' ? 'K' : room === 'office' ? 'O' : room === 'nord' ? 'N' : room === 'sued' ? 'S' : 'Y';
+  const letter = room === 'closet' ? 'L' : room === 'roomA' ? 'A' : room === 'roomB' ? 'B' : room === 'hall' ? 'H' : room === 'dc2' ? 'Z' : room === 'campus' ? 'K' : room === 'office' ? 'O' : room === 'nord' ? 'N' : room === 'sued' ? 'S' : room === 'see' ? 'W' : 'Y';
   return letter + (Number(slot) + 1);
 }

@@ -6,13 +6,13 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "3.5",
-  "update_title": "Your own power plant",
+  "version": "3.6",
+  "update_title": "The underwater data center",
   "notes": [
-    "Buy shares in a wind farm and a hydro plant: their power replaces grid power at all sites",
-    "Surplus power is sold into the grid",
-    "A CO2 balance and the daily share of green power on the energy page",
-    "Green customers pay more while your green share is high"
+    "A new site at the bottom of a cold lake, from career stage 14 once you have robots",
+    "The lake cools everything for free: no air conditioning needed",
+    "Parts fail far less often in the sealed pod, and only robots swap them",
+    "No burglars can get in"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

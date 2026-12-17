@@ -21,6 +21,7 @@ function floor(g: G, r: RoomDef, rnd: () => number) {
       : r.office ? [PAL.wood1, PAL.wood2, PAL.woodHi1, PAL.woodHi2, PAL.woodGrout]
         : r.id === 'nord' ? [PAL.ice1, PAL.ice2, PAL.iceHi1, PAL.iceHi2, PAL.iceGrout]
           : r.id === 'sued' ? [PAL.terra1, PAL.terra2, PAL.terraHi1, PAL.terraHi2, PAL.terraGrout]
+            : r.water ? [PAL.sea1, PAL.sea2, PAL.seaHi1, PAL.seaHi2, PAL.seaGrout]
       : [PAL.floor1, PAL.floor2, PAL.floorHi1, PAL.floorHi2, PAL.grout];
   const X0 = wx(r.x0), Y0 = wy(r.z0), X1 = wx(r.x1), Y1 = wy(r.z1);
   const pools = lamps(r).map(([x, z]) => [wx(x), wy(z)]);
@@ -118,6 +119,7 @@ export class Scene {
     for (const d of DOORS) if (owned(d.a) || owned(d.b)) this.door(g, d, owned);
     for (const r of rooms) this.signs(g, r);
     for (const r of rooms) this.deco(g, r, s);
+    for (const r of rooms) if (r.water) this.portholes(g, r);
     if (owned('closet')) this.closet(g, s);
     if (owned('office')) this.office(g);
     const away = REMOTE.filter((id) => owned(id));
@@ -286,6 +288,18 @@ export class Scene {
         const x = wx(d.at), y = wy(d.from) - 12;
         plate(g, name, side.inward > 0 ? x + H + 2 : x - H - 2 - w, y, col);
       }
+    }
+  }
+
+  /** The pod's north wall: round windows onto the lake, with a little light and a fish now and then. */
+  private portholes(g: G, r: RoomDef) {
+    const y = wy(r.z0) - WALL_UP + 6;
+    for (let x = wx(r.x0) + 30, i = 0; x < wx(r.x1) - 30; x += 70, i++) {
+      R(g, '#6b7280', x - 1, y - 1, 20, 20); R(g, '#9ca3af', x, y, 18, 18);
+      R(g, '#0c4a6e', x + 2, y + 2, 14, 14); R(g, '#075985', x + 2, y + 2, 14, 5); R(g, '#7dd3fc', x + 4, y + 4, 2, 2);
+      for (const [cx, cy] of [[x + 1, y + 1], [x + 15, y + 1], [x + 1, y + 15], [x + 15, y + 15]]) R(g, '#4b5563', cx, cy, 2, 2);
+      if (i % 2 === 0) { R(g, '#fbbf24', x + 9, y + 10, 4, 2); R(g, '#f59e0b', x + 13, y + 9, 2, 4); }
+      else { R(g, '#bae6fd', x + 7, y + 8, 1, 1); R(g, '#bae6fd', x + 10, y + 6, 1, 1); }
     }
   }
 

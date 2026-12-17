@@ -1288,4 +1288,9 @@ export const de: Record<string, string> = {
   'ct.ecoLow': 'Ökostrom-Anteil unter {p} %: der Kunde zahlt gerade ohne Aufpreis.',
   'ch.green90': 'Grün wie die Alpen',
   'chd.green90': 'Ein Tag mit mindestens 90 % Ökostrom.',
+  'site.see': 'Standort See',
+  'site.to.see': 'ZUM SEE',
+  'room.see': 'See: Unterwasser-Kapsel',
+  'mg.climate.see': 'Die Kapsel liegt am Grund eines kalten Sees: das Wasser kühlt gratis, es braucht keine Klimaanlage, und in der trockenen Stickstoff-Luft fallen Teile viel seltener aus. Dafür kann niemand drinnen reparieren – defekte Teile tauschen nur Roboter. Einbrecher kommen nicht hinein, Sonne auch nicht.',
+  'r.robots_only': 'In der Unterwasser-Kapsel tauschen nur Roboter Teile.',
 };

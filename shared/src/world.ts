@@ -27,6 +27,8 @@ export interface RoomDef {
   campus?: boolean;
   /** The office: no racks, but desks for the team and a break room. */
   office?: boolean;
+  /** Under water: the lake cools it for free, parts fail far less, and only robots swap broken parts. */
+  water?: boolean;
 }
 export interface Box { x: number; y: number; z: number; hx: number; hy: number; hz: number }
 
@@ -82,6 +84,12 @@ export const ROOMS: RoomDef[] = [
     id: 'sued', site: 'sued', x0: 138, z0: 0, x1: 152, z1: 9, price: 90000, rent: 1000, cth: 1600, loss: 120, maxCool: 5,
     slots: [...row(142.5, 0.6, 8, 0), ...row(142.5, 8.4, 8, 2)],
     coolers: [{ x: 151.45, y: 0.95, z: 4.5, hx: 0.45, hy: 0.95, hz: 0.8 }],
+  },
+  // The underwater pod in a lake: sealed, cooled by the cold water, maintained by robots.
+  {
+    id: 'see', site: 'see', x0: 170, z0: 0, x1: 184, z1: 9, price: 140000, rent: 600, cth: 2400, loss: 400, maxCool: 0, water: true,
+    slots: [...row(174.5, 0.6, 8, 0), ...row(174.5, 8.4, 8, 2)],
+    coolers: [],
   },
   // The office: north of the hall, next to server room A. Desks for the team, a break room with a coffee machine.
   {
@@ -187,10 +195,11 @@ export const SITES: Record<SiteId, SiteDef> = {
   dc2: remote('dc2', 0),
   nord: remote('nord', 46),
   sued: remote('sued', 92),
+  see: remote('see', 124),
 };
-export const SITE_IDS: SiteId[] = ['hq', 'dc2', 'nord', 'sued'];
+export const SITE_IDS: SiteId[] = ['hq', 'dc2', 'nord', 'sued', 'see'];
 /** The sites away from the headquarters, each joined to it by a fiber line. */
-export const REMOTE: SiteId[] = ['dc2', 'nord', 'sued'];
+export const REMOTE: SiteId[] = ['dc2', 'nord', 'sued', 'see'];
 /** A record with a value for every site. */
 export const perSite = <T>(f: (site: SiteId) => T): Record<SiteId, T> => Object.fromEntries(SITE_IDS.map((id) => [id, f(id)])) as Record<SiteId, T>;
 /** A site is there when its first room is bought (the headquarters always). */
@@ -226,7 +235,7 @@ export function roomAt(x: number, z: number): RoomDef | null {
 }
 
 /** The site a point of the floor plan belongs to. */
-export const siteAt = (x: number, _z = 0): SiteId => (x > 122 ? 'sued' : x > 86 ? 'nord' : x > 37 ? 'dc2' : 'hq');
+export const siteAt = (x: number, _z = 0): SiteId => (x > 164 ? 'see' : x > 122 ? 'sued' : x > 86 ? 'nord' : x > 37 ? 'dc2' : 'hq');
 /** The site of a rack. */
 export const rackSite = (rack: string): SiteId => ROOM[rackDef(rack)?.room ?? '']?.site ?? 'hq';
 /** True when the second data center is bought. */

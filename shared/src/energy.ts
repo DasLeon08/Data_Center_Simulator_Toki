@@ -26,6 +26,8 @@ export const SITE_CLIMATE: Record<SiteId, { dt: number; sun: number; price: numb
   nord: { dt: -9, sun: 0.55, price: 0.7 },
   // The sunny south: solar roofs pay off, but the heat costs cooling.
   sued: { dt: 5, sun: 1.6, price: 1.05 },
+  // Under water: no sun at all; the lake does the cooling.
+  see: { dt: -6, sun: 0, price: 1 },
 };
 /** Outside temperature at a site. */
 export const siteTemp = (s: SimState, site: SiteId) => Math.round((outsideTemp(s) + SITE_CLIMATE[site].dt) * 10) / 10;
