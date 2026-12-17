@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PARTS, RESEARCH_BY_ID, referenceBuild, specs, unmetShared, type Req } from '../src/index';
+import { PARTS, RESEARCH_BY_ID, partOf, referenceBuild, specs, unmetShared, type Req } from '../src/index';
 import { setup } from './helpers';
 
 const ALL = ['platform2', 'cpu12', 'ram32', 'dual', 'arm', 'arm2', 'chassis4u', 'hddBig', 'jbod', 'net10', 'net25', 'net100', 'raid5', 'ssd', 'nvme', 'psuR'];
@@ -24,9 +24,9 @@ describe('new hardware', () => {
     expect(a.ghz).toBeLessThan(4);
     // A Windows customer never gets an ARM reference build; a big Linux one does.
     const win: Req = { svc: 'web', cores: 48, ram: 64, os: 'windows' };
-    expect(PARTS[referenceBuild(win, t.s.research.done)!.mb].socket).not.toBe('ARM1');
+    expect(partOf(referenceBuild(win, t.s.research.done)!.mb, 'mb')!.socket).not.toBe('ARM1');
     const lin: Req = { svc: 'web', cores: 48, ram: 64 };
-    expect(PARTS[referenceBuild(lin, t.s.research.done)!.mb].socket).toBe('ARM1');
+    expect(partOf(referenceBuild(lin, t.s.research.done)!.mb, 'mb')!.socket).toBe('ARM1');
     // Installing Windows on it is refused.
     t.rackIt(arm, 1);
     t.cmd({ c: 'power', server: arm, on: true });
