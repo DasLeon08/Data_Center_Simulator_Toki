@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "4.0",
-  "update_title": "Map and fast travel",
+  "version": "4.1",
+  "update_title": "Handbook and message history",
   "notes": [
-    "A map of all your sites with their fiber lines (key M or the map button)",
-    "Click a site to go there at once, from anywhere",
-    "See at a glance how many servers run at each site and where it gets warm"
+    "A handbook in the tablet explains every system in a few sentences",
+    "A short notice tells you when something new is unlocked, with a link to its entry",
+    "All messages of the session to read again, or just the warnings"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

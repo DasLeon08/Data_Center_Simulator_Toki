@@ -36,6 +36,7 @@ Ab Version 3.7 gibt es automatische Zuweisung, Filter und Sortieren im Tablet un
 Ab Version 3.8 gibt es zwei neue Grafikkarten-Generationen, sparsame Inferenz-Karten, eine GPU-Brücke für Trainings-Racks und KI Version 6.
 Ab Version 3.9 gibt es die Standorte Stadt, Bunker, Island und Wüste, jeder mit eigener Stärke.
 Ab Version 4.0 gibt es eine Karte aller Standorte (Taste M), von der aus man sofort überallhin reist.
+Ab Version 4.1 gibt es ein Lexikon im Tablet, Hinweise bei neuen Freischaltungen und einen Meldungs-Verlauf.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

@@ -1,0 +1,73 @@
+// The handbook in the tablet: every system of the game in a few sentences, shown once it is available.
+// A short notice tells the player when something new opens up, with a link to its entry.
+import { C, RESEARCH_BY_ID, REMOTE, challengesOpen, dailyOpen, roomUnlocked, siteOwned, spotOpen, storyOpen, STORIES, SITE_IDS, type SimState } from '@dcs/shared';
+import { h } from '../dom';
+import { t } from '../i18n';
+
+const career = (s: SimState) => s.mode === 'career';
+const stageAt = (s: SimState, n: number) => s.mode === 'endless' || (career(s) && s.stage >= n);
+const research = (s: SimState, id: string) => s.research.done.includes(id) || s.mode === 'endless' || (career(s) && (RESEARCH_BY_ID[id]?.stage ?? 99) <= s.stage);
+const notTutorial = (s: SimState) => s.mode !== 'tutorial';
+
+/** Entries in the order of a growing data center; `open` says when an entry becomes interesting. */
+export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
+  { id: 'build', open: () => true },
+  { id: 'rack', open: () => true },
+  { id: 'raid', open: () => true },
+  { id: 'contracts', open: () => true },
+  { id: 'cooling', open: () => true },
+  { id: 'power', open: () => true },
+  { id: 'network', open: () => true },
+  { id: 'research', open: () => true },
+  { id: 'faults', open: (s) => stageAt(s, 2) },
+  { id: 'rooms', open: (s) => roomUnlocked(s, 'roomA') },
+  { id: 'market', open: notTutorial },
+  { id: 'company', open: notTutorial },
+  { id: 'offline', open: notTutorial },
+  { id: 'auto', open: notTutorial },
+  { id: 'daily', open: (s) => dailyOpen(s) },
+  { id: 'stories', open: (s) => notTutorial(s) && STORIES.some((d) => storyOpen(s, d)) },
+  { id: 'fair', open: (s) => stageAt(s, C.FAIR_STAGE) },
+  { id: 'energy', open: (s) => research(s, 'energy') },
+  { id: 'office', open: (s) => roomUnlocked(s, 'office') },
+  { id: 'events', open: (s) => stageAt(s, C.EVENT_STAGE) },
+  { id: 'spot', open: (s) => spotOpen(s) },
+  { id: 'tenders', open: (s) => stageAt(s, C.TENDER_STAGE) },
+  { id: 'plant', open: (s) => stageAt(s, C.PLANT_STAGE) },
+  { id: 'security', open: (s) => stageAt(s, 8) },
+  { id: 'sites', open: (s) => REMOTE.some((r) => roomUnlocked(s, r as never)) },
+  { id: 'ai', open: (s) => research(s, 'gpu') },
+  { id: 'gpucloud', open: (s) => research(s, 'gpu') },
+  { id: 'robots', open: (s) => research(s, 'robots') },
+  { id: 'challenges', open: (s) => challengesOpen(s) },
+  { id: 'airack', open: (s) => research(s, 'liquid') },
+  { id: 'quantum', open: (s) => research(s, 'quantum') },
+  { id: 'water', open: (s) => roomUnlocked(s, 'see') },
+  { id: 'campus', open: (s) => roomUnlocked(s, 'campus') },
+  { id: 'map', open: (s) => SITE_IDS.filter((id) => siteOwned(s, id)).length > 1 },
+];
+
+export const openTopics = (s: SimState) => TOPICS.filter((x) => x.open(s)).map((x) => x.id);
+
+/** Which entry the handbook should open at (set by a notice), read once. */
+let focus = '';
+export const setHelpFocus = (id: string) => { focus = id; };
+
+/** The handbook page of the tablet. */
+export function helpTab(body: HTMLElement, s: SimState, expanded: Set<string>, rerender: () => void) {
+  body.appendChild(h('p', { class: 'small dim' }, t('hl.intro')));
+  const open = new Set(openTopics(s));
+  if (focus) { expanded.add(focus); }
+  let target: HTMLElement | null = null;
+  for (const x of TOPICS) {
+    const ok = open.has(x.id), on = ok && expanded.has(x.id);
+    const card = h('div', { class: 'card help' + (on ? ' sel' : '') + (ok ? '' : ' off'), 'data-id': 'help-' + x.id },
+      h('div', { class: 'row spread', style: ok ? 'cursor:pointer' : '', onclick: ok ? () => { if (expanded.has(x.id)) expanded.delete(x.id); else expanded.add(x.id); rerender(); } : null },
+        h('h4', null, (on ? '▾ ' : '▸ ') + t('hl.' + x.id)), ok ? null : h('span', { class: 'small dim' }, t('hl.later'))),
+      on ? h('p', { class: 'small' }, t('hld.' + x.id)) : null);
+    if (x.id === focus) target = card;
+    body.appendChild(card);
+  }
+  if (target) { const el = target; setTimeout(() => el.scrollIntoView({ block: 'center' }), 0); }
+  focus = '';
+}

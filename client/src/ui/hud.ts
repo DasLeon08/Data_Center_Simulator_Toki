@@ -1,11 +1,12 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
 import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, totalLoad, upsRuntime, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
-import { clear, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
+import { btn, clear, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { icon } from './icons';
+import { openTopics, setHelpFocus } from './help';
 import { TAB_ICON, goalText, mgmtTabs, tabBadge, type MgmtTab } from './mgmt';
 
 /** One read-out of the bar at the top. Built once, then only its texts change. */
@@ -68,9 +69,33 @@ export class Hud {
     this.rackEl.addEventListener('pointerdown', (e) => { if (e.target === this.rackEl) game.closeRack(); });
     this.el = h('div', { class: 'hud', style: 'display:none' },
       h('div', { class: 'hud-top' }, this.statsEl, this.toolsEl), this.alertsEl, this.goalsEl,
-      this.focus, this.holdEl, this.sideBtns, this.fps, this.rackEl);
+      this.focus, this.holdEl, this.sideBtns, this.fps, this.rackEl, this.newsEl);
     root.appendChild(this.el);
   }
+
+  /** "New: ..." notices: what became available since the game was loaded, one at a time. */
+  private newsEl = h('div', { class: 'news', style: 'display:none' });
+  private newsFor: unknown = null;
+  private known = new Set<string>();
+  private newsQueue: string[] = [];
+  private newsUntil = 0;
+  private news(s: Parameters<typeof openTopics>[0]) {
+    const ses = this.game.session;
+    // A new or loaded game: what is open already needs no notice.
+    if (this.newsFor !== ses) { this.newsFor = ses; this.known = new Set(openTopics(s)); this.newsQueue = []; this.hideNews(); return; }
+    for (const id of openTopics(s)) if (!this.known.has(id)) { this.known.add(id); this.newsQueue.push(id); }
+    const now = performance.now();
+    if (this.newsEl.style.display !== 'none' && now < this.newsUntil) return;
+    const id = this.newsQueue.shift();
+    if (!id) { this.hideNews(); return; }
+    clear(this.newsEl);
+    this.newsEl.append(h('b', null, '★ ' + t('news.new')), h('span', null, t('hl.' + id)),
+      h('div', { class: 'row' }, btn(t('news.explain'), () => { setHelpFocus(id); this.hideNews(); this.game.ui.openMgmt('help'); }, { cls: 'small primary', id: 'news-open' }),
+        btn(t('news.later'), () => this.hideNews(), { cls: 'small ghost' })));
+    this.newsEl.style.display = '';
+    this.newsUntil = now + 25000;
+  }
+  private hideNews() { this.newsEl.style.display = 'none'; this.newsUntil = 0; }
 
   setVisible(v: boolean) {
     this.el.style.display = v ? 'block' : 'none';
@@ -177,6 +202,7 @@ export class Hud {
     const tabs = mgmtTabs(s, !!ses.code);
     const topSig = settings.lang + statIds.length + tabs.join();
     if (topSig !== this.topSig) { this.topSig = topSig; this.buildTop(statIds, tabs); }
+    this.news(s);
 
     const clock = fmtClock(s.time);
     const pl = this.game.player;

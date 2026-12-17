@@ -12,13 +12,14 @@ import { invoice } from './offline';
 import { lineChart } from './chart';
 import { CO_COLORS, PLAYER_COLORS } from '../pix/pal';
 import { logoMark } from '../pix/draw';
+import { helpTab } from './help';
 import { icon } from './icons';
 import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
 import type { UI } from './ui';
 
-export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'quantum' | 'staff' | 'money' | 'stats' | 'career' | 'chal' | 'company' | 'team';
+export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'quantum' | 'staff' | 'money' | 'stats' | 'career' | 'chal' | 'company' | 'log' | 'help' | 'team';
 /** Colours of the finance chart: checked as a pair for colour-blind readers and for contrast on the dark display. */
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
@@ -30,7 +31,7 @@ export function goalText(g: Goal): string {
   return t('goal.' + g.k);
 }
 /** Icon of each page of the tablet. */
-export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', quantum: 'atom', staff: 'badge', money: 'chart', stats: 'stats', career: 'career', chal: 'medal', company: 'flag', team: 'team' };
+export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', quantum: 'atom', staff: 'badge', money: 'chart', stats: 'stats', career: 'career', chal: 'medal', company: 'flag', log: 'bell', help: 'info', team: 'team' };
 
 /** The pages this game has, in the order of their number keys. */
 export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
@@ -46,6 +47,7 @@ export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
   if (s.mode === 'career') tabs.push('career');
   if (challengesOpen(s)) tabs.push('chal');
   if (s.mode !== 'tutorial') tabs.push('company');
+  tabs.push('log', 'help');
   if (coop) tabs.push('team');
   return tabs;
 }
@@ -75,6 +77,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   let jobSvc = 'all', offerSort: 'exp' | 'pay' | 'svc' = 'exp', ctProblems = false;
   let srvFilter = 'all', srvSort: 'rack' | 'name' | 'q' = 'rack', bulkSvc = '';
   const srvSel = new Set<string>();
+  const helpOpen = new Set<string>();
+  let logBad = false;
   const chip = (label: string, on: boolean, run: () => void, id?: string) => h('button', { class: 'chip' + (on ? ' on' : ''), 'data-id': id, onclick: () => { run(); ui.renderNow(); } }, label);
 
   ui.show({
@@ -107,6 +111,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       else if (tab === 'career') career(body, s);
       else if (tab === 'chal') challenges(body, s);
       else if (tab === 'company') companyTab(body, s, send);
+      else if (tab === 'help') helpTab(body, s, helpOpen, () => ui.renderNow());
+      else if (tab === 'log') logTab(body);
       else team(body, s);
     },
   });
@@ -786,6 +792,20 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   }
 
   // ------------------------------------------------------------------ finances
+
+  /** Every message of this session, newest first; optionally only the warnings. */
+  function logTab(body: HTMLElement) {
+    const all = ui.log, bad = all.filter((x) => x.lvl === 'warn' || x.lvl === 'bad');
+    body.appendChild(h('div', { class: 'row chips' }, chip(t('flt.all') + ' (' + all.length + ')', !logBad, () => { logBad = false; }), chip(t('log.bad', { n: bad.length }), logBad, () => { logBad = true; }, 'log-bad')));
+    const list = (logBad ? bad : all).slice().reverse();
+    if (!list.length) { body.appendChild(h('p', { class: 'dim' }, t('log.none'))); return; }
+    const tb = h('table', { class: 't log' });
+    for (const x of list) {
+      const c = x.at === null ? null : fmtClock(x.at);
+      tb.appendChild(h('tr', null, h('td', { class: 'small dim nowrap' }, c ? t('hud.day', { d: c.day }) + ' ' + c.hm : ''), h('td', { class: x.lvl === 'bad' ? 'bad' : x.lvl === 'warn' ? 'warn' : x.lvl === 'good' ? 'good' : '' }, x.text)));
+    }
+    body.appendChild(tb);
+  }
 
   /** The company: name, colour and logo, the title the reputation has earned, and decoration for the rooms. */
   function companyTab(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {

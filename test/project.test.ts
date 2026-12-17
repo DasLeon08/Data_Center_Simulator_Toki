@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ACHIEVEMENT_INFO, OS_LIST, PART_LIST, RESEARCH, ROOMS, SERVICES, STAGES } from '../shared/src/index';
+import { ACHIEVEMENT_INFO, AI_VERSIONS, CHALLENGES, OS_LIST, PART_LIST, RESEARCH, ROOMS, SERVICES, SITE_IDS, STAFF, STAGES, STORIES, TITLES } from '../shared/src/index';
 import { de } from '../client/src/lang/de';
 import { en } from '../client/src/lang/en';
 
@@ -118,5 +118,20 @@ describe('translations', () => {
     for (const f of new Set(STAGES.map((s) => s.fault).filter(Boolean))) need.push('fault.' + f);
     for (const g of new Set(STAGES.flatMap((s) => s.goals.map((x) => x.k)))) if (g !== 'room') need.push('goal.' + g);
     expect(need.filter((k) => !(k in E))).toEqual([]);
+  });
+
+  it('names exist for the later systems: challenges, stories, sites, team, titles, handbook', () => {
+    const need: string[] = [];
+    for (const c of CHALLENGES) need.push('ch.' + c.id, 'chd.' + c.id);
+    for (const st of STORIES) { st.chapters.forEach((_, i) => need.push('story.' + st.id + '.' + i)); need.push('story.' + st.id + '.done'); }
+    for (const id of SITE_IDS) { need.push('site.' + id, 'map.short.' + id); if (id !== 'hq') need.push('site.to.' + id); if (id !== 'hq' && id !== 'dc2') need.push('mg.climate.' + id); }
+    for (const r of STAFF) need.push('staff.' + r.id, 'staffd.' + r.id, 'staff.name.' + r.id);
+    TITLES.forEach((_, i) => need.push('title.' + i));
+    for (const v of AI_VERSIONS) if (v.v >= 2) need.push('ai.perk' + v.v);
+    for (const k of ['sign', 'plants', 'logo', 'lights']) need.push('deco.' + k);
+    // The handbook's topics are listed in client/src/ui/help.ts.
+    for (const m of read('client/src/ui/help.ts').matchAll(/\{ id: '(\w+)', open:/g)) need.push('hl.' + m[1], 'hld.' + m[1]);
+    expect(need.length).toBeGreaterThan(100);
+    expect(need.filter((k) => !(k in E) || !(k in D))).toEqual([]);
   });
 });
