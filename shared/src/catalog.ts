@@ -273,6 +273,14 @@ export const C = {
   /** The AI campus: from career stage 16; its room comes with this air cooling level. */
   CAMPUS_STAGE: 16,
   CAMPUS_COOL: 3,
+  /** Daily tasks from career stage 2; the spot market from stage 6. */
+  DAILY_STAGE: 2,
+  SPOT_STAGE: 6,
+  /** Spot prices per hour at a multiplier of 1: per free core and per GB of a free graphics card. */
+  SPOT_CORE: 0.4,
+  SPOT_VRAM: 0.05,
+  /** Renting out pays only if it brings this much more than the extra electricity. */
+  SPOT_MARGIN: 1.25,
   /** Security: the subscription per day, access control per building, restoring a server from the backup (minutes). */
   SEC_FEE: 300,
   ACCESS_PRICE: 9000,

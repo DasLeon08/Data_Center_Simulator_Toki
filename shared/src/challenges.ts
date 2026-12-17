@@ -20,6 +20,8 @@ export const CHALLENGES: Challenge[] = [
   { id: 'rush5', need: 5, reward: 60000 },
   { id: 'jobs10', need: 10, reward: 120000 },
   { id: 'robot50', need: 50, reward: 60000 },
+  { id: 'daily10', need: 10, reward: 100000 },
+  { id: 'spot100k', need: 100000, reward: 80000 },
   { id: 'rep95', need: 95, reward: 100000 },
   { id: 'money10m', need: 10000000, reward: 500000 },
 ];
@@ -63,6 +65,8 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
     case 'rush5': cur = s.stats.rushes ?? 0; break;
     case 'jobs10': cur = s.stats.jobs ?? 0; break;
     case 'robot50': cur = s.stats.rswaps ?? 0; break;
+    case 'daily10': cur = s.stats.dailies ?? 0; break;
+    case 'spot100k': cur = Math.floor(s.spot?.total ?? 0); break;
     case 'rep95': cur = Math.floor(s.rep); break;
     case 'money10m': cur = Math.floor(s.money); break;
   }

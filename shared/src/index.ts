@@ -12,3 +12,5 @@ export * from './offline';
 export * from './energy';
 export * from './challenges';
 export * from './market';
+export * from './daily';
+export * from './spot';

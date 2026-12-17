@@ -6,13 +6,13 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "2.9",
-  "update_title": "The AI campus",
+  "version": "3.0",
+  "update_title": "Daily tasks and spot market",
   "notes": [
-    "A third building just for AI, next to the second site: unlocked on the last career stage and in endless mode",
-    "Every campus rack comes with the largest power strip and liquid cooling",
-    "Its own power line with a built-in UPS keeps the campus running through power cuts",
-    "New challenge: 128 graphics cards running in the campus"
+    "Three small tasks every game day, each with a reward, and a bonus for all three",
+    "Spot market: idle cores and graphics cards are rented out automatically, only when it pays more than the electricity",
+    "Two new challenges",
+    "Rewards no longer count as daily profit on the leaderboard"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

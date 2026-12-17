@@ -9,6 +9,8 @@ describe('hardware fair', () => {
     t.run(2);
     const f = t.s.fair!;
     expect(f).toBeTruthy();
+    // The kind on special offer is drawn at random; this test uses disks.
+    f.kind = 'disk';
     expect(t.toasts()).toContain('t.fairAnnounced');
     expect(f.at - t.s.time).toBeGreaterThan(C.DAY - 10);
     expect(fairNow(t.s)).toBeNull();

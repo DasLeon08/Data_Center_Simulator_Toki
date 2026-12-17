@@ -319,6 +319,10 @@ export interface Stats {
   jobs: number;
   rswaps: number;
   greenRun: number;
+  /** Offers accepted, parts sold on the used market, days with all daily tasks done. */
+  accepted: number;
+  sold: number;
+  dailies: number;
 }
 
 export interface Infra {
@@ -359,6 +363,14 @@ export interface Power {
 }
 
 /** The electricity contract, the weather and how efficiently the data center uses its power. */
+export type DailyKind = 'earn' | 'accept' | 'build' | 'online' | 'swap' | 'research' | 'sell' | 'clean' | 'ai';
+/** A daily task: `base` is the counter it watches at the start of the day. */
+export interface DailyTask { k: DailyKind; need: number; base: number; done: boolean }
+/** The tasks of one game day, the reward per task, and whether the bonus for all three was paid. */
+export interface Daily { day: number; tasks: DailyTask[]; reward: number; all: boolean }
+/** Renting out idle cores and graphics cards by the hour. `on` is the player's switch, the rest is derived. */
+export interface Spot { on: boolean; mult: number; cores: number; gpus: number; inc: number; total: number }
+
 /** A hardware fair: everything is cheaper for a few hours, one kind of part even more. */
 export interface Fair { at: number; until: number; kind: PartKind }
 /** Parts offered on the used market: a buyer pays the price at the time `sells`. */
@@ -547,6 +559,8 @@ export interface SimState {
   nextFair: number;
   /** Parts on the used market. */
   market: Listing[];
+  daily: Daily | null;
+  spot: Spot;
   /** The last bill for time away (shown under finances). */
   offline: OfflineReport | null;
 }
@@ -569,6 +583,7 @@ export type Cmd =
   | { c: 'sell'; part: string; n: number }
   | { c: 'list'; part: string; n: number }
   | { c: 'unlist'; id: string }
+  | { c: 'spot'; on: boolean }
   | { c: 'take'; part: string }
   | { c: 'rackInsert'; rack: string; u: number }
   | { c: 'cableStart'; dev: string; k: 'pwr' | 'net' }

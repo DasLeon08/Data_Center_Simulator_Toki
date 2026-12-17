@@ -13,8 +13,10 @@ describe('customer rushes', () => {
     const wan0 = t.s.infra.wan, rate0 = t.s.rate;
     t.s.nextEvent = t.s.time;
     t.run(1);
-    const ev = t.s.events.find((e) => e.svc === 'web')!;
+    // The kind is drawn at random; this test looks at a web rush.
+    const ev = t.s.events[0];
     expect(ev).toBeDefined();
+    Object.assign(ev, { k: 'shop', svc: 'web', mult: 3, bonus: 1.5 });
     expect(ev.at - t.s.time).toBeGreaterThan(C.DAY - 5);
     expect(t.toasts()).toContain('t.rushAnnounced');
     t.run(ev.at - t.s.time + 2);

@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS } from './world';
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -98,6 +98,13 @@ const migrations: Record<number, Migration> = {
     const s = save.state;
     if (s.rooms && typeof s.rooms === 'object') for (const r of ROOMS) s.rooms[r.id] ??= { id: r.id, owned: false, temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
   },
+  // Version 11 adds daily tasks and the spot market.
+  10: (save) => {
+    const s = save.state;
+    s.daily ??= null;
+    s.spot ??= { on: false, mult: 1, cores: 0, gpus: 0, inc: 0, total: 0 };
+    if (s.stats) for (const k of ['accepted', 'sold', 'dailies']) s.stats[k] ??= 0;
+  },
 };
 
 export class SaveError extends Error {}
@@ -125,7 +132,7 @@ export function migrate(raw: unknown): SaveGame {
   if (!s.power?.hq || !s.power.dc2 || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
   if (!s.ai || typeof s.ai !== 'object' || typeof s.ai.ver !== 'number' || !s.ai.nodes) throw new SaveError('broken');
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
-  if (!Array.isArray(s.chal) || !Array.isArray(s.market)) throw new SaveError('broken');
+  if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object') throw new SaveError('broken');
   if (!s.energy || typeof s.energy !== 'object' || (s.energy.tariff !== 'fix' && s.energy.tariff !== 'dyn')) throw new SaveError('broken');
   if (!s.hist || !Array.isArray(s.hist.h) || !Array.isArray(s.hist.d)) throw new SaveError('broken');
   if (!Array.isArray(s.events) || !s.tenders || typeof s.tenders !== 'object' || !s.security?.access) throw new SaveError('broken');

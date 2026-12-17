@@ -2,12 +2,14 @@
 import { aiFit, canInstall, liveGpus, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
 import { CHALLENGES, chalProgress, challengesOpen } from './challenges';
 import { fairNow, listingPrice, listingTime, makeFair, partPrice } from './market';
+import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
+import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, sunFactor } from './energy';
 import { makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
-import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
+import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
 import { FIX, FIX2, RACK, ROOM, ROOMS, SITES, SITE_IDS, WORLD_X, WORLD_Z, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -46,7 +48,7 @@ export function newGame(o: NewGameOpts): SimState {
     loan: 0,
     rep: 10,
     stage: 1,
-    stats: { earned: 0, built: 0, done: 0, lost: 0, outOk: 0, ddosOk: 0, coolOk: 0, swaps: 0, postFail: 0, cleanAt: 0, premiumDays: 0, tenders: 0, rushes: 0, jobs: 0, rswaps: 0, greenRun: 0 },
+    stats: { earned: 0, built: 0, done: 0, lost: 0, outOk: 0, ddosOk: 0, coolOk: 0, swaps: 0, postFail: 0, cleanAt: 0, premiumDays: 0, tenders: 0, rushes: 0, jobs: 0, rswaps: 0, greenRun: 0, accepted: 0, sold: 0, dailies: 0 },
     ledger: emptyLedger(0),
     ledgerPrev: emptyLedger(-1),
     ach: [],
@@ -72,6 +74,8 @@ export function newGame(o: NewGameOpts): SimState {
     fair: null,
     nextFair: 2 * C.DAY,
     market: [],
+    daily: null,
+    spot: { on: false, mult: 1, cores: 0, gpus: 0, inc: 0, total: 0 },
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -119,8 +123,11 @@ export class Sim {
   emit: (ev: SimEvent) => void = () => {};
   private tick = 0;
   private warned = new Set<string>();
-  /** Game minute of the last challenge check. */
+  /** Game minute of the last challenge check, and of the last spot price move. */
   private chalAt = -1;
+  private spotAt = -1;
+  /** How busy renting out on the spot market makes each server (0..1), for its power draw. */
+  private spotLoad = new Map<string, number>();
   /** How busy each AI server was in the last step (0..1), for its power draw. */
   private aiLoad = new Map<string, number>();
 
@@ -553,6 +560,11 @@ export class Sim {
         s.market.push({ id: this.nid('m'), part: p.id, n, price: listingPrice(s, p.id, n), sells: listingTime(s) });
         return;
       }
+      case 'spot': {
+        if (!spotOpen(s)) return 'need_stage';
+        s.spot.on = !!cmd.on;
+        return;
+      }
       case 'unlist': {
         const l = s.market.find((x) => x.id === cmd.id);
         if (!l) return 'gone';
@@ -767,6 +779,7 @@ export class Sim {
         const o = s.offers[cmd.offer];
         if (!o) return 'gone';
         this.acceptOffer(o);
+        s.stats.accepted++;
         this.toast('t.accepted', 'good', { c: o.cust });
         this.emit({ e: 'save' });
         return;
@@ -1225,12 +1238,14 @@ export class Sim {
     this.stepThermal(dt);
     this.stepContracts(dt);
     this.stepAi(dt);
+    this.stepSpot(dt);
     this.stepCosts(dt);
     this.stepIncidents();
     this.stepRobots(dt);
     this.stepIntruder(dt);
     this.stepOffers();
     this.stepEvents();
+    this.stepDaily();
     if (this.tick % 8 === 0) this.stepProgress();
     this.record();
     const day = Math.floor(s.time / C.DAY);
@@ -1335,7 +1350,7 @@ export class Sim {
         if (site && !s.power[site].grid) for (const inc of Object.values(s.incidents)) if (inc.k === 'outage' && inc.ph === 1 && inc.target === site) inc.hurt = true;
       }
       const serving = sv.pw === 'on' && sv.contracts.some((id) => s.contracts[id]?.up);
-      const busy = sv.pw === 'on' ? Math.max(serving ? 1 : 0.2, this.aiLoad.get(sv.id) ?? 0) : 0;
+      const busy = sv.pw === 'on' ? Math.max(serving ? 1 : 0.2, this.aiLoad.get(sv.id) ?? 0, this.spotLoad.get(sv.id) ?? 0) : 0;
       sv.draw = sv.hasPw ? serverDraw(sv, sv.pw === 'on' ? busy : sv.pw === 'boot' ? 0.5 : 0.1, eff) : 0;
       if (sv.hasPw) s.racks[feed.get(sv.id)!].load += sv.draw;
     }
@@ -2347,6 +2362,7 @@ export class Sim {
     for (const l of s.market.filter((x) => s.time >= x.sells)) {
       s.market.splice(s.market.indexOf(l), 1);
       s.money += l.price;
+      s.stats.sold += l.n;
       this.toast('t.marketSold', 'good', { p: l.part, k: l.n, n: l.price });
       this.sfx('cash');
     }
@@ -2378,6 +2394,71 @@ export class Sim {
     }
   }
 
+  // ---------------------------------------------------------------- daily tasks and the spot market
+
+  private stepDaily() {
+    const s = this.s;
+    if (!dailyOpen(s)) return;
+    const day = Math.floor(s.time / C.DAY);
+    let d = s.daily;
+    if (d && d.day !== day) {
+      // Midnight: a clean day is decided now.
+      for (const task of d.tasks) if (!task.done && task.k === 'clean' && cleanHolds(s, task)) this.dailyDone(d, task);
+      d = null;
+    }
+    if (!d) { d = s.daily = makeDaily(s, day); return; }
+    for (const task of d.tasks) if (!task.done && task.k !== 'clean' && dailyProgress(s, d, task).done) this.dailyDone(d, task);
+  }
+
+  private dailyDone(d: Daily, task: DailyTask) {
+    const s = this.s;
+    task.done = true;
+    s.money += d.reward;
+    this.toast('t.dailyDone', 'good', { n: d.reward });
+    this.sfx('cash');
+    if (!d.all && d.tasks.every((x) => x.done)) {
+      d.all = true;
+      s.money += d.reward;
+      s.rep = Math.min(100, s.rep + 2);
+      s.stats.dailies++;
+      this.toast('t.dailyAll', 'good', { n: d.reward });
+      this.sfx('good');
+    }
+  }
+
+  private stepSpot(dt: number) {
+    const s = this.s, sp = s.spot;
+    this.spotLoad.clear();
+    sp.cores = 0; sp.gpus = 0; sp.inc = 0;
+    if (!spotOpen(s)) return;
+    // The price moves once a game minute towards where the time of day pulls it, with some noise.
+    const minute = Math.floor(s.time);
+    if (minute !== this.spotAt) {
+      this.spotAt = minute;
+      const noise = Math.abs(Math.sin(Math.floor(minute / 30) * 12.9898) * 43758.5453) % 1;
+      const target = spotBase(s.time) * (0.7 + 0.6 * noise);
+      sp.mult = r2(Math.max(0.3, Math.min(1.9, sp.mult + (target - sp.mult) * 0.05)));
+    }
+    if (!sp.on) return;
+    const eff = this.has('eff') ? 0.88 : 1;
+    let inc = 0;
+    for (const sv of Object.values(s.servers)) {
+      if (!spotEligible(sv)) continue;
+      const o = spotOffer(s, sv, this.reqsOn(sv), eff);
+      // Only what pays clearly more than the electricity it costs is rented out.
+      if (o.inc <= 0 || o.inc < o.cost * C.SPOT_MARGIN) continue;
+      sp.cores += o.cores; sp.gpus += o.gpus; inc += o.inc;
+      this.spotLoad.set(sv.id, Math.min(1, (sv.contracts.length ? 1 : 0.2) + 0.8 * o.share));
+    }
+    sp.inc = r1(inc);
+    if (inc > 0) {
+      const m = (inc * dt) / 60;
+      s.money = r2(s.money + m); s.ledger.inc += m; s.stats.earned += m;
+      sp.total = r2(sp.total + m);
+      s.rate = r1(s.rate + inc);
+    }
+  }
+
   // ---------------------------------------------------------------- offers, career, achievements
 
   private stepOffers() {
@@ -2404,6 +2485,8 @@ export class Sim {
         if (n === 12) this.ach('stage-12');
         if (n === LAST_STAGE) this.ach('career-done');
         if (s.stage === C.CHAL_STAGE) this.toast('t.chalOpen', 'info');
+        if (s.stage === C.SPOT_STAGE) this.toast('t.spotOpen', 'info');
+        if (s.stage === C.DAILY_STAGE) this.toast('t.dailyOpen', 'info');
         this.emit({ e: 'stage', n: s.stage });
         this.sfx('good');
         this.emit({ e: 'save' });
@@ -2425,7 +2508,8 @@ export class Sim {
       for (const ch of CHALLENGES) {
         if (s.chal.includes(ch.id) || !chalProgress(s, ch).done) continue;
         s.chal.push(ch.id);
-        s.money += ch.reward; s.ledger.inc += ch.reward;
+        // Rewards are not income from operations: they stay out of the daily profit (and so out of the leaderboard).
+        s.money += ch.reward;
         s.rep = Math.min(100, s.rep + 2);
         this.toast('t.chalDone', 'good', { ch: ch.id, n: ch.reward });
         this.sfx('good');

@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  CHALLENGES, chalProgress, challengesOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
+  CHALLENGES, chalProgress, challengesOpen, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
 } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
@@ -112,6 +112,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       gauge('server', t('mg.serversOn'), on + ' / ' + servers.length, '', servers.length ? on / servers.length : 0), gauge('power', t('hud.power'), fmtWatts(totalLoad(s))),
       gauge('net', t('hud.net'), fmtMbps(s.infra.wan), s.infra.wan > up.mbps ? 'bad' : '', s.infra.wan / up.mbps),
     ));
+    const daily = dailyCard(s);
+    if (daily) body.append(daily);
     const faults = faultList(s, sendCmd);
     if (faults) body.append(h('h3', null, t('mg.faults')), faults);
     body.appendChild(h('h3', null, t('mg.rooms')));
@@ -665,7 +667,40 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   // ------------------------------------------------------------------ finances
 
+  /** Today's three small tasks. */
+  function dailyCard(s: SimState) {
+    const d = s.daily;
+    if (!d || !dailyOpen(s) || !d.tasks.length) return null;
+    const card = h('div', { class: 'card', 'data-id': 'daily', style: 'margin-top:.5rem' },
+      h('div', { class: 'row spread' }, h('h4', null, t('dly.title')), h('span', { class: 'small dim' }, t('dly.reward', { n: fmtMoney(d.reward) }))));
+    for (const task of d.tasks) {
+      const p = dailyProgress(s, d, task);
+      const fmt = (n: number) => (task.k === 'earn' ? fmtMoney(n) : fmtNum(n));
+      const right = task.k === 'clean' ? (task.done ? '✓' : cleanHolds(s, task) ? t('dly.holds') : t('dly.failed')) : fmt(p.cur) + ' / ' + fmt(p.need);
+      card.appendChild(h('div', { class: 'goal' + (p.done ? ' done' : ''), 'data-id': 'daily-' + task.k }, h('span', { class: 'led' }), h('span', null, t('dly.' + task.k, { n: fmt(task.need) })), h('span', { class: 'n' }, right),
+        task.k === 'clean' ? h('span') : h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(Math.min(1, p.cur / Math.max(1, p.need)) * 100)}%` }))));
+    }
+    const left = (d.day + 1) * C.DAY - s.time;
+    card.appendChild(h('span', { class: 'small dim' }, (d.all ? t('dly.allDone') : t('dly.bonus', { n: fmtMoney(d.reward) })) + ' · ' + t('dly.left', { t: fmtDur(Math.max(0, left)) })));
+    return card;
+  }
+
+  /** The spot market: one switch, the rest happens on its own. */
+  function spotCard(s: SimState, send: (c: Cmd) => void) {
+    const sp = s.spot, lvl = sp.mult >= 1.2 ? 'high' : sp.mult <= 0.8 ? 'low' : 'mid';
+    return h('div', { class: 'card' + (sp.on ? ' sel' : ''), 'data-id': 'spot', style: 'margin-bottom:.6rem' },
+      h('div', { class: 'row spread' }, h('h4', null, t('spot.title')),
+        btn(t(sp.on ? 'spot.off' : 'spot.on'), () => send({ c: 'spot', on: !sp.on }), { cls: 'small' + (sp.on ? '' : ' primary'), id: 'spot-toggle' })),
+      h('span', { class: 'small dim' }, t('spot.help')),
+      h('div', { class: 'kv' },
+        h('span', null, t('spot.price')), h('span', { class: lvl === 'high' ? 'good' : lvl === 'low' ? 'warn' : '' }, sp.mult.toFixed(2) + '× · ' + t('spot.' + lvl)),
+        h('span', null, t('spot.rented')), h('span', null, sp.on ? t('spot.what', { c: sp.cores, g: sp.gpus }) : '–'),
+        h('span', null, t('spot.inc')), h('span', { class: sp.inc > 0 ? 'good' : 'dim' }, '+' + fmtMoney(sp.inc) + '/h'),
+        h('span', null, t('spot.total')), h('span', null, fmtMoney(sp.total))));
+  }
+
   function money(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    if (spotOpen(s)) body.appendChild(spotCard(s, send));
     const row = (label: string, a: number, b: number, sign = -1) => h('tr', null, h('td', null, label), h('td', { class: 'num ' + (sign > 0 ? 'good' : '') }, (sign > 0 ? '+' : '−') + fmtNum(Math.abs(a))), h('td', { class: 'num dim' }, (sign > 0 ? '+' : '−') + fmtNum(Math.abs(b))));
     const L = s.ledger, P = s.ledgerPrev;
     const net = (l: typeof L) => l.inc - l.power - l.rent - l.fees - l.pen - l.buy;

@@ -24,6 +24,8 @@ Ab Version 2.8 gibt es E-Mail- und Streaming-Kunden, eine regelmässige Hardware
 Gebrauchtmarkt, der für alte Teile mehr zahlt als der Sofortverkauf.
 Ab Version 2.9 gibt es am Ende der Karriere den KI-Campus: ein drittes Gebäude nur für KI, mit eingebauter
 Flüssigkühlung, grossen Steckerleisten und eigener Stromleitung.
+Ab Version 3.0 gibt es jeden Spieltag drei kleine Aufträge mit Belohnung und einen Spotmarkt, der freie
+Rechenleistung automatisch vermietet.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

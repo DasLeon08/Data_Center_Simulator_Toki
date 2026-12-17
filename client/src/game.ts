@@ -303,7 +303,7 @@ export class Game {
     if (key === 't.researchDone' && typeof q.r === 'string') q.r = t('res.' + q.r);
     else if (typeof q.r === 'string' && !key.startsWith('t.robot')) q.r = rackLabel(q.r);
     if (typeof q.p === 'string' && key.startsWith('t.robot')) q.p = t('rk.' + q.p);
-    if (typeof q.n === 'number' && /^t\.(breach|lost|completed|cancelled|tenderDone|rushEnd|jobDone|jobLate|stolen|chalDone|marketSold)$/.test(key)) q.n = fmtMoney(q.n);
+    if (typeof q.n === 'number' && /^t\.(breach|lost|completed|cancelled|tenderDone|rushEnd|jobDone|jobLate|stolen|chalDone|marketSold|dailyDone|dailyAll)$/.test(key)) q.n = fmtMoney(q.n);
     if (typeof q.k === 'string' && key.startsWith('t.rush')) q.k = t('rush.' + q.k);
     if (typeof q.ch === 'string') q.ch = t('ch.' + q.ch);
     if (typeof q.k === 'string' && key.startsWith('t.fair')) q.k = t('kind.' + q.k);
