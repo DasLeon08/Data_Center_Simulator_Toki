@@ -26,6 +26,7 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'rival', open: (s) => !!s.rival },
   { id: 'bank', open: (s) => servicesUnlocked(s).includes('bank') },
   { id: 'weather', open: (s) => servicesUnlocked(s).includes('weather') },
+  { id: 'reviews', open: (s) => s.revN > 0 },
   { id: 'faults', open: (s) => stageAt(s, 2) },
   { id: 'rooms', open: (s) => roomUnlocked(s, 'roomA') },
   { id: 'market', open: notTutorial },

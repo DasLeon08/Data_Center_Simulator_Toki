@@ -198,6 +198,8 @@ export interface StoryState { ch: number; next: number; done: boolean }
 export interface Contract {
   id: string;
   cust: string;
+  /** The worst share of the SLA's downtime budget used at any time (for the customer's review). */
+  worst?: number;
   req: Req;
   sla: number;
   pay: number;
@@ -636,6 +638,10 @@ export interface SimState {
   rival: Rival | null;
   /** Rivals bought: their name and what their customers bring every hour. */
   subs: { name: string; pay: number }[];
+  /** Customer reviews: the latest ones, and how many there were with what total of stars. */
+  reviews: Review[];
+  revN: number;
+  revSum: number;
   /** Shares in a wind farm and a hydro plant (levels). */
   plant: { wind: number; hydro: number };
   /** The last bill for time away (shown under finances). */
@@ -655,6 +661,9 @@ export interface Award { t: number; k: 'season' | 'year'; medal: number; score: 
 
 /** The rival: its size, reputation and hourly income, when the next news comes, whether the player is ahead (and since when). */
 export interface Rival { on: boolean; name: string; servers: number; cust: number; rep: number; rate: number; next: number; ahead: boolean; flip: number; /** How many rivals were bought before this one. */ gen?: number }
+
+/** A review when a contract ends: 1-5 stars and which of the sentences for that many stars (`i`). */
+export interface Review { cust: string; svc: string; stars: number; i: number; t: number }
 
 /** Entity collections of the state (everything else is a "global"). */
 export const COLLECTIONS = ['rooms', 'racks', 'servers', 'switches', 'items', 'cables', 'offers', 'contracts', 'incidents', 'orders', 'robots', 'players'] as const;

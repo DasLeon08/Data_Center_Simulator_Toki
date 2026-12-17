@@ -479,3 +479,6 @@ table.log td { padding: 0.15rem 0.4rem; vertical-align: top; }
 .aw-row.rival { grid-template-columns: minmax(6rem, 8rem) 1fr 6.5rem; }
 .vs { height: 0.45rem; background: #c2410c; }
 .vs > i { display: block; height: 100%; background: var(--good); }
+.stars i { font-style: normal; color: #4b5563; }
+.stars i.on { color: #f5c542; }
+.rev { padding: 0.3rem 0; border-top: 1px solid var(--line); }

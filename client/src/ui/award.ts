@@ -81,3 +81,14 @@ function takeover(s: SimState, send: (c: Cmd) => void): HTMLElement {
   return h('div', null, h('span', { class: 'small dim' }, t('rv.buyNeed', { p: Math.round(TAKEOVER_LEAD * 100) })),
     h('div', { class: 'bar acc', style: 'height:.3rem;margin-top:.2rem' }, h('i', { style: `width:${Math.round(p * 100)}%` })));
 }
+
+/** Customer reviews: the average, and the latest ones with their stars and sentence. */
+export function reviewCard(s: SimState): HTMLElement | null {
+  if (!s.revN) return null;
+  const avg = s.revSum / s.revN;
+  const stars = (n: number) => h('span', { class: 'stars' }, [1, 2, 3, 4, 5].map((i) => h('i', { class: i <= Math.round(n) ? 'on' : '' }, '★')));
+  return h('div', { class: 'card', 'data-id': 'reviews' },
+    h('div', { class: 'row spread' }, h('h4', null, t('rev.title')), h('span', null, stars(avg), ' ', h('b', null, avg.toFixed(1)), h('span', { class: 'small dim' }, ' · ' + t('rev.count', { n: s.revN })))),
+    s.reviews.slice(-5).reverse().map((r) => h('div', { class: 'rev' }, stars(r.stars), ' ', h('b', null, r.cust), h('span', { class: 'small dim' }, ' · ' + t('svc.' + r.svc)),
+      h('div', { class: 'small' }, '«' + t('rev.' + r.stars + '.' + r.i) + '»'))));
+}

@@ -99,6 +99,9 @@ export function newGame(o: NewGameOpts): SimState {
     mega: {},
     rival: null,
     subs: [],
+    reviews: [],
+    revN: 0,
+    revSum: 0,
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -130,6 +133,8 @@ export const maxLoan = (s: SimState) => 2000 * Math.max(1, Math.min(s.stage, LAS
 export const repLoss = (s: SimState) => (s.diff <= 1 ? 0.5 : 1);
 export const costFactor = (s: SimState) => (s.mode === 'tutorial' ? 0 : s.diff === 3 ? 1.25 : s.diff <= 1 ? 0.8 : 1);
 export const slaBudget = (sla: number) => (1 - sla) * C.SLA_WINDOW;
+/** Sentences per number of stars, and how many reviews the state keeps. */
+export const REVIEW_LINES = 3, REVIEWS_KEPT = 20;
 export const availability = (c: Contract) => 1 - c.D / C.SLA_WINDOW;
 export const upsRuntime = (s: SimState, site: SiteId = 'hq') => { const p = s.power[site]; return p.itLoad > 0 ? p.upsWm / p.itLoad : Infinity; };
 /** Total electrical load of all sites. */
@@ -1833,6 +1838,8 @@ export class Sim {
       c.D = Math.round(c.D * decay * 1000) / 1000;
       const budget = slaBudget(c.sla);
       const breach = c.D > budget;
+      const used = Math.round((c.D / Math.max(0.01, budget)) * 100) / 100;
+      if (used > (c.worst ?? 0)) c.worst = used;
       if (breach && !c.breach) {
         const pen = Math.round(c.pay * 6);
         this.spend(pen, 'pen');
@@ -1852,6 +1859,7 @@ export class Sim {
         s.rep = Math.max(0, s.rep - (4 + c.tier) * repLoss(s));
         s.stats.lost++;
         s.award.lost++;
+        this.review(c, true);
         this.endContract(c);
         this.storyAgain(c);
         this.toast('t.lost', 'bad', { c: c.cust, n: pen });
@@ -1864,6 +1872,7 @@ export class Sim {
         s.money += bonus; s.ledger.inc += bonus; s.stats.earned += bonus; s.stats.done++;
         if (!c.breach) s.rep = Math.min(100, s.rep + 1 + c.tier * 0.4);
         const server = c.server, server2 = c.server2;
+        this.review(c, false);
         this.endContract(c);
         this.toast('t.completed', 'good', { c: c.cust, n: bonus });
         this.sfx('good');
@@ -2729,6 +2738,20 @@ export class Sim {
   // ---------------------------------------------------------------- automatic restocking
 
   /** Every half game hour: order what is missing to reach each minimum, counting what is in store, on the way or still in a crate. */
+  /** A customer's review when the contract ends: the stars follow how much of the allowed downtime it saw. */
+  private review(c: Contract, lost: boolean) {
+    const s = this.s;
+    if (s.mode === 'tutorial') return;
+    const w = c.worst ?? 0;
+    const stars = lost ? 1 : c.breach || w > 1 ? 2 : w > 0.6 ? 3 : w > 0.2 ? 4 : 5;
+    s.reviews.push({ cust: c.cust, svc: c.req.svc, stars, i: Math.floor(rnd(s) * REVIEW_LINES), t: s.time });
+    if (s.reviews.length > REVIEWS_KEPT) s.reviews.shift();
+    s.revN++; s.revSum += stars;
+    // Praise spreads: good reviews bring a little reputation (bad ones cost nothing more than the breach already did).
+    if (stars >= 4) s.rep = Math.min(100, s.rep + (stars === 5 ? 1 : 0.5));
+    if (s.revN % 10 === 0) this.toast('t.revAvg', 'info', { a: (s.revSum / s.revN).toFixed(1), k: s.revN });
+  }
+
   /** The rival grows every game hour; now and then there is news about it, and the race changes leader. */
   private stepRival() {
     const s = this.s, hour = Math.floor(s.time / 60);
