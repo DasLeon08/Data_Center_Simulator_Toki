@@ -2,6 +2,7 @@
 import { ACHIEVEMENT_INFO, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
+import { scenarioRecord } from './ui/menu';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
 import { fmtMoney } from './dom';
 import { hasKey, t } from './i18n';
@@ -310,6 +311,7 @@ export class Game {
     if (typeof q.n === 'number' && /^t\.(breach|lost|completed|cancelled|tenderDone|rushEnd|jobDone|jobLate|stolen|chalDone|marketSold|dailyDone|dailyAll|qDone|qLate|storyDone)$/.test(key)) q.n = fmtMoney(q.n);
     if (typeof q.k === 'string' && key.startsWith('t.rush')) q.k = t('rush.' + q.k);
     if (typeof q.ch === 'string') q.ch = t('ch.' + q.ch);
+    if (typeof q.k === 'string' && (key === 't.scDone' || key === 't.scFail')) q.k = t('sc.name.' + q.k);
     if (key === 't.newTitle' && typeof q.k === 'number') q.k = t('title.' + q.k);
     if (key === 't.hired' && typeof q.r === 'string') q.r = t('staff.name.' + q.r) + ' (' + t('staff.' + q.r) + ')';
     if (typeof q.k === 'string' && key.startsWith('t.fair')) q.k = t('kind.' + q.k);
@@ -354,6 +356,12 @@ export class Game {
         break;
       }
       case 'stage': this.ui.toast('⬆ ' + t('hud.stageUp', { n: Math.min(ev.n, 16), name: t('stage.' + Math.min(ev.n, 17)) }), 'good'); break;
+      case 'scenario': {
+        const best = ev.done && scenarioRecord(ev.id, ev.time);
+        this.ui.openScenarioEnd(ev.id, ev.done, ev.time, !!best);
+        audio.play(ev.done ? 'good' : 'alarm', 0.8);
+        break;
+      }
     }
     for (const f of this.onSimEvent) f(ev);
   }

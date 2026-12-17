@@ -615,6 +615,10 @@ export interface SimState {
   company: Company;
   /** Contracts without a server get one automatically, when a fitting one is free. */
   autoAssign: boolean;
+  /** The sandbox game: no leaderboard. */
+  sandbox?: boolean;
+  /** A scenario: its goal is checked until `until`; then it is done or failed. */
+  scenario?: { id: string; until: number; done: boolean; failed: boolean } | null;
   /** Automatic restocking: keep at least `min` of each spare part in store; deliveries go straight into the store. */
   restock: { on: boolean; min: Record<string, number> };
   /** Shares in a wind farm and a hydro plant (levels). */
@@ -710,6 +714,9 @@ export type SimEvent =
   | { e: 'ach'; id: string }
   | { e: 'ping'; pid: string; x: number; y: number; z: number }
   | { e: 'stage'; n: number }
+  /** A scenario ended: reached (with the game minutes it took) or not. */
+  | { e: 'scenario'; id: string; done: boolean; time: number }
   | { e: 'save' };
 
-export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number }
+/** `scenario`: start one of the scenarios; `sandbox`: everything unlocked, plenty of money, no faults. */
+export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean }

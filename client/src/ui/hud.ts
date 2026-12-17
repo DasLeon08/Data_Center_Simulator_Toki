@@ -1,7 +1,7 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, totalLoad, upsRuntime, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, totalLoad, upsRuntime, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
-import { btn, clear, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
+import { btn, clear, fmtClock, fmtDur, fmtGameDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { settings } from '../settings';
@@ -262,10 +262,26 @@ export class Hud {
       }
       sig = settings.lang + s.stage + JSON.stringify(rows);
     }
+    // A scenario: its one goal, with the time that is left.
+    const sc = s.scenario, sp = sc ? scenarioProgress(s) : null;
+    let left = '';
+    if (sc && sp) {
+      const def = SCENARIO_BY_ID[sc.id];
+      rows.push({ text: t('sc.goal.' + sc.id, { n: fmtNum(def.need) }), n: fmtNum(sp.cur) + ' / ' + fmtNum(sp.need), done: sc.done, p: sc.done ? 1 : Math.max(0, Math.min(1, sp.cur / Math.max(1, sp.need))) });
+      left = sc.done ? t('sc.reached') : sc.failed ? t('sc.over') : t('sc.left', { t: fmtGameDur(sc.until - s.time) });
+      sig = settings.lang + sc.id + JSON.stringify(rows) + left;
+    }
     if (sig === this.goalSig) return;
     this.goalSig = sig;
     clear(this.careerEl);
     if (!rows.length) return;
+    if (sc) {
+      this.careerEl.appendChild(h('div', { class: 'goal-box' }, h('h4', null, icon('medal'), t('sc.name.' + sc.id)),
+        rows.map((r) => h('div', { class: 'goal' + (r.done ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, r.text), h('span', { class: 'n' }, r.n),
+          h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(r.p * 100)}%` })))),
+        h('div', { class: 'reward' + (sc.failed ? ' bad' : '') }, left)));
+      return;
+    }
     this.careerEl.appendChild(h('div', { class: 'goal-box' }, h('h4', null, icon('career'), t('car.stage', { n: s.stage }) + ' · ' + t('stage.' + s.stage)),
       rows.map((r) => h('div', { class: 'goal' + (r.done ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, r.text), h('span', { class: 'n' }, r.n),
         h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(r.p * 100)}%` })))),

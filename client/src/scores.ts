@@ -52,7 +52,8 @@ export class Scores {
   watch(game: unknown, s: SimState): ScoreNews[] {
     const news: ScoreNews[] = [];
     if (game !== this.game) { this.game = game; this.day = s.ledgerPrev.day; this.stage = s.stage; return news; }
-    if (s.mode === 'tutorial') return news;
+    // Tutorial, sandbox and scenarios do not count for the leaderboards.
+    if (s.mode === 'tutorial' || s.sandbox || s.scenario) return news;
     // A co-op room that was restored from an older copy goes back in time: follow it.
     if (s.ledgerPrev.day < this.day) this.day = s.ledgerPrev.day;
     if (s.ledgerPrev.day > this.day) {

@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "4.2",
-  "update_title": "Automatic restocking",
+  "version": "4.3",
+  "update_title": "Sandbox and scenarios",
   "notes": [
-    "Set a minimum stock for every spare part in the shop",
-    "The game orders what is missing and delivers it straight into the store",
-    "A suggestion button picks sensible numbers from what your servers use"
+    "A sandbox: everything researched, 100 million to build with",
+    "Five scenarios with a goal and a deadline, from the main menu",
+    "Your best time for each scenario is kept"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

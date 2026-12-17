@@ -38,6 +38,7 @@ Ab Version 3.9 gibt es die Standorte Stadt, Bunker, Island und Wüste, jeder mit
 Ab Version 4.0 gibt es eine Karte aller Standorte (Taste M), von der aus man sofort überallhin reist.
 Ab Version 4.1 gibt es ein Lexikon im Tablet, Hinweise bei neuen Freischaltungen und einen Meldungs-Verlauf.
 Ab Version 4.2 hält ein automatischer Nachschub die Ersatzteile im Lager auf dem gewünschten Stand.
+Ab Version 4.3 gibt es einen Sandkasten (alles frei, 100 Mio.) und fünf Szenarien mit Ziel und Frist im Hauptmenü.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

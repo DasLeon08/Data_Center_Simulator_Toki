@@ -1,7 +1,7 @@
 // Title screen, save slots, co-op, new game, pause menu and settings.
-import { SaveError, type NewGameOpts } from '@dcs/shared';
+import { SCENARIOS, SaveError, type NewGameOpts } from '@dcs/shared';
 import { audio } from '../audio';
-import { btn, fmtDur, fmtMoney, h } from '../dom';
+import { btn, fmtDur, fmtGameDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
 import { saveSettings, settings, type Zoom } from '../settings';
 import { SLOTS, deleteSlot, exportSave, importSave, listSlots, readSlot, writeSlot, type SlotInfo } from '../storage';
@@ -40,6 +40,7 @@ export function openMainMenu(ui: UI) {
       grid.append(
         mbtn('career', t('menu.newCareer'), t('menu.newCareerSub'), () => start('career'), 'career', last < 0),
         mbtn('build', t('menu.newEndless'), t('menu.newEndlessSub'), () => start('endless'), 'endless'),
+        mbtn('medal', t('menu.scenarios'), t('menu.scenariosSub'), () => openScenarios(ui), 'scenarios'),
         mbtn('folder', t('menu.slots'), slots.some((x) => x) ? t('menu.slotsUsed', { n: slots.filter((x) => x).length, m: SLOTS }) : t('menu.slotsSub'), () => openSlots(ui), 'slots'),
         mbtn('team', t('menu.coop'), t('menu.coopSub'), () => openCoop(ui), 'coop'),
         mbtn('book', t('menu.tutorial'), t('menu.tutorialSub'), () => app.startTutorial(), 'tutorial'),
@@ -118,6 +119,7 @@ function openNewGame(ui: UI, slot: number, mode: 'career' | 'endless', back: () 
   let name = t('menu.dcName', { n: slot + 1 });
   let diff = 2;
   let capital = 20000;
+  let sandbox = false;
   ui.show({
     id: 'newgame', title: t(mode === 'career' ? 'menu.newCareer' : 'menu.newEndless'), icon: mode === 'career' ? 'career' : 'build', sticky: true, cls: 'menu', back,
     render: (body) => {
@@ -125,16 +127,58 @@ function openNewGame(ui: UI, slot: number, mode: 'career' | 'endless', back: () 
       body.appendChild(h('div', { class: 'col' },
         h('p', { class: 'dim' }, t(mode === 'career' ? 'menu.careerInfo' : 'menu.endlessInfo')),
         h('div', { class: 'field' }, h('label', null, t('menu.name') + ' · ' + t('menu.slot', { n: slot + 1 })), inp),
-        h('div', { class: 'field' }, h('label', null, t('menu.diff')), seg(diff, (mode === 'endless' ? [0, 1, 2, 3] : [1, 2, 3]).map((d) => [d, t('menu.diff.' + d)] as [number, string]), (v) => { diff = v; ui.renderNow(); }), h('span', { class: 'small dim' }, t('menu.diffd.' + diff))),
-        mode === 'endless' ? h('div', { class: 'field' }, h('label', null, t('menu.capital')), seg(capital, [[5000, '5’000'], [20000, '20’000'], [100000, '100’000'], [1000000, '1 Mio.']], (v) => { capital = v; ui.renderNow(); })) : null,
+        sandbox ? null : h('div', { class: 'field' }, h('label', null, t('menu.diff')), seg(diff, (mode === 'endless' ? [0, 1, 2, 3] : [1, 2, 3]).map((d) => [d, t('menu.diff.' + d)] as [number, string]), (v) => { diff = v; ui.renderNow(); }), h('span', { class: 'small dim' }, t('menu.diffd.' + diff))),
+        mode === 'endless' ? h('div', { class: 'field' }, h('label', null, t('menu.kind')), seg(sandbox ? 1 : 0, [[0, t('menu.kindNormal')], [1, t('menu.kindSandbox')]], (v) => { sandbox = v === 1; ui.renderNow(); }), h('span', { class: 'small dim' }, t(sandbox ? 'menu.sandboxd' : 'menu.normald'))) : null,
+        mode === 'endless' && !sandbox ? h('div', { class: 'field' }, h('label', null, t('menu.capital')), seg(capital, [[5000, '5’000'], [20000, '20’000'], [100000, '100’000'], [1000000, '1 Mio.']], (v) => { capital = v; ui.renderNow(); })) : null,
         h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }), btn([icon('play'), t('menu.start')], () => {
-          const opts: NewGameOpts = mode === 'career' ? { mode, diff } : { mode, diff, capital };
+          const opts: NewGameOpts = mode === 'career' ? { mode, diff } : sandbox ? { mode, sandbox: true } : { mode, diff, capital };
           ui.game.app.newGame(slot, opts, name.trim() || t('menu.dcName', { n: slot + 1 }));
           if (!settings.tutorialSeen) ui.game.tutorial?.offer();
         }, { cls: 'good', id: 'start' })),
       ));
     },
   });
+}
+
+/** Scenarios: a fixed start, one goal, a deadline; the best time of each is kept on this device. */
+function openScenarios(ui: UI) {
+  const back = () => openMainMenu(ui);
+  ui.show({
+    id: 'scenarios', title: t('menu.scenarios'), icon: 'medal', sticky: true, cls: 'menu', back,
+    render: (body) => {
+      const best = scenarioBest();
+      body.appendChild(h('p', { class: 'dim' }, t('sc.intro')));
+      const list = h('div', { class: 'cards' });
+      for (const d of SCENARIOS) {
+        const b = best[d.id];
+        list.appendChild(h('div', { class: 'card' + (b ? ' sel' : ''), 'data-id': 'sc-' + d.id },
+          h('div', { class: 'row spread' }, h('h4', null, t('sc.name.' + d.id)), b ? h('span', { class: 'tag good' }, '✓ ' + fmtGameDur(b)) : null),
+          h('span', { class: 'small' }, t('sc.d.' + d.id)),
+          h('div', { class: 'kv' }, h('span', null, t('sc.goal')), h('span', null, t('sc.goal.' + d.id, { n: d.need })),
+            h('span', null, t('sc.time')), h('span', null, t('sc.days', { n: d.days })), h('span', null, t('menu.capital')), h('span', null, fmtMoney(d.capital))),
+          h('div', { class: 'row right' }, btn([icon('play'), t('menu.start')], () => {
+            const free = listSlots().findIndex((x) => !x);
+            if (free < 0) { openSlots(ui, t('menu.noFreeSlot')); return; }
+            ui.game.app.newGame(free, { mode: 'endless', scenario: d.id }, t('sc.name.' + d.id));
+          }, { cls: 'good small', id: 'sc-start-' + d.id }))));
+      }
+      body.appendChild(list);
+      body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' })));
+    },
+  });
+}
+
+const SC_KEY = 'dcs.scenarios';
+/** Best times (game minutes) of the scenarios finished on this device. */
+export function scenarioBest(): Record<string, number> {
+  try { return JSON.parse(localStorage.getItem(SC_KEY) ?? '{}') ?? {}; } catch { return {}; }
+}
+export function scenarioRecord(id: string, minutes: number): boolean {
+  const b = scenarioBest();
+  if (b[id] && b[id] <= minutes) return false;
+  b[id] = minutes;
+  try { localStorage.setItem(SC_KEY, JSON.stringify(b)); } catch { /* full or blocked: the record is just not kept */ }
+  return true;
 }
 
 export function openPause(ui: UI) {

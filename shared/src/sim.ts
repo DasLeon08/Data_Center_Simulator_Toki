@@ -4,6 +4,7 @@ import { CHALLENGES, chalProgress, challengesOpen } from './challenges';
 import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } from './market';
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
+import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
@@ -107,6 +108,7 @@ export function newGame(o: NewGameOpts): SimState {
   } else {
     for (let i = 0; i < 2; i++) { const id = 'o' + s.nid++; s.offers[id] = makeOffer(s, id, { svc: 'web', tier: 1 }); }
   }
+  if (o.mode === 'endless' && (o.scenario || o.sandbox)) applyStart(s, o.scenario, o.sandbox);
   return s;
 }
 
@@ -161,7 +163,8 @@ export class Sim {
     this.emit(at ? { e: 'sfx', id, x: at.x, z: at.z } : { e: 'sfx', id });
   }
   private ach(id: (typeof ACHIEVEMENTS)[number]) {
-    if (this.s.ach.includes(id)) return;
+    // The sandbox starts with everything: achievements would be a gift there.
+    if (this.s.sandbox || this.s.ach.includes(id)) return;
     this.s.ach.push(id);
     this.emit({ e: 'ach', id });
   }
@@ -2859,6 +2862,12 @@ export class Sim {
     // A new title for the company when the reputation reaches the next step.
     const title = titleOf(s.rep);
     if (title > s.company.title) { s.company.title = title; if (title > 0) this.toast('t.newTitle', 'good', { k: title }); }
+    // A scenario ends when its goal is reached, or at its deadline.
+    const sc = s.scenario;
+    if (sc && !sc.done && !sc.failed) {
+      if (scenarioProgress(s)?.done) { sc.done = true; this.toast('t.scDone', 'good', { k: sc.id }); this.sfx('good'); this.emit({ e: 'scenario', done: true, id: sc.id, time: Math.round(s.time - (sc.until - SCENARIO_BY_ID[sc.id].days * C.DAY)) }); this.emit({ e: 'save' }); }
+      else if (s.time >= sc.until) { sc.failed = true; this.toast('t.scFail', 'bad', { k: sc.id }); this.emit({ e: 'scenario', done: false, id: sc.id, time: 0 }); this.emit({ e: 'save' }); }
+    }
     if (s.rep >= 50) this.ach('rep-50');
     if (s.rep >= 90) this.ach('rep-90');
     if (s.money >= 1e6) this.ach('millionaire');

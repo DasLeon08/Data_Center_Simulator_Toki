@@ -16,3 +16,4 @@ export * from './daily';
 export * from './spot';
 export * from './quantum';
 export * from './stories';
+export * from './scenarios';

@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ACHIEVEMENT_INFO, AI_VERSIONS, CHALLENGES, OS_LIST, PART_LIST, RESEARCH, ROOMS, SERVICES, SITE_IDS, STAFF, STAGES, STORIES, TITLES } from '../shared/src/index';
+import { ACHIEVEMENT_INFO, AI_VERSIONS, CHALLENGES, OS_LIST, PART_LIST, RESEARCH, ROOMS, SCENARIOS, SERVICES, SITE_IDS, STAFF, STAGES, STORIES, TITLES } from '../shared/src/index';
 import { de } from '../client/src/lang/de';
 import { en } from '../client/src/lang/en';
 
@@ -131,6 +131,7 @@ describe('translations', () => {
     for (const k of ['sign', 'plants', 'logo', 'lights']) need.push('deco.' + k);
     // The handbook's topics are listed in client/src/ui/help.ts.
     for (const m of read('client/src/ui/help.ts').matchAll(/\{ id: '(\w+)', open:/g)) need.push('hl.' + m[1], 'hld.' + m[1]);
+    for (const d of SCENARIOS) need.push('sc.name.' + d.id, 'sc.d.' + d.id, 'sc.goal.' + d.id);
     expect(need.length).toBeGreaterThan(100);
     expect(need.filter((k) => !(k in E) || !(k in D))).toEqual([]);
   });

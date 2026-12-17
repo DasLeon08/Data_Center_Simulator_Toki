@@ -1,5 +1,5 @@
 // The HTML layer above the picture of the world: HUD, toasts and one modal panel at a time.
-import { btn, clear, h } from '../dom';
+import { btn, clear, fmtGameDur, h } from '../dom';
 import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
@@ -141,6 +141,19 @@ export class UI {
   openBench(serverId?: string) { openBench(this, serverId); }
   openShelf() { openShelf(this); }
   openTravel() { openTravel(this); }
+  /** The end of a scenario: reached or not, and what next. */
+  openScenarioEnd(id: string, done: boolean, minutes: number, best: boolean) {
+    this.show({
+      id: 'scenario-end', title: t(done ? 'sc.won' : 'sc.lost'), icon: done ? 'medal' : 'warn',
+      render: (body) => {
+        body.appendChild(h('h3', null, t('sc.name.' + id)));
+        body.appendChild(h('p', null, done ? t('sc.wonText', { t: fmtGameDur(minutes) }) + (best ? ' ' + t('sc.best') : '') : t('sc.lostText')));
+        body.appendChild(h('div', { class: 'row right' },
+          btn(t('sc.goOn'), () => this.close(), { id: 'sc-go-on' }),
+          btn(t('sc.menu'), () => { this.close(); if (this.game.net) this.game.net.leave(); else this.game.app.quit(); }, { cls: 'primary', id: 'sc-menu' })));
+      },
+    });
+  }
   openOffline(r: OfflineReport) { openOffline(this, r); }
   openMgmt(tab?: MgmtTab, atTerminal = false) { openMgmt(this, tab, atTerminal); }
   openDevice(d: DeviceRef) { openDevice(this, d); }

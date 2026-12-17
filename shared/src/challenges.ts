@@ -31,6 +31,8 @@ export const CHALLENGES: Challenge[] = [
 
 /** Challenges count in endless mode, and in the career from stage 12 on. */
 export function challengesOpen(s: SimState): boolean {
+  // Not in the sandbox (everything is free there) and not in scenarios (rewards would skew the race).
+  if (s.sandbox || s.scenario) return false;
   return s.mode === 'endless' || (s.mode === 'career' && s.stage >= C.CHAL_STAGE);
 }
 

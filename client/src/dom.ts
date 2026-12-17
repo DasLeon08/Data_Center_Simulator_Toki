@@ -1,4 +1,5 @@
 // Tiny helpers for building the HTML interface.
+import { t } from './i18n';
 export type Child = Node | string | number | null | undefined | false | Child[];
 
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props?: Record<string, unknown> | null, ...children: Child[]): HTMLElementTagNameMap[K] {
@@ -84,6 +85,12 @@ export function fmtClock(min: number): { day: number; hm: string } {
   const day = Math.floor(min / 1440) + 1;
   const m = Math.floor(min % 1440);
   return { day, hm: String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') };
+}
+/** A span of game time (minutes) in days, hours and minutes: «2 Tage 5 h», «3 h 20 min». */
+export function fmtGameDur(min: number): string {
+  const m = Math.max(0, Math.round(min)), d = Math.floor(m / 1440), hr = Math.floor((m % 1440) / 60);
+  if (d > 0) return t(d === 1 ? 'gd.day' : 'gd.days', { n: d }) + (hr ? ' ' + hr + ' h' : '');
+  return hr > 0 ? hr + ' h ' + (m % 60) + ' min' : (m % 60) + ' min';
 }
 export function fmtDur(sec: number): string {
   const s = Math.max(0, Math.round(sec));
