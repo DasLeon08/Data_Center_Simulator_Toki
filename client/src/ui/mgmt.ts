@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  CHALLENGES, chalProgress, challengesOpen, rackDef, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
+  CHALLENGES, STAFF, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
@@ -17,7 +17,7 @@ import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
 import type { UI } from './ui';
 
-export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'quantum' | 'money' | 'stats' | 'career' | 'chal' | 'team';
+export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'quantum' | 'staff' | 'money' | 'stats' | 'career' | 'chal' | 'team';
 /** Colours of the finance chart: checked as a pair for colour-blind readers and for contrast on the dark display. */
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
@@ -29,7 +29,7 @@ export function goalText(g: Goal): string {
   return t('goal.' + g.k);
 }
 /** Icon of each page of the tablet. */
-export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', quantum: 'atom', money: 'chart', stats: 'stats', career: 'career', chal: 'medal', team: 'team' };
+export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', quantum: 'atom', staff: 'badge', money: 'chart', stats: 'stats', career: 'career', chal: 'medal', team: 'team' };
 
 /** The pages this game has, in the order of their number keys. */
 export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
@@ -39,6 +39,7 @@ export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
   if (s.research.done.includes('robots') || Object.keys(s.robots).length) tabs.push('robots');
   if (s.research.done.includes('gpu') || s.ai.ver > 0) tabs.push('ai');
   if (s.research.done.includes('quantum') || Object.keys(s.qpus).length) tabs.push('quantum');
+  if (s.rooms.office?.owned) tabs.push('staff');
   tabs.push('money');
   if (s.mode !== 'tutorial') tabs.push('stats');
   if (s.mode === 'career') tabs.push('career');
@@ -94,6 +95,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       else if (tab === 'stats') stats(body, s);
       else if (tab === 'ai') aiTab(body, s, send);
       else if (tab === 'quantum') quantumTab(body, s, send);
+      else if (tab === 'staff') staffTab(body, s, send);
       else if (tab === 'money') money(body, s, send);
       else if (tab === 'career') career(body, s);
       else if (tab === 'chal') challenges(body, s);
@@ -320,7 +322,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     usedMarket(list, s, send);
     const lines = Object.entries(cart);
     const sum = lines.reduce((a, [p, n]) => a + partPrice(s, p) * n, 0);
-    const ship = lines.length ? (express ? Math.max(60, Math.round(sum * 0.12)) : C.SHIPPING) : 0;
+    const ship = lines.length ? (express ? Math.max(60, Math.round(sum * 0.12)) : shipping(s)) : 0;
     const total = sum + ship;
     const cartEl = h('div', { class: 'shop-cart' },
       h('b', null, t('shop.cart')),
@@ -405,7 +407,11 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       const racks = Object.values(s.racks).filter((k) => k.room === def.id).length;
       const free = def.slots.findIndex((_, i) => slotFree(s, rackId(def.id, i)));
       const card = h('div', { class: 'card' + (rs.owned ? '' : ' off') }, h('div', { class: 'row spread' }, h('h4', null, t('room.' + def.id)), h('span', { class: 'small dim' }, t('mg.rent', { n: fmtMoney(def.rent) }))));
-      if (rs.owned) {
+      if (rs.owned && def.office) {
+        const team = STAFF.filter((r) => s.staff[r.id]).length;
+        card.append(h('div', { class: 'kv' }, h('span', null, t('mg.tab.staff')), h('span', null, team + ' / ' + STAFF.length)),
+          h('div', { class: 'row right' }, btn(t('mg.tab.staff') + ' …', () => { tab = 'staff'; ui.renderNow(); }, { cls: 'small', id: 'office-team' })));
+      } else if (rs.owned) {
         card.append(
           h('div', { class: 'kv' }, h('span', null, 'Racks'), h('span', null, racks + ' / ' + def.slots.length), h('span', null, t('mg.cooling')), h('span', null, t('dev.level') + ' ' + rs.cool + ' / ' + def.maxCool + ' · ' + fmtWatts(COOL_LEVELS[rs.cool].cap))),
           h('div', { class: 'row right' },
@@ -414,7 +420,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       } else {
         const site2 = !def.campus || !!s.rooms.dc2?.owned, ok = roomUnlocked(s, def.id) && site2;
         if (def.campus) card.append(h('span', { class: 'small' }, t('mg.campusInfo')));
-        card.append(h('span', { class: 'small dim' }, t('mg.roomInfo', { n: def.slots.length })),
+        card.append(h('span', { class: 'small dim' }, def.office ? t('mg.officeInfo') : t('mg.roomInfo', { n: def.slots.length })),
           h('div', { class: 'row right' }, ok ? null : h('span', { class: 'small warn grow' }, t(site2 ? 'r.need_stage' : 'r.need_site2')), btn(t('mg.buyRoom', { n: fmtMoney(def.price) }), () => send({ c: 'buyRoom', room: def.id }), { cls: 'small primary', disabled: !ok || def.price > s.money, id: 'room-' + def.id })));
       }
       cards.appendChild(card);
@@ -670,6 +676,24 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   // ------------------------------------------------------------------ finances
 
+  /** The team in the office: who works there, what they do, what they cost. */
+  function staffTab(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    const wages = STAFF.reduce((a, r) => a + (s.staff[r.id] ? r.wage : 0), 0);
+    body.appendChild(h('p', { class: 'small dim' }, t('staff.help', { n: fmtMoney(wages) })));
+    const cards = h('div', { class: 'cards' });
+    for (const r of STAFF) {
+      const on = s.staff[r.id];
+      cards.appendChild(h('div', { class: 'card' + (on ? ' sel' : ''), 'data-id': 'staff-' + r.id },
+        h('div', { class: 'row spread' }, h('h4', null, t('staff.' + r.id)), h('span', { class: 'small ' + (on ? 'good' : 'dim') }, on ? t('staff.name.' + r.id) : t('staff.free'))),
+        h('span', { class: 'small' }, t('staffd.' + r.id)),
+        h('div', { class: 'kv' }, h('span', null, t('staff.wage')), h('span', null, t('staff.perDay', { n: fmtMoney(r.wage) }))),
+        h('div', { class: 'row right' }, on ? btn(t('staff.fire'), () => send({ c: 'hire', role: r.id, on: false }), { cls: 'small ghost', id: 'fire-' + r.id })
+          : btn(t('staff.hire'), () => send({ c: 'hire', role: r.id, on: true }), { cls: 'small primary', id: 'hire-' + r.id }))));
+    }
+    body.appendChild(cards);
+    body.appendChild(h('p', { class: 'small dim' }, t('staff.coffee', { m: Math.round((C.COFFEE_SPEED - 1) * 100), t: Math.round(C.COFFEE_TIME / 60) })));
+  }
+
   /** Quantum computers: buy, watch them cool down, take on the institutes' jobs. */
   function quantumTab(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
     body.appendChild(h('p', { class: 'small dim' }, t('q.help', { a: C.QPU_TEMP_OK })));
@@ -749,9 +773,9 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     if (spotOpen(s)) body.appendChild(spotCard(s, send));
     const row = (label: string, a: number, b: number, sign = -1) => h('tr', null, h('td', null, label), h('td', { class: 'num ' + (sign > 0 ? 'good' : '') }, (sign > 0 ? '+' : '−') + fmtNum(Math.abs(a))), h('td', { class: 'num dim' }, (sign > 0 ? '+' : '−') + fmtNum(Math.abs(b))));
     const L = s.ledger, P = s.ledgerPrev;
-    const net = (l: typeof L) => l.inc - l.power - l.rent - l.fees - l.pen - l.buy;
+    const net = (l: typeof L) => l.inc - l.power - l.rent - l.fees - l.pen - (l.wage ?? 0) - l.buy;
     // Today's income and costs as bars on one scale; the white mark is yesterday's value. The table below has the exact figures.
-    const cats: [string, number, number, boolean][] = [[t('fin.inc'), L.inc, P.inc, true], [t('fin.power'), L.power, P.power, false], [t('fin.rent'), L.rent, P.rent, false], [t('fin.fees'), L.fees, P.fees, false], [t('fin.pen'), L.pen, P.pen, false], [t('fin.buy'), L.buy, P.buy, false]];
+    const cats: [string, number, number, boolean][] = [[t('fin.inc'), L.inc, P.inc, true], [t('fin.power'), L.power, P.power, false], [t('fin.rent'), L.rent, P.rent, false], [t('fin.fees'), L.fees, P.fees, false], ...(L.wage || P.wage ? [[t('fin.wage'), L.wage, P.wage ?? 0, false] as [string, number, number, boolean]] : []), [t('fin.pen'), L.pen, P.pen, false], [t('fin.buy'), L.buy, P.buy, false]];
     const top = Math.max(1, ...cats.flatMap((c) => [c[1], c[2]]));
     const pct = (v: number) => Math.round((Math.max(0, v) / top) * 1000) / 10;
     body.appendChild(h('h3', null, t('fin.chart')));
@@ -765,7 +789,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(h('div', { class: 'gap' }));
     body.appendChild(h('table', { class: 't' },
       h('tr', null, h('th', null, ''), h('th', { class: 'num' }, t('fin.today')), h('th', { class: 'num' }, t('fin.yesterday'))),
-      row(t('fin.inc'), L.inc, P.inc, 1), row(t('fin.power'), L.power, P.power), row(t('fin.rent'), L.rent, P.rent), row(t('fin.fees'), L.fees, P.fees), row(t('fin.pen'), L.pen, P.pen),
+      row(t('fin.inc'), L.inc, P.inc, 1), row(t('fin.power'), L.power, P.power), row(t('fin.rent'), L.rent, P.rent), row(t('fin.fees'), L.fees, P.fees), ...(L.wage || P.wage ? [row(t('fin.wage'), L.wage, P.wage ?? 0)] : []), row(t('fin.pen'), L.pen, P.pen),
       h('tr', { class: 'sub' }, h('td', null, t('fin.op')), h('td', { class: 'num' }, fmtNum(dayProfit(L))), h('td', { class: 'num dim', 'data-id': 'op-prev' }, fmtNum(dayProfit(P)))),
       row(t('fin.buy'), L.buy, P.buy),
       h('tr', null, h('td', null, h('b', null, t('fin.net'))), h('td', { class: 'num ' + (net(L) < 0 ? 'bad' : 'good') }, h('b', null, fmtNum(net(L)))), h('td', { class: 'num dim' }, fmtNum(net(P))))));

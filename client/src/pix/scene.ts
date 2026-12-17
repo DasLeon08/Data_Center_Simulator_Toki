@@ -1,11 +1,12 @@
 // The part of the world that stands still: floors, walls, doors, signs and the furniture of the first room.
 // It is painted once into a large picture and only painted again when a room is bought or the language changes.
-import { COOL_LEVELS, DOORS, FIX, ROOM, ROOMS, SITES, UPS_LEVELS, face, type Box, type DoorDef, type RoomDef, type SimState, type SiteId } from '@dcs/shared';
+import { COOL_LEVELS, DOORS, FIX, OFFICE, ROOM, ROOMS, SITES, STAFF, UPS_LEVELS, face, type Box, type DoorDef, type RoomDef, type SimState, type SiteId } from '@dcs/shared';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { R, frame, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
-import { BENCH, FIBER, OX, OY, ROUTER, S, SHELF, TERMINAL, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, coolerRect, dockRect, doorsOn, exitRect, lamps, northSegs, onFloor, rackRows, sidesOf, upsRect, upsSpot, wx, wy } from './geo';
-import { LED, PAL, roomColor } from './pal';
+import { BENCH, FIBER, OX, OY, ROUTER, S, SHELF, TERMINAL, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, boxRect, coolerRect, dockRect, doorsOn, exitRect, lamps, northSegs, onFloor, rackRows, sidesOf, upsRect, upsSpot, wx, wy } from './geo';
+import { LED, PAL, STAFF_COLORS, STAFF_VEST, roomColor } from './pal';
+import { TECH_H, technician } from './sprites';
 
 /** Something that stands on the floor and can hide a player behind it. It is painted in order with the moving things. */
 export interface Prop { sortY: number; draw: (g: G, s: SimState, now: number) => void }
@@ -17,6 +18,7 @@ function floor(g: G, r: RoomDef, rnd: () => number) {
   const dark = r.id === 'closet';
   const [f1, f2, hi1, hi2, grout] = dark ? [PAL.dark1, PAL.dark2, PAL.darkHi1, PAL.darkHi2, PAL.darkGrout]
     : r.campus ? [PAL.camp1, PAL.camp2, PAL.campHi1, PAL.campHi2, PAL.campGrout]
+      : r.office ? [PAL.wood1, PAL.wood2, PAL.woodHi1, PAL.woodHi2, PAL.woodGrout]
       : [PAL.floor1, PAL.floor2, PAL.floorHi1, PAL.floorHi2, PAL.grout];
   const X0 = wx(r.x0), Y0 = wy(r.z0), X1 = wx(r.x1), Y1 = wy(r.z1);
   const pools = lamps(r).map(([x, z]) => [wx(x), wy(z)]);
@@ -113,6 +115,7 @@ export class Scene {
     for (const d of DOORS) if (owned(d.a) || owned(d.b)) this.door(g, d, owned);
     for (const r of rooms) this.signs(g, r);
     if (owned('closet')) this.closet(g, s);
+    if (owned('office')) this.office(g);
     if (owned('dc2')) { this.site2(g, s); this.exitSign(g, 'hq'); }
     if (s.research.done.includes('robots') || Object.keys(s.robots).length) {
       this.dock(g, 'hq');
@@ -287,6 +290,49 @@ export class Scene {
   }
 
   /** Workbench, shop terminal, uplink cabinet, the place of the UPS and the delivery door. */
+  /** The office: four desks for the team, and a break room with a rug, a sofa, a plant and the coffee bar. */
+  private office(g: G) {
+    // The rug of the break room, painted on the floor.
+    const rx = wx(23.9), ry = wy(5.4), rw = wx(27.4) - rx, rh = wy(6.95) - ry;
+    R(g, '#3b4a5e', rx, ry, rw, rh); R(g, '#4a5b72', rx + 2, ry + 2, rw - 4, rh - 4); R(g, '#3b4a5e', rx + 5, ry + 5, rw - 10, rh - 10);
+    OFFICE.desks.forEach((d, i) => {
+      const r = boxRect(d, 12), role = STAFF[i].id;
+      this.props.push({ sortY: r.y + r.h, draw: (g2, st, now) => {
+        // The person stands behind the desk, facing the room.
+        if (st.staff?.[role]) technician(g2, wx(d.x) + 2, wy(d.z - 0.55) - TECH_H + 3, 'down', 0, STAFF_COLORS[role], STAFF_VEST[role]);
+        R(g2, 'rgba(0,0,0,0.28)', r.x, r.y + r.h - 1, r.w, 2);
+        R(g2, '#8b5e34', r.x, r.y, r.w, r.h - 12); R(g2, '#a6743f', r.x, r.y, r.w, 1);
+        R(g2, '#6b4524', r.x, r.y + r.h - 12, r.w, 10); R(g2, '#56371c', r.x + 3, r.y + r.h - 10, r.w - 6, 7);
+        // Monitor and keyboard; the screen glows while someone works there.
+        const on = !!st.staff?.[role], glow = on ? (Math.floor(now * 1.5 + i) % 3 === 0 ? '#60a5fa' : '#3b82f6') : '#1b2129';
+        // The monitor stands on the left half of the desk, so the person beside it stays visible.
+        const mx = r.x + Math.round(r.w / 2) - 20;
+        R(g2, '#14181d', mx, r.y - 9, 16, 11); R(g2, glow, mx + 1, r.y - 8, 14, 8); R(g2, '#14181d', mx + 7, r.y + 2, 2, 2);
+        R(g2, '#d1d5db', mx + 2, r.y + 5, 12, 2); R(g2, '#f5f5f4', r.x + r.w - 14, r.y + 4, 8, 5); R(g2, '#cbd5e1', r.x + r.w - 13, r.y + 5, 6, 1);
+      } });
+    });
+    const c = boxRect(OFFICE.coffee, 16);
+    this.props.push({ sortY: c.y + c.h, draw: (g2, _st, now) => {
+      R(g2, 'rgba(0,0,0,0.28)', c.x, c.y + c.h - 1, c.w, 2);
+      R(g2, '#9ca3af', c.x, c.y + 12, c.w, c.h - 12); R(g2, '#d1d5db', c.x, c.y + 12, c.w, 2); R(g2, '#6b7280', c.x + 2, c.y + 18, c.w - 4, c.h - 22);
+      // The coffee machine with its lamp, and a few mugs.
+      R(g2, '#1f2937', c.x + 4, c.y, 16, 14); R(g2, '#374151', c.x + 4, c.y, 16, 1); R(g2, Math.floor(now * 2) % 2 ? '#ef4444' : '#7f1d1d', c.x + 16, c.y + 3, 2, 2);
+      R(g2, '#0b0d0f', c.x + 8, c.y + 8, 6, 4); R(g2, '#f5f5f4', c.x + 9, c.y + 10, 4, 3);
+      for (let i = 0; i < 3; i++) { R(g2, ['#f87171', '#60a5fa', '#facc15'][i], c.x + 26 + i * 6, c.y + 9, 4, 4); R(g2, '#78350f', c.x + 27 + i * 6, c.y + 10, 2, 1); }
+    } });
+    const so = boxRect(OFFICE.sofa, 12);
+    this.props.push({ sortY: so.y + so.h, draw: (g2) => {
+      R(g2, 'rgba(0,0,0,0.28)', so.x, so.y + so.h - 1, so.w, 2);
+      R(g2, '#1e3a8a', so.x, so.y, so.w, 10); R(g2, '#2563eb', so.x + 3, so.y + 9, so.w - 6, so.h - 13); R(g2, '#1e40af', so.x, so.y + 8, 4, so.h - 10); R(g2, '#1e40af', so.x + so.w - 4, so.y + 8, 4, so.h - 10);
+      R(g2, '#3b82f6', so.x + 4, so.y + 9, so.w / 2 - 5, 1); R(g2, '#3b82f6', so.x + so.w / 2 + 1, so.y + 9, so.w / 2 - 5, 1);
+    } });
+    const pl = boxRect(OFFICE.plant, 18);
+    this.props.push({ sortY: pl.y + pl.h, draw: (g2) => {
+      R(g2, '#7c2d12', pl.x + 3, pl.y + 14, pl.w - 6, pl.h - 14); R(g2, '#9a3412', pl.x + 3, pl.y + 14, pl.w - 6, 1);
+      R(g2, '#15803d', pl.x + 2, pl.y + 4, pl.w - 4, 11); R(g2, '#22c55e', pl.x + 4, pl.y, pl.w - 8, 8); R(g2, '#16a34a', pl.x, pl.y + 8, 4, 4); R(g2, '#16a34a', pl.x + pl.w - 4, pl.y + 6, 4, 4);
+    } });
+  }
+
   private closet(g: G, s: SimState) {
     // Roller shutter of the delivery ramp.
     const rd = FIX.rampDoor, sx = wx(0) - H, sy = wy(rd.from), sh = wy(rd.to) - sy;

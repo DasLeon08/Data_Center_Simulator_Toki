@@ -1,5 +1,5 @@
 // Turns "what am I looking at" and "what am I carrying" into the context actions on E, F, Q and R.
-import { C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
+import { C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, STAFF, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
 import { fmtMoney } from './dom';
 import type { Game } from './game';
 import { t } from './i18n';
@@ -236,6 +236,22 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       title = t('q.name');
       sub = q ? qpuStatus(s, q) : '';
       actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openMgmt('quantum') });
+      if (hold) dropAction();
+      break;
+    }
+    case 'coffee': {
+      title = t('o.coffee');
+      const left = (s.players[game.session!.me]?.coffee ?? 0) - s.time;
+      sub = left > 0 ? t('o.coffeeLeft', { t: Math.ceil(left / 60) }) : t('o.coffeeHelp');
+      if (!hold) actions.push({ slot: 'E', label: t('a.coffee'), run: () => send({ c: 'coffee' }) });
+      else dropAction();
+      break;
+    }
+    case 'desk': {
+      const role = STAFF[tg.i].id;
+      title = t('staff.' + role);
+      sub = s.staff[role] ? t('staff.name.' + role) + ' · ' + t('staff.working') : t('staff.free');
+      actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openMgmt('staff') });
       if (hold) dropAction();
       break;
     }

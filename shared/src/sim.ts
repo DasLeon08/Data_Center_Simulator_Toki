@@ -1,23 +1,23 @@
 // The authoritative simulation. It runs unchanged in the browser (solo) and on the server (co-op).
 import { aiFit, canInstall, liveGpus, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
 import { CHALLENGES, chalProgress, challengesOpen } from './challenges';
-import { fairNow, listingPrice, listingTime, makeFair, partPrice } from './market';
+import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } from './market';
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
-import { AI_SERVICES, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
+import { AI_SERVICES, STAFF, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, sunFactor } from './energy';
 import { makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
 import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
-import { FIX, FIX2, RACK, ROOM, ROOMS, SITES, SITE_IDS, WORLD_X, WORLD_Z, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteOf, unitsOf, type Vec3 } from './world';
+import { FIX, FIX2, OFFICE, RACK, ROOM, ROOMS, SITES, SITE_IDS, WORLD_X, WORLD_Z, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length < 64;
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const r2 = (v: number) => Math.round(v * 100) / 100;
-const emptyLedger = (day: number): Ledger => ({ day, inc: 0, power: 0, rent: 0, fees: 0, pen: 0, buy: 0 });
+const emptyLedger = (day: number): Ledger => ({ day, inc: 0, power: 0, rent: 0, fees: 0, pen: 0, buy: 0, wage: 0 });
 /** Parts a blueprint takes from the store, by part id. */
 export function planParts(p: Plan): Record<string, number> {
   const need: Record<string, number> = {};
@@ -79,6 +79,7 @@ export function newGame(o: NewGameOpts): SimState {
     spot: { on: false, mult: 1, cores: 0, gpus: 0, inc: 0, total: 0 },
     qpus: {},
     quantum: { offers: [], jobs: [], next: 60 },
+    staff: { tech: false, sales: false, buy: false, res: false },
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -598,6 +599,23 @@ export class Sim {
         Q.offers.splice(i, 1);
         return;
       }
+      case 'hire': {
+        const role = STAFF.find((x) => x.id === cmd.role);
+        if (!role) return 'bad_choice';
+        if (cmd.on && !s.rooms.office?.owned) return 'need_office';
+        s.staff[role.id] = !!cmd.on;
+        if (cmd.on) { this.toast('t.hired', 'good', { r: role.id }); this.sfx('good'); }
+        return;
+      }
+      case 'coffee': {
+        if (!s.rooms.office?.owned) return 'need_office';
+        const m = OFFICE.coffee;
+        if (!this.near(pl, { x: m.x, y: 0, z: m.z }, C.REACH + 0.6)) return 'too_far';
+        pl.coffee = s.time + C.COFFEE_TIME;
+        this.sfx('click', { x: m.x, y: 0, z: m.z });
+        this.toast('t.coffee', 'good', undefined, pl.id);
+        return;
+      }
       case 'spot': {
         if (!spotOpen(s)) return 'need_stage';
         s.spot.on = !!cmd.on;
@@ -803,7 +821,7 @@ export class Sim {
           parts[id] = Math.floor(n); cost += partPrice(s, id) * Math.floor(n); count += Math.floor(n);
         }
         if (!count || count > 200) return 'bad_order';
-        cost += cmd.express ? Math.max(60, Math.round(cost * 0.12)) : C.SHIPPING;
+        cost += cmd.express ? Math.max(60, Math.round(cost * 0.12)) : shipping(s);
         if (cost > s.money) return 'no_money';
         this.spend(cost, 'buy');
         const id = this.nid('d');
@@ -981,7 +999,7 @@ export class Sim {
         if (!room || !room.owned || room.coolBad === 0 || room.coolBad === 3) return 'nothing_to_repair';
         this.spend(C.REPAIR_COST, 'fees');
         if (room.coolBad === 1) { room.coolBad = 0; this.toast('t.coolServiced', 'good'); }
-        else { room.coolBad = 3; room.fix = C.REPAIR_TIME; this.toast('t.coolRepair', 'info', { t: C.REPAIR_TIME }); }
+        else { const fix = Math.round(C.REPAIR_TIME / (s.staff.tech ? C.TECH_FAST : 1)); room.coolBad = 3; room.fix = fix; this.toast('t.coolRepair', 'info', { t: fix }); }
         return;
       }
       case 'breaker': {
@@ -1324,7 +1342,7 @@ export class Sim {
   private stepResearch(dt: number) {
     const cur = this.s.research.cur;
     if (!cur) return;
-    cur.left -= dt;
+    cur.left -= dt * (this.s.staff.res ? C.RES_FAST : 1);
     if (cur.left > 0) return;
     this.s.research.done.push(cur.id);
     this.s.research.cur = null;
@@ -1351,7 +1369,7 @@ export class Sim {
         if (sv.auto && !sv.job) this.autoSetup(sv);
         const job = sv.job;
         if (job) {
-          job.left = r2(job.left - dt);
+          job.left = r2(job.left - dt * (this.s.staff.tech ? C.TECH_FAST : 1));
           if (job.left <= 0) {
             sv.job = null;
             if (job.k === 'raid') { sv.raid = job.v as Server['raid']; sv.lost = false; if (job.v !== 'single' && job.v !== 'raid0') this.ach('first-raid'); }
@@ -1687,6 +1705,9 @@ export class Sim {
     const site2 = hasSite2(s);
     const fiber = site2 ? (FIBER_LEVELS[s.infra.fiber]?.fee ?? 0) + (s.infra.fiber2 ? FIBER2.fee : 0) : 0;
     const robots = Object.keys(s.robots).length * C.ROBOT_FEE;
+    // The team's wages: per day, paid by the minute.
+    const wage = (STAFF.reduce((a, r) => a + (s.staff[r.id] ? r.wage : 0), 0) / C.DAY) * dt * f;
+    s.ledger.wage += wage; s.money = r2(s.money - wage);
     const fees = ((UPLINK_LEVELS[s.infra.uplink].fee + (s.infra.ddosSub ? C.DDOS_SUB_FEE : 0) + (s.security.sub ? C.SEC_FEE : 0) + fiber + robots) / C.DAY) * dt * f;
     s.ledger.power += power; s.ledger.rent += rent; s.ledger.fees += fees;
     s.money = r2(s.money - power - rent - fees);
@@ -2567,7 +2588,7 @@ export class Sim {
     for (const o of Object.values(s.offers)) if (s.time >= o.exp) delete s.offers[o.id];
     if (s.mode === 'tutorial' || s.time < s.nextOffer) return;
     const open = Object.values(s.offers).filter((o) => !o.renew).length;
-    const max = Math.min(7, 3 + Math.floor(s.rep / 25));
+    const max = Math.min(7, 3 + Math.floor(s.rep / 25)) + (s.staff.sales ? 1 : 0);
     if (open < max) { const id = this.nid('o'); s.offers[id] = makeOffer(s, id); if (open === 0) this.sfx('offer'); }
     s.nextOffer = Math.round(s.time + (open === 0 ? 15 : 40 + rnd(s) * 50));
   }

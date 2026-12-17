@@ -39,7 +39,7 @@ export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game' | 'gpu' | 'ma
 /** Services for the own AI: training it, and running it for its users (inference). */
 export type AiSvc = 'train' | 'infer';
 export type ServiceId = CustSvc | AiSvc;
-export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall' | 'campus';
+export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall' | 'campus' | 'office';
 /** The headquarters and the second data center in another city. */
 export type SiteId = 'hq' | 'dc2';
 export type Mode = 'career' | 'endless' | 'tutorial';
@@ -295,9 +295,14 @@ export interface Player {
   pitch: number;
   on: boolean;
   hold: { k: 'server' | 'item' | 'cable'; id: string } | null;
+  /** Game time until which a coffee makes this player walk faster. */
+  coffee?: number;
 }
 
-export interface Ledger { day: number; inc: number; power: number; rent: number; fees: number; pen: number; buy: number }
+/** The team in the office: a technician, a salesperson, a buyer and a researcher. */
+export type StaffRole = 'tech' | 'sales' | 'buy' | 'res';
+
+export interface Ledger { day: number; inc: number; power: number; rent: number; fees: number; pen: number; buy: number; /** Wages of the team. */ wage: number }
 
 export interface Stats {
   earned: number;
@@ -572,6 +577,8 @@ export interface SimState {
   /** Quantum computers by rack place, and the institutes' jobs. */
   qpus: Record<string, Qpu>;
   quantum: Quantum;
+  /** Who works in the office. */
+  staff: Record<StaffRole, boolean>;
   /** The last bill for time away (shown under finances). */
   offline: OfflineReport | null;
 }
@@ -598,6 +605,8 @@ export type Cmd =
   | { c: 'buyQpu'; room: RoomId; slot: number }
   | { c: 'qAccept'; id: string }
   | { c: 'qDecline'; id: string }
+  | { c: 'hire'; role: StaffRole; on: boolean }
+  | { c: 'coffee' }
   | { c: 'take'; part: string }
   | { c: 'rackInsert'; rack: string; u: number }
   | { c: 'cableStart'; dev: string; k: 'pwr' | 'net' }

@@ -301,11 +301,12 @@ export class Game {
     const q: Record<string, string | number> = { ...p };
     if (typeof q.room === 'string') q.room = t('room.' + q.room);
     if (key === 't.researchDone' && typeof q.r === 'string') q.r = t('res.' + q.r);
-    else if (typeof q.r === 'string' && !key.startsWith('t.robot')) q.r = rackLabel(q.r);
+    else if (typeof q.r === 'string' && !key.startsWith('t.robot') && key !== 't.hired') q.r = rackLabel(q.r);
     if (typeof q.p === 'string' && key.startsWith('t.robot')) q.p = t('rk.' + q.p);
     if (typeof q.n === 'number' && /^t\.(breach|lost|completed|cancelled|tenderDone|rushEnd|jobDone|jobLate|stolen|chalDone|marketSold|dailyDone|dailyAll|qDone|qLate)$/.test(key)) q.n = fmtMoney(q.n);
     if (typeof q.k === 'string' && key.startsWith('t.rush')) q.k = t('rush.' + q.k);
     if (typeof q.ch === 'string') q.ch = t('ch.' + q.ch);
+    if (key === 't.hired' && typeof q.r === 'string') q.r = t('staff.name.' + q.r) + ' (' + t('staff.' + q.r) + ')';
     if (typeof q.k === 'string' && key.startsWith('t.fair')) q.k = t('kind.' + q.k);
     if (key === 't.marketSold' && typeof q.p === 'string') q.p = partName(q.p);
     // With two sites, a message about power says which one it means.
@@ -366,7 +367,8 @@ export class Game {
       this.input.enabled = !busy;
       this.input.nav = !!this.rack;
       this.input.poll();
-      this.player.update(dt, this.input, this.colliders);
+      const coffee = (s.players[ses.me]?.coffee ?? 0) > s.time ? C.COFFEE_SPEED : 1;
+      this.player.update(dt, this.input, this.colliders, coffee);
       // Solo: time stands still while the pause menu or the settings are open.
       const paused = ses.status === 'local' && PAUSING.has(this.ui.open ?? '');
       if (!paused) ses.update(dt);

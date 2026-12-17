@@ -19,11 +19,14 @@ export function fairOff(s: SimState, id: string): number {
   return p.kind === f.kind ? C.FAIR_OFF_KIND : C.FAIR_OFF;
 }
 
-/** What a part costs in the shop now. */
+/** What a part costs in the shop now: the fair's discount, and the buyer's in the office. */
 export function partPrice(s: SimState, id: string): number {
   const p = PARTS[id];
-  return p ? Math.round(p.price * (1 - fairOff(s, id))) : 0;
+  return p ? Math.round(p.price * (1 - fairOff(s, id)) * (s.staff?.buy ? 1 - C.BUY_OFF : 1)) : 0;
 }
+
+/** Shipping of a standard order: free with a buyer in the office. */
+export const shipping = (s: SimState) => (s.staff?.buy ? 0 : C.SHIPPING);
 
 /** The next fair: a day's notice, six hours long. */
 export function makeFair(s: SimState): Fair {

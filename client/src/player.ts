@@ -18,11 +18,12 @@ export class PlayerCtl {
   walked = 0;
   private phase = 0;
 
-  update(dt: number, input: Input, colliders: Collider[]) {
+  /** `boost`: a coffee makes the walk faster. */
+  update(dt: number, input: Input, colliders: Collider[], boost = 1) {
     let mx = input.mx, my = input.my;
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
-    const speed = input.sprint ? 5.2 : 3.4;
+    const speed = (input.sprint ? 5.2 : 3.4) * boost;
     const ox = this.x, oz = this.z;
     // North is up on the screen, so "up" walks towards smaller z.
     [this.x, this.z] = resolve(this.x + mx * speed * dt, this.z, colliders);

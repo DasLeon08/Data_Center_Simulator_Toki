@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS } from './world';
 
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -112,6 +112,14 @@ const migrations: Record<number, Migration> = {
     s.quantum ??= { offers: [], jobs: [], next: (s.time ?? 0) + 60 };
     if (s.stats) s.stats.qjobs ??= 0;
   },
+  // Version 13 adds the office and the team.
+  12: (save) => {
+    const s = save.state;
+    s.staff ??= { tech: false, sales: false, buy: false, res: false };
+    if (s.ledger) s.ledger.wage ??= 0;
+    if (s.ledgerPrev) s.ledgerPrev.wage ??= 0;
+    if (s.rooms && typeof s.rooms === 'object') for (const r of ROOMS) s.rooms[r.id] ??= { id: r.id, owned: false, temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
+  },
 };
 
 export class SaveError extends Error {}
@@ -139,7 +147,7 @@ export function migrate(raw: unknown): SaveGame {
   if (!s.power?.hq || !s.power.dc2 || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
   if (!s.ai || typeof s.ai !== 'object' || typeof s.ai.ver !== 'number' || !s.ai.nodes) throw new SaveError('broken');
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
-  if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum) throw new SaveError('broken');
+  if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff) throw new SaveError('broken');
   if (!s.energy || typeof s.energy !== 'object' || (s.energy.tariff !== 'fix' && s.energy.tariff !== 'dyn')) throw new SaveError('broken');
   if (!s.hist || !Array.isArray(s.hist.h) || !Array.isArray(s.hist.d)) throw new SaveError('broken');
   if (!Array.isArray(s.events) || !s.tenders || typeof s.tenders !== 'object' || !s.security?.access) throw new SaveError('broken');

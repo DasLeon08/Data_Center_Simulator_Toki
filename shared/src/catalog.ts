@@ -1,5 +1,5 @@
 // Parts, infrastructure levels, operating systems and services.
-import type { AiSvc, CasePart, CpuPart, CustSvc, DiskPart, GpuPart, MbPart, NicPart, OsId, Part, PsuPart, RamPart, ServiceId, SwitchPart } from './types';
+import type { AiSvc, CasePart, CpuPart, CustSvc, DiskPart, GpuPart, MbPart, NicPart, OsId, Part, PsuPart, RamPart, ServiceId, StaffRole, SwitchPart } from './types';
 
 const P = <T extends Part>(p: T): T => p;
 
@@ -149,6 +149,13 @@ export const OS_LIST: { id: OsId; price: number; services: ServiceId[] }[] = [
 export const SERVICES: CustSvc[] = ['web', 'db', 'storage', 'backup', 'game', 'mail', 'stream', 'gpu'];
 /** Services for the own AI (research 'ai', at least one graphics card). */
 export const AI_SERVICES: AiSvc[] = ['train', 'infer'];
+/** The team: daily wage of each role. */
+export const STAFF: { id: StaffRole; wage: number }[] = [
+  { id: 'tech', wage: 450 },
+  { id: 'sales', wage: 600 },
+  { id: 'buy', wage: 350 },
+  { id: 'res', wage: 700 },
+];
 /** Services allowed in the AI campus: training, inference and the GPU cloud. */
 export const isCampusSvc = (svc: string) => svc === 'train' || svc === 'infer' || svc === 'gpu';
 export const isAiSvc = (svc: ServiceId | null | undefined): svc is AiSvc => svc === 'train' || svc === 'infer';
@@ -293,6 +300,15 @@ export const C = {
   QPU_PAY: 110,
   QPU_TEMP_OK: 25,
   QPU_TEMP_BAD: 32,
+  /** The office from career stage 5; a coffee makes a player walk faster for two game hours. */
+  OFFICE_STAGE: 5,
+  COFFEE_TIME: 120,
+  COFFEE_SPEED: 1.3,
+  /** What the team does: setup jobs and repairs faster, offers pay more (and one more is open), parts cheaper, research faster. */
+  TECH_FAST: 1.5,
+  SALES_PAY: 1.08,
+  BUY_OFF: 0.05,
+  RES_FAST: 1.25,
   /** Security: the subscription per day, access control per building, restoring a server from the backup (minutes). */
   SEC_FEE: 300,
   ACCESS_PRICE: 9000,

@@ -1,7 +1,7 @@
 // Ways for the robots: a grid over the floor plan of one site, the shortest way on it (A*), straightened where the
 // floor is free. Walls, racks and furniture block the way; players and loose things on the floor do not.
 import type { SimState, SiteId } from './types';
-import { DOORS, FIX, FIX2, RACK, ROOM, ROOMS, SITES, rackDef, type Box } from './world';
+import { DOORS, FIX, FIX2, OFFICE, RACK, ROOM, ROOMS, SITES, rackDef, type Box } from './world';
 
 const CELL = 0.25;
 /** Half the width of a robot plus a little air. */
@@ -27,6 +27,7 @@ function obstacles(s: SimState, site: SiteId): Box[] {
   out.push(def.dock);
   if (s.power?.[site]?.ups > 0) out.push(def.ups);
   if (site === 'hq') out.push(FIX.bench, { ...FIX.terminal, hz: 0.3 });
+  if (site === 'hq' && s.rooms.office?.owned) out.push(...OFFICE.desks, OFFICE.coffee, OFFICE.sofa, OFFICE.plant);
   else out.push(FIX2.shelf);
   return out;
 }

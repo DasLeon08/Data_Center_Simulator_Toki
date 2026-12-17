@@ -113,6 +113,8 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier
   if ((s.ai?.ver ?? 0) >= 5) offer.pay = Math.round(offer.pay * C.AI_PAY);
   // An efficient data center (green label from yesterday) wins customers that pay a little more.
   if (s.energy?.green) offer.pay = Math.round(offer.pay * C.GREEN_PAY);
+  // A salesperson in the office negotiates a little more.
+  if (s.staff?.sales) offer.pay = Math.round(offer.pay * C.SALES_PAY);
   return offer;
 }
 

@@ -19,7 +19,7 @@ export type ScoreNews = { k: 'profit'; n: number; day: number } | { k: 'career';
  * What a day earned by running the data center: income minus power, rent, fees and penalties.
  * Purchases are investments and stay out, so that a day on which the player expands does not count against them.
  */
-export const dayProfit = (l: Ledger): number => l.inc - l.power - l.rent - l.fees - l.pen;
+export const dayProfit = (l: Ledger): number => l.inc - l.power - l.rent - l.fees - l.pen - (l.wage ?? 0);
 
 export interface RecordStore { load(): Records; save(r: Records): void }
 

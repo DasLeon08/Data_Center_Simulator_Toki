@@ -1,5 +1,5 @@
 // Workbench: assemble servers from the parts in the store.
-import { C, PART_LIST, canInstall, partOf, partPrice, planParts, specs, type Part, type PartKind, type Plan, type Server } from '@dcs/shared';
+import { C, PART_LIST, canInstall, partOf, partPrice, shipping, planParts, specs, type Part, type PartKind, type Plan, type Server } from '@dcs/shared';
 import { audio } from '../audio';
 import { btn, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
@@ -67,7 +67,7 @@ export function openBench(ui: UI, serverId?: string) {
           const missing: Record<string, number> = {};
           for (const [id, n] of Object.entries(planParts(p))) { const m = n - (s.inv[id] ?? 0); if (m > 0) missing[id] = m; }
           const nMiss = Object.values(missing).reduce((a, b) => a + b, 0);
-          const cost = Object.entries(missing).reduce((a, [id, n]) => a + partPrice(s, id) * n, 0) + (nMiss ? C.SHIPPING : 0);
+          const cost = Object.entries(missing).reduce((a, [id, n]) => a + partPrice(s, id) * n, 0) + (nMiss ? shipping(s) : 0);
           const setup = p.raid ? [t('raidl.' + p.raid), p.os ? t('os.' + p.os) : '', p.svc ? t('svc.' + p.svc) : ''].filter(Boolean).join(' · ') : t('plan.noSetup');
           box.appendChild(h('div', { class: 'item' },
             h('div', { class: 'grow' }, h('b', null, p.name), h('div', { class: 'small dim' }, specLine(asServer(p)) + ' · ' + setup),

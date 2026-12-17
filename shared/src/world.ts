@@ -25,6 +25,8 @@ export interface RoomDef {
   /** The AI campus: its own power line with a built-in UPS (no power cuts), racks that come with the largest
    *  power strip and liquid cooling, and only AI services. */
   campus?: boolean;
+  /** The office: no racks, but desks for the team and a break room. */
+  office?: boolean;
 }
 export interface Box { x: number; y: number; z: number; hx: number; hy: number; hz: number }
 
@@ -70,6 +72,12 @@ export const ROOMS: RoomDef[] = [
       { x: 59.45, y: 0.95, z: 18, hx: 0.45, hy: 0.95, hz: 0.9 },
     ],
   },
+  // The office: north of the hall, next to server room A. Desks for the team, a break room with a coffee machine.
+  {
+    id: 'office', site: 'hq', x0: 18, z0: 0, x1: 29, z1: 7, price: 25000, rent: 150, cth: 900, loss: 80, maxCool: 0, office: true,
+    slots: [],
+    coolers: [],
+  },
   // The AI campus: a third building next to the second data center, reached through its east door.
   {
     id: 'campus', site: 'dc2', x0: 60, z0: 0, x1: 78, z1: 17, price: 350000, rent: 3500, cth: 6000, loss: 300, maxCool: 5, campus: true,
@@ -94,6 +102,7 @@ export const DOORS: DoorDef[] = [
   { a: 'roomB', b: 'hall', axis: 'x', at: 11, from: 11.3, to: 12.7 },
   { a: 'dc2', b: 'dc2hall', axis: 'z', at: 9, from: 56.5, to: 57.9 },
   { a: 'dc2', b: 'campus', axis: 'x', at: 60, from: 6.4, to: 7.8 },
+  { a: 'roomA', b: 'office', axis: 'x', at: 18, from: 4.4, to: 5.8 },
 ];
 
 /** Fixed furniture of the start room. */
@@ -110,6 +119,14 @@ export const FIX = {
   ],
   rampDoor: { from: 2.1, to: 4.9 },
   spawn: { x: 3.4, z: 3.4 },
+};
+
+/** Furniture of the office: a desk per team member (they stand behind it), the coffee bar and the sofa of the break room. */
+export const OFFICE = {
+  desks: [{ x: 20.4, z: 3.0 }, { x: 22.8, z: 3.0 }, { x: 25.2, z: 3.0 }, { x: 27.6, z: 3.0 }].map((p) => ({ x: p.x, y: 0.4, z: p.z, hx: 0.75, hy: 0.4, hz: 0.38 }) as Box),
+  coffee: { x: 20.0, y: 0.5, z: 6.55, hx: 1.1, hy: 0.5, hz: 0.3 } as Box,
+  sofa: { x: 25.6, y: 0.35, z: 6.45, hx: 1.2, hy: 0.35, hz: 0.4 } as Box,
+  plant: { x: 28.4, y: 0.5, z: 6.4, hx: 0.25, hy: 0.5, hz: 0.25 } as Box,
 };
 
 /** Fixed furniture of the second data center: a cabinet with spare parts and the end of the fiber line. */
