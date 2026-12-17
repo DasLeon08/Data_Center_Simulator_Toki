@@ -32,6 +32,7 @@ Ab Version 3.3 gibt es die Standorte Nord (kalt, günstiger Strom) und Süd (son
 Ab Version 3.4 gibt es Stammkunden mit Geschichten und eine eigene Firma (Name, Farbe, Logo, Deko, Ruf-Titel).
 Ab Version 3.5 gibt es Anteile an Windpark und Wasserkraftwerk, eine CO2-Bilanz und Ökostrom-Kunden.
 Ab Version 3.6 gibt es ein Unterwasser-Rechenzentrum im See: gratis gekühlt, gewartet nur von Robotern.
+Ab Version 3.7 gibt es automatische Zuweisung, Filter und Sortieren im Tablet und Sammel-Aktionen für mehrere Server.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

@@ -451,3 +451,7 @@ input[type='range']::-moz-range-thumb { width: 0.8rem; height: 1.4rem; border: 0
 .swatch { width: 1.6rem; height: 1.6rem; border: 2px solid #11151a; margin-right: .25rem; cursor: pointer; }
 .swatch.on { outline: 2px solid #fff; }
 .tag.eco { box-shadow: 0 0 0 0.1rem #4ade80; color: #4ade80; margin-left: 0.4rem; font-size: 0.8em; vertical-align: middle; }
+.chips { flex-wrap: wrap; gap: 0.3rem; margin: 0.2rem 0 0.5rem; }
+.chip { font: inherit; font-size: 0.85em; padding: 0.15rem 0.5rem; background: #2a3139; color: #cbd5e1; border: 1px solid #3b444e; cursor: pointer; }
+.chip.on { background: #f5b301; color: #111; border-color: #f5b301; }
+tr.picked td { background: #2c2a1a; }

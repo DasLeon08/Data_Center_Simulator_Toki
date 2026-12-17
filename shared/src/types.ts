@@ -611,6 +611,8 @@ export interface SimState {
   staff: Record<StaffRole, boolean>;
   stories: Record<string, StoryState>;
   company: Company;
+  /** Contracts without a server get one automatically, when a fitting one is free. */
+  autoAssign: boolean;
   /** Shares in a wind farm and a hydro plant (levels). */
   plant: { wind: number; hydro: number };
   /** The last bill for time away (shown under finances). */
@@ -641,6 +643,7 @@ export type Cmd =
   | { c: 'qDecline'; id: string }
   | { c: 'hire'; role: StaffRole; on: boolean }
   | { c: 'coffee' }
+  | { c: 'autoAssign'; on: boolean }
   | { c: 'company'; name?: string; color?: number; logo?: number }
   | { c: 'deco'; room: RoomId; k: DecoKind }
   | { c: 'take'; part: string }

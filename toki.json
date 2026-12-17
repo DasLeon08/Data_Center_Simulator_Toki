@@ -6,13 +6,13 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "3.6",
-  "update_title": "The underwater data center",
+  "version": "3.7",
+  "update_title": "Automatic assignment, filters and bulk actions",
   "notes": [
-    "A new site at the bottom of a cold lake, from career stage 14 once you have robots",
-    "The lake cools everything for free: no air conditioning needed",
-    "Parts fail far less often in the sealed pod, and only robots swap them",
-    "No burglars can get in"
+    "Contracts without a server can be assigned automatically to a fitting free server",
+    "Filter and sort offers, contracts and servers in the tablet",
+    "Select several servers and switch them on, off, throttle them or install a service at once",
+    "A problems filter shows what needs attention"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

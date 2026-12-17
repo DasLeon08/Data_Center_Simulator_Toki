@@ -84,6 +84,7 @@ export function newGame(o: NewGameOpts): SimState {
     stories: {},
     company: { name: '', color: 0, logo: 0, deco: {}, title: 0 },
     plant: { wind: 0, hydro: 0 },
+    autoAssign: false,
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -134,6 +135,8 @@ export class Sim {
   /** Game minute of the last challenge check, and of the last spot price move. */
   private chalAt = -1;
   private spotAt = -1;
+  /** Game minute of the last automatic assignment. */
+  private autoAt = -1;
   /** How busy renting out on the spot market makes each server (0..1), for its power draw. */
   private spotLoad = new Map<string, number>();
   /** How busy each AI server was in the last step (0..1), for its power draw. */
@@ -611,6 +614,10 @@ export class Sim {
         if (cmd.on && !s.rooms.office?.owned) return 'need_office';
         s.staff[role.id] = !!cmd.on;
         if (cmd.on) { this.toast('t.hired', 'good', { r: role.id }); this.sfx('good'); }
+        return;
+      }
+      case 'autoAssign': {
+        s.autoAssign = !!cmd.on;
         return;
       }
       case 'coffee': {
@@ -1351,6 +1358,7 @@ export class Sim {
     this.stepEvents();
     this.stepDaily();
     this.stepStories();
+    this.stepAutoAssign();
     if (this.tick % 8 === 0) this.stepProgress();
     this.record();
     const day = Math.floor(s.time / C.DAY);
@@ -2548,6 +2556,34 @@ export class Sim {
       } else if (s.time >= (tn.due ?? 0)) {
         tn.done = true;
         this.toast('t.tenderLate', 'warn', { c: tn.cust });
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- automatic assignment
+
+  /** Once a game minute: every contract still without a server gets the fullest running server of its service that still fits. */
+  private stepAutoAssign() {
+    const s = this.s;
+    if (!s.autoAssign || s.mode === 'tutorial') return;
+    const minute = Math.floor(s.time);
+    if (minute === this.autoAt) return;
+    this.autoAt = minute;
+    for (const c of Object.values(s.contracts)) {
+      if (!needsServer(c)) continue;
+      const slots: ('server' | 'server2')[] = c.geo ? (['server', 'server2'] as const).filter((k) => !c[k]) : ['server'];
+      for (const k of slots) {
+        const best = Object.values(s.servers)
+          .filter((v) => v.loc.t === 'rack' && v.pw === 'on' && !v.lost && !v.enc && v.svc === c.req.svc && v.id !== c.server && v.id !== c.server2
+            && (!c.geo || siteOf(s, v.id) === (k === 'server2' ? 'dc2' : 'hq'))
+            && !unmetShared(v, c.req, this.reqsOn(v)).length)
+          // Fill servers up before starting on empty ones: the one with the fewest free cores left wins.
+          .map((v) => ({ v, free: specs(v).cores - this.reqsOn(v).reduce((a, r) => a + (r.cores ?? 0), 0) }))
+          .sort((a, b) => a.free - b.free || (a.v.id < b.v.id ? -1 : 1))[0]?.v;
+        if (!best) continue;
+        c[k] = best.id;
+        best.contracts.push(c.id);
+        this.toast('t.autoAssigned', 'good', { s: best.name, c: c.cust });
       }
     }
   }

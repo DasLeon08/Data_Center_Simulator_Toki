@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  CHALLENGES, HYDRO_LEVELS, REMOTE, SITE_CLIMATE, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
+  AI_SERVICES, CHALLENGES, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
@@ -71,6 +71,11 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   let cancelAsk = '';
   let loanAmt = 1000;
   let statTable = false;
+  // Filters, sorting and the selection for bulk actions; they live as long as the tablet is open.
+  let jobSvc = 'all', offerSort: 'exp' | 'pay' | 'svc' = 'exp', ctProblems = false;
+  let srvFilter = 'all', srvSort: 'rack' | 'name' | 'q' = 'rack', bulkSvc = '';
+  const srvSel = new Set<string>();
+  const chip = (label: string, on: boolean, run: () => void, id?: string) => h('button', { class: 'chip' + (on ? ' on' : ''), 'data-id': id, onclick: () => { run(); ui.renderNow(); } }, label);
 
   ui.show({
     id: 'mgmt', title: atTerminal ? t('o.terminal') : t('mg.title'), icon: atTerminal ? 'shop' : 'tablet', wide: true,
@@ -138,14 +143,48 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(h('h3', null, t('mg.servers')));
     if (!servers.length) { body.appendChild(h('p', { class: 'dim' }, t('mg.noServers'))); return; }
     const ipmi = s.research.done.includes('ipmi');
-    const st = h('table', { class: 't' }, h('tr', null, h('th', null, 'Server'), h('th', null, 'Rack'), h('th', null, t('mg.state')), h('th', null, t('mg.hw')), h('th', null, t('srv.contract')), h('th', { class: 'num' }, t('ct.quality')), h('th', null, '')));
-    servers.sort((a, b) => (a.loc.t === 'rack' && b.loc.t === 'rack' ? a.loc.rack.localeCompare(b.loc.rack) || b.loc.u - a.loc.u : 0));
-    for (const v of servers) {
+    const isBad = (v: Server) => { const rs = raidState(v); return v.pw === 'fail' || v.lost || rs === 'degraded' || !!v.fanBad || v.psuBad > 0 || !!v.enc || (v.contracts.length > 0 && v.q < 0.9); };
+    // Filter and sort; services only as they occur.
+    const svcs = [...new Set(servers.map((v) => v.svc).filter(Boolean))] as string[];
+    body.appendChild(h('div', { class: 'row chips', 'data-id': 'srv-filter' },
+      h('span', { class: 'small dim' }, t('flt.show')), chip(t('flt.all'), srvFilter === 'all', () => { srvFilter = 'all'; }),
+      chip(t('flt.problems', { n: servers.filter(isBad).length }), srvFilter === 'bad', () => { srvFilter = 'bad'; }, 'srv-bad'),
+      chip(t('flt.off'), srvFilter === 'off', () => { srvFilter = 'off'; }),
+      svcs.map((v) => chip(t('svc.' + v), srvFilter === v, () => { srvFilter = v; })),
+      h('span', { class: 'small dim', style: 'margin-left:.6rem' }, t('flt.sort')),
+      chip('Rack', srvSort === 'rack', () => { srvSort = 'rack'; }), chip(t('flt.name'), srvSort === 'name', () => { srvSort = 'name'; }), chip(t('ct.quality'), srvSort === 'q', () => { srvSort = 'q'; })));
+    const shown = servers.filter((v) => srvFilter === 'all' || (srvFilter === 'bad' ? isBad(v) : srvFilter === 'off' ? v.pw !== 'on' : v.svc === srvFilter));
+    for (const id of [...srvSel]) if (!shown.some((v) => v.id === id)) srvSel.delete(id);
+    // Bulk actions on the selected servers (with remote management).
+    if (ipmi && srvSel.size) {
+      const sel = shown.filter((v) => srvSel.has(v.id));
+      const each = (ok: (v: Server) => boolean, cmd: (v: Server) => Cmd) => { const list = sel.filter(ok); for (const v of list) sendCmd(cmd(v)); ui.toast(t('bulk.done', { n: list.length }), list.length ? 'good' : 'info'); };
+      const allSvc = [...SERVICES, ...(s.research.done.includes('ai') ? AI_SERVICES : [])] as string[];
+      body.appendChild(h('div', { class: 'card sel', 'data-id': 'bulk' }, h('b', null, t('bulk.title', { n: sel.length })),
+        h('div', { class: 'row', style: 'flex-wrap:wrap;gap:.3rem' },
+          btn(t('srv.on'), () => each((v) => v.pw === 'off', (v) => ({ c: 'power', server: v.id, on: true })), { cls: 'small good', id: 'bulk-on' }),
+          btn(t('srv.shutdown'), () => each((v) => v.pw === 'on', (v) => ({ c: 'power', server: v.id, on: false })), { cls: 'small', id: 'bulk-off' }),
+          btn(t('bulk.thrOn'), () => each((v) => v.pw === 'on' && !v.thr, (v) => ({ c: 'throttle', server: v.id, on: true })), { cls: 'small' }),
+          btn(t('bulk.thrOff'), () => each((v) => v.pw === 'on' && !!v.thr, (v) => ({ c: 'throttle', server: v.id, on: false })), { cls: 'small' }),
+          h('select', { onchange: (e: Event) => { bulkSvc = (e.target as HTMLSelectElement).value; } }, h('option', { value: '' }, t('bulk.pickSvc')), allSvc.map((x) => h('option', { value: x, selected: bulkSvc === x }, t('svc.' + x)))),
+          btn(t('bulk.install'), () => { if (bulkSvc) each((v) => v.pw === 'on' && !!v.os && osSupports(v.os, bulkSvc) && !v.job && v.svc !== bulkSvc && !v.contracts.length, (v) => ({ c: 'installSvc', server: v.id, svc: bulkSvc as never })); }, { cls: 'small', id: 'bulk-svc' }),
+          btn(t('bulk.clear'), () => { srvSel.clear(); ui.renderNow(); }, { cls: 'small ghost' })),
+        h('span', { class: 'small dim' }, t('bulk.help'))));
+    }
+    const allOn = shown.length > 0 && shown.every((v) => srvSel.has(v.id));
+    const st = h('table', { class: 't' }, h('tr', null,
+      ipmi ? h('th', null, h('input', { type: 'checkbox', checked: allOn, title: t('bulk.all'), 'data-id': 'sel-all', onchange: () => { if (allOn) srvSel.clear(); else for (const v of shown) srvSel.add(v.id); ui.renderNow(); } })) : null,
+      h('th', null, 'Server'), h('th', null, 'Rack'), h('th', null, t('mg.state')), h('th', null, t('mg.hw')), h('th', null, t('srv.contract')), h('th', { class: 'num' }, t('ct.quality')), h('th', null, '')));
+    shown.sort((a, b) => srvSort === 'name' ? a.name.localeCompare(b.name) : srvSort === 'q' ? (a.contracts.length ? a.q : 2) - (b.contracts.length ? b.q : 2)
+      : (a.loc.t === 'rack' && b.loc.t === 'rack' ? a.loc.rack.localeCompare(b.loc.rack) || b.loc.u - a.loc.u : 0));
+    for (const v of shown) {
       const rs = raidState(v);
       const state = v.pw === 'on' ? (v.lost ? t('st.lost') : v.job ? t('st.job') : v.svc ? t('svc.' + v.svc) : t('st.noSvc')) : t('st.' + v.pw);
       const bad = v.pw === 'fail' || v.lost || rs === 'degraded' || v.fanBad || v.psuBad > 0;
       const cs = v.contracts.map((id) => s.contracts[id]).filter(Boolean);
-      st.appendChild(h('tr', null, h('td', null, h('b', null, v.name)), h('td', null, v.loc.t === 'rack' ? rackLabel(v.loc.rack) + ' · ' + v.loc.u : ''),
+      st.appendChild(h('tr', { class: srvSel.has(v.id) ? 'picked' : '' },
+        ipmi ? h('td', null, h('input', { type: 'checkbox', checked: srvSel.has(v.id), 'data-id': 'sel-' + v.id, onchange: () => { if (srvSel.has(v.id)) srvSel.delete(v.id); else srvSel.add(v.id); ui.renderNow(); } })) : null,
+        h('td', null, h('b', null, v.name)), h('td', null, v.loc.t === 'rack' ? rackLabel(v.loc.rack) + ' · ' + v.loc.u : ''),
         h('td', { class: bad ? 'bad' : v.pw === 'on' ? '' : 'dim' }, state + (rs === 'degraded' || rs === 'rebuild' ? ' · ' + t('raid.' + rs) : '') + (v.fanBad ? ' · ' + t('al.fanShort') : '') + (v.psuBad ? ' · ' + t('al.psuShort') : '')),
         h('td', { class: 'small dim' }, specLine(v)), h('td', null, cs.length ? cs.map((c) => c.cust).join(', ') : '–'),
         h('td', { class: 'num ' + (cs.length ? (v.q >= 0.9 ? 'good' : v.q > 0 ? 'warn' : 'bad') : 'dim') }, cs.length ? Math.round(v.q * 100) + ' %' : '–'),
@@ -169,8 +208,24 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     calendar(body, s);
     stories(body, s);
     tenders(body, s, send);
+    // Automatic assignment: one switch, explained right there.
+    body.appendChild(h('div', { class: 'card' + (s.autoAssign ? ' sel' : ''), 'data-id': 'auto-assign', style: 'margin-bottom:.5rem' },
+      h('div', { class: 'row spread' }, h('h4', null, t('aa.title')), btn(s.autoAssign ? t('ui.on') : t('ui.off'), () => send({ c: 'autoAssign', on: !s.autoAssign }), { cls: 'small ' + (s.autoAssign ? 'on' : ''), id: 'auto-assign-toggle' })),
+      h('span', { class: 'small dim' }, t('aa.help'))));
+    // Filter by service and sort: only the services that occur are offered.
+    const svcs = [...new Set([...Object.values(s.offers), ...Object.values(s.contracts)].map((x) => x.req.svc))];
+    if (svcs.length > 1 || Object.keys(s.offers).length > 3) {
+      body.appendChild(h('div', { class: 'row chips', 'data-id': 'job-filter' },
+        h('span', { class: 'small dim' }, t('flt.show')), chip(t('flt.all'), jobSvc === 'all', () => { jobSvc = 'all'; }, 'flt-all'),
+        svcs.map((v) => chip(t('svc.' + v), jobSvc === v, () => { jobSvc = v; }, 'flt-' + v)),
+        h('span', { class: 'small dim', style: 'margin-left:.6rem' }, t('flt.sort')),
+        chip(t('flt.exp'), offerSort === 'exp', () => { offerSort = 'exp'; }), chip(t('flt.pay'), offerSort === 'pay', () => { offerSort = 'pay'; }, 'sort-pay'), chip(t('flt.svc'), offerSort === 'svc', () => { offerSort = 'svc'; })));
+    }
+    const match = (x: { req: { svc: string } }) => jobSvc === 'all' || x.req.svc === jobSvc;
+    const order = (a: { exp: number; pay: number; req: { svc: string } }, b: { exp: number; pay: number; req: { svc: string } }) =>
+      offerSort === 'pay' ? b.pay - a.pay : offerSort === 'svc' ? a.req.svc.localeCompare(b.req.svc) || b.pay - a.pay : a.exp - b.exp;
     // Story chapters first: they are the regular customers.
-    const offers = Object.values(s.offers).sort((a, b) => Number(!!b.story) - Number(!!a.story) || a.exp - b.exp);
+    const offers = Object.values(s.offers).filter(match).sort((a, b) => Number(!!b.story) - Number(!!a.story) || order(a, b));
     body.appendChild(h('h3', null, t('mg.offers') + ' (' + offers.length + ')'));
     if (!offers.length) body.appendChild(h('p', { class: 'dim' }, t('mg.noOffers')));
     const oc = h('div', { class: 'cards' });
@@ -187,8 +242,11 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     }
     body.appendChild(oc);
 
-    const cs = Object.values(s.contracts).sort((a, b) => Number(!needsServer(b)) - Number(!needsServer(a)) || a.end - b.end);
-    body.appendChild(h('h3', null, t('mg.contracts') + ' (' + cs.length + ')'));
+    const problem = (c: Contract) => needsServer(c) || c.breach || !c.up;
+    const cs = Object.values(s.contracts).filter(match).filter((c) => !ctProblems || problem(c))
+      .sort((a, b) => Number(!needsServer(b)) - Number(!needsServer(a)) || (offerSort === 'pay' ? b.pay - a.pay : offerSort === 'svc' ? a.req.svc.localeCompare(b.req.svc) : a.end - b.end));
+    body.appendChild(h('div', { class: 'row spread' }, h('h3', null, t('mg.contracts') + ' (' + cs.length + ')'),
+      chip(t('flt.problems', { n: Object.values(s.contracts).filter(problem).length }), ctProblems, () => { ctProblems = !ctProblems; }, 'flt-problems')));
     if (!cs.length) body.appendChild(h('p', { class: 'dim' }, t('mg.noContracts')));
     const cc = h('div', { class: 'cards' });
     for (const c of cs) cc.appendChild(contractCard(s, c, send));
