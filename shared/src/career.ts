@@ -44,6 +44,11 @@ export const RESEARCH: ResearchNode[] = [
   { id: 'gpu2', cost: 50000, time: 540, req: ['gpu', 'dual'], stage: 13 },
   // Quantum computers: cooled with the know-how of the liquid loops.
   { id: 'quantum', cost: 150000, time: 600, req: ['liquid'], stage: 14 },
+  // More graphics cards: a frugal one just for running models, a bridge for training racks, two new generations.
+  { id: 'infcard', cost: 40000, time: 420, req: ['ai'], stage: 12 },
+  { id: 'cluster', cost: 60000, time: 480, req: ['gpu2'], stage: 14 },
+  { id: 'gpu3', cost: 120000, time: 600, req: ['gpu2'], stage: 15 },
+  { id: 'gpu4', cost: 260000, time: 720, req: ['gpu3', 'liquid'], stage: 16 },
 ];
 export const RESEARCH_BY_ID: Record<string, ResearchNode> = Object.assign(Object.create(null), Object.fromEntries(RESEARCH.map((r) => [r.id, r])));
 

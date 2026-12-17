@@ -33,6 +33,7 @@ Ab Version 3.4 gibt es Stammkunden mit Geschichten und eine eigene Firma (Name, 
 Ab Version 3.5 gibt es Anteile an Windpark und Wasserkraftwerk, eine CO2-Bilanz und Ökostrom-Kunden.
 Ab Version 3.6 gibt es ein Unterwasser-Rechenzentrum im See: gratis gekühlt, gewartet nur von Robotern.
 Ab Version 3.7 gibt es automatische Zuweisung, Filter und Sortieren im Tablet und Sammel-Aktionen für mehrere Server.
+Ab Version 3.8 gibt es zwei neue Grafikkarten-Generationen, sparsame Inferenz-Karten, eine GPU-Brücke für Trainings-Racks und KI Version 6.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

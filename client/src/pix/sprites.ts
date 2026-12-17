@@ -80,7 +80,7 @@ export interface RackDevice {
   gpu?: number;
 }
 /** `liq`: the rack has direct liquid cooling (blue hoses over the top). */
-export interface RackLook { label: string; front: boolean; lamp: string; devices: RackDevice[]; bundle: string[]; liq?: boolean }
+export interface RackLook { label: string; front: boolean; lamp: string; devices: RackDevice[]; bundle: string[]; liq?: boolean; /** GPU bridge */ cluster?: boolean }
 
 /** Paints a rack as seen in the world: its top, and below it the side facing the viewer with every device in its unit. */
 /** A quantum computer on a rack place: a white cryostat on a dark base, a window onto the golden stages inside,
@@ -152,6 +152,8 @@ export function rack(g: G, x: number, y: number, k: RackLook) {
   // Cables that leave the rack run up the right rail and over the top.
   k.bundle.slice(0, 2).forEach((c, i) => R(g, c, x + 21 + i, y, 1, RACK_BAY + 1));
   // Liquid cooling: a supply and a return hose over the top and down the left rail.
+  // GPU bridge: an orange link strip down the right rail.
+  if (k.cluster) for (let i = 0; i < RACK_BAY - 4; i += 3) R(g, i % 6 ? '#f97316' : '#fdba74', x + 19, y + 4 + i, 1, 2);
   if (k.liq) {
     // Turquoise, so they never look like network cables: a manifold box on top and two hoses down the left rail.
     R(g, '#0e7490', x + 3, y + 1, 10, 3); R(g, '#22d3ee', x + 3, y + 1, 10, 1); R(g, '#67e8f9', x + 11, y + 2, 1, 1);

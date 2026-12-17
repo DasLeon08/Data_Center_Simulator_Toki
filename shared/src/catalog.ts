@@ -52,6 +52,7 @@ export const PART_LIST: Part[] = [
   P<PsuPart>({ id: 'psu1200r', kind: 'psu', name: 'TwinPower 2×1200 W', price: 640, watts: 0, cap: 1200, redundant: true, research: 'psuR' }),
   P<PsuPart>({ id: 'psu2400', kind: 'psu', name: 'PowerOne 2400 W', price: 620, watts: 0, cap: 2400, redundant: false, research: 'gpu' }),
   P<PsuPart>({ id: 'psu6500r', kind: 'psu', name: 'TwinPower 2×6500 W', price: 4200, watts: 0, cap: 6500, redundant: true, rel: 0.7, research: 'gpu2' }),
+  P<PsuPart>({ id: 'psu12kr', kind: 'psu', name: 'TwinPower 2×12000 W', price: 7800, watts: 0, cap: 12000, redundant: true, rel: 0.7, research: 'gpu4' }),
   P<PsuPart>({ id: 'psu3600r', kind: 'psu', name: 'TwinPower 2×3600 W', price: 1900, watts: 0, cap: 3600, redundant: true, research: 'gpu2' }),
   // Network cards.
   P<NicPart>({ id: 'nic1', kind: 'nic', name: 'NetCard 1 GbE', price: 40, watts: 5, mbps: 1000 }),
@@ -62,6 +63,9 @@ export const PART_LIST: Part[] = [
   P<GpuPart>({ id: 'gpu48', kind: 'gpu', name: 'Vektor G48', price: 6000, watts: 300, vram: 48, tf: 100, research: 'gpu' }),
   P<GpuPart>({ id: 'gpu48p', kind: 'gpu', name: 'Vektor G48 Pro', price: 8400, watts: 300, vram: 48, tf: 100, rel: 0.4, research: 'gpu' }),
   P<GpuPart>({ id: 'gpu80', kind: 'gpu', name: 'Vektor X80', price: 16000, watts: 700, vram: 80, tf: 260, rel: 0.8, research: 'gpu2' }),
+  P<GpuPart>({ id: 'inf48', kind: 'gpu', name: 'Lumen I48', price: 4800, watts: 120, vram: 48, tf: 200, inf: true, research: 'infcard' }),
+  P<GpuPart>({ id: 'gpu120', kind: 'gpu', name: 'Vektor X120', price: 30000, watts: 900, vram: 120, tf: 480, rel: 0.8, research: 'gpu3' }),
+  P<GpuPart>({ id: 'gpu192', kind: 'gpu', name: 'Vektor X200', price: 52000, watts: 1200, vram: 192, tf: 800, rel: 0.7, research: 'gpu4' }),
   // Switches (rack devices, 1U).
   P<SwitchPart>({ id: 'sw8', kind: 'switch', name: 'Switch 8×1G', price: 150, watts: 20, ports: 8, mbps: 1000 }),
   P<SwitchPart>({ id: 'sw16', kind: 'switch', name: 'Switch 16×1G', price: 320, watts: 35, ports: 16, mbps: 1000 }),
@@ -93,10 +97,11 @@ export const PDU_LEVELS: { outlets: number; cap: number; price: number; research
   { outlets: 16, cap: 6500, price: 2600, research: 'pdu2' },
   { outlets: 24, cap: 12000, price: 6000, research: 'gpu' },
   { outlets: 32, cap: 30000, price: 16000, research: 'gpu2' },
+  { outlets: 48, cap: 60000, price: 38000, research: 'gpu4' },
 ];
 
 /** Direct liquid cooling per rack: heat it takes out (W) before it reaches the room, and price. Research 'liquid'. */
-export const LIQUID_LEVELS = [{ cap: 0, price: 0 }, { cap: 15000, price: 8000 }, { cap: 32000, price: 20000 }];
+export const LIQUID_LEVELS: { cap: number; price: number; research?: string }[] = [{ cap: 0, price: 0 }, { cap: 15000, price: 8000 }, { cap: 32000, price: 20000 }, { cap: 64000, price: 45000, research: 'gpu4' }];
 
 /** Cooling levels per room. cap in watts of heat. Index is the level. */
 export const COOL_LEVELS = [
@@ -171,6 +176,7 @@ export const AI_VERSIONS = [
   { v: 3, need: 500000, cost: 60000, vram: 32, tfInst: 50, users: 200, price: 1.4, demand: 4000 },
   { v: 4, need: 1800000, cost: 150000, vram: 48, tfInst: 90, users: 320, price: 1.8, demand: 8000 },
   { v: 5, need: 5000000, cost: 400000, vram: 72, tfInst: 150, users: 500, price: 2.4, demand: 15000 },
+  { v: 6, need: 14000000, cost: 900000, vram: 120, tfInst: 260, users: 800, price: 3.2, demand: 26000 },
 ];
 export const AI_MAX = AI_VERSIONS.length;
 export const aiVersion = (v: number) => AI_VERSIONS[v - 1];
@@ -236,6 +242,12 @@ export const C = {
   AI_COOL: 0.85,
   /** AI version 5 negotiates better contracts. */
   AI_PAY: 1.1,
+  /** From version 6 on the own AI plans the maintenance: hardware fails this much less. */
+  AI_FAIL: 0.85,
+  /** Inference cards train at this share of their compute; a GPU bridge makes a rack's training this much faster. */
+  INF_TRAIN: 0.25,
+  CLUSTER_BOOST: 1.25,
+  CLUSTER_PRICE: 15000,
   /** Offline: this share of the hourly income per real hour away, for at most this many hours. */
   OFFLINE_SHARE: 0.1,
   OFFLINE_MAX_H: 8,

@@ -21,7 +21,7 @@ function partSpec(p: Part): string {
     case 'disk': return p.dtype.toUpperCase() + ' · ' + p.tb + ' TB' + (p.dtype === 'nvme' ? ' · ' + t('pi.nvmeSlot') : '');
     case 'psu': return p.cap + ' W' + (p.redundant ? ' · ' + t('pi.redundant') : '');
     case 'nic': return fmtMbps(p.mbps);
-    case 'gpu': return t('pi.gpu', { g: p.vram, f: p.tf, w: p.watts });
+    case 'gpu': return t('pi.gpu', { g: p.vram, f: p.tf, w: p.watts }) + (p.inf ? ' · ' + t('pi.inf') : '');
     case 'switch': return t('pi.switch', { n: p.ports, s: fmtMbps(p.mbps) });
     case 'fan': return t('pi.fan');
   }

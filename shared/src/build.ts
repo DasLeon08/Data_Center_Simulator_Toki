@@ -1,5 +1,5 @@
 // Server hardware rules: compatibility, power-on self-test, RAID maths and derived specs.
-import { AI_VERSIONS, OS_LIST, PARTS, partOf } from './catalog';
+import { AI_VERSIONS, C, OS_LIST, PARTS, partOf } from './catalog';
 import type { DiskInst, GpuPart, Part, RaidLevel, Req, Server } from './types';
 
 export const RAID_LEVELS: RaidLevel[] = ['single', 'raid0', 'raid1', 'raid5', 'raid10'];
@@ -77,7 +77,8 @@ export function aiFit(sv: Server, v: number): number {
   const ver = AI_VERSIONS[v - 1];
   if (!ver) return 0;
   let n = 0;
-  for (const g of liveGpus(sv)) n += Math.min(Math.floor(g.vram / ver.vram), Math.floor(g.tf / ver.tfInst));
+  // An inference card runs quantized models: they take half the memory.
+  for (const g of liveGpus(sv)) n += Math.min(Math.floor((g.inf ? g.vram * 2 : g.vram) / ver.vram), Math.floor(g.tf / ver.tfInst));
   return n;
 }
 
@@ -85,7 +86,12 @@ export function aiFit(sv: Server, v: number): number {
 export function trainTf(sv: Server, v: number): number {
   const ver = AI_VERSIONS[v - 1];
   if (!ver) return 0;
-  return liveGpus(sv).reduce((a, g) => a + (g.vram >= ver.vram ? g.tf : 0), 0);
+  return liveGpus(sv).reduce((a, g) => a + (g.vram >= ver.vram ? cardTf(g) : 0), 0);
+}
+
+/** What a card brings to training: an inference card only a quarter of its compute. */
+export function cardTf(g: GpuPart): number {
+  return g.inf ? g.tf * C.INF_TRAIN : g.tf;
 }
 
 /** The graphics cards of a server that work (a failed one does nothing until it is swapped). */

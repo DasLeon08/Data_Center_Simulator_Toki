@@ -27,7 +27,8 @@ export interface DiskPart extends PartBase { kind: 'disk'; dtype: DiskType; tb: 
 export interface PsuPart extends PartBase { kind: 'psu'; cap: number; redundant: boolean }
 export interface NicPart extends PartBase { kind: 'nic'; mbps: number }
 /** A graphics card for AI work: memory in GB and compute in TFLOPS. */
-export interface GpuPart extends PartBase { kind: 'gpu'; vram: number; tf: number }
+/** `inf`: an inference card – quantized models take half the memory, but it trains slowly. */
+export interface GpuPart extends PartBase { kind: 'gpu'; vram: number; tf: number; inf?: boolean }
 export interface SwitchPart extends PartBase { kind: 'switch'; ports: number; mbps: number }
 export interface FanPart extends PartBase { kind: 'fan' }
 export type Part = CasePart | MbPart | CpuPart | RamPart | DiskPart | PsuPart | NicPart | GpuPart | SwitchPart | FanPart;
@@ -301,7 +302,7 @@ export interface RoomState {
 }
 
 /** `liq`: level of direct liquid cooling, which takes the heat of the rack's servers out before it reaches the room. */
-export interface Rack { id: string; room: RoomId; slot: number; pdu: number; trip: boolean; ov: number; load: number; liq?: number }
+export interface Rack { id: string; room: RoomId; slot: number; pdu: number; trip: boolean; ov: number; load: number; liq?: number; /** A fast GPU bridge between the servers of this rack: training together goes faster. */ cluster?: boolean }
 
 export interface Player {
   id: string;
@@ -668,7 +669,7 @@ export type Cmd =
   | { c: 'research'; id: string }
   | { c: 'buyRoom'; room: RoomId }
   | { c: 'buyRack'; room: RoomId; slot: number }
-  | { c: 'upgrade'; what: 'cool' | 'ups' | 'uplink' | 'pdu' | 'fiber' | 'fiber2' | 'liquid'; target?: string }
+  | { c: 'upgrade'; what: 'cool' | 'ups' | 'uplink' | 'pdu' | 'fiber' | 'fiber2' | 'liquid' | 'cluster'; target?: string }
   | { c: 'ddos'; a: 'sub' | 'unsub' | 'scrub' }
   | { c: 'repair'; room: RoomId }
   | { c: 'breaker'; rack: string }

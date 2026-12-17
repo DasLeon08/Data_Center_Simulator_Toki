@@ -1,5 +1,5 @@
 // The authoritative simulation. It runs unchanged in the browser (solo) and on the server (co-op).
-import { aiFit, canInstall, liveGpus, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
+import { aiFit, canInstall, cardTf, liveGpus, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
 import { CHALLENGES, chalProgress, challengesOpen } from './challenges';
 import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } from './market';
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
@@ -1016,10 +1016,18 @@ export class Sim {
           if (!rack) return 'bad_choice';
           const next = (rack.liq ?? 0) + 1;
           if (!LIQUID_LEVELS[next]) return 'max_level';
-          if (!this.has('liquid')) return 'need_research';
+          if (!this.has(LIQUID_LEVELS[next].research ?? 'liquid')) return 'need_research';
           if (LIQUID_LEVELS[next].price > s.money) return 'no_money';
           this.spend(LIQUID_LEVELS[next].price, 'buy');
           rack.liq = next;
+        } else if (cmd.what === 'cluster') {
+          const rack = s.racks[cmd.target ?? ''];
+          if (!rack) return 'bad_choice';
+          if (rack.cluster) return 'max_level';
+          if (!this.has('cluster')) return 'need_research';
+          if (C.CLUSTER_PRICE > s.money) return 'no_money';
+          this.spend(C.CLUSTER_PRICE, 'buy');
+          rack.cluster = true;
         } else return 'bad_choice';
         this.sfx('cash');
         this.emit({ e: 'save' });
@@ -1995,8 +2003,9 @@ export class Sim {
     if (!targets.length) return null;
     // Less reliable parts fail more often: the target is drawn by the failure factors of its parts.
     const t = this.pickWeighted(targets, (id) => this.wearWeight(k, id));
-    // Parts in the sealed underwater pod fail far less often.
+    // Parts in the sealed underwater pod fail far less often; from version 6 on the own AI plans the maintenance.
     const hwKind = k === 'disk' || k === 'psu' || k === 'fan' || k === 'gpu';
+    if (hwKind && !target && s.ai.ver >= 6 && rnd(s) > C.AI_FAIL) return null;
     if (hwKind && !target && s.servers[t]?.loc.t === 'rack' && ROOM[s.racks[(s.servers[t].loc as { rack: string }).rack]?.room]?.water && rnd(s) > C.WATER_FAIL) return null;
     const hw = k === 'disk' || k === 'psu' || k === 'fan' || k === 'gpu';
     const warnFor = lead ?? (s.diff === 3 ? 80 : 120) + (this.has('monitor') ? 60 : 0) + (hw && s.ai.ver >= 2 ? C.AI_WARN : 0);
@@ -2401,11 +2410,16 @@ export class Sim {
     const tasks: { vram: number; tf: number; job?: (typeof jobs)[number] }[] = jobs.map((j) => ({ vram: j.vram, tf: 0, job: j }));
     const own = run ? { vram: aiVersion(run.v).vram, tf: 0 } : null;
     if (own) tasks.push(own);
+    const trainMates = new Map<string, number>();
+    for (const sv of Object.values(s.servers)) if (sv.svc === 'train' && sv.pw === 'on' && sv.loc.t === 'rack') trainMates.set(sv.loc.rack, (trainMates.get(sv.loc.rack) ?? 0) + 1);
     for (const sv of Object.values(s.servers)) {
       if (sv.svc !== 'train') continue;
       let why = this.aiWhy(sv) ?? (tasks.length ? null : 'idle');
       let t = 0;
-      if (!why) for (const g of liveGpus(sv)) { const task = tasks.find((x) => g.vram >= x.vram); if (task) { task.tf += g.tf * hot(sv); t += g.tf * hot(sv); } }
+      // Training servers that share a rack with a GPU bridge work faster together.
+      const rack = sv.loc.t === 'rack' ? s.racks[sv.loc.rack] : null;
+      const boost = rack?.cluster && (trainMates.get(rack.id) ?? 0) > 1 ? C.CLUSTER_BOOST : 1;
+      if (!why) for (const g of liveGpus(sv)) { const task = tasks.find((x) => g.vram >= x.vram); if (task) { const tf = cardTf(g) * hot(sv) * boost; task.tf += tf; t += tf; } }
       if (!why && !t) why = 'vram';
       nodes[sv.id] = why ? { k: 'train', i: 0, u: 0, tf: 0, why } : { k: 'train', i: 0, u: 0, tf: Math.round(t) };
       if (t) this.aiLoad.set(sv.id, 1);

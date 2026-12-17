@@ -8,7 +8,7 @@ const big: Build = { case: 'case4g', mb: 'mb_g8', cpus: ['cpu_a32', 'cpu_a32'], 
 describe('a rack full of AI servers', () => {
   it('runs four 8-GPU servers at full load with a big PDU and liquid cooling', () => {
     const t = setup({ capital: 5_000_000 });
-    t.s.research.done.push('gpu', 'ai', 'gpu2', 'pdu2', 'liquid', 'platform2', 'dual', 'chassis4u');
+    t.s.research.done.push('gpu', 'ai', 'gpu2', 'gpu3', 'gpu4', 'pdu2', 'liquid', 'platform2', 'dual', 'chassis4u');
     const rack = 'closet:0';
     // The power strip goes up to the AI level, the rack gets the bigger liquid loop.
     for (let i = 0; i < PDU_LEVELS.length - 1; i++) expect(t.cmd({ c: 'upgrade', what: 'pdu', target: rack })).toBe(true);

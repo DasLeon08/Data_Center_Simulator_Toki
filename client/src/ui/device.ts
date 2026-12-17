@@ -16,7 +16,7 @@ const meter = (v: number, max: number) => {
 };
 
 /** The reason an upgrade is not possible right now, or null. */
-type Upgrade = 'cool' | 'ups' | 'uplink' | 'pdu' | 'fiber' | 'fiber2' | 'liquid';
+type Upgrade = 'cool' | 'ups' | 'uplink' | 'pdu' | 'fiber' | 'fiber2' | 'liquid' | 'cluster';
 function upgradeBlock(s: SimState, what: Upgrade, next: number, price: number): string | null {
   const cap = stageOf(s);
   if (what === 'cool' && next > cap.cool) return t('r.need_stage');
@@ -25,7 +25,8 @@ function upgradeBlock(s: SimState, what: Upgrade, next: number, price: number): 
   if (what === 'cool' && next >= 3 && !s.research.done.includes('cool2')) return t('r.need_research');
   if (what === 'ups' && next >= 3 && !s.research.done.includes('ups2')) return t('r.need_research');
   if (what === 'pdu' && !s.research.done.includes(PDU_LEVELS[next]?.research ?? 'pdu2')) return t('r.need_research');
-  if (what === 'liquid' && !s.research.done.includes('liquid')) return t('r.need_research');
+  if (what === 'liquid' && !s.research.done.includes(LIQUID_LEVELS[next]?.research ?? 'liquid')) return t('r.need_research');
+  if (what === 'cluster' && !s.research.done.includes('cluster')) return t('r.need_research');
   if (price > s.money) return t('r.no_money');
   return null;
 }
@@ -90,6 +91,12 @@ export function openDevice(ui: UI, d: DeviceRef) {
         body.append(h('h3', null, t('dev.liquid')),
           h('p', { class: 'dim small' }, liq.cap ? t('dev.liquidOn', { w: fmtWatts(liq.cap), n: fmtWatts(Math.min(liq.cap, rack.load)) }) : t('dev.liquidHelp')));
         if (liqN) body.append(upgradeButton(s, send, 'liquid', rack.id, (rack.liq ?? 0) + 1, liqN.price, t('dev.liquidNext', { w: fmtWatts(liqN.cap) })));
+        // The GPU bridge: training servers in this rack work together faster.
+        if (s.research.done.includes('cluster') || rack.cluster) {
+          const mates = Object.values(s.servers).filter((v) => v.svc === 'train' && v.pw === 'on' && v.loc.t === 'rack' && v.loc.rack === rack.id).length;
+          body.append(h('h3', null, t('dev.cluster')), h('p', { class: 'dim small' }, rack.cluster ? t(mates > 1 ? 'dev.clusterOn' : 'dev.clusterIdle', { p: Math.round((C.CLUSTER_BOOST - 1) * 100), n: mates }) : t('dev.clusterHelp', { p: Math.round((C.CLUSTER_BOOST - 1) * 100) })));
+          if (!rack.cluster) body.append(upgradeButton(s, send, 'cluster', rack.id, 1, C.CLUSTER_PRICE, t('dev.clusterBuy')));
+        }
       } else if (d.k === 'router') {
         const lvl = UPLINK_LEVELS[s.infra.uplink];
         body.append(
