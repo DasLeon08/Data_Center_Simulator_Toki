@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  CHALLENGES, REMOTE, STAFF, STORIES, TITLES, titleOf, STORY_BY_ID, storyBusy, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
+  CHALLENGES, HYDRO_LEVELS, REMOTE, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
@@ -179,7 +179,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       const sd = o.story ? STORY_BY_ID[o.story] : null;
       oc.appendChild(h('div', { class: 'card' + (sd ? ' sel' : ''), 'data-id': 'offer-' + o.id },
         sd ? h('div', { class: 'small story' }, '★ ' + t('st.chapter', { n: (o.chap ?? 0) + 1, m: sd.chapters.length }) + ' · ' + t('story.' + sd.id + '.' + (o.chap ?? 0))) : null,
-        h('div', { class: 'row spread' }, h('h4', null, o.cust + (o.renew ? ' ↻' : ''), o.geo ? h('span', { class: 'tag geo', title: t('ct.geoHelp') }, t('ct.geo')) : null), h('span', { class: 'small dim' }, o.exp > 1e8 ? '' : t('mg.expires', { t: fmtDur(o.exp - s.time) }))),
+        h('div', { class: 'row spread' }, h('h4', null, o.cust + (o.renew ? ' ↻' : ''), o.eco ? h('span', { class: 'tag eco', title: t('ct.ecoHelp') }, t('ct.eco')) : null, o.geo ? h('span', { class: 'tag geo', title: t('ct.geoHelp') }, t('ct.geo')) : null), h('span', { class: 'small dim' }, o.exp > 1e8 ? '' : t('mg.expires', { t: fmtDur(o.exp - s.time) }))),
         h('div', { class: 'row' }, reqTags(o.req)),
         offerMeta(o),
         h('div', { class: 'small dim' }, o.renew ? t('mg.renewHint') : ref ? t('mg.refPrice', { n: fmtMoney(ref.price) }) : t('mg.refNone')),
@@ -275,7 +275,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         h('span', null, t('site.dc2')), h('span', { class: sv2 ? '' : 'bad' }, sv2 ? sv2.name + (sv2.online ? ' ✓' : ' ✗') : none())]
       : [h('span', null, 'Server'), h('span', { class: sv ? '' : 'bad' }, sv ? sv.name + (c.up ? ' ✓' : ' ✗') : none())];
     const el = h('div', { class: 'card' + (c.breach ? ' sel' : ''), style: c.breach ? 'border-color:var(--bad)' : '' },
-      h('div', { class: 'row spread' }, h('h4', null, c.cust, c.geo ? h('span', { class: 'tag geo', title: t('ct.geoHelp') }, t('ct.geo')) : null), h('span', { class: 'good' }, fmtMoney(c.pay) + '/h')),
+      h('div', { class: 'row spread' }, h('h4', null, (c.story ? '★ ' : '') + c.cust, c.geo ? h('span', { class: 'tag geo', title: t('ct.geoHelp') }, t('ct.geo')) : null, c.eco ? h('span', { class: 'tag eco', title: t('ct.ecoHelp') }, t('ct.eco')) : null), h('span', { class: 'good' }, fmtMoney(c.pay) + '/h')),
+      c.eco && s.energy.greenShare < C.ECO_SHARE ? h('span', { class: 'small warn' }, t('ct.ecoLow', { p: C.ECO_SHARE })) : null,
       h('div', { class: 'row' }, reqTags(c.req)),
       h('div', { class: 'kv' },
         places,
@@ -545,6 +546,24 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       opt('dyn', t('en.dynSub', { a: chf(C.KWH * 0.55), b: chf(C.KWH), c: chf(C.KWH * 1.6) }))));
     body.appendChild(e.manager ? h('p', { class: 'good small' }, t('en.managerOn'))
       : buy(t('en.manager'), t('en.managerSub'), C.MANAGER_PRICE, 'buy-manager', { c: 'energy', what: 'manager' }));
+
+    // Own power plants, CO2 and the share of green power.
+    const pl = s.plant, wN = WIND_LEVELS[pl.wind + 1], hN = HYDRO_LEVELS[pl.hydro + 1], plantOk = s.mode !== 'career' || s.stage >= C.PLANT_STAGE;
+    const plant = h('div', { class: 'card', 'data-id': 'plant' }, h('h4', null, t('en.plant')),
+      h('span', { class: 'small dim' }, t('en.plantHelp', { f: Math.round(C.FEED_IN * 100), p: Math.round((C.ECO_PAY - 1) * 100), s: C.ECO_SHARE })),
+      h('div', { class: 'kv' },
+        h('span', null, t('en.wind')), h('span', null, WIND_LEVELS[pl.wind].kw + ' kW · ' + t('en.windNow', { p: Math.round(windNow(s.time) * 100) })),
+        h('span', null, t('en.hydro')), h('span', null, HYDRO_LEVELS[pl.hydro].kw + ' kW'),
+        h('span', null, t('en.plantNow')), h('span', { class: e.plantW > 0 ? 'good' : 'dim' }, fmtWatts(e.plantW) + (e.feedInc > 0 ? ' · ' + t('en.feed', { n: fmtMoney(e.feedInc) }) : '')),
+        h('span', null, t('en.co2')), h('span', null, t('en.co2Now', { n: fmtNum(Math.round(e.co2)), y: fmtNum(e.co2Day) })),
+        h('span', null, t('en.share')), h('span', { class: e.greenShare >= C.ECO_SHARE ? 'good' : '' }, t('en.shareDay', { p: e.greenShare }) + (e.greenShare >= C.ECO_SHARE ? ' · ' + t('en.ecoOn') : ''))));
+    if (!plantOk) plant.appendChild(h('p', { class: 'small warn' }, t('r.need_stage')));
+    else {
+      if (wN) plant.appendChild(buy(t('en.windNext', { n: wN.kw }), t('en.windSub'), wN.price, 'buy-wind', { c: 'energy', what: 'wind' }));
+      if (hN) plant.appendChild(buy(t('en.hydroNext', { n: hN.kw }), t('en.hydroSub'), hN.price, 'buy-hydro', { c: 'energy', what: 'hydro' }));
+    }
+    body.appendChild(h('h3', null, t('en.plant')));
+    body.appendChild(plant);
 
     // Per site: solar roof, battery and waste heat.
     for (const site of sites) {

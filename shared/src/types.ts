@@ -177,6 +177,8 @@ export interface Offer {
   renew2?: string;
   /** Geo-redundant: needs one server in each data center. */
   geo?: boolean;
+  /** A customer who wants green power. */
+  eco?: boolean;
   /** A chapter of a customer story. */
   story?: string;
   chap?: number;
@@ -206,6 +208,8 @@ export interface Contract {
   /** Geo-redundant contracts only: the server in the second data center. */
   server2: string | null;
   geo?: boolean;
+  /** A customer who wants green power: pays more while the green share is high. */
+  eco?: boolean;
   /** A chapter of a customer story. */
   story?: string;
   chap?: number;
@@ -432,6 +436,14 @@ export interface Energy {
   pue: number;
   /** Hourly income from selling waste heat. */
   heatInc: number;
+  /** Own power plants: output right now (W), today's energy from them and the sun (kWh), today's CO2 (kg),
+   *  yesterday's CO2 and share of green power (%), and the hourly income from feeding surplus into the grid. */
+  plantW: number;
+  plantKwh: number;
+  co2: number;
+  co2Day: number;
+  greenShare: number;
+  feedInc: number;
 }
 
 /** What a robot is doing: fetching a part to a server, swapping it, or driving back to its dock. */
@@ -599,6 +611,8 @@ export interface SimState {
   staff: Record<StaffRole, boolean>;
   stories: Record<string, StoryState>;
   company: Company;
+  /** Shares in a wind farm and a hydro plant (levels). */
+  plant: { wind: number; hydro: number };
   /** The last bill for time away (shown under finances). */
   offline: OfflineReport | null;
 }
@@ -673,7 +687,7 @@ export type Cmd =
   | { c: 'security'; what: 'sub' | 'unsub' | 'access'; site?: SiteId }
   | { c: 'trainJob'; id: string; accept: boolean }
   | { c: 'tariff'; tariff: 'fix' | 'dyn' }
-  | { c: 'energy'; what: 'solar' | 'battery' | 'heatSale' | 'manager'; site?: SiteId }
+  | { c: 'energy'; what: 'solar' | 'battery' | 'heatSale' | 'manager' | 'wind' | 'hydro'; site?: SiteId }
   | { c: 'aiTrain' }
   | { c: 'aiStop' }
   | { c: 'aiDeploy'; v: number }

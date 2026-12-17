@@ -1,5 +1,5 @@
 // The weather, the seasons and the price of electricity. Pure functions of the game time and state.
-import { C } from './catalog';
+import { C, HYDRO_LEVELS, WIND_LEVELS } from './catalog';
 import type { Energy, SimState, SiteId } from './types';
 
 /** 0 spring, 1 summer, 2 autumn, 3 winter. */
@@ -42,6 +42,19 @@ export function sunFactor(s: SimState): number {
   return Math.sin(((h - 6) / 14) * Math.PI) * SEASON_SUN[seasonOf(s.time)] * (s.energy?.clouds ?? 1);
 }
 
+/** Today's wind, 0.15 to 1: drawn from the day number (not from the game's random numbers), and a little stronger at night. */
+export function windNow(time: number): number {
+  const day = Math.floor(time / C.DAY), base = 0.15 + 0.85 * (Math.abs(Math.sin(day * 78.233 + 1.3) * 43758.5453) % 1);
+  return Math.round(base * (0.8 + 0.2 * Math.cos((((time % C.DAY) / 60 - 3) / 24) * 2 * Math.PI)) * 1000) / 1000;
+}
+
+/** What the own power plants deliver right now, in watts. */
+export function plantPower(s: SimState): number {
+  const p = s.plant;
+  if (!p) return 0;
+  return (WIND_LEVELS[p.wind]?.kw ?? 0) * 1000 * windNow(s.time) + (HYDRO_LEVELS[p.hydro]?.kw ?? 0) * 1000;
+}
+
 /** The dynamic tariff compared with the fixed price: cheap at night, dear in the evening peak. */
 export function dynMult(time: number): number {
   const h = hourOf(time);
@@ -56,4 +69,5 @@ export function priceNow(s: SimState): number {
 
 export const newEnergy = (): Energy => ({
   tariff: 'fix', manager: false, clouds: 1, heat: false, it: 0, cool: 0, solarKwh: 0, green: false, pueDay: 0, price: C.KWH, out: 15, pue: 1, heatInc: 0,
+  plantW: 0, plantKwh: 0, co2: 0, co2Day: 0, greenShare: 0, feedInc: 0,
 });

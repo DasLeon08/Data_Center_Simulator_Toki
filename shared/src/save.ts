@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS } from './world';
 
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -134,6 +134,12 @@ const migrations: Record<number, Migration> = {
     s.company ??= { name: '', color: 0, logo: 0, deco: {}, title: 0 };
     if (s.stats) s.stats.stories ??= 0;
   },
+  // Version 16 adds own power plants, CO2 and green customers.
+  15: (save) => {
+    const s = save.state;
+    s.plant ??= { wind: 0, hydro: 0 };
+    if (s.energy) for (const k of ['plantW', 'plantKwh', 'co2', 'co2Day', 'greenShare', 'feedInc']) s.energy[k] ??= 0;
+  },
 };
 
 export class SaveError extends Error {}
@@ -161,7 +167,7 @@ export function migrate(raw: unknown): SaveGame {
   if (!s.power?.hq || !s.power.dc2 || !s.power.nord || !s.power.sued || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
   if (!s.ai || typeof s.ai !== 'object' || typeof s.ai.ver !== 'number' || !s.ai.nodes) throw new SaveError('broken');
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
-  if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.company || !s.stories) throw new SaveError('broken');
+  if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.company || !s.stories || !s.plant) throw new SaveError('broken');
   if (!s.energy || typeof s.energy !== 'object' || (s.energy.tariff !== 'fix' && s.energy.tariff !== 'dyn')) throw new SaveError('broken');
   if (!s.hist || !Array.isArray(s.hist.h) || !Array.isArray(s.hist.d)) throw new SaveError('broken');
   if (!Array.isArray(s.events) || !s.tenders || typeof s.tenders !== 'object' || !s.security?.access) throw new SaveError('broken');

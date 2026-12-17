@@ -7,8 +7,8 @@ import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
-import { AI_SERVICES, STAFF, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
-import { SITE_CLIMATE, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor } from './energy';
+import { AI_SERVICES, HYDRO_LEVELS, STAFF, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
+import { SITE_CLIMATE, plantPower, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor } from './energy';
 import { SLA_MULT, makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
 import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
@@ -83,6 +83,7 @@ export function newGame(o: NewGameOpts): SimState {
     staff: { tech: false, sales: false, buy: false, res: false },
     stories: {},
     company: { name: '', color: 0, logo: 0, deco: {}, title: 0 },
+    plant: { wind: 0, hydro: 0 },
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -167,6 +168,7 @@ export class Sim {
     };
     if (o.geo) c.geo = true;
     if (o.story) { c.story = o.story; c.chap = o.chap; }
+    if (o.eco) c.eco = true;
     s.contracts[id] = c;
     delete s.offers[o.id];
     for (const [k, sid] of [['server', o.renew], ['server2', o.renew2]] as const) {
@@ -1142,7 +1144,14 @@ export class Sim {
       }
       case 'energy': {
         if (!this.has('energy')) return 'need_research';
-        if (cmd.what === 'manager') {
+        if (cmd.what === 'wind' || cmd.what === 'hydro') {
+          if (s.mode === 'career' && s.stage < C.PLANT_STAGE) return 'need_stage';
+          const levels = cmd.what === 'wind' ? WIND_LEVELS : HYDRO_LEVELS, next = s.plant[cmd.what] + 1;
+          if (!levels[next]) return 'max_level';
+          if (levels[next].price > s.money) return 'no_money';
+          this.spend(levels[next].price, 'buy');
+          s.plant[cmd.what] = next;
+        } else if (cmd.what === 'manager') {
           if (s.energy.manager) return 'max_level';
           if (C.MANAGER_PRICE > s.money) return 'no_money';
           this.spend(C.MANAGER_PRICE, 'buy');
@@ -1671,7 +1680,9 @@ export class Sim {
       // shares the uplink with everybody); only a real outage counts.
       const rush = rushFor(s, c.req.svc), rushing = s.events.some((e) => s.time >= e.at && s.time < e.until);
       if (q > 0) {
-        const base = c.pay * (q >= 0.9 ? 1 : q) * (c.breach ? 0.5 : 1);
+        // A green customer pays the extra only while the data center runs on green power.
+        const eco = c.eco && (s.energy.greenShare ?? 0) < C.ECO_SHARE ? 1 / C.ECO_PAY : 1;
+        const base = c.pay * eco * (q >= 0.9 ? 1 : q) * (c.breach ? 0.5 : 1);
         const hourly = base * (rush && q >= 0.9 ? rush.bonus : 1);
         const inc = (hourly * dt) / 60;
         s.money += inc; s.ledger.inc += inc; s.stats.earned += inc; c.earned = r2(c.earned + inc);
@@ -1772,7 +1783,7 @@ export class Sim {
     const cheap = e.price <= C.KWH * 0.6, dear = e.price >= C.KWH;
     const sunF = sunFactor(s), season = seasonOf(s.time);
     const kwh = (w: number) => (w * dt) / 60000;
-    let grid = 0, it = 0, cool = 0, solar = 0, heatInc = 0;
+    let grid = 0, raw = 0, it = 0, cool = 0, solar = 0, heatInc = 0;
     for (const site of SITE_IDS) {
       const p = s.power[site];
       if (!siteOwned(s, site)) { p.sun = 0; p.grid2 = 0; continue; }
@@ -1789,7 +1800,7 @@ export class Sim {
       }
       net = Math.max(0, net);
       p.sun = Math.round(sun); p.grid2 = Math.round(net);
-      grid += net * clim.price; it += p.itLoad; cool += Math.max(0, p.load - p.itLoad); solar += Math.min(sun, p.load);
+      grid += net * clim.price; raw += net; it += p.itLoad; cool += Math.max(0, p.load - p.itLoad); solar += Math.min(sun, p.load);
       // The heat the cooling takes out of the rooms warms houses instead.
       if (p.heatSale) {
         let heat = 0;
@@ -1799,6 +1810,19 @@ export class Sim {
     }
     // Fine steps: a small data center uses only a few watt-hours per step.
     const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
+    // Own power plants: their output stands in for grid power at every site; what is left over is sold.
+    const plantW = plantPower(s), used = Math.min(plantW, raw), surplus = plantW - used;
+    grid = Math.max(0, grid - used);
+    e.plantW = Math.round(plantW);
+    e.plantKwh = r6(e.plantKwh + kwh(used));
+    e.co2 = r6(e.co2 + kwh(Math.max(0, raw - used)) * C.CO2_KG);
+    const feed = (surplus / 1000) * e.price * C.FEED_IN;
+    e.feedInc = r1(feed);
+    if (feed > 0) {
+      const inc = (feed * dt) / 60;
+      s.money += inc; s.ledger.inc += inc; s.stats.earned += inc;
+      s.rate = r1(s.rate + feed);
+    }
     e.it = r6(e.it + kwh(it)); e.cool = r6(e.cool + kwh(cool)); e.solarKwh = r6(e.solarKwh + kwh(solar));
     e.pue = it > 0 ? r2((it + cool) / it) : 1;
     e.heatInc = r1(heatInc);
@@ -1830,7 +1854,11 @@ export class Sim {
       s.stats.greenRun = green ? s.stats.greenRun + 1 : 0;
       e.green = green;
     }
-    e.it = 0; e.cool = 0; e.solarKwh = 0;
+    // Yesterday's share of green power (sun and own plants) and its CO2.
+    const total = e.it + e.cool;
+    e.greenShare = total > 0.01 ? Math.min(100, Math.round(((e.solarKwh + e.plantKwh) / total) * 100)) : 0;
+    e.co2Day = Math.round(e.co2);
+    e.it = 0; e.cool = 0; e.solarKwh = 0; e.plantKwh = 0; e.co2 = 0;
     e.clouds = r2(0.3 + 0.7 * rnd(s));
     const before = seasonOf(s.time - 1);
     if (seasonOf(s.time) !== before && s.mode !== 'tutorial') this.toast('t.season' + seasonOf(s.time), 'info');

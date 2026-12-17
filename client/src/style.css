@@ -450,3 +450,4 @@ input[type='range']::-moz-range-thumb { width: 0.8rem; height: 1.4rem; border: 0
 .small.story { color: #f5cf5a; margin-bottom: 0.2rem; }
 .swatch { width: 1.6rem; height: 1.6rem; border: 2px solid #11151a; margin-right: .25rem; cursor: pointer; }
 .swatch.on { outline: 2px solid #fff; }
+.tag.eco { box-shadow: 0 0 0 0.1rem #4ade80; color: #4ade80; margin-left: 0.4rem; font-size: 0.8em; vertical-align: middle; }

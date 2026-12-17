@@ -310,6 +310,13 @@ export const C = {
   STORY_STEP: 0.05,
   STORY_GAP: 120,
   /** Company: colours and logo shapes to choose from, and what each decoration costs. */
+  /** Own power plants: from career stage 8; surplus is sold at this share of the price; CO2 of grid power per kWh;
+   *  green customers pay this much more while yesterday's green share was at least ECO_SHARE %. */
+  PLANT_STAGE: 8,
+  FEED_IN: 0.4,
+  CO2_KG: 0.13,
+  ECO_PAY: 1.2,
+  ECO_SHARE: 50,
   CO_COLORS: 8,
   CO_LOGOS: 4,
   DECO_PRICE: { sign: 3000, plants: 800, logo: 1500, lights: 2000 } as Record<string, number>,
@@ -333,4 +340,7 @@ export const C = {
 /** Solar roof per site: peak kilowatts and price. */
 export const SOLAR_LEVELS = [{ kw: 0, price: 0 }, { kw: 20, price: 1200 }, { kw: 80, price: 4500 }, { kw: 250, price: 13000 }];
 /** Battery storage per site: capacity in kWh, power in kW, price. */
+/** Shares in a wind farm (output follows the wind) and in a hydro plant (steady output). */
+export const WIND_LEVELS = [{ kw: 0, price: 0 }, { kw: 300, price: 40000 }, { kw: 900, price: 110000 }, { kw: 2500, price: 280000 }];
+export const HYDRO_LEVELS = [{ kw: 0, price: 0 }, { kw: 150, price: 50000 }, { kw: 500, price: 140000 }, { kw: 1500, price: 380000 }];
 export const BATTERY_LEVELS = [{ kwh: 0, kw: 0, price: 0 }, { kwh: 100, kw: 25, price: 1500 }, { kwh: 400, kw: 100, price: 5500 }, { kwh: 1200, kw: 300, price: 15000 }];
