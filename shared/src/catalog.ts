@@ -304,6 +304,15 @@ export const C = {
   OFFICE_STAGE: 5,
   /** The sites in the north and the south: from the last career stage. */
   FAR_STAGE: 16,
+  /** Customer stories: at most this many at once, chapters pay this much more (and a little more each), hours between chapters. */
+  STORIES_AT_ONCE: 2,
+  STORY_PAY: 1.15,
+  STORY_STEP: 0.05,
+  STORY_GAP: 120,
+  /** Company: colours and logo shapes to choose from, and what each decoration costs. */
+  CO_COLORS: 8,
+  CO_LOGOS: 4,
+  DECO_PRICE: { sign: 3000, plants: 800, logo: 1500, lights: 2000 } as Record<string, number>,
   COFFEE_TIME: 120,
   COFFEE_SPEED: 1.3,
   /** What the team does: setup jobs and repairs faster, offers pay more (and one more is open), parts cheaper, research faster. */

@@ -29,6 +29,7 @@ Rechenleistung automatisch vermietet.
 Ab Version 3.1 gibt es Quantenrechner: abkühlen, Aufträge von Forschungsinstituten annehmen, auf ruhigen Strom achten.
 Ab Version 3.2 gibt es ein Büro mit Team (Technikerin, Verkäufer, Einkäuferin, Forscher) und eine Kaffeemaschine.
 Ab Version 3.3 gibt es die Standorte Nord (kalt, günstiger Strom) und Süd (sonnig, heiss), jeder mit eigener Glasfaser.
+Ab Version 3.4 gibt es Stammkunden mit Geschichten und eine eigene Firma (Name, Farbe, Logo, Deko, Ruf-Titel).
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

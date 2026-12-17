@@ -189,6 +189,10 @@ export function goalProgress(s: SimState, g: Goal): { cur: number; need: number;
   return { cur: Math.min(cur, need), need, done: cur >= need };
 }
 
+/** Titles of the company by reputation: from the backyard tinkerer to the hyperscaler. */
+export const TITLES = [0, 20, 40, 60, 80, 95];
+export const titleOf = (rep: number) => TITLES.reduce((a, n, i) => (rep >= n ? i : a), 0);
+
 export const ACHIEVEMENTS = [
   'first-server', 'boot-fail', 'first-contract', 'first-raid', 'hot-swap', 'first-outage', 'ddos-survived', 'cool-head',
   'full-rack', 'tutorial-done', 'coop', 'full-house', 'rep-50', 'rep-90', 'millionaire', 'stage-3', 'stage-6', 'stage-9',

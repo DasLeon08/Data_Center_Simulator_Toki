@@ -4,11 +4,12 @@ import { CHALLENGES, chalProgress, challengesOpen } from './challenges';
 import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } from './market';
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
+import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
-import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
+import { ACHIEVEMENTS, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, STAFF, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { SITE_CLIMATE, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor } from './energy';
-import { makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
+import { SLA_MULT, makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
 import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
 import { FIX, FIX2, OFFICE, RACK, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, WORLD_X, WORLD_Z, fiberDev, fiberSite, perSite, siteArg, siteOwned, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteOf, unitsOf, type Vec3 } from './world';
@@ -49,7 +50,7 @@ export function newGame(o: NewGameOpts): SimState {
     loan: 0,
     rep: 10,
     stage: 1,
-    stats: { earned: 0, built: 0, done: 0, lost: 0, outOk: 0, ddosOk: 0, coolOk: 0, swaps: 0, postFail: 0, cleanAt: 0, premiumDays: 0, tenders: 0, rushes: 0, jobs: 0, rswaps: 0, greenRun: 0, accepted: 0, sold: 0, dailies: 0, qjobs: 0 },
+    stats: { earned: 0, built: 0, done: 0, lost: 0, outOk: 0, ddosOk: 0, coolOk: 0, swaps: 0, postFail: 0, cleanAt: 0, premiumDays: 0, tenders: 0, rushes: 0, jobs: 0, rswaps: 0, greenRun: 0, accepted: 0, sold: 0, dailies: 0, qjobs: 0, stories: 0 },
     ledger: emptyLedger(0),
     ledgerPrev: emptyLedger(-1),
     ach: [],
@@ -80,6 +81,8 @@ export function newGame(o: NewGameOpts): SimState {
     qpus: {},
     quantum: { offers: [], jobs: [], next: 60 },
     staff: { tech: false, sales: false, buy: false, res: false },
+    stories: {},
+    company: { name: '', color: 0, logo: 0, deco: {}, title: 0 },
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -163,6 +166,7 @@ export class Sim {
       start: s.time, end: s.time + o.days * C.DAY, server: null, server2: null, grace: s.time + C.GRACE, D: 0, breach: false, earned: 0, ddos: 1, up: false,
     };
     if (o.geo) c.geo = true;
+    if (o.story) { c.story = o.story; c.chap = o.chap; }
     s.contracts[id] = c;
     delete s.offers[o.id];
     for (const [k, sid] of [['server', o.renew], ['server2', o.renew2]] as const) {
@@ -616,6 +620,26 @@ export class Sim {
         this.toast('t.coffee', 'good', undefined, pl.id);
         return;
       }
+      case 'company': {
+        const co = s.company;
+        if (typeof cmd.name === 'string') co.name = cmd.name.replace(/[<>&"'\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+        if (num(cmd.color)) co.color = Math.max(0, Math.min(C.CO_COLORS - 1, Math.floor(cmd.color)));
+        if (num(cmd.logo)) co.logo = Math.max(0, Math.min(C.CO_LOGOS - 1, Math.floor(cmd.logo)));
+        return;
+      }
+      case 'deco': {
+        const room = s.rooms[cmd.room], price = C.DECO_PRICE[cmd.k];
+        if (!room?.owned || !price) return 'bad_choice';
+        const have = (s.company.deco[room.id] ??= []);
+        if (have.includes(cmd.k)) return 'max_level';
+        if (price > s.money) return 'no_money';
+        this.spend(price, 'buy');
+        // The first decoration of a room impresses visitors a little.
+        if (!have.length) s.rep = Math.min(100, s.rep + 1);
+        have.push(cmd.k);
+        this.sfx('cash');
+        return;
+      }
       case 'spot': {
         if (!spotOpen(s)) return 'need_stage';
         s.spot.on = !!cmd.on;
@@ -841,6 +865,9 @@ export class Sim {
         return;
       }
       case 'decline': {
+        // A declined story chapter comes back later.
+        const o = s.offers[cmd.offer];
+        if (o?.story && s.stories[o.story]) s.stories[o.story].next = s.time + C.DAY / 2;
         delete s.offers[cmd.offer];
         return;
       }
@@ -866,6 +893,7 @@ export class Sim {
         const c = s.contracts[cmd.contract];
         if (!c) return 'gone';
         this.endContract(c);
+        this.storyAgain(c);
         const pen = Math.round(c.pay * 12);
         this.spend(pen, 'pen');
         s.rep = Math.max(0, s.rep - 2);
@@ -1309,6 +1337,7 @@ export class Sim {
     this.stepOffers();
     this.stepEvents();
     this.stepDaily();
+    this.stepStories();
     if (this.tick % 8 === 0) this.stepProgress();
     this.record();
     const day = Math.floor(s.time / C.DAY);
@@ -1673,6 +1702,7 @@ export class Sim {
         s.rep = Math.max(0, s.rep - 4 - c.tier);
         s.stats.lost++;
         this.endContract(c);
+        this.storyAgain(c);
         this.toast('t.lost', 'bad', { c: c.cust, n: pen });
         this.hurtDdos(c);
         this.emit({ e: 'save' });
@@ -1686,7 +1716,9 @@ export class Sim {
         this.endContract(c);
         this.toast('t.completed', 'good', { c: c.cust, n: bonus });
         this.sfx('good');
-        if (!c.breach && s.mode !== 'tutorial') {
+        // A story chapter leads to the next one instead of a plain renewal.
+        if (c.story) { if (c.breach) this.storyAgain(c); else this.storyNext(c); }
+        else if (!c.breach && s.mode !== 'tutorial') {
           const id = this.nid('o');
           s.offers[id] = { id, cust: c.cust, req: c.req, sla: c.sla, pay: Math.round(c.pay * 1.06), days: c.days, traffic: c.traffic, exp: s.time + 600, tier: c.tier, renew: server ?? undefined };
           if (c.geo) { s.offers[id].geo = true; if (server2) s.offers[id].renew2 = server2; }
@@ -2484,6 +2516,55 @@ export class Sim {
     }
   }
 
+  // ---------------------------------------------------------------- customer stories
+
+  private stepStories() {
+    const s = this.s;
+    if (s.mode === 'tutorial') return;
+    let running = STORIES.filter((d) => storyBusy(s, d.id)).length;
+    for (const d of STORIES) {
+      if (!storyOpen(s, d)) continue;
+      const st = (s.stories[d.id] ??= { ch: 0, next: s.time + 30 + STORIES.indexOf(d) * 90, done: false });
+      if (st.done || s.time < st.next || storyBusy(s, d.id)) continue;
+      // At most two stories at a time; a new one waits for a free place.
+      if (st.ch === 0 && running >= C.STORIES_AT_ONCE) continue;
+      if (!chapterReady(s, d, st.ch)) { st.next = s.time + 120; continue; }
+      const chap = d.chapters[st.ch], id = this.nid('o');
+      const o = makeOffer(s, id, { svc: chap.svc, tier: chap.tier });
+      if (chap.sla && chap.sla > o.sla) { o.pay = Math.round((o.pay * (SLA_MULT[String(chap.sla)] ?? 1)) / (SLA_MULT[String(o.sla)] ?? 1)); o.sla = chap.sla; }
+      // A regular customer pays a little more with every chapter.
+      o.pay = Math.round(o.pay * (C.STORY_PAY + C.STORY_STEP * st.ch));
+      Object.assign(o, { cust: d.cust, story: d.id, chap: st.ch, exp: s.time + C.DAY, days: Math.max(o.days, 3) });
+      s.offers[id] = o;
+      st.next = s.time + C.DAY;
+      if (st.ch === 0) running++;
+      this.toast(st.ch === 0 ? 't.storyNew' : 't.storyOffer', 'info', { c: d.cust });
+      this.sfx('offer');
+    }
+  }
+
+  /** A story chapter was finished within its SLA: on to the next, or the bonus at the end. */
+  private storyNext(c: Contract) {
+    const s = this.s, d = STORY_BY_ID[c.story!], st = s.stories[c.story!];
+    if (!d || !st) return;
+    st.ch = (c.chap ?? st.ch) + 1;
+    st.next = s.time + C.STORY_GAP;
+    if (st.ch >= d.chapters.length) {
+      st.done = true;
+      s.money += d.bonus;
+      s.rep = Math.min(100, s.rep + 3);
+      s.stats.stories++;
+      this.toast('t.storyDone', 'good', { c: d.cust, n: d.bonus });
+      this.sfx('good');
+    }
+  }
+
+  /** A story chapter went wrong: it comes back later, nothing else is lost. */
+  private storyAgain(c: Contract) {
+    const st = c.story ? this.s.stories[c.story] : null;
+    if (st && !st.done) st.next = this.s.time + C.DAY / 2;
+  }
+
   // ---------------------------------------------------------------- daily tasks and the spot market
 
   private stepDaily() {
@@ -2633,6 +2714,9 @@ export class Sim {
         this.emit({ e: 'save' });
       }
     }
+    // A new title for the company when the reputation reaches the next step.
+    const title = titleOf(s.rep);
+    if (title > s.company.title) { s.company.title = title; if (title > 0) this.toast('t.newTitle', 'good', { k: title }); }
     if (s.rep >= 50) this.ach('rep-50');
     if (s.rep >= 90) this.ach('rep-90');
     if (s.money >= 1e6) this.ach('millionaire');

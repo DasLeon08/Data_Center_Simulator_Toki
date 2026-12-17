@@ -455,6 +455,8 @@ describe('money', () => {
   it('charges electricity, rent and fees over the day', () => {
     const t = setup({ diff: 2 });
     t.s.nextInc = 1e9;
+    // Rewards of daily tasks and stories go to the cash without the ledger on purpose; leave them out here.
+    Object.assign(t.sim as object, { stepDaily: () => {}, stepStories: () => {} });
     const id = t.server();
     t.contract(id);
     const day = Math.floor(t.s.time / C.DAY);

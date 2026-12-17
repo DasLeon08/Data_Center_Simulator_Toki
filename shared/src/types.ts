@@ -177,7 +177,18 @@ export interface Offer {
   renew2?: string;
   /** Geo-redundant: needs one server in each data center. */
   geo?: boolean;
+  /** A chapter of a customer story. */
+  story?: string;
+  chap?: number;
 }
+
+/** Decoration of a room: a neon sign with the company name, hanging plants, the logo on the floor, a light strip. */
+export type DecoKind = 'sign' | 'plants' | 'logo' | 'lights';
+/** The company: its name, colour and logo, the decoration of each room, and the highest title reached so far. */
+export interface Company { name: string; color: number; logo: number; deco: Record<string, DecoKind[]>; title: number }
+
+/** How far a customer story has come: the chapter to do next, when it may be offered, and whether it is finished. */
+export interface StoryState { ch: number; next: number; done: boolean }
 
 export interface Contract {
   id: string;
@@ -195,6 +206,9 @@ export interface Contract {
   /** Geo-redundant contracts only: the server in the second data center. */
   server2: string | null;
   geo?: boolean;
+  /** A chapter of a customer story. */
+  story?: string;
+  chap?: number;
   /** Until this time a missing server does not count as downtime. */
   grace: number;
   /** Downtime account in minutes (leaky bucket over the SLA window). */
@@ -330,6 +344,8 @@ export interface Stats {
   dailies: number;
   /** Quantum jobs finished. */
   qjobs: number;
+  /** Customer stories finished. */
+  stories: number;
 }
 
 export interface Infra {
@@ -581,6 +597,8 @@ export interface SimState {
   quantum: Quantum;
   /** Who works in the office. */
   staff: Record<StaffRole, boolean>;
+  stories: Record<string, StoryState>;
+  company: Company;
   /** The last bill for time away (shown under finances). */
   offline: OfflineReport | null;
 }
@@ -609,6 +627,8 @@ export type Cmd =
   | { c: 'qDecline'; id: string }
   | { c: 'hire'; role: StaffRole; on: boolean }
   | { c: 'coffee' }
+  | { c: 'company'; name?: string; color?: number; logo?: number }
+  | { c: 'deco'; room: RoomId; k: DecoKind }
   | { c: 'take'; part: string }
   | { c: 'rackInsert'; rack: string; u: number }
   | { c: 'cableStart'; dev: string; k: 'pwr' | 'net' }

@@ -3,9 +3,9 @@
 import { COOL_LEVELS, DOORS, FIX, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, type Box, type DoorDef, type RoomDef, type SimState, type SiteId } from '@dcs/shared';
 import { t } from '../i18n';
 import { settings } from '../settings';
-import { R, frame, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
+import { R, frame, logoMark, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
 import { BENCH, OX, OY, ROUTER, S, TERMINAL, fiberRect, shelfRect, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, boxRect, coolerRect, dockRect, doorsOn, exitRect, lamps, northSegs, onFloor, rackRows, sidesOf, upsRect, upsSpot, wx, wy } from './geo';
-import { LED, PAL, STAFF_COLORS, STAFF_VEST, roomColor } from './pal';
+import { CO_COLORS, LED, PAL, STAFF_COLORS, STAFF_VEST, roomColor } from './pal';
 import { TECH_H, technician } from './sprites';
 
 /** Something that stands on the floor and can hide a player behind it. It is painted in order with the moving things. */
@@ -87,7 +87,8 @@ export class Scene {
     const owned = ROOMS.filter((r) => s.rooms[r.id]?.owned).map((r) => r.id);
     // The door signs carry text, so a change of language paints the rooms again too.
     const robots = s.research.done.includes('robots') || Object.keys(s.robots).length > 0;
-    const sig = owned.join(',') + '|' + SITE_IDS.map((id) => (s.power[id]?.ups > 0 ? 1 : 0)).join('') + '|' + robots + '|' + settings.lang;
+    const co = s.company ? JSON.stringify([s.company.name, s.company.color, s.company.logo, s.company.deco]) : '';
+    const sig = co + '|' + owned.join(',') + '|' + SITE_IDS.map((id) => (s.power[id]?.ups > 0 ? 1 : 0)).join('') + '|' + robots + '|' + settings.lang;
     if (sig === this.sig) return false;
     this.sig = sig;
     this.paint(s, (id) => owned.includes(id as never));
@@ -116,6 +117,7 @@ export class Scene {
     for (const r of rooms) this.tops(g, r, owned);
     for (const d of DOORS) if (owned(d.a) || owned(d.b)) this.door(g, d, owned);
     for (const r of rooms) this.signs(g, r);
+    for (const r of rooms) this.deco(g, r, s);
     if (owned('closet')) this.closet(g, s);
     if (owned('office')) this.office(g);
     const away = REMOTE.filter((id) => owned(id));
@@ -284,6 +286,41 @@ export class Scene {
         const x = wx(d.at), y = wy(d.from) - 12;
         plate(g, name, side.inward > 0 ? x + H + 2 : x - H - 2 - w, y, col);
       }
+    }
+  }
+
+  /** What the company put up in a room: light strip, logo on the floor, hanging plants, the neon sign. */
+  private deco(g: G, r: RoomDef, s: SimState) {
+    const have = s.company?.deco?.[r.id];
+    if (!have?.length) return;
+    const col = CO_COLORS[s.company.color] ?? CO_COLORS[0], X0 = wx(r.x0), X1 = wx(r.x1), Y0 = wy(r.z0), Y1 = wy(r.z1);
+    // On a wall that stands tall the things hang on it; where the wall is low (another room behind) just above the floor.
+    const wallY = r.z0 === 0 ? Y0 - WALL_UP + 8 : Y0 - 12;
+    if (have.includes('lights')) {
+      g.globalAlpha = 0.85;
+      R(g, col, X0 + 2, Y0 + 1, X1 - X0 - 4, 2); R(g, col, X0 + 1, Y0 + 2, 2, Y1 - Y0 - 4); R(g, col, X1 - 3, Y0 + 2, 2, Y1 - Y0 - 4);
+      g.globalAlpha = 0.25;
+      R(g, col, X0 + 2, Y0 + 3, X1 - X0 - 4, 3);
+      g.globalAlpha = 1;
+    }
+    if (have.includes('logo')) {
+      g.globalAlpha = 0.28;
+      const size = 44;
+      logoMark(g, Math.round((X0 + X1) / 2 - size / 2), Math.round((Y0 + Y1) / 2 - size / 2), size, s.company.logo, col);
+      g.globalAlpha = 1;
+    }
+    const name = s.company.name || t('co.defaultName'), w = tinyW(name) + 18, sx = Math.round((X0 + X1) / 2 - w / 2);
+    if (have.includes('plants')) {
+      for (let x = X0 + 24; x < X1 - 24; x += 96) {
+        if (have.includes('sign') && x > sx - 16 && x < sx + w + 8) continue;
+        R(g, '#9a3412', x, wallY + 2, 8, 5); R(g, '#7c2d12', x, wallY + 6, 8, 1);
+        R(g, '#22c55e', x - 2, wallY - 2, 12, 5); R(g, '#16a34a', x - 3, wallY + 2, 3, 7); R(g, '#16a34a', x + 8, wallY + 3, 3, 8); R(g, '#15803d', x + 3, wallY + 6, 2, 6);
+      }
+    }
+    if (have.includes('sign')) {
+      R(g, '#0b0d0f', sx, wallY, w, 12); R(g, col, sx, wallY, w, 1); R(g, col, sx, wallY + 11, w, 1); R(g, col, sx, wallY, 1, 12); R(g, col, sx + w - 1, wallY, 1, 12);
+      logoMark(g, sx + 3, wallY + 2, 8, s.company.logo, col);
+      tiny(g, name, sx + 14, wallY + 4, col);
     }
   }
 

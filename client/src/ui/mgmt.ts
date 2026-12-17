@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  CHALLENGES, REMOTE, STAFF, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
+  CHALLENGES, REMOTE, STAFF, STORIES, TITLES, titleOf, STORY_BY_ID, storyBusy, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
@@ -10,14 +10,15 @@ import { dayProfit, scores } from '../scores';
 import { ddosBox, upgradeButton } from './device';
 import { invoice } from './offline';
 import { lineChart } from './chart';
-import { PLAYER_COLORS } from '../pix/pal';
+import { CO_COLORS, PLAYER_COLORS } from '../pix/pal';
+import { logoMark } from '../pix/draw';
 import { icon } from './icons';
 import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
 import type { UI } from './ui';
 
-export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'quantum' | 'staff' | 'money' | 'stats' | 'career' | 'chal' | 'team';
+export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'quantum' | 'staff' | 'money' | 'stats' | 'career' | 'chal' | 'company' | 'team';
 /** Colours of the finance chart: checked as a pair for colour-blind readers and for contrast on the dark display. */
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
@@ -29,7 +30,7 @@ export function goalText(g: Goal): string {
   return t('goal.' + g.k);
 }
 /** Icon of each page of the tablet. */
-export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', quantum: 'atom', staff: 'badge', money: 'chart', stats: 'stats', career: 'career', chal: 'medal', team: 'team' };
+export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', quantum: 'atom', staff: 'badge', money: 'chart', stats: 'stats', career: 'career', chal: 'medal', company: 'flag', team: 'team' };
 
 /** The pages this game has, in the order of their number keys. */
 export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
@@ -44,6 +45,7 @@ export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
   if (s.mode !== 'tutorial') tabs.push('stats');
   if (s.mode === 'career') tabs.push('career');
   if (challengesOpen(s)) tabs.push('chal');
+  if (s.mode !== 'tutorial') tabs.push('company');
   if (coop) tabs.push('team');
   return tabs;
 }
@@ -99,6 +101,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       else if (tab === 'money') money(body, s, send);
       else if (tab === 'career') career(body, s);
       else if (tab === 'chal') challenges(body, s);
+      else if (tab === 'company') companyTab(body, s, send);
       else team(body, s);
     },
   });
@@ -164,14 +167,18 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   function jobs(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
     calendar(body, s);
+    stories(body, s);
     tenders(body, s, send);
-    const offers = Object.values(s.offers).sort((a, b) => a.exp - b.exp);
+    // Story chapters first: they are the regular customers.
+    const offers = Object.values(s.offers).sort((a, b) => Number(!!b.story) - Number(!!a.story) || a.exp - b.exp);
     body.appendChild(h('h3', null, t('mg.offers') + ' (' + offers.length + ')'));
     if (!offers.length) body.appendChild(h('p', { class: 'dim' }, t('mg.noOffers')));
     const oc = h('div', { class: 'cards' });
     for (const o of offers) {
       const ref = referenceBuild(o.req, s.research.done);
-      oc.appendChild(h('div', { class: 'card' },
+      const sd = o.story ? STORY_BY_ID[o.story] : null;
+      oc.appendChild(h('div', { class: 'card' + (sd ? ' sel' : ''), 'data-id': 'offer-' + o.id },
+        sd ? h('div', { class: 'small story' }, '★ ' + t('st.chapter', { n: (o.chap ?? 0) + 1, m: sd.chapters.length }) + ' · ' + t('story.' + sd.id + '.' + (o.chap ?? 0))) : null,
         h('div', { class: 'row spread' }, h('h4', null, o.cust + (o.renew ? ' ↻' : ''), o.geo ? h('span', { class: 'tag geo', title: t('ct.geoHelp') }, t('ct.geo')) : null), h('span', { class: 'small dim' }, o.exp > 1e8 ? '' : t('mg.expires', { t: fmtDur(o.exp - s.time) }))),
         h('div', { class: 'row' }, reqTags(o.req)),
         offerMeta(o),
@@ -206,6 +213,23 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
           : h('span', { class: 'small ' + (extra > room ? 'warn' : 'good') }, extra > room ? t('ev.short', { n: fmtMbps(extra - room) }) : t('ev.ready'))));
     }
     body.appendChild(list);
+  }
+
+  /** Regular customers and how far their stories have come. */
+  function stories(body: HTMLElement, s: SimState) {
+    const list = STORIES.filter((d) => s.stories[d.id] && (s.stories[d.id].ch > 0 || s.stories[d.id].done || storyBusy(s, d.id)));
+    if (!list.length) return;
+    body.appendChild(h('h3', null, t('st.title')));
+    const col = h('div', { class: 'col' });
+    for (const d of list) {
+      const st = s.stories[d.id], n = d.chapters.length, done = st.done;
+      const now = done ? t('story.' + d.id + '.done') : t('story.' + d.id + '.' + Math.min(st.ch, n - 1));
+      col.appendChild(h('div', { class: 'card' + (done ? '' : ' sel'), 'data-id': 'story-' + d.id },
+        h('div', { class: 'row spread' }, h('h4', null, '★ ' + d.cust), done ? h('span', { class: 'tag good' }, t('res.done')) : h('span', { class: 'small dim' }, t('st.chapter', { n: st.ch + 1, m: n }) + ' · ' + t('st.bonus', { n: fmtMoney(d.bonus) }))),
+        h('div', { class: 'meter' }, h('i', { style: `width:${Math.round(((done ? n : st.ch) / n) * 100)}%` })),
+        h('span', { class: 'small' }, now)));
+    }
+    body.appendChild(col);
   }
 
   /** Tenders: big orders for several servers, with time to prepare and a bonus for being on time. */
@@ -676,6 +700,37 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   }
 
   // ------------------------------------------------------------------ finances
+
+  /** The company: name, colour and logo, the title the reputation has earned, and decoration for the rooms. */
+  function companyTab(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    const co = s.company, col = CO_COLORS[co.color] ?? CO_COLORS[0], name = co.name || t('co.defaultName'), title = titleOf(s.rep);
+    const logo = (shape: number, color: string, px = 16) => {
+      const cv = h('canvas', { width: 16, height: 16, style: `width:${px * 2}px;height:${px * 2}px;image-rendering:pixelated` }) as HTMLCanvasElement;
+      logoMark(cv.getContext('2d')!, 0, 0, 16, shape, color);
+      return cv;
+    };
+    body.appendChild(h('div', { class: 'card sel', 'data-id': 'co-badge' }, h('div', { class: 'row' }, logo(co.logo, col, 20),
+      h('div', { class: 'grow' }, h('h4', null, name), h('span', { class: 'small', style: 'color:' + col }, t('title.' + title)),
+        h('div', { class: 'small dim' }, TITLES[title + 1] !== undefined ? t('co.nextTitle', { t: t('title.' + (title + 1)), n: TITLES[title + 1] }) : t('co.topTitle'))))));
+    const inp = h('input', { type: 'text', value: co.name, maxLength: 24, placeholder: t('co.defaultName'), style: 'width:14rem' }) as HTMLInputElement;
+    body.appendChild(h('div', { class: 'row', style: 'margin:.5rem 0' }, h('b', null, t('co.name')), inp, btn(t('ui.ok'), () => send({ c: 'company', name: inp.value }), { cls: 'small primary', id: 'co-save' })));
+    body.appendChild(h('div', { class: 'row', style: 'margin-bottom:.4rem' }, h('b', null, t('co.color')),
+      CO_COLORS.map((c, i) => h('button', { class: 'swatch' + (i === co.color ? ' on' : ''), style: 'background:' + c, title: c, 'data-id': 'co-color-' + i, onclick: () => send({ c: 'company', color: i }) }))));
+    body.appendChild(h('div', { class: 'row', style: 'margin-bottom:.6rem' }, h('b', null, t('co.logo')),
+      [0, 1, 2, 3].map((i) => h('button', { class: 'tab' + (i === co.logo ? ' on' : ''), 'data-id': 'co-logo-' + i, onclick: () => send({ c: 'company', logo: i }) }, logo(i, col, 8)))));
+    body.appendChild(h('h3', null, t('co.deco')));
+    body.appendChild(h('p', { class: 'small dim' }, t('co.decoHelp')));
+    const kinds = ['sign', 'plants', 'logo', 'lights'] as const;
+    for (const r of ROOMS) {
+      if (!s.rooms[r.id]?.owned) continue;
+      const have = co.deco[r.id] ?? [];
+      body.appendChild(h('div', { class: 'item', 'data-id': 'deco-' + r.id }, h('b', { class: 'grow' }, t('room.' + r.id)),
+        kinds.map((k) => have.includes(k) ? h('span', { class: 'tag good' }, '✓ ' + t('deco.' + k))
+          : btn(t('deco.' + k) + ' · ' + fmtMoney(C.DECO_PRICE[k]), () => send({ c: 'deco', room: r.id, k }), { cls: 'small', disabled: C.DECO_PRICE[k] > s.money, id: 'deco-' + r.id + '-' + k }))));
+    }
+    body.appendChild(h('h3', null, t('co.titles')));
+    body.appendChild(h('div', { class: 'col' }, TITLES.map((n, i) => h('div', { class: 'goal' + (s.rep >= n ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, t('title.' + i)), h('span', { class: 'n' }, n + ' %')))));
+  }
 
   /** The team in the office: who works there, what they do, what they cost. */
   function staffTab(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {

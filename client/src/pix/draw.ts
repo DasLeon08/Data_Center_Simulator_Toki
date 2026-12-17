@@ -100,6 +100,20 @@ export function tiny(g: G, s: string, x: number, y: number, c: string) {
   }
 }
 
+/** The company logo, `size` pixels wide: 0 a square ring, 1 a disc, 2 a triangle, 3 a diamond. */
+export function logoMark(g: G, x: number, y: number, size: number, shape: number, color: string) {
+  g.fillStyle = color;
+  const c = (size - 1) / 2;
+  for (let py = 0; py < size; py++) for (let px = 0; px < size; px++) {
+    const dx = px - c, dy = py - c;
+    const inside = shape === 1 ? dx * dx + dy * dy <= c * c + 0.5
+      : shape === 2 ? py >= size * 0.1 && Math.abs(dx) <= ((py - size * 0.1) / (size * 0.9)) * c + 0.5
+        : shape === 3 ? Math.abs(dx) + Math.abs(dy) <= c + 0.5
+          : Math.max(Math.abs(dx), Math.abs(dy)) <= c && Math.max(Math.abs(dx), Math.abs(dy)) >= c - Math.max(1, size / 5);
+    if (inside) g.fillRect(x + px, y + py, 1, 1);
+  }
+}
+
 /** Cuts a text so it fits a width in the game font. */
 export function fit(s: string, max: number): string {
   if (textW(s) <= max) return s;

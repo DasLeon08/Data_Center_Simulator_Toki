@@ -32,6 +32,8 @@ export const PLAYER_COLORS = ['#2f8fed', '#f97316', '#22a06b', '#d95be0'];
 /** Jackets of the team in the office: technician, sales, buyer, researcher (a white lab coat). */
 export const STAFF_COLORS: Record<string, string> = { tech: '#f97316', sales: '#16a34a', buy: '#7c3aed', res: '#e5e7eb' };
 export const STAFF_VEST: Record<string, string> = { tech: '#facc15', sales: '#15803d', buy: '#6d28d9', res: '#cbd5e1' };
+/** The company colours to choose from. */
+export const CO_COLORS = ['#f59e0b', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#14b8a6', '#e5e7eb'];
 export const ROOM_COLORS: Record<string, string> = { closet: '#f97316', roomA: '#3b82f6', roomB: '#22c55e', hall: '#ef4444', dc2: '#a78bfa', dc2hall: '#22d3ee', campus: '#f472b6', office: '#facc15', nord: '#93c5fd', sued: '#fb923c' };
 export const roomColor = (id: string) => ROOM_COLORS[id] ?? '#94a3b8';
 

@@ -6,13 +6,13 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "3.3",
-  "update_title": "More sites: north and south",
+  "version": "3.4",
+  "update_title": "Customer stories and your company",
   "notes": [
-    "Two new sites at the end of the career and in endless mode, each with its own fiber line, power and UPS",
-    "The cold north: cooling is almost free and electricity cheaper, but little sun",
-    "The sunny south: solar roofs bring much more, but the heat costs cooling",
-    "Pick your destination at the exit when you drive between sites"
+    "Five regular customers grow with you chapter by chapter, from a postcard start-up to a robotics company",
+    "Name your company, pick a colour and a logo",
+    "Decorate your rooms with neon signs, plants, floor logos and light strips",
+    "Earn titles from backyard tinkerer to hyperscaler"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
