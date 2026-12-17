@@ -83,6 +83,30 @@ export interface RackDevice {
 export interface RackLook { label: string; front: boolean; lamp: string; devices: RackDevice[]; bundle: string[]; liq?: boolean }
 
 /** Paints a rack as seen in the world: its top, and below it the side facing the viewer with every device in its unit. */
+/** A quantum computer on a rack place: a white cryostat on a dark base, a window onto the golden stages inside,
+ *  and a lamp: blue when cold, amber while cooling down, red when it has warmed up without power. */
+export interface QpuLook { cold: number; powered: boolean; run: boolean; blink: boolean }
+export function qpu(g: G, x: number, y: number, k: QpuLook) {
+  // Shadow and the dark base cabinet with the cryo plant.
+  R(g, 'rgba(0,0,0,.28)', x + 1, y + 49, 24, 3);
+  R(g, '#22272e', x + 1, y + 36, 24, 14); R(g, '#2e353d', x + 1, y + 36, 24, 1);
+  for (let i = 0; i < 4; i++) R(g, '#161a1f', x + 4 + i * 5, y + 41, 3, 6);
+  // The cryostat: a white cylinder with a highlight and a darker lid.
+  R(g, '#d7dde3', x + 4, y + 6, 18, 31); R(g, '#f1f4f7', x + 6, y + 6, 2, 31); R(g, '#aab4be', x + 20, y + 6, 2, 31);
+  R(g, '#8d98a3', x + 3, y + 3, 20, 4); R(g, '#b8c1ca', x + 4, y + 3, 18, 1);
+  // A window onto the "chandelier": golden stages, brighter while it computes.
+  R(g, '#0d141c', x + 8, y + 12, 10, 20);
+  const gold = k.run ? '#f5cf5a' : '#b48a2c';
+  for (let i = 0; i < 4; i++) { R(g, gold, x + 9 + (i % 2), y + 14 + i * 5, 8 - (i % 2) * 2, 1); }
+  R(g, gold, x + 12, y + 13, 2, 18);
+  if (k.cold >= 1 && k.powered) { g.globalAlpha = 0.25; R(g, '#7dd3fc', x + 8, y + 12, 10, 20); g.globalAlpha = 1; }
+  // Status lamp on the lid.
+  const lamp = !k.powered && k.cold < 1 ? (k.blink ? '#ef4444' : '#7f1d1d') : k.cold < 1 ? (k.blink ? '#f59e0b' : '#78350f') : '#38bdf8';
+  R(g, '#0b0d0f', x + 11, y, 4, 3); R(g, lamp, x + 12, y + 1, 2, 1);
+  // How far it has cooled down, as a bar on the base.
+  R(g, '#0b0d0f', x + 4, y + 38, 18, 2); R(g, k.cold >= 1 ? '#38bdf8' : '#f59e0b', x + 4, y + 38, Math.round(18 * Math.min(1, k.cold)), 2);
+}
+
 export function rack(g: G, x: number, y: number, k: RackLook) {
   R(g, 'rgba(0,0,0,0.3)', x - 1, y + RACK_H - 1, RACK_W + 2, 2);
   // Top.

@@ -18,6 +18,10 @@ function obstacles(s: SimState, site: SiteId): Box[] {
     const d = rackDef(id);
     if (d && ROOM[d.room]?.site === site) out.push({ x: d.x, y: 1, z: d.z, hx: RACK.w / 2, hy: 1, hz: RACK.d / 2 });
   }
+  for (const id of Object.keys(s.qpus ?? {})) {
+    const d = rackDef(id);
+    if (d && ROOM[d.room]?.site === site) out.push({ x: d.x, y: 1, z: d.z, hx: RACK.w / 2, hy: 1, hz: RACK.d / 2 });
+  }
   for (const r of ROOMS) if (r.site === site && s.rooms[r.id]?.owned) for (const c of r.coolers) if (c.y - c.hy < 0.5) out.push(c);
   const def = SITES[site];
   out.push(def.dock);

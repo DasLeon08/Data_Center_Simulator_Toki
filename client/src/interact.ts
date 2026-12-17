@@ -1,6 +1,6 @@
 // What the player can use right now. Everything usable has a footprint on the floor plan and a place on the picture;
 // the nearest one within arm's reach wins, with a preference for what the player faces or the mouse points at.
-import { C, DOORS, FIBER_LEVELS, FIX, FIX2, RACK, ROOM, ROOMS, SITE_IDS, SITES, UPLINK_LEVELS, partOf, rackDef, rackId, unitsOf, type SimState, type SiteId } from '@dcs/shared';
+import { C, DOORS, FIBER_LEVELS, FIX, FIX2, RACK, ROOM, ROOMS, SITE_IDS, SITES, UPLINK_LEVELS, partOf, rackDef, rackId, slotFree, unitsOf, type SimState, type SiteId } from '@dcs/shared';
 import { blocked, type Collider } from './colliders';
 import type { Rect } from './pix/draw';
 import { BENCH, BENCH_LIFT, FIBER, ROUTER, SHELF, TERMINAL, coolerRect, dockRect, exitRect, upsRect, upsSpot, crateRect, doorRect, partRect, rackRect, serverRect, slotRect } from './pix/geo';
@@ -25,7 +25,8 @@ export type Target =
   | { k: 'cooler'; room: string }
   | { k: 'ups'; site: SiteId }
   | { k: 'door'; room: string }
-  | { k: 'slot'; room: string; slot: number };
+  | { k: 'slot'; room: string; slot: number }
+  | { k: 'qpu'; id: string };
 
 export interface Hit { t: Target; rect: Rect; dist: number }
 interface Entry { t: Target; x0: number; z0: number; x1: number; z1: number; rect: Rect; /** Small things win against the furniture they lie on. */ small?: boolean; /** Inside a rack: only reached through the open rack. */ inner?: boolean }
@@ -69,7 +70,7 @@ export class Interact {
       if (!s.rooms[room.id]?.owned) continue;
       for (const c of room.coolers) add({ k: 'cooler', room: room.id }, c.x, c.z, c.hx, c.hz, coolerRect(c));
       room.slots.forEach((sl, i) => {
-        if (!s.racks[rackId(room.id, i)]) add({ k: 'slot', room: room.id, slot: i }, sl.x, sl.z, RACK.w / 2, RACK.d / 2, slotRect(sl.x, sl.z));
+        if (slotFree(s, rackId(room.id, i))) add({ k: 'slot', room: room.id, slot: i }, sl.x, sl.z, RACK.w / 2, RACK.d / 2, slotRect(sl.x, sl.z));
       });
     }
     for (const d of DOORS) {
@@ -88,6 +89,10 @@ export class Interact {
       if (!d || !rect || !ROOM[d.room]) continue;
       add({ k: 'rack', id: r.id, u: 0 }, d.x, d.z, RACK.w / 2, RACK.d / 2, rect);
       inRack({ k: 'pdu', rack: r.id }, r.id);
+    }
+    for (const q of Object.values(s.qpus ?? {})) {
+      const d = rackDef(q.id), rect = rackRect(q.id);
+      if (d && rect) add({ k: 'qpu', id: q.id }, d.x, d.z, RACK.w / 2, RACK.d / 2, rect);
     }
     for (const sv of Object.values(s.servers)) {
       const l = sv.loc;

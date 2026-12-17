@@ -26,6 +26,7 @@ Ab Version 2.9 gibt es am Ende der Karriere den KI-Campus: ein drittes Gebäude 
 Flüssigkühlung, grossen Steckerleisten und eigener Stromleitung.
 Ab Version 3.0 gibt es jeden Spieltag drei kleine Aufträge mit Belohnung und einen Spotmarkt, der freie
 Rechenleistung automatisch vermietet.
+Ab Version 3.1 gibt es Quantenrechner: abkühlen, Aufträge von Forschungsinstituten annehmen, auf ruhigen Strom achten.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

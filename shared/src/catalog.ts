@@ -281,6 +281,18 @@ export const C = {
   SPOT_VRAM: 0.05,
   /** Renting out pays only if it brings this much more than the extra electricity. */
   SPOT_MARGIN: 1.25,
+  /** Quantum computer: price, how many, power while cold and while cooling down, minutes to cool and to warm up,
+   *  share of its power that heats the room, pay per minute of computing, and the room temperatures it likes. */
+  QPU_PRICE: 600000,
+  QPU_MAX: 2,
+  QPU_W: 22000,
+  QPU_COOL_W: 35000,
+  QPU_COOL: 240,
+  QPU_WARM: 20,
+  QPU_HEAT: 0.3,
+  QPU_PAY: 110,
+  QPU_TEMP_OK: 25,
+  QPU_TEMP_BAD: 32,
   /** Security: the subscription per day, access control per building, restoring a server from the backup (minutes). */
   SEC_FEE: 300,
   ACCESS_PRICE: 9000,

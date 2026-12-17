@@ -4,6 +4,7 @@ import { CHALLENGES, chalProgress, challengesOpen } from './challenges';
 import { fairNow, listingPrice, listingTime, makeFair, partPrice } from './market';
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
+import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, sunFactor } from './energy';
@@ -48,7 +49,7 @@ export function newGame(o: NewGameOpts): SimState {
     loan: 0,
     rep: 10,
     stage: 1,
-    stats: { earned: 0, built: 0, done: 0, lost: 0, outOk: 0, ddosOk: 0, coolOk: 0, swaps: 0, postFail: 0, cleanAt: 0, premiumDays: 0, tenders: 0, rushes: 0, jobs: 0, rswaps: 0, greenRun: 0, accepted: 0, sold: 0, dailies: 0 },
+    stats: { earned: 0, built: 0, done: 0, lost: 0, outOk: 0, ddosOk: 0, coolOk: 0, swaps: 0, postFail: 0, cleanAt: 0, premiumDays: 0, tenders: 0, rushes: 0, jobs: 0, rswaps: 0, greenRun: 0, accepted: 0, sold: 0, dailies: 0, qjobs: 0 },
     ledger: emptyLedger(0),
     ledgerPrev: emptyLedger(-1),
     ach: [],
@@ -76,6 +77,8 @@ export function newGame(o: NewGameOpts): SimState {
     market: [],
     daily: null,
     spot: { on: false, mult: 1, cores: 0, gpus: 0, inc: 0, total: 0 },
+    qpus: {},
+    quantum: { offers: [], jobs: [], next: 60 },
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -560,6 +563,41 @@ export class Sim {
         s.market.push({ id: this.nid('m'), part: p.id, n, price: listingPrice(s, p.id, n), sells: listingTime(s) });
         return;
       }
+      case 'buyQpu': {
+        const def = ROOM[cmd.room];
+        if (!def || !s.rooms[cmd.room]?.owned) return 'bad_choice';
+        if (!this.has('quantum')) return 'need_research';
+        const slot = num(cmd.slot) ? Math.floor(cmd.slot) : -1;
+        const id = rackId(def.id, slot);
+        if (!def.slots[slot] || !slotFree(s, id)) return 'bad_choice';
+        if (Object.keys(s.qpus).length >= C.QPU_MAX) return 'max_level';
+        if (C.QPU_PRICE > s.money) return 'no_money';
+        this.spend(C.QPU_PRICE, 'buy');
+        s.qpus[id] = { id, cold: 0, draw: 0, job: null, q: 1 };
+        s.quantum.next = Math.min(s.quantum.next, s.time + 30);
+        this.toast('t.qpuBought', 'good');
+        this.sfx('cash');
+        this.emit({ e: 'save' });
+        return;
+      }
+      case 'qAccept': {
+        const Q = s.quantum, o = Q.offers.find((x) => x.id === cmd.id);
+        if (!o) return 'gone';
+        const n = Object.keys(s.qpus).length;
+        if (!n) return 'need_qpu';
+        Q.offers.splice(Q.offers.indexOf(o), 1);
+        // Generous deadline: twice the work waiting before it and its own, plus six hours.
+        o.due = s.time + Math.round(((qQueued(s) / n + o.need) * 2) + 360);
+        Q.jobs.push(o);
+        this.toast('t.accepted', 'good', { c: o.cust });
+        return;
+      }
+      case 'qDecline': {
+        const Q = s.quantum, i = Q.offers.findIndex((x) => x.id === cmd.id);
+        if (i < 0) return 'gone';
+        Q.offers.splice(i, 1);
+        return;
+      }
       case 'spot': {
         if (!spotOpen(s)) return 'need_stage';
         s.spot.on = !!cmd.on;
@@ -849,7 +887,7 @@ export class Sim {
         if (!def || !s.rooms[cmd.room]?.owned) return 'bad_choice';
         const slot = num(cmd.slot) ? Math.floor(cmd.slot) : -1;
         const id = rackId(def.id, slot);
-        if (!def.slots[slot] || s.racks[id]) return 'bad_choice';
+        if (!def.slots[slot] || !slotFree(s, id)) return 'bad_choice';
         if (C.RACK_PRICE > s.money) return 'no_money';
         this.spend(C.RACK_PRICE, 'buy');
         // In the AI campus every rack comes with the largest power strip and liquid cooling.
@@ -1239,6 +1277,7 @@ export class Sim {
     this.stepContracts(dt);
     this.stepAi(dt);
     this.stepSpot(dt);
+    this.stepQuantum(dt);
     this.stepCosts(dt);
     this.stepIncidents();
     this.stepRobots(dt);
@@ -1372,6 +1411,13 @@ export class Sim {
       it[rackSite(r.id)] += r.load;
       if (!ROOM[r.room]?.campus) onUps[rackSite(r.id)] += r.load;
     }
+    // Quantum computers: their cryo plant draws a lot while cooling down, less once cold; without power they warm up.
+    for (const q of Object.values(s.qpus)) {
+      const site = qpuSite(q), campus = qpuOnCampus(q);
+      q.draw = campus || supply[site] ? (q.cold < 1 ? C.QPU_COOL_W : C.QPU_W) : 0;
+      it[site] += q.draw;
+      if (!campus) onUps[site] += q.draw;
+    }
     // Every site has its own grid connection and its own UPS.
     for (const site of SITE_IDS) {
       const f = s.power[site];
@@ -1477,6 +1523,10 @@ export class Sim {
     const heat: Record<string, number> = {}, rackHeat: Record<string, number> = {};
     for (const sv of Object.values(s.servers)) if (sv.loc.t === 'rack' && sv.draw) rackHeat[sv.loc.rack] = (rackHeat[sv.loc.rack] ?? 0) + sv.draw;
     for (const sw of Object.values(s.switches)) if (sw.hasPw) rackHeat[sw.rack] = (rackHeat[sw.rack] ?? 0) + (partOf(sw.model, 'switch')?.watts ?? 0);
+    for (const q of Object.values(s.qpus)) {
+      const room = rackDef(q.id)?.room;
+      if (room && q.draw) heat[room] = (heat[room] ?? 0) + q.draw * C.QPU_HEAT;
+    }
     const coolEl: Record<SiteId, number> = { hq: 0, dc2: 0 };
     // Liquid-cooled racks give most of their heat to the water loop; only the rest warms the room.
     for (const [id, w] of Object.entries(rackHeat)) {
@@ -2423,6 +2473,57 @@ export class Sim {
       s.stats.dailies++;
       this.toast('t.dailyAll', 'good', { n: d.reward });
       this.sfx('good');
+    }
+  }
+
+  private stepQuantum(dt: number) {
+    const s = this.s, Q = s.quantum;
+    const list = Object.values(s.qpus);
+    if (!list.length) return;
+    // Research institutes offer jobs now and then.
+    Q.offers = Q.offers.filter((o) => o.exp > s.time);
+    if (s.time >= Q.next) {
+      Q.next = s.time + Math.round(C.DAY / 4 + (rnd(s) * C.DAY) / 4);
+      if (Q.offers.length < 3) { const j = makeQJob(s, this.nid('q')); Q.offers.push(j); this.toast('t.qOffer', 'info', { c: j.cust }); }
+    }
+    for (const q of list) {
+      q.q = qpuQuality(s.rooms[rackDef(q.id)!.room].temp);
+      if (q.draw > 0) {
+        if (q.cold < 1) { q.cold = Math.min(1, Math.round((q.cold + dt / C.QPU_COOL) * 1e5) / 1e5); if (q.cold >= 1) { this.toast('t.qpuReady', 'good'); this.sfx('good'); } }
+      } else if (q.cold > 0) {
+        if (q.cold >= 1) { this.toast('t.qpuWarm', 'bad'); this.sfx('alarm'); }
+        q.cold = Math.max(0, Math.round((q.cold - dt / C.QPU_WARM) * 1e5) / 1e5);
+      }
+    }
+    // A power cut is announced where a quantum computer has no UPS behind it: say so in time.
+    for (const inc of Object.values(s.incidents)) {
+      if (inc.k !== 'outage' || inc.ph !== 0 || this.warned.has('qrisk:' + inc.id)) continue;
+      if (list.some((q) => qpuSite(q) === inc.target && !qpuOnCampus(q)) && !s.power[inc.target as SiteId]?.ups) { this.warned.add('qrisk:' + inc.id); this.toast('t.qpuRisk', 'warn'); }
+    }
+    // Every cold machine works on one job, the earliest deadline first; a warm room makes it slower.
+    const queue = [...Q.jobs].sort((a, b) => (a.due ?? 0) - (b.due ?? 0));
+    let k = 0;
+    for (const q of list) {
+      q.job = null;
+      if (q.cold < 1 || q.draw <= 0) continue;
+      const j = queue[k++];
+      if (!j) continue;
+      q.job = j.id;
+      j.done = Math.min(j.need, Math.round((j.done + dt * q.q) * 100) / 100);
+    }
+    for (const j of [...Q.jobs]) {
+      if (j.done >= j.need) {
+        Q.jobs.splice(Q.jobs.indexOf(j), 1);
+        s.money += j.pay; s.ledger.inc += j.pay; s.stats.earned += j.pay; s.stats.qjobs++;
+        this.toast('t.qDone', 'good', { c: j.cust, n: j.pay });
+        this.sfx('cash');
+        this.emit({ e: 'save' });
+      } else if (s.time >= (j.due ?? Infinity)) {
+        const pen = Math.round(j.pay * 0.25);
+        Q.jobs.splice(Q.jobs.indexOf(j), 1);
+        s.money -= pen; s.ledger.pen += pen; s.rep = Math.max(0, s.rep - 2);
+        this.toast('t.qLate', 'bad', { c: j.cust, n: pen });
+      }
     }
   }
 

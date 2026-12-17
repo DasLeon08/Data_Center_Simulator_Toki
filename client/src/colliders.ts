@@ -50,7 +50,7 @@ export function allColliders(s: SimState, walls: Collider[]): Collider[] {
     if (!s.rooms[r.id]?.owned) continue;
     for (const c of r.coolers) if (c.y - c.hy < 0.5) out.push({ x0: c.x - c.hx, x1: c.x + c.hx, z0: c.z - c.hz, z1: c.z + c.hz });
   }
-  for (const id of Object.keys(s.racks)) {
+  for (const id of [...Object.keys(s.racks), ...Object.keys(s.qpus ?? {})]) {
     const d = rackDef(id);
     if (d && ROOM[d.room]) out.push({ x0: d.x - RACK.w / 2, x1: d.x + RACK.w / 2, z0: d.z - RACK.d / 2, z1: d.z + RACK.d / 2 });
   }

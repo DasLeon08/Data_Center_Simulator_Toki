@@ -42,6 +42,8 @@ export const RESEARCH: ResearchNode[] = [
   { id: 'gpu', cost: 15000, time: 360, req: ['platform2'], stage: 10 },
   { id: 'ai', cost: 25000, time: 420, req: ['gpu'], stage: 11 },
   { id: 'gpu2', cost: 50000, time: 540, req: ['gpu', 'dual'], stage: 13 },
+  // Quantum computers: cooled with the know-how of the liquid loops.
+  { id: 'quantum', cost: 150000, time: 600, req: ['liquid'], stage: 14 },
 ];
 export const RESEARCH_BY_ID: Record<string, ResearchNode> = Object.assign(Object.create(null), Object.fromEntries(RESEARCH.map((r) => [r.id, r])));
 

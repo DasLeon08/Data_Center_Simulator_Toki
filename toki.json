@@ -6,13 +6,13 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "3.0",
-  "update_title": "Daily tasks and spot market",
+  "version": "3.1",
+  "update_title": "Quantum computers",
   "notes": [
-    "Three small tasks every game day, each with a reward, and a bonus for all three",
-    "Spot market: idle cores and graphics cards are rented out automatically, only when it pays more than the electricity",
-    "Two new challenges",
-    "Rewards no longer count as daily profit on the leaderboard"
+    "Research quantum computers and place up to two on rack places",
+    "Cool them down to near absolute zero, then they work through research institutes' jobs on their own",
+    "They need steady power and a cool room: a UPS keeps them cold through power cuts",
+    "New challenge: finish five quantum jobs"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

@@ -1,11 +1,11 @@
 // Everything that changes during play: racks and their devices, loose things, cables, the players and the marks above them.
 // Racks are painted into small pictures of their own and only painted again when something in them changed.
-import { FIX, ROOMS, partOf, rackDef, rackId, unitsOf, type Server, type SimState } from '@dcs/shared';
+import { FIX, ROOMS, partOf, rackDef, rackId, slotFree, unitsOf, type Server, type SimState } from '@dcs/shared';
 import { R, dashRect, line, makeCanvas, tag, type G, type Rect } from './draw';
 import { BENCH, BENCH_LIFT, FIBER, RACK_H, RACK_W, ROUTER, crateRect, partRect, rackLabel, rackRect, serverRect, slotRect, wx, wy } from './geo';
 import { LED, PAL, PLAYER_COLORS, cableColor, idHash } from './pal';
 import type { Prop } from './scene';
-import { BOT_H, TECH_H, arrow, carried, crate, handAt, looseServer, part, rack, robot, technician, type Carry, type Facing, type RackDevice, type RackLook } from './sprites';
+import { BOT_H, TECH_H, arrow, carried, crate, handAt, looseServer, part, qpu, rack, robot, technician, type Carry, type Facing, type RackDevice, type RackLook } from './sprites';
 
 /** The local player as the picture needs it. */
 export interface Me { x: number; z: number; facing: Facing; step: number }
@@ -123,7 +123,7 @@ export class WorldView {
     this.slots = [];
     for (const room of ROOMS) {
       if (!s.rooms[room.id]?.owned) continue;
-      room.slots.forEach((sl, i) => { if (!s.racks[rackId(room.id, i)]) this.slots.push(slotRect(sl.x, sl.z)); });
+      room.slots.forEach((sl, i) => { if (slotFree(s, rackId(room.id, i))) this.slots.push(slotRect(sl.x, sl.z)); });
     }
 
     // Loose things, and what the players carry.
@@ -201,6 +201,12 @@ export class WorldView {
     for (const p of props) list.push([p.sortY, () => p.draw(g, s, now)]);
     for (const r of this.racks.values()) list.push([r.rect.y + r.rect.h, () => g.drawImage(r.canvas, r.rect.x - 1, r.rect.y)]);
     for (const th of this.things) list.push([th.sortY, () => th.draw(g)]);
+    for (const q of Object.values(s.qpus ?? {})) {
+      const r = rackRect(q.id);
+      if (!r) continue;
+      const look = { cold: q.cold, powered: q.draw > 0, run: !!q.job, blink: Math.floor(now * 2.5) % 2 === 0 };
+      list.push([r.y + r.h, () => qpu(g, r.x - 1, r.y, look)]);
+    }
     const hands = new Map<string, [number, number]>();
     const person = (id: string, x: number, z: number, facing: Facing, step: number, col: number) => {
       const fx = wx(x) - 7, fy = wy(z) - TECH_H + 3;

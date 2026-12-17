@@ -323,6 +323,8 @@ export interface Stats {
   accepted: number;
   sold: number;
   dailies: number;
+  /** Quantum jobs finished. */
+  qjobs: number;
 }
 
 export interface Infra {
@@ -363,6 +365,12 @@ export interface Power {
 }
 
 /** The electricity contract, the weather and how efficiently the data center uses its power. */
+/** A quantum computer on a rack place: `cold` goes from 0 (room temperature) to 1 (ready to compute). */
+export interface Qpu { id: string; cold: number; draw: number; job: string | null; q: number }
+/** A research institute's job: minutes of computing at full quality, how far it is, and what it pays. */
+export interface QJob { id: string; cust: string; need: number; done: number; pay: number; exp: number; due?: number }
+export interface Quantum { offers: QJob[]; jobs: QJob[]; next: number }
+
 export type DailyKind = 'earn' | 'accept' | 'build' | 'online' | 'swap' | 'research' | 'sell' | 'clean' | 'ai';
 /** A daily task: `base` is the counter it watches at the start of the day. */
 export interface DailyTask { k: DailyKind; need: number; base: number; done: boolean }
@@ -561,6 +569,9 @@ export interface SimState {
   market: Listing[];
   daily: Daily | null;
   spot: Spot;
+  /** Quantum computers by rack place, and the institutes' jobs. */
+  qpus: Record<string, Qpu>;
+  quantum: Quantum;
   /** The last bill for time away (shown under finances). */
   offline: OfflineReport | null;
 }
@@ -584,6 +595,9 @@ export type Cmd =
   | { c: 'list'; part: string; n: number }
   | { c: 'unlist'; id: string }
   | { c: 'spot'; on: boolean }
+  | { c: 'buyQpu'; room: RoomId; slot: number }
+  | { c: 'qAccept'; id: string }
+  | { c: 'qDecline'; id: string }
   | { c: 'take'; part: string }
   | { c: 'rackInsert'; rack: string; u: number }
   | { c: 'cableStart'; dev: string; k: 'pwr' | 'net' }

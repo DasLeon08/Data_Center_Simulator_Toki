@@ -1,9 +1,9 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  CHALLENGES, chalProgress, challengesOpen, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
+  CHALLENGES, chalProgress, challengesOpen, rackDef, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState,
 } from '@dcs/shared';
-import { rackLabel } from '../actions';
+import { qpuStatus, rackLabel } from '../actions';
 import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
 import { dayProfit, scores } from '../scores';
@@ -17,7 +17,7 @@ import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
 import type { UI } from './ui';
 
-export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'money' | 'stats' | 'career' | 'chal' | 'team';
+export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'quantum' | 'money' | 'stats' | 'career' | 'chal' | 'team';
 /** Colours of the finance chart: checked as a pair for colour-blind readers and for contrast on the dark display. */
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
@@ -29,7 +29,7 @@ export function goalText(g: Goal): string {
   return t('goal.' + g.k);
 }
 /** Icon of each page of the tablet. */
-export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', money: 'chart', stats: 'stats', career: 'career', chal: 'medal', team: 'team' };
+export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', quantum: 'atom', money: 'chart', stats: 'stats', career: 'career', chal: 'medal', team: 'team' };
 
 /** The pages this game has, in the order of their number keys. */
 export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
@@ -38,6 +38,7 @@ export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
   if (s.mode === 'endless' || (s.mode === 'career' && s.stage >= 4)) tabs.push('energy');
   if (s.research.done.includes('robots') || Object.keys(s.robots).length) tabs.push('robots');
   if (s.research.done.includes('gpu') || s.ai.ver > 0) tabs.push('ai');
+  if (s.research.done.includes('quantum') || Object.keys(s.qpus).length) tabs.push('quantum');
   tabs.push('money');
   if (s.mode !== 'tutorial') tabs.push('stats');
   if (s.mode === 'career') tabs.push('career');
@@ -51,6 +52,7 @@ export function tabBadge(s: SimState, id: MgmtTab): { n: number; bad: boolean } 
   if (id === 'over') return { n: faultRows(s, () => {}).length, bad: true };
   if (id === 'jobs') { const open = Object.values(s.contracts).filter(needsServer).length; return { n: Object.keys(s.offers).length + Object.values(s.tenders).filter((x) => !x.contracts).length + open, bad: open > 0 }; }
   if (id === 'shop') return { n: Object.keys(s.orders).length, bad: false };
+  if (id === 'quantum') return { n: s.quantum.offers.length, bad: false };
   if (id === 'team') return { n: Object.values(s.players).filter((p) => p.on).length, bad: false };
   return { n: 0, bad: false };
 }
@@ -91,6 +93,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       else if (tab === 'energy') energyTab(body, s, send);
       else if (tab === 'stats') stats(body, s);
       else if (tab === 'ai') aiTab(body, s, send);
+      else if (tab === 'quantum') quantumTab(body, s, send);
       else if (tab === 'money') money(body, s, send);
       else if (tab === 'career') career(body, s);
       else if (tab === 'chal') challenges(body, s);
@@ -400,7 +403,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       }
       const rs = s.rooms[def.id];
       const racks = Object.values(s.racks).filter((k) => k.room === def.id).length;
-      const free = def.slots.findIndex((_, i) => !s.racks[rackId(def.id, i)]);
+      const free = def.slots.findIndex((_, i) => slotFree(s, rackId(def.id, i)));
       const card = h('div', { class: 'card' + (rs.owned ? '' : ' off') }, h('div', { class: 'row spread' }, h('h4', null, t('room.' + def.id)), h('span', { class: 'small dim' }, t('mg.rent', { n: fmtMoney(def.rent) }))));
       if (rs.owned) {
         card.append(
@@ -666,6 +669,49 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   }
 
   // ------------------------------------------------------------------ finances
+
+  /** Quantum computers: buy, watch them cool down, take on the institutes' jobs. */
+  function quantumTab(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    body.appendChild(h('p', { class: 'small dim' }, t('q.help', { a: C.QPU_TEMP_OK })));
+    const list = Object.values(s.qpus);
+    const cards = h('div', { class: 'cards' });
+    for (const q of list) {
+      const d = rackDef(q.id)!, room = s.rooms[d.room];
+      cards.appendChild(h('div', { class: 'card' + (q.job ? ' sel' : ''), 'data-id': 'qpu-' + q.id },
+        h('div', { class: 'row spread' }, h('h4', null, t('q.name') + ' · ' + t('room.' + d.room)), h('span', { class: 'small ' + (q.draw <= 0 ? 'bad' : q.cold < 1 ? 'warn' : 'good') }, qpuStatus(s, q))),
+        h('div', { class: 'meter' }, h('i', { style: `width:${Math.round(Math.min(1, q.cold) * 100)}%` })),
+        h('div', { class: 'kv' },
+          h('span', null, t('q.cold')), h('span', null, q.cold >= 1 ? '0.015 K' : Math.round(300 - 299.985 * q.cold) + ' K'),
+          h('span', null, t('hud.temp')), h('span', { class: q.q < 1 ? 'warn' : '' }, room.temp.toFixed(1) + ' °C · ' + t('q.quality', { p: Math.round(q.q * 100) })),
+          h('span', null, t('hud.power')), h('span', null, fmtWatts(q.draw)))));
+    }
+    if (list.length) body.appendChild(cards);
+    // Buying: one button per room with a free place, as long as fewer than the maximum stand.
+    if (list.length < C.QPU_MAX) {
+      const rooms = ROOMS.filter((r) => s.rooms[r.id]?.owned && r.slots.some((_, i) => slotFree(s, rackId(r.id, i))));
+      body.appendChild(h('h3', null, t('q.buy', { n: fmtMoney(C.QPU_PRICE) })));
+      body.appendChild(h('p', { class: 'small dim' }, t('q.buyHelp', { m: C.QPU_MAX, w: fmtWatts(C.QPU_W), h: fmtDur(C.QPU_COOL) })));
+      body.appendChild(h('div', { class: 'row' }, rooms.map((r) => btn(t('room.' + r.id), () => send({ c: 'buyQpu', room: r.id, slot: r.slots.findIndex((_, i) => slotFree(s, rackId(r.id, i))) }),
+        { cls: 'small', disabled: C.QPU_PRICE > s.money || !s.research.done.includes('quantum'), id: 'qbuy-' + r.id }))));
+    }
+    const Q = s.quantum;
+    body.appendChild(h('h3', null, t('q.offers') + ' (' + Q.offers.length + ')'));
+    if (!Q.offers.length) body.appendChild(h('p', { class: 'small dim' }, list.length ? t('q.noOffers') : t('q.needQpu')));
+    const queued = qQueued(s);
+    for (const o of Q.offers) body.appendChild(h('div', { class: 'card', 'data-id': 'qoffer-' + o.id },
+      h('div', { class: 'row spread' }, h('h4', null, o.cust), h('span', { class: 'small dim' }, t('q.exp', { t: fmtDur(Math.max(0, o.exp - s.time)) }))),
+      h('div', { class: 'kv' }, h('span', null, t('q.work')), h('span', null, fmtDur(o.need)), h('span', null, t('q.pay')), h('span', { class: 'good' }, fmtMoney(o.pay)),
+        h('span', null, t('q.wait')), h('span', null, fmtDur(queued / Math.max(1, list.length)))),
+      h('div', { class: 'row right' }, btn(t('mg.decline'), () => send({ c: 'qDecline', id: o.id }), { cls: 'small ghost' }), btn(t('mg.accept'), () => send({ c: 'qAccept', id: o.id }), { cls: 'small good', disabled: !list.length, id: 'qaccept-' + o.id }))));
+    body.appendChild(h('h3', null, t('q.jobs') + ' (' + Q.jobs.length + ')'));
+    for (const j of [...Q.jobs].sort((a, b) => (a.due ?? 0) - (b.due ?? 0))) {
+      const on = list.some((q) => q.job === j.id);
+      body.appendChild(h('div', { class: 'card' + (on ? ' sel' : '') },
+        h('div', { class: 'row spread' }, h('h4', null, j.cust), h('span', { class: 'small ' + ((j.due ?? 0) - s.time < 120 ? 'warn' : 'dim') }, t('q.due', { t: fmtDur(Math.max(0, (j.due ?? 0) - s.time)) }))),
+        h('div', { class: 'meter' }, h('i', { style: `width:${Math.round((j.done / j.need) * 100)}%` })),
+        h('span', { class: 'small dim' }, (on ? t('q.computing') : t('q.queued')) + ' · ' + fmtDur(Math.max(0, j.need - j.done)) + ' · ' + fmtMoney(j.pay))));
+    }
+  }
 
   /** Today's three small tasks. */
   function dailyCard(s: SimState) {

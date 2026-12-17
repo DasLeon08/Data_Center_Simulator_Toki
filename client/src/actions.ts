@@ -1,5 +1,5 @@
 // Turns "what am I looking at" and "what am I carrying" into the context actions on E, F, Q and R.
-import { C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, partOf, raidState, roomUnlocked, unitsOf, type SimState } from '@dcs/shared';
+import { C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
 import { fmtMoney } from './dom';
 import type { Game } from './game';
 import { t } from './i18n';
@@ -231,6 +231,14 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       if (hold) dropAction();
       break;
     }
+    case 'qpu': {
+      const q = s.qpus[tg.id];
+      title = t('q.name');
+      sub = q ? qpuStatus(s, q) : '';
+      actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openMgmt('quantum') });
+      if (hold) dropAction();
+      break;
+    }
     case 'slot':
       title = t('o.slot');
       sub = fmtMoney(C.RACK_PRICE);
@@ -246,4 +254,12 @@ export function partName(id: string | undefined | null): string {
   if (!id) return '';
   if (id === 'fan') return t('part.fan');
   return PARTS[id]?.name ?? id;
+}
+
+/** One line about a quantum computer: cooling down, ready, computing, or warm without power. */
+export function qpuStatus(s: SimState, q: Qpu): string {
+  if (q.draw <= 0 && q.cold < 1) return t('q.warm');
+  if (q.cold < 1) return t('q.cooling', { p: Math.floor(q.cold * 100) });
+  const j = s.quantum.jobs.find((x) => x.id === q.job);
+  return (j ? t('q.running', { c: j.cust }) : t('q.ready')) + ' · ' + Math.round(q.q * 100) + ' %';
 }

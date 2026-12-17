@@ -2,7 +2,7 @@
 import { COLLECTIONS, type Cmd, type SimEvent, type SimState } from './types';
 import type { SaveGame, SaveMeta } from './save';
 
-export const PROTOCOL = 11;
+export const PROTOCOL = 12;
 
 export type ClientMsg =
   | { t: 'create'; v: number; name: string; token: string; save: SaveGame; code?: string }
