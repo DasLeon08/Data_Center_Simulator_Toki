@@ -10,13 +10,15 @@ export interface Settings {
   fps: boolean;
   tutorialSeen: boolean;
   lastSlot: number;
+  /** Decision cards in the HUD; when off they run out unanswered, which costs nothing. */
+  decisions: boolean;
 }
 
 const KEY = 'dcs.settings';
 
 function defaults(): Settings {
   const nav = (navigator.language || 'en').toLowerCase();
-  return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, name: '', fps: false, tutorialSeen: false, lastSlot: -1 };
+  return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, name: '', fps: false, tutorialSeen: false, lastSlot: -1, decisions: true };
 }
 
 export const settings: Settings = load();

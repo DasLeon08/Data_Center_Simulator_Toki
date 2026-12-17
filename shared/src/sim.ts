@@ -5,6 +5,7 @@ import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } fro
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
+import { ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
@@ -87,6 +88,9 @@ export function newGame(o: NewGameOpts): SimState {
     plant: { wind: 0, hydro: 0 },
     autoAssign: false,
     restock: { on: false, min: {} },
+    decision: null,
+    nextDecision: 0,
+    mods: [],
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -139,6 +143,8 @@ export class Sim {
   private warned = new Set<string>();
   /** Game minute of the last challenge check, and of the last spot price move. */
   private chalAt = -1;
+  private decAt = -1;
+  private lastDecision = '';
   private spotAt = -1;
   /** When automatic restocking looks next. */
   private restockAt = 0;
@@ -627,6 +633,34 @@ export class Sim {
         if (cmd.on && !s.rooms.office?.owned) return 'need_office';
         s.staff[role.id] = !!cmd.on;
         if (cmd.on) { this.toast('t.hired', 'good', { r: role.id }); this.sfx('good'); }
+        return;
+      }
+      case 'decide': {
+        const d = s.decision;
+        if (!d || d.id !== cmd.id) return 'gone';
+        if (cmd.opt !== 0) { s.decision = null; this.toast('t.decNo', 'info', { k: d.k }); return; }
+        if (d.cost > s.money) return 'no_money';
+        s.decision = null;
+        // Option A costs its price up front (an investment: it stays out of the daily profit).
+        if (d.cost) this.spend(d.cost, 'buy');
+        const mod = (k: 'pay' | 'res' | 'jobs' | 'kwh' | 'invest' | 'bet', v: number, time: number) => s.mods.push({ k, v, until: s.time + time, from: s.time });
+        switch (d.k) {
+          case 'press': s.rep = Math.min(100, s.rep + 4); break;
+          case 'school': s.rep = Math.min(100, s.rep + 3); break;
+          case 'ads': mod('pay', ADS_PAY, ADS_TIME); break;
+          case 'overtime': mod('res', OVERTIME_RES, OVERTIME_TIME); break;
+          case 'intern': mod('jobs', INTERN_JOBS, INTERN_TIME); break;
+          case 'hackathon': if (s.research.cur) s.research.cur.left = Math.max(1, Math.round(s.research.cur.left * 0.75)); s.rep = Math.min(100, s.rep + 1); break;
+          case 'parts': if (d.part) s.inv[d.part] = (s.inv[d.part] ?? 0) + (d.n ?? 0); break;
+          // The outcome of the investment is drawn now and stays hidden until it is paid out.
+          case 'startup': { const win = rnd(s) < STARTUP_WIN; s.mods.push({ k: 'invest', v: win ? d.gain ?? 0 : Math.round(d.cost * 0.5), until: s.time + STARTUP_TIME, win }); break; }
+          case 'bet': mod('bet', d.gain ?? 0, BET_TIME); break;
+          // Cheaper power for a day, and the grid operator tests a cut at the headquarters, announced as always.
+          case 'power': mod('kwh', POWER_KWH, POWER_TIME); this.spawnIncident('outage', 'hq', 180); break;
+        }
+        this.toast('t.decYes', 'good', { k: d.k });
+        this.sfx('cash');
+        this.emit({ e: 'save' });
         return;
       }
       case 'restock': {
@@ -1392,6 +1426,7 @@ export class Sim {
     this.stepStories();
     this.stepAutoAssign();
     this.stepRestock();
+    this.stepDecisions();
     if (this.tick % 8 === 0) this.stepProgress();
     this.record();
     const day = Math.floor(s.time / C.DAY);
@@ -1438,7 +1473,7 @@ export class Sim {
   private stepResearch(dt: number) {
     const cur = this.s.research.cur;
     if (!cur) return;
-    cur.left -= dt * (this.s.staff.res ? C.RES_FAST : 1);
+    cur.left -= dt * (this.s.staff.res ? C.RES_FAST : 1) * modMul(this.s, 'res');
     if (cur.left > 0) return;
     this.s.research.done.push(cur.id);
     this.s.research.cur = null;
@@ -1465,7 +1500,7 @@ export class Sim {
         if (sv.auto && !sv.job) this.autoSetup(sv);
         const job = sv.job;
         if (job) {
-          job.left = r2(job.left - dt * (this.s.staff.tech ? C.TECH_FAST : 1));
+          job.left = r2(job.left - dt * (this.s.staff.tech ? C.TECH_FAST : 1) * modMul(this.s, 'jobs'));
           if (job.left <= 0) {
             sv.job = null;
             if (job.k === 'raid') { sv.raid = job.v as Server['raid']; sv.lost = false; if (job.v !== 'single' && job.v !== 'raid0') this.ach('first-raid'); }
@@ -2612,6 +2647,37 @@ export class Sim {
   // ---------------------------------------------------------------- automatic restocking
 
   /** Every half game hour: order what is missing to reach each minimum, counting what is in store, on the way or still in a crate. */
+  /** Decision cards: a new one now and then, the old one runs out unanswered, effects end and pay out. */
+  private stepDecisions() {
+    const s = this.s, min = Math.floor(s.time);
+    if (min === this.decAt) return;
+    this.decAt = min;
+    for (let i = s.mods.length - 1; i >= 0; i--) {
+      const m = s.mods[i];
+      if (m.until > s.time) continue;
+      s.mods.splice(i, 1);
+      if (m.k === 'invest') {
+        s.money += m.v;
+        this.toast(m.win ? 't.decInvestWin' : 't.decInvestLoss', m.win ? 'good' : 'info', { n: m.v });
+      } else if (m.k === 'bet') {
+        // Won when there was no SLA breach since the bet was made.
+        if (s.stats.cleanAt <= (m.from ?? 0)) { s.money += m.v; this.toast('t.decBetWin', 'good', { n: m.v }); }
+        else { const pen = Math.round(m.v / 2); this.spend(pen, 'pen'); this.toast('t.decBetLoss', 'bad', { n: pen }); }
+      }
+    }
+    if (s.decision && s.time >= s.decision.until) { this.toast('t.decGone', 'info', { k: s.decision.k }); s.decision = null; }
+    if (!decisionsOpen(s)) return;
+    if (!s.nextDecision) s.nextDecision = s.time + DECISION_GAP;
+    if (s.decision || s.time < s.nextDecision) return;
+    s.nextDecision = s.time + DECISION_GAP + Math.floor(rnd(s) * DECISION_SPREAD);
+    const can = DECISIONS.filter((d) => d.id !== this.lastDecision && (!d.ok || d.ok(s)));
+    if (!can.length) return;
+    const def = can[Math.floor(rnd(s) * can.length)];
+    this.lastDecision = def.id;
+    s.decision = makeDecision(s, this.nid('d'), def.id);
+    this.toast('t.decNew', 'info', { k: def.id });
+    this.sfx('ping');
+  }
   private stepRestock() {
     const s = this.s, r = s.restock;
     if (!r.on || s.mode === 'tutorial' || s.time < this.restockAt) return;

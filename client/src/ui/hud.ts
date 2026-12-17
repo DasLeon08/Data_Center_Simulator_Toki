@@ -1,5 +1,5 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, totalLoad, upsRuntime, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, totalLoad, upsRuntime, type SimState, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { btn, clear, fmtClock, fmtDur, fmtGameDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import type { Game } from '../game';
@@ -74,12 +74,16 @@ export class Hud {
     this.rackEl.addEventListener('pointerdown', (e) => { if (e.target === this.rackEl) game.closeRack(); });
     this.el = h('div', { class: 'hud', style: 'display:none' },
       h('div', { class: 'hud-top' }, this.statsEl, this.toolsEl), this.alertsEl, this.goalsEl,
-      this.focus, this.holdEl, this.sideBtns, this.fps, this.rackEl, this.newsEl);
+      this.focus, this.holdEl, this.sideBtns, this.fps, this.rackEl, this.leftCards);
     root.appendChild(this.el);
   }
 
   /** "New: ..." notices: what became available since the game was loaded, one at a time. */
   private newsEl = h('div', { class: 'news', style: 'display:none' });
+  /** The open decision card, above the notices. */
+  private decEl = h('div', { class: 'news dec', 'data-id': 'decision', style: 'display:none' });
+  private decSig = '';
+  private leftCards = h('div', { class: 'left-cards' }, this.decEl, this.newsEl);
   private newsFor: unknown = null;
   private known = new Set<string>();
   private newsQueue: string[] = [];
@@ -99,6 +103,25 @@ export class Hud {
         btn(t('news.later'), () => this.hideNews(), { cls: 'small ghost' })));
     this.newsEl.style.display = '';
     this.newsUntil = now + 25000;
+  }
+  /** A decision: what it is about, what option A costs or brings, and how long it waits. */
+  private decision(s: SimState) {
+    const ses = this.game.session!, d = s.decision;
+    const show = !!d && settings.decisions && !this.rackSig;
+    const sig = show && d ? d.id + settings.lang + Math.ceil((d.until - s.time) / 15) + (d.cost > s.money) : '';
+    if (sig === this.decSig) return;
+    this.decSig = sig;
+    if (!show || !d) { this.decEl.style.display = 'none'; return; }
+    const p = { c: fmtMoney(d.cost), g: fmtMoney(d.gain ?? 0), n: d.n ?? 0, p: d.part ? this.game.partName(d.part) : '' };
+    clear(this.decEl);
+    this.decEl.append(
+      h('div', { class: 'row spread' }, h('b', null, '? ' + t('dec.head')), h('span', { class: 'small dim' }, fmtDur(d.until - s.time))),
+      h('span', { class: 'dec-title' }, t('dec.t.' + d.k)),
+      h('span', { class: 'small' }, t('dec.d.' + d.k, p)),
+      h('div', { class: 'row' },
+        btn(t('dec.a.' + d.k, p), () => ses.send({ c: 'decide', id: d.id, opt: 0 }), { cls: 'small primary', id: 'dec-a', disabled: d.cost > s.money }),
+        btn(t('dec.b.' + d.k, p), () => ses.send({ c: 'decide', id: d.id, opt: 1 }), { cls: 'small ghost', id: 'dec-b' })));
+    this.decEl.style.display = '';
   }
   private hideNews() { this.newsEl.style.display = 'none'; this.newsUntil = 0; }
 
@@ -210,6 +233,7 @@ export class Hud {
     // Layout is read before anything below writes to the page, so the browser does not have to lay it out twice.
     const fits = this.statsEl.offsetWidth + this.toolsEl.offsetWidth + this.statsEl.offsetHeight <= this.el.clientWidth;
     this.news(s);
+    this.decision(s);
 
     const clock = fmtClock(s.time);
     const pl = this.game.player;

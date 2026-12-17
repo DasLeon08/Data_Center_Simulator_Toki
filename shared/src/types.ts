@@ -621,11 +621,21 @@ export interface SimState {
   scenario?: { id: string; until: number; done: boolean; failed: boolean } | null;
   /** Automatic restocking: keep at least `min` of each spare part in store; deliveries go straight into the store. */
   restock: { on: boolean; min: Record<string, number> };
+  /** The open decision card, when the next one comes, and the effects decisions left for a while. */
+  decision: Decision | null;
+  nextDecision: number;
+  mods: Mod[];
   /** Shares in a wind farm and a hydro plant (levels). */
   plant: { wind: number; hydro: number };
   /** The last bill for time away (shown under finances). */
   offline: OfflineReport | null;
 }
+
+/** A decision card: amounts fixed when it came (`cost` of option A, `gain` of a bet or an investment, the dealer's part). */
+export interface Decision { id: string; k: string; until: number; cost: number; gain?: number; part?: string; n?: number }
+export type ModKind = 'pay' | 'res' | 'jobs' | 'kwh' | 'invest' | 'bet';
+/** An effect for a while: a factor (`pay`, `res`, `jobs`, `kwh`), or money that comes at the end (`invest`, `bet` from `from`). */
+export interface Mod { k: ModKind; until: number; v: number; from?: number; win?: boolean }
 
 /** Entity collections of the state (everything else is a "global"). */
 export const COLLECTIONS = ['rooms', 'racks', 'servers', 'switches', 'items', 'cables', 'offers', 'contracts', 'incidents', 'orders', 'robots', 'players'] as const;
@@ -653,6 +663,7 @@ export type Cmd =
   | { c: 'coffee' }
   | { c: 'autoAssign'; on: boolean }
   | { c: 'restock'; on?: boolean; part?: string; min?: number }
+  | { c: 'decide'; id: string; opt: number }
   | { c: 'company'; name?: string; color?: number; logo?: number }
   | { c: 'deco'; room: RoomId; k: DecoKind }
   | { c: 'take'; part: string }

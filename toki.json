@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "4.6",
-  "update_title": "Time-lapse",
+  "version": "4.7",
+  "update_title": "Decisions",
   "notes": [
-    "Time-lapse 2× and 3× in solo games (key T)",
-    "It switches itself off when something needs your attention",
-    "Walking stays at normal speed"
+    "Now and then a decision card: ad campaign, overtime, a bet, a startup, a saver tariff …",
+    "Each has a price and a benefit; ignoring a card costs nothing",
+    "The cards can be hidden in the settings"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

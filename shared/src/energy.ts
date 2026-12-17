@@ -1,5 +1,6 @@
 // The weather, the seasons and the price of electricity. Pure functions of the game time and state.
 import { C, HYDRO_LEVELS, WIND_LEVELS } from './catalog';
+import { modMul } from './decisions';
 import type { Energy, SimState, SiteId } from './types';
 
 /** 0 spring, 1 summer, 2 autumn, 3 winter. */
@@ -75,7 +76,8 @@ export function dynMult(time: number): number {
 /** Price per kWh right now. The energy manager takes the cheaper of the two contracts hour by hour. */
 export function priceNow(s: SimState): number {
   const e = s.energy, dyn = C.KWH * dynMult(s.time);
-  return e.manager ? Math.min(C.KWH, dyn) : e.tariff === 'dyn' ? dyn : C.KWH;
+  // A night-load deal from a decision makes power cheaper for a day.
+  return (e.manager ? Math.min(C.KWH, dyn) : e.tariff === 'dyn' ? dyn : C.KWH) * modMul(s, 'kwh');
 }
 
 export const newEnergy = (): Energy => ({

@@ -1,5 +1,6 @@
 // Seeded random numbers and the generator for customer offers.
 import { referenceBuild } from './build';
+import { modMul } from './decisions';
 import { servicesUnlocked, stageOf } from './career';
 import { C } from './catalog';
 import type { CustEvent, CustSvc, Offer, Req, SimState, Tender, TrainJob } from './types';
@@ -117,6 +118,9 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier
   if (!force && (s.energy?.greenShare ?? 0) >= C.ECO_SHARE && rnd(s) < 0.3) { offer.eco = true; offer.pay = Math.round(offer.pay * C.ECO_PAY); }
   // A salesperson in the office negotiates a little more.
   if (s.staff?.sales) offer.pay = Math.round(offer.pay * C.SALES_PAY);
+  // An advertising campaign from a decision.
+  const ad = modMul(s, 'pay');
+  if (ad !== 1) offer.pay = Math.round(offer.pay * ad);
   return offer;
 }
 

@@ -1,6 +1,6 @@
 // The handbook in the tablet: every system of the game in a few sentences, shown once it is available.
 // A short notice tells the player when something new opens up, with a link to its entry.
-import { C, RESEARCH_BY_ID, REMOTE, challengesOpen, dailyOpen, roomUnlocked, siteOwned, spotOpen, storyOpen, STORIES, SITE_IDS, type SimState } from '@dcs/shared';
+import { C, RESEARCH_BY_ID, REMOTE, challengesOpen, dailyOpen, decisionsOpen, roomUnlocked, siteOwned, spotOpen, storyOpen, STORIES, SITE_IDS, type SimState } from '@dcs/shared';
 import { h } from '../dom';
 import { t } from '../i18n';
 
@@ -20,6 +20,7 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'network', open: () => true },
   { id: 'research', open: () => true },
   { id: 'speed', open: (s) => s.mode !== 'tutorial' },
+  { id: 'decisions', open: (s) => decisionsOpen(s) },
   { id: 'faults', open: (s) => stageAt(s, 2) },
   { id: 'rooms', open: (s) => roomUnlocked(s, 'roomA') },
   { id: 'market', open: notTutorial },

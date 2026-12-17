@@ -217,6 +217,7 @@ export function openSettings(ui: UI, back: () => void) {
         h('div', { class: 'field' }, h('label', null, t('set.lang')), seg(settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { settings.lang = v; apply(); openSettings(ui, back); })),
         h('div', { class: 'field' }, h('label', null, t('set.zoom')), seg<Zoom>(settings.zoom, [['near', t('set.z.near')], ['normal', t('set.z.normal')], ['far', t('set.z.far')]], (v) => { settings.zoom = v; apply(); }), h('span', { class: 'small dim' }, t('set.zoomHelp'))),
         h('div', { class: 'field' }, h('label', null, t('set.sound')), h('div', { class: 'row' }, seg(settings.sound ? 1 : 0, [[1, t('ui.on')], [0, t('ui.off')]], (v) => { settings.sound = v === 1; apply(); }), h('span', { class: 'grow' }, range(settings.volume, 0, 1, 0.05, (n) => { settings.volume = n; })))),
+        h('div', { class: 'row' }, h('span', { class: 'grow' }, t('set.decisions')), seg(settings.decisions ? 1 : 0, [[1, t('ui.on')], [0, t('ui.off')]], (v) => { settings.decisions = v === 1; apply(); })),
         h('div', { class: 'row' }, h('span', { class: 'grow' }, t('set.fps')), seg(settings.fps ? 1 : 0, [[0, t('ui.off')], [1, t('ui.on')]], (v) => { settings.fps = v === 1; if (!settings.fps) ui.hud.setFps(null); apply(); })),
         h('div', { class: 'row right' }, btn(t('ui.back'), back, { cls: 'primary', id: 'back' })),
       ));
