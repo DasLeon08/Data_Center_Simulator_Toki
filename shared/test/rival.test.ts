@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { C, RIVAL_GAP, RIVAL_SPREAD, SAVE_VERSION, growRival, migrate, newRival, toSave } from '../src/index';
+import { C, RIVAL_GAP, RIVAL_SPREAD, SAVE_VERSION, TAKEOVER_MIN, canTakeover, growRival, migrate, newRival, takeoverPrice, toSave } from '../src/index';
 import { setup } from './helpers';
 
 describe('the rival', () => {
@@ -46,6 +46,40 @@ describe('the rival', () => {
     expect(RIVAL_GAP + RIVAL_SPREAD).toBeGreaterThan(0);
   });
 
+  it('can be bought when far ahead; it then pays every hour and a stronger rival comes', () => {
+    const t = setup({ capital: 5_000_000 });
+    t.run(70, 1);
+    const r = t.s.rival!;
+    r.servers = 10; r.rate = 100;
+    // Not yet: the player earns too little.
+    expect(t.cmd({ c: 'takeover' })).toBe(false);
+    const id = t.server();
+    t.contract(id, { pay: 600, days: 30 });
+    t.run(2, 1);
+    r.rate = 100;
+    expect(canTakeover(t.s, r)).toBe(true);
+    const price = takeoverPrice(r), money = t.s.money;
+    expect(price).toBe(TAKEOVER_MIN);
+    expect(t.cmd({ c: 'takeover' })).toBe(true);
+    expect(money - t.s.money).toBe(price);
+    expect(t.s.subs).toEqual([{ name: r.name, pay: 40 }]);
+    expect(t.s.rival!.name).not.toBe(r.name);
+    expect(t.s.rival!.gen).toBe(1);
+    expect(t.s.rival!.servers).toBeGreaterThanOrEqual(8);
+    expect(t.toasts()).toContain('t.rival.bought');
+    expect(t.events.some((e) => e.e === 'takeover')).toBe(true);
+    // The subsidiary's customers bring their share every hour.
+    t.run(1, 1);
+    expect(t.s.rate).toBeGreaterThanOrEqual(600 + 40);
+  });
+
+  it('every next rival grows faster', () => {
+    const t = setup();
+    const a = newRival('A', 0), b = { ...newRival('B', 0), gen: 2 };
+    for (let i = 0; i < 24; i++) { growRival(t.s, a); growRival(t.s, b); }
+    expect(b.servers).toBeGreaterThan(a.servers);
+  });
+
   it('can be switched off', () => {
     const t = setup();
     t.run(70, 1);
@@ -59,9 +93,10 @@ describe('the rival', () => {
     const t = setup();
     const save = JSON.parse(JSON.stringify(toSave(t.s, { gid: 'g', name: 'n', mode: 'endless', created: 1, updated: 1, played: 0 }))) as any;
     save.v = 25;
-    delete save.state.rival;
+    delete save.state.rival; delete save.state.subs;
     const m = migrate(save);
     expect(m.v).toBe(SAVE_VERSION);
     expect(m.state.rival).toBeNull();
+    expect(m.state.subs).toEqual([]);
   });
 });

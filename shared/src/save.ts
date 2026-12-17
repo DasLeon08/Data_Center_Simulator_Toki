@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS } from './world';
 
-export const SAVE_VERSION = 26;
+export const SAVE_VERSION = 27;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -185,6 +185,10 @@ const migrations: Record<number, Migration> = {
   },
   25: (save) => {
     save.state.rival ??= null;
+  },
+  26: (save) => {
+    save.state.subs ??= [];
+    if (save.state.rival) save.state.rival.gen ??= 0;
   },
 };
 

@@ -1,5 +1,5 @@
 // The jury of the data center award: the running season in the tablet, and the result when it comes.
-import { awardParts, awardTotal, juryIn, medalOf, myServers, type AwardParts, type Cmd, type SimState } from '@dcs/shared';
+import { TAKEOVER_LEAD, awardParts, awardTotal, canTakeover, juryIn, medalOf, myServers, takeoverPrice, type AwardParts, type Cmd, type SimState } from '@dcs/shared';
 import { btn, fmtGameDur, fmtMoney, fmtNum, h } from '../dom';
 import { t } from '../i18n';
 import type { UI } from './ui';
@@ -65,5 +65,19 @@ export function rivalCard(s: SimState, send: (c: Cmd) => void): HTMLElement | nu
         row(t('rv.rate'), mine.rate, r.rate, (n) => fmtNum(n)), row(t('rv.servers'), mine.srv, Math.floor(r.servers), (n) => fmtNum(n)),
         row(t('rv.cust'), mine.cust, r.cust, (n) => fmtNum(n)), row(t('rv.rep'), Math.round(mine.rep), Math.round(r.rep), (n) => n + ' %')),
       h('b', { class: r.ahead ? 'good' : '' }, r.ahead ? t('rv.ahead') : t('rv.behind')),
-    ] : h('span', { class: 'small dim' }, t('rv.offHelp')));
+      takeover(s, send),
+    ] : h('span', { class: 'small dim' }, t('rv.offHelp')),
+    (s.subs ?? []).length ? h('div', { class: 'small', 'data-id': 'subs' }, t('rv.subs', { n: fmtMoney(s.subs.reduce((a, x) => a + x.pay, 0)) }) + ' ' + s.subs.map((x) => x.name).join(', ')) : null);
+}
+
+/** Buying the rival: the button when it is possible, else how far there is still to go. */
+function takeover(s: SimState, send: (c: Cmd) => void): HTMLElement {
+  const r = s.rival!, price = takeoverPrice(r);
+  if (canTakeover(s, r)) {
+    return h('div', { class: 'row spread' }, h('span', { class: 'small' }, t('rv.canBuy', { co: r.name })),
+      btn(t('rv.buy', { n: fmtMoney(price) }), () => send({ c: 'takeover' }), { cls: 'small primary', id: 'takeover', disabled: price > s.money }));
+  }
+  const need = r.rate * TAKEOVER_LEAD, p = need > 0 ? Math.min(1, s.rate / need) : 0;
+  return h('div', null, h('span', { class: 'small dim' }, t('rv.buyNeed', { p: Math.round(TAKEOVER_LEAD * 100) })),
+    h('div', { class: 'bar acc', style: 'height:.3rem;margin-top:.2rem' }, h('i', { style: `width:${Math.round(p * 100)}%` })));
 }

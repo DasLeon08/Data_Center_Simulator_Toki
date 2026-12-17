@@ -634,6 +634,8 @@ export interface SimState {
   mega: Record<string, { stage: number; until: number | null }>;
   /** The rival company (created when it first appears). */
   rival: Rival | null;
+  /** Rivals bought: their name and what their customers bring every hour. */
+  subs: { name: string; pay: number }[];
   /** Shares in a wind farm and a hydro plant (levels). */
   plant: { wind: number; hydro: number };
   /** The last bill for time away (shown under finances). */
@@ -652,7 +654,7 @@ export interface AwardTrack { breaches: number; lost: number; pue: number[]; gre
 export interface Award { t: number; k: 'season' | 'year'; medal: number; score: number }
 
 /** The rival: its size, reputation and hourly income, when the next news comes, whether the player is ahead (and since when). */
-export interface Rival { on: boolean; name: string; servers: number; cust: number; rep: number; rate: number; next: number; ahead: boolean; flip: number }
+export interface Rival { on: boolean; name: string; servers: number; cust: number; rep: number; rate: number; next: number; ahead: boolean; flip: number; /** How many rivals were bought before this one. */ gen?: number }
 
 /** Entity collections of the state (everything else is a "global"). */
 export const COLLECTIONS = ['rooms', 'racks', 'servers', 'switches', 'items', 'cables', 'offers', 'contracts', 'incidents', 'orders', 'robots', 'players'] as const;
@@ -683,6 +685,7 @@ export type Cmd =
   | { c: 'decide'; id: string; opt: number }
   | { c: 'mega'; id: string }
   | { c: 'rival'; on: boolean }
+  | { c: 'takeover' }
   | { c: 'company'; name?: string; color?: number; logo?: number }
   | { c: 'deco'; room: RoomId; k: DecoKind }
   | { c: 'take'; part: string }
@@ -747,6 +750,7 @@ export type SimEvent =
   /** A scenario ended: reached (with the game minutes it took) or not. */
   | { e: 'scenario'; id: string; done: boolean; time: number }
   | { e: 'mega'; id: string; stage: number }
+  | { e: 'takeover'; name: string; pay: number }
   | { e: 'award'; k: 'season' | 'year'; medal: number; score: number; prize: number; parts?: { up: number; pue: number; green: number; tidy: number } }
   | { e: 'save' };
 

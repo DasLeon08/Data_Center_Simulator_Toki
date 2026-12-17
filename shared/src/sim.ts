@@ -5,7 +5,7 @@ import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } fro
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
-import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, growRival, newRival, rivalFar, rivalOn, rivalOpen } from './rival';
+import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
 import { MEGA_BY_ID, MEGA_STAGES, SAT_PAY, SUPER_RES, SUPER_TRAIN, megaOpen, megaStage, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
 import { ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
@@ -98,6 +98,7 @@ export function newGame(o: NewGameOpts): SimState {
     awards: [],
     mega: {},
     rival: null,
+    subs: [],
     offline: null,
   };
   for (const r of ROOMS) s.rooms[r.id] = { id: r.id, owned: r.id === 'closet', temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
@@ -689,6 +690,24 @@ export class Sim {
       case 'rival': {
         if (!s.rival) return 'bad_choice';
         s.rival.on = !!cmd.on;
+        return;
+      }
+      case 'takeover': {
+        const r = s.rival;
+        if (!r || !rivalOpen(s)) return 'bad_choice';
+        if (!canTakeover(s, r)) return 'not_ahead';
+        const price = takeoverPrice(r);
+        if (price > s.money) return 'no_money';
+        this.spend(price, 'buy');
+        const pay = Math.round(r.rate * TAKEOVER_SHARE);
+        s.subs.push({ name: r.name, pay });
+        s.rep = Math.min(100, s.rep + 5);
+        s.rival = nextRival(s, r);
+        this.toast('t.rival.bought', 'good', { co: r.name, n: pay });
+        this.toast('t.rival.hello', 'info', { co: s.rival.name });
+        this.emit({ e: 'takeover', name: r.name, pay });
+        this.sfx('good');
+        this.emit({ e: 'save' });
         return;
       }
       case 'restock': {
@@ -2763,9 +2782,10 @@ export class Sim {
       this.sfx('good');
       this.emit({ e: 'save' });
     }
-    const sat = megaStage(s, 'satellite');
-    if (sat) {
-      const hourly = SAT_PAY * sat, inc = (hourly * dt) / 60;
+    // The satellite's fixed income, and what the customers of bought rivals bring.
+    const sat = megaStage(s, 'satellite'), subs = (s.subs ?? []).reduce((a, x) => a + x.pay, 0);
+    if (sat || subs) {
+      const hourly = SAT_PAY * sat + subs, inc = (hourly * dt) / 60;
       s.money += inc; s.ledger.inc += inc; s.stats.earned += inc;
       s.rate = r1(s.rate + hourly);
     }

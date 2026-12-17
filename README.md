@@ -47,6 +47,7 @@ Ab Version 4.8 bewertet am Ende jeder Saison eine Jury Verfügbarkeit, Effizienz
 Ab Version 4.9 gibt es im Spätspiel vier Megaprojekte (Unterseekabel, Fusionsreaktor, Satellit, Supercomputer) in je drei Etappen.
 Ab Version 5.0 wächst ein Konkurrent mit: Marktführer bekommen bessere Angebote, nach seinen Ausfällen wechseln Kunden zu dir.
 Ab Version 5.1 leben eine Katze, ein Hausmeister und Besuchergruppen im Hauptsitz, und Fenster zeigen die Tageszeit.
+Ab Version 5.2 lässt sich der Rivale übernehmen, wenn man 50 % mehr einnimmt; seine Kunden zahlen danach mit, und ein neuer Rivale kommt.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

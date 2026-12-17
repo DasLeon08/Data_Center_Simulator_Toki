@@ -1,5 +1,5 @@
 // The HTML layer above the picture of the world: HUD, toasts and one modal panel at a time.
-import { btn, clear, fmtGameDur, h, morph } from '../dom';
+import { btn, clear, fmtGameDur, fmtMoney, h, morph } from '../dom';
 import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
@@ -139,6 +139,18 @@ export class UI {
   openBench(serverId?: string) { openBench(this, serverId); }
   openShelf() { openShelf(this); }
   openTravel() { openTravel(this); }
+  /** A rival bought: what it brings, and who comes next. */
+  openTakeover(name: string, pay: number) {
+    const next = this.game.session?.state.rival?.name ?? '';
+    this.show({
+      id: 'takeover', title: t('rv.boughtTitle'), icon: 'medal',
+      render: (body) => {
+        body.appendChild(h('h3', null, t('rv.boughtHead', { co: name })));
+        body.appendChild(h('p', null, t('rv.boughtText', { n: fmtMoney(pay), co: next })));
+        body.appendChild(h('div', { class: 'row right' }, btn(t('ui.ok'), () => this.close(), { cls: 'primary', id: 'takeover-ok' })));
+      },
+    });
+  }
   /** The end of a scenario: reached or not, and what next. */
   openScenarioEnd(id: string, done: boolean, minutes: number, best: boolean) {
     this.show({

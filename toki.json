@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "5.1",
-  "update_title": "More life",
+  "version": "5.2",
+  "update_title": "Takeover",
   "notes": [
-    "An office cat, a janitor and visitor groups with a guide",
-    "Windows show the sky of the game's hour, from sunrise to starry night",
-    "All cosmetic; can be switched off in the settings"
+    "Earn 50 % more than the rival and buy it",
+    "Its customers keep paying you every hour",
+    "Then a new, faster rival appears"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
