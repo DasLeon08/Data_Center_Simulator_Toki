@@ -1,7 +1,7 @@
 // Keyboard and mouse on PC, virtual joystick and taps on touch screens.
 import { h } from './dom';
 
-export type ActionKey = 'E' | 'F' | 'Q' | 'R' | 'G' | 'TAB' | 'ESC';
+export type ActionKey = 'E' | 'F' | 'Q' | 'R' | 'G' | 'TAB' | 'ESC' | 'MAP';
 
 export class Input {
   /** Movement wish: x to the right, y up the screen, each -1..1. */
@@ -69,7 +69,8 @@ export class Input {
     }
     if (down && !e.repeat) {
       if (c === 'Escape') this.onAction('ESC');
-      else if (c === 'Tab' || c === 'KeyM') this.onAction('TAB');
+      else if (c === 'Tab') this.onAction('TAB');
+      else if (c === 'KeyM') this.onAction('MAP');
       else if (this.enabled) {
         if (c === 'KeyE' || c === 'Enter' || c === 'Space') { e.preventDefault(); this.onAction('E'); }
         else if (c === 'KeyF') this.onAction('F');

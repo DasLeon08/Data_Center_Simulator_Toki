@@ -92,3 +92,14 @@ describe('city, bunker, Iceland and desert', () => {
     expect(m.state.rooms.bunker.owned).toBe(false);
   });
 });
+
+describe('fast travel from the map', () => {
+  it('works from anywhere, the plain way only at the exit', () => {
+    const t = setup({ capital: 1_000_000 });
+    t.cmd({ c: 'buyRoom', room: 'stadt' });
+    t.cmd({ c: 'move', x: 5, z: 5, yaw: 0, pitch: 0 });
+    expect(t.cmd({ c: 'travel', to: 'stadt' })).toBe(false);
+    expect(t.cmd({ c: 'travel', to: 'stadt', fast: true })).toBe(true);
+    expect(siteAt(t.s.players.p1.x, t.s.players.p1.z)).toBe('stadt');
+  });
+});

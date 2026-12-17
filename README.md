@@ -35,6 +35,7 @@ Ab Version 3.6 gibt es ein Unterwasser-Rechenzentrum im See: gratis gekühlt, ge
 Ab Version 3.7 gibt es automatische Zuweisung, Filter und Sortieren im Tablet und Sammel-Aktionen für mehrere Server.
 Ab Version 3.8 gibt es zwei neue Grafikkarten-Generationen, sparsame Inferenz-Karten, eine GPU-Brücke für Trainings-Racks und KI Version 6.
 Ab Version 3.9 gibt es die Standorte Stadt, Bunker, Island und Wüste, jeder mit eigener Stärke.
+Ab Version 4.0 gibt es eine Karte aller Standorte (Taste M), von der aus man sofort überallhin reist.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
@@ -194,6 +195,7 @@ Für eine neue Version: `version` (und `notes`) in `toki.json` anpassen, bauen, 
 | Im offenen Rack | W / S wählt die Höheneinheit, A / D wechselt zur Steckerleiste, E F Q R wie oben, Esc schliesst | Einheit antippen, Knöpfe rechts, ✗ schliesst |
 | Mitspielern etwas zeigen | G (zeigt auf den Mauszeiger) | Knopf mit Fadenkreuz |
 | Tablet (Aufträge, Übersicht, Forschung, Ausbau) | Tab | Knopf mit Tablet |
+| Karte aller Standorte (Schnellreise) | M | Knopf mit Karte |
 | Eine Tablet-Seite direkt öffnen | 1 – 9 für die ersten neun Seiten (oder die Werkzeugknöpfe oben rechts) | im Tablet antippen |
 | Zurück, Pause, Einstellungen, Koop | Esc | Pause-Knopf |
 

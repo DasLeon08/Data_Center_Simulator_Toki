@@ -675,7 +675,7 @@ export type Cmd =
   | { c: 'breaker'; rack: string }
   | { c: 'loan'; a: 'take' | 'repay'; n: number }
   | { c: 'ping'; x: number; y: number; z: number }
-  | { c: 'travel'; to?: SiteId }
+  | { c: 'travel'; to?: SiteId; fast?: boolean }
   | { c: 'buyRobot'; site: SiteId }
   | { c: 'robot'; id: string; on: boolean }
   /** Saves a server as a blueprint; `setup` includes its RAID, system and service. */

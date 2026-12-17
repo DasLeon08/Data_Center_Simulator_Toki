@@ -1070,7 +1070,8 @@ export class Sim {
         const here = siteAt(pl.x, pl.z);
         const owned = SITE_IDS.filter((id) => id !== here && siteOwned(s, id));
         if (!owned.length) return 'bad_choice';
-        if (!this.near(pl, SITES[here].exit, 1.6)) return 'too_far';
+        // From the map one travels from anywhere; otherwise from the door to the street.
+        if (!cmd.fast && !this.near(pl, SITES[here].exit, 1.6)) return 'too_far';
         // Where to: the site asked for, else the headquarters (or, from there, the first other site).
         const dest = cmd.to && owned.includes(cmd.to) ? cmd.to : owned.includes('hq') ? 'hq' : owned[0];
         // A cable cannot be pulled to another city.

@@ -53,6 +53,7 @@ export class Hud {
     this.fps = h('div', { class: 'fps', style: 'display:none' });
     this.sideBtns = h('div', { class: 'side-btns' },
       h('button', { class: 'round', 'data-id': 'tablet', onclick: () => game.onAction('TAB'), title: 'Tab' }, icon('tablet')),
+      h('button', { class: 'round', 'data-id': 'map', onclick: () => game.onAction('MAP'), title: 'M' }, icon('map')),
       h('button', { class: 'round', 'data-id': 'ping', onclick: () => game.onAction('G'), title: 'G' }, icon('ping')),
       h('button', { class: 'round', 'data-id': 'pause', onclick: () => game.onAction('ESC'), title: 'Esc' }, icon('pause')),
     );

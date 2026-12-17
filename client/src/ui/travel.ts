@@ -1,29 +1,101 @@
-// Where to drive from the exit: every site the company owns, with what is going on there.
-import { ROOMS, SITE_IDS, siteAt, siteOwned, siteOf, type SiteId } from '@dcs/shared';
+// The map of all sites: a small landscape with a marker per site and the fiber lines to the headquarters.
+// A click on an owned site (or its button below) takes the player there at once, from anywhere.
+import { ROOMS, ROOM, SITE_IDS, roomUnlocked, siteAt, siteOwned, siteOf, type RoomId, type SimState, type SiteId } from '@dcs/shared';
 import { btn, h } from '../dom';
 import { t } from '../i18n';
+import { R, tiny, tinyW } from '../pix/draw';
+import { roomColor } from '../pix/pal';
 import type { UI } from './ui';
+
+/** Where each site lies on the map (pixels of a 240 × 150 picture). */
+const SPOTS: Record<SiteId, [number, number]> = {
+  hq: [120, 76], stadt: [104, 84], dc2: [152, 70], see: [96, 98], bunker: [134, 100],
+  nord: [126, 30], island: [40, 22], sued: [124, 126], wueste: [178, 136],
+};
+const W = 240, H = 150;
+
+function paint(g: CanvasRenderingContext2D, s: SimState, here: SiteId) {
+  // Sea, land, the lake, the mountains with snow, the desert, and Iceland in the north-west.
+  R(g, '#0f2a3d', 0, 0, W, H);
+  for (let i = 0; i < 40; i++) R(g, '#143650', (i * 53) % W, (i * 31) % H, 6, 1);
+  g.fillStyle = '#2f3d2c';
+  g.beginPath(); g.moveTo(70, 18); g.lineTo(190, 12); g.lineTo(220, 60); g.lineTo(212, 146); g.lineTo(90, 146); g.lineTo(60, 100); g.lineTo(78, 60); g.closePath(); g.fill();
+  g.fillStyle = '#37472f';
+  g.beginPath(); g.moveTo(100, 40); g.lineTo(170, 36); g.lineTo(190, 80); g.lineTo(150, 110); g.lineTo(96, 96); g.closePath(); g.fill();
+  g.fillStyle = '#b08d57';
+  g.beginPath(); g.moveTo(150, 124); g.lineTo(212, 118); g.lineTo(212, 146); g.lineTo(150, 146); g.closePath(); g.fill();
+  g.fillStyle = '#1e4d6b';
+  g.beginPath(); g.ellipse(94, 98, 12, 6, 0, 0, Math.PI * 2); g.fill();
+  for (const [x, y] of [[128, 96], [140, 98], [134, 90], [148, 94]]) {
+    g.fillStyle = '#5b6470'; g.beginPath(); g.moveTo(x - 7, y + 6); g.lineTo(x, y - 6); g.lineTo(x + 7, y + 6); g.closePath(); g.fill();
+    g.fillStyle = '#e5e7eb'; g.beginPath(); g.moveTo(x - 2, y - 2); g.lineTo(x, y - 6); g.lineTo(x + 2, y - 2); g.closePath(); g.fill();
+  }
+  g.fillStyle = '#3b4a3a';
+  g.beginPath(); g.ellipse(40, 22, 16, 8, -0.2, 0, Math.PI * 2); g.fill();
+  // Fiber lines from the headquarters to every owned site.
+  const [hx, hy] = SPOTS.hq;
+  g.strokeStyle = '#a78bfa'; g.lineWidth = 1; g.setLineDash([2, 2]);
+  for (const site of SITE_IDS) {
+    if (site === 'hq' || !siteOwned(s, site)) continue;
+    const [x, y] = SPOTS[site];
+    g.beginPath(); g.moveTo(hx + 0.5, hy + 0.5); g.lineTo(x + 0.5, y + 0.5); g.stroke();
+  }
+  g.setLineDash([]);
+  // Markers: owned sites in their colour, the others as grey rings; a white ring where the player is.
+  for (const site of SITE_IDS) {
+    const [x, y] = SPOTS[site], own = siteOwned(s, site), col = roomColor(site === 'hq' ? 'closet' : site);
+    if (site === here) { R(g, '#ffffff', x - 4, y - 4, 9, 9); }
+    R(g, '#0b0d0f', x - 3, y - 3, 7, 7);
+    R(g, own ? col : '#4b5563', x - 2, y - 2, 5, 5);
+    if (!own) R(g, '#0b0d0f', x - 1, y - 1, 3, 3);
+    // A short name beside each owned site.
+    if (own) {
+      const name = t('map.short.' + site), w = tinyW(name);
+      // The headquarters' name goes above, the city's to the left: the two lie close together.
+      const side = site === 'stadt' ? 'left' : site === 'hq' || y + 6 > H - 7 ? 'up' : 'down';
+      const lx = side === 'left' ? Math.max(2, x - w - 5) : Math.min(W - w - 2, Math.max(2, x - Math.round(w / 2)));
+      const ly = side === 'left' ? y - 3 : side === 'up' ? y - 11 : y + 6;
+      R(g, 'rgba(11,13,15,0.7)', lx - 1, ly - 1, w + 2, 7);
+      tiny(g, name, lx, ly, '#e5e7eb');
+    }
+  }
+}
 
 export function openTravel(ui: UI) {
   const game = ui.game;
   ui.show({
-    id: 'travel', title: t('tv.title'), icon: 'over',
+    id: 'travel', title: t('map.title'), icon: 'map', wide: true,
     render: (body) => {
       const ses = game.session;
       if (!ses) return;
       const s = ses.state, here = siteAt(game.player.x, game.player.z);
-      body.appendChild(h('p', { class: 'small dim' }, t('tv.help')));
+      const go = (site: SiteId) => { ui.close(); game.travel(site, true); };
+      const cv = h('canvas', { width: W, height: H, class: 'map', 'data-id': 'map', style: 'width:min(100%,720px,calc(58vh * 1.6));image-rendering:pixelated;cursor:pointer;display:block;margin:0 auto .5rem' }) as HTMLCanvasElement;
+      paint(cv.getContext('2d')!, s, here);
+      cv.addEventListener('click', (e) => {
+        const b = cv.getBoundingClientRect(), px = ((e.clientX - b.left) / b.width) * W, py = ((e.clientY - b.top) / b.height) * H;
+        const hit = SITE_IDS.map((id) => ({ id, d: Math.hypot(SPOTS[id][0] - px, SPOTS[id][1] - py) })).sort((a, b2) => a.d - b2.d)[0];
+        if (hit && hit.d < 10 && hit.id !== here && siteOwned(s, hit.id)) go(hit.id);
+      });
+      body.appendChild(cv);
+      body.appendChild(h('p', { class: 'small dim' }, t('map.help')));
       const list = h('div', { class: 'cards' });
       for (const site of SITE_IDS) {
-        if (!siteOwned(s, site)) continue;
+        const own = siteOwned(s, site), main = ROOM[site === 'hq' ? 'closet' : site];
         const servers = Object.values(s.servers).filter((v) => v.loc.t === 'rack' && siteOf(s, v.id) === site);
         const on = servers.filter((v) => v.pw === 'on').length;
         const rooms = ROOMS.filter((r) => r.site === site && s.rooms[r.id]?.owned);
-        const hot = rooms.some((r) => s.rooms[r.id].temp >= 30), dark = !s.power[site].grid;
-        list.appendChild(h('div', { class: 'card' + (site === here ? ' sel' : ''), 'data-id': 'tv-' + site },
-          h('div', { class: 'row spread' }, h('h4', null, t('site.' + site)), site === here ? h('span', { class: 'tag' }, t('tv.here')) : null),
-          h('span', { class: 'small' }, t('tv.servers', { n: on, m: servers.length }) + (hot ? ' · ' + t('tv.hot') : '') + (dark ? ' · ' + t('tv.dark') : '')),
-          h('div', { class: 'row right' }, btn(t('a.travel', { n: t('site.' + site) }), () => { ui.close(); game.travel(site as SiteId); }, { cls: 'small primary', disabled: site === here, id: 'go-' + site }))));
+        const hot = rooms.some((r) => s.rooms[r.id].temp >= 30), dark = own && !s.power[site].grid;
+        const card = h('div', { class: 'card' + (site === here ? ' sel' : own ? '' : ' off'), 'data-id': 'tv-' + site },
+          h('div', { class: 'row spread' }, h('h4', null, t('site.' + site)), site === here ? h('span', { class: 'tag' }, t('tv.here')) : null));
+        if (own) {
+          card.append(h('span', { class: 'small' }, t('tv.servers', { n: on, m: servers.length }) + (hot ? ' · ' + t('tv.hot') : '') + (dark ? ' · ' + t('tv.dark') : '')),
+            h('div', { class: 'row right' }, btn(t('a.travel', { n: t('site.' + site) }), () => go(site), { cls: 'small primary', disabled: site === here, id: 'go-' + site })));
+        } else {
+          const open = main && roomUnlocked(s, main.id as RoomId);
+          card.append(h('span', { class: 'small dim' }, open ? t('map.forSale') : t('map.later')));
+        }
+        list.appendChild(card);
       }
       body.appendChild(list);
     },

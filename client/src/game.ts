@@ -138,6 +138,10 @@ export class Game {
       if (this.ui.open === 'mgmt') this.ui.close(); else if (!this.ui.blocking) this.ui.openMgmt();
       return;
     }
+    if (k === 'MAP') {
+      if (this.ui.open === 'travel') this.ui.close(); else if (!this.ui.blocking) this.ui.openTravel();
+      return;
+    }
     if (this.ui.blocking) return;
     if (k === 'G') return this.ping();
     this.runAction(k);
@@ -252,11 +256,11 @@ export class Game {
   }
 
   /** Drives to the other site: the player stands at its entrance at once, the camera jumps along. */
-  travel(to: SiteId) {
+  travel(to: SiteId, fast = false) {
     const ses = this.session;
     if (!ses) return;
     // The command goes first, so the simulation still sees the player at the exit; then the player stands at the other one.
-    ses.send({ c: 'travel', to });
+    ses.send({ c: 'travel', to, fast });
     const a = SITES[to].arrive;
     this.player.x = a.x; this.player.z = a.z;
     this.player.facing = 'right';
