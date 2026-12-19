@@ -145,6 +145,20 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
     for (let i = 0; i < 3; i++) R(g, '#9ca3af', x - 3 + i * 3, y - 3, 1, 3);
     for (let i = 0; i < st('museum'); i++) R(g, '#ef4444', x - 4 + i * 4, y - 8, 2, 1);
   }
+  if (st('tidal') || busy('tidal')) {
+    // A tidal power plant across the bay in the south-west: a dam, one turbine house more per stage (the one being built in orange).
+    const x = 22, y = 130, n = Math.min(MEGA_STAGES, st('tidal') + (busy('tidal') ? 1 : 0));
+    R(g, '#9ca3af', x, y, 26, 2);
+    for (let i = 0; i < n; i++) { R(g, i >= st('tidal') ? '#f59e0b' : '#e5e7eb', x + 2 + i * 8, y - 3, 5, 3); R(g, '#93c5fd', x + 3 + i * 8, y + 2, 3, 1); }
+  }
+  if (st('observatory') || busy('observatory')) {
+    // An observatory on the hill in the east: a white dome with an open slit, a star above it per stage.
+    const x = 205, y = 70, c = busy('observatory') ? '#f59e0b' : '#e5e7eb';
+    R(g, '#6b7280', x - 4, y, 9, 2);
+    g.fillStyle = c; g.beginPath(); g.arc(x, y, 4, Math.PI, 0); g.fill();
+    R(g, '#1f2937', x, y - 4, 1, 3);
+    for (let i = 0; i < st('observatory'); i++) R(g, '#fde68a', x - 4 + i * 4, y - 9 - (i % 2) * 2, 1, 1);
+  }
   if (st('tower') || busy('tower')) {
     // A radio tower north of the headquarters, taller with every stage, red and white.
     const x = 106, y = 58, hgt = 6 + st('tower') * 3;

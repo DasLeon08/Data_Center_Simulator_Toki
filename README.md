@@ -5,7 +5,7 @@ gemeinsam ein Rechenzentrum. Server werden aus Einzelteilen zusammengebaut, ins 
 verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop rechnet ein kleiner Node-Server.
 
 - **Spielen:** https://data-center-simualtor.playtoki.app
-- **Spielarten:** Tutorial, Karriere (16 Stufen), Endlos (mit ruhigem Start), Sandkasten, 30 Szenarien mit Ziel und Frist
+- **Spielarten:** Tutorial, Karriere (16 Stufen), Endlos (mit ruhigem Start), Sandkasten, 34 Szenarien mit Ziel und Frist
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
 - **Geräte:** PC (Tastatur und Maus) und Handy im Querformat (Joystick, Antippen, grosse Knöpfe)
 - **Versionen:** [CHANGELOG.md](CHANGELOG.md) · **Entscheide,** die der Auftrag offen liess: [DECISIONS.md](DECISIONS.md)
@@ -20,8 +20,8 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Standorte | 13 Standorte mit eigenem Klima und Glasfaser, KI-Campus, Unterwasser-Rechenzentrum, Karte mit Schnellreise |
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
-| Spätspiel | Büro mit Team, 14 Megaprojekte, Konkurrent mit Übernahme, Rechenzentrums-Preis, 54 Entscheidungskarten |
-| Belohnungen | 30 Toki-Erfolge, 80 Herausforderungen, 72 Abzeichen, drei Bestenlisten |
+| Spätspiel | Büro mit Team, 16 Megaprojekte, Konkurrent mit Übernahme, Rechenzentrums-Preis, 54 Entscheidungskarten |
+| Belohnungen | 30 Toki-Erfolge, 80 Herausforderungen, 76 Abzeichen, drei Bestenlisten |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 
 Neues kommt nach und nach: Die Karriere schaltet es Stufe für Stufe frei, der Endlos-Modus nach der Grösse des

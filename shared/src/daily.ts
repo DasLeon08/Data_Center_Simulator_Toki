@@ -1,6 +1,7 @@
 // Daily tasks: three small goals each game day, each with a reward, and a bonus for all three.
 import { RESEARCH, servedTb } from './career';
 import { calmOpen } from './calm';
+import { specs } from './build';
 import { C } from './catalog';
 import { rnd } from './gen';
 import type { Daily, DailyKind, DailyTask, SimState } from './types';
@@ -12,6 +13,10 @@ export function dailyOpen(s: SimState): boolean {
 
 const running = (s: SimState) => Object.values(s.servers).filter((v) => v.pw === 'on').length;
 const serving = (s: SimState) => Object.values(s.contracts).filter((c) => c.up).length;
+/** Graphics cards working in running servers. */
+const gpusOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).gpus : 0), 0);
+/** Big customers (tier 3 and up) served at once. */
+const bigUp = (s: SimState) => Object.values(s.contracts).filter((c) => c.up && (c.tier ?? 1) >= 3).length;
 const stock = (s: SimState) => Object.values(s.inv).reduce((a, n) => a + (n > 0 ? n : 0), 0);
 
 /** The counter a task watches; progress is its rise since the task was made. */
@@ -31,6 +36,7 @@ function counter(s: SimState, k: DailyKind): number {
     case 'tender': return s.stats.tenders ?? 0;
     case 'mega': return s.stats.megaDone ?? 0;
     case 'chapter': return s.stats.chapters ?? 0;
+    case 'spot': return s.spot?.total ?? 0;
     default: return 0;
   }
 }
@@ -48,6 +54,9 @@ export function dailyProgress(s: SimState, d: Daily, task: DailyTask): { cur: nu
     // Today's share so far: `greenShare` is yesterday's, decided only at midnight.
     case 'green': cur = greenToday(s); break;
     case 'tb': cur = Math.floor(servedTb(s, Object.values(s.contracts).filter((c) => c.up))); break;
+    case 'gpus': cur = gpusOn(s); break;
+    case 'big': cur = bigUp(s); break;
+    case 'spot': cur = Math.floor(counter(s, 'spot') - task.base); break;
     // A clean day is decided at midnight; until then it shows whether it still holds.
     case 'clean': cur = 0; break;
     default: cur = counter(s, task.k) - task.base;
@@ -97,6 +106,12 @@ export function makeDaily(s: SimState, day: number): Daily {
   const tb = Math.floor(servedTb(s, Object.values(s.contracts).filter((c) => c.up)));
   if (tb >= 5) pool.push(['tb', Math.ceil((tb * 1.15) / 5) * 5]);
   if (Object.values(s.contracts).some((c) => c.story && c.up && today(c.end))) pool.push(['chapter', 1]);
+  // The spot market rents out by itself: half a day of its current income.
+  if (s.spot?.on && (s.spot.inc ?? 0) > 0) pool.push(['spot', Math.max(100, Math.ceil((s.spot.inc * 12) / 50) * 50)]);
+  const g = gpusOn(s);
+  if (g >= 2) pool.push(['gpus', g + 2]);
+  const big = bigUp(s);
+  if (big >= 1 || Object.values(s.offers).some((o) => (o.tier ?? 1) >= 3)) pool.push(['big', big + 1]);
   const tasks: DailyTask[] = [];
   while (tasks.length < 3 && pool.length) {
     const [k, need] = pool.splice(Math.floor(rnd(s) * pool.length), 1)[0];

@@ -19,7 +19,7 @@ describe('more content (7.3)', () => {
     expect(scenarioProgress(t.s)!.done).toBe(true);
     t = setup({ scenario: 'budget' });
     expect(t.s.money).toBe(6000);
-    expect(SCENARIOS.length).toBe(30);
+    expect(SCENARIOS.length).toBeGreaterThanOrEqual(30);
     expect(C.DAY).toBe(1440);
   });
 
@@ -37,6 +37,6 @@ describe('more content (7.3)', () => {
     t.s.mega.museum = { stage: 3, until: null };
     expect(fusionW(t.s)).toBe(2 * SOLARPARK_W);
     expect(megaPay(t.s)).toBe(3 * MUSEUM_PAY);
-    expect(MEGAS.length).toBe(14);
+    expect(MEGAS.length).toBeGreaterThanOrEqual(14);
   });
 });

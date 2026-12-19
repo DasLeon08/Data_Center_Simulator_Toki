@@ -1,7 +1,8 @@
 // Scenarios: a fixed start, one goal and a deadline – short games with a clear end.
 // The sandbox: everything unlocked, plenty of money, no faults – just for building.
 import { RESEARCH, servedTb, titleOf } from './career';
-import { C } from './catalog';
+import { C, partOf } from './catalog';
+import { specs } from './build';
 import { REMOTE, SITE_IDS, siteOf } from './world';
 import type { CustSvc, SimState } from './types';
 
@@ -76,6 +77,14 @@ export const SCENARIOS: ScenarioDef[] = [
   // Diligent: days with all three daily tasks done.
   { id: 'dailies', capital: 80000, diff: 1, days: 6, research: [], need: 3 },
   { id: 'bigrate', capital: 250000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'platform2', 'chassis4u', 'pdu2'], need: 1500 },
+  // Cold start: many customers within two days from little money.
+  { id: 'quick', capital: 30000, diff: 1, days: 2, research: [], need: 10 },
+  // Always on: customers with an SLA of 99.9 % or more at once.
+  { id: 'sla', capital: 120000, diff: 1, days: 6, research: ['raid5', 'psuR', 'monitor', 'ssd'], need: 5 },
+  // Core power: processor cores in running servers.
+  { id: 'cores', capital: 150000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'platform2', 'dual'], need: 220 },
+  // Lean cores: customers served by ARM servers.
+  { id: 'arm', capital: 150000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'platform2', 'arm', 'ram128'], need: 8, focus: 'weather' },
 ];
 /** Customers the frugal scenario needs while its green days count. */
 export const PUE_CUST = 8;
@@ -121,6 +130,11 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     case 'gpucloud': cur = serving.filter((c) => c.req.svc === 'gpu').length; break;
     // Green-label days in a row, counted only while enough customers are served.
     case 'pue': cur = serving.length >= PUE_CUST ? s.stats.greenRun : 0; break;
+    case 'quick': cur = serving.length; break;
+    case 'sla': cur = serving.filter((c) => c.sla >= 0.999).length; break;
+    case 'cores': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).cores : 0), 0); break;
+    // Customers whose server has an ARM board.
+    case 'arm': cur = serving.filter((c) => partOf(s.servers[c.server ?? '']?.mb, 'mb')?.socket === 'ARM1').length; break;
   }
   return { cur: Math.max(0, Math.min(cur, d.need)), need: d.need, done: cur >= d.need };
 }

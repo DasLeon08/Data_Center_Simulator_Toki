@@ -1008,7 +1008,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       h('div', { class: 'row spread' }, h('h4', null, t('dly.title')), h('span', { class: 'small dim' }, t('dly.reward', { n: fmtMoney(d.reward) }))));
     for (const task of d.tasks) {
       const p = dailyProgress(s, d, task);
-      const fmt = (n: number) => (task.k === 'earn' || task.k === 'rate' ? fmtMoney(n) : task.k === 'green' ? fmtNum(n) + ' %' : fmtNum(n));
+      const fmt = (n: number) => (task.k === 'earn' || task.k === 'rate' || task.k === 'spot' ? fmtMoney(n) : task.k === 'green' ? fmtNum(n) + ' %' : fmtNum(n));
       const right = task.k === 'clean' ? (task.done ? '✓' : cleanHolds(s, task) ? t('dly.holds') : t('dly.failed')) : fmt(p.cur) + ' / ' + fmt(p.need);
       card.appendChild(h('div', { class: 'goal' + (p.done ? ' done' : ''), 'data-id': 'daily-' + task.k }, h('span', { class: 'led' }), h('span', null, t('dly.' + task.k, { n: fmt(task.need) })), h('span', { class: 'n' }, right),
         task.k === 'clean' ? h('span') : h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(Math.min(1, p.cur / Math.max(1, p.need)) * 100)}%` }))));

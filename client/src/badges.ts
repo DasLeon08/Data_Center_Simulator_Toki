@@ -23,6 +23,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'eclipse', icon: '🌒' }, { id: 'easter', icon: '🐣' }, { id: 'snow', icon: '❄️' }, { id: 'tour', icon: '🏫' },
   { id: 'mega6', icon: '🏛️' }, { id: 'stories10', icon: '📗' }, { id: 'tb100', icon: '💾' }, { id: 'mixed6', icon: '🧩' },
   { id: 'marathon', icon: '🏃' }, { id: 'summersale', icon: '🏷️' }, { id: 'openday', icon: '🚪' }, { id: 'stories20', icon: '📘' }, { id: 'db20', icon: '🗃️' }, { id: 'gpu10', icon: '☁️' },
+  { id: 'cores1000', icon: '🧮' }, { id: 'sla10', icon: '🛡️' }, { id: 'tidal', icon: '🌙' }, { id: 'observatory', icon: '🔭' },
 ];
 const KEY = 'dcs.badges';
 
@@ -88,6 +89,10 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if ((s.stats.stories ?? 0) >= 20) earn(ui, 'stories20', s);
   if (up.filter((c) => c.req.svc === 'db').length >= 20) earn(ui, 'db20', s);
   if (up.filter((c) => c.req.svc === 'gpu').length >= 10) earn(ui, 'gpu10', s);
+  if (up.filter((c) => c.sla >= 0.999).length >= 10) earn(ui, 'sla10', s);
+  if (racked.reduce((a, v) => a + specs(v).cores, 0) >= 1000) earn(ui, 'cores1000', s);
+  if ((s.mega?.tidal?.stage ?? 0) >= 3) earn(ui, 'tidal', s);
+  if ((s.mega?.observatory?.stage ?? 0) >= 3) earn(ui, 'observatory', s);
   if (servedTb(s, up) >= 100) earn(ui, 'tb100', s);
   if (new Set(up.map((c) => c.req.svc)).size >= 6) earn(ui, 'mixed6', s);
   // The id stays 'qpu3' so badges already earned are kept; at most two quantum computers can be set up.

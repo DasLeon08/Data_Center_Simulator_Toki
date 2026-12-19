@@ -217,7 +217,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 - **Sandkasten als Spielart im Endlosspiel,** nicht als eigener Modus: alles erforscht, CHF 100 Mio., Schwierigkeit «Entspannt» (also keine Störungen). Wer nur bauen will, soll nicht erst forschen und sparen müssen.
 - **Im Sandkasten gibt es keine Erfolge und Herausforderungen,** und er zählt nicht für die Bestenliste – sonst wären sie geschenkt.
-- **Fünf Szenarien** (Blitzstart, KI-Rennen, Grüner Strom, Hitzesommer, Vier Städte; heute 30), je mit festem Startkapital, fertiger Forschung, einem Ziel und einer Frist von 3–8 Spieltagen. Eines reicht für eine kurze Runde; das Spiel läuft nach dem Ziel als normales Endlosspiel weiter.
+- **Fünf Szenarien** (Blitzstart, KI-Rennen, Grüner Strom, Hitzesommer, Vier Städte; heute 34), je mit festem Startkapital, fertiger Forschung, einem Ziel und einer Frist von 3–8 Spieltagen. Eines reicht für eine kurze Runde; das Spiel läuft nach dem Ziel als normales Endlosspiel weiter.
 - **Szenarien zählen nicht für die Bestenliste,** weil sie mit ungleichem Startkapital beginnen; die Bestzeit pro Szenario merkt sich das Gerät (localStorage), angezeigt in Spieltagen und -stunden.
 - **Herausforderungen sind in Szenarien aus,** damit ihre Belohnungen das Rennen nicht verfälschen.
 - **Das Ziel steht oben rechts wie die Karriereziele,** mit Fortschrittsbalken und verbleibender Zeit; am Ende fragt ein Fenster «Weiterspielen» oder «Hauptmenü».
@@ -484,7 +484,7 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 
 ### Megaprojekte (seit 4.9)
 
-- **Ein Ziel für das viele Geld im Spätspiel:** vier grosse Vorhaben (heute 14) in je drei Etappen – eigenes Unterseekabel, Anteil am Fusionsreaktor, Satelliten-Rechenzentrum, Supercomputer-Zentrum. Zusammen kosten sie rund 13 Mio. und dauern pro Etappe 8 bis 36 Spielstunden.
+- **Ein Ziel für das viele Geld im Spätspiel:** vier grosse Vorhaben (heute 16) in je drei Etappen – eigenes Unterseekabel, Anteil am Fusionsreaktor, Satelliten-Rechenzentrum, Supercomputer-Zentrum. Zusammen kosten sie rund 13 Mio. und dauern pro Etappe 8 bis 36 Spielstunden.
 - **Jede fertige Etappe bringt sofort ein Drittel des Bonus,** damit sich Sparen lohnt, bevor alles fertig ist: Uplink +15 % pro Etappe (am Ende volle Bandbreite nach Island), 2 MW Ökostrom pro Etappe (Überschuss wird verkauft, zählt für Grünstrom und CO2), CHF 1'500 pro Stunde pro Etappe, Forschung +30 % und KI-Training +15 % pro Etappe.
 - **Gebaut wird von selbst, ohne Gefahren:** man bezahlt eine Etappe, die Bauzeit läuft, fertig. Keine neue Pflicht, keine neue Störung – es soll belohnen, nicht beschäftigen.
 - **Sichtbar auf der Karte:** das Kabel übers Meer, die Fusionskuppel, der Satellit mit Funkstrecke zur Zentrale, der Supercomputer-Turm; was im Bau ist, leuchtet orange. Im Tablet unter «Firma» stehen Etappen, Bonus und Bauzeit.
@@ -529,7 +529,7 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 
 ### Abzeichen (seit 5.7)
 
-- **Toki erlaubt höchstens 30 Erfolge, und das Spiel hat alle 30 schon vergeben** (Uploads löschen alte Erfolge nie). Neue Erfolge gibt es darum als **Abzeichen im Spiel**: 15 Stück (heute 72) für die neuen Systeme – Zeitraffer, Entscheidung, Gold-Medaille, RZ des Jahres, Megaprojekte, Überholen und Übernahme des Rivalen, Bewertungen, ARM, Petabyte-Speicher, Bank, Wetter-Simulation, Weihnachtsgeschäft und alle Szenarien.
+- **Toki erlaubt höchstens 30 Erfolge, und das Spiel hat alle 30 schon vergeben** (Uploads löschen alte Erfolge nie). Neue Erfolge gibt es darum als **Abzeichen im Spiel**: 15 Stück (heute 76) für die neuen Systeme – Zeitraffer, Entscheidung, Gold-Medaille, RZ des Jahres, Megaprojekte, Überholen und Übernahme des Rivalen, Bewertungen, ARM, Petabyte-Speicher, Bank, Wetter-Simulation, Weihnachtsgeschäft und alle Szenarien.
 - **Sie gelten über alle Spielstände auf dem Gerät** (localStorage, den Toki zwischen Geräten mitnimmt), melden sich mit eigener Meldung und stehen im Hauptmenü und im Pausenmenü mit Fortschritt («7 von 15»). Nicht gesammelte sind grau mit dem Hinweis, was zu tun ist.
 - **Nicht im Sandkasten und nicht im Tutorial,** wie die Toki-Erfolge. Will der Entwickler einige davon zu Toki-Erfolgen machen, muss er zuerst alte Erfolge in den Spiel-Einstellungen auf Toki entfernen.
 
@@ -559,17 +559,18 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 
 ## 12. Mehr Inhalt
 
-### Szenarien, Karten, Anstürme und mehr (5.9 bis 8.2)
+### Szenarien, Karten, Anstürme und mehr (5.9 bis 8.3)
 
-Von 5.9 bis 8.2 kam in fünfzehn Runden vor allem mehr vom Bestehenden dazu. Hier nach Art geordnet; die Zahl in Klammern ist die Version.
+Von 5.9 bis 8.3 kam in sechzehn Runden vor allem mehr vom Bestehenden dazu. Hier nach Art geordnet; die Zahl in Klammern ist die Version.
 
 - **Grundsatz:** Neue Inhalte nutzen bekannte Wirkungen und Systeme, keine neuen Spielregeln. So gibt es mehr Abwechslung, ohne dass man Neues lernen muss.
-- **Szenarien (heute 30):**
+- **Szenarien (heute 34):**
   - (5.9) Speicher-Riese (150 TB für Speicher- und Backup-Kunden), Bankenplatz (12 Banken gleichzeitig in 3 Tagen, Sicherheits-Abo läuft), Wetterfront (8 Wetter-Simulationen gleichzeitig), Sparfuchs (4 Tage am Stück Grün-Label bei 8 Kunden), GPU-Vermietung (4 GPU-Kunden). Jedes hat einen **Schwerpunkt-Dienst**: 45 % der Angebote fragen danach, sonst müsste man auf Glück warten. Die Ziele sind mit dem Bot gemessen; GPU-Vermietung konnte er damals nicht spielen, dort war das Ziel bewusst mild (seit 7.7 geprüft).
   - (6.3) Streaming-Festival (10 Streams gleichzeitig), Mail-Anbieter (12 Mail-Kunden), Spiele-Wochenende (10 Spieleserver, mehr Ausfälle), Datenbank-Profi (8 Datenbanken), Umsatz-Jagd (100 000 Einnahmen in sechs Tagen). Beim Mail-Anbieter scheitert der Bot auf einem von drei Seeds, weil er nie mehrere Kunden auf einen Server legt – das bleibt die Aufgabe für Menschen. Der Bot bevorzugt in Szenarien mit eigenem Dienst seither diese Kunden.
   - (6.6) Sicherungs-Dienst (10 Backup-Kunden), Webhoster (10 Web-Kunden), Serverfarm (30 Server), Guter Name (40 Ruf), Kundenliebling (10 gute Bewertungen). Beim Webhoster schafft der Bot zwei von vier Seeds, aus demselben Grund wie beim Mail-Anbieter.
   - (6.9) Volle Auftragsbücher (20 Kunden), Grosskunden (5 Kunden ab Stufe 3), Forschungssprint (14 Forschungen in drei Tagen), Allrounder (6 verschiedene Dienste gleichzeitig), Hochleistung (1500 pro Stunde). **Verworfen:** «Ersatzteil-Profi» (defekte Teile tauschen), weil es fast nur davon abhing, wie viele Ausfälle zufällig kommen.
   - (7.3) Datenflut (80 TB), Sparbudget (300 pro Stunde aus 6000 Startgeld), Wintergeschäft (800 pro Stunde, Start im Winter), Stammkundschaft (3 Geschichten-Kapitel), Pflichtbewusst (3 Tage mit allen Tagesaufträgen; der Bot schafft es selten, weil er Aufträge wie «Teile verkaufen» nie erledigt, der Text weist darauf hin). **Verworfen:** «Marathon» (viele Kunden über zehn Tage): der Bot blieb weit unter jedem sinnvollen Ziel, und das Ziel hätte sich nicht nach Marathon angefühlt.
+  - (8.3) Kaltstart (10 Kunden in zwei Tagen aus 30 000), Immer erreichbar (5 Kunden mit mindestens 99,9 % SLA), Rechenkraft (220 Prozessorkerne in laufenden Servern), Sparsame Kerne (8 Kunden auf ARM-Servern, Schwerpunkt Wetterdienste, weil ARM dort am meisten bringt). Der Bot schafft alle vier auf vier Seeds. **Verworfen:** «Ansturm-Saison» (Anstürme kommen alle 2–3 Tage und zählen nur beim passenden Dienst – reines Glück), «Doppelt gesichert» (Kunden mit Ausfalltoleranz) und «Spotmarkt-Händler»: diese beiden kann der Bot nicht spielen, ein Ziel ohne Messung wäre geraten.
   - Alle Ziele sind mit dem Bot auf drei Seeds eingestellt, mit den genannten Ausnahmen.
   - Nachjustiert: Blitzstart 350 statt 400 pro Stunde (6.4: der Bot kam mit dem kleinen Startkapital auf 300–360 und blieb bei zwölf Servern stehen; mit mehreren Kunden pro Server sind 350 in drei Tagen gut zu schaffen), dann 320 (7.5); Streaming-Festival 9 und Bankenplatz 11 (7.5, siehe «Qualitätsrunde»); Allrounder 6 statt 5 Tage (8.2: nach den neuen Inhalten schaffte der Bot ihn nur noch auf zwei von vier Seeds, jeweils mit 5 von 6 Diensten, jetzt auf drei).
 - **Entscheidungskarten (heute 54):**
@@ -586,10 +587,11 @@ Von 5.9 bis 8.2 kam in fünfzehn Runden vor allem mehr vom Bestehenden dazu. Hie
   - (6.8) Stadtlauf live (Streaming), Start-up-Launch (Web), Live-Quizshow (Spiele), Digitalisierungs-Offensive (Speicher), Jahresabschluss-Prüfung (Bank, Winter).
   - (7.2) Sonnenfinsternis live (Streaming), Spam-Welle (Mail), Neue Satellitenbilder (Speicher), Osterverkauf (Web, Frühling), Schneesturm-Warnung (Wetter, Winter).
   - (8.2) Stadtmarathon live (Streaming), Fotowettbewerb (Speicher), Liga-Finale (Spiele), Prüfungswoche (Datenbank), Sommerschlussverkauf (Web, Sommer).
-- **Tagesaufträge (heute 20 Arten):**
+- **Tagesaufträge (heute 23 Arten):**
   - (6.2) Mehrere Kunden gleichzeitig, eine Stundeneinnahme erreichen, eine gute Bewertung, einen Trainings- oder Quanten-Auftrag abschliessen, einen Ökostrom-Anteil erreichen. Jeder kommt nur, wenn er an diesem Tag machbar ist (z. B. die Bewertung nur, wenn heute ein Vertrag endet).
   - (6.5) Einen Ansturm mit Gewinn überstehen, eine Ausschreibung pünktlich liefern, eine Megaprojekt-Etappe fertigstellen – nur, wenn das an diesem Tag auch endet.
   - (6.8) Speicher für Kunden im Einsatz, ein Geschichten-Kapitel abschliessen. **Bewusst nicht:** «Entscheidungskarte annehmen», weil sich die Karten in den Einstellungen ausblenden lassen und der Auftrag dann unlösbar wäre.
+  - (8.3) Heute am Spotmarkt verdienen (ein halber Tag seiner jetzigen Einnahmen, nur wenn er läuft), zwei Grafikkarten mehr gleichzeitig im Betrieb (ab zwei laufenden), einen grossen Kunden (Stufe 3 und mehr) mehr gleichzeitig (nur, wenn es solche gibt oder Angebote dafür da sind).
 - **Kunden-Geschichten (heute 35, mit 138 Kapiteln):** (6.0) Bäckerei Sonnenkorn, FC Seeblick, Landesmuseum, Meteo Alpin, Zahlwerk Fintech; (6.3) Hotel Alpenblick, Team Gipfelsturm, Paketblitz Logistik, Hochschule Seetal, Bergland Versicherung; (6.6) Tierpark Waldhaus, Kino Sternenhimmel, Gemeinde Seewil, Pixelzwerg Studio, Orbitlab Raumfahrt; (6.8) Hof Sonnenmatt, Stadttheater Seeufer, Lernfix App, Genlabor Vitalis, Alpenflug; (7.2) Brauerei Hopfenquelle, Skiclub Gipfelwind, Seetaler Zeitung, Pharma Lumina, Stadtwerke Rheinau; (8.2) Tierarztpraxis Pfotenglück, Musikschule Allegro, Bibliothek Lindenhof, Velowerk Rheintal, Solargenossenschaft Sonnenhang. Neue Dienste kommen darin vor; ein Kapitel wartet, bis sein Dienst angeboten werden kann.
 - **Herausforderungen (heute 80):**
   - (6.0) 150 Server, 100 Kunden, 8 Geschichten, 10 Banken, 10 Wetter-Simulationen, 1 Petabyte, neun Standorte, drei Gold-Medaillen, 50 Bewertungen, drei Megaprojekte. Fertige Wetter-Simulationen werden dafür neu gezählt.
@@ -598,7 +600,7 @@ Von 5.9 bis 8.2 kam in fünfzehn Runden vor allem mehr vom Bestehenden dazu. Hie
   - (6.9) Alle 25 Geschichten, alle elf Standorte, 50 Web-Kunden, 5 Petabyte, 30 Anstürme, 30 Ausschreibungen, 60 Quanten-Aufträge, 100 Trainingsaufträge, 100 Millionen, 400 Server.
   - (7.3) Alle 30 Geschichten, alle 13 Standorte, 250 Kunden, 10 Petabyte, 50 Anstürme, 50 Entscheidungskarten, 100 Kapitel, 500 gute Bewertungen, zwölf Megaprojekte, 60 Tage mit allen Tagesaufträgen.
   - (8.2) Alle 35 Geschichten, 150 Kapitel, 100 Entscheidungskarten, 75 Anstürme, 40 Streams, 40 Datenbanken und 30 Backups gleichzeitig, 30 Wetter-Simulationen, 1000 gute Bewertungen, 100 Quanten-Aufträge. Die älteren Geschichten-Ziele sagten «Alle 15/25/30»; seit es mehr Geschichten gibt, nennen sie nur noch die Zahl.
-- **Abzeichen (heute 72):**
+- **Abzeichen (heute 76):**
   - (6.1) 100 Server, GPU-Farm, Quantenrechner im Einsatz, Server in Island, 100 % Grünstrom, 50 Millionen, drei Übernahmen, 100 Bewertungen, alle Geschichten, zehn Herausforderungen.
   - (6.4) 10 Streams gleichzeitig, Server im KI-Campus, unter Wasser und in der Wüste, alle Tagesaufträge an einem Tag, fünf Roboter, erste Ausschreibung, erstes Szenario, eine Million an einem Tag, 100 Ruf.
   - (6.7) Hafen, Bergstation, Server an allen Standorten, 100 000 extra in einem Ansturm, zehn Szenarien, «Quantenlabor» (bis 8.1 verlangte es drei Quantencomputer, obwohl höchstens zwei gehen; seit 8.1.1 zwei), volles Team, Firmenname, eigenes Rechenzentrum geteilt, ein fremdes besucht.
@@ -606,7 +608,8 @@ Von 5.9 bis 8.2 kam in fünfzehn Runden vor allem mehr vom Bestehenden dazu. Hie
   - (7.0) Arktis und Tropen. «Weltreise» verlangt seither Server an allen Standorten (Text ohne feste Zahl).
   - (7.3) Extra-Verdienst bei Sonnenfinsternis, Osterverkauf und Schneesturm, Schulklassen-Führung, sechs Megaprojekte, zehn Geschichten, 100 TB, sechs Dienste gleichzeitig.
   - (8.2) Extra-Verdienst bei Stadtmarathon und Sommerschlussverkauf, Tag der offenen Tür, 20 Geschichten, 20 Datenbanken und 10 GPU-Kunden gleichzeitig.
-- **Megaprojekte (heute 14),** alle mit bekannten Boni, kleiner und günstiger als die ersten vier, alle auf der Karte: (6.0) Glasfaserring (Uplink +10 % pro Etappe), Wasserstoff-Speicher (0,8 MW Ökostrom); (6.4) Offshore-Windpark (1,2 MW), Funkturm (700 pro Stunde); (6.7) Erdwärme-Kraftwerk (1 MW), Rechenzentrums-Akademie (Forschung +15 %); (7.0) Content-Delivery-Netz (Uplink +8 %), Technologiepark (900 pro Stunde); (7.3) Solarpark mit Speicher (0,9 MW), Computermuseum (450 pro Stunde).
+  - (8.3) 1000 Prozessorkerne am Laufen, 10 Kunden mit 99,9 % SLA gleichzeitig, Gezeitenkraftwerk und Sternwarte fertig.
+- **Megaprojekte (heute 16),** alle mit bekannten Boni, kleiner und günstiger als die ersten vier, alle auf der Karte: (6.0) Glasfaserring (Uplink +10 % pro Etappe), Wasserstoff-Speicher (0,8 MW Ökostrom); (6.4) Offshore-Windpark (1,2 MW), Funkturm (700 pro Stunde); (6.7) Erdwärme-Kraftwerk (1 MW), Rechenzentrums-Akademie (Forschung +15 %); (7.0) Content-Delivery-Netz (Uplink +8 %), Technologiepark (900 pro Stunde); (7.3) Solarpark mit Speicher (0,9 MW), Computermuseum (450 pro Stunde); (8.3) Gezeitenkraftwerk (1,1 MW, ein Damm in der Bucht im Südwesten), Sternwarte (Forschung +10 %, eine Kuppel im Osten).
 - **Hardware-Teile (heute 86):**
   - (6.1) Zwölf Teile ohne neue Forschung: Vertex 16C, Apex 24C und 48C, Arcus 64C, DDR5 256 GB, SSD 8 TB, NVMe 8 TB, HDD 32 TB, Netzteile 1600 W (einfach und redundant), Netzkarte 50 GbE, Vektor G32. Sie füllen Lücken zwischen den Stufen; die Bauvorschläge nehmen sie, wo sie am günstigsten sind.
   - (6.4) Sechs Lückenfüller: Vertex 6C, DDR4 64 GB, HDD 4 TB, SSD 1 TB, Switch 16×10G, Lumen I24. Pro Kern, GB oder TB sind sie nicht günstiger als ihre Nachbarn, damit Bauvorschläge und Karriere-Tempo gleich bleiben.
