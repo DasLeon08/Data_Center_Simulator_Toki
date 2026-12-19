@@ -10,7 +10,7 @@ import type { UI } from './ui';
 /** Where each site lies on the map (pixels of a 240 × 150 picture). */
 const SPOTS: Record<SiteId, [number, number]> = {
   hq: [120, 76], stadt: [104, 84], dc2: [152, 70], see: [96, 98], bunker: [134, 100],
-  nord: [126, 30], island: [40, 22], sued: [124, 126], wueste: [178, 136], hafen: [76, 118], alpen: [160, 90],
+  nord: [126, 30], island: [40, 22], sued: [124, 126], wueste: [178, 136], hafen: [76, 118], alpen: [160, 90], arktis: [150, 18], tropen: [102, 136],
 };
 const W = 240, H = 150;
 
@@ -119,6 +119,19 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
     R(g, c, x - 4, y - 4, 9, 5);
     g.fillStyle = '#7c2d12'; g.beginPath(); g.moveTo(x - 5, y - 4); g.lineTo(x, y - 8); g.lineTo(x + 5, y - 4); g.closePath(); g.fill();
     for (let i = 0; i < st('academy'); i++) R(g, '#fde68a', x - 3 + i * 3, y - 2, 1, 1);
+  }
+  if (st('cdn') || busy('cdn')) {
+    // The content delivery network: small nodes around the headquarters, linked by dotted lines, more per stage.
+    const pts = [[hx - 20, hy - 14], [hx + 22, hy - 12], [hx - 18, hy + 18], [hx + 20, hy + 16]].slice(0, 1 + Math.max(1, st('cdn')));
+    g.strokeStyle = busy('cdn') && !st('cdn') ? '#f59e0b' : 'rgba(45,212,191,0.7)'; g.setLineDash([1, 2]);
+    for (const [x, y] of pts) { g.beginPath(); g.moveTo(hx, hy); g.lineTo(x, y); g.stroke(); }
+    g.setLineDash([]);
+    for (const [x, y] of pts) R(g, busy('cdn') && !st('cdn') ? '#f59e0b' : '#2dd4bf', x - 1, y - 1, 3, 3);
+  }
+  if (st('techpark') || busy('techpark')) {
+    // The technology park: a cluster of small buildings south of the second site, one more per stage.
+    const n = Math.min(MEGA_STAGES, st('techpark') + (busy('techpark') ? 1 : 0));
+    for (let i = 0; i < n; i++) { const x = 172 + i * 6, y = 82, c = i >= st('techpark') ? '#f59e0b' : '#cbd5e1'; R(g, c, x, y - 5 - i, 5, 5 + i); R(g, '#38bdf8', x + 1, y - 3 - i, 1, 1); R(g, '#38bdf8', x + 3, y - 3 - i, 1, 1); }
   }
   if (st('tower') || busy('tower')) {
     // A radio tower north of the headquarters, taller with every stage, red and white.

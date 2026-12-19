@@ -19,6 +19,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'qpu3', icon: '🧪' }, { id: 'team', icon: '👥' }, { id: 'brand', icon: '🎨' }, { id: 'share', icon: '📸' }, { id: 'visitor', icon: '🧳' },
   { id: 'decider20', icon: '🃏' }, { id: 'chapter50', icon: '📚' }, { id: 'daily-week', icon: '📅' }, { id: 'green-week', icon: '🌿' }, { id: 'ai-1k', icon: '💬' },
   { id: 'big-rack', icon: '🗄️' }, { id: 'sc-fast', icon: '⏱️' }, { id: 'away', icon: '🏖️' }, { id: 'friends', icon: '👫' }, { id: 'stock100', icon: '📦' },
+  { id: 'arctic', icon: '🐧' }, { id: 'tropics', icon: '🌴' },
 ];
 const KEY = 'dcs.badges';
 
@@ -74,6 +75,8 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   const sites = new Set(racked.map((v) => siteOf(s, v.id)));
   if (sites.has('hafen')) earn(ui, 'harbour', s);
   if (sites.has('alpen')) earn(ui, 'mountain', s);
+  if (sites.has('arktis')) earn(ui, 'arctic', s);
+  if (sites.has('tropen')) earn(ui, 'tropics', s);
   if (SITE_IDS.every((id) => sites.has(id))) earn(ui, 'all-sites', s);
   if (s.events.some((e) => e.earned >= 100_000)) earn(ui, 'rush-big', s);
   if (Object.keys(s.qpus ?? {}).length >= 3) earn(ui, 'qpu3', s);

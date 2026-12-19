@@ -43,6 +43,10 @@ export const SITE_CLIMATE: Record<SiteId, { dt: number; sun: number; price: numb
   hafen: { dt: -2, sun: 0.9, price: 0.75 },
   // The mountain station: cold and sunny, green power from the reservoir.
   alpen: { dt: -10, sun: 1.5, price: 0.7, green: 0.8 },
+  // The arctic station: freezing and dark most of the time; power comes a long way.
+  arktis: { dt: -22, sun: 0.15, price: 1.25 },
+  // The tropics: hot, strong sun, cheap green power from the river.
+  tropen: { dt: 9, sun: 1.8, price: 0.55, green: 0.85 },
 };
 /** Outside temperature at a site. */
 export const siteTemp = (s: SimState, site: SiteId) => Math.round((outsideTemp(s) + SITE_CLIMATE[site].dt) * 10) / 10;

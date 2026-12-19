@@ -128,7 +128,7 @@ export function roomUnlocked(s: SimState, room: RoomId): boolean {
   if (room === 'campus') return s.stage >= C.CAMPUS_STAGE;
   if (room === 'office') return s.stage >= C.OFFICE_STAGE;
   // The far sites in the north and the south come at the end of the career.
-  if (room === 'nord' || room === 'sued') return s.stage >= C.FAR_STAGE;
+  if (room === 'nord' || room === 'sued' || room === 'arktis' || room === 'tropen') return s.stage >= C.FAR_STAGE;
   if (room === 'see') return s.stage >= C.SEE_STAGE;
   if (room === 'stadt') return s.stage >= C.CITY_STAGE;
   if (room === 'bunker') return s.stage >= C.BUNKER_STAGE;

@@ -20,10 +20,11 @@ function floor(g: G, r: RoomDef, rnd: () => number) {
   const [f1, f2, hi1, hi2, grout] = dark ? [PAL.dark1, PAL.dark2, PAL.darkHi1, PAL.darkHi2, PAL.darkGrout]
     : r.campus ? [PAL.camp1, PAL.camp2, PAL.campHi1, PAL.campHi2, PAL.campGrout]
       : r.office ? [PAL.wood1, PAL.wood2, PAL.woodHi1, PAL.woodHi2, PAL.woodGrout]
-        : r.id === 'nord' || r.id === 'island' || r.id === 'alpen' ? [PAL.ice1, PAL.ice2, PAL.iceHi1, PAL.iceHi2, PAL.iceGrout]
+        : r.id === 'nord' || r.id === 'island' || r.id === 'alpen' || r.id === 'arktis' ? [PAL.ice1, PAL.ice2, PAL.iceHi1, PAL.iceHi2, PAL.iceGrout]
           : r.id === 'bunker' ? [PAL.rock1, PAL.rock2, PAL.rockHi1, PAL.rockHi2, PAL.rockGrout]
             : r.id === 'wueste' ? [PAL.sand1, PAL.sand2, PAL.sandHi1, PAL.sandHi2, PAL.sandGrout]
           : r.id === 'hafen' ? [PAL.dock1, PAL.dock2, PAL.dockHi1, PAL.dockHi2, PAL.dockGrout]
+          : r.id === 'tropen' ? [PAL.jungle1, PAL.jungle2, PAL.jungleHi1, PAL.jungleHi2, PAL.jungleGrout]
           : r.id === 'sued' ? [PAL.terra1, PAL.terra2, PAL.terraHi1, PAL.terraHi2, PAL.terraGrout]
             : r.water ? [PAL.sea1, PAL.sea2, PAL.seaHi1, PAL.seaHi2, PAL.seaGrout]
       : [PAL.floor1, PAL.floor2, PAL.floorHi1, PAL.floorHi2, PAL.grout];

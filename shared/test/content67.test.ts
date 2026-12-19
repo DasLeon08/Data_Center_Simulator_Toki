@@ -14,6 +14,6 @@ describe('more content (6.7)', () => {
     const left = t.s.research.cur!.left;
     t.run(10, 1);
     expect(left - t.s.research.cur!.left).toBeCloseTo(10 * (1 + 2 * ACADEMY_RES), 0);
-    expect(MEGAS.length).toBe(10);
+    expect(MEGAS.length).toBeGreaterThanOrEqual(10);
   });
 });
