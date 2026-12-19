@@ -42,7 +42,7 @@ export const SCENARIOS: ScenarioDef[] = [
   // Mail provider: many small mail customers at once.
   { id: 'mail', capital: 70000, diff: 1, days: 5, research: ['raid5', 'cpu12'], need: 12, focus: 'mail' },
   // Game server weekend: game servers at once, with more faults.
-  { id: 'game', capital: 110000, diff: 2, days: 4, research: ['cpu12', 'ram32', 'net10'], need: 10, focus: 'game' },
+  { id: 'game', capital: 110000, diff: 2, days: 5, research: ['cpu12', 'ram32', 'net10'], need: 10, focus: 'game' },
   // Database specialist: fast disks and many database customers.
   { id: 'db', capital: 120000, diff: 1, days: 4, research: ['ssd', 'raid5', 'ram32', 'cpu12'], need: 8, focus: 'db' },
   // Revenue hunt: income since the start.
@@ -85,11 +85,21 @@ export const SCENARIOS: ScenarioDef[] = [
   { id: 'cores', capital: 150000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'platform2', 'dual'], need: 220 },
   // Lean cores: customers served by ARM servers.
   { id: 'arm', capital: 150000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'platform2', 'arm', 'ram128'], need: 8, focus: 'weather' },
+  // GPU farm: graphics cards working in running servers, with GPU customers to rent them to.
+  { id: 'gpufarm', capital: 300000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'platform2', 'dual', 'chassis4u', 'pdu2', 'cool2', 'gpu'], need: 16, focus: 'gpu' },
+  // Data highway: the traffic of all customers together, in Mbit/s.
+  { id: 'traffic', capital: 150000, diff: 1, days: 5, research: ['net10', 'cpu12', 'ram32', 'platform2'], need: 4000, focus: 'stream' },
+  // Without a mistake: many customers, the last two days without an SLA breach.
+  { id: 'flawless', capital: 100000, diff: 1, days: 6, research: ['raid5', 'monitor', 'psuR'], need: 14 },
+  // Media house: streaming and game servers side by side.
+  { id: 'media', capital: 120000, diff: 1, days: 5, research: ['net10', 'cpu12', 'ram32'], need: 4 },
 ];
 /** Customers the frugal scenario needs while its green days count. */
 export const PUE_CUST = 8;
 /** Days without an SLA breach the heat scenario needs. */
 export const HEAT_CLEAN = 3;
+/** Days without an SLA breach the flawless scenario needs. */
+export const FLAWLESS_DAYS = 2;
 /** Customers served the green scenario needs. */
 export const GREEN_CUST = 20;
 export const SCENARIO_BY_ID: Record<string, ScenarioDef> = Object.fromEntries(SCENARIOS.map((x) => [x.id, x]));
@@ -131,6 +141,11 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     // Green-label days in a row, counted only while enough customers are served.
     case 'pue': cur = serving.length >= PUE_CUST ? s.stats.greenRun : 0; break;
     case 'quick': cur = serving.length; break;
+    case 'gpufarm': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).gpus : 0), 0); break;
+    case 'traffic': cur = Math.floor(s.infra.wan ?? 0); break;
+    case 'flawless': cur = s.time - s.stats.cleanAt >= FLAWLESS_DAYS * C.DAY ? serving.length : 0; break;
+    // The smaller of the two: so many of each.
+    case 'media': cur = Math.min(serving.filter((c) => c.req.svc === 'stream').length, serving.filter((c) => c.req.svc === 'game').length); break;
     case 'sla': cur = serving.filter((c) => c.sla >= 0.999).length; break;
     case 'cores': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).cores : 0), 0); break;
     // Customers whose server has an ARM board.

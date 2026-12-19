@@ -37,6 +37,7 @@ function counter(s: SimState, k: DailyKind): number {
     case 'mega': return s.stats.megaDone ?? 0;
     case 'chapter': return s.stats.chapters ?? 0;
     case 'spot': return s.spot?.total ?? 0;
+    case 'finish': return s.stats.done ?? 0;
     default: return 0;
   }
 }
@@ -56,6 +57,7 @@ export function dailyProgress(s: SimState, d: Daily, task: DailyTask): { cur: nu
     case 'tb': cur = Math.floor(servedTb(s, Object.values(s.contracts).filter((c) => c.up))); break;
     case 'gpus': cur = gpusOn(s); break;
     case 'big': cur = bigUp(s); break;
+    case 'traffic': cur = Math.floor(s.infra.wan ?? 0); break;
     case 'spot': cur = Math.floor(counter(s, 'spot') - task.base); break;
     // A clean day is decided at midnight; until then it shows whether it still holds.
     case 'clean': cur = 0; break;
@@ -116,6 +118,10 @@ export function makeDaily(s: SimState, day: number): Daily {
   if (g >= 2) pool.push(['gpus', g + 2]);
   const big = bigUp(s);
   if (big >= 1 || Object.values(s.offers).some((o) => (o.tier ?? 1) >= 3)) pool.push(['big', big + 1]);
+  // Two contracts that end today, fulfilled; more traffic than now (more customers or busier ones).
+  if (Object.values(s.contracts).filter((c) => c.up && today(c.end)).length >= 2) pool.push(['finish', 2]);
+  const wan = s.infra.wan ?? 0;
+  if (wan >= 100) pool.push(['traffic', Math.ceil((wan * 1.15) / 50) * 50]);
   const tasks: DailyTask[] = [];
   while (tasks.length < 3 && pool.length) {
     const [k, need] = pool.splice(Math.floor(rnd(s) * pool.length), 1)[0];

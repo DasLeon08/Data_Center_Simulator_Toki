@@ -159,6 +159,21 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
     R(g, '#1f2937', x, y - 4, 1, 3);
     for (let i = 0; i < st('observatory'); i++) R(g, '#fde68a', x - 4 + i * 4, y - 9 - (i % 2) * 2, 1, 1);
   }
+  if (st('pumped') || busy('pumped')) {
+    // A pumped-storage plant in the hills in the east: a lake behind a dam, a pipe down the slope, fuller per stage.
+    const x = 192, y = 104, c = busy('pumped') ? '#f59e0b' : '#9ca3af';
+    g.fillStyle = '#1d4ed8'; g.beginPath(); g.ellipse(x, y, 6, 3, 0, 0, Math.PI * 2); g.fill();
+    R(g, c, x - 6, y + 3, 13, 1);
+    for (let i = 0; i < st('pumped'); i++) R(g, '#93c5fd', x - 4 + i * 3, y - 1, 2, 1);
+    R(g, '#6b7280', x + 6, y + 4, 1, 4); R(g, c, x + 5, y + 8, 4, 2);
+  }
+  if (st('station') || busy('station')) {
+    // A data center at the railway station west of the headquarters: rails, a platform, one car more per stage.
+    const x = 80, y = 58, c = busy('station') ? '#f59e0b' : '#e5e7eb';
+    R(g, '#6b7280', x - 8, y + 3, 19, 1); R(g, '#6b7280', x - 8, y + 5, 19, 1);
+    R(g, c, x - 3, y - 3, 7, 5); R(g, '#b91c1c', x - 4, y - 4, 9, 1);
+    for (let i = 0; i < st('station'); i++) R(g, '#38bdf8', x - 7 + i * 6, y + 3, 5, 2);
+  }
   if (st('tower') || busy('tower')) {
     // A radio tower north of the headquarters, taller with every stage, red and white.
     const x = 106, y = 58, hgt = 6 + st('tower') * 3;

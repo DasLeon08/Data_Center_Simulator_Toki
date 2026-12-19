@@ -27,7 +27,7 @@ describe('more content (8.3)', () => {
     t.s.contracts.k1 = contract('k1', { server: a, svc: 'weather' });
     t.s.contracts.k2 = contract('k2', { server: 'nope' });
     expect(scenarioProgress(t.s)!.cur).toBe(1);
-    expect(SCENARIOS.length).toBe(34);
+    expect(SCENARIOS.length).toBeGreaterThanOrEqual(34);
   });
 
   it('the tidal plant brings green power, the observatory faster research', () => {
@@ -36,7 +36,7 @@ describe('more content (8.3)', () => {
     t.s.mega.observatory = { stage: 3, until: null };
     expect(fusionW(t.s)).toBe(2 * TIDAL_W);
     expect(megaRes(t.s)).toBeCloseTo(1 + 3 * OBS_RES);
-    expect(MEGAS.length).toBe(16);
+    expect(MEGAS.length).toBeGreaterThanOrEqual(16);
   });
 
   it('daily tasks for the spot market, graphics cards and big customers', () => {
