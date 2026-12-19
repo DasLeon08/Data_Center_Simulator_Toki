@@ -56,6 +56,16 @@ export const SCENARIOS: ScenarioDef[] = [
   { id: 'reputation', capital: 80000, diff: 1, days: 6, research: ['monitor'], need: 40 },
   // Customers' darling: good reviews (four or five stars) from finished contracts.
   { id: 'reviews', capital: 80000, diff: 1, days: 6, research: [], need: 10 },
+  // Full books: many customers at once, whatever they want.
+  { id: 'contracts', capital: 150000, diff: 1, days: 4, research: ['cpu12', 'ram32'], need: 20 },
+  // Big customers: several demanding customers (tier 3 and up) at once.
+  { id: 'bigcust', capital: 200000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'platform2', 'raid5', 'ssd'], need: 5 },
+  // Research sprint: finish many research projects.
+  { id: 'research', capital: 120000, diff: 1, days: 3, research: [], need: 14 },
+  // All-rounder: many different services at once.
+  { id: 'mixed', capital: 80000, diff: 1, days: 5, research: [], need: 6 },
+  // High performance: a large hourly income.
+  { id: 'bigrate', capital: 250000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'platform2', 'chassis4u', 'pdu2'], need: 1500 },
 ];
 /** Customers the frugal scenario needs while its green days count. */
 export const PUE_CUST = 8;
@@ -90,6 +100,11 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     case 'farm': cur = Object.values(s.servers).filter((v) => v.pw === 'on' && v.loc.t === 'rack').length; break;
     case 'reputation': cur = Math.floor(s.rep); break;
     case 'reviews': cur = s.stats.goodRev ?? 0; break;
+    case 'contracts': cur = serving.length; break;
+    case 'bigcust': cur = serving.filter((c) => (c.tier ?? 1) >= 3).length; break;
+    case 'research': cur = s.research.done.filter((r) => !d.research.includes(r)).length; break;
+    case 'mixed': cur = new Set(serving.map((c) => c.req.svc)).size; break;
+    case 'bigrate': cur = Math.floor(s.rate); break;
     case 'gpucloud': cur = serving.filter((c) => c.req.svc === 'gpu').length; break;
     // Green-label days in a row, counted only while enough customers are served.
     case 'pue': cur = serving.length >= PUE_CUST ? s.stats.greenRun : 0; break;

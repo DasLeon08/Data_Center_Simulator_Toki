@@ -1,6 +1,6 @@
 // Badges: achievements of the game itself, kept on this device across all games (Toki allows 30 achievements of
 // its own, and the game has them all). They are earned in normal games and scenarios, not in the sandbox or tutorial.
-import { MEGAS, ROOM, SITE_IDS, STAFF, STORIES, partOf, rackDef, siteOf, specs, type SimState } from '@dcs/shared';
+import { MEGAS, RACK, ROOM, SITE_IDS, STAFF, STORIES, partOf, rackDef, siteOf, specs, unitsOf, type SimState } from '@dcs/shared';
 import { audio } from './audio';
 import { btn, h } from './dom';
 import { t } from './i18n';
@@ -17,6 +17,8 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'robots5', icon: '🤖' }, { id: 'tender', icon: '📜' }, { id: 'sc-first', icon: '🚩' }, { id: 'million-day', icon: '💸' }, { id: 'rep100', icon: '👑' },
   { id: 'harbour', icon: '⚓' }, { id: 'mountain', icon: '🏔️' }, { id: 'all-sites', icon: '🗺️' }, { id: 'rush-big', icon: '🎢' }, { id: 'sc-ten', icon: '🎖️' },
   { id: 'qpu3', icon: '🧪' }, { id: 'team', icon: '👥' }, { id: 'brand', icon: '🎨' }, { id: 'share', icon: '📸' }, { id: 'visitor', icon: '🧳' },
+  { id: 'decider20', icon: '🃏' }, { id: 'chapter50', icon: '📚' }, { id: 'daily-week', icon: '📅' }, { id: 'green-week', icon: '🌿' }, { id: 'ai-1k', icon: '💬' },
+  { id: 'big-rack', icon: '🗄️' }, { id: 'sc-fast', icon: '⏱️' }, { id: 'away', icon: '🏖️' }, { id: 'friends', icon: '👫' }, { id: 'stock100', icon: '📦' },
 ];
 const KEY = 'dcs.badges';
 
@@ -77,6 +79,16 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (Object.keys(s.qpus ?? {}).length >= 3) earn(ui, 'qpu3', s);
   if (STAFF.every((r) => s.staff?.[r.id])) earn(ui, 'team', s);
   if ((s.company?.name ?? '').trim()) earn(ui, 'brand', s);
+  if ((s.stats.decided ?? 0) >= 20) earn(ui, 'decider20', s);
+  if ((s.stats.chapters ?? 0) >= 50) earn(ui, 'chapter50', s);
+  if ((s.stats.dailies ?? 0) >= 7) earn(ui, 'daily-week', s);
+  if ((s.stats.greenRun ?? 0) >= 7) earn(ui, 'green-week', s);
+  if ((s.ai?.users ?? 0) >= 1000) earn(ui, 'ai-1k', s);
+  const units = new Map<string, number>();
+  for (const v of Object.values(s.servers)) if (v.loc.t === 'rack') units.set(v.loc.rack, (units.get(v.loc.rack) ?? 0) + unitsOf(v.case));
+  if ([...units.values()].some((n) => n >= RACK.units)) earn(ui, 'big-rack', s);
+  if (Object.values(s.players).filter((p) => p.on).length >= 2) earn(ui, 'friends', s);
+  if (Object.values(s.inv).reduce((a, n) => a + (n > 0 ? n : 0), 0) >= 100) earn(ui, 'stock100', s);
 }
 
 /** All badges: earned ones in colour, the others dimmed with what to do. */

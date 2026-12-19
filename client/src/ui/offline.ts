@@ -1,5 +1,6 @@
 // The bill for the time the game was closed: what came in, what the service technicians replaced, and what is left.
 import { C, type OfflineReport } from '@dcs/shared';
+import { earn } from '../badges';
 import { btn, fmtDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
 import { partName } from './parts';
@@ -25,6 +26,7 @@ export function invoice(r: OfflineReport): HTMLElement {
 }
 
 export function openOffline(ui: UI, r: OfflineReport) {
+  earn(ui, 'away');
   ui.show({
     id: 'offline', title: t('off.title'), icon: 'money',
     render: (body) => {

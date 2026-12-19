@@ -462,6 +462,7 @@ export class Game {
       case 'scenario': {
         const best = ev.done && scenarioRecord(ev.id, ev.time);
         if (ev.done) earn(this.ui, 'sc-first', this.session?.state);
+        if (ev.done && ev.time < C.DAY) earn(this.ui, 'sc-fast', this.session?.state);
         if (ev.done && Object.keys(scenarioBest()).length >= 10) earn(this.ui, 'sc-ten', this.session?.state);
         if (ev.done && SCENARIOS.every((x) => scenarioBest()[x.id])) earn(this.ui, 'scenarios', this.session?.state);
         this.ui.openScenarioEnd(ev.id, ev.done, ev.time, !!best);

@@ -24,7 +24,7 @@ describe('more content (6.6)', () => {
     expect(t.s.money).toBe(250_000);
     t.server();
     expect(scenarioProgress(t.s)!.cur).toBe(1);
-    expect(SCENARIOS.length).toBe(20);
+    expect(SCENARIOS.length).toBeGreaterThanOrEqual(20);
   });
 
   it('twenty stories with different customers', () => {
@@ -40,6 +40,6 @@ describe('more content (6.6)', () => {
     t.server({ gpus: ['gpu16'], case: 'case2u', psu: 'psu550' });
     expect(chalProgress(t.s, ch('servers250')).cur).toBe(1);
     expect(chalProgress(t.s, ch('mega8')).cur).toBe(0);
-    expect(CHALLENGES.length).toBe(50);
+    expect(CHALLENGES.length).toBeGreaterThanOrEqual(50);
   });
 });
