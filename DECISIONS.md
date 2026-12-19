@@ -583,6 +583,7 @@ Gemessen im Browser mit dem grossen Vorführ-Spielstand (231 Server), einmal nor
 - **Pulks werden gebündelt:** gleiche Meldungen innerhalb von zwei Sekunden (mehrere Herausforderungen, Abzeichen oder Erfolge auf einmal) erscheinen als eine mit «(+N)». Der dritte Tagesauftrag bringt eine Meldung statt zwei.
 - **Entscheidungskarten seltener:** alle 7–11 statt 5–9 Spielstunden.
 - **Ergebnis:** im Endlos-Spiel 0,63 statt 0,94 Meldungen pro Minute (−33 %), in der späten Karriere 0,68 statt 1,56 (−56 %). Was übrig bleibt, verlangt eine Handlung oder bringt Geld (Teile-Warnungen ohne Roboter, Tagesaufträge, Geschichten, Anstürme, Ausfälle).
+- **Karriere-Tempo und Test-Bot:** Ein Seed brauchte plötzlich 24 Spieltage. Ursache war der Bot, nicht das Spiel: er rüstete Kühlung und Steckleisten erst auf, wenn ein Auftrag schon Platz brauchte, nahm aber nur Aufträge an, für die schon Platz war – und blieb so in Stufe 9 stehen. Er rüstet jetzt vorausschauend auf; die Karriere dauert für ihn auf vier Seeds 13–18 Spieltage (Schnitt knapp 15).
 
 ## Toki und Auslieferung
 

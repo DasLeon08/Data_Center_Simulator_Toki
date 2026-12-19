@@ -595,7 +595,13 @@ export class Bot {
       if (!r.owned) { if (!this.sitesMissing() && s.money - this.aiReserve() > def.price * 1.4 && (s.mode !== 'career' || STAGES.slice(0, s.stage).some((st) => st.room === def.id))) this.cmd({ c: 'buyRoom', room: def.id }); continue; }
       const cap = COOL_LEVELS[r.cool].cap;
       const next = COOL_LEVELS[r.cool + 1];
-      if (next && r.cool < def.maxCool && (r.heat > cap * 0.7 || r.temp > 27) && s.money > next.price * 1.3) this.sim.apply(this.pid, { c: 'upgrade', what: 'cool', target: def.id });
+      // Ahead of need: room for one more big server, else no offer looks placeable and nothing ever gets upgraded.
+      if (next && r.cool < def.maxCool && (r.heat + 400 > cap * 0.8 || r.temp > 27) && s.money > next.price * 1.3) this.sim.apply(this.pid, { c: 'upgrade', what: 'cool', target: def.id });
+    }
+    // The same for the power strips of the racks at home.
+    if (s.research.done.includes('pdu2')) for (const rack of Object.values(s.racks)) {
+      const next = PDU_LEVELS[rack.pdu + 1];
+      if (next && ROOM[rack.room]?.site === 'hq' && rack.load + 400 > PDU_LEVELS[rack.pdu].cap * 0.8 && s.money > next.price * 2) this.cmd({ c: 'upgrade', what: 'pdu', target: rack.id });
     }
     const ups = UPS_LEVELS[s.power.hq.ups + 1];
     if (ups && (s.power.hq.ups === 0 || s.power.hq.itLoad > UPS_LEVELS[s.power.hq.ups].cap * 0.7) && s.money > ups.price * 2) this.cmd({ c: 'upgrade', what: 'ups' });
