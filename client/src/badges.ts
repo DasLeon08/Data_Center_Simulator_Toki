@@ -28,6 +28,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'pumped', icon: '💧' }, { id: 'station', icon: '🚉' }, { id: 'traffic10g', icon: '🛣️' }, { id: 'done100', icon: '✔️' },
   { id: 'cupfinal', icon: '⚽' }, { id: 'dividend', icon: '💹' }, { id: 'stories40', icon: '📕' }, { id: 'mail30', icon: '📮' }, { id: 'games20', icon: '🎮' }, { id: 'coffee', icon: '☕' },
   { id: 'radiolink', icon: '📶' }, { id: 'arena', icon: '🏟️' }, { id: 'reviews500', icon: '📝' }, { id: 'chapter100', icon: '📖' },
+  { id: 'regatta', icon: '⛵' }, { id: 'protein', icon: '🧬' }, { id: 'stories45', icon: '📔' }, { id: 'web30', icon: '🌐' }, { id: 'storage20', icon: '💽' }, { id: 'pizza', icon: '🍕' },
 ];
 const KEY = 'dcs.badges';
 
@@ -88,12 +89,15 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (sites.has('tropen')) earn(ui, 'tropics', s);
   if (SITE_IDS.every((id) => sites.has(id))) earn(ui, 'all-sites', s);
   if (s.events.some((e) => e.earned >= 100_000)) earn(ui, 'rush-big', s);
-  for (const [k, id] of [['eclipse', 'eclipse'], ['easter', 'easter'], ['snowstorm', 'snow'], ['marathon', 'marathon'], ['summersale', 'summersale'], ['valentine', 'valentine'], ['cartoon', 'cartoon'], ['cupfinal', 'cupfinal'], ['dividend', 'dividend']] as const) if (s.events.some((e) => e.k === k && e.earned > 0)) earn(ui, id, s);
+  for (const [k, id] of [['eclipse', 'eclipse'], ['easter', 'easter'], ['snowstorm', 'snow'], ['marathon', 'marathon'], ['summersale', 'summersale'], ['valentine', 'valentine'], ['cartoon', 'cartoon'], ['cupfinal', 'cupfinal'], ['dividend', 'dividend'], ['regatta', 'regatta'], ['protein', 'protein']] as const) if (s.events.some((e) => e.k === k && e.earned > 0)) earn(ui, id, s);
   if (Object.values(s.mega ?? {}).filter((m) => m.stage >= 3).length >= 6) earn(ui, 'mega6', s);
   if ((s.stats.stories ?? 0) >= 10) earn(ui, 'stories10', s);
   if ((s.stats.stories ?? 0) >= 20) earn(ui, 'stories20', s);
   if ((s.stats.stories ?? 0) >= 30) earn(ui, 'stories30', s);
   if ((s.stats.stories ?? 0) >= 40) earn(ui, 'stories40', s);
+  if ((s.stats.stories ?? 0) >= 45) earn(ui, 'stories45', s);
+  if (up.filter((c) => c.req.svc === 'web').length >= 30) earn(ui, 'web30', s);
+  if (up.filter((c) => c.req.svc === 'storage').length >= 20) earn(ui, 'storage20', s);
   if (up.filter((c) => c.req.svc === 'mail').length >= 30) earn(ui, 'mail30', s);
   if (up.filter((c) => c.req.svc === 'game').length >= 20) earn(ui, 'games20', s);
   if (up.filter((c) => c.req.svc === 'stream').length >= 30) earn(ui, 'streams30', s);

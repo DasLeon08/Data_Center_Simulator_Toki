@@ -12,7 +12,8 @@ export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 
   | 'cases' | 'greenpledge' | 'tour' | 'researchconf' | 'donatecompute' | 'loyalty'
   | 'psus' | 'openday' | 'meetup' | 'workshop' | 'freshair' | 'reference'
   | 'switches' | 'teamparty' | 'greenaudit' | 'newsletter' | 'maintnight' | 'donatehw'
-  | 'mbs' | 'coffee' | 'innovation' | 'solarclean' | 'sublet' | 'lecture';
+  | 'mbs' | 'coffee' | 'innovation' | 'solarclean' | 'sublet' | 'lecture'
+  | 'run' | 'pizza' | 'exclusive' | 'coop' | 'rainwater' | 'repaircafe';
 
 export interface DecisionDef {
   id: DecisionKind;
@@ -146,6 +147,14 @@ export const DECISIONS: DecisionDef[] = [
   { id: 'solarclean', cost: 0.5, min: 150, ok: (s) => s.power.hq.solar >= 1 },
   { id: 'sublet', cost: 0, min: 0, ok: (s) => s.rate >= 100 && Object.keys(s.servers).length >= 4 },
   { id: 'lecture', cost: 1, min: 300, ok: (s) => s.rep < 95 && !!s.research.cur && s.research.cur.left > 120 },
+  { id: 'run', cost: 1, min: 300, ok: (s) => s.rep < 95 && Object.keys(s.servers).length >= 4 },
+  { id: 'pizza', cost: 0.3, min: 100, ok: (s) => Object.keys(s.servers).length >= 4 },
+  // An exclusive partner pays better for a day, but the talks keep the team from research.
+  { id: 'exclusive', cost: 0, min: 0, ok: (s) => serving(s) >= 5 && !!s.research.cur && s.research.cur.left > 120 },
+  // A research partner speeds up research for a day and takes a small share of the new contracts.
+  { id: 'coop', cost: 0, min: 0, ok: (s) => serving(s) >= 3 && !!s.research.cur && s.research.cur.left > 240 },
+  { id: 'rainwater', cost: 1.5, min: 400, ok: (s) => s.power.hq.load > 300 },
+  { id: 'repaircafe', cost: 0.5, min: 150, ok: (s) => s.rep < 95 && !!commonSpare(s) },
 ];
 export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 
@@ -181,6 +190,9 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   } else if (k === 'gpus' || k === 'disks' || k === 'nics' || k === 'cases' || k === 'psus' || k === 'switches' || k === 'mbs') {
     const p = (k === 'gpus' ? commonGpu(s) : k === 'nics' ? commonNic(s) : k === 'cases' ? commonCase(s) : k === 'psus' ? commonPsu(s) : k === 'switches' ? commonSwitch(s) : k === 'mbs' ? commonMb(s) : commonDisk(s))!, n = k === 'gpus' ? GPU_N : k === 'nics' ? NIC_N : k === 'cases' ? CASE_N : k === 'psus' ? PSU_N : k === 'switches' ? SWITCH_N : k === 'mbs' ? MB_N : DISK_N;
     d0.part = p; d0.n = n; d0.cost = round(PARTS[p].price * n * PARTS_OFF);
+  } else if (k === 'repaircafe') {
+    // The visitors bring a dealer along who leaves two spare parts.
+    d0.part = commonSpare(s)!; d0.n = REPAIR_N;
   } else if (k === 'solar') {
     // A subsidy: the next solar level of the headquarters for half its price (`n`: that level, so a later manual buy makes the card stale).
     d0.n = s.power.hq.solar + 1;
@@ -260,3 +272,9 @@ export const INNOV_RES = 1.3, INNOV_TIME = 480, INNOV_JOBS = 0.9, INNOV_JOBS_TIM
 export const SOLARCLEAN_KWH = 0.92, SOLARCLEAN_TIME = C.DAY;
 export const SUBLET_JOBS = 0.9, SUBLET_TIME = C.DAY;
 export const LECTURE_REP = 2, LECTURE_RES = 1.15, LECTURE_TIME = 480;
+export const RUN_REP = 1, RUN_JOBS = 1.05, RUN_TIME = C.DAY;
+export const PIZZA_JOBS = 1.15, PIZZA_TIME = 240;
+export const EXCL_PAY = 1.06, EXCL_RES = 0.9, EXCL_TIME = C.DAY;
+export const COOP_RES = 1.2, COOP_PAY = 0.97, COOP_TIME = C.DAY;
+export const RAIN_KWH = 0.93, RAIN_TIME = 2 * C.DAY;
+export const REPAIR_REP = 1, REPAIR_N = 2;
