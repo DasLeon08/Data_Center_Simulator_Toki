@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "6.0",
-  "update_title": "More stories and challenges",
+  "version": "6.1",
+  "update_title": "More parts and badges",
   "notes": [
-    "Five new customer stories, from a bakery to a fintech bank",
-    "Ten new challenges",
-    "Two new megaprojects: a fiber ring and a hydrogen store"
+    "12 new hardware parts: processors, memory, disks, power supplies and more",
+    "Ten new badges",
+    "More customer names, rivals and review lines"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

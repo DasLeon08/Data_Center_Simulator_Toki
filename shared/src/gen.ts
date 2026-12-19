@@ -17,16 +17,17 @@ export function rnd(s: SimState): number {
 }
 export const pick = <T>(s: SimState, list: readonly T[]): T => list[Math.floor(rnd(s) * list.length)];
 
-const NAME_A = ['Alpen', 'Nord', 'Rhein', 'Helvet', 'Quanta', 'Pixel', 'Limmat', 'Säntis', 'Nova', 'Delta', 'Kiwi', 'Orbit', 'Lumen', 'Vektor', 'Zephyr', 'Kobalt', 'Aare', 'Gotthard', 'Neon', 'Fjord', 'Mosaik', 'Echo', 'Tessin', 'Bernina'];
+const NAME_A = ['Alpen', 'Nord', 'Rhein', 'Helvet', 'Quanta', 'Pixel', 'Limmat', 'Säntis', 'Nova', 'Delta', 'Kiwi', 'Orbit', 'Lumen', 'Vektor', 'Zephyr', 'Kobalt', 'Aare', 'Gotthard', 'Neon', 'Fjord', 'Mosaik', 'Echo', 'Tessin', 'Bernina',
+  'Rigi', 'Pilatus', 'Emme', 'Jura', 'Saphir', 'Komet', 'Falke', 'Atlas', 'Lötschberg', 'Engadin', 'Polar', 'Basalt', 'Iris', 'Matterhorn', 'Linth', 'Rhone'];
 const NAME_B: Record<CustSvc, string[]> = {
-  web: ['Shop', 'Media', 'Web', 'Travel', 'News', 'Design', 'Tickets'],
-  db: ['Bank', 'Finanz', 'Analytics', 'Logistik', 'Versicherung', 'Labs'],
-  storage: ['Archiv', 'Cloud', 'Foto', 'Studio', 'Research', 'Film'],
+  web: ['Shop', 'Media', 'Web', 'Travel', 'News', 'Design', 'Tickets', 'Mode', 'Reisen', 'Blog'],
+  db: ['Bank', 'Finanz', 'Analytics', 'Logistik', 'Versicherung', 'Labs', 'Spedition', 'Apotheken'],
+  storage: ['Archiv', 'Cloud', 'Foto', 'Studio', 'Research', 'Film', 'Bibliothek', 'Vermessung'],
   backup: ['Treuhand', 'Praxis', 'Kanzlei', 'Backup', 'Verwaltung'],
-  game: ['Games', 'Arena', 'Play', 'Esports', 'Craft', 'Quest'],
+  game: ['Games', 'Arena', 'Play', 'Esports', 'Craft', 'Quest', 'Pixelarena', 'Legends'],
   gpu: ['Render', 'Vision', 'Robotik', 'Labor', 'Pixelwerk', 'Simulation'],
   mail: ['Bäckerei', 'Garage', 'Verein', 'Praxis', 'Schreinerei', 'Coiffeur', 'Gemeinde'],
-  stream: ['TV', 'Stream', 'Kino', 'Sport', 'Radio', 'Live'],
+  stream: ['TV', 'Stream', 'Kino', 'Sport', 'Radio', 'Live', 'Podcast', 'Konzert'],
   bank: ['Privatbank', 'Kantonalbank', 'Börse', 'Vermögen', 'Bank', 'Zahlungen'],
   weather: ['Meteo', 'Wetterdienst', 'Klima', 'Prognose', 'Lawinendienst'],
 };
@@ -164,7 +165,7 @@ export function makeEvent(s: SimState, id: string): CustEvent | null {
   return { id, k: e.k, svc: e.svc, at, until: at + 180 + Math.round(rnd(s) * 120), mult: e.mult, bonus: e.bonus, earned: 0 };
 }
 
-const TENDER_CUST = ['Kanton', 'Stadtverwaltung', 'Spitalverbund', 'Bundesamt', 'Verkehrsbetriebe', 'Hochschule', 'Kantonalbank', 'Energiewerk'];
+const TENDER_CUST = ['Kanton', 'Stadtverwaltung', 'Spitalverbund', 'Bundesamt', 'Verkehrsbetriebe', 'Hochschule', 'Kantonalbank', 'Energiewerk', 'Wetterdienst', 'Bahnbetrieb', 'Post', 'Forschungsanstalt'];
 
 /** A tender: several servers of one kind for one large customer, with time to prepare and a bonus for being on time. */
 export function makeTender(s: SimState, id: string): Tender | null {

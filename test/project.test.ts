@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ACHIEVEMENT_INFO, AI_VERSIONS, CHALLENGES, DECISIONS, MEGAS, OS_LIST, PART_LIST, RESEARCH, ROOMS, SCENARIOS, SERVICES, SITE_IDS, STAFF, STAGES, STORIES, TITLES } from '../shared/src/index';
+import { ACHIEVEMENT_INFO, AI_VERSIONS, CHALLENGES, DECISIONS, MEGAS, REVIEW_LINES, OS_LIST, PART_LIST, RESEARCH, ROOMS, SCENARIOS, SERVICES, SITE_IDS, STAFF, STAGES, STORIES, TITLES } from '../shared/src/index';
 import { de } from '../client/src/lang/de';
 import { en } from '../client/src/lang/en';
 
@@ -134,7 +134,7 @@ describe('translations', () => {
     for (const d of SCENARIOS) need.push('sc.name.' + d.id, 'sc.d.' + d.id, 'sc.goal.' + d.id);
     for (const d of DECISIONS) for (const k of ['t', 'd', 'a', 'b']) need.push('dec.' + k + '.' + d.id);
     for (const d of MEGAS) need.push('mega.n.' + d.id, 'mega.d.' + d.id);
-    for (let st = 1; st <= 5; st++) for (let i = 0; i < 3; i++) need.push('rev.' + st + '.' + i);
+    for (let st = 1; st <= 5; st++) for (let i = 0; i < REVIEW_LINES; i++) need.push('rev.' + st + '.' + i);
     // The badges are listed in client/src/badges.ts.
     for (const m of read('client/src/badges.ts').matchAll(/\{ id: '([\w-]+)', icon:/g)) need.push('bd.' + m[1], 'bdd.' + m[1]);
     for (const k of ['hello', 'passed', 'behind', 'expand', 'outage', 'price', 'priceNo', 'ad']) need.push('t.rival.' + k);

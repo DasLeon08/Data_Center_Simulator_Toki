@@ -134,7 +134,7 @@ export const repLoss = (s: SimState) => (s.diff <= 1 ? 0.5 : 1);
 export const costFactor = (s: SimState) => (s.mode === 'tutorial' ? 0 : s.diff === 3 ? 1.25 : s.diff <= 1 ? 0.8 : 1);
 export const slaBudget = (sla: number) => (1 - sla) * C.SLA_WINDOW;
 /** Sentences per number of stars, and how many reviews the state keeps. */
-export const REVIEW_LINES = 3, REVIEWS_KEPT = 20;
+export const REVIEW_LINES = 5, REVIEWS_KEPT = 20;
 export const availability = (c: Contract) => 1 - c.D / C.SLA_WINDOW;
 export const upsRuntime = (s: SimState, site: SiteId = 'hq') => { const p = s.power[site]; return p.itLoad > 0 ? p.upsWm / p.itLoad : Infinity; };
 /** Total electrical load of all sites. */

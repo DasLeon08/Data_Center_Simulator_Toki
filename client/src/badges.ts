@@ -1,6 +1,6 @@
 // Badges: achievements of the game itself, kept on this device across all games (Toki allows 30 achievements of
 // its own, and the game has them all). They are earned in normal games and scenarios, not in the sandbox or tutorial.
-import { MEGAS, partOf, specs, type SimState } from '@dcs/shared';
+import { MEGAS, STORIES, partOf, siteOf, specs, type SimState } from '@dcs/shared';
 import { audio } from './audio';
 import { btn, h } from './dom';
 import { t } from './i18n';
@@ -11,6 +11,8 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'mega', icon: '🏗️' }, { id: 'mega-all', icon: '🌐' }, { id: 'overtake', icon: '🏁' }, { id: 'takeover', icon: '🤝' },
   { id: 'five-stars', icon: '⭐' }, { id: 'arm', icon: '🍃' }, { id: 'petabyte', icon: '💽' }, { id: 'bank', icon: '🏦' },
   { id: 'weather', icon: '🌦️' }, { id: 'xmas', icon: '🎄' }, { id: 'scenarios', icon: '🎯' },
+  { id: 'hundred', icon: '💯' }, { id: 'gpu-farm', icon: '🖥️' }, { id: 'quantum', icon: '⚛️' }, { id: 'iceland', icon: '🧊' }, { id: 'green100', icon: '🌱' },
+  { id: 'rich', icon: '💰' }, { id: 'subs3', icon: '🏢' }, { id: 'reviews100', icon: '📝' }, { id: 'story-all', icon: '📖' }, { id: 'chal10', icon: '🏅' },
 ];
 const KEY = 'dcs.badges';
 
@@ -42,6 +44,16 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if ((s.revN ?? 0) >= 20 && s.revSum / s.revN >= 4.8) earn(ui, 'five-stars', s);
   if (s.events.some((e) => e.k === 'xmas' && e.earned > 0)) earn(ui, 'xmas', s);
   if (MEGAS.every((m) => (s.mega?.[m.id]?.stage ?? 0) >= 3)) earn(ui, 'mega-all', s);
+  if (racked.length >= 100) earn(ui, 'hundred', s);
+  if (racked.reduce((a, v) => a + v.gpus.length, 0) >= 64) earn(ui, 'gpu-farm', s);
+  if (Object.values(s.qpus ?? {}).some((q) => !!q.job)) earn(ui, 'quantum', s);
+  if (racked.some((v) => siteOf(s, v.id) === 'island')) earn(ui, 'iceland', s);
+  if ((s.energy?.greenShare ?? 0) >= 100 && Object.values(s.contracts).filter((c) => c.up).length >= 10) earn(ui, 'green100', s);
+  if (s.money >= 50_000_000) earn(ui, 'rich', s);
+  if ((s.subs ?? []).length >= 3) earn(ui, 'subs3', s);
+  if ((s.revN ?? 0) >= 100) earn(ui, 'reviews100', s);
+  if ((s.stats.stories ?? 0) >= STORIES.length) earn(ui, 'story-all', s);
+  if ((s.chal ?? []).length >= 10) earn(ui, 'chal10', s);
 }
 
 /** All badges: earned ones in colour, the others dimmed with what to do. */
