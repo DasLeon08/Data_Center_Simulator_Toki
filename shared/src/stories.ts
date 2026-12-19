@@ -47,6 +47,11 @@ export const STORIES: StoryDef[] = [
   { id: 'fahrschule', cust: 'Fahrschule Spurwechsel', stage: 3, bonus: 7000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'db', tier: 2 }, { svc: 'mail', tier: 2 }, { svc: 'stream', tier: 2 }] },
   { id: 'reisebuero', cust: 'Reisebüro Fernweh', stage: 5, bonus: 15000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 2 }, { svc: 'mail', tier: 2 }, { svc: 'web', tier: 3, sla: 0.999 }] },
   { id: 'bergbahn', cust: 'Bergbahnen Hohgant', stage: 6, bonus: 22000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'stream', tier: 3 }, { svc: 'db', tier: 3 }, { svc: 'weather', tier: 4 }] },
+  { id: 'wuerfel', cust: 'Spieleverlag Würfelglück', stage: 4, bonus: 11000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'game', tier: 2 }, { svc: 'game', tier: 3 }, { svc: 'stream', tier: 3 }] },
+  { id: 'uhren', cust: 'Uhrenmanufaktur Tempus', stage: 7, bonus: 32000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 3 }, { svc: 'mail', tier: 2 }, { svc: 'bank', tier: 4 }] },
+  { id: 'linthplan', cust: 'Architekturbüro Linthplan', stage: 8, bonus: 38000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'storage', tier: 3 }, { svc: 'gpu', tier: 3 }, { svc: 'backup', tier: 4 }] },
+  { id: 'aaretal', cust: 'Hochwasserschutz Aaretal', stage: 10, bonus: 60000, chapters: [{ svc: 'db', tier: 3 }, { svc: 'weather', tier: 4 }, { svc: 'storage', tier: 4 }, { svc: 'weather', tier: 5, sla: 0.999 }] },
+  { id: 'babel', cust: 'Übersetzungsbüro Babel', stage: 12, bonus: 90000, chapters: [{ svc: 'web', tier: 3 }, { svc: 'gpu', tier: 4 }, { svc: 'db', tier: 4 }, { svc: 'gpu', tier: 5, sla: 0.999 }] },
   { id: 'netz', cust: 'Netzbetreiber Alpstrom', stage: 11, bonus: 72000, chapters: [{ svc: 'db', tier: 4, sla: 0.999 }, { svc: 'weather', tier: 4 }, { svc: 'storage', tier: 5 }, { svc: 'db', tier: 5, sla: 0.9999 }] },
 ];
 export const STORY_BY_ID: Record<string, StoryDef> = Object.fromEntries(STORIES.map((x) => [x.id, x]));

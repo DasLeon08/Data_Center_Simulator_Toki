@@ -1,6 +1,6 @@
 // Texts that promise something must say what the code asks for.
 import { describe, expect, it } from 'vitest';
-import { CHALLENGES } from '../shared/src/index';
+import { CHALLENGES, MEGAS, SITE_IDS, STORIES } from '../shared/src/index';
 import { de } from '../client/src/lang/de';
 import { en } from '../client/src/lang/en';
 
@@ -14,6 +14,15 @@ describe('texts match the rules', () => {
       const txt = L[lang]['chd.' + c.id] ?? '';
       const ok = forms(c.need).some((x) => txt.includes(x)) || (WORDS[c.need] ?? []).some((w) => txt.toLowerCase().includes(w));
       expect(ok, `${c.id} (${lang}): «${txt}» should name ${c.need}`).toBe(true);
+    }
+  });
+
+  it('a challenge only says «all» when its number really is all of them (8.7)', () => {
+    const all: Record<string, number> = { stories: STORIES.length, mega: MEGAS.length, sites: SITE_IDS.length };
+    for (const c of CHALLENGES) {
+      const kind = Object.keys(all).find((k) => c.id.startsWith(k) && /^\d+$/.test(c.id.slice(k.length)));
+      if (!kind) continue;
+      for (const txt of [de['chd.' + c.id], en['chd.' + c.id]]) if (/\b(alle|all)\b/i.test(txt)) expect(c.need, `${c.id}: «${txt}»`).toBe(all[kind]);
     }
   });
 

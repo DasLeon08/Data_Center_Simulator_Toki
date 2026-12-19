@@ -191,6 +191,12 @@ export const EVENT_KINDS: { k: CustEvent['k']; svc: CustSvc; mult: number; bonus
   { k: 'podcast', svc: 'stream', mult: 3, bonus: 1.6 },
   { k: 'census', svc: 'db', mult: 2.5, bonus: 1.6 },
   { k: 'cartoon', svc: 'gpu', mult: 3, bonus: 1.7 },
+  { k: 'dividend', svc: 'bank', mult: 2.5, bonus: 1.6, season: 0 },
+  { k: 'ransomalert', svc: 'backup', mult: 3, bonus: 1.6 },
+  { k: 'jobfair', svc: 'mail', mult: 3, bonus: 1.5 },
+  { k: 'harvest', svc: 'weather', mult: 3, bonus: 1.6, season: 2 },
+  { k: 'deadline', svc: 'gpu', mult: 2.5, bonus: 1.6 },
+  { k: 'cupfinal', svc: 'stream', mult: 3, bonus: 1.6, season: 1 },
 ];
 
 /** A rush announced one game day ahead, for a service customers already ask for. */

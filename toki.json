@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "8.6",
-  "update_title": "Neue Szenarien und Megaprojekte",
+  "version": "8.7",
+  "update_title": "Mehr Geschichten, Karten und Anstürme",
   "notes": [
-    "Vier neue Szenarien: GPU-Farm, Datenautobahn, Fehlerfrei und Medienhaus.",
-    "Zwei neue Megaprojekte auf der Karte: Pumpspeicherwerk und Bahnhofs-Rechenzentrum.",
-    "Zwei neue Tagesaufträge und vier Abzeichen."
+    "Fünf neue Kunden-Geschichten, sechs Entscheidungskarten und sechs Anstürme.",
+    "Zehn neue Herausforderungen, darunter alle 18 Megaprojekte.",
+    "Sechs neue Abzeichen, eines davon für eine Kaffeemaschine."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

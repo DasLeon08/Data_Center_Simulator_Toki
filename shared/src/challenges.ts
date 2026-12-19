@@ -100,6 +100,16 @@ export const CHALLENGES: Challenge[] = [
   { id: 'goodrev2000', need: 2000, reward: 2000000 },
   { id: 'storage20pb', need: 20000, reward: 1200000 },
   { id: 'quantum200', need: 200, reward: 2000000 },
+  { id: 'stories45', need: 45, reward: 1800000 },
+  { id: 'chapters170', need: 170, reward: 1200000 },
+  { id: 'decided200', need: 200, reward: 900000 },
+  { id: 'rush150', need: 150, reward: 1200000 },
+  { id: 'mail100', need: 100, reward: 500000 },
+  { id: 'games60', need: 60, reward: 600000 },
+  { id: 'banks50', need: 50, reward: 1000000 },
+  { id: 'tenders50', need: 50, reward: 900000 },
+  { id: 'jobs200', need: 200, reward: 1200000 },
+  { id: 'mega18', need: 18, reward: 4000000 },
 ];
 
 /** Weather simulations finished: counted from the reviews (every finished contract leaves one). */
@@ -223,6 +233,16 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
     case 'goodrev2000': cur = s.stats.goodRev ?? 0; break;
     case 'storage20pb': cur = Math.floor(servedTb(s, serving)); break;
     case 'quantum200': cur = s.stats.qjobs ?? 0; break;
+    case 'stories45': cur = s.stats.stories ?? 0; break;
+    case 'chapters170': cur = s.stats.chapters ?? 0; break;
+    case 'decided200': cur = s.stats.decided ?? 0; break;
+    case 'rush150': cur = s.stats.rushes ?? 0; break;
+    case 'mail100': cur = serving.filter((c) => c.req.svc === 'mail').length; break;
+    case 'games60': cur = serving.filter((c) => c.req.svc === 'game').length; break;
+    case 'banks50': cur = serving.filter((c) => c.req.svc === 'bank').length; break;
+    case 'tenders50': cur = s.stats.tenders ?? 0; break;
+    case 'jobs200': cur = s.stats.jobs ?? 0; break;
+    case 'mega18': cur = Object.values(s.mega ?? {}).filter((m) => m.stage >= 3).length; break;
   }
   return { cur: Math.max(0, Math.min(cur, ch.need)), need: ch.need, done: cur >= ch.need };
 }

@@ -244,7 +244,8 @@ export interface CustEvent {
     | 'marathon' | 'startup' | 'audit' | 'quizshow' | 'scan'
     | 'easter' | 'eclipse' | 'spam' | 'snowstorm' | 'satellite'
     | 'summersale' | 'photo' | 'league' | 'exams'
-    | 'valentine' | 'pollen' | 'bookfair' | 'podcast' | 'census' | 'cartoon';
+    | 'valentine' | 'pollen' | 'bookfair' | 'podcast' | 'census' | 'cartoon'
+    | 'dividend' | 'ransomalert' | 'jobfair' | 'harvest' | 'deadline' | 'cupfinal';
   svc: CustSvc;
   at: number;
   until: number;

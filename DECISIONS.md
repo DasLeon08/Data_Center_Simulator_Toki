@@ -410,7 +410,7 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 
 ### Kunden-Geschichten und Firma (seit 3.4)
 
-- **Fünf Stammkunden mit Geschichte** (heute 40) (Postkarten-Start-up, Spielestudio, Filmstudio, Klinik, Robotik-Start-up), je drei bis vier Kapitel. Jedes Kapitel ist ein ganz normales Angebot mit einem kurzen Text, das 15 % mehr zahlt und mit jedem Kapitel 5 % mehr; am Ende gibt es eine Prämie und +3 Ruf. Die Geschichten beginnen je nach Karrierestufe und warten, bis der nötige Dienst gefragt ist.
+- **Fünf Stammkunden mit Geschichte** (heute 45) (Postkarten-Start-up, Spielestudio, Filmstudio, Klinik, Robotik-Start-up), je drei bis vier Kapitel. Jedes Kapitel ist ein ganz normales Angebot mit einem kurzen Text, das 15 % mehr zahlt und mit jedem Kapitel 5 % mehr; am Ende gibt es eine Prämie und +3 Ruf. Die Geschichten beginnen je nach Karrierestufe und warten, bis der nötige Dienst gefragt ist.
 - **Höchstens zwei Geschichten gleichzeitig,** damit die Auftragsliste nicht voll davon ist. Statt einer normalen Verlängerung kommt zwei Spielstunden später das nächste Kapitel.
 - **Kein Druck:** wird ein Kapitel abgelehnt, verloren oder mit SLA-Verstoss beendet, kommt es nach einem halben Spieltag wieder. Die Geschichte geht nie verloren.
 - **Firma gestalten ist reine Freude, kein Zwang:** Name, eine von acht Farben und eines von vier Logos. Deko gibt es pro Raum in vier Arten (Leuchtschild mit Name und Logo, Hängepflanzen, Boden-Logo, Lichtband in der Firmenfarbe); die erste Deko eines Raums bringt +1 Ruf, sonst ist sie nur schön. Im Koop teilen sich alle die Firma.
@@ -471,7 +471,7 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 
 ### Entscheidungs-Karten (seit 4.7)
 
-- **Alle 5 bis 9 Spielstunden (seit 7.8 alle 7 bis 11) eine Karte mit zwei Möglichkeiten**, links im HUD: Werbekampagne, Überstunden, Restposten-Händler, Startup-Anteile, Kunden-Wette, Spende, Praktikantin, Spartarif, Hackathon, Reportage (heute 60, siehe «Mehr Inhalt»). Jede hat einen klaren Preis und Nutzen; es gibt keine «falsche» Antwort, nur Abwägungen.
+- **Alle 5 bis 9 Spielstunden (seit 7.8 alle 7 bis 11) eine Karte mit zwei Möglichkeiten**, links im HUD: Werbekampagne, Überstunden, Restposten-Händler, Startup-Anteile, Kunden-Wette, Spende, Praktikantin, Spartarif, Hackathon, Reportage (heute 66, siehe «Mehr Inhalt»). Jede hat einen klaren Preis und Nutzen; es gibt keine «falsche» Antwort, nur Abwägungen.
 - **Nicht antworten kostet nichts:** die Karte verfällt nach 2½ Spielstunden ohne Folgen, und sie lässt sich in den Einstellungen ausblenden. Damit bringt sie Abwechslung, ohne Druck zu machen.
 - **Beträge in Stunden-Einnahmen** (z. B. Kampagne = 3 Stunden Einnahmen): so bedeutet eine Entscheidung früh und spät gleich viel.
 - **Zwei Glücksspiele:** das Startup zahlt in 30 % der Fälle das Dreifache zurück, sonst die Hälfte (leicht positiver Erwartungswert, aber ein echtes Risiko); die Wette gewinnt, wer einen Tag lang keinen SLA-Verstoss hat. Der Ausgang des Startups wird beim Investieren gezogen, damit Koop-Spieler denselben sehen.
@@ -529,13 +529,13 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 
 ### Herausforderungen (seit 2.7)
 
-- **Herausforderungen sind eine zweite, freiwillige Zielliste:** 14 grosse Ziele (mit dem Campus 15, heute 90; z. B. ein Rack mit 32 laufenden Grafikkarten, KI v5, 10'000 KI-Nutzer, eine grüne Woche, 10 Mio. in der Kasse), jedes mit einer einmaligen Prämie und +2 Ruf. Sie zählen in Endlos immer und in der Karriere ab Stufe 12 – vorher hätten sie neben den Stufenzielen nur abgelenkt. Neue Achievements gibt es dafür keine, weil Toki höchstens 30 erlaubt und alle vergeben sind.
+- **Herausforderungen sind eine zweite, freiwillige Zielliste:** 14 grosse Ziele (mit dem Campus 15, heute 100; z. B. ein Rack mit 32 laufenden Grafikkarten, KI v5, 10'000 KI-Nutzer, eine grüne Woche, 10 Mio. in der Kasse), jedes mit einer einmaligen Prämie und +2 Ruf. Sie zählen in Endlos immer und in der Karriere ab Stufe 12 – vorher hätten sie neben den Stufenzielen nur abgelenkt. Neue Achievements gibt es dafür keine, weil Toki höchstens 30 erlaubt und alle vergeben sind.
 - **Bereits erreichte Ziele zählen sofort:** wer einen weit fortgeschrittenen Stand lädt, bekommt die schon erfüllten Herausforderungen beim nächsten Prüfen gutgeschrieben. Zähler, die es vorher nicht gab (Ausschreibungen, Ereignisse, Kunden-Trainings, Roboter-Tausche, grüne Tage), beginnen bei null.
 - **10'000 statt 20'000 KI-Nutzer:** mit der grössten Version und vollem Ruf gibt es höchstens 15'000 Interessenten; 20'000 wären unerreichbar gewesen.
 
 ### Abzeichen (seit 5.7)
 
-- **Toki erlaubt höchstens 30 Erfolge, und das Spiel hat alle 30 schon vergeben** (Uploads löschen alte Erfolge nie). Neue Erfolge gibt es darum als **Abzeichen im Spiel**: 15 Stück (heute 86) für die neuen Systeme – Zeitraffer, Entscheidung, Gold-Medaille, RZ des Jahres, Megaprojekte, Überholen und Übernahme des Rivalen, Bewertungen, ARM, Petabyte-Speicher, Bank, Wetter-Simulation, Weihnachtsgeschäft und alle Szenarien.
+- **Toki erlaubt höchstens 30 Erfolge, und das Spiel hat alle 30 schon vergeben** (Uploads löschen alte Erfolge nie). Neue Erfolge gibt es darum als **Abzeichen im Spiel**: 15 Stück (heute 92) für die neuen Systeme – Zeitraffer, Entscheidung, Gold-Medaille, RZ des Jahres, Megaprojekte, Überholen und Übernahme des Rivalen, Bewertungen, ARM, Petabyte-Speicher, Bank, Wetter-Simulation, Weihnachtsgeschäft und alle Szenarien.
 - **Sie gelten über alle Spielstände auf dem Gerät** (localStorage, den Toki zwischen Geräten mitnimmt), melden sich mit eigener Meldung und stehen im Hauptmenü und im Pausenmenü mit Fortschritt («7 von 15»). Nicht gesammelte sind grau mit dem Hinweis, was zu tun ist.
 - **Nicht im Sandkasten und nicht im Tutorial,** wie die Toki-Erfolge. Will der Entwickler einige davon zu Toki-Erfolgen machen, muss er zuerst alte Erfolge in den Spiel-Einstellungen auf Toki entfernen.
 
@@ -565,9 +565,9 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 
 ## 12. Mehr Inhalt
 
-### Szenarien, Karten, Anstürme und mehr (5.9 bis 8.6)
+### Szenarien, Karten, Anstürme und mehr (5.9 bis 8.7)
 
-Von 5.9 bis 8.6 kam in achtzehn Runden vor allem mehr vom Bestehenden dazu. Hier nach Art geordnet; die Zahl in Klammern ist die Version.
+Von 5.9 bis 8.7 kam in neunzehn Runden vor allem mehr vom Bestehenden dazu. Hier nach Art geordnet; die Zahl in Klammern ist die Version.
 
 - **Grundsatz:** Neue Inhalte nutzen bekannte Wirkungen und Systeme, keine neuen Spielregeln. So gibt es mehr Abwechslung, ohne dass man Neues lernen muss.
 - **Szenarien (heute 38):**
@@ -580,7 +580,7 @@ Von 5.9 bis 8.6 kam in achtzehn Runden vor allem mehr vom Bestehenden dazu. Hier
   - (8.6) GPU-Farm (16 Grafikkarten in laufenden Servern, 300 000 Startgeld, 5 Tage), Datenautobahn (4000 Mbit/s Verkehr aller Kunden zusammen), Fehlerfrei (14 Kunden, die letzten zwei Tage ohne SLA-Verstoss), Medienhaus (je 4 Streams und Spieleserver gleichzeitig). Gemessen auf vier bis sechs Seeds: Datenautobahn zuerst mit 8000 (unerreichbar), Fehlerfrei mit 12 (nach zwei Tagen erledigt, also kein Ziel) und mit 24 bzw. 15 (zu schwer); GPU-Farm mit 4 Tagen schaffte der Bot auf vier von sechs Seeds, mit 5 auf allen. Medienhaus schafft er auf fünf von sechs.
   - Alle Ziele sind mit dem Bot auf drei Seeds eingestellt, mit den genannten Ausnahmen.
   - Nachjustiert: Blitzstart 350 statt 400 pro Stunde (6.4: der Bot kam mit dem kleinen Startkapital auf 300–360 und blieb bei zwölf Servern stehen; mit mehreren Kunden pro Server sind 350 in drei Tagen gut zu schaffen), dann 320 (7.5); Streaming-Festival 9 und Bankenplatz 11 (7.5, siehe «Qualitätsrunde»); Allrounder 6 statt 5 Tage (8.2: nach den neuen Inhalten schaffte der Bot ihn nur noch auf zwei von vier Seeds, jeweils mit 5 von 6 Diensten, jetzt auf drei); Spiele-Wochenende 5 statt 4 Tage und darum neu «Spiele-Turnier» (8.6: der Bot scheiterte schon in 8.5 auf zwei von sechs Seeds mit 6 bzw. 9 von 10, jetzt auf keinem).
-- **Entscheidungskarten (heute 60):**
+- **Entscheidungskarten (heute 66):**
   - (5.9) Fachkonferenz, TV-Werbespot, Teamausflug, Cloud-Gutschriften (Geld jetzt, teurerer Strom), Restposten Arbeitsspeicher, Solar-Förderprogramm (nächste Solarstufe zum halben Preis), Spendenlauf, Nachtschicht.
   - (6.2) Tech-Podcast, Hochschul-Zusammenarbeit (Forschung 40 % weiter), Kühlungs-Wartung (Strom 15 % günstiger), E-Sport-Sponsoring, Förderprogramm (Geld sofort, Forschung kurz langsamer), Fernwärme (sichere, langsame Investition), Bug-Bounty, Prozessor-Restposten.
   - (6.5) Grafikkarten- und Festplatten-Restposten, Energieberatung (Strom zwei Tage 20 % günstiger), Patent verkaufen (Geld sofort, −3 Ruf), Open Source (+3 Ruf, Forschung kurz langsamer), Lernende (Arbeiten zwei Tage schneller), Messestand, Zertifizierung.
@@ -588,7 +588,8 @@ Von 5.9 bis 8.6 kam in achtzehn Runden vor allem mehr vom Bestehenden dazu. Hier
   - (7.2) Gehäuse-Restposten, Ökostrom-Versprechen (+3 Ruf, Strom einen Tag teurer), Schulklassen-Führung (die Besucher laufen sichtbar durchs Rechenzentrum), Fachkonferenz (Forschung schneller), Rechenzeit spenden (+4 Ruf, Arbeiten langsamer), Treueprogramm.
   - (8.2) Netzteil-Restposten, Tag der offenen Tür (+2 Ruf, Besucher laufen durchs Rechenzentrum, Arbeiten kurz langsamer), Entwickler-Treffen (Forschung 25 % schneller), Kunden-Workshop (Angebote 5 % teurer, Arbeiten kurz langsamer), Aussenluft-Kühlung (Strom einen Tag 12 % günstiger; nicht im Sommer, weil warme Luft nicht kühlt), Referenzkunde (+2 Ruf, Angebote 3 % teurer).
   - (8.5) Switch-Restposten, Sommerfest (Arbeiten einen Tag 10 % schneller), Öko-Audit (+2 Ruf, Strom 5 % günstiger), Kunden-Newsletter (Angebote 3 % teurer), Wartungsnacht (Strom 12 Stunden 15 % günstiger, danach 3 Stunden 10 % langsamer), Geräte an Schulen spenden (+3 Ruf).
-- **Anstürme (heute 45):**
+  - (8.7) Mainboard-Restposten, Kaffeemaschine (Arbeiten zwei Tage 5 % schneller), Ideentag (Forschung 8 Stunden 30 % schneller, danach 3 Stunden Arbeiten 10 % langsamer), Solarpanels reinigen (Strom einen Tag 8 % günstiger; nur mit Solaranlage), Lagerraum vermieten (Geld sofort, Arbeiten einen Tag 10 % langsamer), Gastvorlesung (+2 Ruf, Forschung 8 Stunden 15 % schneller). **Verworfen:** eine «Branchen-Gala» mit +2 Ruf und 3 % teureren Angeboten, weil der «Referenzkunde» aus 8.2 genau das schon tut.
+- **Anstürme (heute 51):**
   - (5.9) Steuererklärungs-Endspurt (Datenbanken, Frühling), Semesterstart (Web, Herbst), Wahlabend (Streaming), E-Sport-Turnier (Spiele).
   - (6.2) Damit jeder Kundendienst mindestens einen hat: Lohnzahltag (Bank), Unwetterwarnung (Wetter), KI-Wettrennen (GPU), Newsletter-Woche (Mail); saisonal Welt-Backup-Tag, Ferienfotos-Welle, Rollenspiel-Erweiterung, Skirennen live.
   - (6.5) Konzert-Vorverkauf (Web), Lotto-Jackpot (Datenbank), Filmfestival-Endspurt (GPU); saisonal Game Jam, Hitzewelle (Wetter), Herbstputz im Archiv (Backup), Festtagsgrüsse (Mail).
@@ -596,22 +597,24 @@ Von 5.9 bis 8.6 kam in achtzehn Runden vor allem mehr vom Bestehenden dazu. Hier
   - (7.2) Sonnenfinsternis live (Streaming), Spam-Welle (Mail), Neue Satellitenbilder (Speicher), Osterverkauf (Web, Frühling), Schneesturm-Warnung (Wetter, Winter).
   - (8.2) Fotowettbewerb (Speicher), Liga-Finale (Spiele), Prüfungswoche (Datenbank), Sommerschlussverkauf (Web, Sommer). Der fünfte, «Stadtmarathon live», hatte dieselbe Kennung wie der «Stadtlauf» aus 6.8; das Doppel ist seit 8.5 entfernt, und ein Test verbietet doppelte Kennungen in allen Inhaltslisten.
   - (8.5) Podcast-Start (Streaming), Volkszählung (Datenbank), Trickfilm-Abgabe (GPU), Pollenwarnung (Wetter, Frühling), Buchmesse (Web, Herbst), Valentinstag (Web, Winter).
+  - (8.7) Vor allem für Dienste mit wenigen Anstürmen: Warnung vor Erpressersoftware (Backup), Bewerbungsfrist (Mail), Konferenz-Abgabe (GPU); saisonal Dividenden-Tag (Bank, Frühling), Fussball-Final live (Streaming, Sommer), Erntewetter (Wetter, Herbst).
 - **Tagesaufträge (heute 25 Arten):**
   - (6.2) Mehrere Kunden gleichzeitig, eine Stundeneinnahme erreichen, eine gute Bewertung, einen Trainings- oder Quanten-Auftrag abschliessen, einen Ökostrom-Anteil erreichen. Jeder kommt nur, wenn er an diesem Tag machbar ist (z. B. die Bewertung nur, wenn heute ein Vertrag endet).
   - (6.5) Einen Ansturm mit Gewinn überstehen, eine Ausschreibung pünktlich liefern, eine Megaprojekt-Etappe fertigstellen – nur, wenn das an diesem Tag auch endet.
   - (6.8) Speicher für Kunden im Einsatz, ein Geschichten-Kapitel abschliessen. **Bewusst nicht:** «Entscheidungskarte annehmen», weil sich die Karten in den Einstellungen ausblenden lassen und der Auftrag dann unlösbar wäre.
   - (8.3) Heute am Spotmarkt verdienen (ein halber Tag seiner jetzigen Einnahmen, nur wenn er läuft), zwei Grafikkarten mehr gleichzeitig im Betrieb (ab zwei laufenden), einen grossen Kunden (Stufe 3 und mehr) mehr gleichzeitig (nur, wenn es solche gibt oder Angebote dafür da sind).
   - (8.6) Zwei Verträge bis zum Ende erfüllen (nur, wenn heute mindestens zwei enden), etwas mehr Verkehr gleichzeitig (15 % über dem jetzigen, auf 50 Mbit/s gerundet, ab 100 Mbit/s).
-- **Kunden-Geschichten (heute 40, mit 158 Kapiteln):** (6.0) Bäckerei Sonnenkorn, FC Seeblick, Landesmuseum, Meteo Alpin, Zahlwerk Fintech; (6.3) Hotel Alpenblick, Team Gipfelsturm, Paketblitz Logistik, Hochschule Seetal, Bergland Versicherung; (6.6) Tierpark Waldhaus, Kino Sternenhimmel, Gemeinde Seewil, Pixelzwerg Studio, Orbitlab Raumfahrt; (6.8) Hof Sonnenmatt, Stadttheater Seeufer, Lernfix App, Genlabor Vitalis, Alpenflug; (7.2) Brauerei Hopfenquelle, Skiclub Gipfelwind, Seetaler Zeitung, Pharma Lumina, Stadtwerke Rheinau; (8.2) Tierarztpraxis Pfotenglück, Musikschule Allegro, Bibliothek Lindenhof, Velowerk Rheintal, Solargenossenschaft Sonnenhang; (8.5) Imkerei Goldwabe, Fahrschule Spurwechsel, Reisebüro Fernweh, Bergbahnen Hohgant, Netzbetreiber Alpstrom. Neue Dienste kommen darin vor; ein Kapitel wartet, bis sein Dienst angeboten werden kann.
-- **Herausforderungen (heute 90):**
+- **Kunden-Geschichten (heute 45, mit 178 Kapiteln):** (6.0) Bäckerei Sonnenkorn, FC Seeblick, Landesmuseum, Meteo Alpin, Zahlwerk Fintech; (6.3) Hotel Alpenblick, Team Gipfelsturm, Paketblitz Logistik, Hochschule Seetal, Bergland Versicherung; (6.6) Tierpark Waldhaus, Kino Sternenhimmel, Gemeinde Seewil, Pixelzwerg Studio, Orbitlab Raumfahrt; (6.8) Hof Sonnenmatt, Stadttheater Seeufer, Lernfix App, Genlabor Vitalis, Alpenflug; (7.2) Brauerei Hopfenquelle, Skiclub Gipfelwind, Seetaler Zeitung, Pharma Lumina, Stadtwerke Rheinau; (8.2) Tierarztpraxis Pfotenglück, Musikschule Allegro, Bibliothek Lindenhof, Velowerk Rheintal, Solargenossenschaft Sonnenhang; (8.5) Imkerei Goldwabe, Fahrschule Spurwechsel, Reisebüro Fernweh, Bergbahnen Hohgant, Netzbetreiber Alpstrom; (8.7) Spieleverlag Würfelglück, Uhrenmanufaktur Tempus, Architekturbüro Linthplan, Hochwasserschutz Aaretal, Übersetzungsbüro Babel – vier davon für spätere Stufen (7 bis 12), weil es dort bisher wenige gab. Neue Dienste kommen darin vor; ein Kapitel wartet, bis sein Dienst angeboten werden kann.
+- **Herausforderungen (heute 100):**
   - (6.0) 150 Server, 100 Kunden, 8 Geschichten, 10 Banken, 10 Wetter-Simulationen, 1 Petabyte, neun Standorte, drei Gold-Medaillen, 50 Bewertungen, drei Megaprojekte. Fertige Wetter-Simulationen werden dafür neu gezählt.
   - (6.3) Alle Geschichten, 100 gute Bewertungen, 15 Anstürme, 15 Ausschreibungen, 30 Tage mit allen Tagesaufträgen, 25 Quanten-Aufträge, 40 Trainingsaufträge, 20 Streams gleichzeitig, 250 Roboter-Tausche, zwei Übernahmen.
   - (6.6) 250 Server, 150 Kunden, 30 Spieleserver, 50 Mail-Kunden, 100 Grafikkarten, alle acht Megaprojekte, 25 Millionen, 250 gute Bewertungen, 25 Banken, 30 Grün-Tage am Stück.
   - (6.9) Alle 25 Geschichten, alle elf Standorte, 50 Web-Kunden, 5 Petabyte, 30 Anstürme, 30 Ausschreibungen, 60 Quanten-Aufträge, 100 Trainingsaufträge, 100 Millionen, 400 Server.
   - (7.3) Alle 30 Geschichten, alle 13 Standorte, 250 Kunden, 10 Petabyte, 50 Anstürme, 50 Entscheidungskarten, 100 Kapitel, 500 gute Bewertungen, zwölf Megaprojekte, 60 Tage mit allen Tagesaufträgen.
-  - (8.2) Alle 35 Geschichten, 130 Kapitel (zuerst 150, doch es gibt nur 138 Kapitel und jede Geschichte läuft einmal; seit 8.4 korrigiert), 100 Entscheidungskarten, 75 Anstürme, 40 Streams, 40 Datenbanken und 30 Backups gleichzeitig, 30 Wetter-Simulationen, 1000 gute Bewertungen, 100 Quanten-Aufträge. Die älteren Geschichten-Ziele sagten «Alle 15/25/30»; seit es mehr Geschichten gibt, nennen sie nur noch die Zahl.
+  - (8.2) Alle 35 Geschichten, 130 Kapitel (zuerst 150, doch es gibt nur 138 Kapitel und jede Geschichte läuft einmal; seit 8.4 korrigiert), 100 Entscheidungskarten, 75 Anstürme, 40 Streams, 40 Datenbanken und 30 Backups gleichzeitig, 30 Wetter-Simulationen, 1000 gute Bewertungen, 100 Quanten-Aufträge. Die älteren Geschichten-Ziele sagten «Alle 15/25/30»; seit es mehr Geschichten gibt, nennen sie nur noch die Zahl (in 8.7 ebenso «Alle 40»; seither prüft ein Test, dass «alle» nur dort steht, wo die Zahl wirklich alle sind).
   - (8.5) Alle 40 Geschichten, 150 Entscheidungskarten, 100 Anstürme, 500 Server und 300 Kunden gleichzeitig, 200 Grafikkarten, 250 Millionen, 2000 gute Bewertungen, 20 Petabyte, 200 Quanten-Aufträge.
-- **Abzeichen (heute 86):**
+  - (8.7) Alle 45 Geschichten, 170 Kapitel (von 178), 200 Entscheidungskarten, 150 Anstürme, 100 Mail-Kunden, 60 Spieleserver und 50 Banken gleichzeitig, 50 Ausschreibungen, 200 Trainingsaufträge, alle 18 Megaprojekte. Ein Test prüft, dass Geschichten-, Kapitel- und Megaprojekt-Ziele nicht mehr verlangen, als es gibt.
+- **Abzeichen (heute 92):**
   - (6.1) 100 Server, GPU-Farm, Quantenrechner im Einsatz, Server in Island, 100 % Grünstrom, 50 Millionen, drei Übernahmen, 100 Bewertungen, alle Geschichten, zehn Herausforderungen.
   - (6.4) 10 Streams gleichzeitig, Server im KI-Campus, unter Wasser und in der Wüste, alle Tagesaufträge an einem Tag, fünf Roboter, erste Ausschreibung, erstes Szenario, eine Million an einem Tag, 100 Ruf.
   - (6.7) Hafen, Bergstation, Server an allen Standorten, 100 000 extra in einem Ansturm, zehn Szenarien, «Quantenlabor» (bis 8.1 verlangte es drei Quantencomputer, obwohl höchstens zwei gehen; seit 8.1.1 zwei), volles Team, Firmenname, eigenes Rechenzentrum geteilt, ein fremdes besucht.
@@ -622,6 +625,7 @@ Von 5.9 bis 8.6 kam in achtzehn Runden vor allem mehr vom Bestehenden dazu. Hier
   - (8.3) 1000 Prozessorkerne am Laufen, 10 Kunden mit 99,9 % SLA gleichzeitig, Gezeitenkraftwerk und Sternwarte fertig.
   - (8.5) Extra-Verdienst an Valentinstag und bei der Trickfilm-Abgabe, 30 Geschichten, 30 Streams und 20 Backups gleichzeitig, Sommerfest.
   - (8.6) Pumpspeicherwerk und Bahnhofs-Rechenzentrum fertig, 10 Gbit/s Verkehr gleichzeitig, 100 Verträge bis zum Ende erfüllt.
+  - (8.7) Extra-Verdienst beim Fussball-Final und am Dividenden-Tag, 40 Geschichten, 30 Mail-Kunden und 20 Spieleserver gleichzeitig, Kaffeemaschine gekauft.
 - **Megaprojekte (heute 18),** alle mit bekannten Boni, kleiner und günstiger als die ersten vier, alle auf der Karte: (6.0) Glasfaserring (Uplink +10 % pro Etappe), Wasserstoff-Speicher (0,8 MW Ökostrom); (6.4) Offshore-Windpark (1,2 MW), Funkturm (700 pro Stunde); (6.7) Erdwärme-Kraftwerk (1 MW), Rechenzentrums-Akademie (Forschung +15 %); (7.0) Content-Delivery-Netz (Uplink +8 %), Technologiepark (900 pro Stunde); (7.3) Solarpark mit Speicher (0,9 MW), Computermuseum (450 pro Stunde); (8.3) Gezeitenkraftwerk (1,1 MW, ein Damm in der Bucht im Südwesten), Sternwarte (Forschung +10 %, eine Kuppel im Osten); (8.6) Pumpspeicherwerk (1 MW, Stausee mit Staumauer in den Hügeln), Bahnhofs-Rechenzentrum (600 pro Stunde, Gleise mit Güterbahnhof im Nordwesten, mit jeder Etappe mehr Wagen).
 - **Hardware-Teile (heute 86):**
   - (6.1) Zwölf Teile ohne neue Forschung: Vertex 16C, Apex 24C und 48C, Arcus 64C, DDR5 256 GB, SSD 8 TB, NVMe 8 TB, HDD 32 TB, Netzteile 1600 W (einfach und redundant), Netzkarte 50 GbE, Vektor G32. Sie füllen Lücken zwischen den Stufen; die Bauvorschläge nehmen sie, wo sie am günstigsten sind.
@@ -629,7 +633,7 @@ Von 5.9 bis 8.6 kam in achtzehn Runden vor allem mehr vom Bestehenden dazu. Hier
 - **Standorte (heute 13),** in einer dritten Reihe, aufgebaut wie Bunker und Island (16 Rack-Plätze, eigene Glasfaser) und nur durch das Klima unterschieden, ohne neue Spielregel:
   - (6.7) **Hafen** (milde Seeluft, günstige Miete und Strom, blaugrüner Plankenboden) und **Bergstation** (kalt und sonnig, Strom aus dem Stausee günstig und meist grün). In der Karriere mit Island und Wüste (Stufe 15). Spielstand-Format 30 fügt sie älteren Ständen hinzu. Die Herausforderung «Überall zuhause» verlangt weiter neun.
   - (7.0) **Arktis** (eiskalt, Kühlung fast umsonst, teurer Strom, kaum Sonne; Eisboden) und **Tropen** (heiss, viel Sonne, sehr günstiger und meist grüner Strom vom Flusskraftwerk; grüner Steinboden). In der Karriere zuletzt, mit Nord und Süd (Stufe 16). Spielstand-Format 31. «Weltkonzern» verlangt weiter elf.
-- **Karriere-Tempo nach den neuen Inhalten:** (6.4) 14–17 Spieltage für den Bot; (6.6) auf fünf Seeds 14, 14, 14, 17 und 19. Der langsame Seed hing in einer Stufe an 600 Einnahmen pro Stunde fest – Zufall bei den Angeboten, keine neue Hürde, darum nicht geändert. (8.6) auf vier Seeds 13, 13, 14 und 15.
+- **Karriere-Tempo nach den neuen Inhalten:** (6.4) 14–17 Spieltage für den Bot; (6.6) auf fünf Seeds 14, 14, 14, 17 und 19. Der langsame Seed hing in einer Stufe an 600 Einnahmen pro Stunde fest – Zufall bei den Angeboten, keine neue Hürde, darum nicht geändert. (8.6) auf vier Seeds 13, 13, 14 und 15; (8.7) 13, 13, 16 und 16.
 - **Texte:** (6.1) fünf statt drei Bewertungssätze pro Sternzahl, acht Konkurrenz-Namen, neue Kundennamen-Teile und Auftraggeber; (6.2) mehr Namen für Ausschreibungen, Trainings- und Quanten-Aufträge; (6.5) acht Bewertungssätze pro Sternzahl, zwölf Konkurrenz-Namen.
 
 ## 13. Qualität

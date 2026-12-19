@@ -33,7 +33,7 @@ describe('more content (8.5)', () => {
     t = fresh(); take(t, 'newsletter'); expect(modMul(t.s, 'pay')).toBeCloseTo(1.03);
     t = fresh(); { const kwh = priceNow(t.s); take(t, 'maintnight'); expect(priceNow(t.s)).toBeCloseTo(kwh * 0.85); expect(modMul(t.s, 'jobs')).toBeCloseTo(0.9); }
     t = fresh(); { const m = t.s.money; take(t, 'donatehw'); expect(t.s.rep).toBe(53); expect(t.s.money).toBe(m - 1000); }
-    expect(DECISIONS.length).toBe(60);
+    expect(DECISIONS.length).toBeGreaterThanOrEqual(60);
   });
 
   it('six more rushes, three of them in their season only', () => {
@@ -49,12 +49,12 @@ describe('more content (8.5)', () => {
     const all = [0, 1, 2, 3].map(kinds);
     for (const k of ['podcast', 'census', 'cartoon']) expect(all.every((m) => m.has(k)), k).toBe(true);
     for (const [k, season] of [['pollen', 0], ['bookfair', 2], ['valentine', 3]] as const) all.forEach((m, i) => expect(m.has(k), k + ' in ' + i).toBe(i === season));
-    expect(new Set(EVENT_KINDS.map((k) => k.k)).size).toBe(45);
+    expect(new Set(EVENT_KINDS.map((k) => k.k)).size).toBeGreaterThanOrEqual(45);
   });
 
   it('forty stories with different customers', () => {
-    expect(STORIES.length).toBe(40);
-    expect(new Set(STORIES.map((d) => d.cust)).size).toBe(40);
+    expect(STORIES.length).toBeGreaterThanOrEqual(40);
+    expect(new Set(STORIES.map((d) => d.cust)).size).toBe(STORIES.length);
   });
 
   it('the new challenges count what they say', () => {
@@ -64,6 +64,6 @@ describe('more content (8.5)', () => {
     for (let i = 0; i < 300; i++) t.s.contracts['k' + i] = { id: 'k' + i, up: true, req: { svc: 'web' } } as unknown as Contract;
     for (const id of ['stories40', 'decided150', 'rush100', 'contracts300', 'money250m', 'goodrev2000', 'quantum200']) expect(chalProgress(t.s, ch(id)).done, id).toBe(true);
     for (const id of ['servers500', 'gpu200', 'storage20pb']) expect(chalProgress(t.s, ch(id)).need, id).toBeGreaterThan(0);
-    expect(CHALLENGES.length).toBe(90);
+    expect(CHALLENGES.length).toBeGreaterThanOrEqual(90);
   });
 });

@@ -11,7 +11,8 @@ export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 
   | 'nics' | 'teamtrip' | 'mentoring' | 'carbon' | 'bonus' | 'cycling' | 'weatherdata' | 'interview'
   | 'cases' | 'greenpledge' | 'tour' | 'researchconf' | 'donatecompute' | 'loyalty'
   | 'psus' | 'openday' | 'meetup' | 'workshop' | 'freshair' | 'reference'
-  | 'switches' | 'teamparty' | 'greenaudit' | 'newsletter' | 'maintnight' | 'donatehw';
+  | 'switches' | 'teamparty' | 'greenaudit' | 'newsletter' | 'maintnight' | 'donatehw'
+  | 'mbs' | 'coffee' | 'innovation' | 'solarclean' | 'sublet' | 'lecture';
 
 export interface DecisionDef {
   id: DecisionKind;
@@ -53,11 +54,11 @@ export function commonCpu(s: SimState): string | null {
 }
 
 /** The graphics card most often built in, and the disk most often built in: dealers have boxes of those. */
-function common(s: SimState, k: 'gpus' | 'disks' | 'nics' | 'cases' | 'psus'): string | null {
+function common(s: SimState, k: 'gpus' | 'disks' | 'nics' | 'cases' | 'psus' | 'mbs'): string | null {
   const n: Record<string, number> = {};
   for (const v of Object.values(s.servers)) {
     if (v.loc.t !== 'rack') continue;
-    for (const p of k === 'gpus' ? v.gpus : k === 'nics' ? (v.nic ? [v.nic] : []) : k === 'cases' ? [v.case] : k === 'psus' ? (v.psu ? [v.psu] : []) : v.disks.map((d) => d.p)) n[p] = (n[p] ?? 0) + 1;
+    for (const p of k === 'gpus' ? v.gpus : k === 'nics' ? (v.nic ? [v.nic] : []) : k === 'cases' ? [v.case] : k === 'psus' ? (v.psu ? [v.psu] : []) : k === 'mbs' ? (v.mb ? [v.mb] : []) : v.disks.map((d) => d.p)) n[p] = (n[p] ?? 0) + 1;
   }
   const best = Object.entries(n).filter(([p]) => PARTS[p]).sort((a, b) => b[1] - a[1])[0];
   return best ? best[0] : null;
@@ -67,6 +68,7 @@ export const commonDisk = (s: SimState) => common(s, 'disks');
 export const commonNic = (s: SimState) => common(s, 'nics');
 export const commonCase = (s: SimState) => common(s, 'cases');
 export const commonPsu = (s: SimState) => common(s, 'psus');
+export const commonMb = (s: SimState) => common(s, 'mbs');
 /** The switch model most often in the racks. */
 export function commonSwitch(s: SimState): string | null {
   const n: Record<string, number> = {};
@@ -137,6 +139,13 @@ export const DECISIONS: DecisionDef[] = [
   { id: 'newsletter', cost: 0.5, min: 150, ok: (s) => serving(s) >= 3 },
   { id: 'maintnight', cost: 0, min: 0, ok: (s) => s.power.hq.load > 300 },
   { id: 'donatehw', cost: 1, min: 300, ok: (s) => s.rep < 95 && Object.keys(s.servers).length >= 4 },
+  { id: 'mbs', cost: 0, min: 0, ok: (s) => !!commonMb(s) && Object.keys(s.servers).length >= 4 },
+  { id: 'coffee', cost: 0.5, min: 150, ok: (s) => Object.keys(s.servers).length >= 4 },
+  { id: 'innovation', cost: 0, min: 0, ok: (s) => !!s.research.cur && s.research.cur.left > 120 },
+  // Clean panels only help where there are panels.
+  { id: 'solarclean', cost: 0.5, min: 150, ok: (s) => s.power.hq.solar >= 1 },
+  { id: 'sublet', cost: 0, min: 0, ok: (s) => s.rate >= 100 && Object.keys(s.servers).length >= 4 },
+  { id: 'lecture', cost: 1, min: 300, ok: (s) => s.rep < 95 && !!s.research.cur && s.research.cur.left > 120 },
 ];
 export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 
@@ -169,8 +178,8 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   } else if (k === 'cpus') {
     const p = commonCpu(s)!;
     d0.part = p; d0.n = CPU_N; d0.cost = round(PARTS[p].price * CPU_N * PARTS_OFF);
-  } else if (k === 'gpus' || k === 'disks' || k === 'nics' || k === 'cases' || k === 'psus' || k === 'switches') {
-    const p = (k === 'gpus' ? commonGpu(s) : k === 'nics' ? commonNic(s) : k === 'cases' ? commonCase(s) : k === 'psus' ? commonPsu(s) : k === 'switches' ? commonSwitch(s) : commonDisk(s))!, n = k === 'gpus' ? GPU_N : k === 'nics' ? NIC_N : k === 'cases' ? CASE_N : k === 'psus' ? PSU_N : k === 'switches' ? SWITCH_N : DISK_N;
+  } else if (k === 'gpus' || k === 'disks' || k === 'nics' || k === 'cases' || k === 'psus' || k === 'switches' || k === 'mbs') {
+    const p = (k === 'gpus' ? commonGpu(s) : k === 'nics' ? commonNic(s) : k === 'cases' ? commonCase(s) : k === 'psus' ? commonPsu(s) : k === 'switches' ? commonSwitch(s) : k === 'mbs' ? commonMb(s) : commonDisk(s))!, n = k === 'gpus' ? GPU_N : k === 'nics' ? NIC_N : k === 'cases' ? CASE_N : k === 'psus' ? PSU_N : k === 'switches' ? SWITCH_N : k === 'mbs' ? MB_N : DISK_N;
     d0.part = p; d0.n = n; d0.cost = round(PARTS[p].price * n * PARTS_OFF);
   } else if (k === 'solar') {
     // A subsidy: the next solar level of the headquarters for half its price (`n`: that level, so a later manual buy makes the card stale).
@@ -183,6 +192,7 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   else if (k === 'heatgrid') d0.gain = round(d0.cost * HEAT_BACK);
   else if (k === 'patent') d0.gain = round(Math.max(1500, s.rate * 5));
   else if (k === 'tour') d0.gain = round(Math.max(200, s.rate * 0.6));
+  else if (k === 'sublet') d0.gain = round(Math.max(600, s.rate * 2));
   return d0;
 }
 
@@ -244,3 +254,9 @@ export const GAUDIT_REP = 2, GAUDIT_KWH = 0.95, GAUDIT_TIME = C.DAY;
 export const NEWS_PAY = 1.03, NEWS_TIME = C.DAY;
 export const MNIGHT_KWH = 0.85, MNIGHT_KWH_TIME = 720, MNIGHT_JOBS = 0.9, MNIGHT_JOBS_TIME = 180;
 export const DONATEHW_REP = 3;
+export const MB_N = 4;
+export const COFFEE_JOBS = 1.05, COFFEE_TIME = 2 * C.DAY;
+export const INNOV_RES = 1.3, INNOV_TIME = 480, INNOV_JOBS = 0.9, INNOV_JOBS_TIME = 180;
+export const SOLARCLEAN_KWH = 0.92, SOLARCLEAN_TIME = C.DAY;
+export const SUBLET_JOBS = 0.9, SUBLET_TIME = C.DAY;
+export const LECTURE_REP = 2, LECTURE_RES = 1.15, LECTURE_TIME = 480;
