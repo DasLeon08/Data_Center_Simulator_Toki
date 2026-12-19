@@ -1,9 +1,9 @@
 // Scenarios: a fixed start, one goal and a deadline – short games with a clear end.
 // The sandbox: everything unlocked, plenty of money, no faults – just for building.
-import { RESEARCH } from './career';
+import { RESEARCH, servedTb } from './career';
 import { C } from './catalog';
 import { REMOTE, SITE_IDS, siteOf } from './world';
-import type { SimState } from './types';
+import type { CustSvc, SimState } from './types';
 
 export interface ScenarioDef {
   id: string;
@@ -15,7 +15,10 @@ export interface ScenarioDef {
   /** Start in this season (0 spring … 3 winter). */
   season?: number;
   need: number;
+  /** The service of the scenario: this share of the offers asks for it (the rest as usual). */
+  focus?: CustSvc;
 }
+export const FOCUS_SHARE = 0.45;
 
 export const SCENARIOS: ScenarioDef[] = [
   { id: 'rush', capital: 8000, diff: 2, days: 3, research: [], need: 400 },
@@ -23,7 +26,19 @@ export const SCENARIOS: ScenarioDef[] = [
   { id: 'green', capital: 60000, diff: 1, days: 8, research: ['energy'], need: 80 },
   { id: 'heat', capital: 40000, diff: 2, days: 6, research: ['cool2'], season: 1, need: 16 },
   { id: 'cities', capital: 320000, diff: 1, days: 4, research: ['cpu12', 'platform2', 'monitor', 'robots'], need: 4 },
+  // Storage giant: terabytes in use for storage and backup customers.
+  { id: 'storage', capital: 120000, diff: 1, days: 6, research: ['raid5', 'hddBig', 'chassis4u', 'jbod', 'net10'], need: 150, focus: 'storage' },
+  // Banking centre: several banks at once, with the security subscription already running.
+  { id: 'bank', capital: 140000, diff: 2, days: 3, research: ['raid5', 'ssd', 'nvme', 'cpu12', 'ram32', 'platform2', 'psuR', 'security', 'monitor'], need: 12, focus: 'bank' },
+  // Weather front: many cores for the weather services.
+  { id: 'weather', capital: 160000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'platform2', 'dual', 'arm', 'ram128', 'pdu2', 'cool2'], need: 8, focus: 'weather' },
+  // Frugal: three days in a row with the green label (low PUE) while serving many customers.
+  { id: 'pue', capital: 60000, diff: 1, days: 6, research: ['cool2', 'contain', 'eff', 'psuR'], need: 4 },
+  // GPU cloud: rent out graphics cards to many customers at once.
+  { id: 'gpucloud', capital: 220000, diff: 2, days: 5, research: ['cpu12', 'ram32', 'platform2', 'dual', 'chassis4u', 'pdu2', 'cool2', 'gpu'], need: 4, focus: 'gpu' },
 ];
+/** Customers the frugal scenario needs while its green days count. */
+export const PUE_CUST = 8;
 /** Days without an SLA breach the heat scenario needs. */
 export const HEAT_CLEAN = 3;
 /** Customers served the green scenario needs. */
@@ -44,6 +59,11 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     // Many customers at once, the last three days without an SLA breach.
     case 'heat': cur = s.time - s.stats.cleanAt >= HEAT_CLEAN * C.DAY ? serving.length : 0; break;
     case 'cities': cur = SITE_IDS.filter((id) => Object.values(s.servers).some((v) => v.pw === 'on' && v.loc.t === 'rack' && siteOf(s, v.id) === id)).length; break;
+    case 'storage': cur = Math.floor(servedTb(s, serving.filter((c) => c.req.svc === 'storage' || c.req.svc === 'backup'))); break;
+    case 'bank': case 'weather': cur = serving.filter((c) => c.req.svc === d.id).length; break;
+    case 'gpucloud': cur = serving.filter((c) => c.req.svc === 'gpu').length; break;
+    // Green-label days in a row, counted only while enough customers are served.
+    case 'pue': cur = serving.length >= PUE_CUST ? s.stats.greenRun : 0; break;
   }
   return { cur: Math.max(0, Math.min(cur, d.need)), need: d.need, done: cur >= d.need };
 }
@@ -63,6 +83,8 @@ export function applyStart(s: SimState, scenario?: string, sandbox?: boolean) {
   s.money = d.capital;
   s.diff = d.diff;
   for (const r of d.research) if (!s.research.done.includes(r)) s.research.done.push(r);
+  // Banks only come with the security subscription: it runs from the start.
+  if (d.id === 'bank') s.security.sub = true;
   if (d.season) s.time += d.season * C.SEASON_DAYS * C.DAY;
   // Clean days count from the start of the scenario, not from the start of the calendar.
   s.stats.cleanAt = s.time;

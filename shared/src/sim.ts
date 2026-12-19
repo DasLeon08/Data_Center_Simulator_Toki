@@ -8,7 +8,7 @@ import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
 import { MEGA_BY_ID, MEGA_STAGES, SAT_PAY, SUPER_RES, SUPER_TRAIN, megaOpen, megaStage, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
-import { ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
+import { CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
@@ -55,7 +55,7 @@ export function newGame(o: NewGameOpts): SimState {
     loan: 0,
     rep: 10,
     stage: 1,
-    stats: { earned: 0, built: 0, done: 0, lost: 0, outOk: 0, ddosOk: 0, coolOk: 0, swaps: 0, postFail: 0, cleanAt: 0, premiumDays: 0, tenders: 0, rushes: 0, jobs: 0, rswaps: 0, greenRun: 0, accepted: 0, sold: 0, dailies: 0, qjobs: 0, stories: 0 },
+    stats: { earned: 0, built: 0, done: 0, lost: 0, outOk: 0, ddosOk: 0, coolOk: 0, swaps: 0, postFail: 0, cleanAt: 0, premiumDays: 0, tenders: 0, rushes: 0, jobs: 0, rswaps: 0, greenRun: 0, accepted: 0, sold: 0, dailies: 0, qjobs: 0, stories: 0, dayBreaches: 0, goodDays: 0 },
     ledger: emptyLedger(0),
     ledgerPrev: emptyLedger(-1),
     ach: [],
@@ -671,6 +671,15 @@ export class Sim {
           case 'bet': mod('bet', d.gain ?? 0, BET_TIME); break;
           // Cheaper power for a day, and the grid operator tests a cut at the headquarters, announced as always.
           case 'power': mod('kwh', POWER_KWH, POWER_TIME); this.spawnIncident('outage', 'hq', 180); break;
+          case 'conference': mod('pay', CONF_PAY, CONF_TIME); s.rep = Math.min(100, s.rep + 2); break;
+          case 'tv': mod('pay', TV_PAY, TV_TIME); s.rep = Math.min(100, s.rep + 1); break;
+          case 'teamday': mod('res', TEAM_RES, TEAM_TIME); s.rep = Math.min(100, s.rep + 1); break;
+          // Cloud credits: money now, but a day of dearer power.
+          case 'credits': s.money += d.gain ?? 0; mod('kwh', CREDITS_KWH, CREDITS_TIME); break;
+          case 'ram': if (d.part) s.inv[d.part] = (s.inv[d.part] ?? 0) + (d.n ?? 0); break;
+          case 'solar': if (s.power.hq.solar < SOLAR_LEVELS.length - 1) s.power.hq.solar++; break;
+          case 'charity': s.rep = Math.min(100, s.rep + 2); break;
+          case 'night': mod('jobs', NIGHT_JOBS, NIGHT_TIME); break;
         }
         this.toast('t.decYes', 'good', { k: d.k });
         this.sfx('cash');
@@ -1486,6 +1495,8 @@ export class Sim {
     this.record();
     const day = Math.floor(s.time / C.DAY);
     if (day > s.ledger.day) {
+      s.stats.goodDays = (s.stats.dayBreaches ?? 0) <= 1 ? (s.stats.goodDays ?? 0) + 1 : 0;
+      s.stats.dayBreaches = 0;
       this.endEnergyDay();
       const L = s.ledger, cost = L.power + L.rent + L.fees + L.pen;
       s.hist.d.push({ d: L.day, inc: Math.round(L.inc), cost: Math.round(cost), profit: Math.round(L.inc) - Math.round(cost), rep: Math.round(s.rep), pue: s.energy.pueDay });
@@ -1845,6 +1856,7 @@ export class Sim {
         this.spend(pen, 'pen');
         s.rep = Math.max(0, s.rep - 2 * repLoss(s));
         s.stats.cleanAt = s.time;
+        s.stats.dayBreaches = (s.stats.dayBreaches ?? 0) + 1;
         s.award.breaches++;
         this.toast('t.breach', 'bad', { c: c.cust, n: pen });
         this.sfx('alarm');

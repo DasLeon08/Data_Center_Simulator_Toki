@@ -238,7 +238,7 @@ export interface Intruder { site: SiteId; x: number; z: number; f: number; path:
 /** A rush for one kind of service (a shopping day, a game launch): more traffic, and better pay for who keeps up. */
 export interface CustEvent {
   id: string;
-  k: 'shop' | 'launch' | 'quarter' | 'final' | 'xmas' | 'summer';
+  k: 'shop' | 'launch' | 'quarter' | 'final' | 'xmas' | 'summer' | 'tax' | 'semester' | 'election' | 'esports';
   svc: CustSvc;
   at: number;
   until: number;
@@ -342,6 +342,9 @@ export interface Stats {
   cleanAt: number;
   /** Consecutive days a 99.99 % contract was served within its SLA. */
   premiumDays: number;
+  /** SLA breaches today, and finished days in a row with at most one (the career's «clean days»). */
+  dayBreaches?: number;
+  goodDays?: number;
   /** Counters for the challenges: tenders delivered, rushes with income, customer training jobs finished, robot swaps, green days in a row. */
   tenders: number;
   rushes: number;

@@ -2,6 +2,7 @@
 import { referenceBuild } from './build';
 import { modMul } from './decisions';
 import { RIVAL_LEAD } from './rival';
+import { FOCUS_SHARE, SCENARIO_BY_ID } from './scenarios';
 import { servicesUnlocked, stageOf } from './career';
 import { C } from './catalog';
 import { seasonOf } from './energy';
@@ -85,7 +86,9 @@ export function maxTier(s: SimState): number {
 /** Creates an offer that can be fulfilled with the parts researched so far. */
 export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier?: number }): Offer {
   const svcs = servicesUnlocked(s);
-  const svc = force?.svc ?? pick(s, svcs.length ? svcs : (['web'] as CustSvc[]));
+  // A scenario's own service comes more often (when it can be offered at all).
+  const focus = s.scenario ? SCENARIO_BY_ID[s.scenario.id]?.focus : undefined;
+  const svc = force?.svc ?? (focus && svcs.includes(focus) && rnd(s) < FOCUS_SHARE ? focus : pick(s, svcs.length ? svcs : (['web'] as CustSvc[])));
   const top = maxTier(s);
   let tier = force?.tier ?? Math.max(1, top - Math.floor(rnd(s) * rnd(s) * 3));
   let r = reqFor(svc, tier);
@@ -143,6 +146,10 @@ const EVENT_KINDS: { k: CustEvent['k']; svc: CustSvc; mult: number; bonus: numbe
   { k: 'final', svc: 'stream', mult: 2.5, bonus: 1.6 },
   { k: 'xmas', svc: 'web', mult: 3.5, bonus: 1.8, season: 3 },
   { k: 'summer', svc: 'stream', mult: 3, bonus: 1.7, season: 1 },
+  { k: 'tax', svc: 'db', mult: 2.5, bonus: 1.6, season: 0 },
+  { k: 'semester', svc: 'web', mult: 2.5, bonus: 1.5, season: 2 },
+  { k: 'election', svc: 'stream', mult: 3, bonus: 1.6 },
+  { k: 'esports', svc: 'game', mult: 3, bonus: 1.7 },
 ];
 
 /** A rush announced one game day ahead, for a service customers already ask for. */

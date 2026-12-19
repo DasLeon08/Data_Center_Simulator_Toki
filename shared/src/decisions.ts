@@ -1,9 +1,10 @@
 // Decisions: now and then a short card with two choices and a trade-off. Ignoring one costs nothing.
 // Amounts follow the hourly income, so a decision means as much early as late in the game.
-import { C, PARTS, isSpare } from './catalog';
+import { C, PARTS, SOLAR_LEVELS, isSpare } from './catalog';
 import type { Decision, ModKind, SimState } from './types';
 
-export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 'bet' | 'school' | 'intern' | 'power' | 'hackathon';
+export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 'bet' | 'school' | 'intern' | 'power' | 'hackathon'
+  | 'conference' | 'tv' | 'teamday' | 'credits' | 'ram' | 'solar' | 'charity' | 'night';
 
 export interface DecisionDef {
   id: DecisionKind;
@@ -28,6 +29,14 @@ export function commonSpare(s: SimState): string | null {
   return best ? best[0] : null;
 }
 
+/** The memory module most often built in: the dealer has a box of those. */
+export function commonRam(s: SimState): string | null {
+  const n: Record<string, number> = {};
+  for (const v of Object.values(s.servers)) if (v.loc.t === 'rack') for (const r of v.ram) n[r] = (n[r] ?? 0) + 1;
+  const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  return best ? best[0] : null;
+}
+
 export const DECISIONS: DecisionDef[] = [
   { id: 'press', cost: 0.5, min: 200 },
   { id: 'ads', cost: 3, min: 800, ok: (s) => Object.keys(s.offers).length < 8 },
@@ -39,6 +48,14 @@ export const DECISIONS: DecisionDef[] = [
   { id: 'intern', cost: 1, min: 300 },
   { id: 'power', cost: 0, min: 0, ok: (s) => s.power.hq.grid && !Object.values(s.incidents).some((i) => i.k === 'outage') && s.power.hq.load > 300 },
   { id: 'hackathon', cost: 1, min: 400, ok: (s) => !!s.research.cur && s.research.cur.left > 60 },
+  { id: 'conference', cost: 1.5, min: 500 },
+  { id: 'tv', cost: 6, min: 2000, ok: (s) => s.rate >= 300 && Object.keys(s.offers).length < 8 },
+  { id: 'teamday', cost: 1.5, min: 500, ok: (s) => !!s.research.cur && s.research.cur.left > 120 },
+  { id: 'credits', cost: 0, min: 0, ok: (s) => s.rate >= 100 },
+  { id: 'ram', cost: 0, min: 0, ok: (s) => !!commonRam(s) },
+  { id: 'solar', cost: 0, min: 0, ok: (s) => s.research.done.includes('energy') && s.power.hq.solar < SOLAR_LEVELS.length - 1 },
+  { id: 'charity', cost: 1, min: 250 },
+  { id: 'night', cost: 1.5, min: 400, ok: (s) => Object.values(s.servers).some((v) => !!v.job) || Object.values(s.contracts).some((c) => !c.server) },
 ];
 export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 
@@ -65,7 +82,14 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   if (k === 'parts') {
     const p = commonSpare(s)!;
     d0.part = p; d0.n = PARTS_N; d0.cost = round(PARTS[p].price * PARTS_N * PARTS_OFF);
-  } else if (k === 'bet') d0.gain = round(Math.max(1000, s.rate * 6));
+  } else if (k === 'ram') {
+    const p = commonRam(s)!;
+    d0.part = p; d0.n = RAM_N; d0.cost = round(PARTS[p].price * RAM_N * PARTS_OFF);
+  } else if (k === 'solar') {
+    // A subsidy: the next solar level of the headquarters for half its price.
+    d0.cost = round(SOLAR_LEVELS[s.power.hq.solar + 1].price * 0.5);
+  } else if (k === 'credits') d0.gain = round(Math.max(800, s.rate * 4));
+  else if (k === 'bet') d0.gain = round(Math.max(1000, s.rate * 6));
   else if (k === 'startup') d0.gain = d0.cost * 3;
   return d0;
 }
@@ -84,3 +108,9 @@ export const INTERN_JOBS = 1.35, INTERN_TIME = C.DAY;
 export const POWER_KWH = 0.7, POWER_TIME = C.DAY;
 export const STARTUP_WIN = 0.3, STARTUP_TIME = 2 * C.DAY;
 export const BET_TIME = C.DAY;
+export const CONF_PAY = 1.05, CONF_TIME = C.DAY;
+export const TV_PAY = 1.15, TV_TIME = C.DAY;
+export const TEAM_RES = 1.5, TEAM_TIME = 720;
+export const CREDITS_KWH = 1.2, CREDITS_TIME = C.DAY;
+export const NIGHT_JOBS = 1.5, NIGHT_TIME = 720;
+export const RAM_N = 8;

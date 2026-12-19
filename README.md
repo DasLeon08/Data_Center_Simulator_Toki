@@ -54,6 +54,7 @@ Ab Version 5.5 bewerten Kunden am Vertragsende mit Sternen; der Schnitt steht im
 Ab Version 5.6 schmückt sich das Rechenzentrum je nach Jahreszeit, mit Weihnachtsgeschäft und Sommer-Sportturnier als saisonalen Anstürmen.
 Ab Version 5.7 gibt es 15 Abzeichen für die neuen Spielteile, gesammelt über alle Spielstände.
 Ab Version 5.8 lassen sich Rechenzentren auf Toki teilen und in der Galerie besuchen.
+Ab Version 5.9 gibt es zehn Szenarien, 18 Entscheidungs-Karten und zehn Kunden-Anstürme.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

@@ -203,7 +203,8 @@ export function goalProgress(s: SimState, g: Goal): { cur: number; need: number;
     case 'ddosOk': cur = s.stats.ddosOk; break;
     case 'sla': cur = serving.filter((c) => c.sla >= 0.999).length; break;
     case 'tb': cur = Math.floor(servedTb(s, serving)); break;
-    case 'clean': need = g.days; cur = serving.length >= g.n ? Math.floor((s.time - s.stats.cleanAt) / 1440) : 0; break;
+    // Finished days in a row with at most one SLA breach: one slip in a big data center does not undo days of work.
+    case 'clean': need = g.days; cur = serving.length >= g.n ? s.stats.goodDays ?? 0 : 0; break;
     case 'money': cur = Math.floor(s.money); break;
   }
   return { cur: Math.min(cur, need), need, done: cur >= need };
