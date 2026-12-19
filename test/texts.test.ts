@@ -1,0 +1,30 @@
+// Texts that promise something must say what the code asks for.
+import { describe, expect, it } from 'vitest';
+import { CHALLENGES } from '../shared/src/index';
+import { de } from '../client/src/lang/de';
+import { en } from '../client/src/lang/en';
+
+const L = { de, en } as Record<string, Record<string, string>>;
+const forms = (n: number) => [String(n), n.toLocaleString('de-CH'), n.toLocaleString('en-US'), n >= 1e6 ? String(n / 1e6) : '', n >= 1000 && n % 1000 === 0 ? String(n / 1000) : ''].filter(Boolean);
+const WORDS: Record<number, string[]> = { 2: ['zwei', 'two'], 3: ['drei', 'three'], 5: ['fünf', 'five', 'fifth'], 7: ['sieben', 'seven'], 30: ['dreissig', 'thirty'], 8: ['acht', 'eight'], 9: ['neun', 'nine'], 10: ['zehn', 'ten'], 11: ['elf', 'eleven'], 12: ['zwölf', 'twelve'], 13: ['dreizehn', 'thirteen'] };
+
+describe('texts match the rules', () => {
+  it('every challenge text names the number its goal asks for', () => {
+    for (const c of CHALLENGES) for (const lang of ['de', 'en']) {
+      const txt = L[lang]['chd.' + c.id] ?? '';
+      const ok = forms(c.need).some((x) => txt.includes(x)) || (WORDS[c.need] ?? []).some((w) => txt.toLowerCase().includes(w));
+      expect(ok, `${c.id} (${lang}): «${txt}» should name ${c.need}`).toBe(true);
+    }
+  });
+
+  it('texts corrected in the full check (8.4) stay correct', () => {
+    expect(de['chd.mega8']).not.toMatch(/alle/i);
+    expect(en['chd.mega8']).not.toMatch(/\ball\b/i);
+    expect(de['chd.ai5']).not.toMatch(/grösste/);
+    expect(en['chd.ai5']).not.toMatch(/largest/);
+    expect(de['chd.airack']).not.toMatch(/grösste/);
+    expect(en['chd.airack']).not.toMatch(/largest/);
+    expect(de['bd.intro']).toMatch(/Teilen/);
+    expect(en['bd.intro']).toMatch(/sharing/);
+  });
+});

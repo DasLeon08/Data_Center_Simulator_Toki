@@ -236,7 +236,8 @@ Rekorde. Im Tutorial und ausserhalb von Toki wird nichts gemeldet.
 - Teilen und Nachbauen: fremde Daten werden streng geprüft, ein Nachbau läuft ohne Alarm
 - Server: Räume, Beitritt, Konflikte, Verbindungsabbruch, Wiederherstellung nach Neustart
 - Bestenlisten: was wann an Toki gemeldet wird
-- Projekt: `toki.json` gegen Tokis Regeln, Achievements, Bestenlisten, vollständige Übersetzungen
+- Projekt: `toki.json` gegen Tokis Regeln, Achievements, Bestenlisten, vollständige Übersetzungen, Zahlen in den
+  Herausforderungstexten wie im Code
 - Pixelgrafik: Schriftdatei passt zu den Buchstaben, jedes Zeichen aller Texte hat einen Buchstaben, Symbole sind 12 × 12
 
 ## Bilder neu erzeugen

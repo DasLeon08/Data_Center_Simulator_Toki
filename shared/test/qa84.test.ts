@@ -45,6 +45,25 @@ describe('quality round (8.4)', () => {
     expect(kinds.has('ai')).toBe(true);
   });
 
+  it('training and quantum tasks only when a job can finish before midnight', () => {
+    const t = setup();
+    const kinds = () => { const k = new Set<string>(); for (let i = 0; i < 200; i++) for (const x of makeDaily(t.s, 0).tasks) k.add(x.k); return k; };
+    t.s.qpus = { q1: { id: 'q1' } as never };
+    t.s.ai.tf = 100;
+    // Far too much work for the rest of the day.
+    t.s.ai.jobs = [{ need: 1e9, done: 0 } as never];
+    t.s.quantum.jobs = [{ id: 'j', cust: 'X', need: 1e6, done: 0, pay: 1, exp: 1e9 }];
+    let k = kinds();
+    expect(k.has('job')).toBe(false);
+    expect(k.has('quantum')).toBe(false);
+    // Little left: both can be done today.
+    t.s.ai.jobs = [{ need: 1000, done: 500 } as never];
+    t.s.quantum.jobs = [{ id: 'j', cust: 'X', need: 60, done: 0, pay: 1, exp: 1e9 }];
+    k = kinds();
+    expect(k.has('job')).toBe(true);
+    expect(k.has('quantum')).toBe(true);
+  });
+
   it('swapping a fan counts for the daily swap task', () => {
     const t = setup({ capital: 100000 });
     const id = t.server();
