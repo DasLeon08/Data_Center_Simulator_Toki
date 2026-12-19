@@ -21,7 +21,7 @@ export interface ScenarioDef {
 export const FOCUS_SHARE = 0.45;
 
 export const SCENARIOS: ScenarioDef[] = [
-  { id: 'rush', capital: 8000, diff: 2, days: 3, research: [], need: 400 },
+  { id: 'rush', capital: 8000, diff: 2, days: 3, research: [], need: 350 },
   { id: 'ai', capital: 150000, diff: 2, days: 4, research: ['cpu12', 'platform2', 'dual', 'chassis4u', 'pdu2', 'cool2', 'gpu', 'ai'], need: 1500 },
   { id: 'green', capital: 60000, diff: 1, days: 8, research: ['energy'], need: 80 },
   { id: 'heat', capital: 40000, diff: 2, days: 6, research: ['cool2'], season: 1, need: 16 },

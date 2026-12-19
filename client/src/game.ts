@@ -460,6 +460,7 @@ export class Game {
       case 'takeover': if (!this.ui.blocking) this.ui.openTakeover(ev.name, ev.pay); earn(this.ui, 'takeover', this.session?.state); break;
       case 'scenario': {
         const best = ev.done && scenarioRecord(ev.id, ev.time);
+        if (ev.done) earn(this.ui, 'sc-first', this.session?.state);
         if (ev.done && SCENARIOS.every((x) => scenarioBest()[x.id])) earn(this.ui, 'scenarios', this.session?.state);
         this.ui.openScenarioEnd(ev.id, ev.done, ev.time, !!best);
         audio.play(ev.done ? 'good' : 'alarm', 0.8);

@@ -1,5 +1,5 @@
 // Megaprojects in the tablet: what each brings, its stages, and the one being built.
-import { MEGAS, MEGA_STAGES, CABLE_UP, FUSION_W, HYDROGEN_W, RING_UP, SAT_PAY, SUPER_RES, SUPER_TRAIN, type Cmd, type SimState } from '@dcs/shared';
+import { MEGAS, MEGA_STAGES, CABLE_UP, FUSION_W, HYDROGEN_W, RING_UP, SAT_PAY, SUPER_RES, SUPER_TRAIN, TOWER_PAY, WINDPARK_W, type Cmd, type SimState } from '@dcs/shared';
 import { btn, fmtGameDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
 
@@ -10,6 +10,8 @@ function bonus(id: string, n: number): string {
   if (id === 'satellite') return t('mega.b.satellite', { p: fmtMoney(SAT_PAY * n) });
   if (id === 'hydrogen') return t('mega.b.fusion', { p: Math.round((HYDROGEN_W / 1e6) * n * 10) / 10 });
   if (id === 'ring') return t('mega.b.cable', { p: Math.round(RING_UP * 100 * n) });
+  if (id === 'windpark') return t('mega.b.fusion', { p: Math.round((WINDPARK_W / 1e6) * n * 10) / 10 });
+  if (id === 'tower') return t('mega.b.satellite', { p: fmtMoney(TOWER_PAY * n) });
   return t('mega.b.super', { p: Math.round(SUPER_RES * 100 * n), q: Math.round(SUPER_TRAIN * 100 * n) });
 }
 

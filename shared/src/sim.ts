@@ -6,7 +6,7 @@ import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
-import { MEGA_BY_ID, MEGA_STAGES, SAT_PAY, SUPER_RES, SUPER_TRAIN, megaOpen, megaStage, uplinkMbps } from './mega';
+import { MEGA_BY_ID, MEGA_STAGES, SUPER_RES, SUPER_TRAIN, megaOpen, megaPay, megaStage, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
 import { COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
@@ -2829,10 +2829,10 @@ export class Sim {
       this.sfx('good');
       this.emit({ e: 'save' });
     }
-    // The satellite's fixed income, and what the customers of bought rivals bring.
-    const sat = megaStage(s, 'satellite'), subs = (s.subs ?? []).reduce((a, x) => a + x.pay, 0);
-    if (sat || subs) {
-      const hourly = SAT_PAY * sat + subs, inc = (hourly * dt) / 60;
+    // The fixed income of the satellite and the radio tower, and what the customers of bought rivals bring.
+    const fixed = megaPay(s), subs = (s.subs ?? []).reduce((a, x) => a + x.pay, 0);
+    if (fixed || subs) {
+      const hourly = fixed + subs, inc = (hourly * dt) / 60;
       s.money += inc; s.ledger.inc += inc; s.stats.earned += inc;
       s.rate = r1(s.rate + hourly);
     }

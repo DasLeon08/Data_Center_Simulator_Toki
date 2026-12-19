@@ -1,6 +1,6 @@
 // Badges: achievements of the game itself, kept on this device across all games (Toki allows 30 achievements of
 // its own, and the game has them all). They are earned in normal games and scenarios, not in the sandbox or tutorial.
-import { MEGAS, STORIES, partOf, siteOf, specs, type SimState } from '@dcs/shared';
+import { MEGAS, ROOM, STORIES, partOf, rackDef, siteOf, specs, type SimState } from '@dcs/shared';
 import { audio } from './audio';
 import { btn, h } from './dom';
 import { t } from './i18n';
@@ -13,6 +13,8 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'weather', icon: '🌦️' }, { id: 'xmas', icon: '🎄' }, { id: 'scenarios', icon: '🎯' },
   { id: 'hundred', icon: '💯' }, { id: 'gpu-farm', icon: '🖥️' }, { id: 'quantum', icon: '⚛️' }, { id: 'iceland', icon: '🧊' }, { id: 'green100', icon: '🌱' },
   { id: 'rich', icon: '💰' }, { id: 'subs3', icon: '🏢' }, { id: 'reviews100', icon: '📝' }, { id: 'story-all', icon: '📖' }, { id: 'chal10', icon: '🏅' },
+  { id: 'streams', icon: '📺' }, { id: 'campus', icon: '🧠' }, { id: 'underwater', icon: '🌊' }, { id: 'desert', icon: '🏜️' }, { id: 'daily-all', icon: '✅' },
+  { id: 'robots5', icon: '🤖' }, { id: 'tender', icon: '📜' }, { id: 'sc-first', icon: '🚩' }, { id: 'million-day', icon: '💸' }, { id: 'rep100', icon: '👑' },
 ];
 const KEY = 'dcs.badges';
 
@@ -54,6 +56,17 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if ((s.revN ?? 0) >= 100) earn(ui, 'reviews100', s);
   if ((s.stats.stories ?? 0) >= STORIES.length) earn(ui, 'story-all', s);
   if ((s.chal ?? []).length >= 10) earn(ui, 'chal10', s);
+  const up = Object.values(s.contracts).filter((c) => c.up);
+  if (up.filter((c) => c.req.svc === 'stream').length >= 10) earn(ui, 'streams', s);
+  const rooms = racked.map((v) => ROOM[(v.loc.t === 'rack' ? rackDef(v.loc.rack)?.room : '') ?? '']);
+  if (rooms.some((r) => r?.campus)) earn(ui, 'campus', s);
+  if (rooms.some((r) => r?.water)) earn(ui, 'underwater', s);
+  if (racked.some((v) => siteOf(s, v.id) === 'wueste')) earn(ui, 'desert', s);
+  if (s.daily?.all) earn(ui, 'daily-all', s);
+  if (Object.keys(s.robots ?? {}).length >= 5) earn(ui, 'robots5', s);
+  if ((s.stats.tenders ?? 0) >= 1) earn(ui, 'tender', s);
+  if (s.ledger.inc >= 1_000_000) earn(ui, 'million-day', s);
+  if (s.rep >= 100) earn(ui, 'rep100', s);
 }
 
 /** All badges: earned ones in colour, the others dimmed with what to do. */

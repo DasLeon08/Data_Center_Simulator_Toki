@@ -1,6 +1,6 @@
 // The map of all sites: a small landscape with a marker per site and the fiber lines to the headquarters.
 // A click on an owned site (or its button below) takes the player there at once, from anywhere.
-import { ROOMS, ROOM, SITE_IDS, roomUnlocked, siteAt, siteOwned, siteOf, type RoomId, type SimState, type SiteId } from '@dcs/shared';
+import { MEGA_STAGES, ROOMS, ROOM, SITE_IDS, roomUnlocked, siteAt, siteOwned, siteOf, type RoomId, type SimState, type SiteId } from '@dcs/shared';
 import { btn, h } from '../dom';
 import { t } from '../i18n';
 import { R, tiny, tinyW } from '../pix/draw';
@@ -94,6 +94,24 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
     if (!st('ring')) g.setLineDash([2, 2]);
     g.beginPath(); g.ellipse(hx, hy, 14 + st('ring') * 3, 9 + st('ring') * 2, 0, 0, Math.PI * 2); g.stroke();
     g.setLineDash([]);
+  }
+  if (st('windpark') || busy('windpark')) {
+    // Wind turbines out at sea in the east: one more per stage, the one being built in orange.
+    const n = Math.min(MEGA_STAGES, st('windpark') + (busy('windpark') ? 1 : 0));
+    for (let i = 0; i < n; i++) {
+      const x = 227 + (i % 2) * 6, y = 86 + i * 13, c = i >= st('windpark') ? '#f59e0b' : '#e5e7eb';
+      // Mast, then three blades from the hub: one up, two down to the sides; a little foam at the foot.
+      R(g, c, x, y - 7, 1, 8); R(g, c, x, y - 11, 1, 3);
+      R(g, c, x - 1, y - 7, 1, 1); R(g, c, x - 2, y - 6, 1, 1); R(g, c, x - 3, y - 5, 1, 1);
+      R(g, c, x + 1, y - 7, 1, 1); R(g, c, x + 2, y - 6, 1, 1); R(g, c, x + 3, y - 5, 1, 1);
+      R(g, '#93c5fd', x - 1, y + 1, 3, 1);
+    }
+  }
+  if (st('tower') || busy('tower')) {
+    // A radio tower north of the headquarters, taller with every stage, red and white.
+    const x = 106, y = 58, hgt = 6 + st('tower') * 3;
+    for (let i = 0; i < hgt; i++) R(g, busy('tower') && i >= hgt - 3 ? '#f59e0b' : i % 4 < 2 ? '#ef4444' : '#e5e7eb', x, y - i, 1, 1);
+    if (st('tower')) { R(g, '#ef4444', x - 1, y - hgt - 1, 3, 1); g.fillStyle = 'rgba(239,68,68,0.25)'; g.beginPath(); g.arc(x, y - hgt, 4, 0, Math.PI * 2); g.fill(); }
   }
   if (st('super') || busy('super')) {
     const x = 166, y = 52, hgt = 6 + st('super') * 3;
