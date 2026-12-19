@@ -641,6 +641,8 @@ export interface SimState {
   autoAssign: boolean;
   /** The sandbox game: no leaderboard. */
   sandbox?: boolean;
+  /** A sandbox built after a shared data center: the id of that creation on Toki (sharing it again names it as the original). */
+  remixOf?: string;
   /** A scenario: its goal is checked until `until`; then it is done or failed. */
   scenario?: { id: string; until: number; done: boolean; failed: boolean } | null;
   /** Automatic restocking: keep at least `min` of each spare part in store; deliveries go straight into the store. */

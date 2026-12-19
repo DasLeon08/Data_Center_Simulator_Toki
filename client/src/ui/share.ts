@@ -25,6 +25,7 @@ export function openShare(ui: UI) {
     render: (body) => {
       body.appendChild(h('img', { class: 'share-pic', src: safePic(picture), alt: '' }));
       body.appendChild(h('p', { class: 'small dim' }, t('sh.what')));
+      if (s.remixOf) body.appendChild(h('p', { class: 'small', 'data-id': 'share-remix' }, t('sh.asRemix')));
       if (!data) { body.appendChild(h('p', { class: 'bad' }, t('sh.err.too_big'))); return; }
       const inp = h('input', { type: 'text', value: name, maxLength: 40, 'data-id': 'share-name', oninput: (e: Event) => { name = (e.target as HTMLInputElement).value; } }) as HTMLInputElement;
       body.appendChild(h('div', { class: 'row' }, h('b', null, t('sh.name')), inp));
@@ -36,8 +37,8 @@ export function openShare(ui: UI) {
           const nm = name.trim();
           if (nm.length < 1 || nm.length > 40) { err = t('sh.err.name'); ui.renderNow(); return; }
           busy = true; err = ''; ui.renderNow();
-          toki.share({ name: nm, data, picture, remixOf: null })
-            .then((r) => { done = r.id; ui.toast(t('sh.done'), 'good'); earn(ui, 'share'); })
+          toki.share({ name: nm, data, picture, remixOf: s.remixOf ?? null })
+            .then((r) => { done = r.id; ui.toast(t('sh.done'), 'good'); earn(ui, 'share'); if (s.remixOf) earn(ui, 'remix'); })
             .catch((e) => { err = errText(e); })
             .finally(() => { busy = false; ui.renderNow(); });
         }, { cls: 'primary', id: 'share-go', disabled: busy })));
@@ -67,7 +68,7 @@ export function openGallery(ui: UI, back: () => void) {
       else if (!items.length) body.appendChild(h('p', { class: 'dim' }, loading ? t('sh.loading') : t('sh.empty')));
       body.appendChild(h('div', { class: 'gallery' }, items.map((c) => h('div', { class: 'card gal-card', 'data-id': 'gal-item' },
         h('img', { class: 'gal-pic', src: safePic(String(c.picture ?? '')), alt: '', loading: 'lazy' }),
-        h('b', null, String(c.name ?? '').slice(0, 40)),
+        h('div', { class: 'row spread' }, h('b', null, String(c.name ?? '').slice(0, 40)), c.remixOf ? h('span', { class: 'tag', 'data-id': 'gal-remix' }, t('sh.isRemix')) : null),
         h('span', { class: 'small dim' }, t('sh.by', { n: String(c.by ?? '').slice(0, 40) })),
         h('div', { class: 'row right' },
           c.mine ? btn(t('sh.unshare'), () => { toki.unshare(c.id).then(() => { items = items.filter((x) => x.id !== c.id); ui.toast(t('sh.unshared'), 'info'); ui.renderNow(); }).catch((e) => ui.toast(errText(e), 'bad')); }, { cls: 'small ghost' })

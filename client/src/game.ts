@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, SCENARIOS, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, SCENARIOS, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { scenarioBest, scenarioRecord } from './ui/menu';
@@ -18,6 +18,7 @@ import { PlayerCtl } from './player';
 import { scores, type ScoreNews } from './scores';
 import type { Session } from './session';
 import { settings } from './settings';
+import { firstFreeSlot } from './storage';
 import { toki, tokiError } from './toki';
 import { btn, fmtNum, h } from './dom';
 import { mgmtTabs } from './ui/mgmt';
@@ -72,7 +73,7 @@ export class Game {
   /** What the title screen shows behind the menu. */
   private demo: SimState | null = null;
   /** A shared data center being visited: its state, the numbers it came with, and who shared it. */
-  visit: { s: SimState; st: ShowcaseStats; id: string; name: string; by: string; mine: boolean; colliders: Collider[] } | null = null;
+  visit: { s: SimState; st: ShowcaseStats; data: string; id: string; name: string; by: string; mine: boolean; colliders: Collider[] } | null = null;
   private visitBar: HTMLElement | null = null;
   private blinkPhase = -1;
   private moveTimer = 0;
@@ -190,17 +191,34 @@ export class Game {
     this.player.x = VISIT_START.x; this.player.z = VISIT_START.z;
     this.snap = true;
     this.lastRev = -4;
-    this.visit = { s: vs, st: got.st, ...meta, colliders: allColliders(vs, wallColliders(vs)) };
+    this.visit = { s: vs, st: got.st, data, ...meta, colliders: allColliders(vs, wallColliders(vs)) };
     this.ui.hud.setVisible(false);
     this.showVisitBar();
     if (!meta.mine) earn(this.ui, 'visitor');
   }
 
-  endVisit() {
+  endVisit(menu = true) {
     this.visit = null;
     this.visitBar?.remove();
     this.visitBar = null;
-    this.ui.openMainMenu();
+    if (menu) this.ui.openMainMenu();
+  }
+
+  /**
+   * Builds the visited data center as a new sandbox game in a free slot: a remix on Toki. Sharing it later names
+   * the original.
+   */
+  remixVisit() {
+    const v = this.visit;
+    if (!v) return;
+    const slot = firstFreeSlot();
+    if (slot < 0) { this.ui.toast(t('sh.remixNoSlot'), 'warn'); return; }
+    const s = remixGame(v.data, { from: v.id || null });
+    if (!s) { this.ui.toast(t('sh.broken'), 'bad'); return; }
+    const name = t('sh.remixName', { n: v.name || t('sh.defaultName') }).slice(0, 24);
+    this.endVisit(false);
+    this.app.startState(slot, s, name);
+    this.ui.toast(t('sh.remixStarted'), 'good');
   }
 
   /** The bar over a visit: whose data center, its numbers, its sites, and the way out. */
@@ -218,6 +236,7 @@ export class Game {
       }, { cls: 'small' }))) : null,
       h('div', { class: 'row' },
         v.id && !v.mine ? btn(t('sh.report'), () => { toki.report(v.id).catch((e) => this.ui.toast(t('sh.err.' + tokiError(e)), 'bad')); }, { cls: 'small ghost' }) : null,
+        btn(t('sh.remix'), () => this.remixVisit(), { cls: 'small', id: 'visit-remix', title: t('sh.remixHelp') }),
         btn(t('sh.leave'), () => this.endVisit(), { cls: 'small primary', id: 'visit-leave' })));
     this.ui.root.appendChild(this.visitBar);
     this.ui.toast(t('sh.visitHelp'), 'info');

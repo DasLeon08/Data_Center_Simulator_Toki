@@ -16,7 +16,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'streams', icon: '📺' }, { id: 'campus', icon: '🧠' }, { id: 'underwater', icon: '🌊' }, { id: 'desert', icon: '🏜️' }, { id: 'daily-all', icon: '✅' },
   { id: 'robots5', icon: '🤖' }, { id: 'tender', icon: '📜' }, { id: 'sc-first', icon: '🚩' }, { id: 'million-day', icon: '💸' }, { id: 'rep100', icon: '👑' },
   { id: 'harbour', icon: '⚓' }, { id: 'mountain', icon: '🏔️' }, { id: 'all-sites', icon: '🗺️' }, { id: 'rush-big', icon: '🎢' }, { id: 'sc-ten', icon: '🎖️' },
-  { id: 'qpu3', icon: '🧪' }, { id: 'team', icon: '👥' }, { id: 'brand', icon: '🎨' }, { id: 'share', icon: '📸' }, { id: 'visitor', icon: '🧳' },
+  { id: 'qpu3', icon: '🧪' }, { id: 'team', icon: '👥' }, { id: 'brand', icon: '🎨' }, { id: 'share', icon: '📸' }, { id: 'visitor', icon: '🧳' }, { id: 'remix', icon: '🔁' },
   { id: 'decider20', icon: '🃏' }, { id: 'chapter50', icon: '📚' }, { id: 'daily-week', icon: '📅' }, { id: 'green-week', icon: '🌿' }, { id: 'ai-1k', icon: '💬' },
   { id: 'big-rack', icon: '🗄️' }, { id: 'sc-fast', icon: '⏱️' }, { id: 'away', icon: '🏖️' }, { id: 'friends', icon: '👫' }, { id: 'stock100', icon: '📦' },
   { id: 'arctic', icon: '🐧' }, { id: 'tropics', icon: '🌴' },

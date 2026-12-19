@@ -23,3 +23,4 @@ export * from './awards';
 export * from './mega';
 export * from './rival';
 export * from './showcase';
+export * from './remix';

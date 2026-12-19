@@ -1,5 +1,5 @@
 // Starts, loads, saves and ends games. Sits between the menus and the Game.
-import { applyOffline, offlineReport, type NewGameOpts, type SaveGame } from '@dcs/shared';
+import { applyOffline, offlineReport, type NewGameOpts, type SaveGame, type SimState } from '@dcs/shared';
 import type { Game } from './game';
 import { t } from './i18n';
 import { LocalSession, type Session } from './session';
@@ -39,6 +39,12 @@ export class App {
   newGame(slot: number, opts: NewGameOpts, name: string) {
     const ses = LocalSession.create(opts, name, this.playerName());
     this.begin(ses, slot);
+    this.save();
+  }
+
+  /** New solo game in a slot from a prepared state (a remix of a shared data center). */
+  startState(slot: number, state: SimState, name: string) {
+    this.begin(LocalSession.fromState(state, name, this.playerName()), slot);
     this.save();
   }
 

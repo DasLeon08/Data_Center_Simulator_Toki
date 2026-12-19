@@ -76,6 +76,7 @@ Ab Version 7.7 zahlt die GPU-Vermietung so gut wie andere Dienste, und alle Szen
 Ab Version 7.8 springen deutlich weniger Meldungen auf; Routine geht ins Protokoll.
 Ab Version 7.9 zeigt ein neues Endlos-Spiel «Erste Schritte», und das Lexikon wächst mit dem Spiel.
 Ab Version 8.0 lohnen sich Quantencomputer (auch ein zweiter) und Trainingsaufträge von Kunden.
+Ab Version 8.1 lässt sich ein besuchtes Rechenzentrum als eigene Spielwiese nachbauen und wieder teilen.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

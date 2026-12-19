@@ -2,11 +2,12 @@
 // trophies and a few numbers – not the whole save. Showcases come from other players, so reading one checks
 // every value and builds a fresh state only from what is valid.
 import { MEGA_BY_ID } from './mega';
-import { C, PDU_LEVELS, UPS_LEVELS, partOf } from './catalog';
+import { AI_SERVICES, C, FIBER_LEVELS, OS_LIST, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, partOf } from './catalog';
+import { RAID_LEVELS, gpuSlots, postCheck, raidInfo, specs, osSupports } from './build';
 import { TITLES } from './career';
 import { RACK, ROOM, SITE_IDS, fiberSite, rackDef, unitsOf } from './world';
 import { newGame } from './sim';
-import type { DecoKind, Server, SimState, SiteId } from './types';
+import type { DecoKind, OsId, RaidLevel, Server, ServiceId, SimState, SiteId } from './types';
 
 export const SHOWCASE_V = 1;
 /** Toki takes at most this many characters of data for one creation. */
@@ -24,15 +25,25 @@ export interface Showcase {
   st: ShowcaseStats;
   /** Racks: id, power strip level, liquid cooling level, GPU bridge (0/1). */
   racks: [string, number, number, number][];
-  /** Servers: rack, unit, case, name, graphics cards, disks, disk part, running (0/1). */
-  srv: [string, number, string, string, number, number, string, number][];
+  /** Servers: rack, unit, case, name, graphics cards, disks, disk part, running (0/1), and (since 8.1, left out when
+   *  space runs short) the build: board, CPU, CPUs, RAM module, modules, power supply, network card, graphics card,
+   *  RAID, system, service ('' for none). Older readers take only the first eight. */
+  srv: [string, number, string, string, number, number, string, number, ShowcaseBuild?][];
   /** Switches: rack, unit, model. */
   sw: [string, number, string][];
   /** Network lines between racks (or a rack and the router or a fiber end). */
   links: [string, string][];
+  /** Since 8.1: cooling level of each owned room, and the levels of the internet line and the fiber. */
+  cool?: Record<string, number>;
+  net?: [number, number];
 }
 
+export type ShowcaseBuild = [string, string, number, string, number, string, string, string, string, string, string];
+
 const DECO: DecoKind[] = ['sign', 'plants', 'logo', 'lights'];
+
+const buildOf = (v: Server): ShowcaseBuild =>
+  [v.mb ?? '', v.cpus[0] ?? '', v.cpus.length, v.ram[0] ?? '', v.ram.length, v.psu ?? '', v.nic ?? '', v.gpus[0] ?? '', v.raid ?? '', v.os ?? '', v.svc ?? ''];
 
 /** The rack a network device sits in, or the router or fiber end itself. */
 function rackOfDev(s: SimState, dev: string): string | null {
@@ -66,18 +77,60 @@ export function toShowcase(s: SimState): Showcase {
       mode: s.mode, stage: s.stage, rev: s.revN ? Math.round((s.revSum / s.revN) * 10) : 0,
     },
     racks: Object.values(s.racks).map((r) => [r.id, r.pdu, r.liq ?? 0, r.cluster ? 1 : 0]),
-    srv: racked.map((v) => [(v.loc as { rack: string }).rack, (v.loc as { u: number }).u, v.case, v.name.slice(0, 16), v.gpus.length, v.disks.length, v.disks[0]?.p ?? '', v.pw === 'on' ? 1 : 0]),
+    srv: racked.map((v) => [(v.loc as { rack: string }).rack, (v.loc as { u: number }).u, v.case, v.name.slice(0, 16), v.gpus.length, v.disks.length, v.disks[0]?.p ?? '', v.pw === 'on' ? 1 : 0, buildOf(v)]),
     sw: Object.values(s.switches).map((w) => [w.rack, w.u, w.model]),
     links: [...links].slice(0, 1500).map((x) => x.split('|') as [string, string]),
+    cool: Object.fromEntries(Object.values(s.rooms).filter((r) => r.owned).map((r) => [r.id, r.cool])),
+    net: [s.infra.uplink, s.infra.fiber],
   };
 }
 
-/** The showcase as text for Toki; null when it is too big even without its cabling. */
+/** The showcase as text for Toki; when it is too big, first the builds of the servers go, then the cabling; null when even that is not enough. */
 export function showcaseText(s: SimState): string | null {
   const sc = toShowcase(s);
   let txt = JSON.stringify(sc);
+  if (txt.length > SHOWCASE_MAX) { sc.srv = sc.srv.map((e) => e.slice(0, 8) as Showcase['srv'][number]); txt = JSON.stringify(sc); }
   if (txt.length > SHOWCASE_MAX) { sc.links = []; txt = JSON.stringify(sc); }
   return txt.length > SHOWCASE_MAX ? null : txt;
+}
+
+const OS_IDS = new Set<string>(OS_LIST.map((o) => o.id));
+const SVC_IDS = new Set<string>([...SERVICES, ...AI_SERVICES]);
+
+/**
+ * Puts the shared build into a server that has its case, disks and card count: only when every part exists and
+ * everything fits and boots. Otherwise the server stays as it was (the caller may give it a standard build).
+ */
+function applyBuild(sv: Server, raw: unknown): boolean {
+  const b = arr(raw, 11);
+  if (b.length < 11) return false;
+  const [mb, cpu, cpuN, ram, ramN, psu, nic, gpu, raid, os, svc] = b;
+  const m = typeof mb === 'string' ? partOf(mb, 'mb') : undefined, cs = partOf(sv.case, 'case');
+  if (!m || !cs || m.minU > cs.u) return false;
+  const c = typeof cpu === 'string' ? partOf(cpu, 'cpu') : undefined, r = typeof ram === 'string' ? partOf(ram, 'ram') : undefined;
+  if (!c || !r || c.socket !== m.socket || r.ramType !== m.ramType) return false;
+  const nc = int(cpuN, 1, m.cpuSlots), nr = int(ramN, 1, m.ramSlots);
+  if (typeof psu !== 'string' || !partOf(psu, 'psu')) return false;
+  const nicOk = nic === '' || (typeof nic === 'string' && !!partOf(nic, 'nic'));
+  const g = sv.gpus.length ? (typeof gpu === 'string' ? partOf(gpu, 'gpu') : undefined) : null;
+  if (!nicOk || g === undefined) return false;
+  const lvl = typeof raid === 'string' && (RAID_LEVELS as string[]).includes(raid) ? (raid as RaidLevel) : null;
+  const sys = typeof os === 'string' && OS_IDS.has(os) ? (os as OsId) : null;
+  const srv = typeof svc === 'string' && SVC_IDS.has(svc) ? (svc as ServiceId) : null;
+  const before = { mb: sv.mb, cpus: sv.cpus, ram: sv.ram, psu: sv.psu, nic: sv.nic, gpus: sv.gpus, raid: sv.raid, os: sv.os, svc: sv.svc };
+  sv.mb = m.id; sv.cpus = Array(nc).fill(c.id); sv.ram = Array(nr).fill(r.id); sv.psu = psu; sv.nic = nic === '' ? null : (nic as string);
+  sv.gpus = g ? Array(sv.gpus.length).fill(g.id) : [];
+  sv.gpuH = sv.gpus.map(() => 0 as const);
+  const sp = specs(sv);
+  const sizes = sv.disks.map((d) => partOf(d.p, 'disk')?.tb ?? 0);
+  sv.raid = lvl && sizes.length && raidInfo(lvl, sizes).valid ? lvl : null;
+  sv.os = sv.raid ? sys : null;
+  sv.svc = sv.os && srv && osSupports(sv.os, srv) ? srv : null;
+  if (sp.bayUsed > sp.bays || sp.nvmeUsed > m.nvmeSlots || sv.gpus.length > gpuSlots(sv) || postCheck(sv).errors.length) {
+    Object.assign(sv, before, { gpuH: [] });
+    return false;
+  }
+  return true;
 }
 
 /** Only keys an object has itself: a showcase must not reach anything through prototypes («toString», «__proto__»). */
@@ -102,6 +155,11 @@ export function fromShowcase(raw: unknown): { s: SimState; st: ShowcaseStats } |
   for (const r of Object.values(s.rooms)) r.owned = false;
   for (const id of arr(d.rooms, 40)) if (typeof id === 'string' && own(s.rooms, id) && own(ROOM, id)) s.rooms[id].owned = true;
   s.rooms.closet.owned = true;
+  const cool = obj(d.cool);
+  for (const r of Object.values(s.rooms)) if (r.owned && own(cool, r.id)) r.cool = int(cool[r.id], 0, ROOM[r.id].maxCool, 0);
+  const net = arr(d.net, 2);
+  s.infra.uplink = int(net[0], 0, UPLINK_LEVELS.length - 1, 0);
+  s.infra.fiber = int(net[1], 0, FIBER_LEVELS.length - 1, 0);
   const ups = obj(d.ups);
   for (const site of SITE_IDS) if (s.power[site]) s.power[site].ups = own(ups, site) ? int(ups[site], 0, UPS_LEVELS.length - 1, 0) : 0;
   const co = obj(d.co), deco = obj(co.deco);
@@ -146,7 +204,7 @@ export function fromShowcase(raw: unknown): { s: SimState; st: ShowcaseStats } |
   const cable = (k: 'pwr' | 'net', a: string, b: string, p: number) => { const id = 'c' + n++; s.cables[id] = { id, k, a: { d: a, p: 0 }, b: { d: b, p }, hold: null }; };
   const ports = new Map<string, number>();
   for (const e of arr(d.srv, 3000)) {
-    const [rack, u, cs, name, gpus, disks, disk, on] = arr(e, 8);
+    const [rack, u, cs, name, gpus, disks, disk, on, build] = arr(e, 9);
     if (typeof rack !== 'string' || !own(s.racks, rack) || typeof cs !== 'string' || !partOf(cs, 'case')) continue;
     const units = unitsOf(cs), uu = int(u, 1, RACK.units);
     if (!fits(rack, uu, units)) continue;
@@ -157,6 +215,7 @@ export function fromShowcase(raw: unknown): { s: SimState; st: ShowcaseStats } |
       pw: run ? 'on' : 'off', t: 0, post: [], warn: [], okOnce: true, raid: null, lost: false, os: null, svc: null, job: null, contracts: [],
       thr: false, dirty: false, hasPw: true, online: run, q: run ? 1 : 0, draw: 0, temp: 24, nf: 1,
     };
+    applyBuild(sv, build);
     s.servers[id] = sv;
     cable('pwr', id, 'pdu:' + rack, 0);
     const sw = switchOf.get(rack);

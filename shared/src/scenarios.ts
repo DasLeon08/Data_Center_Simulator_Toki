@@ -1,6 +1,6 @@
 // Scenarios: a fixed start, one goal and a deadline – short games with a clear end.
 // The sandbox: everything unlocked, plenty of money, no faults – just for building.
-import { RESEARCH, servedTb } from './career';
+import { RESEARCH, servedTb, titleOf } from './career';
 import { C } from './catalog';
 import { REMOTE, SITE_IDS, siteOf } from './world';
 import type { CustSvc, SimState } from './types';
@@ -133,6 +133,8 @@ export function applyStart(s: SimState, scenario?: string, sandbox?: boolean) {
     s.money = 100_000_000;
     s.rep = 60;
     s.research.done = RESEARCH.map((r) => r.id);
+    // The title that goes with the reputation, without a message at the start.
+    s.company.title = titleOf(s.rep);
     return;
   }
   const d = scenario ? SCENARIO_BY_ID[scenario] : null;

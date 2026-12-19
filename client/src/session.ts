@@ -53,6 +53,13 @@ export class LocalSession implements Session {
     return new LocalSession({ v: 1, meta, state: newGame(opts) }, playerName);
   }
 
+  /** A solo game from a state built elsewhere (a remix). */
+  static fromState(state: SimState, name: string, playerName: string): LocalSession {
+    const now = Date.now();
+    const meta: SaveMeta = { gid: newGid(), name, mode: state.mode, created: now, updated: now, played: 0 };
+    return new LocalSession({ v: 1, meta, state }, playerName);
+  }
+
   get state(): SimState { return this.sim.s; }
 
   send(cmd: Cmd) {
