@@ -180,6 +180,8 @@ b, strong { color: #fff; }
 .panel { pointer-events: auto; background: var(--panel2); padding: 0.3rem; width: min(44rem, 100%); max-height: 100%; display: flex; flex-direction: column; box-shadow: var(--bevel), var(--out), 0.4rem 0.4rem 0 rgba(0, 0, 0, 0.5); }
 .panel.wide { width: min(76rem, 100%); height: min(46rem, 100%); }
 .panel.menu { width: min(36rem, 100%); }
+/* Menu pages with long lists (scenarios, badges): wider, so a row needs fewer lines. */
+.panel.menu.wide-list { width: min(60rem, 100%); }
 .panel-head { position: relative; display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.3rem 0.3rem 0.6rem; margin-bottom: 0.6rem; background: var(--yellow); color: #16181b; }
 .panel-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: -0.5rem; height: 0.4rem; background: var(--hz); }
 .panel-title { padding-top: 0.1rem; text-transform: uppercase; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -265,6 +267,13 @@ ul { margin: 0.4rem 0; padding-left: 1.4rem; list-style: square; }
 .list { display: flex; flex-direction: column; gap: 0.4rem; }
 .item { display: flex; align-items: center; gap: 0.5rem; background: #2d323a; padding: 0.4rem 0.6rem 0.3rem; border: 0 solid transparent; box-shadow: inset 0.1rem 0.1rem 0 #414953, var(--out); }
 .item .grow b { display: block; }
+.ch-row .grow { min-width: 0; }
+.ch-row.done { opacity: 0.7; }
+.ch-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; min-width: 7.5rem; }
+.ch-side .bar { width: 7.5rem; height: 0.3rem; }
+.sc-row .tag { margin-left: 0.5rem; }
+.sc-row .grow > span { display: block; }
+.sc-row.won { box-shadow: inset 0.2rem 0 0 var(--good), var(--out); }
 
 table.t { width: 100%; border-collapse: collapse; }
 table.t th { text-align: left; color: var(--dim); text-transform: uppercase; padding: 0.3rem 0.4rem 0.2rem; border-bottom: 0.2rem solid var(--line); }

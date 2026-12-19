@@ -28,21 +28,25 @@ function bonus(id: string, n: number): string {
 }
 
 /** Sort key: 0 being built, 1 open, 2 finished. */
-const megaRank = (s: SimState, id: string) => (s.mega[id]?.until != null ? 0 : (s.mega[id]?.stage ?? 0) >= MEGA_STAGES ? 2 : 1);
-
+/** The megaprojects: being built first, then the open ones (cheapest next stage first), the finished ones in one line.
+ *  All open ones stay visible: hiding the dear ones behind «show more» hid the four big projects people save up for. */
 export function megaCards(s: SimState, send: (c: Cmd) => void): HTMLElement {
+  const stage = (id: string) => s.mega[id]?.stage ?? 0, busyNow = (id: string) => s.mega[id]?.until != null;
+  const busy = MEGAS.filter((d) => busyNow(d.id));
+  const open = MEGAS.filter((d) => !busyNow(d.id) && stage(d.id) < MEGA_STAGES).sort((a, b) => a.cost[stage(a.id)] - b.cost[stage(b.id)]);
+  const done = MEGAS.filter((d) => !busyNow(d.id) && stage(d.id) >= MEGA_STAGES);
+  const shown = [...busy, ...open];
   return h('div', { 'data-id': 'mega' }, h('h3', null, t('mega.title')), h('p', { class: 'small dim' }, t('mega.help')),
-    // Being built first, then the open ones, the finished ones last.
-    h('div', { class: 'cards' }, [...MEGAS].sort((a, b) => megaRank(s, a.id) - megaRank(s, b.id)).map((d) => {
-      const m = s.mega[d.id], st = m?.stage ?? 0, busy = m?.until != null;
-      const pips = h('div', { class: 'pips', title: t('mega.stages', { n: st, m: MEGA_STAGES }) }, [0, 1, 2].map((i) => h('i', { class: i < st ? 'on' : i === st && busy ? 'busy' : '' })));
-      const left = busy ? m!.until! - s.time : 0, prog = busy ? 1 - left / (d.hours[st] * 60) : 0;
-      return h('div', { class: 'card' + (st >= MEGA_STAGES ? ' sel' : ''), 'data-id': 'mega-' + d.id },
+    h('div', { class: 'cards' }, shown.map((d) => {
+      const m = s.mega[d.id], st = m?.stage ?? 0, isBusy = m?.until != null;
+      const pips = h('div', { class: 'pips', title: t('mega.stages', { n: st, m: MEGA_STAGES }) }, [0, 1, 2].map((i) => h('i', { class: i < st ? 'on' : i === st && isBusy ? 'busy' : '' })));
+      const left = isBusy ? m!.until! - s.time : 0, prog = isBusy ? 1 - left / (d.hours[st] * 60) : 0;
+      return h('div', { class: 'card', 'data-id': 'mega-' + d.id },
         h('div', { class: 'row spread' }, h('h4', null, t('mega.n.' + d.id)), pips),
         h('span', { class: 'small' }, t('mega.d.' + d.id)),
         h('span', { class: 'small ' + (st ? 'good' : 'dim') }, st ? t('mega.now', { b: bonus(d.id, st) }) : t('mega.full', { b: bonus(d.id, MEGA_STAGES) })),
-        busy ? [h('div', { class: 'bar acc', style: 'height:.4rem' }, h('i', { style: `width:${Math.round(prog * 100)}%` })), h('span', { class: 'small' }, t('mega.building', { n: st + 1, t: fmtGameDur(left) }))]
-          : st < MEGA_STAGES ? h('div', { class: 'row right' }, btn(t('mega.start', { n: st + 1, c: fmtMoney(d.cost[st]), t: fmtGameDur(d.hours[st] * 60) }), () => send({ c: 'mega', id: d.id }), { cls: 'small primary', disabled: d.cost[st] > s.money, id: 'mega-go-' + d.id }))
-          : h('b', { class: 'good' }, t('mega.done')));
-    })));
+        isBusy ? [h('div', { class: 'bar acc', style: 'height:.4rem' }, h('i', { style: `width:${Math.round(prog * 100)}%` })), h('span', { class: 'small' }, t('mega.building', { n: st + 1, t: fmtGameDur(left) }))]
+          : h('div', { class: 'row right' }, btn(t('mega.start', { n: st + 1, c: fmtMoney(d.cost[st]), t: fmtGameDur(d.hours[st] * 60) }), () => send({ c: 'mega', id: d.id }), { cls: 'small primary', disabled: d.cost[st] > s.money, id: 'mega-go-' + d.id })));
+    })),
+    done.length ? h('p', { class: 'small', 'data-id': 'mega-done' }, h('b', { class: 'good' }, t('mega.doneList', { n: done.length }) + ' '), done.map((d) => t('mega.n.' + d.id)).join(' · ')) : null);
 }

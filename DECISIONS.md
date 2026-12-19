@@ -5,7 +5,7 @@ steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas 
 dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung
-2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang
+2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste
@@ -198,6 +198,15 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 - **«Erste Schritte» im Endlos-Modus:** Wer das Tutorial überspringt, stand bisher in einem leeren Raum ohne Hinweis. Bis der erste Kunde zahlt, zeigt der Zielkasten oben rechts drei Schritte mit Haken (Auftrag annehmen; bestellen, bauen, einbauen; einrichten und zuweisen) und verschwindet dann.
 - **Lexikon im ruhigen Start:** Es zeigte ab der ersten Minute 47 offene Themen, auch Quantenrechner, KI-Campus und Unterwasser-Rechenzentrum, weil es im Endlos-Modus alles als erforscht behandelte. Im ruhigen Start öffnen Themen jetzt mit der Forschung bzw. den Schritten des ruhigen Starts (18 zu Beginn) und werden dann angekündigt – zur rechten Zeit.
 - **Lexikon aktualisiert:** Megaprojekte (es sind 14, nicht mehr sechs), Herausforderungen (Filter, Anheften), Stammkunden («Alle zeigen»), Kalender (Fristen); neu «Meldungen und Protokoll» und «Ruhiger Start».
+
+### Lange Listen (9.0)
+
+- **Gemessen statt geschätzt:** Ein Browser-Test misst auf einem Handy (quer) und am PC, wie viele Bildschirmhöhen man scrollen muss. Vorher auf dem Handy: Herausforderungen 39, Szenarien 22, Abzeichen 10, Auftrags-Reiter mit allen Geschichten 10. Jede Karte füllte dort fast den ganzen Bildschirm.
+- **Herausforderungen in Stufen:** Die 110 Herausforderungen bilden 39 Reihen (zum Beispiel 3, 8, 15 … 50 Geschichten). «Offen» zeigt von jeder Reihe nur die nächste Stufe, mit «Stufe 2 von 9»; «Geschafft» und «Alle» zeigen weiterhin jede. Die Zeilen sind kompakt (Fortschritt, Prämie und Anheften rechts), zuerst 12, dann «Weitere anzeigen». Eine angeheftete Herausforderung steht immer oben, auch wenn sie eine spätere Stufe ist. Jetzt 2,5 Bildschirme.
+- **Szenarien** als kompakte Zeilen in einem breiteren Fenster, Ziel, Frist und Startgeld in einer Zeile: 8,6 statt 22. Zwei Spalten wurden ausprobiert und verworfen: am PC nur 6,8 statt 7,3 Bildschirme, dafür unruhiger.
+- **Abzeichen** mit Filter «Erhalten / Noch offen / Alle»; zuerst «Erhalten» (ohne Abzeichen «Noch offen»). 1,1 statt 10.
+- **Geschichten:** «Nur laufende» zeigt nur noch die laufenden (vorher auch alle fertigen). «Alle zeigen» ordnet: laufende, bald kommende, die ab einer Karriere-Stufe (nach Stufe), fertige; nicht begonnene und fertige stehen in je einer Zeile. Auftrags-Reiter mit allen Geschichten: 5,6 statt 10.
+- **Reiter «Firma»:** Name, Farbe und Logo stehen jetzt oben; vorher lagen sie unter 20 Megaprojekt-Karten, auf dem Handy 4 Bildschirme tief. Fertige Megaprojekte stehen in einer Zeile, offene nach dem Preis der nächsten Etappe. **Verworfen:** Megaprojekte nach acht Stück abzuschneiden: Dann verschwanden die vier grossen, teuren Vorhaben hinter «Weitere anzeigen», auf die man spart.
 
 ## 3. Spielarten und Balancing
 

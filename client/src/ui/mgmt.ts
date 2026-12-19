@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
+  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { awardCard, reviewCard, rivalCard } from './award';
@@ -28,6 +28,8 @@ const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
 /** Shop and challenge filters: kept while the game runs, so the tablet opens where it was left. */
 let shopKind: PartKind | '' = '', shopHideLocked = false, restockOpen = false, chalView: 'open' | 'done' | 'all' = 'open', storyAll = false;
+/** Challenges shown at first, and how many more each «show more» adds. */
+const CH_PAGE = 12;
 /** A row of filter buttons (the selected one lit). */
 function chips<T extends string>(id: string, value: T, opts: [T, string][], set: (v: T) => void): HTMLElement {
   return h('div', { class: 'seg', 'data-id': id }, opts.map(([v, label]) => h('button', { class: value === v ? 'on' : '', 'data-id': id + '-' + (v || 'all'), onclick: () => set(v) }, label)));
@@ -101,7 +103,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   const helpOpen = new Set<string>();
   let logBad = false;
   // Long lists show a page at a time: building hundreds of rows several times a second would make the game stutter.
-  let srvLimit = 40, ctLimit = 30;
+  let srvLimit = 40, ctLimit = 30, chLimit = CH_PAGE;
   const chip = (label: string, on: boolean, run: () => void, id?: string) => h('button', { class: 'chip' + (on ? ' on' : ''), 'data-id': id, onclick: () => { run(); ui.renderNow(); } }, label);
 
   ui.show({
@@ -320,27 +322,33 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   function stories(body: HTMLElement, s: SimState) {
     if (s.mode === 'tutorial' || s.sandbox) return;
     const started = (id: string) => !!s.stories[id] && (s.stories[id].ch > 0 || s.stories[id].done || storyBusy(s, id));
-    const list = storyAll ? STORIES : STORIES.filter((d) => started(d.id));
+    const running = (id: string) => started(id) && !s.stories[id].done;
+    // Running first, then those that come soon, then the ones waiting for a career stage (in stage order), the finished last.
+    const rank = (d: (typeof STORIES)[number]) => (running(d.id) ? 0 : !started(d.id) ? (storyOpen(s, d) ? 1 : 2) : 3);
+    const list = (storyAll ? [...STORIES] : STORIES.filter((d) => running(d.id))).sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? a.stage - b.stage : 0));
     const fin = STORIES.filter((d) => s.stories[d.id]?.done).length;
     body.appendChild(h('div', { class: 'row spread' }, h('h3', null, t('st.title')),
       h('span', { class: 'row' }, h('span', { class: 'small dim' }, t('st.count', { n: fin, m: STORIES.length })),
         btn(t(storyAll ? 'st.showRunning' : 'st.showAll'), () => { storyAll = !storyAll; ui.renderNow(); }, { cls: 'small ghost', id: 'story-all' }))));
-    if (!list.length) { body.appendChild(h('p', { class: 'small dim' }, t('st.none'))); return; }
-    const col = h('div', { class: 'col' });
+    if (!list.length) { body.appendChild(h('p', { class: 'small dim' }, t(fin ? 'st.noneRunning' : 'st.none'))); return; }
+    const col = h('div', { class: 'list' });
     for (const d of list) {
       if (!started(d.id)) {
-        // Not begun yet: when it can come, what it brings.
-        col.appendChild(h('div', { class: 'card', 'data-id': 'story-' + d.id },
-          h('div', { class: 'row spread' }, h('h4', { class: 'dim' }, '☆ ' + d.cust), h('span', { class: 'small dim' }, t('st.chapters', { m: d.chapters.length }) + ' · ' + t('st.bonus', { n: fmtMoney(d.bonus) }))),
-          h('span', { class: 'small dim' }, storyOpen(s, d) ? t('st.soon') : t('st.fromStage', { n: d.stage }))));
+        // Not begun yet: one line with when it can come and what it brings.
+        col.appendChild(h('div', { class: 'item st-row', 'data-id': 'story-' + d.id },
+          h('span', { class: 'grow dim' }, '☆ ' + d.cust),
+          h('span', { class: 'small dim' }, t('st.chapters', { m: d.chapters.length }) + ' · ' + t('st.bonus', { n: fmtMoney(d.bonus) }) + ' · ' + (storyOpen(s, d) ? t('st.soonShort') : t('st.fromStageShort', { n: d.stage })))));
         continue;
       }
-      const st = s.stories[d.id], n = d.chapters.length, done = st.done;
-      const now = done ? t('story.' + d.id + '.done') : t('story.' + d.id + '.' + Math.min(st.ch, n - 1));
-      col.appendChild(h('div', { class: 'card' + (done ? '' : ' sel'), 'data-id': 'story-' + d.id },
-        h('div', { class: 'row spread' }, h('h4', null, '★ ' + d.cust), done ? h('span', { class: 'tag good' }, t('res.done')) : h('span', { class: 'small dim' }, t('st.chapter', { n: st.ch + 1, m: n }) + ' · ' + t('st.bonus', { n: fmtMoney(d.bonus) }))),
-        h('div', { class: 'meter' }, h('i', { style: `width:${Math.round(((done ? n : st.ch) / n) * 100)}%` })),
-        h('span', { class: 'small' }, now)));
+      const st = s.stories[d.id], n = d.chapters.length;
+      if (st.done) {
+        col.appendChild(h('div', { class: 'item st-row', 'data-id': 'story-' + d.id }, h('span', { class: 'grow' }, '★ ' + d.cust), h('span', { class: 'tag good' }, t('res.done'))));
+        continue;
+      }
+      col.appendChild(h('div', { class: 'card sel', 'data-id': 'story-' + d.id },
+        h('div', { class: 'row spread' }, h('h4', null, '★ ' + d.cust), h('span', { class: 'small dim' }, t('st.chapter', { n: st.ch + 1, m: n }) + ' · ' + t('st.bonus', { n: fmtMoney(d.bonus) }))),
+        h('div', { class: 'meter' }, h('i', { style: `width:${Math.round((st.ch / n) * 100)}%` })),
+        h('span', { class: 'small' }, t('story.' + d.id + '.' + Math.min(st.ch, n - 1)))));
     }
     body.appendChild(col);
   }
@@ -916,18 +924,19 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(h('div', { class: 'card sel', 'data-id': 'co-badge' }, h('div', { class: 'row' }, logo(co.logo, col, 20),
       h('div', { class: 'grow' }, h('h4', null, name), h('span', { class: 'small', style: 'color:' + col }, t('title.' + title)),
         h('div', { class: 'small dim' }, TITLES[title + 1] !== undefined ? t('co.nextTitle', { t: t('title.' + (title + 1)), n: TITLES[title + 1] }) : t('co.topTitle'))))));
-    const rv = reviewCard(s);
-    if (rv) body.appendChild(rv);
-    const rc = rivalCard(s, send);
-    if (rc) body.appendChild(rc);
-    if (awardsOpen(s)) body.appendChild(awardCard(s));
-    if (megaOpen(s)) body.appendChild(megaCards(s, send));
+    // Name, colour and logo right under the badge: short, and the megaprojects below would push them far down.
     const inp = h('input', { type: 'text', value: co.name, maxLength: 24, placeholder: t('co.defaultName'), style: 'width:14rem' }) as HTMLInputElement;
     body.appendChild(h('div', { class: 'row', style: 'margin:.5rem 0' }, h('b', null, t('co.name')), inp, btn(t('ui.ok'), () => send({ c: 'company', name: inp.value }), { cls: 'small primary', id: 'co-save' })));
     body.appendChild(h('div', { class: 'row', style: 'margin-bottom:.4rem' }, h('b', null, t('co.color')),
       CO_COLORS.map((c, i) => h('button', { class: 'swatch' + (i === co.color ? ' on' : ''), style: 'background:' + c, title: c, 'data-id': 'co-color-' + i, onclick: () => send({ c: 'company', color: i }) }))));
     body.appendChild(h('div', { class: 'row', style: 'margin-bottom:.6rem' }, h('b', null, t('co.logo')),
       [0, 1, 2, 3].map((i) => h('button', { class: 'tab' + (i === co.logo ? ' on' : ''), 'data-id': 'co-logo-' + i, onclick: () => send({ c: 'company', logo: i }) }, logo(i, col, 8)))));
+    const rv = reviewCard(s);
+    if (rv) body.appendChild(rv);
+    const rc = rivalCard(s, send);
+    if (rc) body.appendChild(rc);
+    if (awardsOpen(s)) body.appendChild(awardCard(s));
+    if (megaOpen(s)) body.appendChild(megaCards(s, send));
     body.appendChild(h('h3', null, t('co.deco')));
     body.appendChild(h('p', { class: 'small dim' }, t('co.decoHelp')));
     const kinds = ['sign', 'plants', 'logo', 'lights'] as const;
@@ -1134,24 +1143,31 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   function challenges(body: HTMLElement, s: SimState) {
     const done = CHALLENGES.filter((c) => s.chal.includes(c.id)).length;
     body.appendChild(h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('mg.tab.chal')), h('span', { class: 'tag' + (done === CHALLENGES.length ? ' good' : '') }, t('ch.count', { n: done, m: CHALLENGES.length }))),
-      h('span', { class: 'small dim' }, t('ch.intro')),
-      chips('ch-view', chalView, [['open', t('ch.open')], ['done', t('ch.done')], ['all', t('ch.all')]], (v) => { chalView = v; ui.renderNow(); })));
-    const list = h('div', { class: 'col' });
-    // Open ones first, the closest to done at the top.
-    const rows = CHALLENGES.map((ch) => ({ ch, p: chalProgress(s, ch), ok: s.chal.includes(ch.id) }))
-      .filter((r) => chalView === 'all' || (chalView === 'done') === r.ok)
-      .sort((a, b) => Number(a.ok) - Number(b.ok) || b.p.cur / b.p.need - a.p.cur / a.p.need);
-    for (const { ch, p, ok } of rows) {
+      h('span', { class: 'small dim' }, t('ch.intro') + (chalView === 'open' ? ' ' + t('ch.nextHint') : '')),
+      chips('ch-view', chalView, [['open', t('ch.open')], ['done', t('ch.done')], ['all', t('ch.all')]], (v) => { chalView = v; chLimit = CH_PAGE; ui.renderNow(); })));
+    const list = h('div', { class: 'list' });
+    // Open: of each series only the next step (and the pinned one), the closest to done at the top.
+    const pick = chalView === 'open' ? chalNext(s) : CHALLENGES.filter((c) => chalView === 'all' || s.chal.includes(c.id));
+    const pinned = CHALLENGES.find((c) => c.id === settings.pin && !s.chal.includes(c.id));
+    if (chalView === 'open' && pinned && !pick.includes(pinned)) pick.push(pinned);
+    const rows = pick.map((ch) => ({ ch, p: chalProgress(s, ch), ok: s.chal.includes(ch.id) }))
+      .sort((a, b) => Number(b.ch.id === settings.pin) - Number(a.ch.id === settings.pin) || Number(a.ok) - Number(b.ok) || b.p.cur / b.p.need - a.p.cur / a.p.need);
+    for (const { ch, p, ok } of rows.slice(0, chLimit)) {
       const num = (n: number) => (ch.id.startsWith('money') ? fmtMoney(n) : fmtNum(n));
-      list.appendChild(h('div', { class: 'card' + (ok ? '' : ' sel'), 'data-id': 'ch-' + ch.id },
-        h('div', { class: 'row spread' }, h('h4', null, (settings.pin === ch.id && !ok ? '📌 ' : '') + t('ch.' + ch.id)), ok ? h('span', { class: 'tag good' }, t('res.done')) : h('span', { class: 'small dim' }, t('car.reward', { n: fmtMoney(ch.reward) }))),
-        h('span', { class: 'small dim' }, t('chd.' + ch.id)),
-        ok ? null : h('div', { class: 'goal' }, h('span', { class: 'led' }), h('span', null, num(p.cur) + ' / ' + num(p.need)),
-          h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(Math.min(1, p.cur / Math.max(1, p.need)) * 100)}%` }))),
-        ok ? null : h('div', { class: 'row right' }, btn(t(settings.pin === ch.id ? 'ch.unpin' : 'ch.pin'), () => { settings.pin = settings.pin === ch.id ? '' : ch.id; saveSettings(); ui.renderNow(); }, { cls: 'small ghost', id: 'pin-' + ch.id }))));
+      const steps = chalSteps(ch.id), step = steps.findIndex((c) => c.id === ch.id) + 1;
+      list.appendChild(h('div', { class: 'item ch-row' + (ok ? ' done' : ''), 'data-id': 'ch-' + ch.id },
+        h('div', { class: 'grow' },
+          h('b', null, (settings.pin === ch.id && !ok ? '📌 ' : '') + t('ch.' + ch.id), steps.length > 1 ? h('span', { class: 'small dim' }, ' · ' + t('ch.step', { n: step, m: steps.length })) : null),
+          h('span', { class: 'small dim' }, t('chd.' + ch.id))),
+        ok ? h('span', { class: 'tag good' }, t('res.done')) : h('div', { class: 'ch-side' },
+          h('span', { class: 'small' }, num(p.cur) + ' / ' + num(p.need)),
+          h('div', { class: 'bar acc' }, h('i', { style: `width:${Math.round(Math.min(1, p.cur / Math.max(1, p.need)) * 100)}%` })),
+          h('span', { class: 'small dim' }, t('car.reward', { n: fmtMoney(ch.reward) }))),
+        ok ? null : btn(t(settings.pin === ch.id ? 'ch.unpin' : 'ch.pin'), () => { settings.pin = settings.pin === ch.id ? '' : ch.id; saveSettings(); ui.renderNow(); }, { cls: 'small ghost', id: 'pin-' + ch.id })));
     }
     if (!rows.length) list.appendChild(h('p', { class: 'dim' }, t(chalView === 'done' ? 'ch.noneDone' : 'ch.noneOpen')));
     body.appendChild(list);
+    if (rows.length > chLimit) body.appendChild(h('div', { class: 'row center' }, btn(t('mg.showMore', { n: rows.length - chLimit }), () => { chLimit += CH_PAGE; ui.renderNow(); }, { cls: 'small', id: 'ch-more' })));
   }
 
   // ------------------------------------------------------------------ team (co-op)

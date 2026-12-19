@@ -134,14 +134,19 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
 }
 
 /** All badges: earned ones in colour, the others dimmed with what to do. */
+/** Which badges the list shows; null until the first look (then: the earned ones, or the open ones while there are none). */
+let bdView: 'have' | 'open' | 'all' | null = null;
 export function openBadges(ui: UI, back: () => void) {
   ui.show({
-    id: 'badges', title: t('bd.title'), icon: 'badge', back, cls: 'menu',
+    id: 'badges', title: t('bd.title'), icon: 'badge', back, cls: 'menu wide-list',
     render: (body) => {
       const have = badgesEarned(), n = BADGES.filter((b) => have[b.id]).length;
+      const view = bdView ?? (n ? 'have' : 'open');
       body.appendChild(h('p', { class: 'dim' }, t('bd.intro', { n, m: BADGES.length })));
+      body.appendChild(h('div', { class: 'seg', 'data-id': 'bd-view' }, ([['have', t('bd.viewHave', { n })], ['open', t('bd.viewOpen', { n: BADGES.length - n })], ['all', t('bd.viewAll')]] as const).map(([v, label]) =>
+        h('button', { class: view === v ? 'on' : '', 'data-id': 'bd-view-' + v, onclick: () => { bdView = v; openBadges(ui, back); } }, label))));
       // Earned ones first, in the order of the list.
-      const order = [...BADGES].sort((a, b) => Number(!!have[b.id]) - Number(!!have[a.id]));
+      const order = [...BADGES].filter((b) => view === 'all' || (view === 'have') === !!have[b.id]).sort((a, b) => Number(!!have[b.id]) - Number(!!have[a.id]));
       body.appendChild(h('div', { class: 'badges' }, order.map((b) => h('div', { class: 'badge-card' + (have[b.id] ? ' on' : ''), 'data-id': 'bd-' + b.id },
         h('span', { class: 'bd-icon' }, b.icon), h('div', null, h('b', null, t('bd.' + b.id)), h('div', { class: 'small dim' }, t('bdd.' + b.id)))))));
       body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' })));

@@ -6,6 +6,13 @@ Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entschei
 Heute: Spielstand-Format 32, Koop-Protokoll 60. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
+## 9
+
+- **9.0:** Übersichtlichere Listen: Herausforderungen zeigen pro Reihe nur die nächste Stufe (39 statt 110
+  Einträge), Szenarien stehen in kompakten Zeilen, Abzeichen haben einen Filter, die Geschichten sind
+  geordnet, und im Reiter «Firma» stehen Name, Farbe und Logo oben. Auf dem Handy statt 39 nur noch 2,5
+  Bildschirme bei den Herausforderungen.
+
 ## 8
 
 - **8.9:** 50 Kunden-Geschichten (zwei erstmals für die Stufen 13 und 14), 72 Entscheidungskarten, 57

@@ -122,6 +122,27 @@ export const CHALLENGES: Challenge[] = [
   { id: 'gpu300', need: 300, reward: 1100000 },
 ];
 
+/** The series a challenge belongs to: its id without the number at the end (stories3, stories8 … stories50 are one). */
+export const chalSeries = (id: string) => id.replace(/\d+[a-z]*$/, '');
+
+/** The steps of a challenge's series, the smallest goal first. */
+export function chalSteps(id: string): Challenge[] {
+  const k = chalSeries(id);
+  return CHALLENGES.filter((c) => chalSeries(c.id) === k).sort((a, b) => a.need - b.need);
+}
+
+/** The open challenges worth showing: of each series only the next step not done yet. */
+export function chalNext(s: SimState): Challenge[] {
+  const seen = new Set<string>(), out: Challenge[] = [];
+  for (const c of [...CHALLENGES].sort((a, b) => a.need - b.need)) {
+    const k = chalSeries(c.id);
+    if (seen.has(k) || s.chal.includes(c.id)) continue;
+    seen.add(k);
+    out.push(c);
+  }
+  return out;
+}
+
 /** Weather simulations finished: counted from the reviews (every finished contract leaves one). */
 const weatherDone = (s: SimState) => s.stats.weather ?? 0;
 

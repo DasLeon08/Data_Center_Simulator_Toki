@@ -153,26 +153,27 @@ let scView: 'all' | 'open' | 'won' = 'all';
 function openScenarios(ui: UI) {
   const back = () => openMainMenu(ui);
   ui.show({
-    id: 'scenarios', title: t('menu.scenarios'), icon: 'medal', sticky: true, cls: 'menu', back,
+    id: 'scenarios', title: t('menu.scenarios'), icon: 'medal', sticky: true, cls: 'menu wide-list', back,
     render: (body) => {
       const best = scenarioBest();
       const won = SCENARIOS.filter((d) => best[d.id]).length;
       body.appendChild(h('p', { class: 'dim' }, t('sc.intro')));
       body.appendChild(h('div', { class: 'row spread' }, seg(scView, [['all', t('sc.viewAll')], ['open', t('sc.viewOpen')], ['won', t('sc.viewWon')]], (v) => { scView = v; openScenarios(ui); }), h('span', { class: 'tag' + (won === SCENARIOS.length ? ' good' : '') }, t('sc.wonCount', { n: won, m: SCENARIOS.length }))));
-      const list = h('div', { class: 'cards' });
+      // One compact row each: name, goal with deadline and capital, the story in a line or two, and the start button.
+      const list = h('div', { class: 'list' });
       for (const d of SCENARIOS) {
         const b = best[d.id];
         if ((scView === 'open' && b) || (scView === 'won' && !b)) continue;
-        list.appendChild(h('div', { class: 'card' + (b ? ' sel' : ''), 'data-id': 'sc-' + d.id },
-          h('div', { class: 'row spread' }, h('h4', null, t('sc.name.' + d.id)), b ? h('span', { class: 'tag good' }, '✓ ' + fmtGameDur(b)) : null),
-          h('span', { class: 'small' }, t('sc.d.' + d.id)),
-          h('div', { class: 'kv' }, h('span', null, t('sc.goal')), h('span', null, t('sc.goal.' + d.id, { n: MONEY_GOAL.has(d.id) ? fmtMoney(d.need) : fmtNum(d.need) })),
-            h('span', null, t('sc.time')), h('span', null, t('sc.days', { n: d.days })), h('span', null, t('menu.capital')), h('span', null, fmtMoney(d.capital))),
-          h('div', { class: 'row right' }, btn([icon('play'), t('menu.start')], () => {
+        list.appendChild(h('div', { class: 'item sc-row' + (b ? ' won' : ''), 'data-id': 'sc-' + d.id },
+          h('div', { class: 'grow' },
+            h('b', null, t('sc.name.' + d.id), b ? h('span', { class: 'tag good' }, '✓ ' + fmtGameDur(b)) : null),
+            h('span', { class: 'small' }, t('sc.line', { goal: t('sc.goal.' + d.id, { n: MONEY_GOAL.has(d.id) ? fmtMoney(d.need) : fmtNum(d.need) }), days: t('sc.days', { n: d.days }), cap: fmtMoney(d.capital) })),
+            h('span', { class: 'small dim' }, t('sc.d.' + d.id))),
+          btn([icon('play'), t('menu.start')], () => {
             const free = listSlots().findIndex((x) => !x);
             if (free < 0) { openSlots(ui, t('menu.noFreeSlot')); return; }
             ui.game.app.newGame(free, { mode: 'endless', scenario: d.id }, t('sc.name.' + d.id));
-          }, { cls: 'good small', id: 'sc-start-' + d.id }))));
+          }, { cls: 'good small', id: 'sc-start-' + d.id })));
       }
       body.appendChild(list);
       body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' })));
