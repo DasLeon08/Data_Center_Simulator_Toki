@@ -196,7 +196,7 @@ export class Tutorial implements TutorialApi {
       id: 'tutdone', title: t('tut.done.title'), icon: 'check', sticky: true,
       render: (body) => {
         body.appendChild(h('p', null, t('tut.done.text')));
-        body.appendChild(h('ul', { class: 'small' }, ['a', 'b', 'c', 'd'].map((k) => h('li', null, t('tut.done.' + k)))));
+        body.appendChild(h('ul', { class: 'small' }, ['a', 'b', 'c', 'd', 'e'].map((k) => h('li', null, t('tut.done.' + k)))));
         body.appendChild(h('div', { class: 'row right' }, btn(t(this.canReturn() ? 'tut.done.career' : 'tut.done.menu'), () => this.end(), { cls: 'big primary', id: 'tut-end' })));
       },
     });

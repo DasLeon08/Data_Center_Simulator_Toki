@@ -6,8 +6,12 @@ import { h } from '../dom';
 import { t } from '../i18n';
 
 const career = (s: SimState) => s.mode === 'career';
-const stageAt = (s: SimState, n: number) => s.mode === 'endless' || (career(s) && s.stage >= n);
-const research = (s: SimState, id: string) => s.research.done.includes(id) || s.mode === 'endless' || (career(s) && (RESEARCH_BY_ID[id]?.stage ?? 99) <= s.stage);
+/** A calm endless game opens the handbook like the game: early entries at once, the rest with the calm steps. */
+const calmEndless = (s: SimState) => s.mode === 'endless' && !!s.calm;
+const stageAt = (s: SimState, n: number) => (s.mode === 'endless' && (!s.calm || n <= 2 || calmOpen(s, n <= 6 ? 'events' : 'late'))) || (career(s) && s.stage >= n);
+const research = (s: SimState, id: string) => s.research.done.includes(id) || (s.mode === 'endless' && !s.calm) || (career(s) && (RESEARCH_BY_ID[id]?.stage ?? 99) <= s.stage);
+/** Far sites and the special rooms: in a calm endless game with the last step. */
+const lateOk = (s: SimState) => !calmEndless(s) || calmOpen(s, 'late');
 const notTutorial = (s: SimState) => s.mode !== 'tutorial';
 
 /** Entries in the order of a growing data center; `open` says when an entry becomes interesting. */
@@ -21,6 +25,8 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'network', open: () => true },
   { id: 'research', open: () => true },
   { id: 'speed', open: (s) => s.mode !== 'tutorial' },
+  { id: 'log', open: (s) => s.mode !== 'tutorial' },
+  { id: 'calm', open: (s) => s.mode === 'endless' && !!s.calm },
   { id: 'decisions', open: (s) => decisionsOpen(s) },
   { id: 'award', open: (s) => awardsOpen(s) },
   { id: 'mega', open: (s) => megaOpen(s) && s.rate >= 2000 },
@@ -40,21 +46,21 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'stories', open: (s) => notTutorial(s) && STORIES.some((d) => storyOpen(s, d)) },
   { id: 'fair', open: (s) => stageAt(s, C.FAIR_STAGE) },
   { id: 'energy', open: (s) => research(s, 'energy') },
-  { id: 'office', open: (s) => roomUnlocked(s, 'office') },
+  { id: 'office', open: (s) => lateOk(s) && roomUnlocked(s, 'office') },
   { id: 'events', open: (s) => (s.mode === 'endless' ? calmOpen(s, 'events') : stageAt(s, C.EVENT_STAGE)) },
   { id: 'spot', open: (s) => spotOpen(s) },
   { id: 'tenders', open: (s) => (s.mode === 'endless' ? calmOpen(s, 'events') : stageAt(s, C.TENDER_STAGE)) },
   { id: 'plant', open: (s) => stageAt(s, C.PLANT_STAGE) },
   { id: 'security', open: (s) => stageAt(s, 8) },
-  { id: 'sites', open: (s) => REMOTE.some((r) => roomUnlocked(s, r as never)) },
+  { id: 'sites', open: (s) => lateOk(s) && REMOTE.some((r) => roomUnlocked(s, r as never)) },
   { id: 'ai', open: (s) => research(s, 'gpu') },
   { id: 'gpucloud', open: (s) => research(s, 'gpu') },
   { id: 'robots', open: (s) => research(s, 'robots') },
   { id: 'challenges', open: (s) => challengesOpen(s) },
   { id: 'airack', open: (s) => research(s, 'liquid') },
   { id: 'quantum', open: (s) => research(s, 'quantum') },
-  { id: 'water', open: (s) => roomUnlocked(s, 'see') },
-  { id: 'campus', open: (s) => roomUnlocked(s, 'campus') },
+  { id: 'water', open: (s) => lateOk(s) && roomUnlocked(s, 'see') },
+  { id: 'campus', open: (s) => lateOk(s) && roomUnlocked(s, 'campus') },
   { id: 'map', open: (s) => SITE_IDS.filter((id) => siteOwned(s, id)).length > 1 },
 ];
 

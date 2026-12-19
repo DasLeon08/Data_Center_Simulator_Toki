@@ -317,6 +317,24 @@ export class Hud {
       left = sc.done ? t('sc.reached') : sc.failed ? t('sc.over') : t('sc.left', { t: fmtGameDur(sc.until - s.time) });
       sig = settings.lang + sc.id + JSON.stringify(rows) + left;
     }
+    // A new endless game: three first steps until the first customer pays, then the box goes away.
+    if (!rows.length && !sc && s.mode === 'endless' && !s.sandbox && (s.stats.earned ?? 0) <= 0) {
+      const any = (f: (v: SimState['servers'][string]) => boolean) => Object.values(s.servers).some(f);
+      const first = [
+        { text: t('fs.accept'), done: Object.keys(s.contracts).length > 0 },
+        { text: t('fs.build'), done: any((v) => v.loc.t === 'rack') },
+        { text: t('fs.assign'), done: Object.values(s.contracts).some((c) => c.up) },
+      ];
+      const fsig = settings.lang + 'fs' + first.map((r) => +r.done).join('');
+      if (fsig !== this.goalSig) {
+        this.goalSig = fsig;
+        clear(this.careerEl);
+        this.careerEl.appendChild(h('div', { class: 'goal-box', 'data-id': 'first-steps' }, h('h4', null, icon('career'), t('fs.title')),
+          first.map((r) => h('div', { class: 'goal' + (r.done ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, r.text))),
+          h('div', { class: 'reward' }, t('fs.help'))));
+      }
+      return;
+    }
     // A pinned challenge, when nothing else is shown here.
     const pin = !rows.length && !sc && settings.pin && challengesOpen(s) && !s.chal.includes(settings.pin) ? CHALLENGES.find((c) => c.id === settings.pin) : undefined;
     let pinRow: { text: string; n: string; p: number } | null = null;

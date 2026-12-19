@@ -74,6 +74,7 @@ Version 7.5 ist eine Qualitätsrunde: aufgeräumte Handy-Ansicht, sieben Fehlerk
 Ab Version 7.6 startet der Endlos-Modus ruhig: die Nebensysteme kommen nach und nach dazu (abschaltbar mit «Alles sofort»).
 Ab Version 7.7 zahlt die GPU-Vermietung so gut wie andere Dienste, und alle Szenarien sind mit dem Test-Bot geprüft.
 Ab Version 7.8 springen deutlich weniger Meldungen auf; Routine geht ins Protokoll.
+Ab Version 7.9 zeigt ein neues Endlos-Spiel «Erste Schritte», und das Lexikon wächst mit dem Spiel.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
