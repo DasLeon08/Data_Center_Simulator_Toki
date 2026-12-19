@@ -36,6 +36,16 @@ export const SCENARIOS: ScenarioDef[] = [
   { id: 'pue', capital: 60000, diff: 1, days: 6, research: ['cool2', 'contain', 'eff', 'psuR'], need: 4 },
   // GPU cloud: rent out graphics cards to many customers at once.
   { id: 'gpucloud', capital: 220000, diff: 2, days: 5, research: ['cpu12', 'ram32', 'platform2', 'dual', 'chassis4u', 'pdu2', 'cool2', 'gpu'], need: 4, focus: 'gpu' },
+  // Streaming festival: many streams at once; the uplink is the bottleneck.
+  { id: 'stream', capital: 90000, diff: 1, days: 4, research: ['net10', 'cpu12', 'ram32', 'platform2'], need: 10, focus: 'stream' },
+  // Mail provider: many small mail customers at once.
+  { id: 'mail', capital: 70000, diff: 1, days: 5, research: ['raid5', 'cpu12'], need: 12, focus: 'mail' },
+  // Game server weekend: game servers at once, with more faults.
+  { id: 'game', capital: 110000, diff: 2, days: 4, research: ['cpu12', 'ram32', 'net10'], need: 10, focus: 'game' },
+  // Database specialist: fast disks and many database customers.
+  { id: 'db', capital: 120000, diff: 1, days: 4, research: ['ssd', 'raid5', 'ram32', 'cpu12'], need: 8, focus: 'db' },
+  // Revenue hunt: income since the start.
+  { id: 'revenue', capital: 150000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'platform2'], need: 100_000 },
 ];
 /** Customers the frugal scenario needs while its green days count. */
 export const PUE_CUST = 8;
@@ -44,6 +54,9 @@ export const HEAT_CLEAN = 3;
 /** Customers served the green scenario needs. */
 export const GREEN_CUST = 20;
 export const SCENARIO_BY_ID: Record<string, ScenarioDef> = Object.fromEntries(SCENARIOS.map((x) => [x.id, x]));
+
+/** Scenarios whose goal is an amount of money. */
+export const MONEY_GOAL = new Set(['revenue']);
 
 /** The scenario's progress toward its goal right now. */
 export function scenarioProgress(s: SimState): { cur: number; need: number; done: boolean } | null {
@@ -60,7 +73,8 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     case 'heat': cur = s.time - s.stats.cleanAt >= HEAT_CLEAN * C.DAY ? serving.length : 0; break;
     case 'cities': cur = SITE_IDS.filter((id) => Object.values(s.servers).some((v) => v.pw === 'on' && v.loc.t === 'rack' && siteOf(s, v.id) === id)).length; break;
     case 'storage': cur = Math.floor(servedTb(s, serving.filter((c) => c.req.svc === 'storage' || c.req.svc === 'backup'))); break;
-    case 'bank': case 'weather': cur = serving.filter((c) => c.req.svc === d.id).length; break;
+    case 'bank': case 'weather': case 'stream': case 'mail': case 'game': case 'db': cur = serving.filter((c) => c.req.svc === d.id).length; break;
+    case 'revenue': cur = Math.floor(s.stats.earned); break;
     case 'gpucloud': cur = serving.filter((c) => c.req.svc === 'gpu').length; break;
     // Green-label days in a row, counted only while enough customers are served.
     case 'pue': cur = serving.length >= PUE_CUST ? s.stats.greenRun : 0; break;

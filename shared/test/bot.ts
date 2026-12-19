@@ -2,7 +2,7 @@
 // it accepts offers, orders the reference build, assembles, racks, cables and configures servers,
 // repairs what breaks and expands when it runs out of space. It is competent but not clever.
 import {
-  C, COOL_LEVELS, FIX, PARTS, PDU_LEVELS, RACK, RESEARCH, ROOM, ROOMS, STAGES, LAST_STAGE, UPLINK_LEVELS, UPS_LEVELS,
+  C, COOL_LEVELS, SCENARIO_BY_ID, FIX, PARTS, PDU_LEVELS, RACK, RESEARCH, ROOM, ROOMS, STAGES, LAST_STAGE, UPLINK_LEVELS, UPS_LEVELS,
   goalProgress, maxLoan, osSupports, partOf, postCheck, rackDef, referenceBuild, specs, unitsOf, unmet,
   type Cmd, type Contract, type RefBuild, type Server, type Sim, type SimState,
 } from '../src/index';
@@ -399,7 +399,9 @@ export class Bot {
     const offers = Object.values(s.offers).filter((o) => !o.req.gpus).map((o) => ({ o, b: this.buildFor(o.req) })).filter((x) => x.b && x.o.exp > s.time + 30 && (idle(x.o) || this.findPlace(unitsOf(x.b.case), x.b.nic, this.watts(x.b), x.o.traffic, true)));
     // What pays best for its price comes first, unless the stage asks for something specific.
     const goals = s.mode === 'career' && s.stage <= LAST_STAGE ? STAGES[s.stage - 1].goals.filter((g) => !goalProgress(s, g).done).map((g) => g.k) : [];
-    const want = (o: SimState['offers'][string]) => (goals.includes('tb') ? (o.req.tb ?? 0) / 20 : 0) + (goals.includes('sla') && o.sla >= 0.999 ? 5 : 0);
+    // A scenario with a service of its own: those customers first.
+    const focus = s.scenario ? SCENARIO_BY_ID[s.scenario.id]?.focus : undefined;
+    const want = (o: SimState['offers'][string]) => (goals.includes('tb') ? (o.req.tb ?? 0) / 20 : 0) + (goals.includes('sla') && o.sla >= 0.999 ? 5 : 0) + (focus && o.req.svc === focus ? 5 : 0);
     offers.sort((a, b) => want(b.o) + b.o.pay / b.b!.price - (want(a.o) + a.o.pay / a.b!.price));
     const best = offers[0];
     if (!best) return;

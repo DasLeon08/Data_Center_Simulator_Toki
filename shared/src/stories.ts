@@ -17,6 +17,11 @@ export const STORIES: StoryDef[] = [
   { id: 'meteo', cust: 'Meteo Alpin', stage: 8, bonus: 40000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'storage', tier: 3 }, { svc: 'weather', tier: 3 }, { svc: 'weather', tier: 5 }] },
   { id: 'fintech', cust: 'Zahlwerk Fintech', stage: 9, bonus: 55000, chapters: [{ svc: 'web', tier: 3 }, { svc: 'db', tier: 3, sla: 0.999 }, { svc: 'bank', tier: 4 }, { svc: 'bank', tier: 5, sla: 0.9999 }] },
   { id: 'museum', cust: 'Landesmuseum', stage: 6, bonus: 22000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'storage', tier: 3 }, { svc: 'backup', tier: 4 }, { svc: 'storage', tier: 5, sla: 0.999 }] },
+  { id: 'hotel', cust: 'Hotel Alpenblick', stage: 3, bonus: 8000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'mail', tier: 1 }, { svc: 'db', tier: 2 }, { svc: 'web', tier: 3, sla: 0.999 }] },
+  { id: 'esport', cust: 'Team Gipfelsturm', stage: 5, bonus: 16000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'game', tier: 3 }, { svc: 'stream', tier: 3 }, { svc: 'game', tier: 4, sla: 0.999 }] },
+  { id: 'logistik', cust: 'Paketblitz Logistik', stage: 6, bonus: 24000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 3 }, { svc: 'db', tier: 4, sla: 0.999 }, { svc: 'backup', tier: 4 }] },
+  { id: 'hochschule', cust: 'Hochschule Seetal', stage: 7, bonus: 30000, chapters: [{ svc: 'mail', tier: 2 }, { svc: 'storage', tier: 3 }, { svc: 'gpu', tier: 3 }, { svc: 'gpu', tier: 4 }] },
+  { id: 'versicherung', cust: 'Bergland Versicherung', stage: 9, bonus: 50000, chapters: [{ svc: 'mail', tier: 2 }, { svc: 'db', tier: 3, sla: 0.999 }, { svc: 'backup', tier: 4 }, { svc: 'db', tier: 5, sla: 0.9999 }] },
 ];
 export const STORY_BY_ID: Record<string, StoryDef> = Object.fromEntries(STORIES.map((x) => [x.id, x]));
 

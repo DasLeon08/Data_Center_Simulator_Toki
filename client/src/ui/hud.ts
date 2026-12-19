@@ -1,5 +1,5 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, totalLoad, upsRuntime, uplinkMbps, type SimState, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, totalLoad, upsRuntime, uplinkMbps, type SimState, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { btn, clear, fmtClock, fmtDur, fmtGameDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import type { Game } from '../game';
@@ -311,7 +311,8 @@ export class Hud {
     let left = '';
     if (sc && sp) {
       const def = SCENARIO_BY_ID[sc.id];
-      rows.push({ text: t('sc.goal.' + sc.id, { n: fmtNum(def.need) }), n: fmtNum(sp.cur) + ' / ' + fmtNum(sp.need), done: sc.done, p: sc.done ? 1 : Math.max(0, Math.min(1, sp.cur / Math.max(1, sp.need))) });
+      const f = MONEY_GOAL.has(sc.id) ? fmtMoney : fmtNum;
+      rows.push({ text: t('sc.goal.' + sc.id, { n: f(def.need) }), n: f(sp.cur) + ' / ' + f(sp.need), done: sc.done, p: sc.done ? 1 : Math.max(0, Math.min(1, sp.cur / Math.max(1, sp.need))) });
       left = sc.done ? t('sc.reached') : sc.failed ? t('sc.over') : t('sc.left', { t: fmtGameDur(sc.until - s.time) });
       sig = settings.lang + sc.id + JSON.stringify(rows) + left;
     }

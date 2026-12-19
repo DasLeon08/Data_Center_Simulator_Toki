@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "6.2",
-  "update_title": "Mehr Aufträge, Anstürme und Karten",
+  "version": "6.3",
+  "update_title": "Mehr Szenarien und Geschichten",
   "notes": [
-    "Sechs neue Arten von Tagesaufträgen",
-    "Acht neue Anstürme, auch für Bank, Wetter, GPU und Mail",
-    "Acht neue Entscheidungskarten, z. B. Fernwärme und Förderprogramm"
+    "Fünf neue Szenarien, z. B. Streaming-Festival und Umsatz-Jagd",
+    "Fünf neue Kunden-Geschichten",
+    "Zehn neue Herausforderungen"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

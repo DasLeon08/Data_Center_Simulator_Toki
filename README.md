@@ -58,6 +58,7 @@ Ab Version 5.9 gibt es zehn Szenarien, 18 Entscheidungs-Karten und zehn Kunden-A
 Ab Version 6.0 gibt es zehn Kunden-Geschichten, 30 Herausforderungen und sechs Megaprojekte.
 Ab Version 6.1 gibt es 12 weitere Hardware-Teile, 25 Abzeichen und mehr Abwechslung bei Kunden, Konkurrenz und Bewertungen.
 Ab Version 6.2 gibt es 15 Arten von Tagesaufträgen, 18 Anstürme (jeder Dienst hat einen) und 26 Entscheidungskarten.
+Ab Version 6.3 gibt es 15 Szenarien, 15 Kunden-Geschichten und 40 Herausforderungen.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

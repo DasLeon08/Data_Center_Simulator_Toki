@@ -1,7 +1,7 @@
 // Title screen, save slots, co-op, new game, pause menu and settings.
-import { SCENARIOS, SaveError, type NewGameOpts } from '@dcs/shared';
+import { MONEY_GOAL, SCENARIOS, SaveError, type NewGameOpts } from '@dcs/shared';
 import { audio } from '../audio';
-import { btn, fmtDur, fmtGameDur, fmtMoney, h } from '../dom';
+import { btn, fmtDur, fmtGameDur, fmtMoney, fmtNum, h } from '../dom';
 import { BADGES, badgesEarned, openBadges } from '../badges';
 import { toki } from '../toki';
 import { openGallery, openShare } from './share';
@@ -159,7 +159,7 @@ function openScenarios(ui: UI) {
         list.appendChild(h('div', { class: 'card' + (b ? ' sel' : ''), 'data-id': 'sc-' + d.id },
           h('div', { class: 'row spread' }, h('h4', null, t('sc.name.' + d.id)), b ? h('span', { class: 'tag good' }, '✓ ' + fmtGameDur(b)) : null),
           h('span', { class: 'small' }, t('sc.d.' + d.id)),
-          h('div', { class: 'kv' }, h('span', null, t('sc.goal')), h('span', null, t('sc.goal.' + d.id, { n: d.need })),
+          h('div', { class: 'kv' }, h('span', null, t('sc.goal')), h('span', null, t('sc.goal.' + d.id, { n: MONEY_GOAL.has(d.id) ? fmtMoney(d.need) : fmtNum(d.need) })),
             h('span', null, t('sc.time')), h('span', null, t('sc.days', { n: d.days })), h('span', null, t('menu.capital')), h('span', null, fmtMoney(d.capital))),
           h('div', { class: 'row right' }, btn([icon('play'), t('menu.start')], () => {
             const free = listSlots().findIndex((x) => !x);

@@ -38,6 +38,16 @@ export const CHALLENGES: Challenge[] = [
   { id: 'gold3', need: 3, reward: 200000 },
   { id: 'reviews50', need: 50, reward: 120000 },
   { id: 'mega3', need: 3, reward: 500000 },
+  { id: 'stories15', need: 15, reward: 500000 },
+  { id: 'goodrev100', need: 100, reward: 200000 },
+  { id: 'rush15', need: 15, reward: 150000 },
+  { id: 'tenders15', need: 15, reward: 250000 },
+  { id: 'daily30', need: 30, reward: 250000 },
+  { id: 'quantum25', need: 25, reward: 400000 },
+  { id: 'jobs40', need: 40, reward: 300000 },
+  { id: 'streams20', need: 20, reward: 180000 },
+  { id: 'robot250', need: 250, reward: 150000 },
+  { id: 'takeover2', need: 2, reward: 400000 },
 ];
 
 /** Weather simulations finished: counted from the reviews (every finished contract leaves one). */
@@ -101,6 +111,16 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
     case 'gold3': cur = (s.awards ?? []).filter((a) => a.k === 'season' && a.medal === 3).length; break;
     case 'reviews50': cur = s.revN ?? 0; break;
     case 'mega3': cur = Object.values(s.mega ?? {}).filter((m) => m.stage >= 3).length; break;
+    case 'stories15': cur = s.stats.stories ?? 0; break;
+    case 'goodrev100': cur = s.stats.goodRev ?? 0; break;
+    case 'rush15': cur = s.stats.rushes ?? 0; break;
+    case 'tenders15': cur = s.stats.tenders ?? 0; break;
+    case 'daily30': cur = s.stats.dailies ?? 0; break;
+    case 'quantum25': cur = s.stats.qjobs ?? 0; break;
+    case 'jobs40': cur = s.stats.jobs ?? 0; break;
+    case 'streams20': cur = serving.filter((c) => c.req.svc === 'stream').length; break;
+    case 'robot250': cur = s.stats.rswaps ?? 0; break;
+    case 'takeover2': cur = s.subs?.length ?? 0; break;
   }
   return { cur: Math.max(0, Math.min(cur, ch.need)), need: ch.need, done: cur >= ch.need };
 }
