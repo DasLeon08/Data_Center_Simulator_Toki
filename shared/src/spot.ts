@@ -1,11 +1,12 @@
 // The spot market: idle cores and graphics cards are rented out by the hour at a price that moves during the day.
 import { serverDraw, specs } from './build';
+import { calmOpen } from './calm';
 import { C } from './catalog';
 import type { Req, Server, SimState } from './types';
 
 /** The spot market is open in endless mode and in the career from stage 6. */
 export function spotOpen(s: SimState): boolean {
-  return s.mode === 'endless' || (s.mode === 'career' && s.stage >= C.SPOT_STAGE);
+  return (s.mode === 'endless' && calmOpen(s, 'late')) || (s.mode === 'career' && s.stage >= C.SPOT_STAGE);
 }
 
 /** Where the price tends to at a time of day: cheap at night, dear in the afternoon. */

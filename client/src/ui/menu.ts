@@ -125,6 +125,7 @@ function openNewGame(ui: UI, slot: number, mode: 'career' | 'endless', back: () 
   let diff = 2;
   let capital = 20000;
   let sandbox = false;
+  let calm = true;
   ui.show({
     id: 'newgame', title: t(mode === 'career' ? 'menu.newCareer' : 'menu.newEndless'), icon: mode === 'career' ? 'career' : 'build', sticky: true, cls: 'menu', back,
     render: (body) => {
@@ -135,8 +136,9 @@ function openNewGame(ui: UI, slot: number, mode: 'career' | 'endless', back: () 
         sandbox ? null : h('div', { class: 'field' }, h('label', null, t('menu.diff')), seg(diff, (mode === 'endless' ? [0, 1, 2, 3] : [1, 2, 3]).map((d) => [d, t('menu.diff.' + d)] as [number, string]), (v) => { diff = v; ui.renderNow(); }), h('span', { class: 'small dim' }, t('menu.diffd.' + diff))),
         mode === 'endless' ? h('div', { class: 'field' }, h('label', null, t('menu.kind')), seg(sandbox ? 1 : 0, [[0, t('menu.kindNormal')], [1, t('menu.kindSandbox')]], (v) => { sandbox = v === 1; ui.renderNow(); }), h('span', { class: 'small dim' }, t(sandbox ? 'menu.sandboxd' : 'menu.normald'))) : null,
         mode === 'endless' && !sandbox ? h('div', { class: 'field' }, h('label', null, t('menu.capital')), seg(capital, [[5000, '5’000'], [20000, '20’000'], [100000, '100’000'], [1000000, '1 Mio.']], (v) => { capital = v; ui.renderNow(); })) : null,
+        mode === 'endless' && !sandbox ? h('div', { class: 'field' }, h('label', null, t('menu.calm')), seg(calm ? 1 : 0, [[1, t('menu.calmOn')], [0, t('menu.calmOff')]], (v) => { calm = v === 1; ui.renderNow(); }), h('span', { class: 'small dim' }, t(calm ? 'menu.calmd' : 'menu.calmOffd'))) : null,
         h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }), btn([icon('play'), t('menu.start')], () => {
-          const opts: NewGameOpts = mode === 'career' ? { mode, diff } : sandbox ? { mode, sandbox: true } : { mode, diff, capital };
+          const opts: NewGameOpts = mode === 'career' ? { mode, diff } : sandbox ? { mode, sandbox: true } : { mode, diff, capital, calm };
           ui.game.app.newGame(slot, opts, name.trim() || t('menu.dcName', { n: slot + 1 }));
           if (!settings.tutorialSeen) ui.game.tutorial?.offer();
         }, { cls: 'good', id: 'start' })),

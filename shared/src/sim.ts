@@ -10,6 +10,7 @@ import { MEGA_BY_ID, MEGA_STAGES, SUPER_TRAIN, megaOpen, megaPay, megaRes, megaS
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
 import { DONATE_JOBS, DONATE_TIME, LOYALTY_PAY, LOYALTY_TIME, PLEDGE_KWH, PLEDGE_TIME, RCONF_RES, RCONF_TIME, TOUR_JOBS, TOUR_TIME, BONUS_MUL, BONUS_TIME, CYCLING_PAY, CYCLING_TIME, MENTOR_JOBS, MENTOR_TIME, TRIP_RES, TRIP_TIME, WEATHER_KWH, WEATHER_TIME, APPRENTICE_JOBS, APPRENTICE_TIME, AUDIT_KWH, AUDIT_TIME, CERT_PAY, CERT_TIME, EXPO_PAY, EXPO_TIME, OPEN_RES, OPEN_TIME, PATENT_REP, COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyOpen } from './stories';
+import { calmAdvance, calmOpen } from './calm';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
@@ -124,6 +125,8 @@ export function newGame(o: NewGameOpts): SimState {
     for (let i = 0; i < 2; i++) { const id = 'o' + s.nid++; s.offers[id] = makeOffer(s, id, { svc: 'web', tier: 1 }); }
   }
   if (o.mode === 'endless' && (o.scenario || o.sandbox)) applyStart(s, o.scenario, o.sandbox);
+  // A normal endless game starts calm unless the player asked for everything at once.
+  else if (o.mode === 'endless' && o.calm !== false) { s.calm = true; s.calmLvl = 0; }
   return s;
 }
 
@@ -1525,7 +1528,7 @@ export class Sim {
     this.stepRestock();
     this.stepDecisions();
     this.stepRival();
-    if (this.tick % 8 === 0) this.stepProgress();
+    if (this.tick % 8 === 0) { this.stepProgress(); calmAdvance(s); }
     this.record();
     const day = Math.floor(s.time / C.DAY);
     if (day > s.ledger.day) {
@@ -2720,7 +2723,7 @@ export class Sim {
     // Rushes: announced a day ahead, a toast when they start and a summary when they end.
     if (s.time >= s.nextEvent) {
       s.nextEvent = s.time + Math.round((2 + rnd(s)) * C.DAY);
-      if (!career || s.stage >= C.EVENT_STAGE) {
+      if (career ? s.stage >= C.EVENT_STAGE : calmOpen(s, 'events')) {
         const e = makeEvent(s, this.nid('e'));
         if (e) { s.events.push(e); this.toast('t.rushAnnounced', 'info', { k: e.k, t: Math.round((e.at - s.time) / 60) }); }
       }
@@ -2756,7 +2759,7 @@ export class Sim {
     // Tenders: one now and then; open for a day; once accepted, a bonus if all servers run in time.
     if (s.time >= s.nextTender) {
       s.nextTender = s.time + Math.round((2.5 + rnd(s) * 1.5) * C.DAY);
-      if ((!career || s.stage >= C.TENDER_STAGE) && !Object.values(s.tenders).some((x) => !x.contracts)) {
+      if ((career ? s.stage >= C.TENDER_STAGE : calmOpen(s, 'events')) && !Object.values(s.tenders).some((x) => !x.contracts)) {
         const tn = makeTender(s, this.nid('n'));
         if (tn) { s.tenders[tn.id] = tn; this.toast('t.tenderNew', 'info', { c: tn.cust, n: tn.n }); this.sfx('offer'); }
       }

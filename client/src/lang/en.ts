@@ -2424,4 +2424,9 @@ export const en: Record<string, string> = {
   'ev.dl.mega': '{k}: stage {n} done',
   'ev.dl.research': 'Research {r} done',
   'rs.set': 'Set amounts',
+  'menu.calm': 'Start',
+  'menu.calmOn': 'Calm',
+  'menu.calmOff': 'Everything at once',
+  'menu.calmd': 'Daily tasks, stories, rushes, decision cards, the rival and challenges join step by step as your data center grows – after a few game days at the latest.',
+  'menu.calmOffd': 'All side systems run from the first minute – for players who know the game already.',
 };

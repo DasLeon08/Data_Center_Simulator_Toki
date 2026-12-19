@@ -1,5 +1,6 @@
 // Customer stories: regular customers who grow with the data center, chapter by chapter.
 // Each chapter is a contract offer; finishing it within its SLA opens the next one, the last pays a bonus.
+import { calmOpen } from './calm';
 import { servicesUnlocked } from './career';
 import type { CustSvc, SimState } from './types';
 
@@ -41,7 +42,7 @@ export const STORIES: StoryDef[] = [
 export const STORY_BY_ID: Record<string, StoryDef> = Object.fromEntries(STORIES.map((x) => [x.id, x]));
 
 /** A story can start in endless mode, and in the career from its stage. */
-export const storyOpen = (s: SimState, d: StoryDef) => s.mode === 'endless' || (s.mode === 'career' && s.stage >= d.stage);
+export const storyOpen = (s: SimState, d: StoryDef) => (s.mode === 'endless' && calmOpen(s, 'stories')) || (s.mode === 'career' && s.stage >= d.stage);
 
 /** Can the next chapter be offered now: its service is something customers already ask for? */
 export const chapterReady = (s: SimState, d: StoryDef, ch: number) => !!d.chapters[ch] && servicesUnlocked(s).includes(d.chapters[ch].svc);

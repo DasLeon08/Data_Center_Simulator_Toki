@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "7.5",
-  "update_title": "Qualitätsrunde",
+  "version": "7.6",
+  "update_title": "Ruhiger Start",
   "notes": [
-    "Aufgeräumte Ansicht auf kleinen Handys",
-    "Tagesauftrag «Ökostrom-Anteil» endlich lösbar, weitere Fehler behoben",
-    "Drei Szenarien nachgestellt"
+    "Endlos-Modus startet ruhig: neue Systeme kommen nach und nach",
+    "Jedes neue System wird angekündigt und erklärt",
+    "Wer will, wählt «Alles sofort»"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

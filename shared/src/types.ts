@@ -582,6 +582,9 @@ export interface SimState {
   rep: number;
   stage: number;
   stats: Stats;
+  /** Endless with a calm start: the side systems open step by step; `calmLvl` steps are open (see calm.ts). */
+  calm?: boolean;
+  calmLvl?: number;
   ledger: Ledger;
   ledgerPrev: Ledger;
   ach: string[];
@@ -781,4 +784,4 @@ export type SimEvent =
   | { e: 'save' };
 
 /** `scenario`: start one of the scenarios; `sandbox`: everything unlocked, plenty of money, no faults. */
-export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean }
+export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean }

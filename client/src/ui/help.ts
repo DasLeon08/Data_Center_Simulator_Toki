@@ -1,6 +1,6 @@
 // The handbook in the tablet: every system of the game in a few sentences, shown once it is available.
 // A short notice tells the player when something new opens up, with a link to its entry.
-import { C, RESEARCH_BY_ID, REMOTE, awardsOpen, megaOpen, servicesUnlocked, challengesOpen, dailyOpen, decisionsOpen, roomUnlocked, siteOwned, spotOpen, storyOpen, STORIES, SITE_IDS, type SimState } from '@dcs/shared';
+import { C, calmOpen, RESEARCH_BY_ID, REMOTE, awardsOpen, megaOpen, servicesUnlocked, challengesOpen, dailyOpen, decisionsOpen, roomUnlocked, siteOwned, spotOpen, storyOpen, STORIES, SITE_IDS, type SimState } from '@dcs/shared';
 import { toki } from '../toki';
 import { h } from '../dom';
 import { t } from '../i18n';
@@ -41,9 +41,9 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'fair', open: (s) => stageAt(s, C.FAIR_STAGE) },
   { id: 'energy', open: (s) => research(s, 'energy') },
   { id: 'office', open: (s) => roomUnlocked(s, 'office') },
-  { id: 'events', open: (s) => stageAt(s, C.EVENT_STAGE) },
+  { id: 'events', open: (s) => (s.mode === 'endless' ? calmOpen(s, 'events') : stageAt(s, C.EVENT_STAGE)) },
   { id: 'spot', open: (s) => spotOpen(s) },
-  { id: 'tenders', open: (s) => stageAt(s, C.TENDER_STAGE) },
+  { id: 'tenders', open: (s) => (s.mode === 'endless' ? calmOpen(s, 'events') : stageAt(s, C.TENDER_STAGE)) },
   { id: 'plant', open: (s) => stageAt(s, C.PLANT_STAGE) },
   { id: 'security', open: (s) => stageAt(s, 8) },
   { id: 'sites', open: (s) => REMOTE.some((r) => roomUnlocked(s, r as never)) },

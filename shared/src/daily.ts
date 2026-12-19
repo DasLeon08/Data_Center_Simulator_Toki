@@ -1,12 +1,13 @@
 // Daily tasks: three small goals each game day, each with a reward, and a bonus for all three.
 import { RESEARCH, servedTb } from './career';
+import { calmOpen } from './calm';
 import { C } from './catalog';
 import { rnd } from './gen';
 import type { Daily, DailyKind, DailyTask, SimState } from './types';
 
 /** Daily tasks count in endless mode and in the career from stage 2. */
 export function dailyOpen(s: SimState): boolean {
-  return s.mode === 'endless' || (s.mode === 'career' && s.stage >= C.DAILY_STAGE);
+  return (s.mode === 'endless' && calmOpen(s, 'daily')) || (s.mode === 'career' && s.stage >= C.DAILY_STAGE);
 }
 
 const running = (s: SimState) => Object.values(s.servers).filter((v) => v.pw === 'on').length;

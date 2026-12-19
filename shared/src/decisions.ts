@@ -1,6 +1,7 @@
 // Decisions: now and then a short card with two choices and a trade-off. Ignoring one costs nothing.
 // Amounts follow the hourly income, so a decision means as much early as late in the game.
 import { C, PARTS, SOLAR_LEVELS, isSpare } from './catalog';
+import { calmOpen } from './calm';
 import type { Decision, ModKind, SimState } from './types';
 
 export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 'bet' | 'school' | 'intern' | 'power' | 'hackathon'
@@ -126,7 +127,7 @@ export const PARTS_N = 6, PARTS_OFF = 0.5;
 /** Decisions come in career games from stage 3 and in normal endless games; not in the tutorial, sandbox or scenarios. */
 export function decisionsOpen(s: SimState): boolean {
   if (s.sandbox || s.scenario || s.mode === 'tutorial') return false;
-  return s.mode === 'endless' || s.stage >= 3;
+  return (s.mode === 'endless' && calmOpen(s, 'decisions')) || (s.mode !== 'endless' && s.stage >= 3);
 }
 
 /** Rounds an amount to something a person would say. */

@@ -1,5 +1,6 @@
 // Megaprojects: big, expensive late-game projects built in three stages. Every finished stage brings a part of the
 // bonus at once, so the money already works while the next stage is saved for. Nothing can go wrong with them.
+import { calmOpen } from './calm';
 import { UPLINK_LEVELS } from './catalog';
 import type { SimState } from './types';
 
@@ -27,7 +28,7 @@ export const MEGA_STAGES = 3;
 /** From this career stage (and in every endless game but scenarios and the tutorial). */
 export const MEGA_STAGE = 14;
 
-export const megaOpen = (s: SimState) => !s.scenario && s.mode !== 'tutorial' && (s.mode === 'endless' || s.stage >= MEGA_STAGE);
+export const megaOpen = (s: SimState) => !s.scenario && s.mode !== 'tutorial' && ((s.mode === 'endless' && calmOpen(s, 'late')) || (s.mode === 'career' && s.stage >= MEGA_STAGE));
 /** Finished stages of a project (0–3). */
 export const megaStage = (s: SimState, id: MegaId) => s.mega?.[id]?.stage ?? 0;
 

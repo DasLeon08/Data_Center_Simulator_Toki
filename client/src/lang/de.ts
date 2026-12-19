@@ -2434,4 +2434,9 @@ export const de: Record<string, string> = {
   'ev.dl.mega': '{k}: Etappe {n} fertig',
   'ev.dl.research': 'Forschung {r} fertig',
   'rs.set': 'Mengen einstellen',
+  'menu.calm': 'Start',
+  'menu.calmOn': 'Ruhig',
+  'menu.calmOff': 'Alles sofort',
+  'menu.calmd': 'Tagesaufträge, Geschichten, Anstürme, Ereigniskarten, Konkurrenz und Herausforderungen kommen nach und nach dazu, wenn dein Rechenzentrum wächst – spätestens nach ein paar Spieltagen.',
+  'menu.calmOffd': 'Alle Nebensysteme laufen ab der ersten Minute – für alle, die das Spiel schon kennen.',
 };

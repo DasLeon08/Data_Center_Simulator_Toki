@@ -71,6 +71,7 @@ Ab Version 7.2 gibt es 48 Entscheidungskarten, 35 Anstürme und 30 Kunden-Geschi
 Ab Version 7.3 gibt es 30 Szenarien, 70 Herausforderungen, 65 Abzeichen und 14 Megaprojekte.
 Ab Version 7.4 lassen sich Herausforderungen anheften, und der Kalender zeigt Fristen.
 Version 7.5 ist eine Qualitätsrunde: aufgeräumte Handy-Ansicht, sieben Fehlerkorrekturen und drei nachgestellte Szenarien.
+Ab Version 7.6 startet der Endlos-Modus ruhig: die Nebensysteme kommen nach und nach dazu (abschaltbar mit «Alles sofort»).
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

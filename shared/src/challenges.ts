@@ -1,3 +1,4 @@
+import { calmOpen } from './calm';
 import { C } from './catalog';
 import { specs } from './build';
 import { ROOM, SITE_IDS, rackDef } from './world';
@@ -87,7 +88,7 @@ const weatherDone = (s: SimState) => s.stats.weather ?? 0;
 export function challengesOpen(s: SimState): boolean {
   // Not in the sandbox (everything is free there) and not in scenarios (rewards would skew the race).
   if (s.sandbox || s.scenario) return false;
-  return s.mode === 'endless' || (s.mode === 'career' && s.stage >= C.CHAL_STAGE);
+  return (s.mode === 'endless' && calmOpen(s, 'late')) || (s.mode === 'career' && s.stage >= C.CHAL_STAGE);
 }
 
 /** GPUs running in the AI campus. */

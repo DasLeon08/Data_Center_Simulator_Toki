@@ -3,7 +3,8 @@ import { Sim, newGame, type Cmd, type NewGameOpts, type RaidLevel, type ServiceI
 export interface Build { case?: string; mb?: string; cpus?: string[]; ram?: string[]; disks?: string[]; psu?: string | null; nic?: string | null; gpus?: string[] }
 
 export function setup(o: Partial<NewGameOpts> = {}) {
-  const s = newGame({ mode: 'endless', diff: 0, capital: 100000, seed: 7, ...o });
+  // Tests see every system at once; the calm start has its own tests.
+  const s = newGame({ mode: 'endless', diff: 0, capital: 100000, seed: 7, calm: false, ...o });
   const sim = new Sim(s);
   const events: SimEvent[] = [];
   sim.emit = (e) => events.push(e);

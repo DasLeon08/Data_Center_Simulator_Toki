@@ -1,5 +1,6 @@
 // The rival: another data center company that grows alongside. It never hurts the player directly: overtaking it
 // brings reputation and better offers, its outages send customers over, and a price war fails against a better name.
+import { calmOpen } from './calm';
 import { C } from './catalog';
 import type { Rival, SimState } from './types';
 
@@ -14,7 +15,7 @@ export const RIVAL_GAP = 420, RIVAL_SPREAD = 300;
 
 export function rivalOpen(s: SimState): boolean {
   if (s.sandbox || s.scenario || s.mode === 'tutorial') return false;
-  return s.mode === 'endless' || s.stage >= RIVAL_STAGE;
+  return (s.mode === 'endless' && calmOpen(s, 'rival')) || (s.mode !== 'endless' && s.stage >= RIVAL_STAGE);
 }
 export const rivalOn = (s: SimState) => !!s.rival?.on && rivalOpen(s);
 

@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS, SITE_IDS } from './world';
 
-export const SAVE_VERSION = 31;
+export const SAVE_VERSION = 32;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -205,6 +205,10 @@ const migrations: Record<number, Migration> = {
   29: (save) => addSites(save, ['hafen', 'alpen']),
   // Version 31 adds two more: the arctic station and the tropics.
   30: (save) => addSites(save, ['arktis', 'tropen']),
+  // Version 32 adds the calm start in endless mode; games that exist already go on with everything open.
+  31: (save) => {
+    if (save.state && typeof save.state === 'object') save.state.calm ??= false;
+  },
 };
 
 /** New sites in an older save: their power line, their access control and their rooms, all unbought. */
