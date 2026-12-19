@@ -174,6 +174,22 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
     R(g, c, x - 3, y - 3, 7, 5); R(g, '#b91c1c', x - 4, y - 4, 9, 1);
     for (let i = 0; i < st('station'); i++) R(g, '#38bdf8', x - 7 + i * 6, y + 3, 5, 2);
   }
+  if (st('radiolink') || busy('radiolink')) {
+    // A radio link east of the headquarters: one mast more per stage (the one being built in orange), dotted beams between the built ones.
+    const n = Math.min(MEGA_STAGES, st('radiolink') + (busy('radiolink') ? 1 : 0)), pts = [[174, 66], [183, 62], [192, 58]];
+    for (let i = 0; i < n; i++) {
+      const [x, y] = pts[i], c = i >= st('radiolink') ? '#f59e0b' : '#9ca3af';
+      R(g, c, x, y - 7, 1, 7); R(g, c, x - 1, y, 3, 1); R(g, '#e5e7eb', x + 1, y - 6, 1, 2); R(g, '#ef4444', x, y - 8, 1, 1);
+      if (i > 0 && i < st('radiolink')) { const [px, py] = pts[i - 1]; for (let k = 2; k < x - px; k += 2) R(g, '#67e8f9', px + k, py - 5 + Math.round(((y - py) * k) / (x - px)), 1, 1); }
+    }
+  }
+  if (st('arena') || busy('arena')) {
+    // An arena south of the bunker, with the data center under the stands: an oval, a green field, a floodlight per stage.
+    const x = 143, y = 121, c = busy('arena') ? '#f59e0b' : '#e5e7eb';
+    g.fillStyle = c; g.beginPath(); g.ellipse(x, y, 6, 4, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#16a34a'; g.beginPath(); g.ellipse(x, y, 4, 2, 0, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < st('arena'); i++) { const lx = x - 6 + i * 6; R(g, '#6b7280', lx, y - 7, 1, 3); R(g, '#fde68a', lx - 1, y - 8, 3, 1); }
+  }
   if (st('tower') || busy('tower')) {
     // A radio tower north of the headquarters, taller with every stage, red and white.
     const x = 106, y = 58, hgt = 6 + st('tower') * 3;

@@ -5,7 +5,7 @@ import { C } from './catalog';
 import type { Rival, SimState } from './types';
 
 export const RIVAL_NAMES = ['NordCloud AG', 'Alpenrechner AG', 'Bitwerk AG', 'Datenhafen AG', 'Gipfelcloud AG', 'Seenetz AG', 'Polaris Daten AG', 'Bergwerk Compute AG',
-  'Gletscherdaten AG', 'Föhnwerk AG', 'Talstrom Cloud AG', 'Rheinfall Rechen AG'];
+  'Gletscherdaten AG', 'Föhnwerk AG', 'Talstrom Cloud AG', 'Rheinfall Rechen AG', 'Mittelland Server AG', 'Juradaten AG', 'Sustenrechner AG', 'Bodensee Daten AG'];
 /** From this career stage (and in normal endless games). */
 export const RIVAL_STAGE = 4;
 /** While ahead of the rival, offers pay this much more; customers who switch over pay this much more. */

@@ -28,7 +28,7 @@ describe('more content (8.6)', () => {
     for (let i = 0; i < 4; i++) t.s.contracts['s' + i] = contract('s' + i, { svc: 'stream' });
     for (let i = 0; i < 3; i++) t.s.contracts['g' + i] = contract('g' + i, { svc: 'game' });
     expect(scenarioProgress(t.s)!.cur).toBe(3);
-    expect(SCENARIOS.length).toBe(38);
+    expect(SCENARIOS.length).toBeGreaterThanOrEqual(38);
   });
 
   it('the pumped-storage plant brings green power, the station money every hour', () => {
@@ -37,7 +37,7 @@ describe('more content (8.6)', () => {
     t.s.mega.station = { stage: 3, until: null };
     expect(fusionW(t.s)).toBe(2 * PUMPED_W);
     expect(megaPay(t.s)).toBe(3 * STATION_PAY);
-    expect(MEGAS.length).toBe(18);
+    expect(MEGAS.length).toBeGreaterThanOrEqual(18);
   });
 
   it('daily tasks for contracts fulfilled today and for traffic', () => {

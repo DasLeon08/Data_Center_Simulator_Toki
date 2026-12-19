@@ -1,8 +1,9 @@
 // Daily tasks: three small goals each game day, each with a reward, and a bonus for all three.
-import { RESEARCH, servedTb } from './career';
+import { RESEARCH, servedTb, stageOf } from './career';
 import { calmOpen } from './calm';
 import { specs } from './build';
-import { C, aiVersion } from './catalog';
+import { C, COOL_LEVELS, PDU_LEVELS, UPLINK_LEVELS, UPS_LEVELS, aiVersion } from './catalog';
+import { ROOM } from './world';
 import { rnd } from './gen';
 import type { Daily, DailyKind, DailyTask, SimState } from './types';
 
@@ -18,6 +19,26 @@ const gpusOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v
 /** Big customers (tier 3 and up) served at once. */
 const bigUp = (s: SimState) => Object.values(s.contracts).filter((c) => c.up && (c.tier ?? 1) >= 3).length;
 const stock = (s: SimState) => Object.values(s.inv).reduce((a, n) => a + (n > 0 ? n : 0), 0);
+/** Processor cores in running servers. */
+const coresOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).cores : 0), 0);
+
+/** The price of the cheapest infrastructure step at the headquarters that could be bought now (null when none is open). */
+export function cheapestUpgrade(s: SimState): number | null {
+  const cap = stageOf(s), done = (r: string) => s.research.done.includes(r), prices: number[] = [];
+  const up = UPLINK_LEVELS[s.infra.uplink + 1];
+  if (up && s.infra.uplink + 1 <= cap.uplink) prices.push(up.price);
+  const ups = s.power.hq?.ups ?? 0, nu = UPS_LEVELS[ups + 1];
+  if (nu && ups + 1 <= cap.ups && (ups + 1 < 3 || done('ups2'))) prices.push(nu.price);
+  for (const [id, room] of Object.entries(s.rooms)) {
+    const def = ROOM[id], next = room.cool + 1;
+    if (room.owned && def?.site === 'hq' && next <= def.maxCool && COOL_LEVELS[next] && next <= cap.cool && (next < 3 || done('cool2'))) prices.push(COOL_LEVELS[next].price);
+  }
+  for (const rack of Object.values(s.racks)) {
+    const next = PDU_LEVELS[rack.pdu + 1];
+    if (next && done(next.research ?? 'pdu2')) prices.push(next.price);
+  }
+  return prices.length ? Math.min(...prices) : null;
+}
 
 /** The counter a task watches; progress is its rise since the task was made. */
 function counter(s: SimState, k: DailyKind): number {
@@ -38,6 +59,7 @@ function counter(s: SimState, k: DailyKind): number {
     case 'chapter': return s.stats.chapters ?? 0;
     case 'spot': return s.spot?.total ?? 0;
     case 'finish': return s.stats.done ?? 0;
+    case 'upgrade': return s.stats.upgrades ?? 0;
     default: return 0;
   }
 }
@@ -58,6 +80,7 @@ export function dailyProgress(s: SimState, d: Daily, task: DailyTask): { cur: nu
     case 'gpus': cur = gpusOn(s); break;
     case 'big': cur = bigUp(s); break;
     case 'traffic': cur = Math.floor(s.infra.wan ?? 0); break;
+    case 'cores': cur = coresOn(s); break;
     case 'spot': cur = Math.floor(counter(s, 'spot') - task.base); break;
     // A clean day is decided at midnight; until then it shows whether it still holds.
     case 'clean': cur = 0; break;
@@ -122,6 +145,11 @@ export function makeDaily(s: SimState, day: number): Daily {
   if (Object.values(s.contracts).filter((c) => c.up && today(c.end)).length >= 2) pool.push(['finish', 2]);
   const wan = s.infra.wan ?? 0;
   if (wan >= 100) pool.push(['traffic', Math.ceil((wan * 1.15) / 50) * 50]);
+  // More processor cores at work; one infrastructure step, when one is open and costs at most a third of the cash.
+  const cores = coresOn(s);
+  if (cores >= 16) pool.push(['cores', Math.ceil((cores * 1.1) / 8) * 8]);
+  const step = cheapestUpgrade(s);
+  if (step != null && step <= s.money / 3) pool.push(['upgrade', 1]);
   const tasks: DailyTask[] = [];
   while (tasks.length < 3 && pool.length) {
     const [k, need] = pool.splice(Math.floor(rnd(s) * pool.length), 1)[0];

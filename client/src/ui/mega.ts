@@ -1,5 +1,5 @@
 // Megaprojects in the tablet: what each brings, its stages, and the one being built.
-import { MEGAS, MEGA_STAGES, CABLE_UP, FUSION_W, HYDROGEN_W, RING_UP, SAT_PAY, SUPER_RES, SUPER_TRAIN, TOWER_PAY, WINDPARK_W, GEO_W, ACADEMY_RES, CDN_UP, PARK_PAY, SOLARPARK_W, MUSEUM_PAY, TIDAL_W, OBS_RES, PUMPED_W, STATION_PAY, type Cmd, type SimState } from '@dcs/shared';
+import { MEGAS, MEGA_STAGES, CABLE_UP, FUSION_W, HYDROGEN_W, RING_UP, SAT_PAY, SUPER_RES, SUPER_TRAIN, TOWER_PAY, WINDPARK_W, GEO_W, ACADEMY_RES, CDN_UP, PARK_PAY, SOLARPARK_W, MUSEUM_PAY, TIDAL_W, OBS_RES, PUMPED_W, STATION_PAY, RADIO_UP, ARENA_PAY, type Cmd, type SimState } from '@dcs/shared';
 import { btn, fmtGameDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
 
@@ -22,6 +22,8 @@ function bonus(id: string, n: number): string {
   if (id === 'observatory') return t('mega.b.academy', { p: Math.round(OBS_RES * 100 * n) });
   if (id === 'pumped') return t('mega.b.fusion', { p: Math.round((PUMPED_W / 1e6) * n * 10) / 10 });
   if (id === 'station') return t('mega.b.satellite', { p: fmtMoney(STATION_PAY * n) });
+  if (id === 'radiolink') return t('mega.b.cable', { p: Math.round(RADIO_UP * 100 * n) });
+  if (id === 'arena') return t('mega.b.satellite', { p: fmtMoney(ARENA_PAY * n) });
   return t('mega.b.super', { p: Math.round(SUPER_RES * 100 * n), q: Math.round(SUPER_TRAIN * 100 * n) });
 }
 

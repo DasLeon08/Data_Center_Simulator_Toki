@@ -370,6 +370,8 @@ export interface Stats {
   rswaps: number;
   /** Parts players swapped (every kind; `swaps` counts only disks swapped while running). */
   fixes?: number;
+  /** Infrastructure steps bought (cooling, UPS, uplink, fiber, power strips, liquid cooling, GPU bridges). */
+  upgrades?: number;
   greenRun: number;
   /** Offers accepted, parts sold on the used market, days with all daily tasks done. */
   accepted: number;
@@ -429,7 +431,7 @@ export interface Quantum { offers: QJob[]; jobs: QJob[]; next: number }
 
 export type DailyKind = 'earn' | 'accept' | 'build' | 'online' | 'swap' | 'research' | 'sell' | 'clean' | 'ai'
   | 'serve' | 'rate' | 'review' | 'job' | 'quantum' | 'green' | 'rush' | 'tender' | 'mega' | 'tb' | 'chapter'
-  | 'spot' | 'gpus' | 'big' | 'finish' | 'traffic';
+  | 'spot' | 'gpus' | 'big' | 'finish' | 'traffic' | 'cores' | 'upgrade';
 /** A daily task: `base` is the counter it watches at the start of the day. */
 export interface DailyTask { k: DailyKind; need: number; base: number; done: boolean }
 /** The tasks of one game day, the reward per task, and whether the bonus for all three was paid. */

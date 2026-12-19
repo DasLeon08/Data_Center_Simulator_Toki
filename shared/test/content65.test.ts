@@ -61,7 +61,7 @@ describe('more content (6.5)', () => {
   });
 
   it('more texts to draw from', () => {
-    expect(REVIEW_LINES).toBe(8);
-    expect(RIVAL_NAMES.length).toBe(12);
+    expect(REVIEW_LINES).toBeGreaterThanOrEqual(8);
+    expect(RIVAL_NAMES.length).toBeGreaterThanOrEqual(12);
   });
 });

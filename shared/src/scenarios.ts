@@ -93,6 +93,12 @@ export const SCENARIOS: ScenarioDef[] = [
   { id: 'flawless', capital: 100000, diff: 1, days: 6, research: ['raid5', 'monitor', 'psuR'], need: 14 },
   // Media house: streaming and game servers side by side.
   { id: 'media', capital: 120000, diff: 1, days: 5, research: ['net10', 'cpu12', 'ram32'], need: 4 },
+  // Disk farm: disks in running servers, with storage customers to fill them.
+  { id: 'disks', capital: 150000, diff: 1, days: 5, research: ['raid5', 'hddBig', 'chassis4u'], need: 100, focus: 'storage' },
+  // Reliable supplier: contracts fulfilled to their end.
+  { id: 'deliver', capital: 80000, diff: 1, days: 6, research: ['cpu12', 'ram32'], need: 10 },
+  // Memory: GB of RAM in running servers, with databases that need it.
+  { id: 'memory', capital: 150000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'platform2', 'dual', 'ram128'], need: 1200, focus: 'db' },
 ];
 /** Customers the frugal scenario needs while its green days count. */
 export const PUE_CUST = 8;
@@ -147,6 +153,9 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     // The smaller of the two: so many of each.
     case 'media': cur = Math.min(serving.filter((c) => c.req.svc === 'stream').length, serving.filter((c) => c.req.svc === 'game').length); break;
     case 'sla': cur = serving.filter((c) => c.sla >= 0.999).length; break;
+    case 'disks': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? v.disks.length : 0), 0); break;
+    case 'deliver': cur = s.stats.done ?? 0; break;
+    case 'memory': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).ram : 0), 0); break;
     case 'cores': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).cores : 0), 0); break;
     // Customers whose server has an ARM board.
     case 'arm': cur = serving.filter((c) => partOf(s.servers[c.server ?? '']?.mb, 'mb')?.socket === 'ARM1').length; break;

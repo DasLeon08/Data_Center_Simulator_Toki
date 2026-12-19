@@ -27,6 +27,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'valentine', icon: '💌' }, { id: 'cartoon', icon: '🎞️' }, { id: 'stories30', icon: '📙' }, { id: 'streams30', icon: '📡' }, { id: 'backup20', icon: '🗄' }, { id: 'teamparty', icon: '🎉' },
   { id: 'pumped', icon: '💧' }, { id: 'station', icon: '🚉' }, { id: 'traffic10g', icon: '🛣️' }, { id: 'done100', icon: '✔️' },
   { id: 'cupfinal', icon: '⚽' }, { id: 'dividend', icon: '💹' }, { id: 'stories40', icon: '📕' }, { id: 'mail30', icon: '📮' }, { id: 'games20', icon: '🎮' }, { id: 'coffee', icon: '☕' },
+  { id: 'radiolink', icon: '📶' }, { id: 'arena', icon: '🏟️' }, { id: 'reviews500', icon: '📝' }, { id: 'chapter100', icon: '📖' },
 ];
 const KEY = 'dcs.badges';
 
@@ -66,6 +67,7 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (s.money >= 50_000_000) earn(ui, 'rich', s);
   if ((s.subs ?? []).length >= 3) earn(ui, 'subs3', s);
   if ((s.revN ?? 0) >= 100) earn(ui, 'reviews100', s);
+  if ((s.revN ?? 0) >= 500) earn(ui, 'reviews500', s);
   if ((s.stats.stories ?? 0) >= STORIES.length) earn(ui, 'story-all', s);
   if ((s.chal ?? []).length >= 10) earn(ui, 'chal10', s);
   const up = Object.values(s.contracts).filter((c) => c.up);
@@ -103,6 +105,8 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if ((s.mega?.tidal?.stage ?? 0) >= 3) earn(ui, 'tidal', s);
   if ((s.mega?.observatory?.stage ?? 0) >= 3) earn(ui, 'observatory', s);
   if ((s.mega?.pumped?.stage ?? 0) >= 3) earn(ui, 'pumped', s);
+  if ((s.mega?.radiolink?.stage ?? 0) >= 3) earn(ui, 'radiolink', s);
+  if ((s.mega?.arena?.stage ?? 0) >= 3) earn(ui, 'arena', s);
   if ((s.mega?.station?.stage ?? 0) >= 3) earn(ui, 'station', s);
   if ((s.infra?.wan ?? 0) >= 10000) earn(ui, 'traffic10g', s);
   if ((s.stats.done ?? 0) >= 100) earn(ui, 'done100', s);
@@ -114,6 +118,7 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if ((s.company?.name ?? '').trim()) earn(ui, 'brand', s);
   if ((s.stats.decided ?? 0) >= 20) earn(ui, 'decider20', s);
   if ((s.stats.chapters ?? 0) >= 50) earn(ui, 'chapter50', s);
+  if ((s.stats.chapters ?? 0) >= 100) earn(ui, 'chapter100', s);
   if ((s.stats.dailies ?? 0) >= 7) earn(ui, 'daily-week', s);
   if ((s.stats.greenRun ?? 0) >= 7) earn(ui, 'green-week', s);
   if ((s.ai?.users ?? 0) >= 1000) earn(ui, 'ai-1k', s);
