@@ -3,11 +3,14 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 32, Koop-Protokoll 54. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 32, Koop-Protokoll 55. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 8
 
+- **8.4:** Gesamtprüfung: eine unerreichbare Herausforderung, Tagesaufträge, die um Mitternacht den falschen Tag
+  ansahen oder nicht machbar waren, die Auftragsliste mit Aufträgen ohne Server unten, falsche Texte. Koop-Protokoll
+  55.
 - **8.3:** 34 Szenarien, 16 Megaprojekte (neu: Gezeitenkraftwerk und Sternwarte), 23 Arten von Tagesaufträgen,
   76 Abzeichen. Koop-Protokoll 54.
 - **8.2:** 35 Kunden-Geschichten, 54 Entscheidungskarten, 40 Anstürme, 80 Herausforderungen, 72 Abzeichen.

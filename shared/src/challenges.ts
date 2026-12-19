@@ -80,7 +80,8 @@ export const CHALLENGES: Challenge[] = [
   { id: 'mega12', need: 12, reward: 2000000 },
   { id: 'daily60', need: 60, reward: 600000 },
   { id: 'stories35', need: 35, reward: 1200000 },
-  { id: 'chapters150', need: 150, reward: 700000 },
+  // There are 138 chapters in all (35 stories), each played once.
+  { id: 'chapters130', need: 130, reward: 700000 },
   { id: 'decided100', need: 100, reward: 500000 },
   { id: 'rush75', need: 75, reward: 700000 },
   { id: 'streams40', need: 40, reward: 350000 },
@@ -129,7 +130,7 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
     case 'greenweek': cur = s.stats.greenRun ?? 0; break;
     case 'servers60': cur = Object.values(s.servers).filter((v) => v.pw === 'on').length; break;
     case 'contracts40': cur = serving.length; break;
-    case 'geo10': cur = serving.filter((c) => c.geo).length; break;
+    case 'geo10': cur = serving.filter((c) => c.geo && !!c.server && !!c.server2 && !!s.servers[c.server]?.online && !!s.servers[c.server2]?.online).length; break;
     case 'clean30': cur = serving.length >= 20 ? Math.floor((s.time - s.stats.cleanAt) / C.DAY) : 0; break;
     case 'tenders5': cur = s.stats.tenders ?? 0; break;
     case 'rush5': cur = s.stats.rushes ?? 0; break;
@@ -193,7 +194,7 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
     case 'mega12': cur = Object.values(s.mega ?? {}).filter((m) => m.stage >= 3).length; break;
     case 'daily60': cur = s.stats.dailies ?? 0; break;
     case 'stories35': cur = s.stats.stories ?? 0; break;
-    case 'chapters150': cur = s.stats.chapters ?? 0; break;
+    case 'chapters130': cur = s.stats.chapters ?? 0; break;
     case 'decided100': cur = s.stats.decided ?? 0; break;
     case 'rush75': cur = s.stats.rushes ?? 0; break;
     case 'streams40': cur = serving.filter((c) => c.req.svc === 'stream').length; break;

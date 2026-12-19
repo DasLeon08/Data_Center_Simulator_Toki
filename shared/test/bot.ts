@@ -60,7 +60,13 @@ export class Bot {
   /** One round of decisions. Call every few game minutes. */
   tick() {
     const s = this.s;
-    if (this.hands()) return;
+    const held = this.hands();
+    if (held) {
+      // A cable that could not be plugged in anywhere goes back, so the bot does not stand frozen with it in hand
+      // (and miss a cooling failure next door, as it did in a 40-day run).
+      if (held.k !== 'cable') return;
+      this.sim.apply(this.pid, { c: 'cableCancel' });
+    }
     // Emergencies interrupt whatever the bot is doing.
     this.battery();
     this.repairs();
@@ -286,7 +292,7 @@ export class Bot {
     const needMbps = partOf(nic, 'nic')?.mbps ?? 1000;
     // The internet uplink has to carry everything together.
     const net = this.netMap();
-    if (net.total + traffic > UPLINK_LEVELS[s.infra.uplink].mbps * 0.75) { if (!dry) this.sim.apply(this.pid, { c: 'upgrade', what: 'uplink' }); return null; }
+    if (net.total + traffic > UPLINK_LEVELS[s.infra.uplink].mbps * 0.75) { if (!dry && s.infra.uplink + 1 < UPLINK_LEVELS.length) this.sim.apply(this.pid, { c: 'upgrade', what: 'uplink' }); return null; }
     // Asking "would there be room?": what is planned but not built yet counts too.
     const planned = dry ? [...this.plans.values()].filter((p) => !p.server && p.build).reduce((a, p) => a + this.watts(p.build), 0) : 0;
     // Heat is planned with every server under full load, not with what the room happens to draw right now.
@@ -295,7 +301,7 @@ export class Bot {
     const cool = (room: SimState['rooms'][string]) => Math.max(room.heat, peak[room.id] ?? 0) + planned + watts <= COOL_LEVELS[room.cool].cap * 0.8;
     // Once there is a battery, the data center only grows as far as it carries through a long power cut.
     if (s.power.hq.ups > 0 && s.power.hq.itLoad + planned + watts > UPS_LEVELS[s.power.hq.ups].cap * 0.8) {
-      if (!dry) this.sim.apply(this.pid, { c: 'upgrade', what: 'ups' });
+      if (!dry && s.power.hq.ups + 1 < UPS_LEVELS.length) this.sim.apply(this.pid, { c: 'upgrade', what: 'ups' });
       return null;
     }
     if (dry) {
@@ -310,7 +316,8 @@ export class Bot {
       const pdu = PDU_LEVELS[rack.pdu];
       const room = s.rooms[rack.room];
       // Never more heat than the cooling of the room takes away.
-      if (!cool(room)) { if (this.sim.apply(this.pid, { c: 'upgrade', what: 'cool', target: room.id })) this.busy(2); continue; }
+      // (At the room's highest cooling level there is nothing to upgrade: asking again only fails.)
+      if (!cool(room)) { if (room.cool < ROOM[room.id].maxCool && this.sim.apply(this.pid, { c: 'upgrade', what: 'cool', target: room.id })) this.busy(2); continue; }
       if (this.pduUsed(rack.id) >= pdu.outlets) continue;
       if (rack.load + watts > pdu.cap * 0.8) {
         if (rack.pdu + 1 < PDU_LEVELS.length && s.research.done.includes('pdu2') && s.money > PDU_LEVELS[rack.pdu + 1].price * 2) this.cmd({ c: 'upgrade', what: 'pdu', target: rack.id });
@@ -384,7 +391,7 @@ export class Bot {
     // Where does it connect to? The router while it has ports, else a fast switch with room.
     let up: string | null = this.netUsed('router') < UPLINK_LEVELS[s.infra.uplink].ports ? 'router' : null;
     if (!up) up = Object.values(s.switches).filter((w) => w.up && this.speed(w.id) >= 10000 && this.netUsed(w.id) < partOf(w.model, 'switch')!.ports - 1 && this.linkOk(w.id, traffic, net)).sort((a, b) => this.speed(b.id) - this.speed(a.id))[0]?.id ?? null;
-    if (!up) { this.sim.apply(this.pid, { c: 'upgrade', what: 'uplink' }); return null; }
+    if (!up) { if (s.infra.uplink + 1 < UPLINK_LEVELS.length) this.sim.apply(this.pid, { c: 'upgrade', what: 'uplink' }); return null; }
     if ((s.inv[model.id] ?? 0) < 1) { this.spare(model.id); return null; }
     const before = new Set(Object.keys(s.switches));
     this.go(FIX.bench);

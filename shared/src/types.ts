@@ -364,6 +364,8 @@ export interface Stats {
   rushes: number;
   jobs: number;
   rswaps: number;
+  /** Parts players swapped (every kind; `swaps` counts only disks swapped while running). */
+  fixes?: number;
   greenRun: number;
   /** Offers accepted, parts sold on the used market, days with all daily tasks done. */
   accepted: number;

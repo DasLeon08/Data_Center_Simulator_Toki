@@ -2,7 +2,7 @@
 import { RESEARCH, servedTb } from './career';
 import { calmOpen } from './calm';
 import { specs } from './build';
-import { C } from './catalog';
+import { C, aiVersion } from './catalog';
 import { rnd } from './gen';
 import type { Daily, DailyKind, DailyTask, SimState } from './types';
 
@@ -22,7 +22,7 @@ const stock = (s: SimState) => Object.values(s.inv).reduce((a, n) => a + (n > 0 
 /** The counter a task watches; progress is its rise since the task was made. */
 function counter(s: SimState, k: DailyKind): number {
   switch (k) {
-    case 'swap': return s.stats.swaps + (s.stats.rswaps ?? 0);
+    case 'swap': return (s.stats.fixes ?? 0) + (s.stats.rswaps ?? 0);
     case 'accept': return s.stats.accepted ?? 0;
     case 'build': return s.stats.built;
     case 'research': return s.research.done.length;
@@ -86,7 +86,9 @@ export function makeDaily(s: SimState, day: number): Daily {
   if (RESEARCH.some((r) => !s.research.done.includes(r.id) && r.req.every((q) => s.research.done.includes(q)) && (s.mode !== 'career' || r.stage <= s.stage))) pool.push(['research', 1]);
   if (stock(s) >= 2) pool.push(['sell', 2]);
   if (serving(s) >= 2) pool.push(['clean', 1]);
-  if (s.ai.live > 0) pool.push(['ai', Math.round(s.ai.users * 1.15 + 20)]);
+  // More AI users: only up to what the live version can draw with a slightly better reputation.
+  const live = aiVersion(s.ai.live), users = Math.round(s.ai.users * 1.15 + 20);
+  if (live && users <= live.demand * (0.4 + (0.6 * Math.min(100, s.rep + 5)) / 100)) pool.push(['ai', users]);
   const up = serving(s);
   if (up >= 3) pool.push(['serve', up + 1 + Math.floor(rnd(s) * 2)]);
   if (s.rate >= 30) pool.push(['rate', Math.max(Math.floor(s.rate) + 10, Math.ceil((s.rate * 1.12) / 10) * 10)]);
@@ -95,8 +97,10 @@ export function makeDaily(s: SimState, day: number): Daily {
   const today = (t: number | null | undefined) => t != null && t > s.time && t < end;
   // A good review needs a contract that ends today.
   if (Object.values(s.contracts).some((c) => c.up && today(c.end))) pool.push(['review', 1]);
-  if (s.ai.jobs.length > 0) pool.push(['job', 1]);
-  if (Object.keys(s.qpus ?? {}).length > 0 && s.quantum.jobs.length > 0) pool.push(['quantum', 1]);
+  // A training or quantum job that the machines can finish before midnight (with some room).
+  const left = (end - s.time) * 0.8;
+  if (s.ai.jobs.some((j) => (j.need - j.done) / Math.max(1, s.ai.tf) <= left)) pool.push(['job', 1]);
+  if (Object.keys(s.qpus ?? {}).length > 0 && s.quantum.jobs.some((j) => j.need - j.done <= left)) pool.push(['quantum', 1]);
   const green = s.energy?.greenShare ?? 0;
   if (green >= 10 && green < 95) pool.push(['green', Math.min(100, Math.ceil((green + 10) / 5) * 5)]);
   // A rush that ends today, a tender due today, a megaproject stage that finishes today.

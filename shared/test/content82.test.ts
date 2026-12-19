@@ -63,11 +63,11 @@ describe('more content (8.2)', () => {
 
   it('the new challenges count what they say', () => {
     const t = setup();
-    Object.assign(t.s.stats, { stories: 35, chapters: 150, decided: 100, rushes: 75, weather: 30, goodRev: 1000, qjobs: 100 });
+    Object.assign(t.s.stats, { stories: 35, chapters: 130, decided: 100, rushes: 75, weather: 30, goodRev: 1000, qjobs: 100 });
     let n = 0;
     const add = (svc: Contract['req']['svc'], k: number) => { for (let i = 0; i < k; i++) { const id = 'k' + n++; t.s.contracts[id] = { id, up: true, req: { svc } } as unknown as Contract; } };
     add('stream', 40); add('db', 40); add('backup', 30);
-    for (const id of ['stories35', 'chapters150', 'decided100', 'rush75', 'streams40', 'db40', 'backup30', 'weather30', 'goodrev1000', 'quantum100']) expect(chalProgress(t.s, ch(id)).done, id).toBe(true);
+    for (const id of ['stories35', 'chapters130', 'decided100', 'rush75', 'streams40', 'db40', 'backup30', 'weather30', 'goodrev1000', 'quantum100']) expect(chalProgress(t.s, ch(id)).done, id).toBe(true);
     expect(CHALLENGES.length).toBe(80);
     expect(new Set(CHALLENGES.map((c) => c.id)).size).toBe(80);
   });

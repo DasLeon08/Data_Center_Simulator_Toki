@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "8.3",
-  "update_title": "Neue Szenarien und Megaprojekte",
+  "version": "8.4",
+  "update_title": "Kleine Korrekturen",
   "notes": [
-    "Vier neue Szenarien: Kaltstart, Immer erreichbar, Rechenkraft und Sparsame Kerne.",
-    "Zwei Megaprojekte: Gezeitenkraftwerk und Sternwarte.",
-    "Drei neue Tagesaufträge und vier Abzeichen."
+    "Aufträge ohne Server stehen in der Liste wieder oben.",
+    "Tagesaufträge richten sich nach dem Vortag und sind immer machbar.",
+    "Herausforderung «130 Kapitel» statt der unerreichbaren 150."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

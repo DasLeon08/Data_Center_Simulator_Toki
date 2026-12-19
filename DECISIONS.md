@@ -16,7 +16,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
-13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde
+13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung
 
 ## 1. Grundlagen
 
@@ -599,7 +599,7 @@ Von 5.9 bis 8.3 kam in sechzehn Runden vor allem mehr vom Bestehenden dazu. Hier
   - (6.6) 250 Server, 150 Kunden, 30 Spieleserver, 50 Mail-Kunden, 100 Grafikkarten, alle acht Megaprojekte, 25 Millionen, 250 gute Bewertungen, 25 Banken, 30 Grün-Tage am Stück.
   - (6.9) Alle 25 Geschichten, alle elf Standorte, 50 Web-Kunden, 5 Petabyte, 30 Anstürme, 30 Ausschreibungen, 60 Quanten-Aufträge, 100 Trainingsaufträge, 100 Millionen, 400 Server.
   - (7.3) Alle 30 Geschichten, alle 13 Standorte, 250 Kunden, 10 Petabyte, 50 Anstürme, 50 Entscheidungskarten, 100 Kapitel, 500 gute Bewertungen, zwölf Megaprojekte, 60 Tage mit allen Tagesaufträgen.
-  - (8.2) Alle 35 Geschichten, 150 Kapitel, 100 Entscheidungskarten, 75 Anstürme, 40 Streams, 40 Datenbanken und 30 Backups gleichzeitig, 30 Wetter-Simulationen, 1000 gute Bewertungen, 100 Quanten-Aufträge. Die älteren Geschichten-Ziele sagten «Alle 15/25/30»; seit es mehr Geschichten gibt, nennen sie nur noch die Zahl.
+  - (8.2) Alle 35 Geschichten, 130 Kapitel (zuerst 150, doch es gibt nur 138 Kapitel und jede Geschichte läuft einmal; seit 8.4 korrigiert), 100 Entscheidungskarten, 75 Anstürme, 40 Streams, 40 Datenbanken und 30 Backups gleichzeitig, 30 Wetter-Simulationen, 1000 gute Bewertungen, 100 Quanten-Aufträge. Die älteren Geschichten-Ziele sagten «Alle 15/25/30»; seit es mehr Geschichten gibt, nennen sie nur noch die Zahl.
 - **Abzeichen (heute 76):**
   - (6.1) 100 Server, GPU-Farm, Quantenrechner im Einsatz, Server in Island, 100 % Grünstrom, 50 Millionen, drei Übernahmen, 100 Bewertungen, alle Geschichten, zehn Herausforderungen.
   - (6.4) 10 Streams gleichzeitig, Server im KI-Campus, unter Wasser und in der Wüste, alle Tagesaufträge an einem Tag, fünf Roboter, erste Ausschreibung, erstes Szenario, eine Million an einem Tag, 100 Ruf.
@@ -647,3 +647,25 @@ Gemessen im Browser mit dem grossen Vorführ-Spielstand (231 Server), einmal nor
   - Die RAM-Karte übergeht unbekannte Teile; die Spielstand-Prüfung verlangt die Stromdaten und Zutrittskontrolle **aller 13 Standorte** (ein kaputter Stand wird abgelehnt, statt später abzustürzen).
   - Die Geschichten werden pro Schritt in einem Durchgang statt 30 einzelnen geprüft.
 - **Alle 30 Szenarien erneut mit dem Bot gespielt:** Spätere Inhalte hatten bei drei Szenarien die Zufallsfolge so verschoben, dass der Bot sie fast nie mehr schaffte. Blitzstart (320 statt 350 pro Stunde), Streaming-Festival (9 statt 10) und Bankenplatz (11 statt 12) schafft er jetzt auf drei von vier Seeds. KI-Rennen, Ökostrom, Städte-Netz und GPU-Vermietung spielt er nicht (keine Grafikkarten, kein Solar, nur die Zentrale) – dort fehlt weiter eine Prüfung durch Menschen.
+
+### Gesamtprüfung (8.4)
+
+- **Geprüft:** alle 72 Browser-Prüfskripte gegen den aktuellen Stand, eine unabhängige Durchsicht aller Ziele (Herausforderungen, Abzeichen, Toki-Erfolge, Szenarien, Tagesaufträge, Karten, Geschichten, Megaprojekte) auf Erreichbarkeit und passende Texte, ein 40-Tage-Spiel mit dem Bot und Leistungsmessungen.
+- **Behoben, weil es nicht ging oder keinen Sinn ergab:**
+  - Die Herausforderung «150 Kapitel» war unerreichbar: Es gibt 138 Kapitel, und jede Geschichte läuft einmal. Jetzt 130.
+  - Neue Tagesaufträge entstanden um Mitternacht, bevor der Tag abgerechnet war, und richteten sich darum nach dem Vorvortag. Ein Umsatzziel konnte so geschenkt oder unerreichbar sein, ebenso das Ökostrom-Ziel. Jetzt kommen sie nach der Tagesabrechnung.
+  - «Mehr KI-Nutzer» wurde auch angeboten, wenn die Live-Version gar nicht mehr Nutzer anzieht. Jetzt nur noch, wenn das Ziel mit etwas besserem Ruf erreichbar ist.
+  - Trainings- und Quanten-Tagesaufträge kommen nur noch, wenn ein Auftrag bis Mitternacht fertig werden kann.
+  - «Ein defektes Teil tauschen» zählte nur Disks in laufenden Servern. Jetzt zählt jedes getauschte Teil, wie der Text sagt. Die Statistik «Hot-Swaps» bleibt wie bisher.
+  - «Georedundant» zählt nur noch Aufträge, die in beiden Städten einen laufenden Server haben, wie es im Text steht.
+  - In der Auftragsliste standen Aufträge ohne Server ganz unten statt oben. Bei mehr als 30 Aufträgen waren sie ausgeblendet. Ein Vergleich war verkehrt herum.
+  - «Vorschlag übernehmen» für den Ersatzteil-Nachschub ist wieder mit einem Klick erreichbar, auch wenn die Liste eingeklappt ist.
+  - Texte: «Alle acht Megaprojekte» (es sind 16), «fünfte und grösste KI-Version» (es gibt sechs), «grösste PDU» für das volle KI-Rack (eine grosse reicht), keine Abzeichen im Sandkasten (ausser fürs Teilen und Nachbauen).
+- **Drei Szenarien einen Tag länger:** Weil das Umsatz-Tagesziel jetzt den richtigen Tag ansieht, gibt es früh im Spiel weniger leichte Prämien. Ökostrom (9 statt 8 Tage), Bankenplatz (4 statt 3) und Guter Name (7 statt 6) schaffte der Bot danach nur noch auf zwei von vier Seeds, jetzt auf allen vier.
+- **Test-Bot:** Im 40-Tage-Spiel hing der Bot ab Tag 19 mit einem Netzwerkkabel in der Hand, das nirgends passte. Er tat danach nichts mehr und verlor bei einem Klimaausfall alle Kunden. Jetzt legt er so ein Kabel zurück. Zudem versucht er keine Ausbauten über die Höchststufe mehr (13 000 Fehlermeldungen pro Tag). Danach hält er 40 Tage durch: 159 Server, 110 Kunden.
+- **Flüssig:**
+  - Der Spielstand wächst nur mit dem, was gebaut wird (175 KB nach 40 Tagen, kein Leck).
+  - Ein Rechenschritt dauert mit 522 Servern 2,75 ms, im dreifachen Zeitraffer gut 3 % Rechenzeit.
+  - Im Browser 60 Bilder pro Sekunde mit dem grossen Spielstand, auch bei vierfach gebremster CPU. In Handygrösse mit sechsfach gebremster CPU sind es 53.
+  - Das Spiel selbst meldet im späten Spiel rund 150 Dinge pro Spieltag (24 Minuten), vieles davon nur ins Protokoll.
+- **Ohne Fehler, aber veraltet:** Vier Prüfskripte suchten Elemente, die sich seither geändert hatten: ein zweiter Umschalter im Endlos-Dialog, Auftragsnummern, die 30er-Grenze der Liste. Die Funktionen dahinter laufen.

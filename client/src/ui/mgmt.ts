@@ -274,7 +274,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
     const problem = (c: Contract) => needsServer(c) || c.breach || !c.up;
     const cs = Object.values(s.contracts).filter(match).filter((c) => !ctProblems || problem(c))
-      .sort((a, b) => Number(!needsServer(b)) - Number(!needsServer(a)) || (offerSort === 'pay' ? b.pay - a.pay : offerSort === 'svc' ? a.req.svc.localeCompare(b.req.svc) : a.end - b.end));
+      // Contracts still waiting for a server first: with many contracts only the first 30 are shown.
+      .sort((a, b) => Number(needsServer(b)) - Number(needsServer(a)) || (offerSort === 'pay' ? b.pay - a.pay : offerSort === 'svc' ? a.req.svc.localeCompare(b.req.svc) : a.end - b.end));
     body.appendChild(h('div', { class: 'row spread' }, h('h3', null, t('mg.contracts') + ' (' + cs.length + ')'),
       chip(t('flt.problems', { n: Object.values(s.contracts).filter(problem).length }), ctProblems, () => { ctProblems = !ctProblems; }, 'flt-problems')));
     if (!cs.length) body.appendChild(h('p', { class: 'dim' }, t('mg.noContracts')));
@@ -513,7 +514,9 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     if (!ids.length) { card.appendChild(h('span', { class: 'small dim' }, t('rs.none'))); return card; }
     // While it is off, the list stays folded: the parts for sale come first.
     if (!r.on && !restockOpen) {
-      card.appendChild(h('div', { class: 'row right' }, btn(t('rs.set'), () => { restockOpen = true; ui.renderNow(); }, { cls: 'small', id: 'restock-open' })));
+      // The quick way stays one click away: the suggestion sets the amounts and switches it on.
+      card.appendChild(h('div', { class: 'row right' }, btn(t('rs.set'), () => { restockOpen = true; ui.renderNow(); }, { cls: 'small', id: 'restock-open' }),
+        btn(t('rs.suggest'), suggest, { cls: 'small primary', id: 'restock-suggest' })));
       return card;
     }
     for (const id of ids) {

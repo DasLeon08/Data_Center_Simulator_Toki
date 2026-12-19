@@ -24,13 +24,13 @@ export const FOCUS_SHARE = 0.45;
 export const SCENARIOS: ScenarioDef[] = [
   { id: 'rush', capital: 8000, diff: 2, days: 3, research: [], need: 320 },
   { id: 'ai', capital: 220000, diff: 2, days: 4, research: ['cpu12', 'platform2', 'dual', 'chassis4u', 'pdu2', 'cool2', 'gpu', 'ai'], need: 1500 },
-  { id: 'green', capital: 60000, diff: 1, days: 8, research: ['energy'], need: 80 },
+  { id: 'green', capital: 60000, diff: 1, days: 9, research: ['energy'], need: 80 },
   { id: 'heat', capital: 40000, diff: 2, days: 6, research: ['cool2'], season: 1, need: 16 },
   { id: 'cities', capital: 320000, diff: 1, days: 2, research: ['cpu12', 'platform2', 'monitor', 'robots'], need: 4 },
   // Storage giant: terabytes in use for storage and backup customers.
   { id: 'storage', capital: 120000, diff: 1, days: 6, research: ['raid5', 'hddBig', 'chassis4u', 'jbod', 'net10'], need: 150, focus: 'storage' },
   // Banking centre: several banks at once, with the security subscription already running.
-  { id: 'bank', capital: 140000, diff: 2, days: 3, research: ['raid5', 'ssd', 'nvme', 'cpu12', 'ram32', 'platform2', 'psuR', 'security', 'monitor'], need: 11, focus: 'bank' },
+  { id: 'bank', capital: 140000, diff: 2, days: 4, research: ['raid5', 'ssd', 'nvme', 'cpu12', 'ram32', 'platform2', 'psuR', 'security', 'monitor'], need: 11, focus: 'bank' },
   // Weather front: many cores for the weather services.
   { id: 'weather', capital: 160000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'platform2', 'dual', 'arm', 'ram128', 'pdu2', 'cool2'], need: 8, focus: 'weather' },
   // Frugal: three days in a row with the green label (low PUE) while serving many customers.
@@ -54,7 +54,7 @@ export const SCENARIOS: ScenarioDef[] = [
   // Server farm: many servers running at once.
   { id: 'farm', capital: 250000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'platform2', 'chassis4u', 'pdu2', 'cool2'], need: 30 },
   // Good name: reach a high reputation.
-  { id: 'reputation', capital: 80000, diff: 1, days: 6, research: ['monitor'], need: 40 },
+  { id: 'reputation', capital: 80000, diff: 1, days: 7, research: ['monitor'], need: 40 },
   // Customers' darling: good reviews (four or five stars) from finished contracts.
   { id: 'reviews', capital: 80000, diff: 1, days: 6, research: [], need: 10 },
   // Full books: many customers at once, whatever they want.

@@ -1002,6 +1002,7 @@ export class Sim {
         if (sv.loc.t === 'rack' && ROOM[s.racks[sv.loc.rack]?.room]?.water) return 'robots_only';
         const err = this.swapIn(sv, p.id, num(cmd.i) ? Math.floor(cmd.i) : undefined);
         if (err) return err;
+        s.stats.fixes = (s.stats.fixes ?? 0) + 1;
         delete s.items[it.id];
         pl.hold = null;
         this.sfx('click', devPos(s, sv.id));
@@ -1529,7 +1530,6 @@ export class Sim {
     this.stepIntruder(dt);
     this.stepOffers();
     this.stepEvents();
-    this.stepDaily();
     this.stepStories();
     this.stepAutoAssign();
     this.stepRestock();
@@ -1550,6 +1550,8 @@ export class Sim {
       if (s.loan > 0) s.loan = Math.round(s.loan * 1.03);
       this.emit({ e: 'save' });
     }
+    // After the books of the day are closed: the new tasks look at yesterday, not the day before.
+    this.stepDaily();
   }
 
   private stepDeliveries() {
