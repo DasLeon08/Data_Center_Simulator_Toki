@@ -238,7 +238,8 @@ export interface Intruder { site: SiteId; x: number; z: number; f: number; path:
 /** A rush for one kind of service (a shopping day, a game launch): more traffic, and better pay for who keeps up. */
 export interface CustEvent {
   id: string;
-  k: 'shop' | 'launch' | 'quarter' | 'final' | 'xmas' | 'summer' | 'tax' | 'semester' | 'election' | 'esports';
+  k: 'shop' | 'launch' | 'quarter' | 'final' | 'xmas' | 'summer' | 'tax' | 'semester' | 'election' | 'esports'
+    | 'payday' | 'storm' | 'photos' | 'newsletter' | 'aihype' | 'backupday' | 'ski' | 'mmo';
   svc: CustSvc;
   at: number;
   until: number;
@@ -345,6 +346,8 @@ export interface Stats {
   /** SLA breaches today, and finished days in a row with at most one (the career's «clean days»). */
   /** Weather simulations finished (for a challenge). */
   weather?: number;
+  /** Reviews with four or five stars (for a daily task). */
+  goodRev?: number;
   dayBreaches?: number;
   goodDays?: number;
   /** Counters for the challenges: tenders delivered, rushes with income, customer training jobs finished, robot swaps, green days in a row. */
@@ -409,7 +412,8 @@ export interface Qpu { id: string; cold: number; draw: number; job: string | nul
 export interface QJob { id: string; cust: string; need: number; done: number; pay: number; exp: number; due?: number }
 export interface Quantum { offers: QJob[]; jobs: QJob[]; next: number }
 
-export type DailyKind = 'earn' | 'accept' | 'build' | 'online' | 'swap' | 'research' | 'sell' | 'clean' | 'ai';
+export type DailyKind = 'earn' | 'accept' | 'build' | 'online' | 'swap' | 'research' | 'sell' | 'clean' | 'ai'
+  | 'serve' | 'rate' | 'review' | 'job' | 'quantum' | 'green';
 /** A daily task: `base` is the counter it watches at the start of the day. */
 export interface DailyTask { k: DailyKind; need: number; base: number; done: boolean }
 /** The tasks of one game day, the reward per task, and whether the bonus for all three was paid. */
@@ -657,7 +661,7 @@ export interface SimState {
 export interface Decision { id: string; k: string; until: number; cost: number; gain?: number; part?: string; n?: number }
 export type ModKind = 'pay' | 'res' | 'jobs' | 'kwh' | 'invest' | 'bet';
 /** An effect for a while: a factor (`pay`, `res`, `jobs`, `kwh`), or money that comes at the end (`invest`, `bet` from `from`). */
-export interface Mod { k: ModKind; until: number; v: number; from?: number; win?: boolean }
+export interface Mod { k: ModKind; until: number; v: number; from?: number; win?: boolean; /** The decision behind an `invest`. */ src?: string }
 
 /** What the jury counts during a season: SLA breaches, lost customers, each day's PUE and green share. */
 export interface AwardTrack { breaches: number; lost: number; pue: number[]; green: number[] }

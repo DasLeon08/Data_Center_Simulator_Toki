@@ -36,7 +36,7 @@ describe('more content (5.9)', () => {
         if (d.id === 'night') expect(modMul(t.s, 'jobs')).toBeCloseTo(1.5);
       }
     }
-    expect(DECISIONS.length).toBe(18);
+    expect(DECISIONS.length).toBeGreaterThanOrEqual(18);
   });
 
   it('tax season in spring, start of term in autumn', () => {

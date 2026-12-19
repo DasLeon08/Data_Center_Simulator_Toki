@@ -57,6 +57,7 @@ Ab Version 5.8 lassen sich Rechenzentren auf Toki teilen und in der Galerie besu
 Ab Version 5.9 gibt es zehn Szenarien, 18 Entscheidungs-Karten und zehn Kunden-Anstürme.
 Ab Version 6.0 gibt es zehn Kunden-Geschichten, 30 Herausforderungen und sechs Megaprojekte.
 Ab Version 6.1 gibt es 12 weitere Hardware-Teile, 25 Abzeichen und mehr Abwechslung bei Kunden, Konkurrenz und Bewertungen.
+Ab Version 6.2 gibt es 15 Arten von Tagesaufträgen, 18 Anstürme (jeder Dienst hat einen) und 26 Entscheidungskarten.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

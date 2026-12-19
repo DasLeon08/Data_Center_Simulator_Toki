@@ -23,6 +23,9 @@ function counter(s: SimState, k: DailyKind): number {
     case 'sell': return s.stats.sold ?? 0;
     // The time of the last SLA breach: the day stays clean while it does not change.
     case 'clean': return s.stats.cleanAt;
+    case 'review': return s.stats.goodRev ?? 0;
+    case 'job': return s.stats.jobs;
+    case 'quantum': return s.stats.qjobs ?? 0;
     default: return 0;
   }
 }
@@ -35,6 +38,9 @@ export function dailyProgress(s: SimState, d: Daily, task: DailyTask): { cur: nu
     case 'earn': cur = Math.floor(s.ledger.day === d.day ? s.ledger.inc : 0); break;
     case 'ai': cur = Math.floor(s.ai.users); break;
     case 'online': cur = running(s); break;
+    case 'serve': cur = serving(s); break;
+    case 'rate': cur = Math.floor(s.rate); break;
+    case 'green': cur = Math.round(s.energy?.greenShare ?? 0); break;
     // A clean day is decided at midnight; until then it shows whether it still holds.
     case 'clean': cur = 0; break;
     default: cur = counter(s, task.k) - task.base;
@@ -59,6 +65,15 @@ export function makeDaily(s: SimState, day: number): Daily {
   if (stock(s) >= 2) pool.push(['sell', 2]);
   if (serving(s) >= 2) pool.push(['clean', 1]);
   if (s.ai.live > 0) pool.push(['ai', Math.round(s.ai.users * 1.15 + 20)]);
+  const up = serving(s);
+  if (up >= 3) pool.push(['serve', up + 1 + Math.floor(rnd(s) * 2)]);
+  if (s.rate >= 30) pool.push(['rate', Math.round((s.rate * 1.12) / 10) * 10]);
+  // A good review needs a contract that ends today.
+  if (Object.values(s.contracts).some((c) => c.up && c.end > s.time && c.end <= s.time + C.DAY)) pool.push(['review', 1]);
+  if (s.ai.jobs.length > 0) pool.push(['job', 1]);
+  if (Object.keys(s.qpus ?? {}).length > 0 && s.quantum.jobs.length > 0) pool.push(['quantum', 1]);
+  const green = s.energy?.greenShare ?? 0;
+  if (green >= 10 && green < 95) pool.push(['green', Math.min(100, Math.ceil((green + 10) / 5) * 5)]);
   const tasks: DailyTask[] = [];
   while (tasks.length < 3 && pool.length) {
     const [k, need] = pool.splice(Math.floor(rnd(s) * pool.length), 1)[0];

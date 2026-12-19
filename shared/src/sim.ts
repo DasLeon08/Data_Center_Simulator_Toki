@@ -8,7 +8,7 @@ import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
 import { MEGA_BY_ID, MEGA_STAGES, SAT_PAY, SUPER_RES, SUPER_TRAIN, megaOpen, megaStage, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
-import { CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
+import { COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
@@ -680,6 +680,15 @@ export class Sim {
           case 'solar': if (s.power.hq.solar < SOLAR_LEVELS.length - 1) s.power.hq.solar++; break;
           case 'charity': s.rep = Math.min(100, s.rep + 2); break;
           case 'night': mod('jobs', NIGHT_JOBS, NIGHT_TIME); break;
+          case 'podcast': s.rep = Math.min(100, s.rep + 2); break;
+          case 'university': if (s.research.cur) s.research.cur.left = Math.max(1, Math.round(s.research.cur.left * UNI_RES)); s.rep = Math.min(100, s.rep + 1); break;
+          case 'cooling': mod('kwh', COOL_KWH, COOL_TIME); break;
+          case 'sponsor': mod('pay', SPONSOR_PAY, SPONSOR_TIME); s.rep = Math.min(100, s.rep + 1); break;
+          // Money now, but the paperwork slows the research for half a day.
+          case 'grant': s.money += d.gain ?? 0; mod('res', GRANT_RES, GRANT_TIME); break;
+          case 'heatgrid': s.mods.push({ k: 'invest', v: d.gain ?? 0, until: s.time + HEAT_TIME, win: true, src: 'heatgrid' }); break;
+          case 'bugbounty': s.rep = Math.min(100, s.rep + 3); break;
+          case 'cpus': if (d.part) s.inv[d.part] = (s.inv[d.part] ?? 0) + (d.n ?? 0); break;
         }
         this.toast('t.decYes', 'good', { k: d.k });
         this.sfx('cash');
@@ -2762,6 +2771,7 @@ export class Sim {
     if (c.req.svc === 'weather' && !lost) s.stats.weather = (s.stats.weather ?? 0) + 1;
     // Praise spreads: good reviews bring a little reputation (bad ones cost nothing more than the breach already did).
     if (stars >= 4) s.rep = Math.min(100, s.rep + (stars === 5 ? 1 : 0.5));
+    if (stars >= 4) s.stats.goodRev = (s.stats.goodRev ?? 0) + 1;
     if (s.revN % 10 === 0) this.toast('t.revAvg', 'info', { a: (s.revSum / s.revN).toFixed(1), k: s.revN });
   }
 
@@ -2839,7 +2849,8 @@ export class Sim {
       s.mods.splice(i, 1);
       if (m.k === 'invest') {
         s.money += m.v;
-        this.toast(m.win ? 't.decInvestWin' : 't.decInvestLoss', m.win ? 'good' : 'info', { n: m.v });
+        if (m.src === 'heatgrid') this.toast('t.decHeatPaid', 'good', { n: m.v });
+        else this.toast(m.win ? 't.decInvestWin' : 't.decInvestLoss', m.win ? 'good' : 'info', { n: m.v });
       } else if (m.k === 'bet') {
         // Won when there was no SLA breach since the bet was made.
         if (s.stats.cleanAt <= (m.from ?? 0)) { s.money += m.v; this.toast('t.decBetWin', 'good', { n: m.v }); }

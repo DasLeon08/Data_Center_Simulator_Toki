@@ -151,6 +151,14 @@ const EVENT_KINDS: { k: CustEvent['k']; svc: CustSvc; mult: number; bonus: numbe
   { k: 'semester', svc: 'web', mult: 2.5, bonus: 1.5, season: 2 },
   { k: 'election', svc: 'stream', mult: 3, bonus: 1.6 },
   { k: 'esports', svc: 'game', mult: 3, bonus: 1.7 },
+  { k: 'payday', svc: 'bank', mult: 2.5, bonus: 1.6 },
+  { k: 'storm', svc: 'weather', mult: 3, bonus: 1.7 },
+  { k: 'photos', svc: 'storage', mult: 2.5, bonus: 1.5, season: 1 },
+  { k: 'newsletter', svc: 'mail', mult: 3, bonus: 1.5 },
+  { k: 'aihype', svc: 'gpu', mult: 2.5, bonus: 1.6 },
+  { k: 'backupday', svc: 'backup', mult: 3, bonus: 1.5, season: 0 },
+  { k: 'ski', svc: 'stream', mult: 3, bonus: 1.6, season: 3 },
+  { k: 'mmo', svc: 'game', mult: 3, bonus: 1.6, season: 2 },
 ];
 
 /** A rush announced one game day ahead, for a service customers already ask for. */
@@ -165,7 +173,8 @@ export function makeEvent(s: SimState, id: string): CustEvent | null {
   return { id, k: e.k, svc: e.svc, at, until: at + 180 + Math.round(rnd(s) * 120), mult: e.mult, bonus: e.bonus, earned: 0 };
 }
 
-const TENDER_CUST = ['Kanton', 'Stadtverwaltung', 'Spitalverbund', 'Bundesamt', 'Verkehrsbetriebe', 'Hochschule', 'Kantonalbank', 'Energiewerk', 'Wetterdienst', 'Bahnbetrieb', 'Post', 'Forschungsanstalt'];
+const TENDER_CUST = ['Kanton', 'Stadtverwaltung', 'Spitalverbund', 'Bundesamt', 'Verkehrsbetriebe', 'Hochschule', 'Kantonalbank', 'Energiewerk', 'Wetterdienst', 'Bahnbetrieb', 'Post', 'Forschungsanstalt',
+  'Flughafen', 'Feuerwehrverband', 'Zollverwaltung', 'Gemeindeverband', 'Schulamt', 'Wasserversorgung', 'Seilbahnverbund', 'Staatsarchiv'];
 
 /** A tender: several servers of one kind for one large customer, with time to prepare and a bonus for being on time. */
 export function makeTender(s: SimState, id: string): Tender | null {
@@ -185,7 +194,8 @@ export function makeTender(s: SimState, id: string): Tender | null {
   };
 }
 
-const JOB_CUST = ['Robotik', 'Sprachlabor', 'Bildanalyse', 'Wetterdienst', 'Genomik', 'Übersetzung', 'Chatwerk', 'Prognose'];
+const JOB_CUST = ['Robotik', 'Sprachlabor', 'Bildanalyse', 'Wetterdienst', 'Genomik', 'Übersetzung', 'Chatwerk', 'Prognose',
+  'Musikgenerator', 'Medizinbild', 'Verkehrsmodell', 'Agrarsensorik', 'Spracherkennung', 'Videoanalyse'];
 
 /** A customer's training job: bigger with the stage, paid on completion, with a deadline that leaves room. */
 export function makeTrainJob(s: SimState, id: string): TrainJob {

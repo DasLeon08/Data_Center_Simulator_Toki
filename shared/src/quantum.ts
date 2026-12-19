@@ -18,8 +18,9 @@ export function qpuQuality(temp: number): number {
 export const qpuSite = (q: Qpu): SiteId => rackSite(q.id);
 export const qpuOnCampus = (q: Qpu) => !!ROOM[rackDef(q.id)?.room ?? '']?.campus;
 
-const INSTITUTES = ['Quantenlabor', 'Materialforschung', 'Pharma-Forschung', 'Kryptografie-Zentrum', 'Klimamodell-Gruppe', 'Logistik-Optimierung', 'Finanzmathematik', 'Teilchenphysik'];
-const CITIES = ['Zürich', 'Basel', 'Bern', 'Lausanne', 'Genf', 'Lugano', 'St. Gallen', 'Luzern'];
+const INSTITUTES = ['Quantenlabor', 'Materialforschung', 'Pharma-Forschung', 'Kryptografie-Zentrum', 'Klimamodell-Gruppe', 'Logistik-Optimierung', 'Finanzmathematik', 'Teilchenphysik',
+  'Batterieforschung', 'Verkehrsplanung', 'Astrophysik', 'Proteinfaltung'];
+const CITIES = ['Zürich', 'Basel', 'Bern', 'Lausanne', 'Genf', 'Lugano', 'St. Gallen', 'Luzern', 'Winterthur', 'Chur', 'Neuenburg', 'Thun', 'Freiburg', 'Sitten'];
 
 /** A job offer from a research institute: minutes of computing at full quality, and what it pays. */
 export function makeQJob(s: SimState, id: string): QJob {

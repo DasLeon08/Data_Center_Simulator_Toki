@@ -4,7 +4,8 @@ import { C, PARTS, SOLAR_LEVELS, isSpare } from './catalog';
 import type { Decision, ModKind, SimState } from './types';
 
 export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 'bet' | 'school' | 'intern' | 'power' | 'hackathon'
-  | 'conference' | 'tv' | 'teamday' | 'credits' | 'ram' | 'solar' | 'charity' | 'night';
+  | 'conference' | 'tv' | 'teamday' | 'credits' | 'ram' | 'solar' | 'charity' | 'night'
+  | 'podcast' | 'university' | 'cooling' | 'sponsor' | 'grant' | 'heatgrid' | 'bugbounty' | 'cpus';
 
 export interface DecisionDef {
   id: DecisionKind;
@@ -37,6 +38,14 @@ export function commonRam(s: SimState): string | null {
   return best ? best[0] : null;
 }
 
+/** The processor most often built in: a dealer has a few of those. */
+export function commonCpu(s: SimState): string | null {
+  const n: Record<string, number> = {};
+  for (const v of Object.values(s.servers)) if (v.loc.t === 'rack') for (const c of v.cpus) n[c] = (n[c] ?? 0) + 1;
+  const best = Object.entries(n).filter(([p]) => PARTS[p]).sort((a, b) => b[1] - a[1])[0];
+  return best ? best[0] : null;
+}
+
 export const DECISIONS: DecisionDef[] = [
   { id: 'press', cost: 0.5, min: 200 },
   { id: 'ads', cost: 3, min: 800, ok: (s) => Object.keys(s.offers).length < 8 },
@@ -56,6 +65,14 @@ export const DECISIONS: DecisionDef[] = [
   { id: 'solar', cost: 0, min: 0, ok: (s) => s.research.done.includes('energy') && s.power.hq.solar < SOLAR_LEVELS.length - 1 },
   { id: 'charity', cost: 1, min: 250 },
   { id: 'night', cost: 1.5, min: 400, ok: (s) => Object.values(s.servers).some((v) => !!v.job) || Object.values(s.contracts).some((c) => !c.server) },
+  { id: 'podcast', cost: 0.5, min: 150 },
+  { id: 'university', cost: 3, min: 900, ok: (s) => !!s.research.cur && s.research.cur.left > 120 },
+  { id: 'cooling', cost: 2, min: 500, ok: (s) => s.power.hq.load > 200 },
+  { id: 'sponsor', cost: 2, min: 600, ok: (s) => Object.values(s.contracts).some((c) => c.req.svc === 'game') && Object.keys(s.offers).length < 8 },
+  { id: 'grant', cost: 0, min: 0, ok: (s) => !!s.research.cur && s.research.cur.left > 180 },
+  { id: 'heatgrid', cost: 4, min: 1500, ok: (s) => s.rate >= 100 && s.power.hq.load > 300 },
+  { id: 'bugbounty', cost: 1, min: 300, ok: (s) => serving(s) >= 2 },
+  { id: 'cpus', cost: 0, min: 0, ok: (s) => !!commonCpu(s) },
 ];
 export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 
@@ -85,12 +102,17 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   } else if (k === 'ram') {
     const p = commonRam(s)!;
     d0.part = p; d0.n = RAM_N; d0.cost = round(PARTS[p].price * RAM_N * PARTS_OFF);
+  } else if (k === 'cpus') {
+    const p = commonCpu(s)!;
+    d0.part = p; d0.n = CPU_N; d0.cost = round(PARTS[p].price * CPU_N * PARTS_OFF);
   } else if (k === 'solar') {
     // A subsidy: the next solar level of the headquarters for half its price.
     d0.cost = round(SOLAR_LEVELS[s.power.hq.solar + 1].price * 0.5);
   } else if (k === 'credits') d0.gain = round(Math.max(800, s.rate * 4));
   else if (k === 'bet') d0.gain = round(Math.max(1000, s.rate * 6));
   else if (k === 'startup') d0.gain = d0.cost * 3;
+  else if (k === 'grant') d0.gain = round(Math.max(600, s.rate * 3));
+  else if (k === 'heatgrid') d0.gain = round(d0.cost * HEAT_BACK);
   return d0;
 }
 
@@ -114,3 +136,10 @@ export const TEAM_RES = 1.5, TEAM_TIME = 720;
 export const CREDITS_KWH = 1.2, CREDITS_TIME = C.DAY;
 export const NIGHT_JOBS = 1.5, NIGHT_TIME = 720;
 export const RAM_N = 8;
+export const CPU_N = 4;
+export const UNI_RES = 0.6;
+export const COOL_KWH = 0.85, COOL_TIME = C.DAY;
+export const SPONSOR_PAY = 1.08, SPONSOR_TIME = C.DAY;
+export const GRANT_RES = 0.75, GRANT_TIME = 720;
+/** The heat network pays back this share of the connection after two game days: a safe, slow investment. */
+export const HEAT_BACK = 1.6, HEAT_TIME = 2 * C.DAY;
