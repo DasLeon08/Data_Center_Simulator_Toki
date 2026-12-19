@@ -72,6 +72,7 @@ Ab Version 7.3 gibt es 30 Szenarien, 70 Herausforderungen, 65 Abzeichen und 14 M
 Ab Version 7.4 lassen sich Herausforderungen anheften, und der Kalender zeigt Fristen.
 Version 7.5 ist eine Qualitätsrunde: aufgeräumte Handy-Ansicht, sieben Fehlerkorrekturen und drei nachgestellte Szenarien.
 Ab Version 7.6 startet der Endlos-Modus ruhig: die Nebensysteme kommen nach und nach dazu (abschaltbar mit «Alles sofort»).
+Ab Version 7.7 zahlt die GPU-Vermietung so gut wie andere Dienste, und alle Szenarien sind mit dem Test-Bot geprüft.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

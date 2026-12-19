@@ -22,10 +22,10 @@ export const FOCUS_SHARE = 0.45;
 
 export const SCENARIOS: ScenarioDef[] = [
   { id: 'rush', capital: 8000, diff: 2, days: 3, research: [], need: 320 },
-  { id: 'ai', capital: 150000, diff: 2, days: 4, research: ['cpu12', 'platform2', 'dual', 'chassis4u', 'pdu2', 'cool2', 'gpu', 'ai'], need: 1500 },
+  { id: 'ai', capital: 220000, diff: 2, days: 4, research: ['cpu12', 'platform2', 'dual', 'chassis4u', 'pdu2', 'cool2', 'gpu', 'ai'], need: 1500 },
   { id: 'green', capital: 60000, diff: 1, days: 8, research: ['energy'], need: 80 },
   { id: 'heat', capital: 40000, diff: 2, days: 6, research: ['cool2'], season: 1, need: 16 },
-  { id: 'cities', capital: 320000, diff: 1, days: 4, research: ['cpu12', 'platform2', 'monitor', 'robots'], need: 4 },
+  { id: 'cities', capital: 320000, diff: 1, days: 2, research: ['cpu12', 'platform2', 'monitor', 'robots'], need: 4 },
   // Storage giant: terabytes in use for storage and backup customers.
   { id: 'storage', capital: 120000, diff: 1, days: 6, research: ['raid5', 'hddBig', 'chassis4u', 'jbod', 'net10'], need: 150, focus: 'storage' },
   // Banking centre: several banks at once, with the security subscription already running.

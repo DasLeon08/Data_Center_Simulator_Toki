@@ -68,11 +68,16 @@ export function reqFor(svc: CustSvc, tier: number): { req: Req; traffic: number 
 }
 
 /** Hourly pay for a requirement. */
+/** What a GB of graphics memory adds to a contract's value. */
+export const GPU_GB_PAY = 3.5;
+
 export function payFor(req: Req, traffic: number, sla: number, rep: number, refPrice: number): number {
   const diskVal = req.tier === 3 ? 2.2 : req.tier === 2 ? 1.2 : 0.35;
   let v = (req.cores ?? 0) * 1.1 + (req.ram ?? 0) * 0.12 + (req.tb ?? 0) * diskVal + traffic * 0.02;
   if (req.tol) v += 3;
-  if (req.gpus) v += req.gpus * (req.vram ?? 16) * 0.4;
+  // Graphics cards are dear: their memory is worth this much, so a GPU server pays back about as fast as other servers
+  // (it used to sit at the lower limit below, paying back in over two days whatever the reputation).
+  if (req.gpus) v += req.gpus * (req.vram ?? 16) * GPU_GB_PAY;
   if (req.ghz) v += (req.ghz - 3) * 10;
   if (req.os === 'windows') v *= 1.1;
   const base = (10 + v * 1.8) * (SLA_MULT[String(sla)] ?? 1) * (1 + rep / 250);

@@ -3,6 +3,7 @@
 // repairs what breaks and expands when it runs out of space. It is competent but not clever.
 import {
   C, COOL_LEVELS, SCENARIO_BY_ID, FIX, PARTS, PDU_LEVELS, RACK, RESEARCH, ROOM, ROOMS, STAGES, LAST_STAGE, UPLINK_LEVELS, UPS_LEVELS,
+  AI_MAX, BATTERY_LEVELS, HYDRO_LEVELS, SOLAR_LEVELS, WIND_LEVELS, aiVersion, fiberDev, roomUnlocked, siteOwned,
   goalProgress, maxLoan, osSupports, partOf, postCheck, rackDef, referenceBuild, specs, unitsOf, unmet,
   type Cmd, type Contract, type RefBuild, type Server, type Sim, type SimState,
 } from '../src/index';
@@ -11,6 +12,16 @@ import {
 const HQ_ROOMS = ROOMS.filter((d) => d.site === 'hq');
 
 interface Plan { contract: string; build: RefBuild; server: string | null; ordered: boolean }
+
+/**
+ * Extra skills, off by default so the measured career pacing stays comparable; the scenario runs switch them on.
+ * `gpus`: takes GPU cloud offers. `green`: buys solar, batteries and power plants. `sites`: runs servers at this many
+ * sites (headquarters included). `ai`: trains the own AI up to `aiVer` and then serves its users.
+ */
+export interface BotOpts { gpus?: boolean; green?: boolean; sites?: number; ai?: boolean; aiVer?: number }
+
+/** A server the bot builds for itself (no contract): for a far site or for the own AI. */
+interface OwnBuild { why: 'site' | 'ai'; site: string; build: RefBuild; server: string | null; ordered: boolean }
 
 export class Bot {
   plans = new Map<string, Plan>();
@@ -26,7 +37,10 @@ export class Bot {
   /** Servers switched off to get through a power cut on the battery. */
   private shed = new Set<string>();
 
-  constructor(readonly sim: Sim, readonly pid = 'p1') {}
+  /** Servers the bot builds for itself. */
+  private own: OwnBuild[] = [];
+
+  constructor(readonly sim: Sim, readonly pid = 'p1', readonly opts: BotOpts = {}) {}
 
   get s(): SimState { return this.sim.s; }
 
@@ -53,9 +67,14 @@ export class Bot {
     this.maintain();
     if (s.time < this.freeAt) return;
     this.unpack();
+    if (this.opts.sites) this.farSites();
+    // Green power before new customers: a plant bought at the start pays off over the whole game.
+    if (this.opts.green) this.greenPower();
     this.expand();
     this.serveContracts();
     this.acceptOffers();
+    if (this.opts.ai) this.ownAi();
+    this.buildOwn();
     this.research();
     if (s.money < 0 && s.loan < maxLoan(s)) this.cmd({ c: 'loan', a: 'take', n: Math.min(2000, maxLoan(s) - s.loan) });
     if (s.loan > 0 && s.money > 6000 + s.loan * 2) this.cmd({ c: 'loan', a: 'repay', n: Math.ceil(s.loan) });
@@ -168,8 +187,10 @@ export class Bot {
     return safe && safe.price <= cheap.price * 1.6 + 150 ? safe : cheap;
   }
 
-  /** An idle server can take a contract when only the service has to be changed and its system offers it. */
+  /** An idle server can take a contract when only the service has to be changed and its system offers it.
+   *  Servers for the own AI and the ones the bot is still setting up for itself are not taken. */
   private fits(v: Server, req: Contract['req']): boolean {
+    if (v.svc === 'train' || v.svc === 'infer' || this.own.some((o) => o.server === v.id)) return false;
     return unmet(v, req).every((u) => u === 'svc') && (!v.os || osSupports(v.os, req.svc));
   }
 
@@ -177,6 +198,7 @@ export class Bot {
     const out: Record<string, number> = {};
     const add = (id: string, n = 1) => { out[id] = (out[id] ?? 0) + n; };
     add(b.case); add(b.mb); add(b.cpu, b.cpus); add(b.ram, b.rams); add(b.disk, b.disks); add(b.psu); add(b.nic);
+    if (b.gpu) add(b.gpu, b.gpuN ?? 1);
     return out;
   }
 
@@ -255,7 +277,7 @@ export class Bot {
   /** Rough peak draw of a build in watts. */
   private watts(b: RefBuild): number {
     const w = (id: string) => PARTS[id]?.watts ?? 0;
-    return 20 + w(b.mb) + w(b.cpu) * b.cpus + w(b.ram) * b.rams + w(b.disk) * b.disks + w(b.nic);
+    return 20 + w(b.mb) + w(b.cpu) * b.cpus + w(b.ram) * b.rams + w(b.disk) * b.disks + w(b.nic) + (b.gpu ? w(b.gpu) * (b.gpuN ?? 1) : 0);
   }
 
   /** A rack unit with a free outlet, power and cooling to spare and a switch port in reach. Buys racks and switches as needed. */
@@ -277,13 +299,14 @@ export class Bot {
       return null;
     }
     if (dry) {
-      const places = Object.values(s.racks).filter((r) => cool(s.rooms[r.room]) && r.load + planned + watts <= PDU_LEVELS[r.pdu].cap * 0.8 && this.pduUsed(r.id) + this.plans.size < PDU_LEVELS[r.pdu].outlets && this.sim.occupied(r.id).filter(Boolean).length + units + this.plans.size * 2 < RACK.units);
+      const places = Object.values(s.racks).filter((r) => ROOM[r.room]?.site === 'hq' && cool(s.rooms[r.room]) && r.load + planned + watts <= PDU_LEVELS[r.pdu].cap * 0.8 && this.pduUsed(r.id) + this.plans.size < PDU_LEVELS[r.pdu].outlets && this.sim.occupied(r.id).filter(Boolean).length + units + this.plans.size * 2 < RACK.units);
       const newRack = HQ_ROOMS.some((d) => s.rooms[d.id].owned && cool(s.rooms[d.id]) && d.slots.some((_, i) => !s.racks[d.id + ':' + i])) && s.money > C.RACK_PRICE + 600;
       const port = this.netUsed('router') < UPLINK_LEVELS[s.infra.uplink].ports || Object.values(s.switches).some((w) => w.up && this.netUsed(w.id) < partOf(w.model, 'switch')!.ports && this.linkOk(w.id, traffic, net));
       return (places.length || newRack) && port ? { rack: '', u: 0, sw: '' } : null;
     }
     let space = false;
     for (const rack of Object.values(s.racks)) {
+      if (ROOM[rack.room]?.site !== 'hq') continue;
       const pdu = PDU_LEVELS[rack.pdu];
       const room = s.rooms[rack.room];
       // Never more heat than the cooling of the room takes away.
@@ -395,8 +418,8 @@ export class Bot {
     const waiting = Object.values(s.contracts).filter((c) => !c.server).length;
     if (waiting >= this.pipeline) return;
     const idle = (o: SimState['offers'][string]) => Object.values(s.servers).some((v) => v.loc.t === 'rack' && !v.contracts.length && v.pw === 'on' && ![...this.plans.values()].some((p) => p.server === v.id) && this.fits(v, o.req));
-    // The bot does not build graphics cards: GPU cloud offers are left to human players.
-    const offers = Object.values(s.offers).filter((o) => !o.req.gpus).map((o) => ({ o, b: this.buildFor(o.req) })).filter((x) => x.b && x.o.exp > s.time + 30 && (idle(x.o) || this.findPlace(unitsOf(x.b.case), x.b.nic, this.watts(x.b), x.o.traffic, true)));
+    // Without the GPU skill the bot leaves GPU cloud offers to human players.
+    const offers = Object.values(s.offers).filter((o) => this.opts.gpus || !o.req.gpus).map((o) => ({ o, b: this.buildFor(o.req) })).filter((x) => x.b && x.o.exp > s.time + 30 && (idle(x.o) || this.findPlace(unitsOf(x.b.case), x.b.nic, this.watts(x.b), x.o.traffic, true)));
     // What pays best for its price comes first, unless the stage asks for something specific.
     const goals = s.mode === 'career' && s.stage <= LAST_STAGE ? STAGES[s.stage - 1].goals.filter((g) => !goalProgress(s, g).done).map((g) => g.k) : [];
     // A scenario with a service of its own: those customers first.
@@ -406,16 +429,161 @@ export class Bot {
     const best = offers[0];
     if (!best) return;
     // Affordable with what is there plus (for the first servers) the credit line; later a reserve stays in the bank.
-    const budget = Object.keys(s.servers).length < 3 ? s.money + (maxLoan(s) - s.loan) : s.money - 300;
+    const budget = (Object.keys(s.servers).length < 3 ? s.money + (maxLoan(s) - s.loan) : s.money - 300) - this.aiReserve();
     if (best.b!.price * 1.3 + 100 > budget) return;
     this.cmd({ c: 'accept', offer: best.o.id });
     this.busy(2);
   }
 
+  // ------------------------------------------------------------------ extra skills (scenarios)
+
+  /** The next green power purchase. Only power used as it comes counts as green (sun while it shines, own plants day
+   *  and night; a battery's stored power does not), so a high share needs a plant first; solar comes on top. */
+  private greenNext(): { what: 'solar' | 'battery' | 'hydro' | 'wind'; price: number } | null {
+    const s = this.s;
+    if (!this.opts.green || !s.research.done.includes('energy')) return null;
+    const pw = s.power.hq;
+    const solar = SOLAR_LEVELS[pw.solar + 1], bat = BATTERY_LEVELS[pw.battery + 1];
+    const hydro = HYDRO_LEVELS[s.plant.hydro + 1], wind = WIND_LEVELS[s.plant.wind + 1];
+    if (hydro && s.plant.hydro === 0) return { what: 'hydro', price: hydro.price };
+    if (solar) return { what: 'solar', price: solar.price };
+    if (wind) return { what: 'wind', price: wind.price };
+    if (bat) return { what: 'battery', price: bat.price };
+    return null;
+  }
+
+  /** Green power, bought as soon as the money is there (the business keeps that much back for it). */
+  private greenPower() {
+    const next = this.greenNext();
+    if (!next || this.s.money < next.price + 800) return;
+    this.cmd(next.what === 'solar' || next.what === 'battery' ? { c: 'energy', what: next.what, site: 'hq' } : { c: 'energy', what: next.what });
+  }
+
+  /** True while the bot still wants servers at more sites than it has. */
+  private sitesMissing(): boolean {
+    const s = this.s, want = this.opts.sites ?? 0;
+    return want > 1 && ROOMS.filter((r) => r.site !== 'hq' && r.id === r.site && s.rooms[r.id].owned).length + 1 < want;
+  }
+
+  /** Far sites: buys the cheapest open ones until servers run at the wanted number of sites. */
+  private farSites() {
+    const s = this.s, want = this.opts.sites ?? 1;
+    const running = (site: string) => Object.values(s.servers).some((v) => v.pw === 'on' && v.loc.t === 'rack' && ROOM[s.racks[v.loc.rack]?.room ?? '']?.site === site);
+    const owned = ROOMS.filter((r) => r.site !== 'hq' && r.id === r.site && s.rooms[r.id].owned);
+    if (owned.length + 1 < want) {
+      const next = ROOMS.filter((r) => r.site !== 'hq' && r.id === r.site && !s.rooms[r.id].owned && roomUnlocked(s, r.id)).sort((a, b) => a.price - b.price)[0];
+      if (next && s.money > next.price + 4000) this.cmd({ c: 'buyRoom', room: next.id });
+    }
+    for (const r of owned) {
+      if (running(r.site) || this.own.some((o) => o.why === 'site' && o.site === r.site)) continue;
+      const build = referenceBuild({ svc: 'web', cores: 2, ram: 4, tb: 1 }, s.research.done);
+      if (build) this.own.push({ why: 'site', site: r.site, build, server: null, ordered: false });
+    }
+  }
+
+  /** Money kept back for what the bot saves for: the next green power purchase and the AI's training runs. */
+  private aiReserve(): number {
+    const ai = this.s.ai, target = Math.min(AI_MAX, this.opts.aiVer ?? 3);
+    const green = this.greenNext();
+    // Green power is bought from what is there, not saved for: the customers pay for it.
+    void green;
+    if (!this.opts.ai) return 0;
+    let sum = 0;
+    for (let v = (ai.run?.v ?? ai.ver) + 1; v <= target; v++) sum += aiVersion(v)?.cost ?? 0;
+    return sum;
+  }
+
+  /** The own AI: training servers with graphics cards, one version after the other; from the first version on one
+   *  server already serves users (and earns), the other trains on; at the target version all of them serve. */
+  private ownAi() {
+    const s = this.s, ai = s.ai, target = Math.min(AI_MAX, this.opts.aiVer ?? 3);
+    if (!s.research.done.includes('ai')) return;
+    const mine = Object.values(s.servers).filter((v) => v.gpus.length && (v.svc === 'train' || v.svc === 'infer'));
+    const building = this.own.filter((o) => o.why === 'ai').length;
+    // Two strong training servers to start with; more cards later for the users.
+    const want = ai.ver >= target ? 3 : 2;
+    if (mine.length + building < want) {
+      const vram = aiVersion(target)?.vram ?? 16;
+      const build = referenceBuild({ svc: 'train', cores: 8, ram: 32, tb: 1, gpus: 4, vram }, s.research.done) ?? referenceBuild({ svc: 'train', cores: 8, ram: 32, tb: 1, gpus: 2, vram }, s.research.done);
+      if (build && s.money > build.price * 1.15) this.own.push({ why: 'ai', site: 'hq', build, server: null, ordered: false });
+    }
+    // Train the next version while there is one to train and the money for it.
+    const next = aiVersion(ai.ver + 1);
+    if (!ai.run && ai.ver < target && next && s.money > next.cost + 2000 && mine.some((v) => v.svc === 'train' && v.pw === 'on' && !v.job)) this.cmd({ c: 'aiTrain' });
+    // A newer version goes live as soon as it is trained (the first one does so by itself).
+    if (ai.ver > ai.live) this.cmd({ c: 'aiDeploy', v: ai.ver });
+    // Roles: at the target every server serves; before that the first one trains and the others serve the live version.
+    const ready = mine.filter((v) => !v.job && v.pw === 'on').sort((a, b) => a.id.localeCompare(b.id));
+    ready.forEach((v, i) => {
+      const role = ai.ver >= target && !ai.run ? 'infer' : i === 0 || !ai.live ? 'train' : 'infer';
+      if (v.svc !== role) { this.go(this.posOf(v)); this.cmd({ c: 'installSvc', server: v.id, svc: role }); }
+    });
+  }
+
+  /** Builds, places and sets up the servers the bot wants for itself (far sites, own AI). */
+  private buildOwn() {
+    const s = this.s;
+    for (const o of [...this.own]) {
+      if (o.server) {
+        const sv = s.servers[o.server];
+        if (!sv) { this.own.splice(this.own.indexOf(o), 1); continue; }
+        if (sv.job || sv.pw === 'boot') continue;
+        this.go(this.posOf(sv));
+        if (sv.pw !== 'on') { this.cmd({ c: 'power', server: sv.id, on: true }); continue; }
+        if (!sv.raid) { this.cmd({ c: 'setRaid', server: sv.id, level: o.build.raid ?? 'raid1' }); continue; }
+        if (!sv.os) { this.cmd({ c: 'installOs', server: sv.id, os: 'linux' }); continue; }
+        if (!sv.svc) { this.cmd({ c: 'installSvc', server: sv.id, svc: o.why === 'ai' ? (s.ai.ver >= Math.min(AI_MAX, this.opts.aiVer ?? 3) ? 'infer' : 'train') : 'web' }); continue; }
+        this.own.splice(this.own.indexOf(o), 1);
+        continue;
+      }
+      const need = this.partsOf(o.build);
+      if (!o.ordered) {
+        const cost = Object.entries(need).reduce((a, [p, n]) => a + PARTS[p].price * n, 0) + C.SHIPPING;
+        if (cost > s.money) continue;
+        if (this.cmd({ c: 'order', parts: need, express: false })) o.ordered = true;
+        continue;
+      }
+      if (Object.entries(need).some(([p, n]) => (s.inv[p] ?? 0) < n)) continue;
+      // Where it goes: a rack at its far site (bought if needed), cabled to that site's fiber; else a place at home.
+      let rack = '', u = 0, net = '';
+      if (o.why === 'site') {
+        const room = ROOM[o.site];
+        rack = Object.keys(s.racks).find((id) => s.racks[id].room === room.id) ?? '';
+        if (!rack) { if (s.money > C.RACK_PRICE) this.cmd({ c: 'buyRack', room: room.id, slot: 0 }); continue; }
+        const occ = this.sim.occupied(rack);
+        const units = unitsOf(o.build.case);
+        for (let i = 1; i + units - 1 <= RACK.units && !u; i++) { let free = true; for (let k = 0; k < units; k++) if (occ[i + k]) free = false; if (free) u = i; }
+        if (!u) continue;
+        net = fiberDev(o.site as never);
+      } else {
+        const place = this.findPlace(unitsOf(o.build.case), o.build.nic, this.watts(o.build), 0);
+        if (!place) continue;
+        rack = place.rack; u = place.u; net = place.sw;
+      }
+      this.busy(this.buildMinutes);
+      this.go(FIX.bench);
+      const before = new Set(Object.keys(s.servers));
+      if (!this.cmd({ c: 'benchNew', case: o.build.case, slot: 0 })) continue;
+      const id = Object.keys(s.servers).find((k) => !before.has(k))!;
+      for (const [p, n] of Object.entries(need)) if (p !== o.build.case) for (let i = 0; i < n; i++) this.cmd({ c: 'benchAdd', server: id, part: p });
+      o.server = id;
+      this.cmd({ c: 'grab', id });
+      this.goRack(rack);
+      this.cmd({ c: 'rackInsert', rack, u });
+      this.cmd({ c: 'cableStart', dev: id, k: 'pwr' });
+      this.cmd({ c: 'cableEnd', dev: 'pdu:' + rack });
+      this.cmd({ c: 'cableStart', dev: id, k: 'net' });
+      if (o.why === 'site') this.cmd({ c: 'cableEnd', dev: net }); else { this.goRack(s.switches[net].rack); this.cmd({ c: 'cableEnd', dev: net }); }
+      this.goRack(rack);
+      this.cmd({ c: 'power', server: id, on: true });
+      return;
+    }
+  }
+
   private research() {
     const s = this.s;
     if (s.research.cur) return;
-    const open = RESEARCH.filter((r) => !s.research.done.includes(r.id) && r.req.every((q) => s.research.done.includes(q)) && (s.mode !== 'career' || r.stage <= s.stage) && r.cost <= s.money * 0.35);
+    const open = RESEARCH.filter((r) => !s.research.done.includes(r.id) && r.req.every((q) => s.research.done.includes(q)) && (s.mode !== 'career' || r.stage <= s.stage) && r.cost <= (s.money - this.aiReserve()) * 0.35);
     open.sort((a, b) => a.cost - b.cost);
     if (open[0]) this.cmd({ c: 'research', id: open[0].id });
   }
@@ -424,7 +592,7 @@ export class Bot {
     const s = this.s;
     for (const def of HQ_ROOMS) {
       const r = s.rooms[def.id];
-      if (!r.owned) { if (s.money > def.price * 1.4 && (s.mode !== 'career' || STAGES.slice(0, s.stage).some((st) => st.room === def.id))) this.cmd({ c: 'buyRoom', room: def.id }); continue; }
+      if (!r.owned) { if (!this.sitesMissing() && s.money - this.aiReserve() > def.price * 1.4 && (s.mode !== 'career' || STAGES.slice(0, s.stage).some((st) => st.room === def.id))) this.cmd({ c: 'buyRoom', room: def.id }); continue; }
       const cap = COOL_LEVELS[r.cool].cap;
       const next = COOL_LEVELS[r.cool + 1];
       if (next && r.cool < def.maxCool && (r.heat > cap * 0.7 || r.temp > 27) && s.money > next.price * 1.3) this.sim.apply(this.pid, { c: 'upgrade', what: 'cool', target: def.id });

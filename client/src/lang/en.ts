@@ -1460,8 +1460,6 @@ export const en: Record<string, string> = {
   'sc.name.heat': 'Heat summer',
   'sc.name.cities': 'Four cities',
   'sc.d.rush': 'Little money, many customers: build a running business as fast as you can.',
-  'sc.d.ai': 'GPUs and the own AI lab are researched. Bring your AI to many users.',
-  'sc.d.green': 'Energy research is done. Serve many customers with power from sun and wind.',
   'sc.d.heat': 'It is summer and the cooling reaches its limits. Keep many customers for three days without an SLA breach.',
   'sc.d.cities': 'Robots and monitoring are ready, and the capital covers three new sites – if you choose cheaply. Run servers at four sites.',
   'sc.goal.rush': '{n} income per hour',
@@ -2429,4 +2427,6 @@ export const en: Record<string, string> = {
   'menu.calmOff': 'Everything at once',
   'menu.calmd': 'Daily tasks, stories, rushes, decision cards, the rival and challenges join step by step as your data center grows – after a few game days at the latest.',
   'menu.calmOffd': 'All side systems run from the first minute – for players who know the game already.',
+  'sc.d.green': 'Energy research is done. Serve many customers almost only with green power. Tip: solar only counts while the sun shines – a power plant of your own delivers day and night.',
+  'sc.d.ai': 'GPUs and the own AI lab are researched. Bring your AI to many users. Tip: many users only come for a newer version – train it and roll it out in the AI tab.',
 };

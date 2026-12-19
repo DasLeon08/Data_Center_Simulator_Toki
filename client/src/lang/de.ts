@@ -1470,8 +1470,6 @@ export const de: Record<string, string> = {
   'sc.name.heat': 'Hitzesommer',
   'sc.name.cities': 'Vier Städte',
   'sc.d.rush': 'Wenig Geld, viele Kunden: Baue so schnell wie möglich ein laufendes Geschäft auf.',
-  'sc.d.ai': 'GPUs und das eigene KI-Labor sind erforscht. Bringe deine KI zu vielen Nutzern.',
-  'sc.d.green': 'Energie-Forschung ist fertig. Versorge viele Kunden mit Strom aus Sonne und Wind.',
   'sc.d.heat': 'Es ist Sommer und die Kühlung kommt an ihre Grenzen. Halte viele Kunden drei Tage lang ohne SLA-Verstoss.',
   'sc.d.cities': 'Roboter und Überwachung sind bereit, das Kapital reicht für drei neue Standorte – wenn du günstig wählst. Betreibe Server an vier Standorten.',
   'sc.goal.rush': '{n} Einnahmen pro Stunde',
@@ -2439,4 +2437,6 @@ export const de: Record<string, string> = {
   'menu.calmOff': 'Alles sofort',
   'menu.calmd': 'Tagesaufträge, Geschichten, Anstürme, Ereigniskarten, Konkurrenz und Herausforderungen kommen nach und nach dazu, wenn dein Rechenzentrum wächst – spätestens nach ein paar Spieltagen.',
   'menu.calmOffd': 'Alle Nebensysteme laufen ab der ersten Minute – für alle, die das Spiel schon kennen.',
+  'sc.d.green': 'Energie-Forschung ist fertig. Versorge viele Kunden fast nur mit Ökostrom. Tipp: Solar zählt nur, solange die Sonne scheint – ein eigenes Kraftwerk liefert Tag und Nacht.',
+  'sc.d.ai': 'GPUs und das eigene KI-Labor sind erforscht. Bringe deine KI zu vielen Nutzern. Tipp: Viele Nutzer wollen erst eine neuere Version – trainieren und im KI-Reiter ausrollen.',
 };
