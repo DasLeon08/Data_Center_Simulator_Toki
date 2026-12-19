@@ -46,6 +46,16 @@ export const SCENARIOS: ScenarioDef[] = [
   { id: 'db', capital: 120000, diff: 1, days: 4, research: ['ssd', 'raid5', 'ram32', 'cpu12'], need: 8, focus: 'db' },
   // Revenue hunt: income since the start.
   { id: 'revenue', capital: 150000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'platform2'], need: 100_000 },
+  // Backup service: many backup customers at once.
+  { id: 'backup', capital: 140000, diff: 1, days: 4, research: ['raid5', 'hddBig'], need: 10, focus: 'backup' },
+  // Web host from scratch: little money, many small websites.
+  { id: 'webhost', capital: 45000, diff: 1, days: 4, research: [], need: 10, focus: 'web' },
+  // Server farm: many servers running at once.
+  { id: 'farm', capital: 250000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'platform2', 'chassis4u', 'pdu2', 'cool2'], need: 30 },
+  // Good name: reach a high reputation.
+  { id: 'reputation', capital: 80000, diff: 1, days: 6, research: ['monitor'], need: 40 },
+  // Customers' darling: good reviews (four or five stars) from finished contracts.
+  { id: 'reviews', capital: 80000, diff: 1, days: 6, research: [], need: 10 },
 ];
 /** Customers the frugal scenario needs while its green days count. */
 export const PUE_CUST = 8;
@@ -75,6 +85,11 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     case 'storage': cur = Math.floor(servedTb(s, serving.filter((c) => c.req.svc === 'storage' || c.req.svc === 'backup'))); break;
     case 'bank': case 'weather': case 'stream': case 'mail': case 'game': case 'db': cur = serving.filter((c) => c.req.svc === d.id).length; break;
     case 'revenue': cur = Math.floor(s.stats.earned); break;
+    case 'backup': cur = serving.filter((c) => c.req.svc === 'backup').length; break;
+    case 'webhost': cur = serving.filter((c) => c.req.svc === 'web').length; break;
+    case 'farm': cur = Object.values(s.servers).filter((v) => v.pw === 'on' && v.loc.t === 'rack').length; break;
+    case 'reputation': cur = Math.floor(s.rep); break;
+    case 'reviews': cur = s.stats.goodRev ?? 0; break;
     case 'gpucloud': cur = serving.filter((c) => c.req.svc === 'gpu').length; break;
     // Green-label days in a row, counted only while enough customers are served.
     case 'pue': cur = serving.length >= PUE_CUST ? s.stats.greenRun : 0; break;

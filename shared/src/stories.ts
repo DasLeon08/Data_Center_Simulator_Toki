@@ -22,6 +22,11 @@ export const STORIES: StoryDef[] = [
   { id: 'logistik', cust: 'Paketblitz Logistik', stage: 6, bonus: 24000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 3 }, { svc: 'db', tier: 4, sla: 0.999 }, { svc: 'backup', tier: 4 }] },
   { id: 'hochschule', cust: 'Hochschule Seetal', stage: 7, bonus: 30000, chapters: [{ svc: 'mail', tier: 2 }, { svc: 'storage', tier: 3 }, { svc: 'gpu', tier: 3 }, { svc: 'gpu', tier: 4 }] },
   { id: 'versicherung', cust: 'Bergland Versicherung', stage: 9, bonus: 50000, chapters: [{ svc: 'mail', tier: 2 }, { svc: 'db', tier: 3, sla: 0.999 }, { svc: 'backup', tier: 4 }, { svc: 'db', tier: 5, sla: 0.9999 }] },
+  { id: 'tierpark', cust: 'Tierpark Waldhaus', stage: 3, bonus: 7000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'stream', tier: 2 }, { svc: 'storage', tier: 2 }, { svc: 'web', tier: 3, sla: 0.999 }] },
+  { id: 'kino', cust: 'Kino Sternenhimmel', stage: 4, bonus: 12000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'db', tier: 2 }, { svc: 'stream', tier: 3 }, { svc: 'stream', tier: 4 }] },
+  { id: 'gemeinde', cust: 'Gemeinde Seewil', stage: 5, bonus: 18000, chapters: [{ svc: 'mail', tier: 1 }, { svc: 'web', tier: 2 }, { svc: 'db', tier: 3, sla: 0.999 }, { svc: 'backup', tier: 3 }] },
+  { id: 'spielstudio', cust: 'Pixelzwerg Studio', stage: 6, bonus: 26000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'game', tier: 3 }, { svc: 'gpu', tier: 3 }, { svc: 'game', tier: 5, sla: 0.999 }] },
+  { id: 'raumfahrt', cust: 'Orbitlab Raumfahrt', stage: 11, bonus: 70000, chapters: [{ svc: 'storage', tier: 3 }, { svc: 'weather', tier: 4 }, { svc: 'gpu', tier: 4 }, { svc: 'gpu', tier: 5, sla: 0.999 }] },
 ];
 export const STORY_BY_ID: Record<string, StoryDef> = Object.fromEntries(STORIES.map((x) => [x.id, x]));
 

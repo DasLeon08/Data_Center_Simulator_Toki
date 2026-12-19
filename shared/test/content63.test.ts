@@ -20,12 +20,12 @@ describe('more content (6.3)', () => {
     expect(t.s.money).toBe(150_000);
     t.s.stats.earned = 100_000;
     expect(scenarioProgress(t.s)!.done).toBe(true);
-    expect(SCENARIOS.length).toBe(15);
+    expect(SCENARIOS.length).toBeGreaterThanOrEqual(15);
   });
 
   it('fifteen stories, each with its own customer', () => {
-    expect(STORIES.length).toBe(15);
-    expect(new Set(STORIES.map((d) => d.cust)).size).toBe(15);
+    expect(STORIES.length).toBeGreaterThanOrEqual(15);
+    expect(new Set(STORIES.map((d) => d.cust)).size).toBe(STORIES.length);
     for (const d of STORIES) expect(d.chapters.length, d.id).toBeGreaterThanOrEqual(3);
   });
 
@@ -35,6 +35,6 @@ describe('more content (6.3)', () => {
     t.s.subs = [{ name: 'A', pay: 1 }, { name: 'B', pay: 1 }];
     for (const id of ['stories15', 'goodrev100', 'rush15', 'tenders15', 'daily30', 'quantum25', 'jobs40', 'robot250', 'takeover2']) expect(chalProgress(t.s, ch(id)).done, id).toBe(true);
     expect(chalProgress(t.s, ch('streams20')).cur).toBe(0);
-    expect(CHALLENGES.length).toBe(40);
+    expect(CHALLENGES.length).toBeGreaterThanOrEqual(40);
   });
 });

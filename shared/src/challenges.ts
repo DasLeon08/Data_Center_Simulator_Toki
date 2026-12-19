@@ -48,6 +48,16 @@ export const CHALLENGES: Challenge[] = [
   { id: 'streams20', need: 20, reward: 180000 },
   { id: 'robot250', need: 250, reward: 150000 },
   { id: 'takeover2', need: 2, reward: 400000 },
+  { id: 'servers250', need: 250, reward: 600000 },
+  { id: 'contracts150', need: 150, reward: 600000 },
+  { id: 'games30', need: 30, reward: 200000 },
+  { id: 'mail50', need: 50, reward: 150000 },
+  { id: 'gpu100', need: 100, reward: 350000 },
+  { id: 'mega8', need: 8, reward: 1000000 },
+  { id: 'money25m', need: 25000000, reward: 800000 },
+  { id: 'goodrev250', need: 250, reward: 400000 },
+  { id: 'banks25', need: 25, reward: 400000 },
+  { id: 'greenmonth', need: 30, reward: 400000 },
 ];
 
 /** Weather simulations finished: counted from the reviews (every finished contract leaves one). */
@@ -121,6 +131,16 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
     case 'streams20': cur = serving.filter((c) => c.req.svc === 'stream').length; break;
     case 'robot250': cur = s.stats.rswaps ?? 0; break;
     case 'takeover2': cur = s.subs?.length ?? 0; break;
+    case 'servers250': cur = Object.values(s.servers).filter((v) => v.pw === 'on').length; break;
+    case 'contracts150': cur = serving.length; break;
+    case 'games30': cur = serving.filter((c) => c.req.svc === 'game').length; break;
+    case 'mail50': cur = serving.filter((c) => c.req.svc === 'mail').length; break;
+    case 'gpu100': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).gpus : 0), 0); break;
+    case 'mega8': cur = Object.values(s.mega ?? {}).filter((m) => m.stage >= 3).length; break;
+    case 'money25m': cur = Math.floor(s.money); break;
+    case 'goodrev250': cur = s.stats.goodRev ?? 0; break;
+    case 'banks25': cur = serving.filter((c) => c.req.svc === 'bank').length; break;
+    case 'greenmonth': cur = s.stats.greenRun ?? 0; break;
   }
   return { cur: Math.max(0, Math.min(cur, ch.need)), need: ch.need, done: cur >= ch.need };
 }

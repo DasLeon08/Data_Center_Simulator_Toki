@@ -32,7 +32,7 @@ describe('sandbox and scenarios', () => {
       for (const r of d.research) expect(t.s.research.done).toContain(r);
       expect(t.s.scenario).toMatchObject({ id: d.id, done: false, failed: false });
       expect(t.s.scenario!.until - t.s.time).toBe(d.days * C.DAY);
-      expect(scenarioProgress(t.s)).toMatchObject({ cur: 0, need: d.need, done: false });
+      expect(scenarioProgress(t.s)).toMatchObject({ cur: d.id === 'reputation' ? Math.floor(t.s.rep) : 0, need: d.need, done: false });
     }
   });
 
