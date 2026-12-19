@@ -510,6 +510,7 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Alle Figuren existieren nur im eigenen Browser:** nichts wird gespeichert oder an den Koop-Server geschickt, damit das Spiel gleich bleibt und kein Netzverkehr entsteht. Sie gehen die Wege der Roboter, also nicht durch Wände.
 - **Fenster in den Aussenwänden** zeigen den Himmel der Spielzeit: Morgenrot, blauer Tag, Abendrot, Nacht mit Sternen; nachts wird die Halle leicht dunkler und bläulicher, die Server-Lämpchen bleiben hell.
 - **Abschaltbar** in den Einstellungen («Leben im RZ»), z. B. für sehr langsame Geräte; gemessen kostet es rund 0,2 ms pro Bild.
+- **Nur in eigenen Räumen** (seit 8.1.2): Dieselben Figuren laufen im Titelbild durch die Beispielhalle und bei einem Besuch durch fremde Rechenzentren. Steht eine danach ausserhalb der eigenen Räume oder ist dorthin unterwegs, kommt sie sofort in einen eigenen Raum; der Hausmeister geht, solange es nur einen Raum gibt. Eine Prüfung pro Bild ist billiger und sicherer, als jeden Wechsel zwischen Titelbild, Besuch und Spiel einzeln abzufangen.
 
 ## 10. Belohnungen
 

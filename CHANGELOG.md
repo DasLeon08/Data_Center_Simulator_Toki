@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 8
 
+- **8.1.2:** Katze, Hausmeister und Besucher laufen nur noch durch eigene Räume. Vorher liefen sie nach dem
+  Titelbild oder einem Besuch weiter durch Räume, die man noch nicht gekauft hatte.
 - **8.1.1:** Das Abzeichen «Quantenlabor» verlangt zwei statt drei Quantencomputer (mehr als zwei lassen sich nicht
   aufstellen, es war also nie zu holen). Die Texte zum Nachbauen sagen wie das Menü «Sandkasten». README und
   DECISIONS.md sind nach Themen neu gegliedert, der Versionsverlauf steht hier.

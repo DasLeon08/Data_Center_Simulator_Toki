@@ -1,6 +1,6 @@
 // Life in the headquarters, without any rules: a cat, a janitor and now and then a group of visitors with a guide.
 // They only exist in this browser (nothing is sent or saved) and walk the robots' paths between the racks.
-import { ROOMS, SITES, findPath, type SimState } from '@dcs/shared';
+import { DOORS, ROOMS, SITES, findPath, type SimState } from '@dcs/shared';
 import { R, type G } from './draw';
 import { wx, wy } from './geo';
 import { TECH_H, technician, type Facing } from './sprites';
@@ -35,6 +35,23 @@ function walk(w: Walker, dt: number): boolean {
   return w.path.length < 2;
 }
 
+/** True when a point lies in an owned room of the headquarters, or in a door between two of them. */
+function inOwned(s: SimState, x: number, z: number): boolean {
+  const own = (id: string) => !!s.rooms[id]?.owned;
+  if (ROOMS.some((r) => r.site === 'hq' && own(r.id) && x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1)) return true;
+  return DOORS.some((d) => own(d.a) && own(d.b) && (d.axis === 'x' ? Math.abs(x - d.at) < 0.5 && z >= d.from && z <= d.to : Math.abs(z - d.at) < 0.5 && x >= d.from && x <= d.to));
+}
+
+/**
+ * The same figures walk through the sample hall of the title screen, through a visited data center and through the
+ * own game. One that stands, or is on its way, outside the rooms this company owns moves into one of them at once.
+ */
+function stray(s: SimState, w: Walker): boolean {
+  if (!inOwned(s, w.x, w.z)) return true;
+  for (let i = 0; i + 1 < w.path.length; i += 2) if (!inOwned(s, w.path[i], w.path[i + 1])) return true;
+  return false;
+}
+
 function go(s: SimState, w: Walker, to: { x: number; z: number } | null) {
   if (!to) return;
   w.path = findPath(s, 'hq', w.x, w.z, to.x, to.z) ?? [];
@@ -45,6 +62,7 @@ export class Life {
   private janitor: (Walker & { mop: boolean }) | null = null;
   private tour: { guide: Walker; crumbs: number[]; cols: string[]; stops: { x: number; z: number }[]; out: boolean } | null = null;
   private nextTour = 240;
+  private cat0 = Math.floor(rand() * CAT_COLS.length);
 
   /** A group of visitors comes now (after a press tour decision, or when the time has come). */
   visit(s: SimState) {
@@ -60,8 +78,11 @@ export class Life {
   update(s: SimState, dt: number) {
     dt = Math.min(dt, 0.1);
     const rooms = ROOMS.filter((r) => r.site === 'hq' && s.rooms[r.id]?.owned).length;
-    // The cat lives here from the start.
-    if (!this.cat) { const p = spot(s); if (p) this.cat = { ...p, path: [], wait: 2, facing: 'down', phase: 0, step: 0, speed: 0.9, mode: 'sit', col: Math.floor(rand() * CAT_COLS.length) }; }
+    // The cat lives here from the start (and keeps its colour when it has to move into the own rooms).
+    if (this.cat && stray(s, this.cat)) this.cat = null;
+    if (this.janitor && (rooms < 2 || stray(s, this.janitor))) this.janitor = null;
+    if (this.tour && (stray(s, this.tour.guide) || this.tour.stops.some((p) => !inOwned(s, p.x, p.z)))) this.tour = null;
+    if (!this.cat) { const p = spot(s); if (p) this.cat = { ...p, path: [], wait: 2, facing: 'down', phase: 0, step: 0, speed: 0.9, mode: 'sit', col: this.cat0 }; }
     const c = this.cat;
     if (c) {
       if (c.wait > 0) c.wait -= dt;
