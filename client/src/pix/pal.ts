@@ -6,6 +6,8 @@ export const PAL = {
   // The far sites: a pale, cold floor in the north, terracotta tiles in the south.
   ice1: '#4a5865', ice2: '#52616f', iceGrout: '#3d4954', iceHi1: '#5c6c7b', iceHi2: '#657686',
   terra1: '#5c4136', terra2: '#65483c', terraGrout: '#4b342b', terraHi1: '#6f5144', terraHi2: '#78594b',
+  // The harbour warehouse: weathered blue-green planks.
+  dock1: '#3b5552', dock2: '#425e5a', dockGrout: '#2e4441', dockHi1: '#4a6a65', dockHi2: '#52736e',
   // The underwater pod: dark steel plates with a blue tint.
   sea1: '#253545', sea2: '#2a3c4e', seaGrout: '#1c2935', seaHi1: '#30465a', seaHi2: '#354d63',
   // The bunker: rough rock; the desert: sandy tiles.
@@ -39,7 +41,7 @@ export const STAFF_COLORS: Record<string, string> = { tech: '#f97316', sales: '#
 export const STAFF_VEST: Record<string, string> = { tech: '#facc15', sales: '#15803d', buy: '#6d28d9', res: '#cbd5e1' };
 /** The company colours to choose from. */
 export const CO_COLORS = ['#f59e0b', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#14b8a6', '#e5e7eb'];
-export const ROOM_COLORS: Record<string, string> = { closet: '#f97316', roomA: '#3b82f6', roomB: '#22c55e', hall: '#ef4444', dc2: '#a78bfa', dc2hall: '#22d3ee', campus: '#f472b6', office: '#facc15', nord: '#93c5fd', sued: '#fb923c', see: '#38bdf8', stadt: '#e879f9', bunker: '#a8a29e', island: '#bae6fd', wueste: '#fcd34d' };
+export const ROOM_COLORS: Record<string, string> = { closet: '#f97316', roomA: '#3b82f6', roomB: '#22c55e', hall: '#ef4444', dc2: '#a78bfa', dc2hall: '#22d3ee', campus: '#f472b6', office: '#facc15', nord: '#93c5fd', sued: '#fb923c', see: '#38bdf8', stadt: '#e879f9', bunker: '#a8a29e', island: '#bae6fd', wueste: '#fcd34d', hafen: '#2dd4bf', alpen: '#c4b5fd' };
 export const roomColor = (id: string) => ROOM_COLORS[id] ?? '#94a3b8';
 
 export const PWR_CABLE = '#f97316';

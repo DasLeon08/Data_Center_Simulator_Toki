@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS } from './world';
 
-export const SAVE_VERSION = 29;
+export const SAVE_VERSION = 30;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -198,6 +198,16 @@ const migrations: Record<number, Migration> = {
   28: (save) => {
     // A broken save may lack its statistics: validation after the migrations reports it.
     if (save.state?.stats) { save.state.stats.dayBreaches ??= 0; save.state.stats.goodDays ??= 0; }
+  },
+  // Version 30 adds two sites: the harbour and the mountain station.
+  29: (save) => {
+    const s = save.state;
+    if (!s || typeof s !== 'object') return;
+    for (const id of ['hafen', 'alpen']) {
+      if (s.power) s.power[id] ??= { ups: 0, upsWm: 0, upsOv: 0, upsTrip: false, grid: true, load: 0, itLoad: 0, solar: 0, battery: 0, bat: 0, heatSale: false, sun: 0, grid2: 0 };
+      if (s.security?.access) s.security.access[id] ??= false;
+    }
+    if (s.rooms && typeof s.rooms === 'object') for (const r of ROOMS) s.rooms[r.id] ??= { id: r.id, owned: false, temp: C.T_AMBIENT, cool: 0, coolBad: 0, fix: 0, heat: 0 };
   },
 };
 

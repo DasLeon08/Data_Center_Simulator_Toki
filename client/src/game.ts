@@ -184,6 +184,7 @@ export class Game {
     this.visit = { s: vs, st: got.st, ...meta, colliders: allColliders(vs, wallColliders(vs)) };
     this.ui.hud.setVisible(false);
     this.showVisitBar();
+    if (!meta.mine) earn(this.ui, 'visitor');
   }
 
   endVisit() {
@@ -461,6 +462,7 @@ export class Game {
       case 'scenario': {
         const best = ev.done && scenarioRecord(ev.id, ev.time);
         if (ev.done) earn(this.ui, 'sc-first', this.session?.state);
+        if (ev.done && Object.keys(scenarioBest()).length >= 10) earn(this.ui, 'sc-ten', this.session?.state);
         if (ev.done && SCENARIOS.every((x) => scenarioBest()[x.id])) earn(this.ui, 'scenarios', this.session?.state);
         this.ui.openScenarioEnd(ev.id, ev.done, ev.time, !!best);
         audio.play(ev.done ? 'good' : 'alarm', 0.8);

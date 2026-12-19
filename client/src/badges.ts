@@ -1,6 +1,6 @@
 // Badges: achievements of the game itself, kept on this device across all games (Toki allows 30 achievements of
 // its own, and the game has them all). They are earned in normal games and scenarios, not in the sandbox or tutorial.
-import { MEGAS, ROOM, STORIES, partOf, rackDef, siteOf, specs, type SimState } from '@dcs/shared';
+import { MEGAS, ROOM, SITE_IDS, STAFF, STORIES, partOf, rackDef, siteOf, specs, type SimState } from '@dcs/shared';
 import { audio } from './audio';
 import { btn, h } from './dom';
 import { t } from './i18n';
@@ -15,6 +15,8 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'rich', icon: '💰' }, { id: 'subs3', icon: '🏢' }, { id: 'reviews100', icon: '📝' }, { id: 'story-all', icon: '📖' }, { id: 'chal10', icon: '🏅' },
   { id: 'streams', icon: '📺' }, { id: 'campus', icon: '🧠' }, { id: 'underwater', icon: '🌊' }, { id: 'desert', icon: '🏜️' }, { id: 'daily-all', icon: '✅' },
   { id: 'robots5', icon: '🤖' }, { id: 'tender', icon: '📜' }, { id: 'sc-first', icon: '🚩' }, { id: 'million-day', icon: '💸' }, { id: 'rep100', icon: '👑' },
+  { id: 'harbour', icon: '⚓' }, { id: 'mountain', icon: '🏔️' }, { id: 'all-sites', icon: '🗺️' }, { id: 'rush-big', icon: '🎢' }, { id: 'sc-ten', icon: '🎖️' },
+  { id: 'qpu3', icon: '🧪' }, { id: 'team', icon: '👥' }, { id: 'brand', icon: '🎨' }, { id: 'share', icon: '📸' }, { id: 'visitor', icon: '🧳' },
 ];
 const KEY = 'dcs.badges';
 
@@ -67,6 +69,14 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if ((s.stats.tenders ?? 0) >= 1) earn(ui, 'tender', s);
   if (s.ledger.inc >= 1_000_000) earn(ui, 'million-day', s);
   if (s.rep >= 100) earn(ui, 'rep100', s);
+  const sites = new Set(racked.map((v) => siteOf(s, v.id)));
+  if (sites.has('hafen')) earn(ui, 'harbour', s);
+  if (sites.has('alpen')) earn(ui, 'mountain', s);
+  if (SITE_IDS.every((id) => sites.has(id))) earn(ui, 'all-sites', s);
+  if (s.events.some((e) => e.earned >= 100_000)) earn(ui, 'rush-big', s);
+  if (Object.keys(s.qpus ?? {}).length >= 3) earn(ui, 'qpu3', s);
+  if (STAFF.every((r) => s.staff?.[r.id])) earn(ui, 'team', s);
+  if ((s.company?.name ?? '').trim()) earn(ui, 'brand', s);
 }
 
 /** All badges: earned ones in colour, the others dimmed with what to do. */

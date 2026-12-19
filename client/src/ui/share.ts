@@ -2,6 +2,7 @@
 // Everything in the gallery comes from other players: names are shown as text only, pictures only from Toki's
 // addresses, and their data is checked by fromShowcase before anything is built from it.
 import { showcaseText } from '@dcs/shared';
+import { earn } from '../badges';
 import { btn, h } from '../dom';
 import { t } from '../i18n';
 import { toki, tokiError, type CreationItem } from '../toki';
@@ -36,7 +37,7 @@ export function openShare(ui: UI) {
           if (nm.length < 1 || nm.length > 40) { err = t('sh.err.name'); ui.renderNow(); return; }
           busy = true; err = ''; ui.renderNow();
           toki.share({ name: nm, data, picture, remixOf: null })
-            .then((r) => { done = r.id; ui.toast(t('sh.done'), 'good'); })
+            .then((r) => { done = r.id; ui.toast(t('sh.done'), 'good'); earn(ui, 'share'); })
             .catch((e) => { err = errText(e); })
             .finally(() => { busy = false; ui.renderNow(); });
         }, { cls: 'primary', id: 'share-go', disabled: busy })));

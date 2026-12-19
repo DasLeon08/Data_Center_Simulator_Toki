@@ -116,6 +116,19 @@ export const ROOMS: RoomDef[] = [
     slots: [...row(64.5, 26.6, 20, 0), ...row(64.5, 34.4, 20, 2)],
     coolers: [{ x: 81.45, y: 0.95, z: 29, hx: 0.45, hy: 0.95, hz: 0.8 }, { x: 81.45, y: 0.95, z: 32.5, hx: 0.45, hy: 0.95, hz: 0.8 }],
   },
+  // A third row of sites, south of the second one.
+  // The harbour: mild sea air, cheap power from the port, low rent.
+  {
+    id: 'hafen', site: 'hafen', x0: 0, z0: 52, x1: 14, z1: 61, price: 100000, rent: 700, cth: 1600, loss: 130, maxCool: 5,
+    slots: [...row(4.5, 52.6, 8, 0), ...row(4.5, 60.4, 8, 2)],
+    coolers: [{ x: 13.45, y: 0.95, z: 56.5, hx: 0.45, hy: 0.95, hz: 0.8 }],
+  },
+  // The mountain station: cold and sunny up high, power from the reservoir.
+  {
+    id: 'alpen', site: 'alpen', x0: 20, z0: 52, x1: 34, z1: 61, price: 150000, rent: 800, cth: 1800, loss: 160, maxCool: 5,
+    slots: [...row(24.5, 52.6, 8, 0), ...row(24.5, 60.4, 8, 2)],
+    coolers: [{ x: 33.45, y: 0.95, z: 56.5, hx: 0.45, hy: 0.95, hz: 0.8 }],
+  },
   // The office: north of the hall, next to server room A. Desks for the team, a break room with a coffee machine.
   {
     id: 'office', site: 'hq', x0: 18, z0: 0, x1: 29, z1: 7, price: 25000, rent: 150, cth: 900, loss: 80, maxCool: 0, office: true,
@@ -227,10 +240,12 @@ export const SITES: Record<SiteId, SiteDef> = {
   island: remote('island', -6, 26),
   // The desert hall is wider: its UPS stands between the racks and the cooling units.
   wueste: remote('wueste', 14, 26, { ups: { x: 79.6, y: 0.6, z: 26.75, hx: 0.38, hy: 0.6, hz: 0.45 } }),
+  hafen: remote('hafen', -46, 52),
+  alpen: remote('alpen', -26, 52),
 };
-export const SITE_IDS: SiteId[] = ['hq', 'dc2', 'nord', 'sued', 'see', 'stadt', 'bunker', 'island', 'wueste'];
+export const SITE_IDS: SiteId[] = ['hq', 'dc2', 'nord', 'sued', 'see', 'stadt', 'bunker', 'island', 'wueste', 'hafen', 'alpen'];
 /** The sites away from the headquarters, each joined to it by a fiber line. */
-export const REMOTE: SiteId[] = ['dc2', 'nord', 'sued', 'see', 'stadt', 'bunker', 'island', 'wueste'];
+export const REMOTE: SiteId[] = ['dc2', 'nord', 'sued', 'see', 'stadt', 'bunker', 'island', 'wueste', 'hafen', 'alpen'];
 /** A record with a value for every site. */
 export const perSite = <T>(f: (site: SiteId) => T): Record<SiteId, T> => Object.fromEntries(SITE_IDS.map((id) => [id, f(id)])) as Record<SiteId, T>;
 /** A site is there when its first room is bought (the headquarters always). */
@@ -266,7 +281,7 @@ export function roomAt(x: number, z: number): RoomDef | null {
 }
 
 /** The site a point of the floor plan belongs to. */
-export const siteAt = (x: number, z = 0): SiteId => z > 24 ? (x > 57 ? 'wueste' : x > 37 ? 'island' : x > 17 ? 'bunker' : 'stadt') : (x > 164 ? 'see' : x > 122 ? 'sued' : x > 86 ? 'nord' : x > 37 ? 'dc2' : 'hq');
+export const siteAt = (x: number, z = 0): SiteId => z > 50 ? (x > 17 ? 'alpen' : 'hafen') : z > 24 ? (x > 57 ? 'wueste' : x > 37 ? 'island' : x > 17 ? 'bunker' : 'stadt') : (x > 164 ? 'see' : x > 122 ? 'sued' : x > 86 ? 'nord' : x > 37 ? 'dc2' : 'hq');
 /** The site of a rack. */
 export const rackSite = (rack: string): SiteId => ROOM[rackDef(rack)?.room ?? '']?.site ?? 'hq';
 /** True when the second data center is bought. */

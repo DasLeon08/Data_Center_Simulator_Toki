@@ -3,7 +3,7 @@
 import { UPLINK_LEVELS } from './catalog';
 import type { SimState } from './types';
 
-export type MegaId = 'cable' | 'fusion' | 'satellite' | 'super' | 'hydrogen' | 'ring' | 'windpark' | 'tower';
+export type MegaId = 'cable' | 'fusion' | 'satellite' | 'super' | 'hydrogen' | 'ring' | 'windpark' | 'tower' | 'geothermal' | 'academy';
 export interface MegaDef { id: MegaId; cost: number[]; hours: number[] }
 
 export const MEGAS: MegaDef[] = [
@@ -15,6 +15,8 @@ export const MEGAS: MegaDef[] = [
   { id: 'ring', cost: [120_000, 300_000, 600_000], hours: [6, 12, 18] },
   { id: 'windpark', cost: [200_000, 450_000, 900_000], hours: [8, 16, 24] },
   { id: 'tower', cost: [100_000, 250_000, 500_000], hours: [6, 12, 18] },
+  { id: 'geothermal', cost: [180_000, 400_000, 800_000], hours: [8, 14, 20] },
+  { id: 'academy', cost: [150_000, 350_000, 700_000], hours: [8, 14, 20] },
 ];
 export const MEGA_BY_ID: Record<string, MegaDef> = Object.fromEntries(MEGAS.map((m) => [m.id, m]));
 export const MEGA_STAGES = 3;
@@ -27,11 +29,13 @@ export const megaStage = (s: SimState, id: MegaId) => s.mega?.[id]?.stage ?? 0;
 
 /** What every finished stage brings: uplink capacity, megawatts of fusion power, hourly income, faster research and training. */
 export const CABLE_UP = 0.15, FUSION_W = 2_000_000, SAT_PAY = 1500, SUPER_RES = 0.3, SUPER_TRAIN = 0.15, HYDROGEN_W = 800_000, RING_UP = 0.1,
-  WINDPARK_W = 1_200_000, TOWER_PAY = 700;
+  WINDPARK_W = 1_200_000, TOWER_PAY = 700, GEO_W = 1_000_000, ACADEMY_RES = 0.15;
 
 /** The uplink's capacity with the own submarine cable. */
 export const uplinkMbps = (s: SimState) => UPLINK_LEVELS[s.infra.uplink].mbps * (1 + CABLE_UP * megaStage(s, 'cable') + RING_UP * megaStage(s, 'ring'));
 /** The power of the fusion share, the hydrogen store and the offshore wind park in watts (green, like the other plants). */
-export const fusionW = (s: SimState) => FUSION_W * megaStage(s, 'fusion') + HYDROGEN_W * megaStage(s, 'hydrogen') + WINDPARK_W * megaStage(s, 'windpark');
+export const fusionW = (s: SimState) => FUSION_W * megaStage(s, 'fusion') + HYDROGEN_W * megaStage(s, 'hydrogen') + WINDPARK_W * megaStage(s, 'windpark') + GEO_W * megaStage(s, 'geothermal');
+/** How much faster research runs with the supercomputer and the academy. */
+export const megaRes = (s: SimState) => 1 + SUPER_RES * megaStage(s, 'super') + ACADEMY_RES * megaStage(s, 'academy');
 /** Fixed hourly income from the satellite and the radio tower. */
 export const megaPay = (s: SimState) => SAT_PAY * megaStage(s, 'satellite') + TOWER_PAY * megaStage(s, 'tower');

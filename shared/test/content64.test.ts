@@ -13,7 +13,7 @@ describe('more content (6.4)', () => {
     const m = t.s.money;
     t.run(60, 1);
     expect(t.s.money - m).toBeGreaterThan(3 * TOWER_PAY * 0.9);
-    expect(MEGAS.length).toBe(8);
+    expect(MEGAS.length).toBeGreaterThanOrEqual(8);
   });
 
   it('a megaproject is built stage by stage', () => {

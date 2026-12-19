@@ -10,7 +10,7 @@ import type { UI } from './ui';
 /** Where each site lies on the map (pixels of a 240 × 150 picture). */
 const SPOTS: Record<SiteId, [number, number]> = {
   hq: [120, 76], stadt: [104, 84], dc2: [152, 70], see: [96, 98], bunker: [134, 100],
-  nord: [126, 30], island: [40, 22], sued: [124, 126], wueste: [178, 136],
+  nord: [126, 30], island: [40, 22], sued: [124, 126], wueste: [178, 136], hafen: [76, 118], alpen: [160, 90],
 };
 const W = 240, H = 150;
 
@@ -106,6 +106,19 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
       R(g, c, x + 1, y - 7, 1, 1); R(g, c, x + 2, y - 6, 1, 1); R(g, c, x + 3, y - 5, 1, 1);
       R(g, '#93c5fd', x - 1, y + 1, 3, 1);
     }
+  }
+  if (st('geothermal') || busy('geothermal')) {
+    // A geothermal plant on the north coast: a small hall with steam rising, more steam per stage.
+    const x = 92, y = 26, c = busy('geothermal') ? '#f59e0b' : '#9ca3af';
+    R(g, c, x - 3, y - 3, 7, 4); R(g, '#6b7280', x - 3, y - 4, 7, 1);
+    for (let i = 0; i < st('geothermal'); i++) { g.fillStyle = 'rgba(229,231,235,0.55)'; g.beginPath(); g.arc(x - 1 + i * 2, y - 7 - i * 3, 2 + i * 0.5, 0, Math.PI * 2); g.fill(); }
+  }
+  if (st('academy') || busy('academy')) {
+    // The academy: a building with a pointed roof east of the headquarters, a window lit per stage.
+    const x = 140, y = 58, c = busy('academy') ? '#f59e0b' : '#d6d3d1';
+    R(g, c, x - 4, y - 4, 9, 5);
+    g.fillStyle = '#7c2d12'; g.beginPath(); g.moveTo(x - 5, y - 4); g.lineTo(x, y - 8); g.lineTo(x + 5, y - 4); g.closePath(); g.fill();
+    for (let i = 0; i < st('academy'); i++) R(g, '#fde68a', x - 3 + i * 3, y - 2, 1, 1);
   }
   if (st('tower') || busy('tower')) {
     // A radio tower north of the headquarters, taller with every stage, red and white.

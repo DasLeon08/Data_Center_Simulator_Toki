@@ -39,6 +39,10 @@ export const SITE_CLIMATE: Record<SiteId, { dt: number; sun: number; price: numb
   island: { dt: -14, sun: 0.4, price: 0.45, green: 1 },
   // The desert: scorching, and the strongest sun.
   wueste: { dt: 14, sun: 2.2, price: 0.9 },
+  // The harbour: mild sea air and cheap power from the port.
+  hafen: { dt: -2, sun: 0.9, price: 0.75 },
+  // The mountain station: cold and sunny, green power from the reservoir.
+  alpen: { dt: -10, sun: 1.5, price: 0.7, green: 0.8 },
 };
 /** Outside temperature at a site. */
 export const siteTemp = (s: SimState, site: SiteId) => Math.round((outsideTemp(s) + SITE_CLIMATE[site].dt) * 10) / 10;
