@@ -239,7 +239,8 @@ export interface Intruder { site: SiteId; x: number; z: number; f: number; path:
 export interface CustEvent {
   id: string;
   k: 'shop' | 'launch' | 'quarter' | 'final' | 'xmas' | 'summer' | 'tax' | 'semester' | 'election' | 'esports'
-    | 'payday' | 'storm' | 'photos' | 'newsletter' | 'aihype' | 'backupday' | 'ski' | 'mmo';
+    | 'payday' | 'storm' | 'photos' | 'newsletter' | 'aihype' | 'backupday' | 'ski' | 'mmo'
+    | 'concert' | 'lottery' | 'heatwave' | 'greetings' | 'gamejam' | 'render' | 'archive';
   svc: CustSvc;
   at: number;
   until: number;
@@ -348,6 +349,8 @@ export interface Stats {
   weather?: number;
   /** Reviews with four or five stars (for a daily task). */
   goodRev?: number;
+  /** Megaproject stages finished (for a daily task). */
+  megaDone?: number;
   dayBreaches?: number;
   goodDays?: number;
   /** Counters for the challenges: tenders delivered, rushes with income, customer training jobs finished, robot swaps, green days in a row. */
@@ -413,7 +416,7 @@ export interface QJob { id: string; cust: string; need: number; done: number; pa
 export interface Quantum { offers: QJob[]; jobs: QJob[]; next: number }
 
 export type DailyKind = 'earn' | 'accept' | 'build' | 'online' | 'swap' | 'research' | 'sell' | 'clean' | 'ai'
-  | 'serve' | 'rate' | 'review' | 'job' | 'quantum' | 'green';
+  | 'serve' | 'rate' | 'review' | 'job' | 'quantum' | 'green' | 'rush' | 'tender' | 'mega';
 /** A daily task: `base` is the counter it watches at the start of the day. */
 export interface DailyTask { k: DailyKind; need: number; base: number; done: boolean }
 /** The tasks of one game day, the reward per task, and whether the bonus for all three was paid. */

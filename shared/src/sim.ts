@@ -8,7 +8,7 @@ import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
 import { MEGA_BY_ID, MEGA_STAGES, SUPER_RES, SUPER_TRAIN, megaOpen, megaPay, megaStage, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
-import { COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
+import { APPRENTICE_JOBS, APPRENTICE_TIME, AUDIT_KWH, AUDIT_TIME, CERT_PAY, CERT_TIME, EXPO_PAY, EXPO_TIME, OPEN_RES, OPEN_TIME, PATENT_REP, COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
@@ -134,7 +134,7 @@ export const repLoss = (s: SimState) => (s.diff <= 1 ? 0.5 : 1);
 export const costFactor = (s: SimState) => (s.mode === 'tutorial' ? 0 : s.diff === 3 ? 1.25 : s.diff <= 1 ? 0.8 : 1);
 export const slaBudget = (sla: number) => (1 - sla) * C.SLA_WINDOW;
 /** Sentences per number of stars, and how many reviews the state keeps. */
-export const REVIEW_LINES = 5, REVIEWS_KEPT = 20;
+export const REVIEW_LINES = 8, REVIEWS_KEPT = 20;
 export const availability = (c: Contract) => 1 - c.D / C.SLA_WINDOW;
 export const upsRuntime = (s: SimState, site: SiteId = 'hq') => { const p = s.power[site]; return p.itLoad > 0 ? p.upsWm / p.itLoad : Infinity; };
 /** Total electrical load of all sites. */
@@ -688,7 +688,14 @@ export class Sim {
           case 'grant': s.money += d.gain ?? 0; mod('res', GRANT_RES, GRANT_TIME); break;
           case 'heatgrid': s.mods.push({ k: 'invest', v: d.gain ?? 0, until: s.time + HEAT_TIME, win: true, src: 'heatgrid' }); break;
           case 'bugbounty': s.rep = Math.min(100, s.rep + 3); break;
-          case 'cpus': if (d.part) s.inv[d.part] = (s.inv[d.part] ?? 0) + (d.n ?? 0); break;
+          case 'cpus': case 'gpus': case 'disks': if (d.part) s.inv[d.part] = (s.inv[d.part] ?? 0) + (d.n ?? 0); break;
+          case 'energyaudit': mod('kwh', AUDIT_KWH, AUDIT_TIME); break;
+          // Money now, but selling the patent costs some goodwill among the experts.
+          case 'patent': s.money += d.gain ?? 0; s.rep = Math.max(0, s.rep - PATENT_REP); break;
+          case 'opensource': s.rep = Math.min(100, s.rep + 3); mod('res', OPEN_RES, OPEN_TIME); break;
+          case 'apprentice': mod('jobs', APPRENTICE_JOBS, APPRENTICE_TIME); break;
+          case 'expo': mod('pay', EXPO_PAY, EXPO_TIME); s.rep = Math.min(100, s.rep + 2); break;
+          case 'certificate': mod('pay', CERT_PAY, CERT_TIME); s.rep = Math.min(100, s.rep + 4); break;
         }
         this.toast('t.decYes', 'good', { k: d.k });
         this.sfx('cash');
@@ -2824,6 +2831,7 @@ export class Sim {
       if (m.until === null || s.time < m.until) continue;
       m.until = null;
       m.stage++;
+      s.stats.megaDone = (s.stats.megaDone ?? 0) + 1;
       this.toast(m.stage >= MEGA_STAGES ? 't.megaDone' : 't.megaStage', 'good', { k: id, n: m.stage });
       this.emit({ e: 'mega', id, stage: m.stage });
       this.sfx('good');

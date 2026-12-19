@@ -39,7 +39,7 @@ describe('more content (6.2)', () => {
       expect(t.toasts()).toContain('t.decHeatPaid');
       expect(t.s.money).toBeGreaterThan(m + d.gain! * 0.9);
     }
-    expect(DECISIONS.length).toBe(26);
+    expect(DECISIONS.length).toBeGreaterThanOrEqual(26);
   });
 
   it('every customer service has a rush, the seasonal ones only in their season', () => {

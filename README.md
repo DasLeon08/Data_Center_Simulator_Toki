@@ -60,6 +60,7 @@ Ab Version 6.1 gibt es 12 weitere Hardware-Teile, 25 Abzeichen und mehr Abwechsl
 Ab Version 6.2 gibt es 15 Arten von Tagesaufträgen, 18 Anstürme (jeder Dienst hat einen) und 26 Entscheidungskarten.
 Ab Version 6.3 gibt es 15 Szenarien, 15 Kunden-Geschichten und 40 Herausforderungen.
 Ab Version 6.4 gibt es 35 Abzeichen, acht Megaprojekte (neu: Offshore-Windpark und Funkturm) und 86 Hardware-Teile.
+Ab Version 6.5 gibt es 34 Entscheidungskarten, 25 Anstürme und 18 Arten von Tagesaufträgen.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

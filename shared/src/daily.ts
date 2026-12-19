@@ -26,6 +26,9 @@ function counter(s: SimState, k: DailyKind): number {
     case 'review': return s.stats.goodRev ?? 0;
     case 'job': return s.stats.jobs;
     case 'quantum': return s.stats.qjobs ?? 0;
+    case 'rush': return s.stats.rushes ?? 0;
+    case 'tender': return s.stats.tenders ?? 0;
+    case 'mega': return s.stats.megaDone ?? 0;
     default: return 0;
   }
 }
@@ -74,6 +77,11 @@ export function makeDaily(s: SimState, day: number): Daily {
   if (Object.keys(s.qpus ?? {}).length > 0 && s.quantum.jobs.length > 0) pool.push(['quantum', 1]);
   const green = s.energy?.greenShare ?? 0;
   if (green >= 10 && green < 95) pool.push(['green', Math.min(100, Math.ceil((green + 10) / 5) * 5)]);
+  // Only what can end today: a rush that ends before midnight, a tender due today, a megaproject stage that finishes.
+  const end = (day + 1) * C.DAY;
+  if ((s.events ?? []).some((e) => e.until > s.time && e.until <= end)) pool.push(['rush', 1]);
+  if (Object.values(s.tenders ?? {}).some((tn) => !tn.done && tn.due !== undefined && tn.due > s.time && tn.due <= end)) pool.push(['tender', 1]);
+  if (Object.values(s.mega ?? {}).some((m) => m.until !== null && m.until > s.time && m.until <= end)) pool.push(['mega', 1]);
   const tasks: DailyTask[] = [];
   while (tasks.length < 3 && pool.length) {
     const [k, need] = pool.splice(Math.floor(rnd(s) * pool.length), 1)[0];

@@ -17,16 +17,16 @@ export function rnd(s: SimState): number {
 }
 export const pick = <T>(s: SimState, list: readonly T[]): T => list[Math.floor(rnd(s) * list.length)];
 
-const NAME_A = ['Alpen', 'Nord', 'Rhein', 'Helvet', 'Quanta', 'Pixel', 'Limmat', 'Säntis', 'Nova', 'Delta', 'Kiwi', 'Orbit', 'Lumen', 'Vektor', 'Zephyr', 'Kobalt', 'Aare', 'Gotthard', 'Neon', 'Fjord', 'Mosaik', 'Echo', 'Tessin', 'Bernina',
+const NAME_A = ['Alpen', 'Glarus', 'Sihl', 'Blauberg', 'Mondschein', 'Furka', 'Tödi', 'Albula', 'Silvretta', 'Nord', 'Rhein', 'Helvet', 'Quanta', 'Pixel', 'Limmat', 'Säntis', 'Nova', 'Delta', 'Kiwi', 'Orbit', 'Lumen', 'Vektor', 'Zephyr', 'Kobalt', 'Aare', 'Gotthard', 'Neon', 'Fjord', 'Mosaik', 'Echo', 'Tessin', 'Bernina',
   'Rigi', 'Pilatus', 'Emme', 'Jura', 'Saphir', 'Komet', 'Falke', 'Atlas', 'Lötschberg', 'Engadin', 'Polar', 'Basalt', 'Iris', 'Matterhorn', 'Linth', 'Rhone'];
 const NAME_B: Record<CustSvc, string[]> = {
-  web: ['Shop', 'Media', 'Web', 'Travel', 'News', 'Design', 'Tickets', 'Mode', 'Reisen', 'Blog'],
+  web: ['Shop', 'Media', 'Web', 'Travel', 'News', 'Design', 'Tickets', 'Mode', 'Reisen', 'Blog', 'Agentur', 'Markt'],
   db: ['Bank', 'Finanz', 'Analytics', 'Logistik', 'Versicherung', 'Labs', 'Spedition', 'Apotheken'],
   storage: ['Archiv', 'Cloud', 'Foto', 'Studio', 'Research', 'Film', 'Bibliothek', 'Vermessung'],
   backup: ['Treuhand', 'Praxis', 'Kanzlei', 'Backup', 'Verwaltung'],
-  game: ['Games', 'Arena', 'Play', 'Esports', 'Craft', 'Quest', 'Pixelarena', 'Legends'],
+  game: ['Games', 'Arena', 'Play', 'Esports', 'Craft', 'Quest', 'Pixelarena', 'Legends', 'Dungeon', 'Racing'],
   gpu: ['Render', 'Vision', 'Robotik', 'Labor', 'Pixelwerk', 'Simulation'],
-  mail: ['Bäckerei', 'Garage', 'Verein', 'Praxis', 'Schreinerei', 'Coiffeur', 'Gemeinde'],
+  mail: ['Bäckerei', 'Garage', 'Verein', 'Praxis', 'Schreinerei', 'Coiffeur', 'Gemeinde', 'Metzgerei', 'Gärtnerei', 'Kita'],
   stream: ['TV', 'Stream', 'Kino', 'Sport', 'Radio', 'Live', 'Podcast', 'Konzert'],
   bank: ['Privatbank', 'Kantonalbank', 'Börse', 'Vermögen', 'Bank', 'Zahlungen'],
   weather: ['Meteo', 'Wetterdienst', 'Klima', 'Prognose', 'Lawinendienst'],
@@ -159,6 +159,13 @@ const EVENT_KINDS: { k: CustEvent['k']; svc: CustSvc; mult: number; bonus: numbe
   { k: 'backupday', svc: 'backup', mult: 3, bonus: 1.5, season: 0 },
   { k: 'ski', svc: 'stream', mult: 3, bonus: 1.6, season: 3 },
   { k: 'mmo', svc: 'game', mult: 3, bonus: 1.6, season: 2 },
+  { k: 'concert', svc: 'web', mult: 4, bonus: 1.8 },
+  { k: 'lottery', svc: 'db', mult: 2.5, bonus: 1.6 },
+  { k: 'render', svc: 'gpu', mult: 2.5, bonus: 1.7 },
+  { k: 'heatwave', svc: 'weather', mult: 3, bonus: 1.6, season: 1 },
+  { k: 'greetings', svc: 'mail', mult: 3, bonus: 1.5, season: 3 },
+  { k: 'gamejam', svc: 'game', mult: 2.5, bonus: 1.5, season: 0 },
+  { k: 'archive', svc: 'backup', mult: 3, bonus: 1.5, season: 2 },
 ];
 
 /** A rush announced one game day ahead, for a service customers already ask for. */
