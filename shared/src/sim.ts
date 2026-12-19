@@ -2658,8 +2658,11 @@ export class Sim {
     // New customer jobs now and then, once the data center can train; offers stay open half a day.
     ai.offers = ai.offers.filter((o) => s.time < o.exp);
     if (this.has('ai') && s.mode !== 'tutorial' && s.time >= ai.nextJob) {
-      ai.nextJob = s.time + Math.round((1 + rnd(s)) * C.DAY);
-      if (ai.offers.length < 2) { const o = makeTrainJob(s, this.nid('j')); ai.offers.push(o); this.toast('t.jobNew', 'info', { c: o.cust }); }
+      // With training servers, customers come every 6-12 game hours, more often with more servers (up to four times);
+      // without one, now and then as a hint. A training server used to sit idle most of the time.
+      const trainers = Math.min(4, Object.values(s.servers).filter((v) => v.svc === 'train' && v.gpus.length && v.loc.t === 'rack').length);
+      ai.nextJob = s.time + Math.round(trainers ? (C.DAY / 4 + (rnd(s) * C.DAY) / 4) / trainers : (1 + rnd(s)) * C.DAY);
+      if (ai.offers.length < 2 + Math.min(2, trainers)) { const o = makeTrainJob(s, this.nid('j')); ai.offers.push(o); this.toast('t.jobNew', 'info', { c: o.cust }); }
     }
     if (run) {
       const need = aiVersion(run.v).need;
@@ -3045,9 +3048,11 @@ export class Sim {
     if (!list.length) return;
     // Research institutes offer jobs now and then.
     Q.offers = Q.offers.filter((o) => o.exp > s.time);
+    // More machines, more offers: institutes come about as often as a machine finishes a job, so a second computer
+    // has work too (it used to share the same few jobs and earn nothing).
     if (s.time >= Q.next) {
-      Q.next = s.time + Math.round(C.DAY / 4 + (rnd(s) * C.DAY) / 4);
-      if (Q.offers.length < 3) { const j = makeQJob(s, this.nid('q')); Q.offers.push(j); this.toast('t.qOffer', 'info', { c: j.cust }); }
+      Q.next = s.time + Math.round((C.DAY / 6 + (rnd(s) * C.DAY) / 6) / list.length);
+      if (Q.offers.length < 2 + list.length) { const j = makeQJob(s, this.nid('q')); Q.offers.push(j); this.toast('t.qOffer', 'info', { c: j.cust }); }
     }
     for (const q of list) {
       q.q = qpuQuality(s.rooms[rackDef(q.id)!.room].temp);

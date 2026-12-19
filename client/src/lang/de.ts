@@ -2450,4 +2450,6 @@ export const de: Record<string, string> = {
   'fs.build': 'Teile am Terminal bestellen, Server bauen und ins Rack',
   'fs.assign': 'Server einrichten und dem Auftrag zuweisen',
   'fs.help': 'Mehr dazu im Lexikon im Tablet.',
+  'al.jobs': 'Trainingsaufträge warten: {n} (Tablet, KI)',
+  'al.qjobs': 'Quanten-Aufträge warten: {n} (Tablet, Quantenrechner)',
 };

@@ -2440,4 +2440,6 @@ export const en: Record<string, string> = {
   'fs.build': 'Order parts at the terminal, build a server, rack it',
   'fs.assign': 'Set the server up and assign it to the contract',
   'fs.help': 'More in the handbook in the tablet.',
+  'al.jobs': 'Training jobs waiting: {n} (tablet, AI)',
+  'al.qjobs': 'Quantum jobs waiting: {n} (tablet, Quantum)',
 };

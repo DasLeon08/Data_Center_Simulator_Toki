@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "7.9",
-  "update_title": "Leichterer Einstieg",
+  "version": "8.0",
+  "update_title": "Quanten und Training lohnen sich",
   "notes": [
-    "«Erste Schritte» im neuen Endlos-Spiel",
-    "Lexikon wächst mit dem Spiel mit",
-    "Tutorial auf dem Handy vollständig"
+    "Quantencomputer: mehr Aufträge, ein zweiter lohnt sich jetzt",
+    "Trainingsaufträge kommen öfter und zahlen besser",
+    "Wartende Aufträge als ruhige Zeile statt Meldungen"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

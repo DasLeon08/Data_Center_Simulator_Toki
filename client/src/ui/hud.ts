@@ -422,6 +422,9 @@ export class Hud {
     for (const e of s.events) if (s.time >= e.at && s.time < e.until) list.push({ text: t('al.rush', { k: t('rush.' + e.k), t: fmtDur(e.until - s.time) }), lvl: 'info' });
     // The training run of the own AI: progress, or that it stands still.
     const run = s.ai.run, ver = run ? aiVersion(run.v) : null;
+    // Waiting job offers: one quiet line each instead of a message per offer.
+    if (s.ai.offers.length) list.push({ text: t('al.jobs', { n: s.ai.offers.length }), lvl: 'info' });
+    if (s.quantum.offers.length && Object.keys(s.qpus).length) list.push({ text: t('al.qjobs', { n: s.quantum.offers.length }), lvl: 'info' });
     if (run && ver) list.push(s.ai.tf > 0 ? { text: t('al.aiTrain', { n: s.ai.name, v: run.v, p: Math.floor((run.done / ver.need) * 100) }), lvl: 'info' } : { text: t('al.aiStalled', { n: s.ai.name, v: run.v }), lvl: 'warn' });
     for (const c of Object.values(s.contracts)) {
       if (c.breach) list.push({ text: t('al.breach', { c: c.cust }), lvl: 'bad' });

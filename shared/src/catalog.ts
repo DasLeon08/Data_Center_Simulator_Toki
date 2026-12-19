@@ -338,7 +338,7 @@ export const C = {
   QPU_COOL: 240,
   QPU_WARM: 20,
   QPU_HEAT: 0.3,
-  QPU_PAY: 110,
+  QPU_PAY: 150,
   QPU_TEMP_OK: 25,
   QPU_TEMP_BAD: 32,
   /** The office from career stage 5; a coffee makes a player walk faster for two game hours. */

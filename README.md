@@ -75,6 +75,7 @@ Ab Version 7.6 startet der Endlos-Modus ruhig: die Nebensysteme kommen nach und 
 Ab Version 7.7 zahlt die GPU-Vermietung so gut wie andere Dienste, und alle Szenarien sind mit dem Test-Bot geprüft.
 Ab Version 7.8 springen deutlich weniger Meldungen auf; Routine geht ins Protokoll.
 Ab Version 7.9 zeigt ein neues Endlos-Spiel «Erste Schritte», und das Lexikon wächst mit dem Spiel.
+Ab Version 8.0 lohnen sich Quantencomputer (auch ein zweiter) und Trainingsaufträge von Kunden.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

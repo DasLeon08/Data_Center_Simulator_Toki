@@ -216,6 +216,9 @@ export function makeTender(s: SimState, id: string): Tender | null {
   };
 }
 
+/** What a customer pays per TFLOPS-minute of a training job (was 0.05: a training server rarely paid for itself). */
+export const TRAIN_PAY = 0.07;
+
 const JOB_CUST = ['Robotik', 'Sprachlabor', 'Bildanalyse', 'Wetterdienst', 'Genomik', 'Übersetzung', 'Chatwerk', 'Prognose',
   'Musikgenerator', 'Medizinbild', 'Verkehrsmodell', 'Agrarsensorik', 'Spracherkennung', 'Videoanalyse'];
 
@@ -225,7 +228,7 @@ export function makeTrainJob(s: SimState, id: string): TrainJob {
   const need = Math.round((30000 + rnd(s) * 120000) * (1 + (s.ai?.ver ?? 0) * 0.4) / 1000) * 1000;
   const vram = pick(s, big ? [16, 48, 48, 80] : [16, 16, 48]);
   return {
-    id, cust: pick(s, NAME_A) + ' ' + pick(s, JOB_CUST), need, vram, pay: Math.round(need * 0.05 * (vram >= 48 ? 1.2 : 1)),
+    id, cust: pick(s, NAME_A) + ' ' + pick(s, JOB_CUST), need, vram, pay: Math.round(need * TRAIN_PAY * (vram >= 48 ? 1.2 : 1)),
     dur: Math.max(360, Math.round(need / 100)), exp: s.time + 720, done: 0,
   };
 }

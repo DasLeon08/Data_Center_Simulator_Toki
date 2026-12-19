@@ -67,6 +67,7 @@ export function tabBadge(s: SimState, id: MgmtTab): { n: number; bad: boolean } 
   if (id === 'jobs') { const open = Object.values(s.contracts).filter(needsServer).length; return { n: Object.keys(s.offers).length + Object.values(s.tenders).filter((x) => !x.contracts).length + open, bad: open > 0 }; }
   if (id === 'shop') return { n: Object.keys(s.orders).length, bad: false };
   if (id === 'quantum') return { n: s.quantum.offers.length, bad: false };
+  if (id === 'ai') return { n: s.ai.offers.length, bad: false };
   if (id === 'team') return { n: Object.values(s.players).filter((p) => p.on).length, bad: false };
   return { n: 0, bad: false };
 }
