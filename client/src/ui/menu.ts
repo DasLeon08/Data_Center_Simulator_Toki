@@ -146,16 +146,21 @@ function openNewGame(ui: UI, slot: number, mode: 'career' | 'endless', back: () 
 }
 
 /** Scenarios: a fixed start, one goal, a deadline; the best time of each is kept on this device. */
+/** Which scenarios the list shows: kept while the game runs. */
+let scView: 'all' | 'open' | 'won' = 'all';
 function openScenarios(ui: UI) {
   const back = () => openMainMenu(ui);
   ui.show({
     id: 'scenarios', title: t('menu.scenarios'), icon: 'medal', sticky: true, cls: 'menu', back,
     render: (body) => {
       const best = scenarioBest();
+      const won = SCENARIOS.filter((d) => best[d.id]).length;
       body.appendChild(h('p', { class: 'dim' }, t('sc.intro')));
+      body.appendChild(h('div', { class: 'row spread' }, seg(scView, [['all', t('sc.viewAll')], ['open', t('sc.viewOpen')], ['won', t('sc.viewWon')]], (v) => { scView = v; openScenarios(ui); }), h('span', { class: 'tag' + (won === SCENARIOS.length ? ' good' : '') }, t('sc.wonCount', { n: won, m: SCENARIOS.length }))));
       const list = h('div', { class: 'cards' });
       for (const d of SCENARIOS) {
         const b = best[d.id];
+        if ((scView === 'open' && b) || (scView === 'won' && !b)) continue;
         list.appendChild(h('div', { class: 'card' + (b ? ' sel' : ''), 'data-id': 'sc-' + d.id },
           h('div', { class: 'row spread' }, h('h4', null, t('sc.name.' + d.id)), b ? h('span', { class: 'tag good' }, '✓ ' + fmtGameDur(b)) : null),
           h('span', { class: 'small' }, t('sc.d.' + d.id)),
@@ -227,6 +232,7 @@ export function openSettings(ui: UI, back: () => void) {
         h('div', { class: 'field' }, h('label', null, t('set.sound')), h('div', { class: 'row' }, seg(settings.sound ? 1 : 0, [[1, t('ui.on')], [0, t('ui.off')]], (v) => { settings.sound = v === 1; apply(); }), h('span', { class: 'grow' }, range(settings.volume, 0, 1, 0.05, (n) => { settings.volume = n; })))),
         h('div', { class: 'row' }, h('span', { class: 'grow' }, t('set.life')), seg(settings.life ? 1 : 0, [[1, t('ui.on')], [0, t('ui.off')]], (v) => { settings.life = v === 1; apply(); })),
         h('div', { class: 'row' }, h('span', { class: 'grow' }, t('set.decisions')), seg(settings.decisions ? 1 : 0, [[1, t('ui.on')], [0, t('ui.off')]], (v) => { settings.decisions = v === 1; apply(); })),
+        h('div', { class: 'field' }, h('div', { class: 'row' }, h('span', { class: 'grow' }, t('set.quiet')), seg(settings.quiet ? 1 : 0, [[0, t('ui.off')], [1, t('ui.on')]], (v) => { settings.quiet = v === 1; apply(); })), h('span', { class: 'small dim' }, t('set.quietHelp'))),
         h('div', { class: 'row' }, h('span', { class: 'grow' }, t('set.fps')), seg(settings.fps ? 1 : 0, [[0, t('ui.off')], [1, t('ui.on')]], (v) => { settings.fps = v === 1; if (!settings.fps) ui.hud.setFps(null); apply(); })),
         h('div', { class: 'row right' }, btn(t('ui.back'), back, { cls: 'primary', id: 'back' })),
       ));

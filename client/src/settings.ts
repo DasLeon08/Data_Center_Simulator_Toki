@@ -14,13 +14,15 @@ export interface Settings {
   decisions: boolean;
   /** The cat, the janitor, visitors and daylight through the windows. */
   life: boolean;
+  /** Only important messages pop up; the others go to the log. */
+  quiet: boolean;
 }
 
 const KEY = 'dcs.settings';
 
 function defaults(): Settings {
   const nav = (navigator.language || 'en').toLowerCase();
-  return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, name: '', fps: false, tutorialSeen: false, lastSlot: -1, decisions: true, life: true };
+  return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, name: '', fps: false, tutorialSeen: false, lastSlot: -1, decisions: true, life: true, quiet: false };
 }
 
 export const settings: Settings = load();

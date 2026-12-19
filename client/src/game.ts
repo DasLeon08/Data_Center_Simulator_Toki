@@ -432,7 +432,8 @@ export class Game {
     if (!ses) return;
     switch (ev.e) {
       case 'toast':
-        this.ui.toast(this.formatToast(ev.key, ev.p), ev.lvl);
+        // With «only important messages», plain information goes to the log without popping up.
+        this.ui.toast(this.formatToast(ev.key, ev.p), ev.lvl, !(settings.quiet && ev.lvl === 'info'));
         // Something needs attention: the time-lapse stops, so nothing runs away while the player looks.
         if (ev.lvl === 'bad' || (ev.lvl === 'warn' && !calmWarn(ev.key, this.session?.state))) this.slowDown();
         if (ev.key === 't.rival.passed') earn(this.ui, 'overtake', this.session?.state);

@@ -101,7 +101,9 @@ export function openBadges(ui: UI, back: () => void) {
     render: (body) => {
       const have = badgesEarned(), n = BADGES.filter((b) => have[b.id]).length;
       body.appendChild(h('p', { class: 'dim' }, t('bd.intro', { n, m: BADGES.length })));
-      body.appendChild(h('div', { class: 'badges' }, BADGES.map((b) => h('div', { class: 'badge-card' + (have[b.id] ? ' on' : ''), 'data-id': 'bd-' + b.id },
+      // Earned ones first, in the order of the list.
+      const order = [...BADGES].sort((a, b) => Number(!!have[b.id]) - Number(!!have[a.id]));
+      body.appendChild(h('div', { class: 'badges' }, order.map((b) => h('div', { class: 'badge-card' + (have[b.id] ? ' on' : ''), 'data-id': 'bd-' + b.id },
         h('span', { class: 'bd-icon' }, b.icon), h('div', null, h('b', null, t('bd.' + b.id)), h('div', { class: 'small dim' }, t('bdd.' + b.id)))))));
       body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' })));
     },

@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "7.0",
-  "update_title": "Arktis und Tropen",
+  "version": "7.1",
+  "update_title": "Filter und weniger Meldungen",
   "notes": [
-    "Zwei neue Standorte: Arktis und Tropen",
-    "Content-Delivery-Netz und Technologiepark als Megaprojekte",
-    "Zwei neue Abzeichen"
+    "Filter im Shop: nach Art und ohne gesperrte Teile",
+    "Filter bei Herausforderungen und Szenarien",
+    "Einstellung «Nur wichtige Meldungen»"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

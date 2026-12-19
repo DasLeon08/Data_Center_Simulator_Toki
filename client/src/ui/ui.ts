@@ -119,9 +119,11 @@ export class UI {
   /** Every message of this session, newest last (the tablet shows them as a history). */
   log: { text: string; lvl: string; at: number | null }[] = [];
 
-  toast(text: string, lvl: 'info' | 'good' | 'warn' | 'bad' = 'info') {
+  /** A message: always into the log, and on screen unless `show` is false. */
+  toast(text: string, lvl: 'info' | 'good' | 'warn' | 'bad' = 'info', show = true) {
     this.log.push({ text, lvl, at: this.game.session?.state.time ?? null });
     if (this.log.length > 200) this.log.shift();
+    if (!show) return;
     const el = h('div', { class: 'toast ' + lvl }, text);
     this.toasts.appendChild(el);
     while (this.toasts.children.length > 5) this.toasts.firstChild!.remove();

@@ -25,6 +25,12 @@ export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy'
 /** Colours of the finance chart: checked as a pair for colour-blind readers and for contrast on the dark display. */
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
+/** Shop and challenge filters: kept while the game runs, so the tablet opens where it was left. */
+let shopKind: PartKind | '' = '', shopHideLocked = false, chalView: 'open' | 'done' | 'all' = 'open';
+/** A row of filter buttons (the selected one lit). */
+function chips<T extends string>(id: string, value: T, opts: [T, string][], set: (v: T) => void): HTMLElement {
+  return h('div', { class: 'seg', 'data-id': id }, opts.map(([v, label]) => h('button', { class: value === v ? 'on' : '', 'data-id': id + '-' + (v || 'all'), onclick: () => set(v) }, label)));
+}
 
 /** Text of a career goal. */
 export function goalText(g: Goal): string {
@@ -421,9 +427,18 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       list.appendChild(h('div', { class: 'card', style: 'margin-bottom:.5rem' }, h('b', null, t('shop.suggest')), h('span', { class: 'small dim' }, t('shop.suggestHelp')),
         h('div', { class: 'row' }, need.slice(0, 6).map((c) => btn(c.cust, () => { addRef(c.req, s); ui.renderNow(); }, { cls: 'small', id: 'suggest-' + c.id })))));
     }
+    // Filters: one kind of part, and without the parts that still need research.
+    list.appendChild(h('div', { class: 'row', style: 'margin:.4rem 0' },
+      chips<PartKind | ''>('shop-kind', shopKind, [['', t('shop.all')], ...SHOP_KINDS.map((k): [PartKind, string] => [k, t('kind.' + k)])], (v) => { shopKind = v; ui.renderNow(); }),
+      btn(t(shopHideLocked ? 'shop.showLocked' : 'shop.hideLocked'), () => { shopHideLocked = !shopHideLocked; ui.renderNow(); }, { cls: 'small ghost', id: 'shop-locked' })));
+    let shown = 0;
     for (const kind of SHOP_KINDS) {
+      if (shopKind && kind !== shopKind) continue;
+      const parts = PART_LIST.filter((x) => x.kind === kind && !(shopHideLocked && x.research && !s.research.done.includes(x.research)));
+      if (!parts.length) continue;
+      shown += parts.length;
       list.appendChild(h('h3', null, t('kind.' + kind)));
-      for (const p of PART_LIST.filter((x) => x.kind === kind)) {
+      for (const p of parts) {
         const locked = !!p.research && !s.research.done.includes(p.research);
         const n = cart[p.id] ?? 0;
         list.appendChild(h('div', { class: 'shop-item' + (locked ? ' locked' : '') },
@@ -434,6 +449,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
             h('b', null, n), btn('+', () => { cart[p.id] = Math.min(99, n + 1); ui.renderNow(); }, { cls: 'small', id: 'plus-' + p.id }))));
       }
     }
+    if (!shown) list.appendChild(h('p', { class: 'dim', 'data-id': 'shop-none' }, t('shop.noneHere')));
     usedMarket(list, s, send);
     const lines = Object.entries(cart);
     const sum = lines.reduce((a, [p, n]) => a + partPrice(s, p) * n, 0);
@@ -1085,19 +1101,22 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   function challenges(body: HTMLElement, s: SimState) {
     const done = CHALLENGES.filter((c) => s.chal.includes(c.id)).length;
     body.appendChild(h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('mg.tab.chal')), h('span', { class: 'tag' + (done === CHALLENGES.length ? ' good' : '') }, t('ch.count', { n: done, m: CHALLENGES.length }))),
-      h('span', { class: 'small dim' }, t('ch.intro'))));
+      h('span', { class: 'small dim' }, t('ch.intro')),
+      chips('ch-view', chalView, [['open', t('ch.open')], ['done', t('ch.done')], ['all', t('ch.all')]], (v) => { chalView = v; ui.renderNow(); })));
     const list = h('div', { class: 'col' });
     // Open ones first, the closest to done at the top.
     const rows = CHALLENGES.map((ch) => ({ ch, p: chalProgress(s, ch), ok: s.chal.includes(ch.id) }))
+      .filter((r) => chalView === 'all' || (chalView === 'done') === r.ok)
       .sort((a, b) => Number(a.ok) - Number(b.ok) || b.p.cur / b.p.need - a.p.cur / a.p.need);
     for (const { ch, p, ok } of rows) {
-      const num = (n: number) => (ch.id === 'money10m' ? fmtMoney(n) : fmtNum(n));
+      const num = (n: number) => (ch.id.startsWith('money') ? fmtMoney(n) : fmtNum(n));
       list.appendChild(h('div', { class: 'card' + (ok ? '' : ' sel'), 'data-id': 'ch-' + ch.id },
         h('div', { class: 'row spread' }, h('h4', null, t('ch.' + ch.id)), ok ? h('span', { class: 'tag good' }, t('res.done')) : h('span', { class: 'small dim' }, t('car.reward', { n: fmtMoney(ch.reward) }))),
         h('span', { class: 'small dim' }, t('chd.' + ch.id)),
         ok ? null : h('div', { class: 'goal' }, h('span', { class: 'led' }), h('span', null, num(p.cur) + ' / ' + num(p.need)),
           h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(Math.min(1, p.cur / Math.max(1, p.need)) * 100)}%` })))));
     }
+    if (!rows.length) list.appendChild(h('p', { class: 'dim' }, t(chalView === 'done' ? 'ch.noneDone' : 'ch.noneOpen')));
     body.appendChild(list);
   }
 
