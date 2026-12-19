@@ -1,6 +1,6 @@
 // Badges: achievements of the game itself, kept on this device across all games (Toki allows 30 achievements of
 // its own, and the game has them all). They are earned in normal games and scenarios, not in the sandbox or tutorial.
-import { MEGAS, RACK, ROOM, SITE_IDS, STAFF, STORIES, partOf, rackDef, siteOf, specs, unitsOf, type SimState } from '@dcs/shared';
+import { MEGAS, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, partOf, rackDef, siteOf, specs, unitsOf, type SimState } from '@dcs/shared';
 import { audio } from './audio';
 import { btn, h } from './dom';
 import { t } from './i18n';
@@ -20,6 +20,8 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'decider20', icon: '🃏' }, { id: 'chapter50', icon: '📚' }, { id: 'daily-week', icon: '📅' }, { id: 'green-week', icon: '🌿' }, { id: 'ai-1k', icon: '💬' },
   { id: 'big-rack', icon: '🗄️' }, { id: 'sc-fast', icon: '⏱️' }, { id: 'away', icon: '🏖️' }, { id: 'friends', icon: '👫' }, { id: 'stock100', icon: '📦' },
   { id: 'arctic', icon: '🐧' }, { id: 'tropics', icon: '🌴' },
+  { id: 'eclipse', icon: '🌒' }, { id: 'easter', icon: '🐣' }, { id: 'snow', icon: '❄️' }, { id: 'tour', icon: '🏫' },
+  { id: 'mega6', icon: '🏛️' }, { id: 'stories10', icon: '📗' }, { id: 'tb100', icon: '💾' }, { id: 'mixed6', icon: '🧩' },
 ];
 const KEY = 'dcs.badges';
 
@@ -79,6 +81,11 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (sites.has('tropen')) earn(ui, 'tropics', s);
   if (SITE_IDS.every((id) => sites.has(id))) earn(ui, 'all-sites', s);
   if (s.events.some((e) => e.earned >= 100_000)) earn(ui, 'rush-big', s);
+  for (const [k, id] of [['eclipse', 'eclipse'], ['easter', 'easter'], ['snowstorm', 'snow']] as const) if (s.events.some((e) => e.k === k && e.earned > 0)) earn(ui, id, s);
+  if (Object.values(s.mega ?? {}).filter((m) => m.stage >= 3).length >= 6) earn(ui, 'mega6', s);
+  if ((s.stats.stories ?? 0) >= 10) earn(ui, 'stories10', s);
+  if (servedTb(s, up) >= 100) earn(ui, 'tb100', s);
+  if (new Set(up.map((c) => c.req.svc)).size >= 6) earn(ui, 'mixed6', s);
   if (Object.keys(s.qpus ?? {}).length >= 3) earn(ui, 'qpu3', s);
   if (STAFF.every((r) => s.staff?.[r.id])) earn(ui, 'team', s);
   if ((s.company?.name ?? '').trim()) earn(ui, 'brand', s);

@@ -11,6 +11,6 @@ describe('more content (7.0)', () => {
     t.s.mega.techpark = { stage: 2, until: null };
     expect(uplinkMbps(t.s)).toBeCloseTo(base * (1 + 3 * CDN_UP));
     expect(megaPay(t.s)).toBe(2 * PARK_PAY);
-    expect(MEGAS.length).toBe(12);
+    expect(MEGAS.length).toBeGreaterThanOrEqual(12);
   });
 });

@@ -68,6 +68,7 @@ Ab Version 6.9 gibt es 25 Szenarien, 60 Herausforderungen und 55 Abzeichen.
 Ab Version 7.0 gibt es 13 Standorte (neu: Arktis und Tropen), zwölf Megaprojekte und 57 Abzeichen.
 Ab Version 7.1 gibt es Filter im Shop, bei den Herausforderungen und den Szenarien sowie die Einstellung «Nur wichtige Meldungen».
 Ab Version 7.2 gibt es 48 Entscheidungskarten, 35 Anstürme und 30 Kunden-Geschichten.
+Ab Version 7.3 gibt es 30 Szenarien, 70 Herausforderungen, 65 Abzeichen und 14 Megaprojekte.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

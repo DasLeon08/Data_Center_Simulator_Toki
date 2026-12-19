@@ -438,6 +438,7 @@ export class Game {
         if (ev.lvl === 'bad' || (ev.lvl === 'warn' && !calmWarn(ev.key, this.session?.state))) this.slowDown();
         if (ev.key === 't.rival.passed') earn(this.ui, 'overtake', this.session?.state);
         if (ev.key === 't.decYes') earn(this.ui, 'decider', this.session?.state);
+        if (ev.key === 't.decYes' && ev.p?.k === 'tour') earn(this.ui, 'tour', this.session?.state);
         // A press tour: the visitors come at once.
         if (ev.key === 't.decYes' && (ev.p?.k === 'press' || ev.p?.k === 'tour') && this.session) this.gfx.view.life.visit(this.session.state);
         break;

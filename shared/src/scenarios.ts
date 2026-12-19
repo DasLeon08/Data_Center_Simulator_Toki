@@ -65,6 +65,16 @@ export const SCENARIOS: ScenarioDef[] = [
   // All-rounder: many different services at once.
   { id: 'mixed', capital: 80000, diff: 1, days: 5, research: [], need: 6 },
   // High performance: a large hourly income.
+  // Flood of data: terabytes in use for any customers.
+  { id: 'datenflut', capital: 120000, diff: 1, days: 5, research: ['raid5', 'hddBig'], need: 80 },
+  // Tight budget: a modest hourly income from very little money, with time.
+  { id: 'budget', capital: 6000, diff: 1, days: 4, research: [], need: 300 },
+  // Winter business: a big hourly income, starting in winter with its rushes.
+  { id: 'winter', capital: 150000, diff: 1, days: 6, research: ['cpu12', 'ram32'], season: 3, need: 800 },
+  // Regulars: story chapters finished.
+  { id: 'regulars', capital: 100000, diff: 1, days: 8, research: [], need: 3 },
+  // Diligent: days with all three daily tasks done.
+  { id: 'dailies', capital: 80000, diff: 1, days: 6, research: [], need: 3 },
   { id: 'bigrate', capital: 250000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'platform2', 'chassis4u', 'pdu2'], need: 1500 },
 ];
 /** Customers the frugal scenario needs while its green days count. */
@@ -104,7 +114,10 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     case 'bigcust': cur = serving.filter((c) => (c.tier ?? 1) >= 3).length; break;
     case 'research': cur = s.research.done.filter((r) => !d.research.includes(r)).length; break;
     case 'mixed': cur = new Set(serving.map((c) => c.req.svc)).size; break;
-    case 'bigrate': cur = Math.floor(s.rate); break;
+    case 'bigrate': case 'budget': case 'winter': cur = Math.floor(s.rate); break;
+    case 'datenflut': cur = Math.floor(servedTb(s, serving)); break;
+    case 'regulars': cur = s.stats.chapters ?? 0; break;
+    case 'dailies': cur = s.stats.dailies ?? 0; break;
     case 'gpucloud': cur = serving.filter((c) => c.req.svc === 'gpu').length; break;
     // Green-label days in a row, counted only while enough customers are served.
     case 'pue': cur = serving.length >= PUE_CUST ? s.stats.greenRun : 0; break;

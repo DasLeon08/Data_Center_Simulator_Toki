@@ -19,7 +19,7 @@ describe('more content (6.9)', () => {
     t = setup({ scenario: 'bigrate' });
     t.s.rate = 1500;
     expect(scenarioProgress(t.s)!.done).toBe(true);
-    expect(SCENARIOS.length).toBe(25);
+    expect(SCENARIOS.length).toBeGreaterThanOrEqual(25);
   });
 
   it('the new challenges count what they say', () => {
@@ -28,6 +28,6 @@ describe('more content (6.9)', () => {
     t.s.money = 100_000_000;
     for (const id of ['stories25', 'rush30', 'tenders30', 'quantum60', 'jobs100', 'money100m']) expect(chalProgress(t.s, ch(id)).done, id).toBe(true);
     expect(chalProgress(t.s, ch('sites11')).cur).toBe(1);
-    expect(CHALLENGES.length).toBe(60);
+    expect(CHALLENGES.length).toBeGreaterThanOrEqual(60);
   });
 });

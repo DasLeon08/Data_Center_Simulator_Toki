@@ -133,6 +133,18 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
     const n = Math.min(MEGA_STAGES, st('techpark') + (busy('techpark') ? 1 : 0));
     for (let i = 0; i < n; i++) { const x = 172 + i * 6, y = 82, c = i >= st('techpark') ? '#f59e0b' : '#cbd5e1'; R(g, c, x, y - 5 - i, 5, 5 + i); R(g, '#38bdf8', x + 1, y - 3 - i, 1, 1); R(g, '#38bdf8', x + 3, y - 3 - i, 1, 1); }
   }
+  if (st('solarpark') || busy('solarpark')) {
+    // A solar park in the desert: rows of blue panels, one more row per stage (the one being built in orange).
+    const n = Math.min(MEGA_STAGES, st('solarpark') + (busy('solarpark') ? 1 : 0));
+    for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) R(g, i >= st('solarpark') ? '#f59e0b' : '#1d4ed8', 186 + j * 5, 124 + i * 4, 4, 2);
+  }
+  if (st('museum') || busy('museum')) {
+    // A computer museum in the city: a white building with columns, a flag per stage.
+    const x = 96, y = 76, c = busy('museum') ? '#f59e0b' : '#e5e7eb';
+    R(g, c, x - 4, y - 4, 9, 4); R(g, c, x - 5, y - 5, 11, 1);
+    for (let i = 0; i < 3; i++) R(g, '#9ca3af', x - 3 + i * 3, y - 3, 1, 3);
+    for (let i = 0; i < st('museum'); i++) R(g, '#ef4444', x - 4 + i * 4, y - 8, 2, 1);
+  }
   if (st('tower') || busy('tower')) {
     // A radio tower north of the headquarters, taller with every stage, red and white.
     const x = 106, y = 58, hgt = 6 + st('tower') * 3;

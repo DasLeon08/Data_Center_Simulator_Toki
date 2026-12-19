@@ -68,6 +68,16 @@ export const CHALLENGES: Challenge[] = [
   { id: 'jobs100', need: 100, reward: 600000 },
   { id: 'money100m', need: 100000000, reward: 2000000 },
   { id: 'servers400', need: 400, reward: 1000000 },
+  { id: 'stories30', need: 30, reward: 1000000 },
+  { id: 'sites13', need: 13, reward: 800000 },
+  { id: 'contracts250', need: 250, reward: 1000000 },
+  { id: 'storage10pb', need: 10000, reward: 800000 },
+  { id: 'rush50', need: 50, reward: 500000 },
+  { id: 'decided50', need: 50, reward: 300000 },
+  { id: 'chapters100', need: 100, reward: 500000 },
+  { id: 'goodrev500', need: 500, reward: 700000 },
+  { id: 'mega12', need: 12, reward: 2000000 },
+  { id: 'daily60', need: 60, reward: 600000 },
 ];
 
 /** Weather simulations finished: counted from the reviews (every finished contract leaves one). */
@@ -161,6 +171,16 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
     case 'jobs100': cur = s.stats.jobs ?? 0; break;
     case 'money100m': cur = Math.floor(s.money); break;
     case 'servers400': cur = Object.values(s.servers).filter((v) => v.pw === 'on').length; break;
+    case 'stories30': cur = s.stats.stories ?? 0; break;
+    case 'sites13': cur = SITE_IDS.filter((id) => Object.values(s.rooms).some((r) => r.owned && ROOM[r.id]?.site === id)).length; break;
+    case 'contracts250': cur = serving.length; break;
+    case 'storage10pb': cur = Math.floor(servedTb(s, serving)); break;
+    case 'rush50': cur = s.stats.rushes ?? 0; break;
+    case 'decided50': cur = s.stats.decided ?? 0; break;
+    case 'chapters100': cur = s.stats.chapters ?? 0; break;
+    case 'goodrev500': cur = s.stats.goodRev ?? 0; break;
+    case 'mega12': cur = Object.values(s.mega ?? {}).filter((m) => m.stage >= 3).length; break;
+    case 'daily60': cur = s.stats.dailies ?? 0; break;
   }
   return { cur: Math.max(0, Math.min(cur, ch.need)), need: ch.need, done: cur >= ch.need };
 }
