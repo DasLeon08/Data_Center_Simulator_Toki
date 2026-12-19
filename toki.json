@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "7.7",
-  "update_title": "GPU-Vermietung lohnt sich",
+  "version": "7.8",
+  "update_title": "Weniger Meldungen",
   "notes": [
-    "GPU-Kunden zahlen jetzt so gut wie andere Kunden",
-    "KI-Rennen und Ökostrom mit hilfreichen Tipps",
-    "Städte-Netz kürzer, KI-Rennen mit mehr Startkapital"
+    "Deutlich weniger Meldungen: Routine geht ins Protokoll",
+    "Gleiche Meldungen werden gebündelt",
+    "Entscheidungskarten etwas seltener"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

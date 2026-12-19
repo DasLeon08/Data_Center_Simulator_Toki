@@ -119,12 +119,23 @@ export class UI {
   /** Every message of this session, newest last (the tablet shows them as a history). */
   log: { text: string; lvl: string; at: number | null }[] = [];
 
-  /** A message: always into the log, and on screen unless `show` is false. */
-  toast(text: string, lvl: 'info' | 'good' | 'warn' | 'bad' = 'info', show = true) {
+  /** The last message on screen, to merge a burst of the same kind into it. */
+  private lastToast: { key: string; el: HTMLElement; first: string; n: number; at: number } | null = null;
+
+  /** A message: always into the log, and on screen unless `show` is false. Several of the same kind (`key`) within
+   *  two seconds – challenges done at once, badges, a row of deliveries – become one message with a count. */
+  toast(text: string, lvl: 'info' | 'good' | 'warn' | 'bad' = 'info', show = true, key = '') {
     this.log.push({ text, lvl, at: this.game.session?.state.time ?? null });
     if (this.log.length > 200) this.log.shift();
     if (!show) return;
+    const now = performance.now(), last = this.lastToast;
+    if (key && last && last.key === key && now - last.at < 2000 && last.el.isConnected) {
+      last.n++; last.at = now;
+      last.el.textContent = last.first + '  (+' + (last.n - 1) + ')';
+      return;
+    }
     const el = h('div', { class: 'toast ' + lvl }, text);
+    this.lastToast = key ? { key, el, first: text, n: 1, at: now } : null;
     this.toasts.appendChild(el);
     // On a small screen at most three at once, so they do not cover the game.
     const max = document.documentElement.classList.contains('compact') ? 3 : 5;

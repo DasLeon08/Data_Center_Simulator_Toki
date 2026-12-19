@@ -119,7 +119,7 @@ export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DE
 
 /** How long a decision waits for an answer, and the game minutes between two. */
 export const DECISION_TTL = 150;
-export const DECISION_GAP = 300;
+export const DECISION_GAP = 420;
 export const DECISION_SPREAD = 240;
 /** The dealer's offer: this many parts at this share of the price. */
 export const PARTS_N = 6, PARTS_OFF = 0.5;

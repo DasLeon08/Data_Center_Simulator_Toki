@@ -37,7 +37,7 @@ export function earn(ui: UI, id: string, s?: SimState | null) {
   have[id] = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(have)); } catch { /* storage full or blocked: the badge is just not kept */ }
   const b = BADGES.find((x) => x.id === id)!;
-  ui.toast(b.icon + ' ' + t('bd.earned', { n: t('bd.' + id) }), 'good');
+  ui.toast(b.icon + ' ' + t('bd.earned', { n: t('bd.' + id) }), 'good', true, 'badge');
   audio.play('good', 0.7);
 }
 

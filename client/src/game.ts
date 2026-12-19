@@ -32,6 +32,15 @@ export interface TutorialApi { offer(): void; skip(): void; readonly active: boo
 /** Warnings that do not stop the time-lapse: the robots swap worn parts by themselves, and some are only news. */
 const HW_WARN = new Set(['i.diskWarn', 'i.psuWarn', 'i.fanWarn', 'i.gpuWarn']);
 const NEWS_WARN = new Set(['t.greenOff', 't.restockMoney', 't.cancelled', 't.tenderLate', 't.rival.price']);
+/** Messages that tell nothing new or ask for nothing: they go to the log and do not pop up. The decision card shows
+ *  itself, a card that runs out unanswered costs nothing, a part swapped in time needs no applause, and so on. */
+const LOG_ONLY = new Set(['t.decNew', 't.decGone', 'i.avoided', 't.revAvg', 't.mailRenewed', 't.rival.expand', 't.rival.ad', 't.restocked', 't.arrived', 't.coolServiced']);
+/** Routine once the data center is big enough to look after itself: a finished contract among many, and a worn part
+ *  that robots will swap with spares the automatic restock keeps in store. */
+const routine = (key: string, s?: SimState) => !!s && ((key === 't.completed' && Object.values(s.contracts).filter((c) => c.up).length >= 8)
+  || (HW_WARN.has(key) && Object.keys(s.robots ?? {}).length > 0 && !!s.restock?.on));
+/** Confirmations of what one just did in the tablet: with the tablet open, the list shows it already. */
+const TABLET_DONE = new Set(['t.accepted', 't.assigned', 't.ordered']);
 const calmWarn = (key: string, s?: SimState) => NEWS_WARN.has(key) || (HW_WARN.has(key) && !!s && Object.keys(s.robots ?? {}).length > 0);
 
 export class Game {
@@ -417,7 +426,7 @@ export class Game {
   achievement(id: string) {
     toki.achievement(id);
     const a = ACHIEVEMENT_INFO.find((x) => x.id === id);
-    if (a) this.ui.toast('★ ' + t('hud.ach') + ': ' + (settings.lang === 'de' ? a.name_de : a.name), 'good');
+    if (a) this.ui.toast('★ ' + t('hud.ach') + ': ' + (settings.lang === 'de' ? a.name_de : a.name), 'good', true, 'ach');
     audio.play('good', 0.7);
   }
 
@@ -433,7 +442,7 @@ export class Game {
     switch (ev.e) {
       case 'toast':
         // With «only important messages», plain information goes to the log without popping up.
-        this.ui.toast(this.formatToast(ev.key, ev.p), ev.lvl, !(settings.quiet && ev.lvl === 'info'));
+        this.ui.toast(this.formatToast(ev.key, ev.p), ev.lvl, !LOG_ONLY.has(ev.key) && !routine(ev.key, this.session?.state) && !(TABLET_DONE.has(ev.key) && !!this.ui.open) && !(settings.quiet && ev.lvl === 'info'), ev.key);
         // Something needs attention: the time-lapse stops, so nothing runs away while the player looks.
         if (ev.lvl === 'bad' || (ev.lvl === 'warn' && !calmWarn(ev.key, this.session?.state))) this.slowDown();
         if (ev.key === 't.rival.passed') earn(this.ui, 'overtake', this.session?.state);

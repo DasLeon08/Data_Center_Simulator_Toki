@@ -1111,7 +1111,6 @@ export const de: Record<string, string> = {
   'dly.allDone': 'Alle drei geschafft!',
   'dly.left': 'neue Aufträge in {t}',
   't.dailyDone': 'Tagesauftrag erledigt: +{n}.',
-  't.dailyAll': 'Alle Tagesaufträge geschafft: nochmals {n} und +2 Ruf!',
   't.dailyOpen': 'Neu in der Übersicht: jeden Tag drei kleine Aufträge mit Belohnung.',
   'spot.title': 'Spotmarkt für Rechenleistung',
   'spot.on': 'Einschalten',
@@ -2439,4 +2438,5 @@ export const de: Record<string, string> = {
   'menu.calmOffd': 'Alle Nebensysteme laufen ab der ersten Minute – für alle, die das Spiel schon kennen.',
   'sc.d.green': 'Energie-Forschung ist fertig. Versorge viele Kunden fast nur mit Ökostrom. Tipp: Solar zählt nur, solange die Sonne scheint – ein eigenes Kraftwerk liefert Tag und Nacht.',
   'sc.d.ai': 'GPUs und das eigene KI-Labor sind erforscht. Bringe deine KI zu vielen Nutzern. Tipp: Viele Nutzer wollen erst eine neuere Version – trainieren und im KI-Reiter ausrollen.',
+  't.dailyAll': 'Alle drei Tagesaufträge geschafft: +{n} und +2 Ruf!',
 };

@@ -1101,7 +1101,6 @@ export const en: Record<string, string> = {
   'dly.allDone': 'All three done!',
   'dly.left': 'new tasks in {t}',
   't.dailyDone': 'Daily task done: +{n}.',
-  't.dailyAll': 'All daily tasks done: another {n} and +2 reputation!',
   't.dailyOpen': 'New in the overview: three small tasks with a reward every day.',
   'spot.title': 'Spot market for computing power',
   'spot.on': 'Turn on',
@@ -2429,4 +2428,5 @@ export const en: Record<string, string> = {
   'menu.calmOffd': 'All side systems run from the first minute – for players who know the game already.',
   'sc.d.green': 'Energy research is done. Serve many customers almost only with green power. Tip: solar only counts while the sun shines – a power plant of your own delivers day and night.',
   'sc.d.ai': 'GPUs and the own AI lab are researched. Bring your AI to many users. Tip: many users only come for a newer version – train it and roll it out in the AI tab.',
+  't.dailyAll': 'All three daily tasks done: +{n} and +2 reputation!',
 };

@@ -3026,14 +3026,15 @@ export class Sim {
     const s = this.s;
     task.done = true;
     s.money += d.reward;
-    this.toast('t.dailyDone', 'good', { n: d.reward });
-    this.sfx('cash');
-    if (!d.all && d.tasks.every((x) => x.done)) {
+    const all = !d.all && d.tasks.every((x) => x.done);
+    // The last of the three: one message for the task and the bonus together.
+    if (!all) { this.toast('t.dailyDone', 'good', { n: d.reward }); this.sfx('cash'); }
+    if (all) {
       d.all = true;
       s.money += d.reward;
       s.rep = Math.min(100, s.rep + 2);
       s.stats.dailies++;
-      this.toast('t.dailyAll', 'good', { n: d.reward });
+      this.toast('t.dailyAll', 'good', { n: d.reward * 2 });
       this.sfx('good');
     }
   }
