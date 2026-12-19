@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "5.9",
-  "update_title": "More scenarios and cards",
+  "version": "6.0",
+  "update_title": "More stories and challenges",
   "notes": [
-    "Five new scenarios: storage, banks, weather, efficiency and GPU rental",
-    "Eight new decision cards and four new customer rushes",
-    "Clean days in the career now allow one slip"
+    "Five new customer stories, from a bakery to a fintech bank",
+    "Ten new challenges",
+    "Two new megaprojects: a fiber ring and a hydrogen store"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

@@ -343,6 +343,8 @@ export interface Stats {
   /** Consecutive days a 99.99 % contract was served within its SLA. */
   premiumDays: number;
   /** SLA breaches today, and finished days in a row with at most one (the career's «clean days»). */
+  /** Weather simulations finished (for a challenge). */
+  weather?: number;
   dayBreaches?: number;
   goodDays?: number;
   /** Counters for the challenges: tenders delivered, rushes with income, customer training jobs finished, robot swaps, green days in a row. */

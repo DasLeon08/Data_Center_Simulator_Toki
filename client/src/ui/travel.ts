@@ -84,6 +84,17 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
     R(g, '#60a5fa', x - 6 - st('satellite'), y - 1, 4 + st('satellite'), 3); R(g, '#60a5fa', x + 3, y - 1, 4 + st('satellite'), 3); R(g, c, x - 2, y - 2, 5, 5);
     if (st('satellite')) { g.strokeStyle = 'rgba(229,231,235,0.4)'; g.setLineDash([1, 3]); g.beginPath(); g.moveTo(x, y + 3); g.lineTo(hx, hy); g.stroke(); g.setLineDash([]); }
   }
+  if (st('hydrogen') || busy('hydrogen')) {
+    // Hydrogen tanks by the lake: white cylinders, one more per stage.
+    for (let i = 0; i < Math.max(1, st('hydrogen')); i++) { R(g, busy('hydrogen') && i === st('hydrogen') - 0 ? '#f59e0b' : '#e5e7eb', 74 + i * 5, 104, 4, 7); R(g, '#93c5fd', 74 + i * 5, 104, 4, 1); }
+  }
+  if (st('ring') || busy('ring')) {
+    // The fiber ring: a loop around the headquarters.
+    g.strokeStyle = st('ring') ? '#a3e635' : '#f59e0b'; g.lineWidth = 1;
+    if (!st('ring')) g.setLineDash([2, 2]);
+    g.beginPath(); g.ellipse(hx, hy, 14 + st('ring') * 3, 9 + st('ring') * 2, 0, 0, Math.PI * 2); g.stroke();
+    g.setLineDash([]);
+  }
   if (st('super') || busy('super')) {
     const x = 166, y = 52, hgt = 6 + st('super') * 3;
     R(g, busy('super') ? '#f59e0b' : '#1f2937', x - 3, y - hgt, 7, hgt); R(g, '#0b0d0f', x - 3, y - hgt, 7, 1);

@@ -2759,6 +2759,7 @@ export class Sim {
     s.reviews.push({ cust: c.cust, svc: c.req.svc, stars, i: Math.floor(rnd(s) * REVIEW_LINES), t: s.time });
     if (s.reviews.length > REVIEWS_KEPT) s.reviews.shift();
     s.revN++; s.revSum += stars;
+    if (c.req.svc === 'weather' && !lost) s.stats.weather = (s.stats.weather ?? 0) + 1;
     // Praise spreads: good reviews bring a little reputation (bad ones cost nothing more than the breach already did).
     if (stars >= 4) s.rep = Math.min(100, s.rep + (stars === 5 ? 1 : 0.5));
     if (s.revN % 10 === 0) this.toast('t.revAvg', 'info', { a: (s.revSum / s.revN).toFixed(1), k: s.revN });

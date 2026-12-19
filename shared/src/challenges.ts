@@ -1,6 +1,7 @@
 import { C } from './catalog';
 import { specs } from './build';
-import { ROOM, rackDef } from './world';
+import { ROOM, SITE_IDS, rackDef } from './world';
+import { servedTb } from './career';
 import type { SimState } from './types';
 
 /** Big extra goals for the late career and endless mode: each pays a reward once. */
@@ -27,7 +28,20 @@ export const CHALLENGES: Challenge[] = [
   { id: 'green90', need: 90, reward: 150000 },
   { id: 'rep95', need: 95, reward: 100000 },
   { id: 'money10m', need: 10000000, reward: 500000 },
+  { id: 'servers150', need: 150, reward: 300000 },
+  { id: 'contracts100', need: 100, reward: 350000 },
+  { id: 'stories8', need: 8, reward: 250000 },
+  { id: 'banks10', need: 10, reward: 200000 },
+  { id: 'weather10', need: 10, reward: 150000 },
+  { id: 'storage1pb', need: 1000, reward: 250000 },
+  { id: 'sites9', need: 9, reward: 400000 },
+  { id: 'gold3', need: 3, reward: 200000 },
+  { id: 'reviews50', need: 50, reward: 120000 },
+  { id: 'mega3', need: 3, reward: 500000 },
 ];
+
+/** Weather simulations finished: counted from the reviews (every finished contract leaves one). */
+const weatherDone = (s: SimState) => s.stats.weather ?? 0;
 
 /** Challenges count in endless mode, and in the career from stage 12 on. */
 export function challengesOpen(s: SimState): boolean {
@@ -77,6 +91,16 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
     case 'green90': cur = s.energy?.greenShare ?? 0; break;
     case 'rep95': cur = Math.floor(s.rep); break;
     case 'money10m': cur = Math.floor(s.money); break;
+    case 'servers150': cur = Object.values(s.servers).filter((v) => v.pw === 'on').length; break;
+    case 'contracts100': cur = serving.length; break;
+    case 'stories8': cur = s.stats.stories ?? 0; break;
+    case 'banks10': cur = serving.filter((c) => c.req.svc === 'bank').length; break;
+    case 'weather10': cur = weatherDone(s); break;
+    case 'storage1pb': cur = Math.floor(servedTb(s, serving)); break;
+    case 'sites9': cur = SITE_IDS.filter((id) => Object.values(s.rooms).some((r) => r.owned && ROOM[r.id]?.site === id)).length; break;
+    case 'gold3': cur = (s.awards ?? []).filter((a) => a.k === 'season' && a.medal === 3).length; break;
+    case 'reviews50': cur = s.revN ?? 0; break;
+    case 'mega3': cur = Object.values(s.mega ?? {}).filter((m) => m.stage >= 3).length; break;
   }
   return { cur: Math.max(0, Math.min(cur, ch.need)), need: ch.need, done: cur >= ch.need };
 }

@@ -3,7 +3,7 @@
 import { UPLINK_LEVELS } from './catalog';
 import type { SimState } from './types';
 
-export type MegaId = 'cable' | 'fusion' | 'satellite' | 'super';
+export type MegaId = 'cable' | 'fusion' | 'satellite' | 'super' | 'hydrogen' | 'ring';
 export interface MegaDef { id: MegaId; cost: number[]; hours: number[] }
 
 export const MEGAS: MegaDef[] = [
@@ -11,6 +11,8 @@ export const MEGAS: MegaDef[] = [
   { id: 'fusion', cost: [400_000, 900_000, 1_800_000], hours: [12, 24, 36] },
   { id: 'satellite', cost: [300_000, 700_000, 1_400_000], hours: [10, 20, 30] },
   { id: 'super', cost: [350_000, 800_000, 1_600_000], hours: [10, 20, 30] },
+  { id: 'hydrogen', cost: [150_000, 350_000, 700_000], hours: [8, 14, 20] },
+  { id: 'ring', cost: [120_000, 300_000, 600_000], hours: [6, 12, 18] },
 ];
 export const MEGA_BY_ID: Record<string, MegaDef> = Object.fromEntries(MEGAS.map((m) => [m.id, m]));
 export const MEGA_STAGES = 3;
@@ -22,9 +24,10 @@ export const megaOpen = (s: SimState) => !s.scenario && s.mode !== 'tutorial' &&
 export const megaStage = (s: SimState, id: MegaId) => s.mega?.[id]?.stage ?? 0;
 
 /** What every finished stage brings: uplink capacity, megawatts of fusion power, hourly income, faster research and training. */
-export const CABLE_UP = 0.15, FUSION_W = 2_000_000, SAT_PAY = 1500, SUPER_RES = 0.3, SUPER_TRAIN = 0.15;
+export const CABLE_UP = 0.15, FUSION_W = 2_000_000, SAT_PAY = 1500, SUPER_RES = 0.3, SUPER_TRAIN = 0.15, HYDROGEN_W = 800_000, RING_UP = 0.1;
 
 /** The uplink's capacity with the own submarine cable. */
-export const uplinkMbps = (s: SimState) => UPLINK_LEVELS[s.infra.uplink].mbps * (1 + CABLE_UP * megaStage(s, 'cable'));
+export const uplinkMbps = (s: SimState) => UPLINK_LEVELS[s.infra.uplink].mbps * (1 + CABLE_UP * megaStage(s, 'cable') + RING_UP * megaStage(s, 'ring'));
 /** The fusion share's power in watts (green, like the other plants). */
-export const fusionW = (s: SimState) => FUSION_W * megaStage(s, 'fusion');
+/** The fusion share's and the hydrogen store's power in watts (green, like the other plants). */
+export const fusionW = (s: SimState) => FUSION_W * megaStage(s, 'fusion') + HYDROGEN_W * megaStage(s, 'hydrogen');

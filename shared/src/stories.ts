@@ -12,6 +12,11 @@ export const STORIES: StoryDef[] = [
   { id: 'bergfilm', cust: 'Bergfilm Studio', stage: 4, bonus: 15000, chapters: [{ svc: 'storage', tier: 2 }, { svc: 'backup', tier: 2 }, { svc: 'stream', tier: 3 }, { svc: 'stream', tier: 4 }] },
   { id: 'klinik', cust: 'Klinik Seeblick', stage: 5, bonus: 25000, chapters: [{ svc: 'mail', tier: 1 }, { svc: 'db', tier: 2, sla: 0.995 }, { svc: 'backup', tier: 3 }, { svc: 'db', tier: 4, sla: 0.9999 }] },
   { id: 'robo', cust: 'Robo Helvetica', stage: 10, bonus: 60000, chapters: [{ svc: 'web', tier: 3 }, { svc: 'gpu', tier: 3 }, { svc: 'gpu', tier: 5 }] },
+  { id: 'baeckerei', cust: 'Bäckerei Sonnenkorn', stage: 3, bonus: 5000, chapters: [{ svc: 'mail', tier: 1 }, { svc: 'web', tier: 1 }, { svc: 'web', tier: 2 }, { svc: 'db', tier: 2 }] },
+  { id: 'verein', cust: 'FC Seeblick', stage: 5, bonus: 14000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'stream', tier: 2 }, { svc: 'game', tier: 3 }, { svc: 'stream', tier: 4, sla: 0.999 }] },
+  { id: 'meteo', cust: 'Meteo Alpin', stage: 8, bonus: 40000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'storage', tier: 3 }, { svc: 'weather', tier: 3 }, { svc: 'weather', tier: 5 }] },
+  { id: 'fintech', cust: 'Zahlwerk Fintech', stage: 9, bonus: 55000, chapters: [{ svc: 'web', tier: 3 }, { svc: 'db', tier: 3, sla: 0.999 }, { svc: 'bank', tier: 4 }, { svc: 'bank', tier: 5, sla: 0.9999 }] },
+  { id: 'museum', cust: 'Landesmuseum', stage: 6, bonus: 22000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'storage', tier: 3 }, { svc: 'backup', tier: 4 }, { svc: 'storage', tier: 5, sla: 0.999 }] },
 ];
 export const STORY_BY_ID: Record<string, StoryDef> = Object.fromEntries(STORIES.map((x) => [x.id, x]));
 
