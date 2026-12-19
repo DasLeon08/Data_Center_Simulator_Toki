@@ -8,7 +8,7 @@ import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
 import { MEGA_BY_ID, MEGA_STAGES, SUPER_TRAIN, megaOpen, megaPay, megaRes, megaStage, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
-import { APPRENTICE_JOBS, APPRENTICE_TIME, AUDIT_KWH, AUDIT_TIME, CERT_PAY, CERT_TIME, EXPO_PAY, EXPO_TIME, OPEN_RES, OPEN_TIME, PATENT_REP, COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
+import { BONUS_MUL, BONUS_TIME, CYCLING_PAY, CYCLING_TIME, MENTOR_JOBS, MENTOR_TIME, TRIP_RES, TRIP_TIME, WEATHER_KWH, WEATHER_TIME, APPRENTICE_JOBS, APPRENTICE_TIME, AUDIT_KWH, AUDIT_TIME, CERT_PAY, CERT_TIME, EXPO_PAY, EXPO_TIME, OPEN_RES, OPEN_TIME, PATENT_REP, COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
@@ -688,7 +688,7 @@ export class Sim {
           case 'grant': s.money += d.gain ?? 0; mod('res', GRANT_RES, GRANT_TIME); break;
           case 'heatgrid': s.mods.push({ k: 'invest', v: d.gain ?? 0, until: s.time + HEAT_TIME, win: true, src: 'heatgrid' }); break;
           case 'bugbounty': s.rep = Math.min(100, s.rep + 3); break;
-          case 'cpus': case 'gpus': case 'disks': if (d.part) s.inv[d.part] = (s.inv[d.part] ?? 0) + (d.n ?? 0); break;
+          case 'cpus': case 'gpus': case 'disks': case 'nics': if (d.part) s.inv[d.part] = (s.inv[d.part] ?? 0) + (d.n ?? 0); break;
           case 'energyaudit': mod('kwh', AUDIT_KWH, AUDIT_TIME); break;
           // Money now, but selling the patent costs some goodwill among the experts.
           case 'patent': s.money += d.gain ?? 0; s.rep = Math.max(0, s.rep - PATENT_REP); break;
@@ -696,7 +696,16 @@ export class Sim {
           case 'apprentice': mod('jobs', APPRENTICE_JOBS, APPRENTICE_TIME); break;
           case 'expo': mod('pay', EXPO_PAY, EXPO_TIME); s.rep = Math.min(100, s.rep + 2); break;
           case 'certificate': mod('pay', CERT_PAY, CERT_TIME); s.rep = Math.min(100, s.rep + 4); break;
+          case 'teamtrip': mod('res', TRIP_RES, TRIP_TIME); s.rep = Math.min(100, s.rep + 1); break;
+          // Time for the start-ups: a good name, but the team works a little slower for a while.
+          case 'mentoring': s.rep = Math.min(100, s.rep + 2); mod('jobs', MENTOR_JOBS, MENTOR_TIME); break;
+          case 'carbon': s.rep = Math.min(100, s.rep + 3); break;
+          case 'bonus': mod('jobs', BONUS_MUL, BONUS_TIME); mod('res', BONUS_MUL, BONUS_TIME); break;
+          case 'cycling': mod('pay', CYCLING_PAY, CYCLING_TIME); s.rep = Math.min(100, s.rep + 2); break;
+          case 'weatherdata': mod('kwh', WEATHER_KWH, WEATHER_TIME); break;
+          case 'interview': s.rep = Math.min(100, s.rep + 2); break;
         }
+        s.stats.decided = (s.stats.decided ?? 0) + 1;
         this.toast('t.decYes', 'good', { k: d.k });
         this.sfx('cash');
         this.emit({ e: 'save' });
@@ -2964,6 +2973,7 @@ export class Sim {
     if (!d || !st) return;
     st.ch = (c.chap ?? st.ch) + 1;
     st.next = s.time + C.STORY_GAP;
+    s.stats.chapters = (s.stats.chapters ?? 0) + 1;
     if (st.ch >= d.chapters.length) {
       st.done = true;
       s.money += d.bonus;

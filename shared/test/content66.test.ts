@@ -28,8 +28,8 @@ describe('more content (6.6)', () => {
   });
 
   it('twenty stories with different customers', () => {
-    expect(STORIES.length).toBe(20);
-    expect(new Set(STORIES.map((d) => d.cust)).size).toBe(20);
+    expect(STORIES.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(STORIES.map((d) => d.cust)).size).toBe(STORIES.length);
   });
 
   it('the new challenges count what they say', () => {

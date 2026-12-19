@@ -26,6 +26,11 @@ export const STORIES: StoryDef[] = [
   { id: 'kino', cust: 'Kino Sternenhimmel', stage: 4, bonus: 12000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'db', tier: 2 }, { svc: 'stream', tier: 3 }, { svc: 'stream', tier: 4 }] },
   { id: 'gemeinde', cust: 'Gemeinde Seewil', stage: 5, bonus: 18000, chapters: [{ svc: 'mail', tier: 1 }, { svc: 'web', tier: 2 }, { svc: 'db', tier: 3, sla: 0.999 }, { svc: 'backup', tier: 3 }] },
   { id: 'spielstudio', cust: 'Pixelzwerg Studio', stage: 6, bonus: 26000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'game', tier: 3 }, { svc: 'gpu', tier: 3 }, { svc: 'game', tier: 5, sla: 0.999 }] },
+  { id: 'hof', cust: 'Hof Sonnenmatt', stage: 3, bonus: 6000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'mail', tier: 1 }, { svc: 'storage', tier: 2 }, { svc: 'db', tier: 2 }] },
+  { id: 'theater', cust: 'Stadttheater Seeufer', stage: 4, bonus: 11000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'db', tier: 2 }, { svc: 'stream', tier: 3 }, { svc: 'stream', tier: 3, sla: 0.999 }] },
+  { id: 'lernapp', cust: 'Lernfix App', stage: 5, bonus: 17000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 3 }, { svc: 'game', tier: 3 }, { svc: 'web', tier: 4, sla: 0.999 }] },
+  { id: 'genlabor', cust: 'Genlabor Vitalis', stage: 8, bonus: 38000, chapters: [{ svc: 'storage', tier: 3 }, { svc: 'gpu', tier: 3 }, { svc: 'backup', tier: 4 }, { svc: 'gpu', tier: 5 }] },
+  { id: 'airline', cust: 'Alpenflug', stage: 10, bonus: 60000, chapters: [{ svc: 'web', tier: 3 }, { svc: 'db', tier: 4, sla: 0.999 }, { svc: 'weather', tier: 4 }, { svc: 'db', tier: 5, sla: 0.9999 }] },
   { id: 'raumfahrt', cust: 'Orbitlab Raumfahrt', stage: 11, bonus: 70000, chapters: [{ svc: 'storage', tier: 3 }, { svc: 'weather', tier: 4 }, { svc: 'gpu', tier: 4 }, { svc: 'gpu', tier: 5, sla: 0.999 }] },
 ];
 export const STORY_BY_ID: Record<string, StoryDef> = Object.fromEntries(STORIES.map((x) => [x.id, x]));

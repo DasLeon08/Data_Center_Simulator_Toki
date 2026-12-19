@@ -63,6 +63,7 @@ Ab Version 6.4 gibt es 35 Abzeichen, acht Megaprojekte (neu: Offshore-Windpark u
 Ab Version 6.5 gibt es 34 Entscheidungskarten, 25 Anstürme und 18 Arten von Tagesaufträgen.
 Ab Version 6.6 gibt es 20 Szenarien, 20 Kunden-Geschichten und 50 Herausforderungen.
 Ab Version 6.7 gibt es elf Standorte (neu: Hafen und Bergstation), 45 Abzeichen und zehn Megaprojekte.
+Ab Version 6.8 gibt es 42 Entscheidungskarten, 30 Anstürme, 20 Arten von Tagesaufträgen und 25 Kunden-Geschichten.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

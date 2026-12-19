@@ -1,5 +1,5 @@
 // Daily tasks: three small goals each game day, each with a reward, and a bonus for all three.
-import { RESEARCH } from './career';
+import { RESEARCH, servedTb } from './career';
 import { C } from './catalog';
 import { rnd } from './gen';
 import type { Daily, DailyKind, DailyTask, SimState } from './types';
@@ -29,6 +29,7 @@ function counter(s: SimState, k: DailyKind): number {
     case 'rush': return s.stats.rushes ?? 0;
     case 'tender': return s.stats.tenders ?? 0;
     case 'mega': return s.stats.megaDone ?? 0;
+    case 'chapter': return s.stats.chapters ?? 0;
     default: return 0;
   }
 }
@@ -44,6 +45,7 @@ export function dailyProgress(s: SimState, d: Daily, task: DailyTask): { cur: nu
     case 'serve': cur = serving(s); break;
     case 'rate': cur = Math.floor(s.rate); break;
     case 'green': cur = Math.round(s.energy?.greenShare ?? 0); break;
+    case 'tb': cur = Math.floor(servedTb(s, Object.values(s.contracts).filter((c) => c.up))); break;
     // A clean day is decided at midnight; until then it shows whether it still holds.
     case 'clean': cur = 0; break;
     default: cur = counter(s, task.k) - task.base;
@@ -82,6 +84,9 @@ export function makeDaily(s: SimState, day: number): Daily {
   if ((s.events ?? []).some((e) => e.until > s.time && e.until <= end)) pool.push(['rush', 1]);
   if (Object.values(s.tenders ?? {}).some((tn) => !tn.done && tn.due !== undefined && tn.due > s.time && tn.due <= end)) pool.push(['tender', 1]);
   if (Object.values(s.mega ?? {}).some((m) => m.until !== null && m.until > s.time && m.until <= end)) pool.push(['mega', 1]);
+  const tb = Math.floor(servedTb(s, Object.values(s.contracts).filter((c) => c.up)));
+  if (tb >= 5) pool.push(['tb', Math.ceil((tb * 1.15) / 5) * 5]);
+  if (Object.values(s.contracts).some((c) => c.story && c.up && c.end > s.time && c.end <= end)) pool.push(['chapter', 1]);
   const tasks: DailyTask[] = [];
   while (tasks.length < 3 && pool.length) {
     const [k, need] = pool.splice(Math.floor(rnd(s) * pool.length), 1)[0];

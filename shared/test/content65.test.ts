@@ -27,7 +27,7 @@ describe('more content (6.5)', () => {
     t = fresh(); take(t, 'apprentice'); expect(modMul(t.s, 'jobs')).toBeCloseTo(1.2);
     t = fresh(); take(t, 'expo'); expect(modMul(t.s, 'pay')).toBeCloseTo(1.1); expect(t.s.rep).toBe(52);
     t = fresh(); take(t, 'certificate'); expect(t.s.rep).toBe(54);
-    expect(DECISIONS.length).toBe(34);
+    expect(DECISIONS.length).toBeGreaterThanOrEqual(34);
   });
 
   it('seven more rushes, the seasonal ones in their season', () => {

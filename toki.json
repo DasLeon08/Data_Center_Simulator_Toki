@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "6.7",
-  "update_title": "Hafen und Bergstation",
+  "version": "6.8",
+  "update_title": "Mehr Karten und Geschichten",
   "notes": [
-    "Zwei neue Standorte: Hafen und Bergstation",
-    "Zehn neue Abzeichen",
-    "Erdwärme-Kraftwerk und Akademie als Megaprojekte"
+    "Acht neue Entscheidungskarten",
+    "Fünf neue Anstürme",
+    "Fünf neue Kunden-Geschichten"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
