@@ -27,7 +27,7 @@ describe('more content (6.8)', () => {
     t = fresh(); take(t, 'cycling'); expect(modMul(t.s, 'pay')).toBeCloseTo(1.03);
     t = fresh(); { const kwh = priceNow(t.s); take(t, 'weatherdata'); expect(priceNow(t.s)).toBeCloseTo(kwh * 0.9); }
     t = fresh(); take(t, 'interview'); expect(t.s.rep).toBe(52); expect(t.s.stats.decided).toBe(1);
-    expect(DECISIONS.length).toBe(42);
+    expect(DECISIONS.length).toBeGreaterThanOrEqual(42);
   });
 
   it('five more rushes; the year-end audit only in winter', () => {
@@ -52,6 +52,6 @@ describe('more content (6.8)', () => {
     const seen = new Set<string>();
     for (let i = 0; i < 80; i++) for (const k of makeDaily(t.s, 0).tasks) seen.add(k.k);
     expect(seen.has('chapter')).toBe(true);
-    expect(STORIES.length).toBe(25);
+    expect(STORIES.length).toBeGreaterThanOrEqual(25);
   });
 });

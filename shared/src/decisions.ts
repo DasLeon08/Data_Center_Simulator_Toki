@@ -7,7 +7,8 @@ export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 
   | 'conference' | 'tv' | 'teamday' | 'credits' | 'ram' | 'solar' | 'charity' | 'night'
   | 'podcast' | 'university' | 'cooling' | 'sponsor' | 'grant' | 'heatgrid' | 'bugbounty' | 'cpus'
   | 'gpus' | 'disks' | 'energyaudit' | 'patent' | 'opensource' | 'apprentice' | 'expo' | 'certificate'
-  | 'nics' | 'teamtrip' | 'mentoring' | 'carbon' | 'bonus' | 'cycling' | 'weatherdata' | 'interview';
+  | 'nics' | 'teamtrip' | 'mentoring' | 'carbon' | 'bonus' | 'cycling' | 'weatherdata' | 'interview'
+  | 'cases' | 'greenpledge' | 'tour' | 'researchconf' | 'donatecompute' | 'loyalty';
 
 export interface DecisionDef {
   id: DecisionKind;
@@ -49,11 +50,11 @@ export function commonCpu(s: SimState): string | null {
 }
 
 /** The graphics card most often built in, and the disk most often built in: dealers have boxes of those. */
-function common(s: SimState, k: 'gpus' | 'disks' | 'nics'): string | null {
+function common(s: SimState, k: 'gpus' | 'disks' | 'nics' | 'cases'): string | null {
   const n: Record<string, number> = {};
   for (const v of Object.values(s.servers)) {
     if (v.loc.t !== 'rack') continue;
-    for (const p of k === 'gpus' ? v.gpus : k === 'nics' ? (v.nic ? [v.nic] : []) : v.disks.map((d) => d.p)) n[p] = (n[p] ?? 0) + 1;
+    for (const p of k === 'gpus' ? v.gpus : k === 'nics' ? (v.nic ? [v.nic] : []) : k === 'cases' ? [v.case] : v.disks.map((d) => d.p)) n[p] = (n[p] ?? 0) + 1;
   }
   const best = Object.entries(n).filter(([p]) => PARTS[p]).sort((a, b) => b[1] - a[1])[0];
   return best ? best[0] : null;
@@ -61,6 +62,7 @@ function common(s: SimState, k: 'gpus' | 'disks' | 'nics'): string | null {
 export const commonGpu = (s: SimState) => common(s, 'gpus');
 export const commonDisk = (s: SimState) => common(s, 'disks');
 export const commonNic = (s: SimState) => common(s, 'nics');
+export const commonCase = (s: SimState) => common(s, 'cases');
 
 export const DECISIONS: DecisionDef[] = [
   { id: 'press', cost: 0.5, min: 200 },
@@ -105,6 +107,12 @@ export const DECISIONS: DecisionDef[] = [
   { id: 'cycling', cost: 1.5, min: 400 },
   { id: 'weatherdata', cost: 1, min: 300, ok: (s) => s.power.hq.load > 200 },
   { id: 'interview', cost: 0, min: 0, ok: (s) => s.rep >= 30 },
+  { id: 'cases', cost: 0, min: 0, ok: (s) => !!commonCase(s) },
+  { id: 'greenpledge', cost: 0, min: 0, ok: (s) => (s.energy?.greenShare ?? 0) < 80 },
+  { id: 'tour', cost: 0, min: 0, ok: (s) => Object.keys(s.servers).length >= 6 },
+  { id: 'researchconf', cost: 2, min: 600, ok: (s) => !!s.research.cur && s.research.cur.left > 120 },
+  { id: 'donatecompute', cost: 0, min: 0, ok: (s) => Object.keys(s.servers).length >= 8 },
+  { id: 'loyalty', cost: 3, min: 900, ok: (s) => serving(s) >= 5 },
 ];
 export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 
@@ -137,8 +145,8 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   } else if (k === 'cpus') {
     const p = commonCpu(s)!;
     d0.part = p; d0.n = CPU_N; d0.cost = round(PARTS[p].price * CPU_N * PARTS_OFF);
-  } else if (k === 'gpus' || k === 'disks' || k === 'nics') {
-    const p = (k === 'gpus' ? commonGpu(s) : k === 'nics' ? commonNic(s) : commonDisk(s))!, n = k === 'gpus' ? GPU_N : k === 'nics' ? NIC_N : DISK_N;
+  } else if (k === 'gpus' || k === 'disks' || k === 'nics' || k === 'cases') {
+    const p = (k === 'gpus' ? commonGpu(s) : k === 'nics' ? commonNic(s) : k === 'cases' ? commonCase(s) : commonDisk(s))!, n = k === 'gpus' ? GPU_N : k === 'nics' ? NIC_N : k === 'cases' ? CASE_N : DISK_N;
     d0.part = p; d0.n = n; d0.cost = round(PARTS[p].price * n * PARTS_OFF);
   } else if (k === 'solar') {
     // A subsidy: the next solar level of the headquarters for half its price.
@@ -149,6 +157,7 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   else if (k === 'grant') d0.gain = round(Math.max(600, s.rate * 3));
   else if (k === 'heatgrid') d0.gain = round(d0.cost * HEAT_BACK);
   else if (k === 'patent') d0.gain = round(Math.max(1500, s.rate * 5));
+  else if (k === 'tour') d0.gain = round(Math.max(200, s.rate * 0.6));
   return d0;
 }
 
@@ -192,3 +201,9 @@ export const MENTOR_JOBS = 0.9, MENTOR_TIME = 360;
 export const BONUS_MUL = 1.15, BONUS_TIME = C.DAY;
 export const CYCLING_PAY = 1.03, CYCLING_TIME = C.DAY;
 export const WEATHER_KWH = 0.9, WEATHER_TIME = C.DAY;
+export const CASE_N = 4;
+export const PLEDGE_KWH = 1.1, PLEDGE_TIME = C.DAY;
+export const TOUR_JOBS = 0.9, TOUR_TIME = 180;
+export const RCONF_RES = 1.4, RCONF_TIME = 360;
+export const DONATE_JOBS = 0.85, DONATE_TIME = 720;
+export const LOYALTY_PAY = 1.06, LOYALTY_TIME = 2 * C.DAY;

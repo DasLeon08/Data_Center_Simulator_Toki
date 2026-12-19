@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "7.1",
-  "update_title": "Filter und weniger Meldungen",
+  "version": "7.2",
+  "update_title": "Mehr Karten und Geschichten",
   "notes": [
-    "Filter im Shop: nach Art und ohne gesperrte Teile",
-    "Filter bei Herausforderungen und Szenarien",
-    "Einstellung «Nur wichtige Meldungen»"
+    "Sechs neue Entscheidungskarten, z. B. Schulklassen-Führung",
+    "Fünf neue Anstürme",
+    "Fünf neue Kunden-Geschichten"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

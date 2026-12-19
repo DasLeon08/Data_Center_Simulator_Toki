@@ -67,6 +67,7 @@ Ab Version 6.8 gibt es 42 Entscheidungskarten, 30 Anstürme, 20 Arten von Tagesa
 Ab Version 6.9 gibt es 25 Szenarien, 60 Herausforderungen und 55 Abzeichen.
 Ab Version 7.0 gibt es 13 Standorte (neu: Arktis und Tropen), zwölf Megaprojekte und 57 Abzeichen.
 Ab Version 7.1 gibt es Filter im Shop, bei den Herausforderungen und den Szenarien sowie die Einstellung «Nur wichtige Meldungen».
+Ab Version 7.2 gibt es 48 Entscheidungskarten, 35 Anstürme und 30 Kunden-Geschichten.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
