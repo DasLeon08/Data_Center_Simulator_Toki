@@ -16,13 +16,15 @@ export interface Settings {
   life: boolean;
   /** Only important messages pop up; the others go to the log. */
   quiet: boolean;
+  /** A challenge pinned to the goals box (when no career stage or scenario goal is shown there). */
+  pin: string;
 }
 
 const KEY = 'dcs.settings';
 
 function defaults(): Settings {
   const nav = (navigator.language || 'en').toLowerCase();
-  return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, name: '', fps: false, tutorialSeen: false, lastSlot: -1, decisions: true, life: true, quiet: false };
+  return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, name: '', fps: false, tutorialSeen: false, lastSlot: -1, decisions: true, life: true, quiet: false, pin: '' };
 }
 
 export const settings: Settings = load();

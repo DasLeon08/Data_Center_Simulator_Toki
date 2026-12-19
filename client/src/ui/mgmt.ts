@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
+  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalProgress, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { awardCard, reviewCard, rivalCard } from './award';
@@ -20,13 +20,14 @@ import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
 import type { UI } from './ui';
+import { saveSettings, settings } from '../settings';
 
 export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'quantum' | 'staff' | 'money' | 'stats' | 'career' | 'chal' | 'company' | 'log' | 'help' | 'team';
 /** Colours of the finance chart: checked as a pair for colour-blind readers and for contrast on the dark display. */
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
 /** Shop and challenge filters: kept while the game runs, so the tablet opens where it was left. */
-let shopKind: PartKind | '' = '', shopHideLocked = false, chalView: 'open' | 'done' | 'all' = 'open';
+let shopKind: PartKind | '' = '', shopHideLocked = false, chalView: 'open' | 'done' | 'all' = 'open', storyAll = false;
 /** A row of filter buttons (the selected one lit). */
 function chips<T extends string>(id: string, value: T, opts: [T, string][], set: (v: T) => void): HTMLElement {
   return h('div', { class: 'seg', 'data-id': id }, opts.map(([v, label]) => h('button', { class: value === v ? 'on' : '', 'data-id': id + '-' + (v || 'all'), onclick: () => set(v) }, label)));
@@ -284,9 +285,20 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   /** Customer rushes ahead and running: when, for whom, and whether the network is ready for them. */
   function calendar(body: HTMLElement, s: SimState) {
-    if (!s.events.length && !s.fair) return;
+    // Deadlines: accepted tenders, megaproject stages and the current research, the nearest first.
+    const dl: { text: string; at: number }[] = [];
+    for (const tn of Object.values(s.tenders)) if (tn.contracts && !tn.done && tn.due !== undefined && tn.due > s.time) dl.push({ text: t('ev.dl.tender', { c: tn.cust }), at: tn.due });
+    for (const [id, m] of Object.entries(s.mega ?? {})) if (m.until !== null && m.until > s.time) dl.push({ text: t('ev.dl.mega', { k: t('mega.n.' + id), n: m.stage + 1 }), at: m.until });
+    if (s.research.cur) {
+      // The research runs faster with the researcher, decision cards and megaprojects.
+      const speed = (s.staff?.res ? C.RES_FAST : 1) * modMul(s, 'res') * megaRes(s);
+      dl.push({ text: t('ev.dl.research', { r: t('res.' + s.research.cur.id) }), at: s.time + s.research.cur.left / Math.max(0.1, speed) });
+    }
+    if (!s.events.length && !s.fair && !dl.length) return;
     body.appendChild(h('h3', null, t('ev.title')));
     const list = h('div', { class: 'col' });
+    if (dl.length) list.appendChild(h('div', { class: 'card', 'data-id': 'deadlines' }, h('h4', null, t('ev.dl.title')),
+      dl.sort((a, b) => a.at - b.at).map((d) => h('div', { class: 'row spread small' }, h('span', null, d.text), h('span', { class: 'dim nowrap' }, t('ev.in', { t: fmtDur(d.at - s.time) }))))));
     if (s.fair) list.appendChild(fairCard(s));
     for (const e of [...s.events].sort((a, b) => a.at - b.at)) {
       const on = s.time >= e.at;
@@ -304,11 +316,23 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   /** Regular customers and how far their stories have come. */
   function stories(body: HTMLElement, s: SimState) {
-    const list = STORIES.filter((d) => s.stories[d.id] && (s.stories[d.id].ch > 0 || s.stories[d.id].done || storyBusy(s, d.id)));
-    if (!list.length) return;
-    body.appendChild(h('h3', null, t('st.title')));
+    if (s.mode === 'tutorial' || s.sandbox) return;
+    const started = (id: string) => !!s.stories[id] && (s.stories[id].ch > 0 || s.stories[id].done || storyBusy(s, id));
+    const list = storyAll ? STORIES : STORIES.filter((d) => started(d.id));
+    const fin = STORIES.filter((d) => s.stories[d.id]?.done).length;
+    body.appendChild(h('div', { class: 'row spread' }, h('h3', null, t('st.title')),
+      h('span', { class: 'row' }, h('span', { class: 'small dim' }, t('st.count', { n: fin, m: STORIES.length })),
+        btn(t(storyAll ? 'st.showRunning' : 'st.showAll'), () => { storyAll = !storyAll; ui.renderNow(); }, { cls: 'small ghost', id: 'story-all' }))));
+    if (!list.length) { body.appendChild(h('p', { class: 'small dim' }, t('st.none'))); return; }
     const col = h('div', { class: 'col' });
     for (const d of list) {
+      if (!started(d.id)) {
+        // Not begun yet: when it can come, what it brings.
+        col.appendChild(h('div', { class: 'card', 'data-id': 'story-' + d.id },
+          h('div', { class: 'row spread' }, h('h4', { class: 'dim' }, '☆ ' + d.cust), h('span', { class: 'small dim' }, t('st.chapters', { m: d.chapters.length }) + ' · ' + t('st.bonus', { n: fmtMoney(d.bonus) }))),
+          h('span', { class: 'small dim' }, storyOpen(s, d) ? t('st.soon') : t('st.fromStage', { n: d.stage }))));
+        continue;
+      }
       const st = s.stories[d.id], n = d.chapters.length, done = st.done;
       const now = done ? t('story.' + d.id + '.done') : t('story.' + d.id + '.' + Math.min(st.ch, n - 1));
       col.appendChild(h('div', { class: 'card' + (done ? '' : ' sel'), 'data-id': 'story-' + d.id },
@@ -1111,10 +1135,11 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     for (const { ch, p, ok } of rows) {
       const num = (n: number) => (ch.id.startsWith('money') ? fmtMoney(n) : fmtNum(n));
       list.appendChild(h('div', { class: 'card' + (ok ? '' : ' sel'), 'data-id': 'ch-' + ch.id },
-        h('div', { class: 'row spread' }, h('h4', null, t('ch.' + ch.id)), ok ? h('span', { class: 'tag good' }, t('res.done')) : h('span', { class: 'small dim' }, t('car.reward', { n: fmtMoney(ch.reward) }))),
+        h('div', { class: 'row spread' }, h('h4', null, (settings.pin === ch.id && !ok ? '📌 ' : '') + t('ch.' + ch.id)), ok ? h('span', { class: 'tag good' }, t('res.done')) : h('span', { class: 'small dim' }, t('car.reward', { n: fmtMoney(ch.reward) }))),
         h('span', { class: 'small dim' }, t('chd.' + ch.id)),
         ok ? null : h('div', { class: 'goal' }, h('span', { class: 'led' }), h('span', null, num(p.cur) + ' / ' + num(p.need)),
-          h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(Math.min(1, p.cur / Math.max(1, p.need)) * 100)}%` })))));
+          h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(Math.min(1, p.cur / Math.max(1, p.need)) * 100)}%` }))),
+        ok ? null : h('div', { class: 'row right' }, btn(t(settings.pin === ch.id ? 'ch.unpin' : 'ch.pin'), () => { settings.pin = settings.pin === ch.id ? '' : ch.id; saveSettings(); ui.renderNow(); }, { cls: 'small ghost', id: 'pin-' + ch.id }))));
     }
     if (!rows.length) list.appendChild(h('p', { class: 'dim' }, t(chalView === 'done' ? 'ch.noneDone' : 'ch.noneOpen')));
     body.appendChild(list);

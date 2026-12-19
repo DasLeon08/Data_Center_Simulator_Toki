@@ -69,6 +69,7 @@ Ab Version 7.0 gibt es 13 Standorte (neu: Arktis und Tropen), zwölf Megaprojekt
 Ab Version 7.1 gibt es Filter im Shop, bei den Herausforderungen und den Szenarien sowie die Einstellung «Nur wichtige Meldungen».
 Ab Version 7.2 gibt es 48 Entscheidungskarten, 35 Anstürme und 30 Kunden-Geschichten.
 Ab Version 7.3 gibt es 30 Szenarien, 70 Herausforderungen, 65 Abzeichen und 14 Megaprojekte.
+Ab Version 7.4 lassen sich Herausforderungen anheften, und der Kalender zeigt Fristen.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

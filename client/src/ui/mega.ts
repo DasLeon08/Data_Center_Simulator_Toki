@@ -21,9 +21,13 @@ function bonus(id: string, n: number): string {
   return t('mega.b.super', { p: Math.round(SUPER_RES * 100 * n), q: Math.round(SUPER_TRAIN * 100 * n) });
 }
 
+/** Sort key: 0 being built, 1 open, 2 finished. */
+const megaRank = (s: SimState, id: string) => (s.mega[id]?.until != null ? 0 : (s.mega[id]?.stage ?? 0) >= MEGA_STAGES ? 2 : 1);
+
 export function megaCards(s: SimState, send: (c: Cmd) => void): HTMLElement {
   return h('div', { 'data-id': 'mega' }, h('h3', null, t('mega.title')), h('p', { class: 'small dim' }, t('mega.help')),
-    h('div', { class: 'cards' }, MEGAS.map((d) => {
+    // Being built first, then the open ones, the finished ones last.
+    h('div', { class: 'cards' }, [...MEGAS].sort((a, b) => megaRank(s, a.id) - megaRank(s, b.id)).map((d) => {
       const m = s.mega[d.id], st = m?.stage ?? 0, busy = m?.until != null;
       const pips = h('div', { class: 'pips', title: t('mega.stages', { n: st, m: MEGA_STAGES }) }, [0, 1, 2].map((i) => h('i', { class: i < st ? 'on' : i === st && busy ? 'busy' : '' })));
       const left = busy ? m!.until! - s.time : 0, prog = busy ? 1 - left / (d.hours[st] * 60) : 0;

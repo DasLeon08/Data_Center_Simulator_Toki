@@ -1,5 +1,5 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, totalLoad, upsRuntime, uplinkMbps, type SimState, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, type SimState, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { btn, clear, fmtClock, fmtDur, fmtGameDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import type { Game } from '../game';
@@ -316,9 +316,24 @@ export class Hud {
       left = sc.done ? t('sc.reached') : sc.failed ? t('sc.over') : t('sc.left', { t: fmtGameDur(sc.until - s.time) });
       sig = settings.lang + sc.id + JSON.stringify(rows) + left;
     }
+    // A pinned challenge, when nothing else is shown here.
+    const pin = !rows.length && !sc && settings.pin && challengesOpen(s) && !s.chal.includes(settings.pin) ? CHALLENGES.find((c) => c.id === settings.pin) : undefined;
+    let pinRow: { text: string; n: string; p: number } | null = null;
+    if (pin) {
+      const p = chalProgress(s, pin), f = pin.id.startsWith('money') ? fmtMoney : fmtNum;
+      pinRow = { text: t('chd.' + pin.id), n: f(p.cur) + ' / ' + f(p.need), p: Math.max(0, Math.min(1, p.cur / Math.max(1, p.need))) };
+      sig = settings.lang + 'pin' + pin.id + JSON.stringify(pinRow);
+    }
     if (sig === this.goalSig) return;
     this.goalSig = sig;
     clear(this.careerEl);
+    if (pin && pinRow) {
+      this.careerEl.appendChild(h('div', { class: 'goal-box', 'data-id': 'pinned' }, h('h4', null, icon('medal'), t('ch.' + pin.id)),
+        h('div', { class: 'goal' }, h('span', { class: 'led' }), h('span', null, pinRow.text), h('span', { class: 'n' }, pinRow.n),
+          h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(pinRow.p * 100)}%` }))),
+        h('div', { class: 'reward' }, t('car.rewardL') + ' ', h('b', null, fmtMoney(pin.reward)))));
+      return;
+    }
     if (!rows.length) return;
     if (sc) {
       this.careerEl.appendChild(h('div', { class: 'goal-box' }, h('h4', null, icon('medal'), t('sc.name.' + sc.id)),
