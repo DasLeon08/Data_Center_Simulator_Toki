@@ -22,6 +22,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'arctic', icon: '🐧' }, { id: 'tropics', icon: '🌴' },
   { id: 'eclipse', icon: '🌒' }, { id: 'easter', icon: '🐣' }, { id: 'snow', icon: '❄️' }, { id: 'tour', icon: '🏫' },
   { id: 'mega6', icon: '🏛️' }, { id: 'stories10', icon: '📗' }, { id: 'tb100', icon: '💾' }, { id: 'mixed6', icon: '🧩' },
+  { id: 'marathon', icon: '🏃' }, { id: 'summersale', icon: '🏷️' }, { id: 'openday', icon: '🚪' }, { id: 'stories20', icon: '📘' }, { id: 'db20', icon: '🗃️' }, { id: 'gpu10', icon: '☁️' },
 ];
 const KEY = 'dcs.badges';
 
@@ -81,9 +82,12 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (sites.has('tropen')) earn(ui, 'tropics', s);
   if (SITE_IDS.every((id) => sites.has(id))) earn(ui, 'all-sites', s);
   if (s.events.some((e) => e.earned >= 100_000)) earn(ui, 'rush-big', s);
-  for (const [k, id] of [['eclipse', 'eclipse'], ['easter', 'easter'], ['snowstorm', 'snow']] as const) if (s.events.some((e) => e.k === k && e.earned > 0)) earn(ui, id, s);
+  for (const [k, id] of [['eclipse', 'eclipse'], ['easter', 'easter'], ['snowstorm', 'snow'], ['marathon', 'marathon'], ['summersale', 'summersale']] as const) if (s.events.some((e) => e.k === k && e.earned > 0)) earn(ui, id, s);
   if (Object.values(s.mega ?? {}).filter((m) => m.stage >= 3).length >= 6) earn(ui, 'mega6', s);
   if ((s.stats.stories ?? 0) >= 10) earn(ui, 'stories10', s);
+  if ((s.stats.stories ?? 0) >= 20) earn(ui, 'stories20', s);
+  if (up.filter((c) => c.req.svc === 'db').length >= 20) earn(ui, 'db20', s);
+  if (up.filter((c) => c.req.svc === 'gpu').length >= 10) earn(ui, 'gpu10', s);
   if (servedTb(s, up) >= 100) earn(ui, 'tb100', s);
   if (new Set(up.map((c) => c.req.svc)).size >= 6) earn(ui, 'mixed6', s);
   // The id stays 'qpu3' so badges already earned are kept; at most two quantum computers can be set up.

@@ -25,7 +25,7 @@ describe('more content (7.2)', () => {
     t = fresh(); take(t, 'researchconf'); expect(modMul(t.s, 'res')).toBeCloseTo(1.4);
     t = fresh(); take(t, 'donatecompute'); expect(t.s.rep).toBe(54); expect(modMul(t.s, 'jobs')).toBeCloseTo(0.85);
     t = fresh(); take(t, 'loyalty'); expect(modMul(t.s, 'pay')).toBeCloseTo(1.06);
-    expect(DECISIONS.length).toBe(48);
+    expect(DECISIONS.length).toBeGreaterThanOrEqual(48);
   });
 
   it('five more rushes, two of them seasonal', () => {
@@ -44,7 +44,7 @@ describe('more content (7.2)', () => {
   });
 
   it('thirty stories with different customers', () => {
-    expect(STORIES.length).toBe(30);
-    expect(new Set(STORIES.map((d) => d.cust)).size).toBe(30);
+    expect(STORIES.length).toBeGreaterThanOrEqual(30);
+    expect(new Set(STORIES.map((d) => d.cust)).size).toBe(STORIES.length);
   });
 });

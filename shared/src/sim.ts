@@ -8,7 +8,7 @@ import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
 import { MEGA_BY_ID, MEGA_STAGES, SUPER_TRAIN, megaOpen, megaPay, megaRes, megaStage, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
-import { DONATE_JOBS, DONATE_TIME, LOYALTY_PAY, LOYALTY_TIME, PLEDGE_KWH, PLEDGE_TIME, RCONF_RES, RCONF_TIME, TOUR_JOBS, TOUR_TIME, BONUS_MUL, BONUS_TIME, CYCLING_PAY, CYCLING_TIME, MENTOR_JOBS, MENTOR_TIME, TRIP_RES, TRIP_TIME, WEATHER_KWH, WEATHER_TIME, APPRENTICE_JOBS, APPRENTICE_TIME, AUDIT_KWH, AUDIT_TIME, CERT_PAY, CERT_TIME, EXPO_PAY, EXPO_TIME, OPEN_RES, OPEN_TIME, PATENT_REP, COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
+import { FRESHAIR_KWH, FRESHAIR_TIME, MEETUP_RES, MEETUP_TIME, OPENDAY_JOBS, OPENDAY_REP, OPENDAY_TIME, REF_PAY, REF_REP, REF_TIME, WORKSHOP_JOBS, WORKSHOP_JOBS_TIME, WORKSHOP_PAY, WORKSHOP_TIME, DONATE_JOBS, DONATE_TIME, LOYALTY_PAY, LOYALTY_TIME, PLEDGE_KWH, PLEDGE_TIME, RCONF_RES, RCONF_TIME, TOUR_JOBS, TOUR_TIME, BONUS_MUL, BONUS_TIME, CYCLING_PAY, CYCLING_TIME, MENTOR_JOBS, MENTOR_TIME, TRIP_RES, TRIP_TIME, WEATHER_KWH, WEATHER_TIME, APPRENTICE_JOBS, APPRENTICE_TIME, AUDIT_KWH, AUDIT_TIME, CERT_PAY, CERT_TIME, EXPO_PAY, EXPO_TIME, OPEN_RES, OPEN_TIME, PATENT_REP, COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyOpen } from './stories';
 import { calmAdvance, calmOpen } from './calm';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
@@ -693,7 +693,7 @@ export class Sim {
           case 'grant': s.money += d.gain ?? 0; mod('res', GRANT_RES, GRANT_TIME); break;
           case 'heatgrid': s.mods.push({ k: 'invest', v: d.gain ?? 0, until: s.time + HEAT_TIME, win: true, src: 'heatgrid' }); break;
           case 'bugbounty': s.rep = Math.min(100, s.rep + 3); break;
-          case 'cpus': case 'gpus': case 'disks': case 'nics': case 'cases': if (d.part) s.inv[d.part] = (s.inv[d.part] ?? 0) + (d.n ?? 0); break;
+          case 'cpus': case 'gpus': case 'disks': case 'nics': case 'cases': case 'psus': if (d.part) s.inv[d.part] = (s.inv[d.part] ?? 0) + (d.n ?? 0); break;
           case 'energyaudit': mod('kwh', AUDIT_KWH, AUDIT_TIME); break;
           // Money now, but selling the patent costs some goodwill among the experts.
           case 'patent': s.money += d.gain ?? 0; s.rep = Math.max(0, s.rep - PATENT_REP); break;
@@ -716,6 +716,13 @@ export class Sim {
           case 'researchconf': mod('res', RCONF_RES, RCONF_TIME); break;
           case 'donatecompute': s.rep = Math.min(100, s.rep + 4); mod('jobs', DONATE_JOBS, DONATE_TIME); break;
           case 'loyalty': mod('pay', LOYALTY_PAY, LOYALTY_TIME); break;
+          // Open doors: a better name, and the guests are in the way for a while.
+          case 'openday': s.rep = Math.min(100, s.rep + OPENDAY_REP); mod('jobs', OPENDAY_JOBS, OPENDAY_TIME); break;
+          case 'meetup': mod('res', MEETUP_RES, MEETUP_TIME); break;
+          // A workshop with the customers: they pay a little more, and it keeps the team busy for a while.
+          case 'workshop': mod('pay', WORKSHOP_PAY, WORKSHOP_TIME); mod('jobs', WORKSHOP_JOBS, WORKSHOP_JOBS_TIME); break;
+          case 'freshair': mod('kwh', FRESHAIR_KWH, FRESHAIR_TIME); break;
+          case 'reference': s.rep = Math.min(100, s.rep + REF_REP); mod('pay', REF_PAY, REF_TIME); break;
         }
         s.stats.decided = (s.stats.decided ?? 0) + 1;
         this.toast('t.decYes', 'good', { k: d.k });

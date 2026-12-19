@@ -467,8 +467,9 @@ export class Game {
         if (ev.key === 't.rival.passed') earn(this.ui, 'overtake', this.session?.state);
         if (ev.key === 't.decYes') earn(this.ui, 'decider', this.session?.state);
         if (ev.key === 't.decYes' && ev.p?.k === 'tour') earn(this.ui, 'tour', this.session?.state);
+        if (ev.key === 't.decYes' && ev.p?.k === 'openday') earn(this.ui, 'openday', this.session?.state);
         // A press tour: the visitors come at once.
-        if (ev.key === 't.decYes' && (ev.p?.k === 'press' || ev.p?.k === 'tour') && this.session) this.gfx.view.life.visit(this.session.state);
+        if (ev.key === 't.decYes' && (ev.p?.k === 'press' || ev.p?.k === 'tour' || ev.p?.k === 'openday') && this.session) this.gfx.view.life.visit(this.session.state);
         break;
       case 'sfx': {
         const d = ev.x === undefined ? 0 : Math.hypot(ev.x - this.player.x, (ev.z ?? 0) - this.player.z);

@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "8.1",
-  "update_title": "Nachbauen",
+  "version": "8.2",
+  "update_title": "Mehr Geschichten und Anstürme",
   "notes": [
-    "Besuchte Rechenzentren lassen sich als eigene Spielwiese nachbauen.",
-    "Ein geteilter Nachbau zeigt auf Toki das Original.",
-    "Neues Abzeichen: Weitergebaut."
+    "Fünf neue Kunden-Geschichten, sechs Entscheidungskarten und fünf Anstürme.",
+    "Zehn neue Herausforderungen und sechs Abzeichen.",
+    "Katze und Besucher bleiben in deinen eigenen Räumen."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

@@ -38,6 +38,11 @@ export const STORIES: StoryDef[] = [
   { id: 'pharma', cust: 'Pharma Lumina', stage: 9, bonus: 52000, chapters: [{ svc: 'db', tier: 3, sla: 0.999 }, { svc: 'gpu', tier: 4 }, { svc: 'backup', tier: 4 }, { svc: 'gpu', tier: 5, sla: 0.999 }] },
   { id: 'stadtwerke', cust: 'Stadtwerke Rheinau', stage: 10, bonus: 58000, chapters: [{ svc: 'web', tier: 3 }, { svc: 'db', tier: 4 }, { svc: 'weather', tier: 4 }, { svc: 'bank', tier: 4 }] },
   { id: 'raumfahrt', cust: 'Orbitlab Raumfahrt', stage: 11, bonus: 70000, chapters: [{ svc: 'storage', tier: 3 }, { svc: 'weather', tier: 4 }, { svc: 'gpu', tier: 4 }, { svc: 'gpu', tier: 5, sla: 0.999 }] },
+  { id: 'tierarzt', cust: 'Tierarztpraxis Pfotenglück', stage: 2, bonus: 5500, chapters: [{ svc: 'web', tier: 1 }, { svc: 'mail', tier: 1 }, { svc: 'db', tier: 2 }, { svc: 'backup', tier: 2 }] },
+  { id: 'musikschule', cust: 'Musikschule Allegro', stage: 4, bonus: 11000, chapters: [{ svc: 'mail', tier: 1 }, { svc: 'web', tier: 2 }, { svc: 'stream', tier: 2 }, { svc: 'storage', tier: 3 }] },
+  { id: 'bibliothek', cust: 'Bibliothek Lindenhof', stage: 6, bonus: 22000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'storage', tier: 3 }, { svc: 'backup', tier: 3 }, { svc: 'storage', tier: 4, sla: 0.999 }] },
+  { id: 'velowerk', cust: 'Velowerk Rheintal', stage: 7, bonus: 30000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 3 }, { svc: 'mail', tier: 2 }, { svc: 'web', tier: 4, sla: 0.999 }] },
+  { id: 'sonnenhang', cust: 'Solargenossenschaft Sonnenhang', stage: 9, bonus: 50000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 3 }, { svc: 'weather', tier: 3 }, { svc: 'bank', tier: 4 }] },
 ];
 export const STORY_BY_ID: Record<string, StoryDef> = Object.fromEntries(STORIES.map((x) => [x.id, x]));
 

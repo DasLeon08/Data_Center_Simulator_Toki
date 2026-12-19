@@ -63,7 +63,7 @@ export const SCENARIOS: ScenarioDef[] = [
   // Research sprint: finish many research projects.
   { id: 'research', capital: 120000, diff: 1, days: 3, research: [], need: 14 },
   // All-rounder: many different services at once.
-  { id: 'mixed', capital: 80000, diff: 1, days: 5, research: [], need: 6 },
+  { id: 'mixed', capital: 80000, diff: 1, days: 6, research: [], need: 6 },
   // High performance: a large hourly income.
   // Flood of data: terabytes in use for any customers.
   { id: 'datenflut', capital: 120000, diff: 1, days: 5, research: ['raid5', 'hddBig'], need: 80 },

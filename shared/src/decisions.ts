@@ -9,7 +9,8 @@ export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 
   | 'podcast' | 'university' | 'cooling' | 'sponsor' | 'grant' | 'heatgrid' | 'bugbounty' | 'cpus'
   | 'gpus' | 'disks' | 'energyaudit' | 'patent' | 'opensource' | 'apprentice' | 'expo' | 'certificate'
   | 'nics' | 'teamtrip' | 'mentoring' | 'carbon' | 'bonus' | 'cycling' | 'weatherdata' | 'interview'
-  | 'cases' | 'greenpledge' | 'tour' | 'researchconf' | 'donatecompute' | 'loyalty';
+  | 'cases' | 'greenpledge' | 'tour' | 'researchconf' | 'donatecompute' | 'loyalty'
+  | 'psus' | 'openday' | 'meetup' | 'workshop' | 'freshair' | 'reference';
 
 export interface DecisionDef {
   id: DecisionKind;
@@ -51,11 +52,11 @@ export function commonCpu(s: SimState): string | null {
 }
 
 /** The graphics card most often built in, and the disk most often built in: dealers have boxes of those. */
-function common(s: SimState, k: 'gpus' | 'disks' | 'nics' | 'cases'): string | null {
+function common(s: SimState, k: 'gpus' | 'disks' | 'nics' | 'cases' | 'psus'): string | null {
   const n: Record<string, number> = {};
   for (const v of Object.values(s.servers)) {
     if (v.loc.t !== 'rack') continue;
-    for (const p of k === 'gpus' ? v.gpus : k === 'nics' ? (v.nic ? [v.nic] : []) : k === 'cases' ? [v.case] : v.disks.map((d) => d.p)) n[p] = (n[p] ?? 0) + 1;
+    for (const p of k === 'gpus' ? v.gpus : k === 'nics' ? (v.nic ? [v.nic] : []) : k === 'cases' ? [v.case] : k === 'psus' ? (v.psu ? [v.psu] : []) : v.disks.map((d) => d.p)) n[p] = (n[p] ?? 0) + 1;
   }
   const best = Object.entries(n).filter(([p]) => PARTS[p]).sort((a, b) => b[1] - a[1])[0];
   return best ? best[0] : null;
@@ -64,6 +65,7 @@ export const commonGpu = (s: SimState) => common(s, 'gpus');
 export const commonDisk = (s: SimState) => common(s, 'disks');
 export const commonNic = (s: SimState) => common(s, 'nics');
 export const commonCase = (s: SimState) => common(s, 'cases');
+export const commonPsu = (s: SimState) => common(s, 'psus');
 
 export const DECISIONS: DecisionDef[] = [
   { id: 'press', cost: 0.5, min: 200 },
@@ -114,6 +116,13 @@ export const DECISIONS: DecisionDef[] = [
   { id: 'researchconf', cost: 2, min: 600, ok: (s) => !!s.research.cur && s.research.cur.left > 120 },
   { id: 'donatecompute', cost: 0, min: 0, ok: (s) => Object.keys(s.servers).length >= 8 },
   { id: 'loyalty', cost: 3, min: 900, ok: (s) => serving(s) >= 5 },
+  { id: 'psus', cost: 0, min: 0, ok: (s) => !!commonPsu(s) },
+  { id: 'openday', cost: 0, min: 0, ok: (s) => Object.keys(s.servers).length >= 4 && s.rep >= 15 },
+  { id: 'meetup', cost: 1, min: 300, ok: (s) => !!s.research.cur && s.research.cur.left > 120 },
+  { id: 'workshop', cost: 1.5, min: 400, ok: (s) => serving(s) >= 4 },
+  // Cooling with outside air only makes sense when it is not summer.
+  { id: 'freshair', cost: 2, min: 600, ok: (s) => s.power.hq.load > 300 && Math.floor(s.time / C.DAY / C.SEASON_DAYS) % 4 !== 1 },
+  { id: 'reference', cost: 0, min: 0, ok: (s) => serving(s) >= 10 && s.rep < 95 },
 ];
 export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 
@@ -146,8 +155,8 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   } else if (k === 'cpus') {
     const p = commonCpu(s)!;
     d0.part = p; d0.n = CPU_N; d0.cost = round(PARTS[p].price * CPU_N * PARTS_OFF);
-  } else if (k === 'gpus' || k === 'disks' || k === 'nics' || k === 'cases') {
-    const p = (k === 'gpus' ? commonGpu(s) : k === 'nics' ? commonNic(s) : k === 'cases' ? commonCase(s) : commonDisk(s))!, n = k === 'gpus' ? GPU_N : k === 'nics' ? NIC_N : k === 'cases' ? CASE_N : DISK_N;
+  } else if (k === 'gpus' || k === 'disks' || k === 'nics' || k === 'cases' || k === 'psus') {
+    const p = (k === 'gpus' ? commonGpu(s) : k === 'nics' ? commonNic(s) : k === 'cases' ? commonCase(s) : k === 'psus' ? commonPsu(s) : commonDisk(s))!, n = k === 'gpus' ? GPU_N : k === 'nics' ? NIC_N : k === 'cases' ? CASE_N : k === 'psus' ? PSU_N : DISK_N;
     d0.part = p; d0.n = n; d0.cost = round(PARTS[p].price * n * PARTS_OFF);
   } else if (k === 'solar') {
     // A subsidy: the next solar level of the headquarters for half its price (`n`: that level, so a later manual buy makes the card stale).
@@ -209,3 +218,9 @@ export const TOUR_JOBS = 0.9, TOUR_TIME = 180;
 export const RCONF_RES = 1.4, RCONF_TIME = 360;
 export const DONATE_JOBS = 0.85, DONATE_TIME = 720;
 export const LOYALTY_PAY = 1.06, LOYALTY_TIME = 2 * C.DAY;
+export const PSU_N = 4;
+export const OPENDAY_REP = 2, OPENDAY_JOBS = 0.9, OPENDAY_TIME = 240;
+export const MEETUP_RES = 1.25, MEETUP_TIME = 480;
+export const WORKSHOP_PAY = 1.05, WORKSHOP_TIME = C.DAY, WORKSHOP_JOBS = 0.9, WORKSHOP_JOBS_TIME = 240;
+export const FRESHAIR_KWH = 0.88, FRESHAIR_TIME = C.DAY;
+export const REF_REP = 2, REF_PAY = 1.03, REF_TIME = C.DAY;

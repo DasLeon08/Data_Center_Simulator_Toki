@@ -28,7 +28,7 @@ describe('more content (7.3)', () => {
     Object.assign(t.s.stats, { stories: 30, rushes: 50, decided: 50, chapters: 100, goodRev: 500, dailies: 60 });
     for (const id of ['stories30', 'rush50', 'decided50', 'chapters100', 'goodrev500', 'daily60']) expect(chalProgress(t.s, ch(id)).done, id).toBe(true);
     expect(chalProgress(t.s, ch('sites13')).cur).toBe(1);
-    expect(CHALLENGES.length).toBe(70);
+    expect(CHALLENGES.length).toBeGreaterThanOrEqual(70);
   });
 
   it('the solar park brings green power, the museum money every hour', () => {
