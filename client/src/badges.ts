@@ -1,6 +1,6 @@
 // Badges: achievements of the game itself, kept on this device across all games (Toki allows 30 achievements of
 // its own, and the game has them all). They are earned in normal games and scenarios, not in the sandbox or tutorial.
-import { MEGAS, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, partOf, rackDef, siteOf, specs, unitsOf, type SimState } from '@dcs/shared';
+import { C, MEGAS, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, partOf, rackDef, siteOf, specs, unitsOf, type SimState } from '@dcs/shared';
 import { audio } from './audio';
 import { btn, h } from './dom';
 import { t } from './i18n';
@@ -86,7 +86,8 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if ((s.stats.stories ?? 0) >= 10) earn(ui, 'stories10', s);
   if (servedTb(s, up) >= 100) earn(ui, 'tb100', s);
   if (new Set(up.map((c) => c.req.svc)).size >= 6) earn(ui, 'mixed6', s);
-  if (Object.keys(s.qpus ?? {}).length >= 3) earn(ui, 'qpu3', s);
+  // The id stays 'qpu3' so badges already earned are kept; at most two quantum computers can be set up.
+  if (Object.keys(s.qpus ?? {}).length >= C.QPU_MAX) earn(ui, 'qpu3', s);
   if (STAFF.every((r) => s.staff?.[r.id])) earn(ui, 'team', s);
   if ((s.company?.name ?? '').trim()) earn(ui, 'brand', s);
   if ((s.stats.decided ?? 0) >= 20) earn(ui, 'decider20', s);

@@ -1,15 +1,34 @@
 # Entscheide
 
-Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgehalten.
+Alles, was der Auftrag offen liess, steht hier mit einem Satz Begründung, nach Themen geordnet. In Klammern
+steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas geändert, steht der heutige Stand
+dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
-## Projekt und Git
+1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung
+2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI
+4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
+5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste
+6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten
+7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
+8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
+9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum
+10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
+11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen
+12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
+13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde
+
+## 1. Grundlagen
+
+### Projekt und Git
 
 - **Branches:** Entwickelt wird auf `main`, `backup` wird nach jedem Checkpoint auf den Stand von `main` gesetzt, `legacy` zeigte anfangs auf das Projektgerüst und hält seit der Umstellung auf Pixelgrafik die letzte 3D-Fassung (Version 1.3), damit die alte Version jederzeit wieder gebaut werden kann; zusätzlich spiegelt `claude/vigilant-heisenberg-ixtj94` den Stand von `main`, weil die Arbeitsumgebung diesen Branch für die Sitzung vorsieht.
-- **Monorepo mit npm-Workspaces** (`shared`, `client`, `server`): keine zusätzlichen Werkzeuge nötig, und `npm run build` im Wurzelordner baut genau den Client, den Toki (`toki-upload.mjs --build`) erwartet.
+- **Monorepo mit npm-Workspaces** (`shared`, `client`, `server`): keine zusätzlichen Werkzeuge nötig, und `npm run build` im Wurzelordner baut genau den Client, den Toki hochlädt (`client/dist`).
 - **`shared` wird als TypeScript-Quelltext eingebunden** (kein eigener Build-Schritt): Vite und esbuild übersetzen es direkt, das spart einen Fehlerpfad.
 - **`toki.json` liegt im Wurzelordner mit `"folder": "client/dist"`:** so funktioniert sowohl der manuelle Upload als auch «From GitHub» auf Toki ohne Sonderkonfiguration.
+- **Doku in drei Dateien:** die README erklärt Einrichten und Betrieb, DECISIONS.md die Entscheide nach Themen, CHANGELOG.md die Versionen – so steht jede Art von Auskunft an genau einem Ort, und die README bleibt kurz.
 
-## Simulation
+### Simulation
 
 - **Zeit:** 1 echte Sekunde = 1 Spielminute, ein Spieltag dauert 24 Minuten; damit sind Bootzeiten, USV-Laufzeiten und Störungen in Sekunden spürbar und Verträge laufen über Stunden.
 - **SLA-Messung:** Die Verfügbarkeit wird ehrlich über ein gleitendes Fenster von 7 Spieltagen gerechnet (99 % = rund 100 Minuten Ausfall, 99.9 % = 10 Minuten, 99.99 % = 1 Minute), damit hohe SLAs wirklich Redundanz (RAID, doppeltes Netzteil, USV) erzwingen.
@@ -32,14 +51,44 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Kein Game Over:** Bei Geldmangel gibt es einen Bankkredit mit 3 % Tageszins statt einer Pleite, damit sich niemand festfährt.
 - **Befehle prüfen die Nähe des Spielers** (5 m) nur bei Handgriffen; Menüaktionen (Shop, Forschung) gelten als Terminal-/Tablet-Bedienung.
 
-## Speicherstand
+### Speicherstand
 
 - **Abgelegte Gegenstände statt getragener:** Beim Speichern wird alles, was jemand in der Hand hält, auf den Boden gelegt und lose Kabelenden entfallen, weil Spieler nicht Teil des Spielstands sind.
 - **Sechs Speicherplätze, Solo-Spiele pausieren bei offenem Pausenmenü:** sechs Plätze reichen für Karriere, Endlos und ein paar Koop-Runden; die Pause gibt es nur solo, weil im Koop niemand die Zeit der anderen anhalten soll.
 - **Koop-Kopien belegen einen normalen Speicherplatz** (wiedererkannt an der Spiel-ID): so kann jede Person das gemeinsame Rechenzentrum später allein weiterspielen oder selbst wieder als Raum öffnen.
 - **Tutorial-Stände werden nicht gespeichert:** das Tutorial dauert rund zehn Minuten und soll keinen Speicherplatz belegen.
 
-## Bedienung
+### Multiplayer
+
+- **Bewegung meldet der Client, alles andere entscheidet der Server:** die eigene Position begrenzt der Server nur auf das Gebäude, weil eine Verzögerung beim Laufen das Spiel auf dem Handy unspielbar machen würde; Greifen, Stecken, Kaufen usw. gelten erst, wenn der Server sie annimmt.
+- **Wer zuerst greift, bekommt das Teil;** die abgelehnte Person sieht als Einzige die Meldung «Das hat schon jemand in der Hand».
+- **Raumcodes haben fünf Zeichen ohne verwechselbare Buchstaben** und passen damit zu `window.toki.room()`.
+- **Der Server pausiert leere Räume und vergisst sie nach zehn Minuten;** der Stand lebt in den Kopien der Spieler.
+- **Stürzt der Server ab oder schläft ein, stellt der erste zurückkehrende Client den Raum unter demselben Code aus seiner Kopie wieder her,** die anderen treten diesem Raum bei – so braucht der Server keine Datenbank.
+- **Der Server schickt den ganzen Stand alle 60 Sekunden und zwei Sekunden nach wichtigen Ereignissen** (Kauf, Stufe, Vertrag) an alle; dazwischen nur Änderungen.
+- **Beim Verlassen bleibt das eigene Lager nicht zurück:** was jemand trägt, wird abgelegt, lose Kabel werden eingezogen, die Person bleibt für die Rückkehr gemerkt (gleiche Farbe, gleicher Platz).
+- **Erlaubte Seiten (`ALLOWED_ORIGINS`) sind standardmässig nur `localhost`;** `*` muss man bewusst setzen, damit ein fremder Client nicht versehentlich den eigenen Server benutzt.
+- **Eine gemeinsame `.env` im Wurzelordner für Client und Server:** eine Datei ist für ein kleines Projekt leichter zu pflegen als zwei.
+
+### Toki und Auslieferung
+
+- **30 Achievements** (das Maximum von Toki); die Liste liegt einmal in `shared/src/achievements.json`, und ein Test stellt sicher, dass `toki.json` genau dieselben Einträge enthält.
+- **`toki.json` wird beim Build zusätzlich neben `index.html` gelegt** (ohne `folder`), damit auch der direkte Upload des Ordners `client/dist` alle Angaben findet.
+- **Titelbild und Screenshots zeigen das englische Spiel:** Toki ist zweisprachig mit Englisch als Grundsprache; die Screenshots stammen aus einem zu Ende gespielten Karrierestand, Titelbild und Banner aus der Beispielhalle des Titelbildschirms (`scripts/media.mjs`). Ab Version 2.6 zeigen Titelbild und erster Screenshot auch einen Wartungsroboter, der vierte Screenshot die eigene KI statt der Auftragsliste – die neuen Seiten des Spiels sollen auf Toki sichtbar sein.
+- **Bestenliste nach dem besten Tagesgewinn:** ein Tycoon hat kein Rundenende, darum zählt jeder abgeschlossene Spieltag als «Runde» – so steht man schon am ersten Abend auf der Liste und kann sich mit jedem Ausbau verbessern.
+- **Gewertet wird der Betriebsgewinn eines Spieltags** (Einnahmen minus Strom, Miete, Gebühren und Strafen, ohne Einkäufe): er misst, wie gut das Rechenzentrum läuft, und bestraft niemanden dafür, am selben Tag zu investieren; Teile zu verkaufen zählt nicht als Einnahme, lässt sich also nicht ausnutzen.
+- **Drei Listen:** die Hauptliste für die Karriere, eine eigene für Endlos (dort ist das Startkapital frei wählbar, ein Vergleich mit der Karriere wäre unfair) und «Schnellste Karriere» in Spieltagen für alle, die die 16 Stufen schaffen.
+- **Alle Schwierigkeitsgrade der Karriere teilen sich eine Liste:** drei Listen je Wertung wären unübersichtlich; die Schwierigkeit ändert nur die laufenden Kosten und die Häufigkeit der Störungen, nicht die Bezahlung der Aufträge – «Leicht» hat damit einen kleinen Vorteil, der in Kauf genommen wird.
+- **Im Koop bekommt jede Person im Raum das gemeinsame Ergebnis:** das Rechenzentrum wird zusammen betrieben, einen Einzelanteil gibt es nicht.
+- **Gemeldet wird nur, was während des Spielens endet:** ein geladener Stand meldet vergangene Tage nicht erneut, damit alte Ergebnisse nicht als «diese Woche» auftauchen.
+- **Die eigenen Rekorde merkt sich das Spiel im `localStorage`** (nicht im Spielstand): sie gehören zur Person wie die Liste auf Toki, nicht zu einem einzelnen Rechenzentrum.
+- **Bilder in Tokis eigenen Formaten:** Titelbild 4:3 (so schneidet Toki die Spielkarten zu), Banner 2:1 für die Startseite und Screenshots in 16:9 – damit schneidet Toki nichts Wichtiges ab.
+- **Vier Screenshots statt fünf, ohne das Handybild:** Toki zeigt höchstens vier und alle in 16:9, das schmale Handyformat wäre an den Rändern beschnitten worden.
+- **Das Banner liegt in `store/` und nicht im Build:** `toki.json` kennt kein Feld dafür, es wird auf Toki von Hand hochgeladen und soll den Upload nicht unnötig vergrössern.
+
+## 2. Bedienung und Aussehen
+
+### Bedienung
 
 - **Tasten:** E benutzen/stecken/einschieben, F aufheben/ablegen/herausziehen, Q Stromkabel, R Netzwerkkabel, G zeigen (Ping), Tab Tablet, Esc Pause, Shift rennen; der Auftrag nennt nur WASD, Maus und E/F, die übrigen Tasten ersparen Menüs für die häufigsten Handgriffe.
 - **Tablet statt vieler Terminals:** Aufträge, Übersicht, Forschung, Ausbau und Finanzen sind überall auf dem Tablet erreichbar, **bestellen** kann man aber nur am Shop-Terminal, damit der Weg zum Terminal Teil des Kernloops bleibt, ohne dass man für jede Zahl durch die Räume laufen muss.
@@ -48,13 +97,13 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Im Hochformat erscheint ein Hinweis zum Drehen** statt eines gequetschten Bildes, weil Browser das Querformat nicht erzwingen lassen.
 - **Seit 2.0 bleibt der Mauszeiger frei:** in der Ansicht von oben zeigt man mit der Maus auf Dinge und klickt sie an, eine Zeigersperre wie in First-Person würde nur stören.
 
-## Aussehen
+### Aussehen
 
 - **Industrielles Aussehen («Leitstand»):** Stahlplatten mit Nieten, bernsteinfarbene Anzeigen, gelb-schwarze Warnstreifen und Drucktasten – aus vier vorgelegten Beispielen (Classic Tycoon, Neon, Toy Box, Industrial) ausgewählt.
 - **Symbole sind eingebettete Zeichnungen statt Emojis:** sie sehen auf jedem Gerät gleich aus und brauchen keine Bilddateien (seit 2.0 als Pixelbilder, siehe unten).
 - **Keine nachgeladenen Schriften:** bis 1.3 Systemschriften, seit 2.0 eine eigene, im Build enthaltene Pixelschrift (siehe unten).
 - **Anzeigenleiste oben links mit Leuchtbalken** (Ruf, Raumtemperatur, vollstes Rack, Uplink): der Balken unter «Strom» zeigt das am stärksten belastete Rack, weil dessen Sicherung zuerst fällt.
-- **Werkzeugknöpfe oben rechts und Zifferntasten 1–8 für die Tablet-Seiten:** jede Seite ist mit einem Klick oder einer Taste erreichbar; die Knöpfe zeigen, was dort wartet (Störungen, offene Aufträge, Lieferungen).
+- **Werkzeugknöpfe oben rechts und Zifferntasten 1–9 für die Tablet-Seiten:** jede Seite ist mit einem Klick oder einer Taste erreichbar; die Knöpfe zeigen, was dort wartet (Störungen, offene Aufträge, Lieferungen).
 - **Die Werkzeugknöpfe erscheinen nur, wenn sie neben die Anzeigen passen;** auf schmalen Bildschirmen und Handys öffnet der Tablet-Knopf dieselben Seiten.
 - **Titelbild mit laufendem Rechenzentrum im Hintergrund:** eine langsame Fahrt über eine Beispielhalle mit arbeitenden Technikern, die nie simuliert oder gespeichert wird – so sieht man sofort, worum es geht.
 - **Hauptmenü mit grossen Knöpfen und eigenen Fenstern für Spielstände und Co-op** statt einer langen Liste; ein neues Spiel nimmt den ersten freien Speicherplatz, ein bestimmter Platz lässt sich unter «Spielstände» wählen.
@@ -62,7 +111,7 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Finanzdiagramm mit zwei Farben (Blau für Einnahmen, Orange für Kosten) und einem Strich für den Vortag:** das Farbpaar ist auf Unterscheidbarkeit bei Farbfehlsichtigkeit geprüft, die genauen Zahlen stehen weiterhin in der Tabelle darunter.
 - **Die Oberfläche wächst auf grossen Bildschirmen mit**, damit sie in Full HD und 4K nicht verloren wirkt (seit 2.0 in ganzen Pixelstufen, siehe unten).
 
-## Pixelgrafik (ab Version 2.0)
+### Pixelgrafik (seit 2.0)
 
 - **Ansicht von oben, leicht schräg (3/4-Ansicht):** man sieht Racks, Wege und Mitspieler zugleich und behält die Übersicht über ganze Räume – aus den vorgelegten Varianten gewählt («Von oben + Rack gross»).
 - **Farbwelt «Werkhalle»:** grauer Beton, dunkle Racks, gelbe Bodenlinien und bernsteinfarbene Anzeigen – aus den vorgelegten Varianten gewählt; sie passt zur bisherigen Oberfläche im Leitstand-Stil.
@@ -85,30 +134,133 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Die 3D-Fassung bleibt auf `legacy` erhalten** (siehe «Projekt und Git»); ihre Entscheide zu Modellen und Qualitätsstufen gelten nur dort.
 - **Titelbild und Banner zeigen die voll bestückte Beispielhalle des Titelbildschirms, die Screenshots den Spielstand `scripts/showcase-save.json`:** die Beispielhalle ist ganz gefüllt und sieht auf einem kleinen Bild am besten aus, die Screenshots zeigen dagegen echtes Spiel mit Störungen und Aufträgen.
 
-## Modi und Balancing
+### Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen (seit 3.7)
+
+- **Automatisch zuweisen ist ein Schalter im Auftrags-Reiter, standardmässig aus.** Ist er an, bekommt jeder Auftrag ohne Server einmal pro Spielminute einen laufenden Server mit dem richtigen Dienst, der noch Platz hat – zuerst die vollsten, damit leere Server frei bleiben. Georedundante Aufträge bekommen je einen Server in Zentrale und Ost. Von Hand umstellen geht immer.
+- **Filter und Sortieren gelten nur, solange das Tablet offen ist** (kein Spielstand-Feld): Aufträge und Angebote nach Dienst filtern und nach Ablauf, Bezahlung oder Dienst sortieren; «Probleme» zeigt nur Aufträge ohne Server, mit SLA-Verstoss oder ausgefallen. Die Filterleiste erscheint erst, wenn es etwas zu filtern gibt.
+- **Sammel-Aktionen in der Server-Liste der Übersicht,** nur mit Fernwartung (so wie die Knöpfe einzelner Server dort): mehrere Server auswählen, dann einschalten, herunterfahren, drosseln oder einen Dienst installieren. Jede Aktion trifft nur die Server, bei denen sie sinnvoll ist (zum Beispiel einen Dienst nur auf Servern ohne Aufträge), damit keine Fehlermeldungen hageln.
+
+### Karte und Schnellreise (seit 4.0)
+
+- **Eine Karte aller Standorte** (Taste M, Knopf unten rechts oder am Ausgang): eine kleine gezeichnete Landschaft mit Meer, See, Bergen und Wüste, eine Markierung pro Standort, die eigenen in ihrer Farbe und mit Namen, dazu die Glasfaser-Linien zur Zentrale. Darunter jede Stadt mit laufenden Servern, Wärme und Stromausfall.
+- **Schnellreise von überall:** ein Klick auf einen eigenen Standort (oder seinen Knopf) bringt einen sofort hin – ohne zuerst zum Ausgang zu laufen. Mit neun Standorten wäre der Weg zur Tür nur noch Laufarbeit. Kabel in der Hand bleiben wie beim Fahren zurück.
+- **Die Taste M öffnet jetzt die Karte** statt (wie bisher als zweite Taste) das Tablet; das Tablet bleibt auf Tab.
+
+### Lexikon, Hinweise und Meldungs-Verlauf (seit 4.1)
+
+- **Ein Lexikon im Tablet** mit rund 30 Themen (heute 46), von «Server bauen» bis «Karte und Schnellreise», je zwei bis drei Sätze. Ein Thema erscheint erst, wenn es für das eigene Rechenzentrum wichtig wird; die anderen stehen grau mit «kommt später» da. So sieht man, was noch kommt, ohne mit Erklärungen überschüttet zu werden.
+- **«Neu freigeschaltet»-Hinweise:** wird ein System verfügbar, erscheint links ein kleiner Hinweis mit «Erklären» (öffnet das Lexikon an dieser Stelle) und «Später». Immer nur einer auf einmal; was beim Laden eines Spielstands schon offen ist, wird nicht gemeldet. Die Hinweise gehören zur Sitzung und ändern den Spielstand nicht.
+- **Meldungs-Verlauf:** alle Meldungen der Sitzung (bis 200) im Tablet zum Nachlesen, auf Wunsch nur die Warnungen – wenn mehrere Meldungen gleichzeitig kommen, geht keine verloren.
+- **Ein Test prüft,** dass jedes Thema, jede Herausforderung, jede Geschichte, jeder Standort und jede Person im Team in beiden Sprachen Texte hat.
+
+### Automatischer Ersatzteil-Nachschub (seit 4.2)
+
+- **Mindestlager pro Ersatzteil** (Disks, Netzteile, Lüfter, Grafikkarten) im Shop, mit einem Schalter, standardmässig aus. Ist er an, prüft das Spiel jede halbe Spielstunde, was fehlt, und bestellt es mit normalem Versand nach. Gezählt wird, was im Lager liegt, was unterwegs ist und was noch in Kisten steckt – so wird nie doppelt bestellt.
+- **Nachschub kommt direkt ins Lager, ohne Kisten:** sonst würde die Rampe volllaufen und jemand müsste auspacken; zusammen mit den Robotern läuft die Wartung so fast von allein.
+- **Die letzten CHF 2'000 bleiben unangetastet,** damit der Nachschub die Kasse nie leert; eine Meldung sagt, wenn er deshalb aussetzt.
+- **«Vorschlag übernehmen»** setzt für jedes eingebaute Ersatzteil ein Mindestlager von einem Teil pro acht eingebauten (höchstens 20) und schaltet den Nachschub ein.
+
+### Zeitraffer (seit 4.6)
+
+- **2× und 3× nur im Einzelspiel,** mit T oder einem Knopf unten rechts. Im Koop bestimmt der Server die Zeit für alle, im Tutorial soll niemand gehetzt werden. Gehen bleibt normal schnell, nur die Simulation läuft schneller.
+- **Er schaltet sich bei Gefahr selbst ab:** bei jeder roten Meldung, bei gelben Warnungen, die Handeln verlangen (Hitze, DDoS, Kühlung, Einbruch, überlasteter Stromverteiler …), und solange Stromausfall, Überhitzung oder ein Angriff läuft. Verschleiss-Warnungen lassen ihn laufen, sobald Roboter da sind – die tauschen das Teil selbst.
+- **Kein Vorteil in der Bestenliste:** sie zählt Spieltage, nicht Echtzeit; mit Zeitraffer bleibt pro Spieltag eher weniger Zeit zum Handeln.
+
+### Komfort: Übersicht bei viel Inhalt (7.1)
+
+- **Filter im Shop:** Bei 86 Teilen zeigt eine Knopfreihe nur eine Art (Gehäuse, Prozessoren, Grafikkarten …), und «Gesperrte ausblenden» blendet Teile aus, die noch Forschung brauchen. Standard bleibt «Alle» mit gesperrten Teilen, damit niemand Teile vermisst; ist eine gefilterte Art ganz leer, sagt ein Hinweis warum.
+- **Filter bei den Herausforderungen:** Offen (Standard) / Geschafft / Alle. Geld-Herausforderungen zeigen ihren Fortschritt jetzt alle als Betrag (bisher nur die erste).
+- **Filter bei den Szenarien:** Alle / Offen / Gewonnen, dazu «x von 25 gewonnen».
+- **Abzeichen:** gesammelte zuerst.
+- **Einstellung «Nur wichtige Meldungen»** (aus): reine Infos (neue Angebote, angekündigte Anstürme …) springen nicht mehr auf, sondern stehen nur im Protokoll. Warnungen, Fehler und Erfolge erscheinen weiter. Die Filter merken sich ihre Stellung, solange das Spiel läuft.
+
+### Komfort II (7.4)
+
+- **Herausforderung anheften:** Jede offene Herausforderung hat «Anheften». Ihr Fortschritt erscheint dann oben rechts im Zielkasten – aber nur, wenn dort nichts anderes steht (im Endlos-Modus oder nach der Karriere), damit der Kasten nie überläuft. Ist sie geschafft, verschwindet sie von selbst.
+- **Geschichten-Übersicht:** «Alle zeigen» listet alle 30 Kunden-Geschichten, auch die noch nicht begonnenen (wann sie kommen, wie viele Kapitel, welcher Bonus), dazu «x von 30 abgeschlossen».
+- **Fristen im Kalender:** Ausschreibungen, Megaprojekt-Etappen und die laufende Forschung stehen mit ihrer Restzeit oben im Kalender, die nächste zuerst. Die Forschungszeit rechnet mit dem echten Tempo (Forscherin, Karten, Megaprojekte).
+- **Megaprojekte sortiert:** im Bau zuerst, fertige zuletzt.
+
+### Weniger Meldungen (7.8)
+
+- **Gemessen** mit dem Bot, aus Sicht des Spielers (ohne eigene Fehlklicks, ohne Rückmeldungen auf eigene Handlungen): im ruhigen Endlos-Spiel sprangen 0,94 Meldungen pro echter Minute auf, in der späten Karriere 1,56 – grösstenteils Dinge ohne Neuigkeit oder Handlungsbedarf.
+- **Nur noch ins Protokoll** (Reiter «Protokoll» im Tablet, mit Filter «Warnungen»): «Neue Entscheidung» (die Karte zeigt sich selbst), «Entscheidung verfallen – nichts passiert», «rechtzeitig getauscht – nichts passiert», Bewertungsschnitt, verlängertes Mail-Hosting, neue Räume und Werbung der Konkurrenz, automatischer Nachschub, «Angekommen» und Wartung der Klimageräte.
+- **Routine bleibt still:** «Vertrag erfüllt», sobald 8 oder mehr Kunden gleichzeitig laufen; Teile-Warnungen, wenn Roboter da sind und der automatische Nachschub läuft (sie tauschen das Teil ohnehin). Bestätigungen wie «angenommen», «zugewiesen», «bestellt» springen nicht auf, solange das Tablet offen ist – dort sieht man die Änderung direkt.
+- **Pulks werden gebündelt:** gleiche Meldungen innerhalb von zwei Sekunden (mehrere Herausforderungen, Abzeichen oder Erfolge auf einmal) erscheinen als eine mit «(+N)». Der dritte Tagesauftrag bringt eine Meldung statt zwei.
+- **Entscheidungskarten seltener:** alle 7–11 statt 5–9 Spielstunden.
+- **Ergebnis:** im Endlos-Spiel 0,63 statt 0,94 Meldungen pro Minute (−33 %), in der späten Karriere 0,68 statt 1,56 (−56 %). Was übrig bleibt, verlangt eine Handlung oder bringt Geld (Teile-Warnungen ohne Roboter, Tagesaufträge, Geschichten, Anstürme, Ausfälle).
+- **Karriere-Tempo und Test-Bot:** Ein Seed brauchte plötzlich 24 Spieltage. Ursache war der Bot, nicht das Spiel: er rüstete Kühlung und Steckleisten erst auf, wenn ein Auftrag schon Platz brauchte, nahm aber nur Aufträge an, für die schon Platz war – und blieb so in Stufe 9 stehen. Er rüstet jetzt vorausschauend auf; die Karriere dauert für ihn auf vier Seeds 13–18 Spieltage (Schnitt knapp 15).
+
+### Neuspieler-Durchgang (7.9)
+
+- **Geprüft wie ein neuer Spieler:** frischer Browser, Menü, Tutorial (alle 15 Schritte mit ihren Texten), Endlos-Start, Lexikon. Das Tutorial stimmt mit der heutigen Oberfläche überein und erklärt bewusst nur den Kern; die Nebensysteme werden später einzeln angekündigt.
+- **Behoben:** Schritt 5 («Öffne die Werkbank mit E») hatte als einziger keine Handy-Fassung – jetzt «Tippe die Werkbank an». Das Abschluss-Fenster des Tutorials sagt jetzt auch, dass Neues nach und nach kommt und alles im Lexikon steht.
+- **«Erste Schritte» im Endlos-Modus:** Wer das Tutorial überspringt, stand bisher in einem leeren Raum ohne Hinweis. Bis der erste Kunde zahlt, zeigt der Zielkasten oben rechts drei Schritte mit Haken (Auftrag annehmen; bestellen, bauen, einbauen; einrichten und zuweisen) und verschwindet dann.
+- **Lexikon im ruhigen Start:** Es zeigte ab der ersten Minute 47 offene Themen, auch Quantenrechner, KI-Campus und Unterwasser-Rechenzentrum, weil es im Endlos-Modus alles als erforscht behandelte. Im ruhigen Start öffnen Themen jetzt mit der Forschung bzw. den Schritten des ruhigen Starts (18 zu Beginn) und werden dann angekündigt – zur rechten Zeit.
+- **Lexikon aktualisiert:** Megaprojekte (es sind 14, nicht mehr sechs), Herausforderungen (Filter, Anheften), Stammkunden («Alle zeigen»), Kalender (Fristen); neu «Meldungen und Protokoll» und «Ruhiger Start».
+
+## 3. Spielarten und Balancing
+
+### Modi und Balancing
 
 - **Das Tutorial ist ein eigenes kleines Spiel** (eigener Raum, ein vorbereiteter Auftrag, keine Störungen) und wird vor dem ersten neuen Spiel angeboten statt erzwungen; danach geht es mit dem gerade angelegten Spiel weiter.
 - **Der Tutorial-Auftrag verlangt Ausfalltoleranz,** damit man RAID 1 mit zwei Disks wirklich einrichten muss und nicht mit einer Einzeldisk durchkommt.
 - **Karriere mit 16 Stufen;** jede Stufe hat zwei bis drei messbare Ziele und schaltet höchstens eine neue Störungsart frei (Disk, Netzteil, Lüfter, Klima, Stromausfall, DDoS), damit man jede einzeln kennenlernt.
-- **Tempo per automatischem Testspieler gemessen:** ein Bot, der nur gültige Spielbefehle in menschlichem Tempo sendet, braucht für die ganze Karriere rund 20 bis 28 Spieltage (8 bis 11 Stunden Echtzeit); ein Test bewacht diese Spanne, Menschen brauchen spürbar länger.
+- **Tempo per automatischem Testspieler gemessen:** ein Bot, der nur gültige Spielbefehle in menschlichem Tempo sendet, braucht für die ganze Karriere rund 20 bis 28 Spieltage (8 bis 11 Stunden Echtzeit); ein Test bewacht diese Spanne, Menschen brauchen spürbar länger. Mit späteren Inhalten und einem geschickteren Bot sind es heute 13 bis 18 Spieltage (siehe «Weniger Meldungen»).
 - **Störungen kommen auf «Normal» anfangs etwa alle 12 und am Ende alle 5 Minuten, mit mindestens 2 Minuten Vorwarnung** («Schwer»: 80 Sekunden, mit Monitoring-Forschung jeweils eine Minute mehr): genug Zeit, um vom anderen Ende der Halle hinzulaufen.
 - **Die USV trägt je Stufe 2 bis 100 kW und hält bei voller Last 200 Spielminuten;** wird sie überlastet, schaltet sie erst nach 30 Sekunden ab, und die Vorwarnung zum Stromausfall sagt ausdrücklich, wenn sie zu klein ist.
 - **Schwierigkeit ändert Störungshäufigkeit, Vorwarnzeit und die laufenden Kosten (Miete, Strom und Gebühren: 80 %, 100 %, 125 %), nicht die Teilepreise oder Vergütungen:** so bleibt der Aufbau vergleichbar, und «Schwer» verlangt vor allem schnellere Reaktion und knappere Kalkulation.
-- **Endlos:** Startkapital (CHF 5’000, 20’000, 100’000 oder 1 Mio.) und Schwierigkeit sind wählbar, zusätzlich gibt es dort «Friedlich» ganz ohne Störungen für reines Bauen; alle Räume, Dienste und Forschungen sind ohne Stufenziele verfügbar.
+- **Endlos:** Startkapital (CHF 5’000, 20’000, 100’000 oder 1 Mio.) und Schwierigkeit sind wählbar, zusätzlich gibt es dort «Friedlich» ganz ohne Störungen für reines Bauen; alle Räume, Dienste und Forschungen sind ohne Stufenziele verfügbar. Seit 7.6 kommen die Nebensysteme in neuen Endlosspielen nach und nach (siehe «Ruhiger Start»).
+- **Ein «sauberer Tag» der Karriere erlaubt einen Ausrutscher** (seit 5.9): er zählt, wenn höchstens ein SLA-Verstoss passiert ist. Im grossen Rechenzentrum passiert irgendwo immer etwas; der Bot hing sonst bis zu 30 Spieltage in Stufe 15.
 
-## Multiplayer
+### Sandkasten und Szenarien (seit 4.3)
 
-- **Bewegung meldet der Client, alles andere entscheidet der Server:** die eigene Position begrenzt der Server nur auf das Gebäude, weil eine Verzögerung beim Laufen das Spiel auf dem Handy unspielbar machen würde; Greifen, Stecken, Kaufen usw. gelten erst, wenn der Server sie annimmt.
-- **Wer zuerst greift, bekommt das Teil;** die abgelehnte Person sieht als Einzige die Meldung «Das hat schon jemand in der Hand».
-- **Raumcodes haben fünf Zeichen ohne verwechselbare Buchstaben** und passen damit zu `window.toki.room()`.
-- **Der Server pausiert leere Räume und vergisst sie nach zehn Minuten;** der Stand lebt in den Kopien der Spieler.
-- **Stürzt der Server ab oder schläft ein, stellt der erste zurückkehrende Client den Raum unter demselben Code aus seiner Kopie wieder her,** die anderen treten diesem Raum bei – so braucht der Server keine Datenbank.
-- **Der Server schickt den ganzen Stand alle 60 Sekunden und zwei Sekunden nach wichtigen Ereignissen** (Kauf, Stufe, Vertrag) an alle; dazwischen nur Änderungen.
-- **Beim Verlassen bleibt das eigene Lager nicht zurück:** was jemand trägt, wird abgelegt, lose Kabel werden eingezogen, die Person bleibt für die Rückkehr gemerkt (gleiche Farbe, gleicher Platz).
-- **Erlaubte Seiten (`ALLOWED_ORIGINS`) sind standardmässig nur `localhost`;** `*` muss man bewusst setzen, damit ein fremder Client nicht versehentlich den eigenen Server benutzt.
-- **Eine gemeinsame `.env` im Wurzelordner für Client und Server:** eine Datei ist für ein kleines Projekt leichter zu pflegen als zwei.
+- **Sandkasten als Spielart im Endlosspiel,** nicht als eigener Modus: alles erforscht, CHF 100 Mio., Schwierigkeit «Entspannt» (also keine Störungen). Wer nur bauen will, soll nicht erst forschen und sparen müssen.
+- **Im Sandkasten gibt es keine Erfolge und Herausforderungen,** und er zählt nicht für die Bestenliste – sonst wären sie geschenkt.
+- **Fünf Szenarien** (Blitzstart, KI-Rennen, Grüner Strom, Hitzesommer, Vier Städte; heute 30), je mit festem Startkapital, fertiger Forschung, einem Ziel und einer Frist von 3–8 Spieltagen. Eines reicht für eine kurze Runde; das Spiel läuft nach dem Ziel als normales Endlosspiel weiter.
+- **Szenarien zählen nicht für die Bestenliste,** weil sie mit ungleichem Startkapital beginnen; die Bestzeit pro Szenario merkt sich das Gerät (localStorage), angezeigt in Spieltagen und -stunden.
+- **Herausforderungen sind in Szenarien aus,** damit ihre Belohnungen das Rennen nicht verfälschen.
+- **Das Ziel steht oben rechts wie die Karriereziele,** mit Fortschrittsbalken und verbleibender Zeit; am Ende fragt ein Fenster «Weiterspielen» oder «Hauptmenü».
 
-## Roboter (ab Version 2.2)
+### Balancing-Runde (4.4)
+
+Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen Schwierigkeiten, 26 Tage Spätspiel mit Tagesbilanz) und mit Skripten, die jedes Szenario durchspielen. Geändert wurde nur, was die Messungen klar zeigten:
+
+- **Stufe 15 verlangt 3 statt 5 Tage ohne SLA-Verstoss.** Mit 60+ Kunden setzt ein einziger Verstoss irgendwo den Zähler zurück; auf einem Seed hing der Bot dadurch 28 Spieltage in dieser Stufe. Drei Tage bleiben eine echte Probe, ohne zur Frustfalle zu werden.
+- **Stufe 7 verlangt Ruf 36 statt 40, der Ruf wächst pro zufriedenem Kunden etwas schneller.** Hier stand der Bot fast 5 Spieltage (rund 2 Stunden) still; jetzt rund 4, und wer mehr Kunden annimmt, kommt deutlich schneller durch – Ausbauen wird belohnt.
+- **Auf «Leicht» kosten Vertragsbrüche und verlorene Kunden nur den halben Ruf.** Zwei verlorene Kunden warfen den Bot in Stufe 3 von Ruf 13 auf 7 zurück, «Leicht» dauerte dadurch länger als «Normal». Leicht soll verzeihen.
+- **Strom aus Wasserkraft (Norden, 90 %) und Erdwärme (Island, 100 %) zählt als Ökostrom.** Strom macht im Spätspiel nur rund 1 % der Kosten aus, der «billige Strom» dort war also kaum spürbar. Als Ökostrom zählt er für den Grünstrom-Anteil, die Öko-Kunden (+20 %) und die CO2-Bilanz – so haben beide Standorte einen klaren Zweck.
+- **Szenarien nach Messung angepasst:** Blitzstart 400 statt 600 pro Stunde (der Bot schafft 290–400); KI-Rennen mit Stromverteiler- und Kühlungs-Forschung und 4 statt 6 Tagen (gut gespielt in 1,8 Tagen); Grüner Strom mit 60k Kapital, 80 % und 20 Kunden (ein einziger Windpark erledigte es vorher nach 1,4 Tagen); Hitzesommer 16 Kunden und 3 saubere Tage (vorher zählten die Tage ab Spielbeginn statt ab Szenariostart – ein Fehler); Vier Städte 320k und 4 Tage (mit 600k spielte Geld keine Rolle).
+- **Bewusst nicht geändert:** Verträge zahlen ihre Hardware in rund zwei Tagen zurück, im Spätspiel wächst die Kasse darum schnell. Für ein Tycoon-Spiel ist das gewollt; teure Ziele (Campus, Quantenrechner, KI v6, weitere Standorte) bleiben als Ausgaben.
+
+### Ruhiger Start im Endlos-Modus (7.6)
+
+- **Problem:** Im Endlos-Modus liefen Tagesaufträge, Geschichten, Anstürme, Ausschreibungen, Entscheidungskarten, Konkurrenz, Herausforderungen, Megaprojekte und Spotmarkt ab der ersten Minute gleichzeitig – genau das Überfordernde, das vermieden werden soll. Die Karriere bringt sie längst in Stufen.
+- **Lösung:** Neue Endlos-Spiele starten **ruhig**. Die Nebensysteme kommen in sechs Schritten dazu, jeweils sobald genug Server laufen oder spätestens an einem bestimmten Spieltag: Tagesaufträge (2 Server / Tag 1), Geschichten (3 / Tag 1), Anstürme und Ausschreibungen (5 / Tag 2), Entscheidungskarten (6 / Tag 2), Konkurrenz (8 / Tag 3), Herausforderungen, Megaprojekte und Spotmarkt (12 / Tag 4). Ein offener Schritt bleibt offen, auch wenn Server ausgehen. Jeder neue Teil wird wie in der Karriere mit «Neu freigeschaltet» und «Erklären» angekündigt. Beim Bot öffnen sich die Schritte nach etwa 0,5 / 0,65 / 0,9 / 1 / 1,4 und 2–4 Spieltagen.
+- **Abschaltbar:** Im Dialog «Neues Endlosspiel» lässt sich «Alles sofort» wählen, für alle, die das Spiel schon kennen. Störungen sind davon nicht betroffen – sie wachsen im Endlos-Modus schon immer mit der Zahl der Server.
+- **Bestehende Spielstände** laufen mit allem offen weiter (Spielstand-Version 32); Szenarien, Sandkasten und Karriere bleiben unverändert. Die automatischen Tests starten Endlos-Spiele mit «Alles sofort»; der ruhige Start hat eigene Tests.
+
+### Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI (7.7)
+
+- **Der Test-Bot kann mehr** (nur in den Szenario-Läufen eingeschaltet, damit das gemessene Karriere-Tempo vergleichbar bleibt): GPU-Aufträge annehmen und GPU-Server bauen; Wasserkraftwerk und Solar kaufen; Fernstandorte kaufen und dort Server an die Glasfaser hängen; die eigene KI über mehrere Versionen trainieren, ausrollen und Nutzer bedienen (dafür legt er das Geld für die Trainingsläufe zurück und lässt KI-Server nicht von Kundenaufträgen übernehmen).
+- **Damit erstmals geprüft:** KI-Rennen, Ökostrom, Städte-Netz und GPU-Vermietung. Mit Seed 11 schafft der Bot jetzt 25 von 30 Szenarien; die übrigen fünf brauchen, was er bewusst nicht kann (mehrere Kunden auf einem Server, Geschichten verfolgen, bestimmte Tagesaufträge).
+- **GPU-Vermietung lohnte sich kaum:** Grafikkarten zählten in der Preisformel mit 0,4 pro GB, viel zu wenig für ihren Preis. Jeder GPU-Auftrag zahlte deshalb nur die Untergrenze (Hardware in 2,2 Tagen zurück), unabhängig vom Ruf – andere Dienste brauchen 10–24 Stunden. Jetzt 3,5 pro GB: ein GPU-Server spielt seinen Preis in etwa 22 Stunden ein (bei gutem Ruf 12), wie Web und Streaming. Ein Test hält das fest.
+- **KI-Rennen:** 1500 Nutzer gehen nur mit KI-Version 3 (Version 2 erreicht selbst mit vollem Ruf knapp 1500). Hardware und drei Trainingsläufe kosteten fast die ganzen 150 000 Startkapital; jetzt 220 000. Der Bot schafft es auf drei Seeds nach 2,7–3,2 von 4 Tagen. Der Szenario-Text sagt jetzt, dass eine neuere Version trainiert und im KI-Reiter ausgerollt werden muss.
+- **Ökostrom:** Nur Strom zählt grün, der direkt verbraucht wird – Sonne, solange sie scheint, und eigene Kraftwerke; Batteriestrom nicht. 80 % gehen deshalb nur mit einem Kraftwerk. Der Text sagt das jetzt. Der Bot (Wasserkraftwerk zuerst) schafft es auf zwei von drei Seeds nach 6,7–7,5 von 8 Tagen.
+- **Städte-Netz** war viel zu grosszügig (Bot: ein halber Tag von vier): jetzt zwei Tage.
+
+## 4. Hardware
+
+### Zuverlässigkeit, GPU-Ausfälle und Baupläne (seit 2.4)
+
+- **Statt alternder Hardware gibt es Teile mit unterschiedlicher Zuverlässigkeit:** billige Teile (HDD 2 TB, SSD 0.5 TB, PowerOne 300 W) fallen öfter aus, Enterprise-Disks, das Platinum-Netzteil und die G48 Pro deutlich seltener. Störungen treffen Server und Teile gewichtet nach diesem Faktor, und wie oft Hardware-Störungen überhaupt kommen, hängt vom Durchschnitt der verbauten Teile ab – wer mehr zahlt, hat weniger zu tun.
+- **Die Zuverlässigkeit steht in Worten neben jedem Teil** (sehr zuverlässig, normal, fällt öfter aus) statt als Zahl: das genügt für den Kaufentscheid.
+- **Grafikkarten können ausfallen wie Disks:** mit Vorwarnung, einzeln pro Karte, und eine ausgefallene Karte rechnet nicht mehr mit. Fällt eine Karte mitten im Training aus, springt das Training auf den Zwischenstand zurück. Roboter tauschen auch Grafikkarten (gleiches Modell, sonst die günstigste mit mindestens gleich viel Speicher); GPU-Ausfälle sind seltener als Disk-Ausfälle, damit die KI nicht in Arbeit ausartet.
+- **Baupläne nehmen die Fleissarbeit beim Zusammenbauen ab:** ein fertiger Server wird als Bauplan gespeichert (höchstens acht), an der Werkbank entsteht daraus mit einem Klick eine Kopie aus dem Lager, und fehlende Teile lassen sich direkt bestellen. Einbauen ins Rack und Verkabeln bleiben Handarbeit.
+- **Ein Bauplan aus einem laufenden Server nimmt auch dessen Einrichtung mit:** Kopien richten RAID, Betriebssystem und Dienst nach dem ersten Einschalten selbst ein, nacheinander und mit den normalen Wartezeiten. Wer selbst etwas einrichtet, beendet die Automatik, damit sich Spieler und Automatik nie in die Quere kommen.
+- **Bei vielen Tablet-Seiten zeigen die nicht gewählten nur noch ihr Symbol** (der Name steht im Tooltip), damit die Reiterzeile auch am PC nie umbricht.
+
+### Roboter (seit 2.2)
 
 - **Roboter übernehmen nur Routine: defekte Disks, Netzteile und Lüfter tauschen.** Bauen, Einbauen, Verkabeln, Einrichten und Ausbauen bleiben Handarbeit, weil der Spass im Ausbauen liegen soll und nur die wiederholende Arbeit wegfallen darf.
 - **Sie reagieren erst auf einen Ausfall, nicht auf die Vorwarnung:** wer vorbeugend tauscht, macht das weiter selbst – so bleiben Monitoring und schnelles Eingreifen wertvoll.
@@ -118,7 +270,30 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Jeder Roboter bleibt an seinem Standort und lässt sich im Tablet ausschalten;** ein ausgeschalteter Roboter bringt das mitgenommene Teil zurück ins Lager.
 - **Roboter laufen mit eigenem Akku,** ein Stromausfall hält sie nicht auf – sonst würden sie gerade dann fehlen, wenn am meisten los ist.
 
-## Zweiter Standort (ab Version 2.2)
+### Volle KI-Racks (seit 2.7)
+
+- **Ein ganzes Rack voller KI-Server ist möglich:** das Gehäuse «HyperRack 4U GPU» und das Board «Tensor G8» nehmen je acht Grafikkarten, ein redundantes 2×6500-W-Netzteil versorgt sie. Vier solche Server (16 HE) passen mit Switch in ein 20-HE-Rack. Damit das geht, gibt es zwei grössere Steckerleisten (24 Dosen/12 kW mit «Grafikkarten», 32 Dosen/30 kW mit «Grosse Grafikkarten») – sie hängen an der GPU-Forschung, weil nur KI-Server so viel Strom brauchen.
+- **Flüssigkühlung pro Rack statt grösserer Raumklima-Anlagen:** ein Wasserkreislauf (15 oder 32 kW, Forschung «Flüssigkühlung» ab Stufe 12) nimmt die Wärme direkt am Rack ab; nur der Rest geht in den Raum. Die Pumpen brauchen rund ein Achtel der abgeführten Wärme als Strom (zählt zur Kühlung und damit zum PUE). So bleibt auch ein kleiner Raum mit einem vollen KI-Rack kühl, und die bestehenden Räume müssen nicht umgebaut werden. Am Rack zeigen türkise Schläuche, dass es flüssig gekühlt ist – türkis, damit sie nicht wie Netzwerkkabel aussehen.
+- **Zwei weitere USV-Stufen** (250 und 600 kW) für die letzten Karrierestufen und Endlos, damit volle KI-Hallen auch einen Stromausfall überbrücken können.
+
+### Mehr Grafikkarten (seit 3.8)
+
+- **Zwei neue Generationen:** Vektor X120 (120 GB, Forschung «Grafikkarten der dritten Generation», Stufe 15) und Vektor X200 (192 GB, vierte Generation, Stufe 16). Damit ein Rack voller X200 möglich bleibt, bringt die vierte Generation auch ein 2×12000-W-Netzteil, eine Steckerleiste mit 48 Dosen und 60 kW und eine Flüssigkühlung bis 64 kW. Der KI-Campus bekommt diese grössten Stufen automatisch eingebaut.
+- **KI Version 6** braucht Karten mit 120 GB; als Betriebs-Vorteil plant sie die Wartung (Hardware fällt 15 % seltener aus) – wieder etwas, das hilft, statt neue Arbeit zu machen.
+- **Inferenz-Karte Lumen I48** (Stufe 12): günstig und sparsam (120 W). Für KI-Nutzer laufen auf ihr doppelt so viele Instanzen, weil die Modelle kompakter gespeichert werden; fürs Training bringt sie nur einen Viertel ihrer Rechenleistung. So gibt es eine echte Wahl zwischen Trainings- und Inferenz-Servern.
+- **GPU-Brücke pro Rack** (Forschung ab Stufe 14, CHF 15'000 pro Rack): trainieren mindestens zwei Server im selben Rack, sind sie zusammen 25 % schneller. Sie wird im Rack-Fenster gekauft und ist am Rack als orange Leiste zu sehen.
+- **Gebrauchte Grafikkarten** wurden auf Wunsch weggelassen.
+
+### Neue Hardware (seit 5.3)
+
+- **ARM-Server (Forschung «ARM», später «ARM-Dichte»):** Arcus 48C und 96C mit vielen sparsamen Kernen (48 Kerne bei 110 W statt 32 bei 225 W), dazu ein Dual-Board für 1U. Der Preis dafür: nur 3,0 GHz – Game-Server-Kunden mit hohem Takt gehen nicht – und kein Windows. Weil sich mehrere Verträge einen Server teilen können, sind sie ideal, um viele kleine Linux-Kunden dicht und stromsparend unterzubringen; der Referenz-Bauvorschlag nimmt sie für grosse Linux-Kunden von selbst.
+- **Speicher-Arrays (Forschung «Speicher-Arrays»):** ein 4U-Gehäuse mit 60 Schächten und 24-TB-Disks (auch als Enterprise-Variante). Ein Array mit RAID 5 fasst gegen 1 PB und versorgt mehrere grosse Speicherkunden gleichzeitig. In der Rack-Ansicht stehen die Schächte in einem dichten Raster.
+- **100-Gbit-Netz (Forschung «100-Gbit-Netz»):** Netzkarte und ein 32-Port-Switch mit 100 Gbit/s. Der Switch verbindet das ganze Rack mit dem Router; bei vielen Streaming- oder Speicherkunden in einem Rack war 25 Gbit/s der Engpass.
+- **Keine neuen Pflichten:** alles sind zusätzliche Wege, dieselben Kunden zu bedienen; ältere Hardware bleibt gleich gut.
+
+## 5. Standorte
+
+### Zweiter Standort (seit 2.2)
 
 - **«Standort Ost» ist ein zweites Gebäude in einer anderen Stadt, liegt aber auf demselben Grundriss weit östlich:** so braucht es keine zweite Karte, und im Koop können Spieler gleichzeitig an verschiedenen Standorten arbeiten.
 - **Kauf ab Karrierestufe 15** (Serverraum, CHF 80’000) **und 16** (grosse Halle, CHF 150’000); im Endlos-Modus ist beides sofort zu haben.
@@ -128,9 +303,128 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Strom und USV sind pro Standort getrennt,** ein Stromausfall trifft immer nur einen Standort; Router und Glasfaser-Endgerät gehören dem Anbieter und laufen weiter, damit ein Ausfall nicht beide Städte mitreisst.
 - **Neue Störung «Glasfaserschaden» (Bagger) mit Vorwarnung:** ohne zweite Route ist der Osten offline, mit zweiter Route (CHF 30’000, CHF 600 pro Tag) bleibt die halbe Bandbreite.
 - **Georedundante Aufträge** gibt es erst, wenn der Osten mit Glasfaser steht: rund 30 % der grossen Aufträge, mindestens 99.9 % SLA, 1.9-fache Bezahlung. Sie brauchen je einen Server pro Stadt; einer allein liefert höchstens 85 % Qualität (zählt also anteilig als Ausfall), zusammen überstehen sie den Ausfall eines ganzen Standorts. Der Bereitschaftsserver trägt ein Viertel des Verkehrs als Synchronisation.
-- **Der Test-Bot für das Balancing spielt nur die Zentrale:** der Osten ist ein freiwilliger Ausbau am Ende der Karriere und soll die geprüfte Grundkurve nicht verschieben.
+- **Der Test-Bot für das Balancing spielt nur die Zentrale:** der Osten ist ein freiwilliger Ausbau am Ende der Karriere und soll die geprüfte Grundkurve nicht verschieben. In den Szenario-Läufen baut er seit 7.7 auch Fernstandorte.
 
-## Eigene KI (ab Version 2.3)
+### KI-Campus (seit 2.9)
+
+- **Der Campus ist ein drittes Gebäude direkt neben dem zweiten Standort,** erreichbar durch die Osttür des Serverraums Ost. Er teilt sich mit dem zweiten Standort Glasfaser, Ersatzteilschrank, Roboter und Zufahrt – ein eigener dritter Standort mit eigener Fahrt und eigener Leitung hätte viel Verwaltung gebracht, aber kaum Spiel.
+- **Eigene Stromleitung mit eingebauter USV:** Stromausfälle am zweiten Standort treffen den Campus nicht, und seine Last zählt nicht gegen die USV des Standorts. Der Strom wird trotzdem normal bezahlt und zählt in den PUE.
+- **Eingebaut statt nachgerüstet:** jedes Rack im Campus hat sofort die grösste Steckerleiste (32 Dosen, 30 kW) und die grosse Flüssigkühlung, der Raum kommt mit Klimastufe 3. Man soll dort KI-Racks füllen, nicht ausbauen.
+- **Nur für KI:** im Campus laufen KI-Training, KI-Inferenz und die GPU-Cloud; andere Dienste lassen sich dort weder installieren noch mit einem Bauplan einbauen. 56 Rack-Plätze in vier Reihen.
+- **Freigeschaltet auf der letzten Karrierestufe (16)** und in Endlos, Preis CHF 350'000 und CHF 3'500 Miete pro Tag. Dazu eine Herausforderung «Campus unter Volllast» (128 laufende Grafikkarten im Campus).
+- **Blauer Epoxidboden,** damit man sofort sieht, dass man im Campus steht.
+- **Die Spielfläche ist jetzt aus den Räumen berechnet** statt fest auf 62 Meter begrenzt – sonst hätte man den Campus nicht betreten können.
+
+### Mehr Standorte (seit 3.3)
+
+- **Zwei weitere Standorte, Nord und Süd,** je ein Serverraum mit 16 Rack-Plätzen, aufgebaut wie der erste Raum des Standorts Ost. Freigeschaltet auf der letzten Karrierestufe (16) und in Endlos; sie brauchen den Standort Ost nicht.
+- **Jeder Standort hat etwas Eigenes, statt nur mehr Platz zu bieten:** im Norden ist es 9 °C kälter (die Kühlung braucht fast keinen Strom) und Strom aus Wasserkraft kostet 30 % weniger, dafür bringen Solardächer nur gut die Hälfte. Im Süden ist es 5 °C wärmer, Solardächer bringen 60 % mehr, Strom kostet 5 % mehr. Eigene Böden (hell-kühl im Norden, Terrakotta im Süden) zeigen, wo man steht.
+- **Die Standort-Logik ist jetzt datengetrieben:** jeder Standort hat eigenen Strom, eigene USV, Roboter, Zutrittskontrolle, Solardach, Batterie und Abwärme – vorher war das alles fest auf zwei Standorte ausgelegt.
+- **Jeder entfernte Standort hat eine eigene Glasfaser zur Zentrale** mit eigenem Anschluss und eigener Gebühr; die Ausbaustufe der Glasfaser gilt für alle Leitungen. Bauarbeiten, die die Leitung kappen, und die zweite Leitungsführung gibt es weiterhin nur zum Standort Ost – das hält die Störungen überschaubar.
+- **Georedundante Aufträge bleiben bei Zentrale und Ost:** zwei Server in zwei Städten genügen, sonst müsste man wählen, welche zwei Standorte gemeint sind.
+- **Fahren mit Zielwahl:** am Ausgang wählt man das Ziel mit E, F oder Q (Zentrale zuerst). Mit nur einem anderen Standort bleibt es bei einem Knopf wie bisher.
+
+### Unterwasser-Rechenzentrum (seit 3.6)
+
+- **Ein eigener Standort «See»:** eine Kapsel mit 16 Rack-Plätzen am Grund eines kalten Sees, erreichbar wie die anderen Standorte über die Fahrt am Ausgang, mit eigener Glasfaser, eigenem Strom und eigener USV. Ab Karrierestufe 14; kaufen kann sie nur, wer Roboter erforscht hat.
+- **Das Wasser kühlt alles:** es gibt keine Klimaanlage und keinen Klima-Ausfall; die Pumpen brauchen nur 3 % der abgeführten Wärme als Strom. Hitzewellen spielen keine Rolle.
+- **Teile fallen viel seltener aus** (etwa ein Drittel so oft) – die Kapsel ist dicht und mit trockenem Stickstoff gefüllt.
+- **Nur Roboter tauschen Teile:** einbauen und verkabeln geht von Hand, defekte Teile ersetzen dort aber nur Roboter (eine Meldung sagt es, wenn man es selbst versucht). Das macht die Roboter, das automatische Gegenmittel, zur Bedingung statt zu einer neuen Last.
+- **Keine Einbrecher und keine Sonne:** in die Kapsel kommt niemand, ein Solardach gibt es dort nicht.
+- **Dunkler, blauer Stahlboden und Bullaugen** mit Blick in den See zeigen, wo man ist.
+
+### Stadt, Bunker, Island und Wüste (seit 3.9)
+
+- **Vier weitere Standorte, jeder mit einer klaren Stärke und einer Schwäche:**
+  - **Stadt** (ab Stufe 10): nur eine Reihe Racks, hohe Miete und etwas teurerer Strom – aber Aufträge auf Servern hier zahlen 15 % mehr (kurze Wege zu den Kunden).
+  - **Bunker** (ab Stufe 12): im Fels, kühl, ohne Sonne; keine Einbrecher und keine Stromausfälle von aussen; Aufträge mit mindestens 99.9 % SLA zahlen hier 20 % mehr.
+  - **Island** (ab Stufe 15): sehr kalt und Ökostrom aus Erdwärme für weniger als die Hälfte – dafür nur halbe Glasfaser-Bandbreite.
+  - **Wüste** (ab Stufe 15): die grösste Halle (40 Racks) und die stärkste Sonne, aber glühend heiss: Kühlung schafft weniger und braucht mehr Strom.
+- **Eine zweite Reihe im Grundriss, aber jeder Standort für sich gezeichnet:** die neuen Standorte liegen im Plan südlich der ersten, damit das Spielbild nicht zu breit für Handys wird. Das Bild zeigt immer nur den Standort, an dem man steht – man sieht nie in eine andere Stadt.
+- **Zielwahl mit Liste:** bei mehr als drei anderen Standorten öffnet der Ausgang ein Fenster «Wohin fahren?» mit allen Standorten, wie viele Server dort laufen und ob es dort warm wird oder ein Stromausfall ist.
+- **Geldbonus im Auftrag sichtbar:** läuft ein Auftrag in der Stadt oder (mit strengem SLA) im Bunker, zeigt die Auftragskarte den Aufschlag.
+
+## 6. Strom und Umwelt
+
+### Strom, Wetter und Statistik (seit 2.5)
+
+- **Nichts davon ist Pflicht:** ohne eigenes Zutun bleibt der Strom beim festen Preis wie bisher, und das Wetter verschiebt die Kühlkosten nur leicht. Alles Neue ist ein Angebot zum Sparen, kein zusätzliches Problem – und der Energiemanager nimmt die Tarifwahl ganz ab.
+- **Jahreszeiten mit je sechs Spieltagen:** die Aussentemperatur folgt Jahreszeit und Tageszeit. Ist es draussen kühl, braucht die Kühlung weniger Strom (bis 35 % weniger), ist es heiss, mehr; erst über 30 °C verliert sie auch etwas Leistung.
+- **Hitzewellen nur im Sommer und erst ab Karrierestufe 7,** mit Vorwarnung des Wetterdienstes und mit höchstens einem Viertel weniger Kühlleistung: wer Reserve hat, merkt kaum etwas.
+- **Zwei Stromverträge:** ein Fixpreis und ein dynamischer Tarif (Nacht 55 %, Abendspitze 160 % des Fixpreises). Der Energiemanager (CHF 6’000, Forschung «Energietechnik») nimmt jede Stunde den günstigeren – das ist bewusst ein Komfort-Upgrade, damit niemand den Tarif von Hand verfolgen muss.
+- **Solardach und Batterie pro Gebäude, beide ohne Bedienung:** die Sonne liefert tagsüber (im Sommer am meisten, je nach Bewölkung des Tages), die Batterie lädt mit Sonnenüberschuss und billigem Nachtstrom und gibt den Strom ab, sobald er teuer ist. Preise so, dass sich alles in wenigen Spieltagen zurückzahlt.
+- **Abwärme ans Fernwärmenetz:** einmal gekauft, bringt jede Kilowattstunde Wärme Geld, im Winter am meisten.
+- **Effizienz als PUE** (Gesamtstrom durch IT-Strom) und ein **Grün-Label:** ein Tag mit PUE höchstens 1.30 macht neue Aufträge am nächsten Tag 5 % teurer und bringt etwas Ruf. Das belohnt Winter, Abwärme-taugliche Kühlung und die KI-Version 4.
+- **Statistik als eigene Tablet-Seite:** ein Wert pro Spielstunde (letzte 48) und pro Tag (letzte 30) wird im Spielstand mitgeführt. Diagramme mit einer Achse und einem Fadenkreuz, das alle Werte an der Stelle zeigt; dieselben Tageswerte gibt es als Tabelle. Einnahmen und Kosten tragen dieselben geprüften Farben wie das Finanzdiagramm.
+
+### Eigenes Kraftwerk (seit 3.5)
+
+- **Anteile statt eigener Bau:** man kauft Anteile an einem Windpark (300/900/2500 kW, günstig, schwankt mit dem Wind) und an einem Wasserkraftwerk (150/500/1500 kW, teurer, Tag und Nacht gleich). Ab Karrierestufe 8, mit der Energie-Forschung. Es gibt nichts zu warten und keine neue Gefahr.
+- **Der Strom der Anteile ersetzt Netzstrom an allen Standorten zusammen** (wie eine Verrechnung über das Netz); Überschuss wird für 40 % des Strompreises eingespeist und zählt als Einnahme.
+- **Der Wind eines Tages hängt nur von der Tagesnummer ab,** nicht von den Zufallszahlen des Spiels – so verschieben sich durch das Kraftwerk keine anderen Zufälle (Angebote, Störungen).
+- **CO2-Bilanz:** Netzstrom zählt mit 0.13 kg pro kWh, Sonne und eigene Kraftwerke mit null. Der Ökostrom-Anteil eines Tages ist der Anteil von Sonne und Kraftwerk am Verbrauch.
+- **Ökostrom-Kunden:** lag der Anteil gestern bei mindestens 50 %, will ein Teil der neuen Kunden Ökostrom und zahlt 20 % mehr. Fällt der Anteil darunter, zahlen sie vorübergehend ohne Aufpreis – kein Vertragsbruch, kein Ruf-Verlust. Dazu die Herausforderung «Grün wie die Alpen» (ein Tag mit 90 %).
+
+### Jahreszeiten (seit 5.6)
+
+- **Deko, die mit der Spielzeit wechselt:** Blumenkästen unter den Fenstern und ein Tulpenkübel im Frühling, Sonne im Fenster und eine Topfpalme im Sommer, fallende Blätter und ein Kürbis mit flackernder Kerze im Herbst, Schnee auf den Fenstersimsen, Schneeflocken, Lichterketten an den Aussenwänden und ein Tannenbaum im Winter. Rein optisch, gezeichnet direkt aus der Spielzeit, und mit «Leben im RZ» abschaltbar.
+- **Zwei Kunden-Anstürme der Saison:** das Weihnachtsgeschäft (Webshops, im Winter) und ein Sommer-Sportturnier (Streaming, im Sommer). Sie gehören zum bestehenden Ansturm-System mit einem Tag Vorwarnung, kommen nur in ihrer Saison und dort öfter als die anderen.
+
+## 7. Kunden und Aufträge
+
+### Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit (seit 2.6)
+
+- **Grundsatz für alles Neue: es soll nicht überfordern.** Jede neue Gefahr kommt mit Vorwarnung und mit einem Gegenmittel, das automatisch wirkt (Sicherheits-Abo, Zutrittskontrolle); Chancen wie Ereignisse und Ausschreibungen sind freiwillig.
+- **Kunden-Ereignisse** (Black Friday für Webserver, Spielstart für Game-Server, Quartalsabschluss für Datenbanken) stehen einen Spieltag vorher im Kalender: der Verkehr des Dienstes steigt auf das 2.5- bis 3-fache, und wer volle Qualität hält, bekommt 50–60 % mehr Geld. Während eines Ereignisses zählen Engpässe bei keinem Kunden als Ausfall – auch nicht bei denen, die sich den Uplink mit dem Ansturm teilen –, nur ein echter Ausfall zählt. Der Kalender sagt, ob der Uplink reicht. Ab Karrierestufe 6.
+- **Ausschreibungen:** ab Stufe 7 hin und wieder ein Grossauftrag über drei bis acht gleiche Server, offen für einen Spieltag, mit Mindestruf. Nach der Zusage gibt es eine lange Vorbereitungszeit (6 Stunden plus eine pro Server), in der fehlende Server nicht als Ausfall zählen; laufen alle rechtzeitig, gibt es einen Bonus von einem halben Tagesumsatz und Ruf. Wer die Frist verpasst, verliert nur den Bonus. Baupläne machen das Nachbauen leicht.
+- **GPU-Cloud als Kundendienst:** Kunden mieten funktionierende Grafikkarten mit genug Speicher; mehrere Aufträge teilen sich die Karten eines Servers wie Kerne und RAM. Angebote gibt es, sobald Grafikkarten erforscht sind, und sie bleiben wie alle Aufträge mit dem Erforschten erfüllbar. Der Karriere-Bot nimmt sie nicht an; in den Szenario-Läufen baut er seit 7.7 GPU-Server.
+- **Trainingsaufträge von Kunden** laufen auf denselben Trainingsservern wie die eigene KI: jede Karte rechnet zuerst für den Kundenauftrag mit der frühesten Frist, den sie halten kann, dann für die eigene KI. Bezahlt wird bei Abschluss; die Fristen sind grosszügig, eine verpasste kostet ein Viertel als Strafe und etwas Ruf. Seit 8.0 kommen sie mit eigenen Trainingsservern häufiger und zahlen mehr (siehe «Quantencomputer und Trainingsaufträge»).
+- **Ransomware ab Stufe 9:** verdächtige Anmeldungen werden angekündigt; «Konten sperren» oder ein gezogenes Netzwerkkabel verhindern den Angriff, das Sicherheits-Abo (CHF 300 pro Tag) wehrt ihn immer ab. Ein verschlüsselter Server läuft nicht, bis er aus einem laufenden Backup-Server wiederhergestellt (20 Sekunden) oder neu aufgesetzt wird. Lösegeld zahlen gibt es bewusst nicht.
+- **Einbrecher ab Stufe 8:** die Alarmanlage meldet Bewegung, dann läuft ein sichtbarer Einbrecher zum Lager, nimmt Teile bis höchstens 15 % des Lagerwerts und geht wieder. Wer ihm auf drei Meter nahe kommt, verscheucht ihn; eine Zutrittskontrolle (CHF 9’000 pro Gebäude) hält ihn ganz draussen. Ohne Teile im Lager kommt keiner.
+- **Ein DDoS gilt als überstanden, wenn der angegriffene Kunde sein SLA hält;** Probleme bei anderen Kunden zählen nicht dagegen. Zählt ein Angriff nicht, sagt die Meldung am Ende warum.
+- **Angriff und Stromausfall für ein Karriereziel sind Pflicht, nicht Glückssache** (ab Version 2.6.2): auf Stufe 8 (Stromausfall) und 9 (DDoS) wird die Störung etwa anderthalb Minuten nach Erreichen der Stufe angekündigt, und nach jedem missglückten Versuch wieder, auch wenn gerade eine andere grosse Störung läuft. Die Karriere-Ansicht zeigt, wann. Angegriffen wird ein gesunder, laufender Auftrag, der länger dauert als der Angriff – jeder Dienst kann es treffen, damit niemand ohne Ziel bleibt.
+- **Drei Wege durch einen DDoS:** «Traffic filtern» (geht schon während der Vorwarnung), der Schutzdienst, oder den angegriffenen Server drosseln – gedrosselt bleibt der Kunde im SLA und zahlt nur weniger. Vorher empfahl der Hinweis das Drosseln, liess den Kunden dabei aber sein SLA verletzen.
+- **Ein Klimagerät, das auf die Reparatur wartet,** blockiert keine anderen grossen Störungen mehr.
+- **Der Test-Bot sperrt Konten bei einer Warnung** und stellt verschlüsselte Server wieder her, wie es ein aufmerksamer Spieler tun würde – so prüft der Karriere-Test weiterhin das Grund-Balancing.
+
+### Neue Kunden, Messe und Gebrauchtmarkt (seit 2.8)
+
+- **E-Mail-Hosting ab Stufe 5:** kleine Firmen (Bäckerei, Garage, Verein …) mit 1–4 Kernen und wenig Speicher. Mehrere teilen sich einen Server, darum zählt die Mindestvergütung nur rund einen Viertel eines Servers. Sie bleiben doppelt so lange und verlängern ohne SLA-Verstoss von selbst auf demselben Server – «treu» heisst hier: keine Arbeit mit Verlängerungen. Für Ausschreibungen gibt es keine E-Mail-Kunden, ein Grossauftrag über mehrere Mailserver wäre unsinnig. Läuft auch unter Windows.
+- **Video-Streaming ab Stufe 7:** viel Bandbreite (bis 4.5 Gbit/s) und viel Speicher mit RAID-Pflicht ab der dritten Stufe, nur unter Linux. Dazu ein eigenes Kalender-Ereignis «Cup-Final». Stufe 7 wurde gewählt, weil ab dort die Uplink-Stufe für die mittleren Streaming-Kunden erreichbar ist.
+- **Hardware-Messe ab Stufe 4, etwa jede Woche:** einen Spieltag vorher angekündigt (Meldung, Kalender und Shop), sechs Spielstunden lang 15 % Rabatt auf alles und 35 % auf eine Teilart. Sie ist eine reine Chance – wer sie verpasst, zahlt den normalen Preis.
+- **Gebrauchtmarkt statt Sofortverkauf allein:** an der Werkbank gibt es sofort 50 %, im Gebrauchtmarkt nach 1.5 bis 5.5 Spielstunden 70–80 % des Neupreises. Inserate lassen sich zurückziehen, höchstens 12 gleichzeitig. Wie der Sofortverkauf zählt der Erlös nicht als Betriebseinnahme, damit die Bestenliste nicht durch Teilehandel verzerrt wird.
+
+### Tägliche Aufträge und Spotmarkt (seit 3.0)
+
+- **Drei Tagesaufträge pro Spieltag,** gezogen aus einem Pool, der nur anbietet, was dieses Rechenzentrum schaffen kann: Tagesumsatz, neue Aufträge annehmen, einen Server bauen, mehr Server gleichzeitig laufen lassen, eine Forschung abschliessen, Teile im Gebrauchtmarkt verkaufen; ein defektes Teil tauschen erst ab acht laufenden Servern und nicht im friedlichen Modus (sonst fällt vielleicht nichts aus); «kein SLA-Verstoss bis Mitternacht» erst ab zwei Kunden; KI-Nutzer nur mit laufender KI. Roboter-Tausche zählen mit – der automatische Helfer soll nicht bestrafen.
+- **Belohnung:** jeder Auftrag etwa eine Stunde Einnahmen, alle drei zusammen nochmals so viel und +2 Ruf. Ab Karrierestufe 2, in Endlos immer. Unerledigte Aufträge verfallen um Mitternacht ohne Strafe.
+- **Prämien zählen nicht als Betriebsgewinn:** Tagesaufträge und Herausforderungen erhöhen die Kasse, aber nicht die Einnahmen im Kassenbuch – sonst hätte eine Prämie von 500'000 die Bestenliste «bester Tagesgewinn» verzerrt. Stufenprämien der Karriere bleiben wie bisher, weil sie für alle gleich sind.
+- **Spotmarkt mit nur einem Schalter** (ab Stufe 6, unter Finanzen): freie Kerne und Grafikkarten laufender, erreichbarer Server werden stundenweise vermietet. Aufträge und die eigene KI gehen immer vor. Der Preis schwankt über den Tag (nachts tief, nachmittags hoch) mit etwas Zufall. Vermietet wird nur, was mindestens 25 % mehr bringt als der zusätzliche Strom – so kann der Schalter nie Geld kosten. Er bringt bewusst nur einen kleinen Zusatz (etwa 5 % der Einnahmen), damit Aufträge das Wichtigste bleiben.
+- **Zwei neue Herausforderungen:** zehn Tage mit allen drei Tagesaufträgen und 100'000 vom Spotmarkt.
+
+### Kunden-Geschichten und Firma (seit 3.4)
+
+- **Fünf Stammkunden mit Geschichte** (heute 30) (Postkarten-Start-up, Spielestudio, Filmstudio, Klinik, Robotik-Start-up), je drei bis vier Kapitel. Jedes Kapitel ist ein ganz normales Angebot mit einem kurzen Text, das 15 % mehr zahlt und mit jedem Kapitel 5 % mehr; am Ende gibt es eine Prämie und +3 Ruf. Die Geschichten beginnen je nach Karrierestufe und warten, bis der nötige Dienst gefragt ist.
+- **Höchstens zwei Geschichten gleichzeitig,** damit die Auftragsliste nicht voll davon ist. Statt einer normalen Verlängerung kommt zwei Spielstunden später das nächste Kapitel.
+- **Kein Druck:** wird ein Kapitel abgelehnt, verloren oder mit SLA-Verstoss beendet, kommt es nach einem halben Spieltag wieder. Die Geschichte geht nie verloren.
+- **Firma gestalten ist reine Freude, kein Zwang:** Name, eine von acht Farben und eines von vier Logos. Deko gibt es pro Raum in vier Arten (Leuchtschild mit Name und Logo, Hängepflanzen, Boden-Logo, Lichtband in der Firmenfarbe); die erste Deko eines Raums bringt +1 Ruf, sonst ist sie nur schön. Im Koop teilen sich alle die Firma.
+- **Ruf-Titel** vom «Hinterhof-Bastler» (0 %) über «Kleiner Hoster», «Regionaler Anbieter», «Landesweiter Anbieter» und «Internationaler Konzern» bis zum «Hyperscaler» (95 %). Ein neuer Titel wird gemeldet; der höchste erreichte bleibt gespeichert, auch wenn der Ruf wieder sinkt.
+
+### Banken und Wetter-Simulationen (seit 5.4)
+
+- **Banken (ab Karrierestufe 9):** schnelle, redundante Disks (SSD/NVMe, ein Ausfall erlaubt), SLA von 99,9 % oder 99,99 %, oft Windows – und 30 % mehr Geld. Sie kommen nur, solange das Sicherheits-Abo läuft: so bekommt das Abo einen klaren Nutzen, ohne Pflicht zu werden.
+- **Wetter-Simulationen (ab Karrierestufe 8, mit der grossen Plattform):** sehr viele Kerne und viel RAM für nur ein bis zwei Tage, Linux, lockere SLA, 25 % mehr Geld für die Eile. Sie passen besonders zu den neuen ARM-Servern; der Referenz-Bauvorschlag nimmt ARM von selbst.
+- **Freigeschaltet wird nur, was baubar ist** (Forschung vorhanden), damit nie ein Angebot erscheint, das sich mit dem Erforschten nicht erfüllen lässt.
+
+### Kundenbewertungen (seit 5.5)
+
+- **Jeder Kunde bewertet am Vertragsende mit 1–5 Sternen und einem kurzen Satz.** Massgebend ist, wie viel vom erlaubten Ausfall (SLA-Budget) er im schlimmsten Moment verbraucht hat: unter 20 % fünf Sterne, unter 60 % vier, bis 100 % drei, ein SLA-Verstoss zwei, ein verlorener Kunde einen.
+- **Gute Bewertungen bringen etwas Ruf** (fünf Sterne +1, vier +0,5). Schlechte kosten nichts zusätzlich – der Verstoss oder Verlust wird schon bestraft; so bleibt es eine Belohnung.
+- **Im Tablet unter «Firma»** stehen der Schnitt und die fünf neuesten Bewertungen; jede zehnte Bewertung meldet den Schnitt (seit 7.8 nur noch im Protokoll). Keine Meldung pro Bewertung, damit es im grossen Rechenzentrum nicht zu viele werden.
+
+## 8. KI und Quantenrechner
+
+### Eigene KI (seit 2.3)
 
 - **Die KI ist beides: ein Produkt und eine Assistentin.** Fertige Versionen bringen als eigener Dienst laufend Geld; ab Version 2 hilft sie zusätzlich im Betrieb – so lohnt sich jede neue Version doppelt.
 - **Drei Grafikkarten statt einer abstrakten «KI-Leistung»:** Vektor G16 (16 GB), G48 (48 GB) und X80 (80 GB) werden wie alle Teile an der Werkbank eingebaut. Wie viele passen, bestimmen Mainboard und Gehäuse (eine pro Höheneinheit); das neue Mainboard Tensor G4 nimmt vier. Sie ziehen viel Strom und machen viel Wärme, damit PDUs, Netzteile, Kühlung und USV wieder eine Rolle spielen.
@@ -143,91 +437,25 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Fünf Versionen, vier Hilfen im Betrieb:** v2 warnt 30 s früher vor Hardware-Ausfällen, v3 sagt bei Warnungen, ob der Ersatz im Lager ist, und bestellt ihn auf Knopfdruck, v4 senkt den Strom der Kühlung um 15 %, v5 handelt 10 % bessere Aufträge aus. Die Hilfen bleiben, auch wenn gerade keine Version live ist.
 - **Zwei neue Achievements** (erste Version fertig, 5000 Nutzer gleichzeitig) füllen die 30 Plätze von Toki.
 
-## Offline-Einnahmen (ab Version 2.3)
-
-- **Offline verdient das Rechenzentrum 10 % der Einnahmen pro Stunde** (die Zahl «/h» oben links), höchstens für 8 Stunden und erst ab 10 Minuten Pause: wenig, aber spürbar, und ohne dass Wegbleiben besser ist als Spielen.
-- **Abgerechnet wird beim Laden eines Spielstands und beim Zurückkehren in ein lange verstecktes Browserfenster;** der Stand wird sofort gespeichert, damit dieselbe Pause nicht zweimal zählt. Im Koop und im Tutorial gibt es keine Offline-Einnahmen – den Koop-Raum betreibt der Server.
-- **Die Strafe ist eine Rechnung des Wartungsdienstes:** für die laufenden Server wird ausgewürfelt, welche Disks, Netzteile, Lüfter und Grafikkarten in der Zeit verschlissen sind; jedes Teil kostet Preis plus Zuschlag und Arbeit, dazu Anfahrten. Im Spiel ist danach nichts kaputt, weil der Dienst alles ersetzt hat.
-- **Die Rechnung frisst mindestens 20 % und höchstens 50 % der Offline-Einnahmen** (Bereitschaftspauschale bzw. Kulanzrabatt), damit Offline-Zeit nie ein Verlust ist, aber immer etwas kostet. Die Offline-Einnahmen zählen nicht in die Tagesabrechnung und damit nicht in die Bestenliste.
-
-## Zuverlässigkeit, GPU-Ausfälle und Baupläne (ab Version 2.4)
-
-- **Statt alternder Hardware gibt es Teile mit unterschiedlicher Zuverlässigkeit:** billige Teile (HDD 2 TB, SSD 0.5 TB, PowerOne 300 W) fallen öfter aus, Enterprise-Disks, das Platinum-Netzteil und die G48 Pro deutlich seltener. Störungen treffen Server und Teile gewichtet nach diesem Faktor, und wie oft Hardware-Störungen überhaupt kommen, hängt vom Durchschnitt der verbauten Teile ab – wer mehr zahlt, hat weniger zu tun.
-- **Die Zuverlässigkeit steht in Worten neben jedem Teil** (sehr zuverlässig, normal, fällt öfter aus) statt als Zahl: das genügt für den Kaufentscheid.
-- **Grafikkarten können ausfallen wie Disks:** mit Vorwarnung, einzeln pro Karte, und eine ausgefallene Karte rechnet nicht mehr mit. Fällt eine Karte mitten im Training aus, springt das Training auf den Zwischenstand zurück. Roboter tauschen auch Grafikkarten (gleiches Modell, sonst die günstigste mit mindestens gleich viel Speicher); GPU-Ausfälle sind seltener als Disk-Ausfälle, damit die KI nicht in Arbeit ausartet.
-- **Baupläne nehmen die Fleissarbeit beim Zusammenbauen ab:** ein fertiger Server wird als Bauplan gespeichert (höchstens acht), an der Werkbank entsteht daraus mit einem Klick eine Kopie aus dem Lager, und fehlende Teile lassen sich direkt bestellen. Einbauen ins Rack und Verkabeln bleiben Handarbeit.
-- **Ein Bauplan aus einem laufenden Server nimmt auch dessen Einrichtung mit:** Kopien richten RAID, Betriebssystem und Dienst nach dem ersten Einschalten selbst ein, nacheinander und mit den normalen Wartezeiten. Wer selbst etwas einrichtet, beendet die Automatik, damit sich Spieler und Automatik nie in die Quere kommen.
-- **Bei vielen Tablet-Seiten zeigen die nicht gewählten nur noch ihr Symbol** (der Name steht im Tooltip), damit die Reiterzeile auch am PC nie umbricht.
-
-## Strom, Wetter und Statistik (ab Version 2.5)
-
-- **Nichts davon ist Pflicht:** ohne eigenes Zutun bleibt der Strom beim festen Preis wie bisher, und das Wetter verschiebt die Kühlkosten nur leicht. Alles Neue ist ein Angebot zum Sparen, kein zusätzliches Problem – und der Energiemanager nimmt die Tarifwahl ganz ab.
-- **Jahreszeiten mit je sechs Spieltagen:** die Aussentemperatur folgt Jahreszeit und Tageszeit. Ist es draussen kühl, braucht die Kühlung weniger Strom (bis 35 % weniger), ist es heiss, mehr; erst über 30 °C verliert sie auch etwas Leistung.
-- **Hitzewellen nur im Sommer und erst ab Karrierestufe 7,** mit Vorwarnung des Wetterdienstes und mit höchstens einem Viertel weniger Kühlleistung: wer Reserve hat, merkt kaum etwas.
-- **Zwei Stromverträge:** ein Fixpreis und ein dynamischer Tarif (Nacht 55 %, Abendspitze 160 % des Fixpreises). Der Energiemanager (CHF 6’000, Forschung «Energietechnik») nimmt jede Stunde den günstigeren – das ist bewusst ein Komfort-Upgrade, damit niemand den Tarif von Hand verfolgen muss.
-- **Solardach und Batterie pro Gebäude, beide ohne Bedienung:** die Sonne liefert tagsüber (im Sommer am meisten, je nach Bewölkung des Tages), die Batterie lädt mit Sonnenüberschuss und billigem Nachtstrom und gibt den Strom ab, sobald er teuer ist. Preise so, dass sich alles in wenigen Spieltagen zurückzahlt.
-- **Abwärme ans Fernwärmenetz:** einmal gekauft, bringt jede Kilowattstunde Wärme Geld, im Winter am meisten.
-- **Effizienz als PUE** (Gesamtstrom durch IT-Strom) und ein **Grün-Label:** ein Tag mit PUE höchstens 1.30 macht neue Aufträge am nächsten Tag 5 % teurer und bringt etwas Ruf. Das belohnt Winter, Abwärme-taugliche Kühlung und die KI-Version 4.
-- **Statistik als eigene Tablet-Seite:** ein Wert pro Spielstunde (letzte 48) und pro Tag (letzte 30) wird im Spielstand mitgeführt. Diagramme mit einer Achse und einem Fadenkreuz, das alle Werte an der Stelle zeigt; dieselben Tageswerte gibt es als Tabelle. Einnahmen und Kosten tragen dieselben geprüften Farben wie das Finanzdiagramm.
-
-## Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit (ab Version 2.6)
-
-- **Grundsatz für alles Neue: es soll nicht überfordern.** Jede neue Gefahr kommt mit Vorwarnung und mit einem Gegenmittel, das automatisch wirkt (Sicherheits-Abo, Zutrittskontrolle); Chancen wie Ereignisse und Ausschreibungen sind freiwillig.
-- **Kunden-Ereignisse** (Black Friday für Webserver, Spielstart für Game-Server, Quartalsabschluss für Datenbanken) stehen einen Spieltag vorher im Kalender: der Verkehr des Dienstes steigt auf das 2.5- bis 3-fache, und wer volle Qualität hält, bekommt 50–60 % mehr Geld. Während eines Ereignisses zählen Engpässe bei keinem Kunden als Ausfall – auch nicht bei denen, die sich den Uplink mit dem Ansturm teilen –, nur ein echter Ausfall zählt. Der Kalender sagt, ob der Uplink reicht. Ab Karrierestufe 6.
-- **Ausschreibungen:** ab Stufe 7 hin und wieder ein Grossauftrag über drei bis acht gleiche Server, offen für einen Spieltag, mit Mindestruf. Nach der Zusage gibt es eine lange Vorbereitungszeit (6 Stunden plus eine pro Server), in der fehlende Server nicht als Ausfall zählen; laufen alle rechtzeitig, gibt es einen Bonus von einem halben Tagesumsatz und Ruf. Wer die Frist verpasst, verliert nur den Bonus. Baupläne machen das Nachbauen leicht.
-- **GPU-Cloud als Kundendienst:** Kunden mieten funktionierende Grafikkarten mit genug Speicher; mehrere Aufträge teilen sich die Karten eines Servers wie Kerne und RAM. Angebote gibt es, sobald Grafikkarten erforscht sind, und sie bleiben wie alle Aufträge mit dem Erforschten erfüllbar. Der Test-Bot nimmt sie nicht an, er baut keine Grafikkarten.
-- **Trainingsaufträge von Kunden** laufen auf denselben Trainingsservern wie die eigene KI: jede Karte rechnet zuerst für den Kundenauftrag mit der frühesten Frist, den sie halten kann, dann für die eigene KI. Bezahlt wird bei Abschluss; die Fristen sind grosszügig, eine verpasste kostet ein Viertel als Strafe und etwas Ruf.
-- **Ransomware ab Stufe 9:** verdächtige Anmeldungen werden angekündigt; «Konten sperren» oder ein gezogenes Netzwerkkabel verhindern den Angriff, das Sicherheits-Abo (CHF 300 pro Tag) wehrt ihn immer ab. Ein verschlüsselter Server läuft nicht, bis er aus einem laufenden Backup-Server wiederhergestellt (20 Sekunden) oder neu aufgesetzt wird. Lösegeld zahlen gibt es bewusst nicht.
-- **Einbrecher ab Stufe 8:** die Alarmanlage meldet Bewegung, dann läuft ein sichtbarer Einbrecher zum Lager, nimmt Teile bis höchstens 15 % des Lagerwerts und geht wieder. Wer ihm auf drei Meter nahe kommt, verscheucht ihn; eine Zutrittskontrolle (CHF 9’000 pro Gebäude) hält ihn ganz draussen. Ohne Teile im Lager kommt keiner.
-- **Ein DDoS gilt als überstanden, wenn der angegriffene Kunde sein SLA hält;** Probleme bei anderen Kunden zählen nicht dagegen. Zählt ein Angriff nicht, sagt die Meldung am Ende warum.
-- **Angriff und Stromausfall für ein Karriereziel sind Pflicht, nicht Glückssache** (ab Version 2.6.2): auf Stufe 8 (Stromausfall) und 9 (DDoS) wird die Störung etwa anderthalb Minuten nach Erreichen der Stufe angekündigt, und nach jedem missglückten Versuch wieder, auch wenn gerade eine andere grosse Störung läuft. Die Karriere-Ansicht zeigt, wann. Angegriffen wird ein gesunder, laufender Auftrag, der länger dauert als der Angriff – jeder Dienst kann es treffen, damit niemand ohne Ziel bleibt.
-- **Drei Wege durch einen DDoS:** «Traffic filtern» (geht schon während der Vorwarnung), der Schutzdienst, oder den angegriffenen Server drosseln – gedrosselt bleibt der Kunde im SLA und zahlt nur weniger. Vorher empfahl der Hinweis das Drosseln, liess den Kunden dabei aber sein SLA verletzen.
-- **Ein Klimagerät, das auf die Reparatur wartet,** blockiert keine anderen grossen Störungen mehr.
-- **Der Test-Bot sperrt Konten bei einer Warnung** und stellt verschlüsselte Server wieder her, wie es ein aufmerksamer Spieler tun würde – so prüft der Karriere-Test weiterhin das Grund-Balancing.
-
-## Volle KI-Racks und Herausforderungen (ab Version 2.7)
-
-- **Ein ganzes Rack voller KI-Server ist möglich:** das Gehäuse «HyperRack 4U GPU» und das Board «Tensor G8» nehmen je acht Grafikkarten, ein redundantes 2×6500-W-Netzteil versorgt sie. Vier solche Server (16 HE) passen mit Switch in ein 20-HE-Rack. Damit das geht, gibt es zwei grössere Steckerleisten (24 Dosen/12 kW mit «Grafikkarten», 32 Dosen/30 kW mit «Grosse Grafikkarten») – sie hängen an der GPU-Forschung, weil nur KI-Server so viel Strom brauchen.
-- **Flüssigkühlung pro Rack statt grösserer Raumklima-Anlagen:** ein Wasserkreislauf (15 oder 32 kW, Forschung «Flüssigkühlung» ab Stufe 12) nimmt die Wärme direkt am Rack ab; nur der Rest geht in den Raum. Die Pumpen brauchen rund ein Achtel der abgeführten Wärme als Strom (zählt zur Kühlung und damit zum PUE). So bleibt auch ein kleiner Raum mit einem vollen KI-Rack kühl, und die bestehenden Räume müssen nicht umgebaut werden. Am Rack zeigen türkise Schläuche, dass es flüssig gekühlt ist – türkis, damit sie nicht wie Netzwerkkabel aussehen.
-- **Zwei weitere USV-Stufen** (250 und 600 kW) für die letzten Karrierestufen und Endlos, damit volle KI-Hallen auch einen Stromausfall überbrücken können.
-- **Herausforderungen sind eine zweite, freiwillige Zielliste:** 14 grosse Ziele (ab Version 2.9 mit dem Campus 15; z. B. ein Rack mit 32 laufenden Grafikkarten, KI v5, 10'000 KI-Nutzer, eine grüne Woche, 10 Mio. in der Kasse), jedes mit einer einmaligen Prämie und +2 Ruf. Sie zählen in Endlos immer und in der Karriere ab Stufe 12 – vorher hätten sie neben den Stufenzielen nur abgelenkt. Neue Achievements gibt es dafür keine, weil Toki höchstens 30 erlaubt und alle vergeben sind.
-- **Bereits erreichte Ziele zählen sofort:** wer einen weit fortgeschrittenen Stand lädt, bekommt die schon erfüllten Herausforderungen beim nächsten Prüfen gutgeschrieben. Zähler, die es vorher nicht gab (Ausschreibungen, Ereignisse, Kunden-Trainings, Roboter-Tausche, grüne Tage), beginnen bei null.
-- **10'000 statt 20'000 KI-Nutzer:** mit der grössten Version und vollem Ruf gibt es höchstens 15'000 Interessenten; 20'000 wären unerreichbar gewesen.
-
-## Neue Kunden, Messe und Gebrauchtmarkt (ab Version 2.8)
-
-- **E-Mail-Hosting ab Stufe 5:** kleine Firmen (Bäckerei, Garage, Verein …) mit 1–4 Kernen und wenig Speicher. Mehrere teilen sich einen Server, darum zählt die Mindestvergütung nur rund einen Viertel eines Servers. Sie bleiben doppelt so lange und verlängern ohne SLA-Verstoss von selbst auf demselben Server – «treu» heisst hier: keine Arbeit mit Verlängerungen. Für Ausschreibungen gibt es keine E-Mail-Kunden, ein Grossauftrag über mehrere Mailserver wäre unsinnig. Läuft auch unter Windows.
-- **Video-Streaming ab Stufe 7:** viel Bandbreite (bis 4.5 Gbit/s) und viel Speicher mit RAID-Pflicht ab der dritten Stufe, nur unter Linux. Dazu ein eigenes Kalender-Ereignis «Cup-Final». Stufe 7 wurde gewählt, weil ab dort die Uplink-Stufe für die mittleren Streaming-Kunden erreichbar ist.
-- **Hardware-Messe ab Stufe 4, etwa jede Woche:** einen Spieltag vorher angekündigt (Meldung, Kalender und Shop), sechs Spielstunden lang 15 % Rabatt auf alles und 35 % auf eine Teilart. Sie ist eine reine Chance – wer sie verpasst, zahlt den normalen Preis.
-- **Gebrauchtmarkt statt Sofortverkauf allein:** an der Werkbank gibt es sofort 50 %, im Gebrauchtmarkt nach 1.5 bis 5.5 Spielstunden 70–80 % des Neupreises. Inserate lassen sich zurückziehen, höchstens 12 gleichzeitig. Wie der Sofortverkauf zählt der Erlös nicht als Betriebseinnahme, damit die Bestenliste nicht durch Teilehandel verzerrt wird.
-
-## KI-Campus (ab Version 2.9)
-
-- **Der Campus ist ein drittes Gebäude direkt neben dem zweiten Standort,** erreichbar durch die Osttür des Serverraums Ost. Er teilt sich mit dem zweiten Standort Glasfaser, Ersatzteilschrank, Roboter und Zufahrt – ein eigener dritter Standort mit eigener Fahrt und eigener Leitung hätte viel Verwaltung gebracht, aber kaum Spiel.
-- **Eigene Stromleitung mit eingebauter USV:** Stromausfälle am zweiten Standort treffen den Campus nicht, und seine Last zählt nicht gegen die USV des Standorts. Der Strom wird trotzdem normal bezahlt und zählt in den PUE.
-- **Eingebaut statt nachgerüstet:** jedes Rack im Campus hat sofort die grösste Steckerleiste (32 Dosen, 30 kW) und die grosse Flüssigkühlung, der Raum kommt mit Klimastufe 3. Man soll dort KI-Racks füllen, nicht ausbauen.
-- **Nur für KI:** im Campus laufen KI-Training, KI-Inferenz und die GPU-Cloud; andere Dienste lassen sich dort weder installieren noch mit einem Bauplan einbauen. 56 Rack-Plätze in vier Reihen.
-- **Freigeschaltet auf der letzten Karrierestufe (16)** und in Endlos, Preis CHF 350'000 und CHF 3'500 Miete pro Tag. Dazu eine Herausforderung «Campus unter Volllast» (128 laufende Grafikkarten im Campus).
-- **Blauer Epoxidboden,** damit man sofort sieht, dass man im Campus steht.
-- **Die Spielfläche ist jetzt aus den Räumen berechnet** statt fest auf 62 Meter begrenzt – sonst hätte man den Campus nicht betreten können.
-
-## Tägliche Aufträge und Spotmarkt (ab Version 3.0)
-
-- **Drei Tagesaufträge pro Spieltag,** gezogen aus einem Pool, der nur anbietet, was dieses Rechenzentrum schaffen kann: Tagesumsatz, neue Aufträge annehmen, einen Server bauen, mehr Server gleichzeitig laufen lassen, eine Forschung abschliessen, Teile im Gebrauchtmarkt verkaufen; ein defektes Teil tauschen erst ab acht laufenden Servern und nicht im friedlichen Modus (sonst fällt vielleicht nichts aus); «kein SLA-Verstoss bis Mitternacht» erst ab zwei Kunden; KI-Nutzer nur mit laufender KI. Roboter-Tausche zählen mit – der automatische Helfer soll nicht bestrafen.
-- **Belohnung:** jeder Auftrag etwa eine Stunde Einnahmen, alle drei zusammen nochmals so viel und +2 Ruf. Ab Karrierestufe 2, in Endlos immer. Unerledigte Aufträge verfallen um Mitternacht ohne Strafe.
-- **Prämien zählen nicht als Betriebsgewinn:** Tagesaufträge und Herausforderungen erhöhen die Kasse, aber nicht die Einnahmen im Kassenbuch – sonst hätte eine Prämie von 500'000 die Bestenliste «bester Tagesgewinn» verzerrt. Stufenprämien der Karriere bleiben wie bisher, weil sie für alle gleich sind.
-- **Spotmarkt mit nur einem Schalter** (ab Stufe 6, unter Finanzen): freie Kerne und Grafikkarten laufender, erreichbarer Server werden stundenweise vermietet. Aufträge und die eigene KI gehen immer vor. Der Preis schwankt über den Tag (nachts tief, nachmittags hoch) mit etwas Zufall. Vermietet wird nur, was mindestens 25 % mehr bringt als der zusätzliche Strom – so kann der Schalter nie Geld kosten. Er bringt bewusst nur einen kleinen Zusatz (etwa 5 % der Einnahmen), damit Aufträge das Wichtigste bleiben.
-- **Zwei neue Herausforderungen:** zehn Tage mit allen drei Tagesaufträgen und 100'000 vom Spotmarkt.
-
-## Quantenrechner (ab Version 3.1)
+### Quantenrechner (seit 3.1)
 
 - **Ein Quantenrechner steht auf einem Rack-Platz** (Forschung «Quantenrechner» ab Stufe 14, CHF 600'000, höchstens zwei). Er ist kein Server, den man zusammenbaut, sondern eine fertige Maschine – sonst wäre er nur ein weiterer Servertyp.
 - **Abkühlen statt Einbauen:** nach dem Kauf kühlt er vier Spielstunden lang auf 15 mK ab (35 kW), danach braucht er 22 kW. Fehlt der Strom (Stromausfall ohne USV), ist er nach 20 Minuten warm und muss neu abkühlen. Wird ein Stromausfall angekündigt und es gibt keine USV, warnt eine Meldung; die USV ist das automatische Gegenmittel. Im KI-Campus hat er die eigene Stromleitung.
 - **Ein kühler Raum zählt:** bis 25 °C rechnet er voll, bei 32 °C nur noch mit 30 %. 30 % seiner Leistung geht als Wärme in den Raum, den Rest gibt die eigene Kälteanlage nach draussen ab.
-- **Aufträge wie bei der KI:** Forschungsinstitute fragen alle sechs bis zwölf Spielstunden an (höchstens drei Anfragen offen). Angenommene Aufträge rechnet er selbständig ab, der mit der frühesten Frist zuerst. Die Frist ist grosszügig (doppelte Rechenzeit plus Warteschlange plus sechs Stunden); wer sie verpasst, zahlt einen Viertel als Strafe.
-- **Lohnt sich spät:** ein Auftrag bringt etwa CHF 110 pro Rechenminute, eine Maschine also rund CHF 6'600 pro Stunde, wenn sie voll ausgelastet ist. Dazu die Herausforderung «Quantensprung» (fünf Aufträge).
+- **Aufträge wie bei der KI:** Forschungsinstitute fragen an (bis 8.0 alle sechs bis zwölf Spielstunden, höchstens drei offen; seither häufiger, siehe unten). Angenommene Aufträge rechnet er selbständig ab, der mit der frühesten Frist zuerst. Die Frist ist grosszügig (doppelte Rechenzeit plus Warteschlange plus sechs Stunden); wer sie verpasst, zahlt einen Viertel als Strafe.
+- **Lohnt sich spät:** ein Auftrag bringt etwa CHF 110 pro Rechenminute, eine Maschine also rund CHF 6'600 pro Stunde, wenn sie voll ausgelastet ist. Gemessen waren es nur rund 5200; seit 8.0 sind es 150 pro Rechenminute (siehe unten). Dazu die Herausforderung «Quantensprung» (fünf Aufträge).
 
-## Büro und Team (ab Version 3.2)
+### Quantencomputer und Trainingsaufträge (8.0)
+
+- **Gemessen** in der Simulation über 10 Spieltage, jeder Auftrag angenommen, gut gekühlt:
+  - Ein **Quantencomputer** (600 000) brachte rund 5200 pro Stunde bei 74 % Auslastung und hatte sich nach knapp 5 Spieltagen bezahlt gemacht. Ein **zweiter brachte gar nichts**: beide teilten sich dieselben wenigen Aufträge (einer alle 6–12 Spielstunden).
+  - Ein **Trainingsserver** für Kunden (vier 48-GB-Karten, rund 28 000) bekam nur 4–8 Aufträge in 10 Tagen, war zu 6–14 % beschäftigt und brachte 70–190 pro Stunde – bezahlt nach 6–17 Tagen. Die Bezahlung pro Rechenleistung war in Ordnung, es kamen schlicht zu wenige Aufträge (einer alle 1–2 Tage).
+- **Geändert:** Quanten-Aufträge kommen alle 4–8 Spielstunden, geteilt durch die Zahl der Quantencomputer; die Warteschlange wächst mit; die Bezahlung pro Rechenminute steigt von 110 auf 150. Ergebnis: rund 9000 pro Stunde je Rechner, bezahlt nach knapp 3 Spieltagen, und der zweite bringt gleich viel. Trainingsaufträge kommen mit einem Trainingsserver alle 6–12 Spielstunden, mit mehr Servern öfter (bis zum Vierfachen); ohne Trainingsserver wie bisher selten. Die Bezahlung steigt von 0,05 auf 0,07 pro TFLOPS-Minute. Ergebnis: rund 580 pro Stunde, bezahlt nach etwa 2 Spieltagen – zusätzlich zum eigenen KI-Training, das die übrige Zeit nutzt. Die Herausforderungen «10/40/100 Trainingsaufträge» werden damit erreichbar.
+- **Kein Meldungs-Spam dadurch:** Neue Trainings- und Quanten-Aufträge springen nicht mehr einzeln auf. Stattdessen eine ruhige Zeile links («Trainingsaufträge warten: 2») und eine Zahl am Tablet-Reiter. Ein Test hält Auslastung und Bezahlung fest.
+
+## 9. Firma und Spätspiel
+
+### Büro und Team (seit 3.2)
 
 - **Das Büro ist ein neuer Raum der Zentrale** im bisher freien Platz nördlich der Halle, mit einer Tür zum Serverraum A (ab Stufe 5, CHF 25'000, CHF 150 Miete pro Tag). Es hat keine Rack-Plätze, sondern vier Schreibtische, eine Kaffeebar, ein Sofa und eine Pflanze. Ein Holzboden zeigt, dass hier keine Server stehen.
 - **Vier Leute, jede mit einer klaren Wirkung und einem Tageslohn:** Technikerin (Einrichtung von RAID, Betriebssystem und Dienst 50 % schneller, Klimareparaturen doppelt so schnell, CHF 450), Verkäufer (Aufträge zahlen 8 % mehr, ein Angebot mehr offen, CHF 600), Einkäuferin (Teile 5 % günstiger, Standardversand gratis, CHF 350), Forscher (Forschung 25 % schneller, CHF 700). Alles wirkt automatisch; man kann jederzeit einstellen und entlassen. Keine Moral, keine Krankheit – das Team soll helfen, nicht beschäftigen.
@@ -235,106 +463,157 @@ Alles, was der Auftrag offen liess, ist hier mit einem Satz Begründung festgeha
 - **Wer eingestellt ist, steht sichtbar am Schreibtisch,** der Bildschirm leuchtet.
 - **Kaffee:** an der Kaffeemaschine gibt es Kaffee, danach geht man zwei Spielstunden lang 30 % schneller. Ein kleiner Grund, das Büro zu besuchen; jede Person im Koop hat ihren eigenen Kaffee.
 
-## Mehr Standorte (ab Version 3.3)
+### Entscheidungs-Karten (seit 4.7)
 
-- **Zwei weitere Standorte, Nord und Süd,** je ein Serverraum mit 16 Rack-Plätzen, aufgebaut wie der erste Raum des Standorts Ost. Freigeschaltet auf der letzten Karrierestufe (16) und in Endlos; sie brauchen den Standort Ost nicht.
-- **Jeder Standort hat etwas Eigenes, statt nur mehr Platz zu bieten:** im Norden ist es 9 °C kälter (die Kühlung braucht fast keinen Strom) und Strom aus Wasserkraft kostet 30 % weniger, dafür bringen Solardächer nur gut die Hälfte. Im Süden ist es 5 °C wärmer, Solardächer bringen 60 % mehr, Strom kostet 5 % mehr. Eigene Böden (hell-kühl im Norden, Terrakotta im Süden) zeigen, wo man steht.
-- **Die Standort-Logik ist jetzt datengetrieben:** jeder Standort hat eigenen Strom, eigene USV, Roboter, Zutrittskontrolle, Solardach, Batterie und Abwärme – vorher war das alles fest auf zwei Standorte ausgelegt.
-- **Jeder entfernte Standort hat eine eigene Glasfaser zur Zentrale** mit eigenem Anschluss und eigener Gebühr; die Ausbaustufe der Glasfaser gilt für alle Leitungen. Bauarbeiten, die die Leitung kappen, und die zweite Leitungsführung gibt es weiterhin nur zum Standort Ost – das hält die Störungen überschaubar.
-- **Georedundante Aufträge bleiben bei Zentrale und Ost:** zwei Server in zwei Städten genügen, sonst müsste man wählen, welche zwei Standorte gemeint sind.
-- **Fahren mit Zielwahl:** am Ausgang wählt man das Ziel mit E, F oder Q (Zentrale zuerst). Mit nur einem anderen Standort bleibt es bei einem Knopf wie bisher.
+- **Alle 5 bis 9 Spielstunden (seit 7.8 alle 7 bis 11) eine Karte mit zwei Möglichkeiten**, links im HUD: Werbekampagne, Überstunden, Restposten-Händler, Startup-Anteile, Kunden-Wette, Spende, Praktikantin, Spartarif, Hackathon, Reportage (heute 48, siehe «Mehr Inhalt»). Jede hat einen klaren Preis und Nutzen; es gibt keine «falsche» Antwort, nur Abwägungen.
+- **Nicht antworten kostet nichts:** die Karte verfällt nach 2½ Spielstunden ohne Folgen, und sie lässt sich in den Einstellungen ausblenden. Damit bringt sie Abwechslung, ohne Druck zu machen.
+- **Beträge in Stunden-Einnahmen** (z. B. Kampagne = 3 Stunden Einnahmen): so bedeutet eine Entscheidung früh und spät gleich viel.
+- **Zwei Glücksspiele:** das Startup zahlt in 30 % der Fälle das Dreifache zurück, sonst die Hälfte (leicht positiver Erwartungswert, aber ein echtes Risiko); die Wette gewinnt, wer einen Tag lang keinen SLA-Verstoss hat. Der Ausgang des Startups wird beim Investieren gezogen, damit Koop-Spieler denselben sehen.
+- **Der Spartarif bringt eine angekündigte Gefahr:** einen Testausfall am Hauptsitz mit normaler Vorwarnung – wer eine USV hat, verdient daran.
+- **Ab Karrierestufe 3 und im normalen Endlosspiel,** nicht im Tutorial, Sandkasten oder in Szenarien (dort würden sie das Rennen verfälschen). Im Koop kann jeder antworten, wer zuerst klickt, entscheidet.
+- **Ausgaben zählen als Investition** (nicht im Tagesgewinn der Bestenliste), Gewinne aus Wette und Startup ebenfalls nicht als Betriebseinnahmen.
 
-## Kunden-Geschichten und Firma (ab Version 3.4)
+### Rechenzentrums-Preis (seit 4.8)
 
-- **Fünf Stammkunden mit Geschichte** (Postkarten-Start-up, Spielestudio, Filmstudio, Klinik, Robotik-Start-up), je drei bis vier Kapitel. Jedes Kapitel ist ein ganz normales Angebot mit einem kurzen Text, das 15 % mehr zahlt und mit jedem Kapitel 5 % mehr; am Ende gibt es eine Prämie und +3 Ruf. Die Geschichten beginnen je nach Karrierestufe und warten, bis der nötige Dienst gefragt ist.
-- **Höchstens zwei Geschichten gleichzeitig,** damit die Auftragsliste nicht voll davon ist. Statt einer normalen Verlängerung kommt zwei Spielstunden später das nächste Kapitel.
-- **Kein Druck:** wird ein Kapitel abgelehnt, verloren oder mit SLA-Verstoss beendet, kommt es nach einem halben Spieltag wieder. Die Geschichte geht nie verloren.
-- **Firma gestalten ist reine Freude, kein Zwang:** Name, eine von acht Farben und eines von vier Logos. Deko gibt es pro Raum in vier Arten (Leuchtschild mit Name und Logo, Hängepflanzen, Boden-Logo, Lichtband in der Firmenfarbe); die erste Deko eines Raums bringt +1 Ruf, sonst ist sie nur schön. Im Koop teilen sich alle die Firma.
-- **Ruf-Titel** vom «Hinterhof-Bastler» (0 %) über «Kleiner Hoster», «Regionaler Anbieter», «Landesweiter Anbieter» und «Internationaler Konzern» bis zum «Hyperscaler» (95 %). Ein neuer Titel wird gemeldet; der höchste erreichte bleibt gespeichert, auch wenn der Ruf wieder sinkt.
+- **Die Jury kommt am Ende jeder Saison** (alle 6 Spieltage, rund 2½ Stunden) statt jede Woche: so passt sie in den Kalender des Spiels, und eine Medaille bleibt etwas Besonderes. Vier Saisons hintereinander mit durchschnittlich 75 Punkten machen das «RZ des Jahres».
+- **Vier Noten zu je 100 Punkten:** Verfügbarkeit (Abzug pro SLA-Verstoss und verlorenem Kunden), Effizienz (durchschnittliche PUE der Saison, 1,3 = volle Punkte), Grünstrom (durchschnittlicher Anteil) und Ordnung (Dinge am Boden, eingebaute defekte Teile, ausgelöste Stromverteiler – im Moment der Bewertung). Ab 55 Bronze, ab 70 Silber, ab 85 Gold. Ohne Grünstrom ist Silber möglich, Gold verlangt alle vier.
+- **Belohnt gutes Spielen statt mehr Arbeit:** Preisgeld in Stunden-Einnahmen (Bronze 3, Silber 6, Gold 12, Jahr 24) und etwas Ruf. Das Preisgeld zählt wie die anderen Prämien nicht als Betriebseinnahme.
+- **Der Zwischenstand steht im Tablet unter «Firma»,** mit dem schwächsten Bereich als Tipp – so weiss man, worauf es ankommt. Das Ergebnis erscheint als Fenster, wenn gerade keines offen ist, sonst als Meldung.
+- **Pokale im Regal neben dem Shop-Terminal,** direkt aus dem Spielstand gezeichnet.
+- **Nur für echte Betriebe:** ab Karrierestufe 5 und im normalen Endlosspiel, mit mindestens drei bedienten Kunden; nicht im Tutorial, Sandkasten oder in Szenarien.
 
-## Eigenes Kraftwerk (ab Version 3.5)
+### Megaprojekte (seit 4.9)
 
-- **Anteile statt eigener Bau:** man kauft Anteile an einem Windpark (300/900/2500 kW, günstig, schwankt mit dem Wind) und an einem Wasserkraftwerk (150/500/1500 kW, teurer, Tag und Nacht gleich). Ab Karrierestufe 8, mit der Energie-Forschung. Es gibt nichts zu warten und keine neue Gefahr.
-- **Der Strom der Anteile ersetzt Netzstrom an allen Standorten zusammen** (wie eine Verrechnung über das Netz); Überschuss wird für 40 % des Strompreises eingespeist und zählt als Einnahme.
-- **Der Wind eines Tages hängt nur von der Tagesnummer ab,** nicht von den Zufallszahlen des Spiels – so verschieben sich durch das Kraftwerk keine anderen Zufälle (Angebote, Störungen).
-- **CO2-Bilanz:** Netzstrom zählt mit 0.13 kg pro kWh, Sonne und eigene Kraftwerke mit null. Der Ökostrom-Anteil eines Tages ist der Anteil von Sonne und Kraftwerk am Verbrauch.
-- **Ökostrom-Kunden:** lag der Anteil gestern bei mindestens 50 %, will ein Teil der neuen Kunden Ökostrom und zahlt 20 % mehr. Fällt der Anteil darunter, zahlen sie vorübergehend ohne Aufpreis – kein Vertragsbruch, kein Ruf-Verlust. Dazu die Herausforderung «Grün wie die Alpen» (ein Tag mit 90 %).
+- **Ein Ziel für das viele Geld im Spätspiel:** vier grosse Vorhaben (heute 14) in je drei Etappen – eigenes Unterseekabel, Anteil am Fusionsreaktor, Satelliten-Rechenzentrum, Supercomputer-Zentrum. Zusammen kosten sie rund 13 Mio. und dauern pro Etappe 8 bis 36 Spielstunden.
+- **Jede fertige Etappe bringt sofort ein Drittel des Bonus,** damit sich Sparen lohnt, bevor alles fertig ist: Uplink +15 % pro Etappe (am Ende volle Bandbreite nach Island), 2 MW Ökostrom pro Etappe (Überschuss wird verkauft, zählt für Grünstrom und CO2), CHF 1'500 pro Stunde pro Etappe, Forschung +30 % und KI-Training +15 % pro Etappe.
+- **Gebaut wird von selbst, ohne Gefahren:** man bezahlt eine Etappe, die Bauzeit läuft, fertig. Keine neue Pflicht, keine neue Störung – es soll belohnen, nicht beschäftigen.
+- **Sichtbar auf der Karte:** das Kabel übers Meer, die Fusionskuppel, der Satellit mit Funkstrecke zur Zentrale, der Supercomputer-Turm; was im Bau ist, leuchtet orange. Im Tablet unter «Firma» stehen Etappen, Bonus und Bauzeit.
+- **Ab Karrierestufe 14 und im Endlosspiel** (auch im Sandkasten, dort zum Ausprobieren); nicht in Szenarien.
 
-## Unterwasser-Rechenzentrum (ab Version 3.6)
+### Konkurrent (seit 5.0)
 
-- **Ein eigener Standort «See»:** eine Kapsel mit 16 Rack-Plätzen am Grund eines kalten Sees, erreichbar wie die anderen Standorte über die Fahrt am Ausgang, mit eigener Glasfaser, eigenem Strom und eigener USV. Ab Karrierestufe 14; kaufen kann sie nur, wer Roboter erforscht hat.
-- **Das Wasser kühlt alles:** es gibt keine Klimaanlage und keinen Klima-Ausfall; die Pumpen brauchen nur 3 % der abgeführten Wärme als Strom. Hitzewellen spielen keine Rolle.
-- **Teile fallen viel seltener aus** (etwa ein Drittel so oft) – die Kapsel ist dicht und mit trockenem Stickstoff gefüllt.
-- **Nur Roboter tauschen Teile:** einbauen und verkabeln geht von Hand, defekte Teile ersetzen dort aber nur Roboter (eine Meldung sagt es, wenn man es selbst versucht). Das macht die Roboter, das automatische Gegenmittel, zur Bedingung statt zu einer neuen Last.
-- **Keine Einbrecher und keine Sonne:** in die Kapsel kommt niemand, ein Solardach gibt es dort nicht.
-- **Dunkler, blauer Stahlboden und Bullaugen** mit Blick in den See zeigen, wo man ist.
+- **Ein Rivale ohne Strafen:** eine andere Rechenzentrums-Firma (Name zufällig) wächst stündlich mit. Sie nimmt dem Spieler nichts weg – Spass soll das Rennen machen, nicht Angst.
+- **Gummiband:** liegt der Spieler vorne, wächst der Rivale etwas schneller; liegt er klar vorne, bremst er und baut nicht aus. Sein Ertrag pro Server steigt mit der Zeit wie beim Spieler (am Anfang langsam). Mit dem Karriere-Bot wechselte die Führung im Test mehrmals.
+- **Marktführer = wer pro Stunde mehr einnimmt.** Wer führt, bekommt 5 % mehr auf neue Angebote; das erste Überholen bringt Ruf. Die Führung wechselt erst bei 5 % Abstand, damit sie nicht flackert.
+- **Nachrichten alle 7–12 Spielstunden:** Ausbau, Werbekampagne, ein Ausfall (zwei seiner Kunden wollen wechseln und zahlen 20 % mehr – gekennzeichnet mit «Wechsel») oder ein Preiskampf (ein Tag lang 5 % weniger für neue Angebote – wirkungslos, wenn der eigene Ruf besser ist).
+- **Abschaltbar** im Tablet unter «Firma»; ab Karrierestufe 4 und im normalen Endlosspiel, nicht im Tutorial, Sandkasten oder in Szenarien.
 
-## Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen (ab Version 3.7)
+### Übernahme des Rivalen (seit 5.2)
 
-- **Automatisch zuweisen ist ein Schalter im Auftrags-Reiter, standardmässig aus.** Ist er an, bekommt jeder Auftrag ohne Server einmal pro Spielminute einen laufenden Server mit dem richtigen Dienst, der noch Platz hat – zuerst die vollsten, damit leere Server frei bleiben. Georedundante Aufträge bekommen je einen Server in Zentrale und Ost. Von Hand umstellen geht immer.
-- **Filter und Sortieren gelten nur, solange das Tablet offen ist** (kein Spielstand-Feld): Aufträge und Angebote nach Dienst filtern und nach Ablauf, Bezahlung oder Dienst sortieren; «Probleme» zeigt nur Aufträge ohne Server, mit SLA-Verstoss oder ausgefallen. Die Filterleiste erscheint erst, wenn es etwas zu filtern gibt.
-- **Sammel-Aktionen in der Server-Liste der Übersicht,** nur mit Fernwartung (so wie die Knöpfe einzelner Server dort): mehrere Server auswählen, dann einschalten, herunterfahren, drosseln oder einen Dienst installieren. Jede Aktion trifft nur die Server, bei denen sie sinnvoll ist (zum Beispiel einen Dienst nur auf Servern ohne Aufträge), damit keine Fehlermeldungen hageln.
+- **Ein Ziel für das Rennen:** wer 50 % mehr pro Stunde einnimmt als der Rivale, kann ihn kaufen. Der Preis entspricht 60 Stunden seiner Einnahmen (mindestens CHF 50'000); danach bringen seine Kunden 40 % davon jede Stunde – die Übernahme hat sich also nach rund sechs Spieltagen bezahlt, dazu gibt es Ruf.
+- **Danach kommt ein neuer Rivale,** bei rund 70 % der eigenen Grösse und mit jedem Mal etwas schneller (Wachstum +25 %, Ertrag pro Server +10 % pro Generation). So bleibt das Rennen offen, statt nach der ersten Übernahme zu enden.
+- **Im Tablet unter «Firma»** zeigt ein Balken, wie weit man von der Übernahme entfernt ist; gekaufte Firmen stehen als Tochterfirmen mit ihren Einnahmen darunter.
 
-## Mehr Grafikkarten (ab Version 3.8)
+### Leben im Rechenzentrum (seit 5.1)
 
-- **Zwei neue Generationen:** Vektor X120 (120 GB, Forschung «Grafikkarten der dritten Generation», Stufe 15) und Vektor X200 (192 GB, vierte Generation, Stufe 16). Damit ein Rack voller X200 möglich bleibt, bringt die vierte Generation auch ein 2×12000-W-Netzteil, eine Steckerleiste mit 48 Dosen und 60 kW und eine Flüssigkühlung bis 64 kW. Der KI-Campus bekommt diese grössten Stufen automatisch eingebaut.
-- **KI Version 6** braucht Karten mit 120 GB; als Betriebs-Vorteil plant sie die Wartung (Hardware fällt 15 % seltener aus) – wieder etwas, das hilft, statt neue Arbeit zu machen.
-- **Inferenz-Karte Lumen I48** (Stufe 12): günstig und sparsam (120 W). Für KI-Nutzer laufen auf ihr doppelt so viele Instanzen, weil die Modelle kompakter gespeichert werden; fürs Training bringt sie nur einen Viertel ihrer Rechenleistung. So gibt es eine echte Wahl zwischen Trainings- und Inferenz-Servern.
-- **GPU-Brücke pro Rack** (Forschung ab Stufe 14, CHF 15'000 pro Rack): trainieren mindestens zwei Server im selben Rack, sind sie zusammen 25 % schneller. Sie wird im Rack-Fenster gekauft und ist am Rack als orange Leiste zu sehen.
-- **Gebrauchte Grafikkarten** wurden auf Wunsch weggelassen.
+- **Nur Atmosphäre, keine Regeln:** eine Katze streift durch den Hauptsitz und schläft zwischendurch, ein Hausmeister wischt (sobald die Firma mehr als einen Raum hat), und ab Ruf 30 führt alle paar Minuten eine Führerin eine Besuchergruppe durch die Räume – sofort auch nach der Entscheidung «Führung geben».
+- **Alle Figuren existieren nur im eigenen Browser:** nichts wird gespeichert oder an den Koop-Server geschickt, damit das Spiel gleich bleibt und kein Netzverkehr entsteht. Sie gehen die Wege der Roboter, also nicht durch Wände.
+- **Fenster in den Aussenwänden** zeigen den Himmel der Spielzeit: Morgenrot, blauer Tag, Abendrot, Nacht mit Sternen; nachts wird die Halle leicht dunkler und bläulicher, die Server-Lämpchen bleiben hell.
+- **Abschaltbar** in den Einstellungen («Leben im RZ»), z. B. für sehr langsame Geräte; gemessen kostet es rund 0,2 ms pro Bild.
 
-## Stadt, Bunker, Island und Wüste (ab Version 3.9)
+## 10. Belohnungen
 
-- **Vier weitere Standorte, jeder mit einer klaren Stärke und einer Schwäche:**
-  - **Stadt** (ab Stufe 10): nur eine Reihe Racks, hohe Miete und etwas teurerer Strom – aber Aufträge auf Servern hier zahlen 15 % mehr (kurze Wege zu den Kunden).
-  - **Bunker** (ab Stufe 12): im Fels, kühl, ohne Sonne; keine Einbrecher und keine Stromausfälle von aussen; Aufträge mit mindestens 99.9 % SLA zahlen hier 20 % mehr.
-  - **Island** (ab Stufe 15): sehr kalt und Ökostrom aus Erdwärme für weniger als die Hälfte – dafür nur halbe Glasfaser-Bandbreite.
-  - **Wüste** (ab Stufe 15): die grösste Halle (40 Racks) und die stärkste Sonne, aber glühend heiss: Kühlung schafft weniger und braucht mehr Strom.
-- **Eine zweite Reihe im Grundriss, aber jeder Standort für sich gezeichnet:** die neuen Standorte liegen im Plan südlich der ersten, damit das Spielbild nicht zu breit für Handys wird. Das Bild zeigt immer nur den Standort, an dem man steht – man sieht nie in eine andere Stadt.
-- **Zielwahl mit Liste:** bei mehr als drei anderen Standorten öffnet der Ausgang ein Fenster «Wohin fahren?» mit allen Standorten, wie viele Server dort laufen und ob es dort warm wird oder ein Stromausfall ist.
-- **Geldbonus im Auftrag sichtbar:** läuft ein Auftrag in der Stadt oder (mit strengem SLA) im Bunker, zeigt die Auftragskarte den Aufschlag.
+### Offline-Einnahmen (seit 2.3)
 
-## Karte und Schnellreise (ab Version 4.0)
+- **Offline verdient das Rechenzentrum 10 % der Einnahmen pro Stunde** (die Zahl «/h» oben links), höchstens für 8 Stunden und erst ab 10 Minuten Pause: wenig, aber spürbar, und ohne dass Wegbleiben besser ist als Spielen.
+- **Abgerechnet wird beim Laden eines Spielstands und beim Zurückkehren in ein lange verstecktes Browserfenster;** der Stand wird sofort gespeichert, damit dieselbe Pause nicht zweimal zählt. Im Koop und im Tutorial gibt es keine Offline-Einnahmen – den Koop-Raum betreibt der Server.
+- **Die Strafe ist eine Rechnung des Wartungsdienstes:** für die laufenden Server wird ausgewürfelt, welche Disks, Netzteile, Lüfter und Grafikkarten in der Zeit verschlissen sind; jedes Teil kostet Preis plus Zuschlag und Arbeit, dazu Anfahrten. Im Spiel ist danach nichts kaputt, weil der Dienst alles ersetzt hat.
+- **Die Rechnung frisst mindestens 20 % und höchstens 50 % der Offline-Einnahmen** (Bereitschaftspauschale bzw. Kulanzrabatt), damit Offline-Zeit nie ein Verlust ist, aber immer etwas kostet. Die Offline-Einnahmen zählen nicht in die Tagesabrechnung und damit nicht in die Bestenliste.
 
-- **Eine Karte aller Standorte** (Taste M, Knopf unten rechts oder am Ausgang): eine kleine gezeichnete Landschaft mit Meer, See, Bergen und Wüste, eine Markierung pro Standort, die eigenen in ihrer Farbe und mit Namen, dazu die Glasfaser-Linien zur Zentrale. Darunter jede Stadt mit laufenden Servern, Wärme und Stromausfall.
-- **Schnellreise von überall:** ein Klick auf einen eigenen Standort (oder seinen Knopf) bringt einen sofort hin – ohne zuerst zum Ausgang zu laufen. Mit neun Standorten wäre der Weg zur Tür nur noch Laufarbeit. Kabel in der Hand bleiben wie beim Fahren zurück.
-- **Die Taste M öffnet jetzt die Karte** statt (wie bisher als zweite Taste) das Tablet; das Tablet bleibt auf Tab.
+### Herausforderungen (seit 2.7)
 
-## Lexikon, Hinweise und Meldungs-Verlauf (ab Version 4.1)
+- **Herausforderungen sind eine zweite, freiwillige Zielliste:** 14 grosse Ziele (mit dem Campus 15, heute 70; z. B. ein Rack mit 32 laufenden Grafikkarten, KI v5, 10'000 KI-Nutzer, eine grüne Woche, 10 Mio. in der Kasse), jedes mit einer einmaligen Prämie und +2 Ruf. Sie zählen in Endlos immer und in der Karriere ab Stufe 12 – vorher hätten sie neben den Stufenzielen nur abgelenkt. Neue Achievements gibt es dafür keine, weil Toki höchstens 30 erlaubt und alle vergeben sind.
+- **Bereits erreichte Ziele zählen sofort:** wer einen weit fortgeschrittenen Stand lädt, bekommt die schon erfüllten Herausforderungen beim nächsten Prüfen gutgeschrieben. Zähler, die es vorher nicht gab (Ausschreibungen, Ereignisse, Kunden-Trainings, Roboter-Tausche, grüne Tage), beginnen bei null.
+- **10'000 statt 20'000 KI-Nutzer:** mit der grössten Version und vollem Ruf gibt es höchstens 15'000 Interessenten; 20'000 wären unerreichbar gewesen.
 
-- **Ein Lexikon im Tablet** mit rund 30 Themen, von «Server bauen» bis «Karte und Schnellreise», je zwei bis drei Sätze. Ein Thema erscheint erst, wenn es für das eigene Rechenzentrum wichtig wird; die anderen stehen grau mit «kommt später» da. So sieht man, was noch kommt, ohne mit Erklärungen überschüttet zu werden.
-- **«Neu freigeschaltet»-Hinweise:** wird ein System verfügbar, erscheint links ein kleiner Hinweis mit «Erklären» (öffnet das Lexikon an dieser Stelle) und «Später». Immer nur einer auf einmal; was beim Laden eines Spielstands schon offen ist, wird nicht gemeldet. Die Hinweise gehören zur Sitzung und ändern den Spielstand nicht.
-- **Meldungs-Verlauf:** alle Meldungen der Sitzung (bis 200) im Tablet zum Nachlesen, auf Wunsch nur die Warnungen – wenn mehrere Meldungen gleichzeitig kommen, geht keine verloren.
-- **Ein Test prüft,** dass jedes Thema, jede Herausforderung, jede Geschichte, jeder Standort und jede Person im Team in beiden Sprachen Texte hat.
+### Abzeichen (seit 5.7)
 
-## Automatischer Ersatzteil-Nachschub (ab Version 4.2)
+- **Toki erlaubt höchstens 30 Erfolge, und das Spiel hat alle 30 schon vergeben** (Uploads löschen alte Erfolge nie). Neue Erfolge gibt es darum als **Abzeichen im Spiel**: 15 Stück (heute 66) für die neuen Systeme – Zeitraffer, Entscheidung, Gold-Medaille, RZ des Jahres, Megaprojekte, Überholen und Übernahme des Rivalen, Bewertungen, ARM, Petabyte-Speicher, Bank, Wetter-Simulation, Weihnachtsgeschäft und alle Szenarien.
+- **Sie gelten über alle Spielstände auf dem Gerät** (localStorage, den Toki zwischen Geräten mitnimmt), melden sich mit eigener Meldung und stehen im Hauptmenü und im Pausenmenü mit Fortschritt («7 von 15»). Nicht gesammelte sind grau mit dem Hinweis, was zu tun ist.
+- **Nicht im Sandkasten und nicht im Tutorial,** wie die Toki-Erfolge. Will der Entwickler einige davon zu Toki-Erfolgen machen, muss er zuerst alte Erfolge in den Spiel-Einstellungen auf Toki entfernen.
 
-- **Mindestlager pro Ersatzteil** (Disks, Netzteile, Lüfter, Grafikkarten) im Shop, mit einem Schalter, standardmässig aus. Ist er an, prüft das Spiel jede halbe Spielstunde, was fehlt, und bestellt es mit normalem Versand nach. Gezählt wird, was im Lager liegt, was unterwegs ist und was noch in Kisten steckt – so wird nie doppelt bestellt.
-- **Nachschub kommt direkt ins Lager, ohne Kisten:** sonst würde die Rampe volllaufen und jemand müsste auspacken; zusammen mit den Robotern läuft die Wartung so fast von allein.
-- **Die letzten CHF 2'000 bleiben unangetastet,** damit der Nachschub die Kasse nie leert; eine Meldung sagt, wenn er deshalb aussetzt.
-- **«Vorschlag übernehmen»** setzt für jedes eingebaute Ersatzteil ein Mindestlager von einem Teil pro acht eingebauten (höchstens 20) und schaltet den Nachschub ein.
+## 11. Teilen auf Toki
 
-## Sandkasten und Szenarien (ab Version 4.3)
+### Rechenzentren teilen (seit 5.8)
 
-- **Sandkasten als Spielart im Endlosspiel,** nicht als eigener Modus: alles erforscht, CHF 100 Mio., Schwierigkeit «Entspannt» (also keine Störungen). Wer nur bauen will, soll nicht erst forschen und sparen müssen.
-- **Im Sandkasten gibt es keine Erfolge und Herausforderungen,** und er zählt nicht für die Bestenliste – sonst wären sie geschenkt.
-- **Fünf Szenarien** (Blitzstart, KI-Rennen, Grüner Strom, Hitzesommer, Vier Städte), je mit festem Startkapital, fertiger Forschung, einem Ziel und einer Frist von 3–8 Spieltagen. Eines reicht für eine kurze Runde; das Spiel läuft nach dem Ziel als normales Endlosspiel weiter.
-- **Szenarien zählen nicht für die Bestenliste,** weil sie mit ungleichem Startkapital beginnen; die Bestzeit pro Szenario merkt sich das Gerät (localStorage), angezeigt in Spieltagen und -stunden.
-- **Herausforderungen sind in Szenarien aus,** damit ihre Belohnungen das Rennen nicht verfälschen.
-- **Das Ziel steht oben rechts wie die Karriereziele,** mit Fortschrittsbalken und verbleibender Zeit; am Ende fragt ein Fenster «Weiterspielen» oder «Hauptmenü».
+- **Über Toki-Creations, ohne eigenen Server:** im Pausenmenü «Rechenzentrum teilen» veröffentlicht ein Schaufenster mit Namen und einem Bild des Hauptsitzes; die Galerie im Hauptmenü zeigt «Neu», «Freunde» und «Meine». Toki kann das Spiel auch direkt mit einem geteilten Rechenzentrum öffnen. Der Knopf zum Veröffentlichen erscheint nur, wenn Toki meldet, dass Teilen gerade geht (angemeldet, eingeschaltet); ausserhalb von Toki sagt die Galerie, dass es sie nur dort gibt.
+- **Geteilt wird ein Schaufenster, kein Spielstand:** Räume, Racks, Server (Gehäuse, Platz, Grafikkarten, Disks, an/aus), Switches, Leitungen zwischen den Racks, Firmenname, Farbe, Logo, Deko, Pokale, Megaprojekte und ein paar Kennzahlen. So bleibt es klein (das grosse Vorführ-Rechenzentrum mit 231 Servern braucht rund 13 000 der erlaubten 100 000 Zeichen) und gibt nichts preis, was nicht zu sehen ist.
+- **Besuchen heisst herumlaufen:** man geht wie im eigenen Spiel durch die Hallen der anderen (mit Katze und Besuchern), springt zwischen ihren Standorten und kann nichts ändern. Esc oder «Verlassen» führt zurück. Ein laufendes Spiel wird vorher gespeichert und verlassen.
+- **Fremde Daten werden streng geprüft:** jeder Wert wird begrenzt, nur bekannte Räume, Teile und Rack-Plätze werden übernommen, überlappende Geräte weggelassen, Schlüssel nur als eigene Eigenschaften gelesen (kein «__proto__» oder «toString»), Namen nur als Text angezeigt und Bilder nur von Toki-Adressen geladen. Kaputte Daten zeigen eine kurze Meldung statt eines Fehlers.
+- **Melden und Zurückziehen** laufen über Toki (`toki.report`, `toki.unshare`). «Nachbauen» (Remix) kam mit 8.1, siehe unten.
 
-## Balancing-Runde (Version 4.4)
+### Nachbauen (8.1)
 
-Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen Schwierigkeiten, 26 Tage Spätspiel mit Tagesbilanz) und mit Skripten, die jedes Szenario durchspielen. Geändert wurde nur, was die Messungen klar zeigten:
+- **Was «Nachbauen» ist:** Beim Besuch eines geteilten Rechenzentrums startet «Nachbauen» einen neuen **Sandkasten** in einem freien Speicherplatz, mit demselben Aufbau: Räume, Racks samt Steckdosenleisten und Flüssigkühlung, Server mit ihren Teilen, Switches, Leitungen, USV, Kühlung, Farben und Deko. Teilt man ihn wieder, bekommt Toki die Kennung des Originals (`remixOf`), und die Galerie zeigt «Nachbau». Entschieden für den Sandkasten statt eines normalen Spiels, weil ein fertig übernommenes Rechenzentrum in einem Spiel mit Wertung den ganzen Aufbau überspringen würde.
+- **Was beim Original bleibt:** Kunden, Geld, Ruf, Auszeichnungen, Roboter, Megaprojekte und Quantencomputer. Der Nachbau soll ein Baukasten sein, keine Kopie eines Spielstands.
+- **Das geteilte Format** bekommt pro Server die Bestückung (Board, Prozessoren, Speicher, Netzteil, Netzwerkkarte, Grafikkarten, RAID, System, Dienst) sowie Kühlstufen und Leitungsstufen. Ältere Spielversionen lesen davon nur, was sie kennen, und Besuche funktionieren weiter. Wird ein Rechenzentrum zu gross für Toki (100 000 Zeichen), fallen zuerst die Bestückungen weg, dann die Leitungen zwischen den Racks.
+- **Ältere geteilte Rechenzentren** (vor 8.1) enthalten nur Gehäuse, Platten und die Zahl der Grafikkarten. Ihre Server bekommen beim Nachbau eine **Standard-Bestückung** (günstigstes passendes Board, Prozessor, zwei Speichermodule, ein Netzteil, das alles trägt), mit RAID und Linux eingerichtet; den Dienst wählt man selbst.
+- **Der Nachbau soll laufen, nicht piepsen:** Alles, was nicht passt, wird beim Bauen passend gemacht: zu kleine Steckdosenleisten und Switches werden grösser, Internet- und Glasfaserleitung bekommen genug Anschlüsse, ein Rack ohne Switch bekommt einen, ein Switch ohne Verbindung wird an den Router oder einen verbundenen Switch gehängt, und zu warme Räume bekommen Flüssigkühlung und mehr Kühlung (mit Reserve für heisse Tage). Geprüft mit drei vom Test-Bot gebauten Rechenzentren (bis 231 Server, vier Standorte) und einer Halle voller GPU-Server ohne Switches: danach jeweils alle Server online, keine ausgelöste Sicherung, kein warmer Raum.
+- **Alles aus fremden Daten wird geprüft:** Eine Bestückung wird nur übernommen, wenn jedes Teil existiert, alles ins Gehäuse passt und der Server startet; sonst bekommt er die Standard-Bestückung. Die Kennung des Originals wird nur als einfache Zeichenfolge gespeichert.
+- **Kein freier Speicherplatz:** Dann sagt eine Meldung, dass man zuerst einen Spielstand löschen muss; der Besuch läuft weiter.
+- **Neues Abzeichen** «Weitergebaut» für das Teilen eines Nachbaus (66 Abzeichen).
+- **Nebenbei:** Der Sandkasten startet mit dem Titel, der zu seinem Ruf passt, statt gleich mit der Meldung «Neuer Titel».
+- **Spielstand und Protokoll** bleiben bei Version 32 und 52: das neue Feld ist optional, und die Simulation rechnet gleich.
+- **Wort «Sandkasten»** wie im Menü (bis 8.1 sagten die Texte zum Nachbauen «Spielwiese»): ein Name für eine Sache.
 
-- **Stufe 15 verlangt 3 statt 5 Tage ohne SLA-Verstoss.** Mit 60+ Kunden setzt ein einziger Verstoss irgendwo den Zähler zurück; auf einem Seed hing der Bot dadurch 28 Spieltage in dieser Stufe. Drei Tage bleiben eine echte Probe, ohne zur Frustfalle zu werden.
-- **Stufe 7 verlangt Ruf 36 statt 40, der Ruf wächst pro zufriedenem Kunden etwas schneller.** Hier stand der Bot fast 5 Spieltage (rund 2 Stunden) still; jetzt rund 4, und wer mehr Kunden annimmt, kommt deutlich schneller durch – Ausbauen wird belohnt.
-- **Auf «Leicht» kosten Vertragsbrüche und verlorene Kunden nur den halben Ruf.** Zwei verlorene Kunden warfen den Bot in Stufe 3 von Ruf 13 auf 7 zurück, «Leicht» dauerte dadurch länger als «Normal». Leicht soll verzeihen.
-- **Strom aus Wasserkraft (Norden, 90 %) und Erdwärme (Island, 100 %) zählt als Ökostrom.** Strom macht im Spätspiel nur rund 1 % der Kosten aus, der «billige Strom» dort war also kaum spürbar. Als Ökostrom zählt er für den Grünstrom-Anteil, die Öko-Kunden (+20 %) und die CO2-Bilanz – so haben beide Standorte einen klaren Zweck.
-- **Szenarien nach Messung angepasst:** Blitzstart 400 statt 600 pro Stunde (der Bot schafft 290–400); KI-Rennen mit Stromverteiler- und Kühlungs-Forschung und 4 statt 6 Tagen (gut gespielt in 1,8 Tagen); Grüner Strom mit 60k Kapital, 80 % und 20 Kunden (ein einziger Windpark erledigte es vorher nach 1,4 Tagen); Hitzesommer 16 Kunden und 3 saubere Tage (vorher zählten die Tage ab Spielbeginn statt ab Szenariostart – ein Fehler); Vier Städte 320k und 4 Tage (mit 600k spielte Geld keine Rolle).
-- **Bewusst nicht geändert:** Verträge zahlen ihre Hardware in rund zwei Tagen zurück, im Spätspiel wächst die Kasse darum schnell. Für ein Tycoon-Spiel ist das gewollt; teure Ziele (Campus, Quantenrechner, KI v6, weitere Standorte) bleiben als Ausgaben.
+## 12. Mehr Inhalt
 
-## Leistung und Flüssigkeit (Version 4.5)
+### Szenarien, Karten, Anstürme und mehr (5.9 bis 7.3)
+
+Von 5.9 bis 7.3 kam in vierzehn Runden vor allem mehr vom Bestehenden dazu. Hier nach Art geordnet; die Zahl in Klammern ist die Version.
+
+- **Grundsatz:** Neue Inhalte nutzen bekannte Wirkungen und Systeme, keine neuen Spielregeln. So gibt es mehr Abwechslung, ohne dass man Neues lernen muss.
+- **Szenarien (heute 30):**
+  - (5.9) Speicher-Riese (150 TB für Speicher- und Backup-Kunden), Bankenplatz (12 Banken gleichzeitig in 3 Tagen, Sicherheits-Abo läuft), Wetterfront (8 Wetter-Simulationen gleichzeitig), Sparfuchs (4 Tage am Stück Grün-Label bei 8 Kunden), GPU-Vermietung (4 GPU-Kunden). Jedes hat einen **Schwerpunkt-Dienst**: 45 % der Angebote fragen danach, sonst müsste man auf Glück warten. Die Ziele sind mit dem Bot gemessen; GPU-Vermietung konnte er damals nicht spielen, dort war das Ziel bewusst mild (seit 7.7 geprüft).
+  - (6.3) Streaming-Festival (10 Streams gleichzeitig), Mail-Anbieter (12 Mail-Kunden), Spiele-Wochenende (10 Spieleserver, mehr Ausfälle), Datenbank-Profi (8 Datenbanken), Umsatz-Jagd (100 000 Einnahmen in sechs Tagen). Beim Mail-Anbieter scheitert der Bot auf einem von drei Seeds, weil er nie mehrere Kunden auf einen Server legt – das bleibt die Aufgabe für Menschen. Der Bot bevorzugt in Szenarien mit eigenem Dienst seither diese Kunden.
+  - (6.6) Sicherungs-Dienst (10 Backup-Kunden), Webhoster (10 Web-Kunden), Serverfarm (30 Server), Guter Name (40 Ruf), Kundenliebling (10 gute Bewertungen). Beim Webhoster schafft der Bot zwei von vier Seeds, aus demselben Grund wie beim Mail-Anbieter.
+  - (6.9) Volle Auftragsbücher (20 Kunden), Grosskunden (5 Kunden ab Stufe 3), Forschungssprint (14 Forschungen in drei Tagen), Allrounder (6 verschiedene Dienste gleichzeitig), Hochleistung (1500 pro Stunde). **Verworfen:** «Ersatzteil-Profi» (defekte Teile tauschen), weil es fast nur davon abhing, wie viele Ausfälle zufällig kommen.
+  - (7.3) Datenflut (80 TB), Sparbudget (300 pro Stunde aus 6000 Startgeld), Wintergeschäft (800 pro Stunde, Start im Winter), Stammkundschaft (3 Geschichten-Kapitel), Pflichtbewusst (3 Tage mit allen Tagesaufträgen; der Bot schafft es selten, weil er Aufträge wie «Teile verkaufen» nie erledigt, der Text weist darauf hin). **Verworfen:** «Marathon» (viele Kunden über zehn Tage): der Bot blieb weit unter jedem sinnvollen Ziel, und das Ziel hätte sich nicht nach Marathon angefühlt.
+  - Alle Ziele sind mit dem Bot auf drei Seeds eingestellt, mit den genannten Ausnahmen.
+  - Nachjustiert: Blitzstart 350 statt 400 pro Stunde (6.4: der Bot kam mit dem kleinen Startkapital auf 300–360 und blieb bei zwölf Servern stehen; mit mehreren Kunden pro Server sind 350 in drei Tagen gut zu schaffen), dann 320 (7.5); Streaming-Festival 9 und Bankenplatz 11 (7.5, siehe «Qualitätsrunde»).
+- **Entscheidungskarten (heute 48):**
+  - (5.9) Fachkonferenz, TV-Werbespot, Teamausflug, Cloud-Gutschriften (Geld jetzt, teurerer Strom), Restposten Arbeitsspeicher, Solar-Förderprogramm (nächste Solarstufe zum halben Preis), Spendenlauf, Nachtschicht.
+  - (6.2) Tech-Podcast, Hochschul-Zusammenarbeit (Forschung 40 % weiter), Kühlungs-Wartung (Strom 15 % günstiger), E-Sport-Sponsoring, Förderprogramm (Geld sofort, Forschung kurz langsamer), Fernwärme (sichere, langsame Investition), Bug-Bounty, Prozessor-Restposten.
+  - (6.5) Grafikkarten- und Festplatten-Restposten, Energieberatung (Strom zwei Tage 20 % günstiger), Patent verkaufen (Geld sofort, −3 Ruf), Open Source (+3 Ruf, Forschung kurz langsamer), Lernende (Arbeiten zwei Tage schneller), Messestand, Zertifizierung.
+  - (6.8) Netzwerkkarten-Restposten, Teamausflug (Forschung schneller), Mentoring (+2 Ruf, Arbeiten kurz langsamer), Klimaschutz-Projekt, Team-Bonus, Velorennen-Sponsoring, Wetterprognosen (Strom günstiger), Zeitungsinterview.
+  - (7.2) Gehäuse-Restposten, Ökostrom-Versprechen (+3 Ruf, Strom einen Tag teurer), Schulklassen-Führung (die Besucher laufen sichtbar durchs Rechenzentrum), Fachkonferenz (Forschung schneller), Rechenzeit spenden (+4 Ruf, Arbeiten langsamer), Treueprogramm.
+- **Anstürme (heute 35):**
+  - (5.9) Steuererklärungs-Endspurt (Datenbanken, Frühling), Semesterstart (Web, Herbst), Wahlabend (Streaming), E-Sport-Turnier (Spiele).
+  - (6.2) Damit jeder Kundendienst mindestens einen hat: Lohnzahltag (Bank), Unwetterwarnung (Wetter), KI-Wettrennen (GPU), Newsletter-Woche (Mail); saisonal Welt-Backup-Tag, Ferienfotos-Welle, Rollenspiel-Erweiterung, Skirennen live.
+  - (6.5) Konzert-Vorverkauf (Web), Lotto-Jackpot (Datenbank), Filmfestival-Endspurt (GPU); saisonal Game Jam, Hitzewelle (Wetter), Herbstputz im Archiv (Backup), Festtagsgrüsse (Mail).
+  - (6.8) Stadtlauf live (Streaming), Start-up-Launch (Web), Live-Quizshow (Spiele), Digitalisierungs-Offensive (Speicher), Jahresabschluss-Prüfung (Bank, Winter).
+  - (7.2) Sonnenfinsternis live (Streaming), Spam-Welle (Mail), Neue Satellitenbilder (Speicher), Osterverkauf (Web, Frühling), Schneesturm-Warnung (Wetter, Winter).
+- **Tagesaufträge (heute 20 Arten):**
+  - (6.2) Mehrere Kunden gleichzeitig, eine Stundeneinnahme erreichen, eine gute Bewertung, einen Trainings- oder Quanten-Auftrag abschliessen, einen Ökostrom-Anteil erreichen. Jeder kommt nur, wenn er an diesem Tag machbar ist (z. B. die Bewertung nur, wenn heute ein Vertrag endet).
+  - (6.5) Einen Ansturm mit Gewinn überstehen, eine Ausschreibung pünktlich liefern, eine Megaprojekt-Etappe fertigstellen – nur, wenn das an diesem Tag auch endet.
+  - (6.8) Speicher für Kunden im Einsatz, ein Geschichten-Kapitel abschliessen. **Bewusst nicht:** «Entscheidungskarte annehmen», weil sich die Karten in den Einstellungen ausblenden lassen und der Auftrag dann unlösbar wäre.
+- **Kunden-Geschichten (heute 30, mit 118 Kapiteln):** (6.0) Bäckerei Sonnenkorn, FC Seeblick, Landesmuseum, Meteo Alpin, Zahlwerk Fintech; (6.3) Hotel Alpenblick, Team Gipfelsturm, Paketblitz Logistik, Hochschule Seetal, Bergland Versicherung; (6.6) Tierpark Waldhaus, Kino Sternenhimmel, Gemeinde Seewil, Pixelzwerg Studio, Orbitlab Raumfahrt; (6.8) Hof Sonnenmatt, Stadttheater Seeufer, Lernfix App, Genlabor Vitalis, Alpenflug; (7.2) Brauerei Hopfenquelle, Skiclub Gipfelwind, Seetaler Zeitung, Pharma Lumina, Stadtwerke Rheinau. Neue Dienste kommen darin vor; ein Kapitel wartet, bis sein Dienst angeboten werden kann.
+- **Herausforderungen (heute 70):**
+  - (6.0) 150 Server, 100 Kunden, 8 Geschichten, 10 Banken, 10 Wetter-Simulationen, 1 Petabyte, neun Standorte, drei Gold-Medaillen, 50 Bewertungen, drei Megaprojekte. Fertige Wetter-Simulationen werden dafür neu gezählt.
+  - (6.3) Alle Geschichten, 100 gute Bewertungen, 15 Anstürme, 15 Ausschreibungen, 30 Tage mit allen Tagesaufträgen, 25 Quanten-Aufträge, 40 Trainingsaufträge, 20 Streams gleichzeitig, 250 Roboter-Tausche, zwei Übernahmen.
+  - (6.6) 250 Server, 150 Kunden, 30 Spieleserver, 50 Mail-Kunden, 100 Grafikkarten, alle acht Megaprojekte, 25 Millionen, 250 gute Bewertungen, 25 Banken, 30 Grün-Tage am Stück.
+  - (6.9) Alle 25 Geschichten, alle elf Standorte, 50 Web-Kunden, 5 Petabyte, 30 Anstürme, 30 Ausschreibungen, 60 Quanten-Aufträge, 100 Trainingsaufträge, 100 Millionen, 400 Server.
+  - (7.3) Alle 30 Geschichten, alle 13 Standorte, 250 Kunden, 10 Petabyte, 50 Anstürme, 50 Entscheidungskarten, 100 Kapitel, 500 gute Bewertungen, zwölf Megaprojekte, 60 Tage mit allen Tagesaufträgen.
+- **Abzeichen (heute 66):**
+  - (6.1) 100 Server, GPU-Farm, Quantenrechner im Einsatz, Server in Island, 100 % Grünstrom, 50 Millionen, drei Übernahmen, 100 Bewertungen, alle Geschichten, zehn Herausforderungen.
+  - (6.4) 10 Streams gleichzeitig, Server im KI-Campus, unter Wasser und in der Wüste, alle Tagesaufträge an einem Tag, fünf Roboter, erste Ausschreibung, erstes Szenario, eine Million an einem Tag, 100 Ruf.
+  - (6.7) Hafen, Bergstation, Server an allen Standorten, 100 000 extra in einem Ansturm, zehn Szenarien, «Quantenlabor» (bis 8.1 verlangte es drei Quantencomputer, obwohl höchstens zwei gehen; seit 8.1.1 zwei), volles Team, Firmenname, eigenes Rechenzentrum geteilt, ein fremdes besucht.
+  - (6.9) 20 Entscheidungskarten, 50 Kapitel, sieben Tage mit allen Tagesaufträgen, Grüne Woche, 1000 KI-Nutzer, ein volles Rack, ein Szenario in unter einem Spieltag, Rückkehr nach einer Pause, zu zweit spielen, 100 Ersatzteile.
+  - (7.0) Arktis und Tropen. «Weltreise» verlangt seither Server an allen Standorten (Text ohne feste Zahl).
+  - (7.3) Extra-Verdienst bei Sonnenfinsternis, Osterverkauf und Schneesturm, Schulklassen-Führung, sechs Megaprojekte, zehn Geschichten, 100 TB, sechs Dienste gleichzeitig.
+- **Megaprojekte (heute 14),** alle mit bekannten Boni, kleiner und günstiger als die ersten vier, alle auf der Karte: (6.0) Glasfaserring (Uplink +10 % pro Etappe), Wasserstoff-Speicher (0,8 MW Ökostrom); (6.4) Offshore-Windpark (1,2 MW), Funkturm (700 pro Stunde); (6.7) Erdwärme-Kraftwerk (1 MW), Rechenzentrums-Akademie (Forschung +15 %); (7.0) Content-Delivery-Netz (Uplink +8 %), Technologiepark (900 pro Stunde); (7.3) Solarpark mit Speicher (0,9 MW), Computermuseum (450 pro Stunde).
+- **Hardware-Teile (heute 86):**
+  - (6.1) Zwölf Teile ohne neue Forschung: Vertex 16C, Apex 24C und 48C, Arcus 64C, DDR5 256 GB, SSD 8 TB, NVMe 8 TB, HDD 32 TB, Netzteile 1600 W (einfach und redundant), Netzkarte 50 GbE, Vektor G32. Sie füllen Lücken zwischen den Stufen; die Bauvorschläge nehmen sie, wo sie am günstigsten sind.
+  - (6.4) Sechs Lückenfüller: Vertex 6C, DDR4 64 GB, HDD 4 TB, SSD 1 TB, Switch 16×10G, Lumen I24. Pro Kern, GB oder TB sind sie nicht günstiger als ihre Nachbarn, damit Bauvorschläge und Karriere-Tempo gleich bleiben.
+- **Standorte (heute 13),** in einer dritten Reihe, aufgebaut wie Bunker und Island (16 Rack-Plätze, eigene Glasfaser) und nur durch das Klima unterschieden, ohne neue Spielregel:
+  - (6.7) **Hafen** (milde Seeluft, günstige Miete und Strom, blaugrüner Plankenboden) und **Bergstation** (kalt und sonnig, Strom aus dem Stausee günstig und meist grün). In der Karriere mit Island und Wüste (Stufe 15). Spielstand-Format 30 fügt sie älteren Ständen hinzu. Die Herausforderung «Überall zuhause» verlangt weiter neun.
+  - (7.0) **Arktis** (eiskalt, Kühlung fast umsonst, teurer Strom, kaum Sonne; Eisboden) und **Tropen** (heiss, viel Sonne, sehr günstiger und meist grüner Strom vom Flusskraftwerk; grüner Steinboden). In der Karriere zuletzt, mit Nord und Süd (Stufe 16). Spielstand-Format 31. «Weltkonzern» verlangt weiter elf.
+- **Karriere-Tempo nach den neuen Inhalten:** (6.4) 14–17 Spieltage für den Bot; (6.6) auf fünf Seeds 14, 14, 14, 17 und 19. Der langsame Seed hing in einer Stufe an 600 Einnahmen pro Stunde fest – Zufall bei den Angeboten, keine neue Hürde, darum nicht geändert.
+- **Texte:** (6.1) fünf statt drei Bewertungssätze pro Sternzahl, acht Konkurrenz-Namen, neue Kundennamen-Teile und Auftraggeber; (6.2) mehr Namen für Ausschreibungen, Trainings- und Quanten-Aufträge; (6.5) acht Bewertungssätze pro Sternzahl, zwölf Konkurrenz-Namen.
+
+## 13. Qualität
+
+### Leistung und Flüssigkeit (4.5)
 
 Gemessen im Browser mit dem grossen Vorführ-Spielstand (231 Server), einmal normal und einmal mit 6-fach gedrosselter CPU als Ersatz für ein langsames Handy:
 
@@ -345,205 +624,7 @@ Gemessen im Browser mit dem grossen Vorführ-Spielstand (231 Server), einmal nor
 - **Ergebnis:** mit 6-fach gedrosselter CPU 4,4 statt 16,3 ms pro Bild und 58 statt 36 Bilder pro Sekunde; am PC 0,8 statt 1,9 ms. Die Übersicht im Tablet baut sich gedrosselt in 68 statt 416 ms auf.
 - **Bewusst nicht geändert:** die Simulation selbst braucht mit 231 Servern rund 1 ms pro Schritt (4 Schritte pro Sekunde); ein Zwischenspeicher für Serverwerte brächte wenig und könnte kurz veraltete Werte zeigen.
 
-## Zeitraffer (ab Version 4.6)
-
-- **2× und 3× nur im Einzelspiel,** mit T oder einem Knopf unten rechts. Im Koop bestimmt der Server die Zeit für alle, im Tutorial soll niemand gehetzt werden. Gehen bleibt normal schnell, nur die Simulation läuft schneller.
-- **Er schaltet sich bei Gefahr selbst ab:** bei jeder roten Meldung, bei gelben Warnungen, die Handeln verlangen (Hitze, DDoS, Kühlung, Einbruch, überlasteter Stromverteiler …), und solange Stromausfall, Überhitzung oder ein Angriff läuft. Verschleiss-Warnungen lassen ihn laufen, sobald Roboter da sind – die tauschen das Teil selbst.
-- **Kein Vorteil in der Bestenliste:** sie zählt Spieltage, nicht Echtzeit; mit Zeitraffer bleibt pro Spieltag eher weniger Zeit zum Handeln.
-
-## Entscheidungs-Karten (ab Version 4.7)
-
-- **Alle 5 bis 9 Spielstunden eine Karte mit zwei Möglichkeiten**, links im HUD: Werbekampagne, Überstunden, Restposten-Händler, Startup-Anteile, Kunden-Wette, Spende, Praktikantin, Spartarif, Hackathon, Reportage. Jede hat einen klaren Preis und Nutzen; es gibt keine «falsche» Antwort, nur Abwägungen.
-- **Nicht antworten kostet nichts:** die Karte verfällt nach 2½ Spielstunden ohne Folgen, und sie lässt sich in den Einstellungen ausblenden. Damit bringt sie Abwechslung, ohne Druck zu machen.
-- **Beträge in Stunden-Einnahmen** (z. B. Kampagne = 3 Stunden Einnahmen): so bedeutet eine Entscheidung früh und spät gleich viel.
-- **Zwei Glücksspiele:** das Startup zahlt in 30 % der Fälle das Dreifache zurück, sonst die Hälfte (leicht positiver Erwartungswert, aber ein echtes Risiko); die Wette gewinnt, wer einen Tag lang keinen SLA-Verstoss hat. Der Ausgang des Startups wird beim Investieren gezogen, damit Koop-Spieler denselben sehen.
-- **Der Spartarif bringt eine angekündigte Gefahr:** einen Testausfall am Hauptsitz mit normaler Vorwarnung – wer eine USV hat, verdient daran.
-- **Ab Karrierestufe 3 und im normalen Endlosspiel,** nicht im Tutorial, Sandkasten oder in Szenarien (dort würden sie das Rennen verfälschen). Im Koop kann jeder antworten, wer zuerst klickt, entscheidet.
-- **Ausgaben zählen als Investition** (nicht im Tagesgewinn der Bestenliste), Gewinne aus Wette und Startup ebenfalls nicht als Betriebseinnahmen.
-
-## Rechenzentrums-Preis (ab Version 4.8)
-
-- **Die Jury kommt am Ende jeder Saison** (alle 6 Spieltage, rund 2½ Stunden) statt jede Woche: so passt sie in den Kalender des Spiels, und eine Medaille bleibt etwas Besonderes. Vier Saisons hintereinander mit durchschnittlich 75 Punkten machen das «RZ des Jahres».
-- **Vier Noten zu je 100 Punkten:** Verfügbarkeit (Abzug pro SLA-Verstoss und verlorenem Kunden), Effizienz (durchschnittliche PUE der Saison, 1,3 = volle Punkte), Grünstrom (durchschnittlicher Anteil) und Ordnung (Dinge am Boden, eingebaute defekte Teile, ausgelöste Stromverteiler – im Moment der Bewertung). Ab 55 Bronze, ab 70 Silber, ab 85 Gold. Ohne Grünstrom ist Silber möglich, Gold verlangt alle vier.
-- **Belohnt gutes Spielen statt mehr Arbeit:** Preisgeld in Stunden-Einnahmen (Bronze 3, Silber 6, Gold 12, Jahr 24) und etwas Ruf. Das Preisgeld zählt wie die anderen Prämien nicht als Betriebseinnahme.
-- **Der Zwischenstand steht im Tablet unter «Firma»,** mit dem schwächsten Bereich als Tipp – so weiss man, worauf es ankommt. Das Ergebnis erscheint als Fenster, wenn gerade keines offen ist, sonst als Meldung.
-- **Pokale im Regal neben dem Shop-Terminal,** direkt aus dem Spielstand gezeichnet.
-- **Nur für echte Betriebe:** ab Karrierestufe 5 und im normalen Endlosspiel, mit mindestens drei bedienten Kunden; nicht im Tutorial, Sandkasten oder in Szenarien.
-
-## Megaprojekte (ab Version 4.9)
-
-- **Ein Ziel für das viele Geld im Spätspiel:** vier grosse Vorhaben in je drei Etappen – eigenes Unterseekabel, Anteil am Fusionsreaktor, Satelliten-Rechenzentrum, Supercomputer-Zentrum. Zusammen kosten sie rund 13 Mio. und dauern pro Etappe 8 bis 36 Spielstunden.
-- **Jede fertige Etappe bringt sofort ein Drittel des Bonus,** damit sich Sparen lohnt, bevor alles fertig ist: Uplink +15 % pro Etappe (am Ende volle Bandbreite nach Island), 2 MW Ökostrom pro Etappe (Überschuss wird verkauft, zählt für Grünstrom und CO2), CHF 1'500 pro Stunde pro Etappe, Forschung +30 % und KI-Training +15 % pro Etappe.
-- **Gebaut wird von selbst, ohne Gefahren:** man bezahlt eine Etappe, die Bauzeit läuft, fertig. Keine neue Pflicht, keine neue Störung – es soll belohnen, nicht beschäftigen.
-- **Sichtbar auf der Karte:** das Kabel übers Meer, die Fusionskuppel, der Satellit mit Funkstrecke zur Zentrale, der Supercomputer-Turm; was im Bau ist, leuchtet orange. Im Tablet unter «Firma» stehen Etappen, Bonus und Bauzeit.
-- **Ab Karrierestufe 14 und im Endlosspiel** (auch im Sandkasten, dort zum Ausprobieren); nicht in Szenarien.
-
-## Konkurrent (ab Version 5.0)
-
-- **Ein Rivale ohne Strafen:** eine andere Rechenzentrums-Firma (Name zufällig) wächst stündlich mit. Sie nimmt dem Spieler nichts weg – Spass soll das Rennen machen, nicht Angst.
-- **Gummiband:** liegt der Spieler vorne, wächst der Rivale etwas schneller; liegt er klar vorne, bremst er und baut nicht aus. Sein Ertrag pro Server steigt mit der Zeit wie beim Spieler (am Anfang langsam). Mit dem Karriere-Bot wechselte die Führung im Test mehrmals.
-- **Marktführer = wer pro Stunde mehr einnimmt.** Wer führt, bekommt 5 % mehr auf neue Angebote; das erste Überholen bringt Ruf. Die Führung wechselt erst bei 5 % Abstand, damit sie nicht flackert.
-- **Nachrichten alle 7–12 Spielstunden:** Ausbau, Werbekampagne, ein Ausfall (zwei seiner Kunden wollen wechseln und zahlen 20 % mehr – gekennzeichnet mit «Wechsel») oder ein Preiskampf (ein Tag lang 5 % weniger für neue Angebote – wirkungslos, wenn der eigene Ruf besser ist).
-- **Abschaltbar** im Tablet unter «Firma»; ab Karrierestufe 4 und im normalen Endlosspiel, nicht im Tutorial, Sandkasten oder in Szenarien.
-
-## Leben im Rechenzentrum (ab Version 5.1)
-
-- **Nur Atmosphäre, keine Regeln:** eine Katze streift durch den Hauptsitz und schläft zwischendurch, ein Hausmeister wischt (sobald die Firma mehr als einen Raum hat), und ab Ruf 30 führt alle paar Minuten eine Führerin eine Besuchergruppe durch die Räume – sofort auch nach der Entscheidung «Führung geben».
-- **Alle Figuren existieren nur im eigenen Browser:** nichts wird gespeichert oder an den Koop-Server geschickt, damit das Spiel gleich bleibt und kein Netzverkehr entsteht. Sie gehen die Wege der Roboter, also nicht durch Wände.
-- **Fenster in den Aussenwänden** zeigen den Himmel der Spielzeit: Morgenrot, blauer Tag, Abendrot, Nacht mit Sternen; nachts wird die Halle leicht dunkler und bläulicher, die Server-Lämpchen bleiben hell.
-- **Abschaltbar** in den Einstellungen («Leben im RZ»), z. B. für sehr langsame Geräte; gemessen kostet es rund 0,2 ms pro Bild.
-
-## Übernahme des Rivalen (ab Version 5.2)
-
-- **Ein Ziel für das Rennen:** wer 50 % mehr pro Stunde einnimmt als der Rivale, kann ihn kaufen. Der Preis entspricht 60 Stunden seiner Einnahmen (mindestens CHF 50'000); danach bringen seine Kunden 40 % davon jede Stunde – die Übernahme hat sich also nach rund sechs Spieltagen bezahlt, dazu gibt es Ruf.
-- **Danach kommt ein neuer Rivale,** bei rund 70 % der eigenen Grösse und mit jedem Mal etwas schneller (Wachstum +25 %, Ertrag pro Server +10 % pro Generation). So bleibt das Rennen offen, statt nach der ersten Übernahme zu enden.
-- **Im Tablet unter «Firma»** zeigt ein Balken, wie weit man von der Übernahme entfernt ist; gekaufte Firmen stehen als Tochterfirmen mit ihren Einnahmen darunter.
-
-## Neue Hardware (ab Version 5.3)
-
-- **ARM-Server (Forschung «ARM», später «ARM-Dichte»):** Arcus 48C und 96C mit vielen sparsamen Kernen (48 Kerne bei 110 W statt 32 bei 225 W), dazu ein Dual-Board für 1U. Der Preis dafür: nur 3,0 GHz – Game-Server-Kunden mit hohem Takt gehen nicht – und kein Windows. Weil sich mehrere Verträge einen Server teilen können, sind sie ideal, um viele kleine Linux-Kunden dicht und stromsparend unterzubringen; der Referenz-Bauvorschlag nimmt sie für grosse Linux-Kunden von selbst.
-- **Speicher-Arrays (Forschung «Speicher-Arrays»):** ein 4U-Gehäuse mit 60 Schächten und 24-TB-Disks (auch als Enterprise-Variante). Ein Array mit RAID 5 fasst gegen 1 PB und versorgt mehrere grosse Speicherkunden gleichzeitig. In der Rack-Ansicht stehen die Schächte in einem dichten Raster.
-- **100-Gbit-Netz (Forschung «100-Gbit-Netz»):** Netzkarte und ein 32-Port-Switch mit 100 Gbit/s. Der Switch verbindet das ganze Rack mit dem Router; bei vielen Streaming- oder Speicherkunden in einem Rack war 25 Gbit/s der Engpass.
-- **Keine neuen Pflichten:** alles sind zusätzliche Wege, dieselben Kunden zu bedienen; ältere Hardware bleibt gleich gut.
-
-## Banken und Wetter-Simulationen (ab Version 5.4)
-
-- **Banken (ab Karrierestufe 9):** schnelle, redundante Disks (SSD/NVMe, ein Ausfall erlaubt), SLA von 99,9 % oder 99,99 %, oft Windows – und 30 % mehr Geld. Sie kommen nur, solange das Sicherheits-Abo läuft: so bekommt das Abo einen klaren Nutzen, ohne Pflicht zu werden.
-- **Wetter-Simulationen (ab Karrierestufe 8, mit der grossen Plattform):** sehr viele Kerne und viel RAM für nur ein bis zwei Tage, Linux, lockere SLA, 25 % mehr Geld für die Eile. Sie passen besonders zu den neuen ARM-Servern; der Referenz-Bauvorschlag nimmt ARM von selbst.
-- **Freigeschaltet wird nur, was baubar ist** (Forschung vorhanden), damit nie ein Angebot erscheint, das sich mit dem Erforschten nicht erfüllen lässt.
-
-## Kundenbewertungen (ab Version 5.5)
-
-- **Jeder Kunde bewertet am Vertragsende mit 1–5 Sternen und einem kurzen Satz.** Massgebend ist, wie viel vom erlaubten Ausfall (SLA-Budget) er im schlimmsten Moment verbraucht hat: unter 20 % fünf Sterne, unter 60 % vier, bis 100 % drei, ein SLA-Verstoss zwei, ein verlorener Kunde einen.
-- **Gute Bewertungen bringen etwas Ruf** (fünf Sterne +1, vier +0,5). Schlechte kosten nichts zusätzlich – der Verstoss oder Verlust wird schon bestraft; so bleibt es eine Belohnung.
-- **Im Tablet unter «Firma»** stehen der Schnitt und die fünf neuesten Bewertungen; jede zehnte Bewertung meldet den Schnitt. Keine Meldung pro Bewertung, damit es im grossen Rechenzentrum nicht zu viele werden.
-
-## Jahreszeiten (ab Version 5.6)
-
-- **Deko, die mit der Spielzeit wechselt:** Blumenkästen unter den Fenstern und ein Tulpenkübel im Frühling, Sonne im Fenster und eine Topfpalme im Sommer, fallende Blätter und ein Kürbis mit flackernder Kerze im Herbst, Schnee auf den Fenstersimsen, Schneeflocken, Lichterketten an den Aussenwänden und ein Tannenbaum im Winter. Rein optisch, gezeichnet direkt aus der Spielzeit, und mit «Leben im RZ» abschaltbar.
-- **Zwei Kunden-Anstürme der Saison:** das Weihnachtsgeschäft (Webshops, im Winter) und ein Sommer-Sportturnier (Streaming, im Sommer). Sie gehören zum bestehenden Ansturm-System mit einem Tag Vorwarnung, kommen nur in ihrer Saison und dort öfter als die anderen.
-
-## Abzeichen (ab Version 5.7)
-
-- **Toki erlaubt höchstens 30 Erfolge, und das Spiel hat alle 30 schon vergeben** (Uploads löschen alte Erfolge nie). Neue Erfolge gibt es darum als **Abzeichen im Spiel**: 15 Stück für die neuen Systeme – Zeitraffer, Entscheidung, Gold-Medaille, RZ des Jahres, Megaprojekte, Überholen und Übernahme des Rivalen, Bewertungen, ARM, Petabyte-Speicher, Bank, Wetter-Simulation, Weihnachtsgeschäft und alle Szenarien.
-- **Sie gelten über alle Spielstände auf dem Gerät** (localStorage, den Toki zwischen Geräten mitnimmt), melden sich mit eigener Meldung und stehen im Hauptmenü und im Pausenmenü mit Fortschritt («7 von 15»). Nicht gesammelte sind grau mit dem Hinweis, was zu tun ist.
-- **Nicht im Sandkasten und nicht im Tutorial,** wie die Toki-Erfolge. Will der Entwickler einige davon zu Toki-Erfolgen machen, muss er zuerst alte Erfolge in den Spiel-Einstellungen auf Toki entfernen.
-
-## Rechenzentren teilen (ab Version 5.8)
-
-- **Über Toki-Creations, ohne eigenen Server:** im Pausenmenü «Rechenzentrum teilen» veröffentlicht ein Schaufenster mit Namen und einem Bild des Hauptsitzes; die Galerie im Hauptmenü zeigt «Neu», «Freunde» und «Meine». Toki kann das Spiel auch direkt mit einem geteilten Rechenzentrum öffnen. Der Knopf zum Veröffentlichen erscheint nur, wenn Toki meldet, dass Teilen gerade geht (angemeldet, eingeschaltet); ausserhalb von Toki sagt die Galerie, dass es sie nur dort gibt.
-- **Geteilt wird ein Schaufenster, kein Spielstand:** Räume, Racks, Server (Gehäuse, Platz, Grafikkarten, Disks, an/aus), Switches, Leitungen zwischen den Racks, Firmenname, Farbe, Logo, Deko, Pokale, Megaprojekte und ein paar Kennzahlen. So bleibt es klein (das grosse Vorführ-Rechenzentrum mit 231 Servern braucht rund 13 000 der erlaubten 100 000 Zeichen) und gibt nichts preis, was nicht zu sehen ist.
-- **Besuchen heisst herumlaufen:** man geht wie im eigenen Spiel durch die Hallen der anderen (mit Katze und Besuchern), springt zwischen ihren Standorten und kann nichts ändern. Esc oder «Verlassen» führt zurück. Ein laufendes Spiel wird vorher gespeichert und verlassen.
-- **Fremde Daten werden streng geprüft:** jeder Wert wird begrenzt, nur bekannte Räume, Teile und Rack-Plätze werden übernommen, überlappende Geräte weggelassen, Schlüssel nur als eigene Eigenschaften gelesen (kein «__proto__» oder «toString»), Namen nur als Text angezeigt und Bilder nur von Toki-Adressen geladen. Kaputte Daten zeigen eine kurze Meldung statt eines Fehlers.
-- **Melden und Zurückziehen** laufen über Toki (`toki.report`, `toki.unshare`). «Nachbauen» (Remix) gibt es noch nicht.
-
-## Mehr Inhalt I (Version 5.9)
-
-- **Fünf neue Szenarien** (jetzt zehn): Speicher-Riese (150 TB für Speicher- und Backup-Kunden), Bankenplatz (12 Banken gleichzeitig in 3 Tagen, Sicherheits-Abo läuft), Wetterfront (8 Wetter-Simulationen gleichzeitig), Sparfuchs (4 Tage am Stück Grün-Label bei 8 Kunden), GPU-Vermietung (4 GPU-Kunden). Jedes hat einen **Schwerpunkt-Dienst**: 45 % der Angebote fragen danach, sonst müsste man auf Glück warten. Die Ziele sind mit dem Bot gemessen; GPU-Vermietung konnte er nicht spielen (er baut keine GPU-Server), dort ist das Ziel bewusst mild.
-- **Acht neue Entscheidungs-Karten** (jetzt 18), alle mit den bekannten Wirkungen: Fachkonferenz, TV-Werbespot, Teamausflug, Cloud-Gutschriften (Geld jetzt, teurerer Strom), Restposten Arbeitsspeicher, Solar-Förderprogramm (nächste Solarstufe zum halben Preis), Spendenlauf, Nachtschicht.
-- **Vier neue Kunden-Anstürme** (jetzt zehn): Steuererklärungs-Endspurt (Datenbanken, Frühling), Semesterstart (Webserver, Herbst), Wahlabend (Streaming) und E-Sport-Turnier (Game-Server).
-- **Die «sauberen Tage» der Karriere erlauben einen Ausrutscher:** ein Tag zählt, wenn höchstens ein SLA-Verstoss passiert ist. Mit den neuen Inhalten hing der Bot sonst wieder 30 Spieltage in Stufe 15, weil im grossen Rechenzentrum irgendwo immer etwas passiert. Jetzt dauert die Karriere auf drei Seeds 15–17 Spieltage.
-
-## Mehr Inhalt II (Version 6.0)
-
-- **Fünf neue Kunden-Geschichten** (jetzt zehn, mit 37 Kapiteln): Bäckerei Sonnenkorn (klein und früh), FC Seeblick (Webseite bis Cup-Stream), Landesmuseum (Archiv und Sicherung), Meteo Alpin (bis zur Lawinen-Simulation) und Zahlwerk Fintech (vom Start-up zur Bank). Die neuen Dienste Bank und Wetter-Simulation kommen darin vor; ein Kapitel wartet, bis sein Dienst angeboten werden kann.
-- **Zehn neue Herausforderungen** (jetzt 30): 150 Server, 100 Kunden, 8 Geschichten, 10 Banken, 10 Wetter-Simulationen, 1 Petabyte, alle neun Standorte, drei Gold-Medaillen, 50 Bewertungen, drei Megaprojekte. Fertige Wetter-Simulationen werden dafür neu gezählt.
-- **Zwei neue Megaprojekte** (jetzt sechs) mit den bekannten Boni, kleiner und günstiger als die ersten vier: Glasfaserring (Uplink +10 % pro Etappe) und Wasserstoff-Speicher (0,8 MW Ökostrom pro Etappe). Beide erscheinen auf der Karte.
-
-## Mehr Inhalt III (Version 6.1)
-
-- **12 neue Teile** in den bestehenden Arten, ohne neue Forschung: Prozessoren Vertex 16C, Apex 24C und 48C, Arcus 64C; DDR5 256 GB; SSD 8 TB, NVMe 8 TB, HDD 32 TB; Netzteile 1600 W (einfach und redundant); Netzkarte 50 GbE; Grafikkarte Vektor G32. Sie füllen Lücken zwischen den bisherigen Stufen, die Referenz-Bauvorschläge nehmen sie, wo sie am günstigsten sind.
-- **Zehn neue Abzeichen** (jetzt 25): 100 Server, GPU-Farm, Quantenrechner im Einsatz, Server in Island, 100 % Grünstrom, 50 Millionen, drei Übernahmen, 100 Bewertungen, alle Geschichten, zehn Herausforderungen.
-- **Mehr Abwechslung in den Texten:** fünf statt drei Bewertungssätze pro Sternzahl, acht statt vier Namen für die Konkurrenz, 16 neue Kundennamen-Teile und vier neue Auftraggeber für Ausschreibungen.
-
-## Mehr Inhalt IV (Version 6.2)
-
-- **Sechs neue Arten von Tagesaufträgen** (jetzt 15): mehrere Kunden gleichzeitig bedienen, eine Stundeneinnahme erreichen, eine gute Bewertung bekommen, einen Trainingsauftrag oder einen Quanten-Auftrag abschliessen, einen Ökostrom-Anteil erreichen. Jeder kommt nur, wenn er an diesem Tag machbar ist (z. B. die Bewertung nur, wenn heute ein Vertrag endet).
-- **Acht neue Anstürme** (jetzt 18), damit jeder Kundendienst mindestens einen hat: Lohnzahltag (Bank), Unwetterwarnung (Wetter), KI-Wettrennen (GPU), Newsletter-Woche (Mail), dazu saisonal Welt-Backup-Tag (Frühling), Ferienfotos-Welle (Sommer), Rollenspiel-Erweiterung (Herbst) und Skirennen live (Winter).
-- **Acht neue Entscheidungskarten** (jetzt 26), alle mit den bekannten Effekten: Tech-Podcast, Hochschul-Zusammenarbeit (Forschung 40 % weiter), Kühlungs-Wartung (Strom 15 % günstiger), E-Sport-Sponsoring, Förderprogramm (Geld sofort, Forschung kurz langsamer), Fernwärme (sichere, langsame Investition), Bug-Bounty und Prozessor-Restposten.
-- **Mehr Namen:** acht neue Auftraggeber für Ausschreibungen, sechs für Trainingsaufträge, vier Forschungsinstitute und sechs Städte für Quanten-Aufträge.
-
-## Mehr Inhalt V (Version 6.3)
-
-- **Fünf neue Szenarien** (jetzt 15): Streaming-Festival (10 Streams gleichzeitig), Mail-Anbieter (12 Mail-Kunden, mehrere passen auf einen Server), Spiele-Wochenende (10 Spieleserver, mehr Ausfälle), Datenbank-Profi (8 Datenbanken) und Umsatz-Jagd (100 000 Einnahmen in sechs Tagen). Mit dem Test-Bot eingestellt: Er schafft Streaming, Spiele, Datenbank und Umsatz-Jagd auf drei Seeds mit Reserve; beim Mail-Anbieter scheitert er auf einem von drei Seeds, weil er nie mehrere Kunden auf einen Server legt – das bleibt die Aufgabe für Menschen. Der Bot bevorzugt in Szenarien mit eigenem Dienst jetzt diese Kunden.
-- **Fünf neue Kunden-Geschichten** (jetzt 15, mit 58 Kapiteln): Hotel Alpenblick (früh), Team Gipfelsturm (E-Sport), Paketblitz Logistik (Datenbanken), Hochschule Seetal (bis zu den GPUs) und Bergland Versicherung (bis zum strengsten SLA).
-- **Zehn neue Herausforderungen** (jetzt 40): alle Geschichten, 100 gute Bewertungen, 15 Anstürme, 15 Ausschreibungen, 30 Tage mit allen Tagesaufträgen, 25 Quanten-Aufträge, 40 Trainingsaufträge, 20 Streams gleichzeitig, 250 Roboter-Tauschaktionen, zwei Übernahmen.
-
-## Mehr Inhalt VI (Version 6.4)
-
-- **Zehn neue Abzeichen** (jetzt 35): 10 Streams gleichzeitig, Server im KI-Campus, im Unterwasser-Rechenzentrum und in der Wüste, alle drei Tagesaufträge an einem Tag, fünf Roboter, erste Ausschreibung, erstes gewonnenes Szenario, eine Million an einem Tag, 100 Ruf.
-- **Zwei neue Megaprojekte** (jetzt acht) mit den bekannten Boni: Offshore-Windpark (1,2 MW Ökostrom pro Etappe) und Funkturm (700 pro Stunde und Etappe, wie der Satellit, aber kleiner und günstiger). Beide erscheinen auf der Karte: Windräder im Meer im Osten, ein rot-weisser Turm nördlich der Zentrale.
-- **Sechs Teile, die Lücken füllen** (jetzt 86): Vertex 6C, DDR4 64 GB, HDD 4 TB, SSD 1 TB, Switch 16×10G und die Inferenz-Karte Lumen I24. Pro Kern, GB oder TB sind sie nicht günstiger als ihre Nachbarn, damit die bisherigen Bauvorschläge und das Karriere-Tempo gleich bleiben (Bot: 14–17 Spieltage).
-- **«Blitzstart» braucht 350 statt 400 pro Stunde.** Der Bot kam seit einiger Zeit mit dem kleinen Startkapital auf 300–360 und blieb bei zwölf Servern stehen; mit mehreren Kunden pro Server ist 350 in drei Tagen gut zu schaffen.
-
-## Mehr Inhalt VII (Version 6.5)
-
-- **Acht neue Entscheidungskarten** (jetzt 34), alle mit den bekannten Effekten: Grafikkarten- und Festplatten-Restposten, Energieberatung (Strom zwei Tage 20 % günstiger), Patent verkaufen (Geld sofort, −3 Ruf), Open Source (+3 Ruf, Forschung kurz langsamer), Lernende (Arbeiten zwei Tage schneller), Messestand und Zertifizierung.
-- **Sieben neue Anstürme** (jetzt 25): Konzert-Vorverkauf (Web), Lotto-Jackpot (Datenbank), Filmfestival-Endspurt (GPU), dazu saisonal Game Jam (Frühling), Hitzewelle (Sommer, Wetter), Herbstputz im Archiv (Herbst, Backup) und Festtagsgrüsse (Winter, Mail). Jede Jahreszeit hat jetzt drei eigene Anstürme, Herbst zwei.
-- **Drei neue Arten von Tagesaufträgen** (jetzt 18): einen Ansturm mit Gewinn überstehen, eine Ausschreibung pünktlich liefern, eine Megaprojekt-Etappe fertigstellen. Sie kommen nur, wenn das an diesem Tag auch endet.
-- **Mehr Texte:** acht statt fünf Bewertungssätze pro Sternzahl, zwölf Namen für die Konkurrenz, neue Kundennamen.
-
-## Mehr Inhalt VIII (Version 6.6)
-
-- **Fünf neue Szenarien** (jetzt 20): Sicherungs-Dienst (10 Backup-Kunden), Webhoster (10 Web-Kunden, mehrere passen auf einen Server), Serverfarm (30 Server), Guter Name (40 Ruf) und Kundenliebling (10 gute Bewertungen). Mit dem Bot eingestellt: Sicherung, Serverfarm, Guter Name und Kundenliebling schafft er auf drei Seeds mit einem halben bis anderthalb Tagen Reserve. Beim Webhoster schafft er zwei von vier, weil er nie mehrere Kunden auf einen Server legt.
-- **Fünf neue Kunden-Geschichten** (jetzt 20, mit 78 Kapiteln): Tierpark Waldhaus, Kino Sternenhimmel, Gemeinde Seewil, Pixelzwerg Studio (Spiele) und Orbitlab Raumfahrt (bis zu Wetter-Simulation und GPUs).
-- **Zehn neue Herausforderungen** (jetzt 50): 250 Server, 150 Kunden, 30 Spieleserver, 50 Mail-Kunden, 100 Grafikkarten, alle acht Megaprojekte, 25 Millionen, 250 gute Bewertungen, 25 Banken, 30 Grün-Tage am Stück.
-- **Karriere-Tempo nach den neuen Inhalten:** Der Bot braucht auf fünf Seeds 14, 14, 14, 17 und 19 Spieltage. Der langsame Seed hängt in einer Stufe an 600 Einnahmen pro Stunde fest; das ist Zufall bei den Angeboten, keine neue Hürde.
-
-## Mehr Inhalt IX (Version 6.7)
-
-- **Zwei neue Standorte** (jetzt elf) in einer dritten Reihe, aufgebaut wie Bunker und Island (16 Rack-Plätze, eigene Glasfaser, Ankunft und Lager wie gewohnt): der **Hafen** (milde Seeluft, günstige Miete, billiger Strom, eigener blaugrüner Plankenboden) und die **Bergstation** (kalt und sonnig, Strom aus dem Stausee günstig und meist grün). Keine neue Spielregel: nur das Klima unterscheidet sie, wie bei den anderen Standorten. In der Karriere kommen sie mit Island und der Wüste (Stufe 15). Ältere Spielstände bekommen sie beim Laden (Spielstand-Version 30). Die Herausforderung «Überall zuhause» verlangt weiter neun Standorte; ihr Text sagt jetzt «Neun Standorte» statt «alle neun».
-- **Zehn neue Abzeichen** (jetzt 45): Hafen, Bergstation, Server an allen elf Standorten gleichzeitig, 100 000 extra in einem Ansturm, zehn Szenarien gewonnen, drei Quantencomputer, volles Team, Firmenname, Rechenzentrum auf Toki geteilt und ein fremdes besucht.
-- **Zwei neue Megaprojekte** (jetzt zehn): Erdwärme-Kraftwerk (1 MW Ökostrom pro Etappe) und Rechenzentrums-Akademie (Forschung +15 % pro Etappe, zusätzlich zum Supercomputer). Beide erscheinen auf der Karte.
-
-## Mehr Inhalt X (Version 6.8)
-
-- **Acht neue Entscheidungskarten** (jetzt 42): Netzwerkkarten-Restposten, Teamausflug (Forschung schneller), Mentoring (+2 Ruf, Arbeiten kurz langsamer), Klimaschutz-Projekt, Team-Bonus (Arbeiten und Forschung schneller), Velorennen-Sponsoring, Wetterprognosen (Strom günstiger) und ein Zeitungsinterview.
-- **Fünf neue Anstürme** (jetzt 30): Stadtlauf live (Streaming), Start-up-Launch (Web), Live-Quizshow (Spiele), Digitalisierungs-Offensive (Speicher) und im Winter die Jahresabschluss-Prüfung (Bank).
-- **Zwei neue Arten von Tagesaufträgen** (jetzt 20): Speicher für Kunden im Einsatz und ein Geschichten-Kapitel abschliessen. Einen Auftrag «Entscheidungskarte annehmen» gibt es bewusst nicht: die Karten lassen sich in den Einstellungen ausblenden, dann wäre er unlösbar.
-- **Fünf neue Kunden-Geschichten** (jetzt 25, mit 98 Kapiteln): Hof Sonnenmatt, Stadttheater Seeufer, Lernfix App, Genlabor Vitalis und die Fluggesellschaft Alpenflug.
-
-## Mehr Inhalt XI (Version 6.9)
-
-- **Fünf neue Szenarien** (jetzt 25): Volle Auftragsbücher (20 Kunden), Grosskunden (5 Kunden ab Stufe 3), Forschungssprint (14 Forschungen in drei Tagen), Allrounder (6 verschiedene Dienste gleichzeitig) und Hochleistung (1500 pro Stunde). Der Bot schafft alle auf drei Seeds; beim Allrounder einmal knapp vor Schluss. Ein Szenario «Ersatzteil-Profi» (defekte Teile tauschen) habe ich verworfen: es hing fast nur davon ab, wie viele Ausfälle zufällig kommen.
-- **Zehn neue Herausforderungen** (jetzt 60): alle 25 Geschichten, alle elf Standorte, 50 Web-Kunden, 5 Petabyte, 30 Anstürme, 30 Ausschreibungen, 60 Quanten-Aufträge, 100 Trainingsaufträge, 100 Millionen, 400 Server.
-- **Zehn neue Abzeichen** (jetzt 55): 20 Entscheidungskarten, 50 Geschichten-Kapitel, sieben Tage mit allen Tagesaufträgen, Grüne Woche, 1000 KI-Nutzer, ein bis oben volles Rack, ein Szenario in unter einem Spieltag, Rückkehr nach einer Pause, Spielen zu zweit und 100 Ersatzteile im Lager.
-
-## Mehr Inhalt XII (Version 7.0)
-
-- **Zwei weitere Standorte** (jetzt 13), ebenfalls in der dritten Reihe und nur durch das Klima unterschieden: die **Arktis** (eiskalt, Kühlung fast umsonst, aber teurer Strom und kaum Sonne; Eisboden) und die **Tropen** (heiss, viel Sonne, sehr günstiger und meist grüner Strom vom Flusskraftwerk; eigener grüner Steinboden). In der Karriere kommen sie zuletzt, zusammen mit Nord und Süd (Stufe 16). Ältere Spielstände bekommen sie beim Laden (Spielstand-Version 31, eigener Schritt für Version-30-Stände).
-- **Zwei neue Megaprojekte** (jetzt zwölf): Content-Delivery-Netz (Uplink +8 % pro Etappe) und Technologiepark (900 pro Stunde und Etappe). Beide erscheinen auf der Karte.
-- **Zwei neue Abzeichen** (jetzt 57) für die neuen Standorte. «Weltreise» verlangt jetzt Server an allen Standorten gleichzeitig (Text ohne feste Zahl), die Herausforderung «Weltkonzern» weiter elf.
-
-## Komfort: Übersicht bei viel Inhalt (Version 7.1)
-
-- **Filter im Shop:** Bei 86 Teilen zeigt eine Knopfreihe nur eine Art (Gehäuse, Prozessoren, Grafikkarten …), und «Gesperrte ausblenden» blendet Teile aus, die noch Forschung brauchen. Standard bleibt «Alle» mit gesperrten Teilen, damit niemand Teile vermisst; ist eine gefilterte Art ganz leer, sagt ein Hinweis warum.
-- **Filter bei den Herausforderungen:** Offen (Standard) / Geschafft / Alle. Geld-Herausforderungen zeigen ihren Fortschritt jetzt alle als Betrag (bisher nur die erste).
-- **Filter bei den Szenarien:** Alle / Offen / Gewonnen, dazu «x von 25 gewonnen».
-- **Abzeichen:** gesammelte zuerst.
-- **Einstellung «Nur wichtige Meldungen»** (aus): reine Infos (neue Angebote, angekündigte Anstürme …) springen nicht mehr auf, sondern stehen nur im Protokoll. Warnungen, Fehler und Erfolge erscheinen weiter. Die Filter merken sich ihre Stellung, solange das Spiel läuft.
-
-## Mehr Inhalt XIII (Version 7.2)
-
-- **Sechs neue Entscheidungskarten** (jetzt 48): Gehäuse-Restposten, Ökostrom-Versprechen (+3 Ruf, Strom einen Tag teurer), Schulklassen-Führung (etwas Geld, die Besucher laufen sichtbar durchs Rechenzentrum, Arbeiten kurz langsamer), Fachkonferenz (Forschung schneller), Rechenzeit spenden (+4 Ruf, Arbeiten langsamer) und ein Treueprogramm.
-- **Fünf neue Anstürme** (jetzt 35): Sonnenfinsternis live (Streaming), Spam-Welle (Mail), Neue Satellitenbilder (Speicher), dazu Osterverkauf im Frühling (Web) und Schneesturm-Warnung im Winter (Wetter).
-- **Fünf neue Kunden-Geschichten** (jetzt 30, mit 118 Kapiteln): Brauerei Hopfenquelle, Skiclub Gipfelwind, Seetaler Zeitung, Pharma Lumina und Stadtwerke Rheinau.
-
-## Mehr Inhalt XIV (Version 7.3)
-
-- **Fünf neue Szenarien** (jetzt 30): Datenflut (80 TB), Sparbudget (300 pro Stunde aus 6000 Startgeld), Wintergeschäft (800 pro Stunde, Start im Winter mit seinen Anstürmen), Stammkundschaft (3 Geschichten-Kapitel) und Pflichtbewusst (3 Tage mit allen Tagesaufträgen). Der Bot schafft Datenflut, Sparbudget und Winter auf drei Seeds, Stammkundschaft auf zwei. Bei «Pflichtbewusst» schafft er es nur einmal, weil er Aufträge wie «Teile verkaufen» nie erledigt; der Szenario-Text weist darauf hin. Ein «Marathon» (viele Kunden über zehn Tage) habe ich verworfen: der Bot blieb weit unter jedem sinnvollen Ziel stehen, und das Ziel hätte sich nicht nach Marathon angefühlt.
-- **Zehn neue Herausforderungen** (jetzt 70): alle 30 Geschichten, alle 13 Standorte, 250 Kunden, 10 Petabyte, 50 Anstürme, 50 Entscheidungskarten, 100 Kapitel, 500 gute Bewertungen, zwölf Megaprojekte, 60 Tage mit allen Tagesaufträgen.
-- **Acht neue Abzeichen** (jetzt 65): Extra-Verdienst bei Sonnenfinsternis, Osterverkauf und Schneesturm, Schulklassen-Führung, sechs Megaprojekte, zehn Geschichten, 100 TB, sechs verschiedene Dienste gleichzeitig.
-- **Zwei neue Megaprojekte** (jetzt 14): Solarpark mit Speicher (0,9 MW Ökostrom pro Etappe, Modulreihen in der Wüste auf der Karte) und Computermuseum (450 pro Stunde und Etappe, klein und günstig).
-
-## Komfort II (Version 7.4)
-
-- **Herausforderung anheften:** Jede offene Herausforderung hat «Anheften». Ihr Fortschritt erscheint dann oben rechts im Zielkasten – aber nur, wenn dort nichts anderes steht (im Endlos-Modus oder nach der Karriere), damit der Kasten nie überläuft. Ist sie geschafft, verschwindet sie von selbst.
-- **Geschichten-Übersicht:** «Alle zeigen» listet alle 30 Kunden-Geschichten, auch die noch nicht begonnenen (wann sie kommen, wie viele Kapitel, welcher Bonus), dazu «x von 30 abgeschlossen».
-- **Fristen im Kalender:** Ausschreibungen, Megaprojekt-Etappen und die laufende Forschung stehen mit ihrer Restzeit oben im Kalender, die nächste zuerst. Die Forschungszeit rechnet mit dem echten Tempo (Forscherin, Karten, Megaprojekte).
-- **Megaprojekte sortiert:** im Bau zuerst, fertige zuletzt.
-
-## Qualitätsrunde (Version 7.5)
+### Qualitätsrunde (7.5)
 
 - **Handy-Querformat geprüft** (Pixel 7: 863 × 360, iPhone SE: 568 × 320) mit einem grossen Spielstand: Spielansicht, alle Tablet-Reiter, Karte, Menü, Szenarien, Abzeichen, Einstellungen. Nichts ragt über den Rand. Auf kleinen Bildschirmen (die Oberfläche setzt dort ohnehin die Klasse `compact`) stehen jetzt höchstens **drei Meldungen** und **drei Warnzeilen** (dazu «+N»), und solange eine **Ereigniskarte** offen ist, wartet der Freischalt-Hinweis darunter. Vorher reichte die linke Spalte bis unter den Bildschirmrand, und fünf Meldungen verdeckten die Mitte.
 - **Shop:** Die Liste des automatischen Nachschubs ist eingeklappt, solange er aus ist («Mengen einstellen» klappt sie auf). Auf dem Handy kamen die Teile und Filter sonst erst nach langem Scrollen.
@@ -558,75 +639,3 @@ Gemessen im Browser mit dem grossen Vorführ-Spielstand (231 Server), einmal nor
   - Die RAM-Karte übergeht unbekannte Teile; die Spielstand-Prüfung verlangt die Stromdaten und Zutrittskontrolle **aller 13 Standorte** (ein kaputter Stand wird abgelehnt, statt später abzustürzen).
   - Die Geschichten werden pro Schritt in einem Durchgang statt 30 einzelnen geprüft.
 - **Alle 30 Szenarien erneut mit dem Bot gespielt:** Spätere Inhalte hatten bei drei Szenarien die Zufallsfolge so verschoben, dass der Bot sie fast nie mehr schaffte. Blitzstart (320 statt 350 pro Stunde), Streaming-Festival (9 statt 10) und Bankenplatz (11 statt 12) schafft er jetzt auf drei von vier Seeds. KI-Rennen, Ökostrom, Städte-Netz und GPU-Vermietung spielt er nicht (keine Grafikkarten, kein Solar, nur die Zentrale) – dort fehlt weiter eine Prüfung durch Menschen.
-
-## Ruhiger Start im Endlos-Modus (Version 7.6)
-
-- **Problem:** Im Endlos-Modus liefen Tagesaufträge, Geschichten, Anstürme, Ausschreibungen, Entscheidungskarten, Konkurrenz, Herausforderungen, Megaprojekte und Spotmarkt ab der ersten Minute gleichzeitig – genau das Überfordernde, das vermieden werden soll. Die Karriere bringt sie längst in Stufen.
-- **Lösung:** Neue Endlos-Spiele starten **ruhig**. Die Nebensysteme kommen in sechs Schritten dazu, jeweils sobald genug Server laufen oder spätestens an einem bestimmten Spieltag: Tagesaufträge (2 Server / Tag 1), Geschichten (3 / Tag 1), Anstürme und Ausschreibungen (5 / Tag 2), Entscheidungskarten (6 / Tag 2), Konkurrenz (8 / Tag 3), Herausforderungen, Megaprojekte und Spotmarkt (12 / Tag 4). Ein offener Schritt bleibt offen, auch wenn Server ausgehen. Jeder neue Teil wird wie in der Karriere mit «Neu freigeschaltet» und «Erklären» angekündigt. Beim Bot öffnen sich die Schritte nach etwa 0,5 / 0,65 / 0,9 / 1 / 1,4 und 2–4 Spieltagen.
-- **Abschaltbar:** Im Dialog «Neues Endlosspiel» lässt sich «Alles sofort» wählen, für alle, die das Spiel schon kennen. Störungen sind davon nicht betroffen – sie wachsen im Endlos-Modus schon immer mit der Zahl der Server.
-- **Bestehende Spielstände** laufen mit allem offen weiter (Spielstand-Version 32); Szenarien, Sandkasten und Karriere bleiben unverändert. Die automatischen Tests starten Endlos-Spiele mit «Alles sofort»; der ruhige Start hat eigene Tests.
-
-## Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI (Version 7.7)
-
-- **Der Test-Bot kann mehr** (nur in den Szenario-Läufen eingeschaltet, damit das gemessene Karriere-Tempo vergleichbar bleibt): GPU-Aufträge annehmen und GPU-Server bauen; Wasserkraftwerk und Solar kaufen; Fernstandorte kaufen und dort Server an die Glasfaser hängen; die eigene KI über mehrere Versionen trainieren, ausrollen und Nutzer bedienen (dafür legt er das Geld für die Trainingsläufe zurück und lässt KI-Server nicht von Kundenaufträgen übernehmen).
-- **Damit erstmals geprüft:** KI-Rennen, Ökostrom, Städte-Netz und GPU-Vermietung. Mit Seed 11 schafft der Bot jetzt 25 von 30 Szenarien; die übrigen fünf brauchen, was er bewusst nicht kann (mehrere Kunden auf einem Server, Geschichten verfolgen, bestimmte Tagesaufträge).
-- **GPU-Vermietung lohnte sich kaum:** Grafikkarten zählten in der Preisformel mit 0,4 pro GB, viel zu wenig für ihren Preis. Jeder GPU-Auftrag zahlte deshalb nur die Untergrenze (Hardware in 2,2 Tagen zurück), unabhängig vom Ruf – andere Dienste brauchen 10–24 Stunden. Jetzt 3,5 pro GB: ein GPU-Server spielt seinen Preis in etwa 22 Stunden ein (bei gutem Ruf 12), wie Web und Streaming. Ein Test hält das fest.
-- **KI-Rennen:** 1500 Nutzer gehen nur mit KI-Version 3 (Version 2 erreicht selbst mit vollem Ruf knapp 1500). Hardware und drei Trainingsläufe kosteten fast die ganzen 150 000 Startkapital; jetzt 220 000. Der Bot schafft es auf drei Seeds nach 2,7–3,2 von 4 Tagen. Der Szenario-Text sagt jetzt, dass eine neuere Version trainiert und im KI-Reiter ausgerollt werden muss.
-- **Ökostrom:** Nur Strom zählt grün, der direkt verbraucht wird – Sonne, solange sie scheint, und eigene Kraftwerke; Batteriestrom nicht. 80 % gehen deshalb nur mit einem Kraftwerk. Der Text sagt das jetzt. Der Bot (Wasserkraftwerk zuerst) schafft es auf zwei von drei Seeds nach 6,7–7,5 von 8 Tagen.
-- **Städte-Netz** war viel zu grosszügig (Bot: ein halber Tag von vier): jetzt zwei Tage.
-
-## Weniger Meldungen (Version 7.8)
-
-- **Gemessen** mit dem Bot, aus Sicht des Spielers (ohne eigene Fehlklicks, ohne Rückmeldungen auf eigene Handlungen): im ruhigen Endlos-Spiel sprangen 0,94 Meldungen pro echter Minute auf, in der späten Karriere 1,56 – grösstenteils Dinge ohne Neuigkeit oder Handlungsbedarf.
-- **Nur noch ins Protokoll** (Reiter «Protokoll» im Tablet, mit Filter «Warnungen»): «Neue Entscheidung» (die Karte zeigt sich selbst), «Entscheidung verfallen – nichts passiert», «rechtzeitig getauscht – nichts passiert», Bewertungsschnitt, verlängertes Mail-Hosting, neue Räume und Werbung der Konkurrenz, automatischer Nachschub, «Angekommen» und Wartung der Klimageräte.
-- **Routine bleibt still:** «Vertrag erfüllt», sobald 8 oder mehr Kunden gleichzeitig laufen; Teile-Warnungen, wenn Roboter da sind und der automatische Nachschub läuft (sie tauschen das Teil ohnehin). Bestätigungen wie «angenommen», «zugewiesen», «bestellt» springen nicht auf, solange das Tablet offen ist – dort sieht man die Änderung direkt.
-- **Pulks werden gebündelt:** gleiche Meldungen innerhalb von zwei Sekunden (mehrere Herausforderungen, Abzeichen oder Erfolge auf einmal) erscheinen als eine mit «(+N)». Der dritte Tagesauftrag bringt eine Meldung statt zwei.
-- **Entscheidungskarten seltener:** alle 7–11 statt 5–9 Spielstunden.
-- **Ergebnis:** im Endlos-Spiel 0,63 statt 0,94 Meldungen pro Minute (−33 %), in der späten Karriere 0,68 statt 1,56 (−56 %). Was übrig bleibt, verlangt eine Handlung oder bringt Geld (Teile-Warnungen ohne Roboter, Tagesaufträge, Geschichten, Anstürme, Ausfälle).
-- **Karriere-Tempo und Test-Bot:** Ein Seed brauchte plötzlich 24 Spieltage. Ursache war der Bot, nicht das Spiel: er rüstete Kühlung und Steckleisten erst auf, wenn ein Auftrag schon Platz brauchte, nahm aber nur Aufträge an, für die schon Platz war – und blieb so in Stufe 9 stehen. Er rüstet jetzt vorausschauend auf; die Karriere dauert für ihn auf vier Seeds 13–18 Spieltage (Schnitt knapp 15).
-
-## Neuspieler-Durchgang (Version 7.9)
-
-- **Geprüft wie ein neuer Spieler:** frischer Browser, Menü, Tutorial (alle 15 Schritte mit ihren Texten), Endlos-Start, Lexikon. Das Tutorial stimmt mit der heutigen Oberfläche überein und erklärt bewusst nur den Kern; die Nebensysteme werden später einzeln angekündigt.
-- **Behoben:** Schritt 5 («Öffne die Werkbank mit E») hatte als einziger keine Handy-Fassung – jetzt «Tippe die Werkbank an». Das Abschluss-Fenster des Tutorials sagt jetzt auch, dass Neues nach und nach kommt und alles im Lexikon steht.
-- **«Erste Schritte» im Endlos-Modus:** Wer das Tutorial überspringt, stand bisher in einem leeren Raum ohne Hinweis. Bis der erste Kunde zahlt, zeigt der Zielkasten oben rechts drei Schritte mit Haken (Auftrag annehmen; bestellen, bauen, einbauen; einrichten und zuweisen) und verschwindet dann.
-- **Lexikon im ruhigen Start:** Es zeigte ab der ersten Minute 47 offene Themen, auch Quantenrechner, KI-Campus und Unterwasser-Rechenzentrum, weil es im Endlos-Modus alles als erforscht behandelte. Im ruhigen Start öffnen Themen jetzt mit der Forschung bzw. den Schritten des ruhigen Starts (18 zu Beginn) und werden dann angekündigt – zur rechten Zeit.
-- **Lexikon aktualisiert:** Megaprojekte (es sind 14, nicht mehr sechs), Herausforderungen (Filter, Anheften), Stammkunden («Alle zeigen»), Kalender (Fristen); neu «Meldungen und Protokoll» und «Ruhiger Start».
-
-## Quantencomputer und Trainingsaufträge (Version 8.0)
-
-- **Gemessen** in der Simulation über 10 Spieltage, jeder Auftrag angenommen, gut gekühlt:
-  - Ein **Quantencomputer** (600 000) brachte rund 5200 pro Stunde bei 74 % Auslastung und hatte sich nach knapp 5 Spieltagen bezahlt gemacht. Ein **zweiter brachte gar nichts**: beide teilten sich dieselben wenigen Aufträge (einer alle 6–12 Spielstunden).
-  - Ein **Trainingsserver** für Kunden (vier 48-GB-Karten, rund 28 000) bekam nur 4–8 Aufträge in 10 Tagen, war zu 6–14 % beschäftigt und brachte 70–190 pro Stunde – bezahlt nach 6–17 Tagen. Die Bezahlung pro Rechenleistung war in Ordnung, es kamen schlicht zu wenige Aufträge (einer alle 1–2 Tage).
-- **Geändert:** Quanten-Aufträge kommen alle 4–8 Spielstunden, geteilt durch die Zahl der Quantencomputer; die Warteschlange wächst mit; die Bezahlung pro Rechenminute steigt von 110 auf 150. Ergebnis: rund 9000 pro Stunde je Rechner, bezahlt nach knapp 3 Spieltagen, und der zweite bringt gleich viel. Trainingsaufträge kommen mit einem Trainingsserver alle 6–12 Spielstunden, mit mehr Servern öfter (bis zum Vierfachen); ohne Trainingsserver wie bisher selten. Die Bezahlung steigt von 0,05 auf 0,07 pro TFLOPS-Minute. Ergebnis: rund 580 pro Stunde, bezahlt nach etwa 2 Spieltagen – zusätzlich zum eigenen KI-Training, das die übrige Zeit nutzt. Die Herausforderungen «10/40/100 Trainingsaufträge» werden damit erreichbar.
-- **Kein Meldungs-Spam dadurch:** Neue Trainings- und Quanten-Aufträge springen nicht mehr einzeln auf. Stattdessen eine ruhige Zeile links («Trainingsaufträge warten: 2») und eine Zahl am Tablet-Reiter. Ein Test hält Auslastung und Bezahlung fest.
-
-## Nachbauen (Version 8.1)
-
-- **Was «Nachbauen» ist:** Beim Besuch eines geteilten Rechenzentrums startet «Nachbauen» eine neue **Spielwiese** in einem freien Speicherplatz, mit demselben Aufbau: Räume, Racks samt Steckdosenleisten und Flüssigkühlung, Server mit ihren Teilen, Switches, Leitungen, USV, Kühlung, Farben und Deko. Teilt man sie wieder, bekommt Toki die Kennung des Originals (`remixOf`), und die Galerie zeigt «Nachbau». Entschieden für die Spielwiese statt eines normalen Spiels, weil ein fertig übernommenes Rechenzentrum in einem Spiel mit Wertung den ganzen Aufbau überspringen würde.
-- **Was beim Original bleibt:** Kunden, Geld, Ruf, Auszeichnungen, Roboter, Megaprojekte und Quantencomputer. Der Nachbau soll ein Baukasten sein, keine Kopie eines Spielstands.
-- **Das geteilte Format** bekommt pro Server die Bestückung (Board, Prozessoren, Speicher, Netzteil, Netzwerkkarte, Grafikkarten, RAID, System, Dienst) sowie Kühlstufen und Leitungsstufen. Ältere Spielversionen lesen davon nur, was sie kennen, und Besuche funktionieren weiter. Wird ein Rechenzentrum zu gross für Toki (100 000 Zeichen), fallen zuerst die Bestückungen weg, dann die Leitungen zwischen den Racks.
-- **Ältere geteilte Rechenzentren** (vor 8.1) enthalten nur Gehäuse, Platten und die Zahl der Grafikkarten. Ihre Server bekommen beim Nachbau eine **Standard-Bestückung** (günstigstes passendes Board, Prozessor, zwei Speichermodule, ein Netzteil, das alles trägt), mit RAID und Linux eingerichtet; den Dienst wählt man selbst.
-- **Der Nachbau soll laufen, nicht piepsen:** Alles, was nicht passt, wird beim Bauen passend gemacht: zu kleine Steckdosenleisten und Switches werden grösser, Internet- und Glasfaserleitung bekommen genug Anschlüsse, ein Rack ohne Switch bekommt einen, ein Switch ohne Verbindung wird an den Router oder einen verbundenen Switch gehängt, und zu warme Räume bekommen Flüssigkühlung und mehr Kühlung (mit Reserve für heisse Tage). Geprüft mit drei vom Test-Bot gebauten Rechenzentren (bis 231 Server, vier Standorte) und einer Halle voller GPU-Server ohne Switches: danach jeweils alle Server online, keine ausgelöste Sicherung, kein warmer Raum.
-- **Alles aus fremden Daten wird geprüft:** Eine Bestückung wird nur übernommen, wenn jedes Teil existiert, alles ins Gehäuse passt und der Server startet; sonst bekommt er die Standard-Bestückung. Die Kennung des Originals wird nur als einfache Zeichenfolge gespeichert.
-- **Kein freier Speicherplatz:** Dann sagt eine Meldung, dass man zuerst einen Spielstand löschen muss; der Besuch läuft weiter.
-- **Neues Abzeichen** «Weitergebaut» für das Teilen eines Nachbaus (66 Abzeichen).
-- **Nebenbei:** Die Spielwiese startet mit dem Titel, der zu ihrem Ruf passt, statt gleich mit der Meldung «Neuer Titel».
-- **Spielstand und Protokoll** bleiben bei Version 32 und 52: das neue Feld ist optional, und die Simulation rechnet gleich.
-
-## Toki und Auslieferung
-
-- **30 Achievements** (das Maximum von Toki); die Liste liegt einmal in `shared/src/achievements.json`, und ein Test stellt sicher, dass `toki.json` genau dieselben Einträge enthält.
-- **`toki.json` wird beim Build zusätzlich neben `index.html` gelegt** (ohne `folder`), damit auch der direkte Upload des Ordners `client/dist` alle Angaben findet.
-- **Titelbild und Screenshots zeigen das englische Spiel:** Toki ist zweisprachig mit Englisch als Grundsprache; die Screenshots stammen aus einem zu Ende gespielten Karrierestand, Titelbild und Banner aus der Beispielhalle des Titelbildschirms (`scripts/media.mjs`). Ab Version 2.6 zeigen Titelbild und erster Screenshot auch einen Wartungsroboter, der vierte Screenshot die eigene KI statt der Auftragsliste – die neuen Seiten des Spiels sollen auf Toki sichtbar sein.
-- **Bestenliste nach dem besten Tagesgewinn:** ein Tycoon hat kein Rundenende, darum zählt jeder abgeschlossene Spieltag als «Runde» – so steht man schon am ersten Abend auf der Liste und kann sich mit jedem Ausbau verbessern.
-- **Gewertet wird der Betriebsgewinn eines Spieltags** (Einnahmen minus Strom, Miete, Gebühren und Strafen, ohne Einkäufe): er misst, wie gut das Rechenzentrum läuft, und bestraft niemanden dafür, am selben Tag zu investieren; Teile zu verkaufen zählt nicht als Einnahme, lässt sich also nicht ausnutzen.
-- **Drei Listen:** die Hauptliste für die Karriere, eine eigene für Endlos (dort ist das Startkapital frei wählbar, ein Vergleich mit der Karriere wäre unfair) und «Schnellste Karriere» in Spieltagen für alle, die die 16 Stufen schaffen.
-- **Alle Schwierigkeitsgrade der Karriere teilen sich eine Liste:** drei Listen je Wertung wären unübersichtlich; die Schwierigkeit ändert nur die laufenden Kosten und die Häufigkeit der Störungen, nicht die Bezahlung der Aufträge – «Leicht» hat damit einen kleinen Vorteil, der in Kauf genommen wird.
-- **Im Koop bekommt jede Person im Raum das gemeinsame Ergebnis:** das Rechenzentrum wird zusammen betrieben, einen Einzelanteil gibt es nicht.
-- **Gemeldet wird nur, was während des Spielens endet:** ein geladener Stand meldet vergangene Tage nicht erneut, damit alte Ergebnisse nicht als «diese Woche» auftauchen.
-- **Die eigenen Rekorde merkt sich das Spiel im `localStorage`** (nicht im Spielstand): sie gehören zur Person wie die Liste auf Toki, nicht zu einem einzelnen Rechenzentrum.
-- **Version `1.0`:** erste öffentliche Fassung. **Version `1.1`:** neues Aussehen der Oberfläche und der Räume, keine Änderung an Spielregeln oder Speicherständen. **Version `1.2`:** detailliertere 3D-Modelle und klar getrennte Qualitätsstufen, ebenfalls ohne Änderung an Spielregeln oder Speicherständen. **Version `1.3`:** Bestenlisten, der Spielstand bleibt unverändert. **Version `2.0`:** das ganze Spiel in 2D-Pixelgrafik mit grosser Rack-Ansicht; Spielregeln, Server und Spielstände bleiben gleich. **Version `2.1`:** mehrere Aufträge pro Server; das Spielstand-Format steigt auf 2 (alte Stände werden beim Laden automatisch umgewandelt) und das Koop-Protokoll auf 2, damit alte und neue Fassungen nicht im selben Raum landen. **Version `2.2`:** Wartungsroboter und ein zweiter Standort mit Glasfaser und georedundanten Aufträgen; Spielstand-Format 3 und Koop-Protokoll 3 aus denselben Gründen. **Version `2.3`:** eigene KI (Grafikkarten, Training, Inferenz mit mehreren Instanzen, Assistentin) und Offline-Einnahmen mit Wartungsrechnung; Spielstand-Format 4 und Koop-Protokoll 4. **Version `2.4`:** Zuverlässigkeit der Teile, GPU-Ausfälle, Baupläne und kompakte Tablet-Reiter; Spielstand-Format 5 und Koop-Protokoll 5. **Version `2.5`:** Strom und Wetter (Jahreszeiten, Hitzewellen, Tarife, Energiemanager, Solar, Batterie, Abwärme, Grün-Label) und die Statistik-Seite; Spielstand-Format 6 und Koop-Protokoll 6. **Version `2.6`:** Kunden-Ereignisse, Ausschreibungen, GPU-Cloud mit Trainingsaufträgen, Ransomware, Einbrecher und Sicherheitstechnik; Spielstand-Format 7 und Koop-Protokoll 7. **Version `2.6.1`:** DDoS- und Stromausfall-Ziele lassen sich zuverlässig erreichen (siehe oben). **Version `2.6.2`:** DDoS ab Stufe 9 und Stromausfall auf Stufe 8 kommen sicher; Drosseln schützt das SLA; Filtern schon in der Vorwarnung. **Version `2.7`:** volle KI-Racks (8-GPU-Server, grosse Steckerleisten, Flüssigkühlung, grössere USV) und Herausforderungen; Spielstand-Format 8 und Koop-Protokoll 8. **Version `2.8`:** E-Mail-Hosting und Video-Streaming, Hardware-Messe und Gebrauchtmarkt; Spielstand-Format 9 und Koop-Protokoll 9. **Version `2.9`:** der KI-Campus als drittes Gebäude; Spielstand-Format 10 und Koop-Protokoll 10. **Version `3.0`:** tägliche Aufträge und Spotmarkt; Prämien zählen nicht mehr als Betriebsgewinn; Spielstand-Format 11 und Koop-Protokoll 11. **Version `3.1`:** Quantenrechner; Spielstand-Format 12 und Koop-Protokoll 12. **Version `3.2`:** Büro mit Team und Kaffeemaschine; Spielstand-Format 13 und Koop-Protokoll 13. **Version `3.3`:** Standorte Nord und Süd mit eigenem Klima; Spielstand-Format 14 und Koop-Protokoll 14. **Version `3.4`:** Kunden-Geschichten und Firma gestalten; Spielstand-Format 15 und Koop-Protokoll 15. **Version `3.5`:** eigenes Kraftwerk, CO2-Bilanz und Ökostrom-Kunden; Spielstand-Format 16 und Koop-Protokoll 16. **Version `3.6`:** Unterwasser-Rechenzentrum; Spielstand-Format 17 und Koop-Protokoll 17. **Version `3.7`:** automatische Zuweisung, Filter, Sortieren und Sammel-Aktionen; Spielstand-Format 18 und Koop-Protokoll 18. **Version `3.8`:** neue Grafikkarten, Inferenz-Karten, GPU-Brücke und KI Version 6; Spielstand-Format 19 und Koop-Protokoll 19. **Version `3.9`:** Standorte Stadt, Bunker, Island und Wüste, Zielwahl beim Fahren; Spielstand-Format 20 und Koop-Protokoll 20. **Version `4.0`:** Karte aller Standorte mit Schnellreise; Spielstand-Format 20 und Koop-Protokoll 21. **Version `4.1`:** Lexikon, Freischalt-Hinweise und Meldungs-Verlauf, Spielstand und Protokoll unverändert. **Version `4.2`:** automatischer Ersatzteil-Nachschub; Spielstand-Format 21 und Koop-Protokoll 22. Version `4.3`: Sandkasten und fünf Szenarien. Version `4.4`: Balancing-Runde. Version `4.5`: schneller auf Handys und mit grossen Rechenzentren. Version `4.6`: Zeitraffer im Einzelspiel. Version `4.7`: Entscheidungs-Karten. Version `4.8`: Rechenzentrums-Preis. Version `4.9`: Megaprojekte. Version `5.0`: Konkurrent. Version `5.1`: Leben im Rechenzentrum. Version `5.2`: Übernahme des Rivalen. Version `5.3`: ARM-Server, Speicher-Arrays, 100-Gbit-Netz. Version `5.4`: Banken und Wetter-Simulationen. Version `5.5`: Kundenbewertungen. Version `5.6`: Jahreszeiten. Version `5.7`: Abzeichen. Version `5.8`: Rechenzentren teilen. Version `5.9`: mehr Szenarien, Karten und Anstürme. Version `6.0`: mehr Geschichten, Herausforderungen und Megaprojekte. Version `6.1`: mehr Teile, Abzeichen und Texte. Version 6.2 bringt sechs neue Arten von Tagesaufträgen, acht Anstürme und acht Entscheidungskarten. Version 6.3 bringt fünf Szenarien, fünf Geschichten und zehn Herausforderungen. Version 6.4 bringt zehn Abzeichen, zwei Megaprojekte und sechs Teile. Version 6.5 bringt acht Entscheidungskarten, sieben Anstürme und drei Arten von Tagesaufträgen. Version 6.6 bringt fünf Szenarien, fünf Geschichten und zehn Herausforderungen. Version 6.7 bringt zwei Standorte, zehn Abzeichen und zwei Megaprojekte. Version 6.8 bringt acht Entscheidungskarten, fünf Anstürme, zwei Arten von Tagesaufträgen und fünf Geschichten. Version 6.9 bringt fünf Szenarien, zehn Herausforderungen und zehn Abzeichen. Version 7.0 bringt die Standorte Arktis und Tropen und zwei Megaprojekte. Version 7.1 bringt Filter in Shop, Herausforderungen und Szenarien und die Einstellung «Nur wichtige Meldungen». Version 7.2 bringt sechs Entscheidungskarten, fünf Anstürme und fünf Geschichten. Version 7.3 bringt fünf Szenarien, zehn Herausforderungen, acht Abzeichen und zwei Megaprojekte. Version 7.4 bringt angeheftete Herausforderungen, eine Geschichten-Übersicht und Fristen im Kalender. Version 7.5 ist eine Qualitätsrunde: Handy-Ansicht, Fehlerkorrekturen aus einer Code-Prüfung und nachgestellte Szenarien. Version 7.6 bringt einen ruhigen Start im Endlos-Modus. Version 7.7 prüft erstmals alle Szenarien mit dem Bot und macht GPU-Vermietung lohnend. Version 7.8 zeigt deutlich weniger Meldungen. Version 7.9 macht den Einstieg leichter: «Erste Schritte», ein ruhigeres Lexikon und ein vollständiges Handy-Tutorial. Version 8.0 macht Quantencomputer und Trainingsaufträge lohnend. Version `8.1` bringt das Nachbauen geteilter Rechenzentren als Spielwiese.
-- **Bilder in Tokis eigenen Formaten:** Titelbild 4:3 (so schneidet Toki die Spielkarten zu), Banner 2:1 für die Startseite und Screenshots in 16:9 – damit schneidet Toki nichts Wichtiges ab.
-- **Vier Screenshots statt fünf, ohne das Handybild:** Toki zeigt höchstens vier und alle in 16:9, das schmale Handyformat wäre an den Rändern beschnitten worden.
-- **Das Banner liegt in `store/` und nicht im Build:** `toki.json` kennt kein Feld dafür, es wird auf Toki von Hand hochgeladen und soll den Upload nicht unnötig vergrössern.

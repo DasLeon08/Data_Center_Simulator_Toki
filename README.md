@@ -4,84 +4,28 @@ Koop-Tycoon in 2D-Pixelgrafik (Ansicht von oben) für [Toki](https://playtoki.ap
 gemeinsam ein Rechenzentrum. Server werden aus Einzelteilen zusammengebaut, ins Rack geschoben, von Hand
 verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop rechnet ein kleiner Node-Server.
 
-Ab Version 2.0 ist das Spiel in Pixelgrafik; die 3D-Fassung (Version 1.3) liegt auf dem Branch `legacy`.
-Ab Version 2.1 kann ein Server mehrere Aufträge mit demselben Dienst bedienen; sie teilen sich CPU-Kerne, RAM und
-Speicher. Ältere Spielstände werden beim Laden automatisch umgewandelt.
-Ab Version 2.2 gibt es spät in der Karriere Wartungsroboter, die defekte Disks, Netzteile und Lüfter selbst tauschen,
-und einen zweiten Standort in einer anderen Stadt, verbunden über gemietete Glasfaser (mit georedundanten Aufträgen).
-Ab Version 2.3 trainiert man auf GPU-Servern eine eigene KI, lässt sie auf beliebig vielen Inferenz-Servern in mehreren
-Instanzen für zahlende Nutzer laufen und bekommt ab Version 2 eine Assistentin im Betrieb dazu. Wer das Spiel schliesst,
-verdient offline 10 % der Einnahmen (höchstens 8 Stunden), abzüglich einer Rechnung des Wartungsdienstes.
-Ab Version 2.4 unterscheiden sich Teile in ihrer Zuverlässigkeit, Grafikkarten können ausfallen, und Server lassen sich
-als Bauplan speichern und mit einem Klick (samt automatischer Einrichtung) nachbauen.
-Ab Version 2.5 gibt es Jahreszeiten und Hitzewellen, Stromtarife mit einem Energiemanager, Solardächer, Batterien,
-Abwärme-Verkauf und eine Statistik-Seite mit Verlaufsdiagrammen.
-Ab Version 2.6 gibt es angekündigte Kunden-Ereignisse (z. B. Black Friday), Ausschreibungen für mehrere Server, eine
-GPU-Cloud mit Trainingsaufträgen von Kunden sowie Ransomware und Einbrecher – jeweils mit automatischem Schutz zum Erforschen.
-Ab Version 2.7 lässt sich ein ganzes Rack mit KI-Servern füllen (acht Grafikkarten pro Server, Steckerleisten bis 30 kW,
-Flüssigkühlung pro Rack), und es gibt Herausforderungen mit Prämien für Endlos und die späte Karriere.
-Ab Version 2.8 gibt es E-Mail- und Streaming-Kunden, eine regelmässige Hardware-Messe mit Rabatten und einen
-Gebrauchtmarkt, der für alte Teile mehr zahlt als der Sofortverkauf.
-Ab Version 2.9 gibt es am Ende der Karriere den KI-Campus: ein drittes Gebäude nur für KI, mit eingebauter
-Flüssigkühlung, grossen Steckerleisten und eigener Stromleitung.
-Ab Version 3.0 gibt es jeden Spieltag drei kleine Aufträge mit Belohnung und einen Spotmarkt, der freie
-Rechenleistung automatisch vermietet.
-Ab Version 3.1 gibt es Quantenrechner: abkühlen, Aufträge von Forschungsinstituten annehmen, auf ruhigen Strom achten.
-Ab Version 3.2 gibt es ein Büro mit Team (Technikerin, Verkäufer, Einkäuferin, Forscher) und eine Kaffeemaschine.
-Ab Version 3.3 gibt es die Standorte Nord (kalt, günstiger Strom) und Süd (sonnig, heiss), jeder mit eigener Glasfaser.
-Ab Version 3.4 gibt es Stammkunden mit Geschichten und eine eigene Firma (Name, Farbe, Logo, Deko, Ruf-Titel).
-Ab Version 3.5 gibt es Anteile an Windpark und Wasserkraftwerk, eine CO2-Bilanz und Ökostrom-Kunden.
-Ab Version 3.6 gibt es ein Unterwasser-Rechenzentrum im See: gratis gekühlt, gewartet nur von Robotern.
-Ab Version 3.7 gibt es automatische Zuweisung, Filter und Sortieren im Tablet und Sammel-Aktionen für mehrere Server.
-Ab Version 3.8 gibt es zwei neue Grafikkarten-Generationen, sparsame Inferenz-Karten, eine GPU-Brücke für Trainings-Racks und KI Version 6.
-Ab Version 3.9 gibt es die Standorte Stadt, Bunker, Island und Wüste, jeder mit eigener Stärke.
-Ab Version 4.0 gibt es eine Karte aller Standorte (Taste M), von der aus man sofort überallhin reist.
-Ab Version 4.1 gibt es ein Lexikon im Tablet, Hinweise bei neuen Freischaltungen und einen Meldungs-Verlauf.
-Ab Version 4.2 hält ein automatischer Nachschub die Ersatzteile im Lager auf dem gewünschten Stand.
-Ab Version 4.3 gibt es einen Sandkasten (alles frei, 100 Mio.) und fünf Szenarien mit Ziel und Frist im Hauptmenü.
-Ab Version 4.4 sind Karriere, Schwierigkeiten und Szenarien nach Bot-Messungen nachjustiert; Norden und Island liefern Ökostrom.
-Ab Version 4.5 läuft das Spiel auch mit grossen Rechenzentren auf langsamen Handys flüssig (eigenes Bild pro Standort, Tablet ändert nur Geändertes).
-Ab Version 4.6 gibt es im Einzelspiel einen Zeitraffer (2×/3×, Taste T), der bei Gefahr selbst abschaltet.
-Ab Version 4.7 erscheinen ab und zu Entscheidungs-Karten (Kampagne, Wette, Startup, Spartarif …), die ohne Antwort folgenlos verfallen.
-Ab Version 4.8 bewertet am Ende jeder Saison eine Jury Verfügbarkeit, Effizienz, Grünstrom und Ordnung – mit Medaillen, Pokalen und dem «RZ des Jahres».
-Ab Version 4.9 gibt es im Spätspiel vier Megaprojekte (Unterseekabel, Fusionsreaktor, Satellit, Supercomputer) in je drei Etappen.
-Ab Version 5.0 wächst ein Konkurrent mit: Marktführer bekommen bessere Angebote, nach seinen Ausfällen wechseln Kunden zu dir.
-Ab Version 5.1 leben eine Katze, ein Hausmeister und Besuchergruppen im Hauptsitz, und Fenster zeigen die Tageszeit.
-Ab Version 5.2 lässt sich der Rivale übernehmen, wenn man 50 % mehr einnimmt; seine Kunden zahlen danach mit, und ein neuer Rivale kommt.
-Ab Version 5.3 gibt es ARM-Server (viele sparsame Kerne), Speicher-Arrays mit 60 Schächten und ein 100-Gbit-Netz.
-Ab Version 5.4 gibt es Banken (strenge SLA, mit Sicherheits-Abo) und Wetter-Simulationen (viele Kerne, kurze Aufträge) als neue Kunden.
-Ab Version 5.5 bewerten Kunden am Vertragsende mit Sternen; der Schnitt steht im Tablet.
-Ab Version 5.6 schmückt sich das Rechenzentrum je nach Jahreszeit, mit Weihnachtsgeschäft und Sommer-Sportturnier als saisonalen Anstürmen.
-Ab Version 5.7 gibt es 15 Abzeichen für die neuen Spielteile, gesammelt über alle Spielstände.
-Ab Version 5.8 lassen sich Rechenzentren auf Toki teilen und in der Galerie besuchen.
-Ab Version 5.9 gibt es zehn Szenarien, 18 Entscheidungs-Karten und zehn Kunden-Anstürme.
-Ab Version 6.0 gibt es zehn Kunden-Geschichten, 30 Herausforderungen und sechs Megaprojekte.
-Ab Version 6.1 gibt es 12 weitere Hardware-Teile, 25 Abzeichen und mehr Abwechslung bei Kunden, Konkurrenz und Bewertungen.
-Ab Version 6.2 gibt es 15 Arten von Tagesaufträgen, 18 Anstürme (jeder Dienst hat einen) und 26 Entscheidungskarten.
-Ab Version 6.3 gibt es 15 Szenarien, 15 Kunden-Geschichten und 40 Herausforderungen.
-Ab Version 6.4 gibt es 35 Abzeichen, acht Megaprojekte (neu: Offshore-Windpark und Funkturm) und 86 Hardware-Teile.
-Ab Version 6.5 gibt es 34 Entscheidungskarten, 25 Anstürme und 18 Arten von Tagesaufträgen.
-Ab Version 6.6 gibt es 20 Szenarien, 20 Kunden-Geschichten und 50 Herausforderungen.
-Ab Version 6.7 gibt es elf Standorte (neu: Hafen und Bergstation), 45 Abzeichen und zehn Megaprojekte.
-Ab Version 6.8 gibt es 42 Entscheidungskarten, 30 Anstürme, 20 Arten von Tagesaufträgen und 25 Kunden-Geschichten.
-Ab Version 6.9 gibt es 25 Szenarien, 60 Herausforderungen und 55 Abzeichen.
-Ab Version 7.0 gibt es 13 Standorte (neu: Arktis und Tropen), zwölf Megaprojekte und 57 Abzeichen.
-Ab Version 7.1 gibt es Filter im Shop, bei den Herausforderungen und den Szenarien sowie die Einstellung «Nur wichtige Meldungen».
-Ab Version 7.2 gibt es 48 Entscheidungskarten, 35 Anstürme und 30 Kunden-Geschichten.
-Ab Version 7.3 gibt es 30 Szenarien, 70 Herausforderungen, 65 Abzeichen und 14 Megaprojekte.
-Ab Version 7.4 lassen sich Herausforderungen anheften, und der Kalender zeigt Fristen.
-Version 7.5 ist eine Qualitätsrunde: aufgeräumte Handy-Ansicht, sieben Fehlerkorrekturen und drei nachgestellte Szenarien.
-Ab Version 7.6 startet der Endlos-Modus ruhig: die Nebensysteme kommen nach und nach dazu (abschaltbar mit «Alles sofort»).
-Ab Version 7.7 zahlt die GPU-Vermietung so gut wie andere Dienste, und alle Szenarien sind mit dem Test-Bot geprüft.
-Ab Version 7.8 springen deutlich weniger Meldungen auf; Routine geht ins Protokoll.
-Ab Version 7.9 zeigt ein neues Endlos-Spiel «Erste Schritte», und das Lexikon wächst mit dem Spiel.
-Ab Version 8.0 lohnen sich Quantencomputer (auch ein zweiter) und Trainingsaufträge von Kunden.
-Ab Version 8.1 lässt sich ein besuchtes Rechenzentrum als eigene Spielwiese nachbauen und wieder teilen.
-
-- **Modi:** Tutorial, Karriere (16 Stufen), Endlos
+- **Spielen:** https://data-center-simualtor.playtoki.app
+- **Spielarten:** Tutorial, Karriere (16 Stufen), Endlos (mit ruhigem Start), Sandkasten, 30 Szenarien mit Ziel und Frist
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
 - **Geräte:** PC (Tastatur und Maus) und Handy im Querformat (Joystick, Antippen, grosse Knöpfe)
-- **Entscheide,** die der Auftrag offen liess, stehen in [DECISIONS.md](DECISIONS.md)
+- **Versionen:** [CHANGELOG.md](CHANGELOG.md) · **Entscheide,** die der Auftrag offen liess: [DECISIONS.md](DECISIONS.md)
+
+## Was drin ist
+
+| Bereich | Inhalt |
+| --- | --- |
+| Hardware | 86 Teile (Gehäuse, Boards, x86- und ARM-Prozessoren, RAM, Disks, Netzteile, Netzkarten, Grafikkarten, Switches), RAID, Betriebssysteme, Selbsttest, Baupläne |
+| Betrieb | Strom und USV, Raum- und Flüssigkühlung, Netzwerk mit Switches und Uplink, Störungen mit Vorwarnung, Wartungsroboter, automatischer Ersatzteil-Nachschub |
+| Kunden | 10 Dienste mit SLA (Web, Datenbank, Speicher, Backup, Spiele, Mail, Streaming, GPU, Bank, Wetter), Bewertungen, 30 Kunden-Geschichten, 35 Anstürme, Ausschreibungen, Tagesaufträge, Spotmarkt |
+| Standorte | 13 Standorte mit eigenem Klima und Glasfaser, KI-Campus, Unterwasser-Rechenzentrum, Karte mit Schnellreise |
+| KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
+| Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
+| Spätspiel | Büro mit Team, 14 Megaprojekte, Konkurrent mit Übernahme, Rechenzentrums-Preis, 48 Entscheidungskarten |
+| Belohnungen | 30 Toki-Erfolge, 70 Herausforderungen, 66 Abzeichen, drei Bestenlisten |
+| Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
+
+Neues kommt nach und nach: Die Karriere schaltet es Stufe für Stufe frei, der Endlos-Modus nach der Grösse des
+Rechenzentrums. Routine landet im Protokoll statt als Meldung.
 
 ## Schnellstart
 
@@ -137,7 +81,7 @@ Alles läuft über Umgebungsvariablen, nichts ist fest eingetragen. Lokal liest 
 | --- | --- | --- |
 | `VITE_SERVER_URL` | Client, **beim Bauen** | Adresse des Koop-Servers, z. B. `wss://dein-dienst.onrender.com`. Leer = reine Solo-Version. |
 | `PORT` | Server | Port des Servers (Standard 8787). Render setzt ihn selbst. |
-| `ALLOWED_ORIGINS` | Server | Seiten, die sich verbinden dürfen, mit Komma getrennt, z. B. `https://data-center-simulator.playtoki.app`. Leer = nur `localhost`. `*` = alle. |
+| `ALLOWED_ORIGINS` | Server | Seiten, die sich verbinden dürfen, mit Komma getrennt, z. B. `https://data-center-simualtor.playtoki.app`. Leer = nur `localhost`. `*` = alle. |
 | `TOKI_KEY` | Upload-Skript | Upload-Schlüssel von Toki. Nur in der Shell setzen, nie in eine Datei schreiben. |
 
 ## Koop-Server auf Render einrichten
@@ -214,14 +158,15 @@ Von Hand mit einem Schlüssel geht es auch:
    TOKI_KEY="toki_…" node toki-upload.mjs .
    ```
 
-Das Skript liest `toki.json` im Wurzelordner und lädt den Ordner `client/dist` hoch (10 Dateien, knapp 2 MB;
+Das Skript liest `toki.json` im Wurzelordner und lädt den Ordner `client/dist` hoch (10 Dateien, gut 2 MB;
 Toki erlaubt 100 MB und 3000 Dateien). Danach die Spielseite auf Toki öffnen und prüfen, ob es läuft.
 `toki-upload.mjs` steht in `.gitignore`.
 
 Für Koop liest der Workflow die Server-Adresse aus der Repository-Variable `VITE_SERVER_URL` (siehe
 «Koop-Server auf Render einrichten», Schritt 5). Ohne sie entsteht die reine Solo-Version.
 
-Für eine neue Version: `version` (und `notes`) in `toki.json` anpassen, bauen, hochladen.
+Für eine neue Version: `version`, `update_title` und `notes` in `toki.json` anpassen, einen Eintrag in
+[CHANGELOG.md](CHANGELOG.md) schreiben und auf `main` pushen – den Rest macht der Workflow.
 
 ## Steuerung
 
@@ -237,6 +182,7 @@ Für eine neue Version: `version` (und `notes`) in `toki.json` anpassen, bauen, 
 | Mitspielern etwas zeigen | G (zeigt auf den Mauszeiger) | Knopf mit Fadenkreuz |
 | Tablet (Aufträge, Übersicht, Forschung, Ausbau) | Tab | Knopf mit Tablet |
 | Karte aller Standorte (Schnellreise) | M | Knopf mit Karte |
+| Zeitraffer 2× / 3× (nur solo) | T | Knopf unten rechts |
 | Eine Tablet-Seite direkt öffnen | 1 – 9 für die ersten neun Seiten (oder die Werkzeugknöpfe oben rechts) | im Tablet antippen |
 | Zurück, Pause, Einstellungen, Koop | Esc | Pause-Knopf |
 
@@ -277,11 +223,17 @@ Rekorde. Im Tutorial und ausserhalb von Toki wird nichts gemeldet.
 
 ## Tests
 
-`npm test` führt gut 100 Tests aus:
+`npm test` führt rund 360 Tests in gut 60 Dateien aus (`npm run check` dazu Typprüfung und beide Builds):
 
-- Simulation: Kompatibilität, RAID, Strom, USV, Temperatur, Netzwerk, SLA, Geld, Störungen, Speicherformat
-- Karriere: ein automatischer Spieler spielt alle 16 Stufen durch und bewacht das Tempo
+- Simulation: Kompatibilität, RAID, Strom, USV, Temperatur, Netzwerk, SLA, Geld, Störungen, Standorte, Energie, KI,
+  Quantencomputer, Sicherheit, Megaprojekte, Konkurrent, ruhiger Start
+- Inhalte: Szenarien, Geschichten, Herausforderungen, Karten, Anstürme und Tagesaufträge haben gültige Daten und
+  Texte in beiden Sprachen
+- Balancing: Bezahlung der Dienste, Auslastung von Quantencomputern und Trainingsservern
+- Karriere: ein automatischer Spieler (`shared/test/bot.ts`) spielt alle 16 Stufen durch und bewacht das Tempo
   (`BOT_DIFF=3 BOT_SEED=27 npx vitest run shared/test/career.test.ts --silent=false` zeigt den Verlauf)
+- Spielstand: Umwandlung alter Stände, Prüfung kaputter Stände
+- Teilen und Nachbauen: fremde Daten werden streng geprüft, ein Nachbau läuft ohne Alarm
 - Server: Räume, Beitritt, Konflikte, Verbindungsabbruch, Wiederherstellung nach Neustart
 - Bestenlisten: was wann an Toki gemeldet wird
 - Projekt: `toki.json` gegen Tokis Regeln, Achievements, Bestenlisten, vollständige Übersetzungen

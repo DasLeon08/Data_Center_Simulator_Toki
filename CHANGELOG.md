@@ -1,0 +1,113 @@
+# Versionen
+
+Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
+[DECISIONS.md](DECISIONS.md).
+
+Heute: Spielstand-Format 32, Koop-Protokoll 52. Ältere Spielstände werden beim Laden automatisch
+umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
+
+## 8
+
+- **8.1.1:** Das Abzeichen «Quantenlabor» verlangt zwei statt drei Quantencomputer (mehr als zwei lassen sich nicht
+  aufstellen, es war also nie zu holen). Die Texte zum Nachbauen sagen wie das Menü «Sandkasten». README und
+  DECISIONS.md sind nach Themen neu gegliedert, der Versionsverlauf steht hier.
+- **8.1:** Ein besuchtes Rechenzentrum lässt sich als eigener Sandkasten nachbauen und wieder teilen; Toki zeigt
+  den Nachbau mit Verweis auf das Original. Neues Abzeichen «Weitergebaut».
+- **8.0:** Quantencomputer (auch ein zweiter) und Trainingsaufträge von Kunden lohnen sich; wartende Aufträge
+  stehen als ruhige Zeile im HUD statt als Meldung.
+
+## 7
+
+- **7.9:** Leichterer Einstieg: «Erste Schritte» im Endlos-Modus, ein Lexikon, das mit dem Spiel wächst, und ein
+  vollständiges Handy-Tutorial.
+- **7.8:** Deutlich weniger Meldungen; Routine geht ins Protokoll, gleiche Meldungen werden gebündelt.
+- **7.7:** Der Test-Bot spielt mit Grafikkarten, Ökostrom, Fernstandorten und KI; alle Szenarien sind geprüft,
+  die GPU-Vermietung zahlt so gut wie andere Dienste.
+- **7.6:** Ruhiger Start im Endlos-Modus: die Nebensysteme kommen nach und nach dazu (abschaltbar mit «Alles sofort»).
+- **7.5:** Qualitätsrunde: aufgeräumte Handy-Ansicht, sieben Fehlerkorrekturen aus einer Code-Prüfung, drei
+  nachgestellte Szenarien.
+- **7.4:** Herausforderungen anheften, Geschichten-Übersicht, Fristen im Kalender, sortierte Megaprojekte.
+- **7.3:** 30 Szenarien, 70 Herausforderungen, 65 Abzeichen, 14 Megaprojekte.
+- **7.2:** 48 Entscheidungskarten, 35 Anstürme, 30 Kunden-Geschichten.
+- **7.1:** Filter im Shop, bei den Herausforderungen und den Szenarien; Einstellung «Nur wichtige Meldungen».
+- **7.0:** 13 Standorte (neu: Arktis und Tropen), 12 Megaprojekte, 57 Abzeichen.
+
+## 6
+
+- **6.9:** 25 Szenarien, 60 Herausforderungen, 55 Abzeichen.
+- **6.8:** 42 Entscheidungskarten, 30 Anstürme, 20 Arten von Tagesaufträgen, 25 Kunden-Geschichten.
+- **6.7:** 11 Standorte (neu: Hafen und Bergstation), 45 Abzeichen, 10 Megaprojekte.
+- **6.6:** 20 Szenarien, 20 Kunden-Geschichten, 50 Herausforderungen.
+- **6.5:** 34 Entscheidungskarten, 25 Anstürme, 18 Arten von Tagesaufträgen, mehr Texte.
+- **6.4:** 35 Abzeichen, 8 Megaprojekte (neu: Offshore-Windpark und Funkturm), 86 Hardware-Teile.
+- **6.3:** 15 Szenarien, 15 Kunden-Geschichten, 40 Herausforderungen.
+- **6.2:** 15 Arten von Tagesaufträgen, 18 Anstürme (jeder Dienst hat einen), 26 Entscheidungskarten.
+- **6.1:** 12 weitere Hardware-Teile, 25 Abzeichen, mehr Abwechslung bei Kunden, Konkurrenz und Bewertungen.
+- **6.0:** 10 Kunden-Geschichten, 30 Herausforderungen, 6 Megaprojekte.
+
+## 5
+
+- **5.9:** 10 Szenarien, 18 Entscheidungskarten, 10 Anstürme.
+- **5.8:** Rechenzentren auf Toki teilen und in der Galerie besuchen.
+- **5.7:** 15 Abzeichen, gesammelt über alle Spielstände.
+- **5.6:** Jahreszeiten-Deko, Weihnachtsgeschäft und Sommer-Sportturnier als saisonale Anstürme.
+- **5.5:** Kunden bewerten am Vertragsende mit Sternen.
+- **5.4:** Banken (strenge SLA, mit Sicherheits-Abo) und Wetter-Simulationen als neue Kunden.
+- **5.3:** ARM-Server, Speicher-Arrays mit 60 Schächten, 100-Gbit-Netz.
+- **5.2:** Den Rivalen übernehmen, wenn man 50 % mehr einnimmt; danach kommt ein neuer.
+- **5.1:** Katze, Hausmeister und Besuchergruppen im Hauptsitz; Fenster zeigen die Tageszeit.
+- **5.0:** Ein Konkurrent wächst mit; der Marktführer bekommt bessere Angebote.
+
+## 4
+
+- **4.9:** Vier Megaprojekte in je drei Etappen (Unterseekabel, Fusionsreaktor, Satellit, Supercomputer).
+- **4.8:** Rechenzentrums-Preis: eine Jury bewertet jede Saison, mit Medaillen und dem «RZ des Jahres».
+- **4.7:** Entscheidungs-Karten, die ohne Antwort folgenlos verfallen.
+- **4.6:** Zeitraffer 2× und 3× im Einzelspiel (Taste T), der bei Gefahr selbst abschaltet.
+- **4.5:** Flüssig auch mit grossen Rechenzentren auf langsamen Handys.
+- **4.4:** Balancing-Runde nach Bot-Messungen; Norden und Island liefern Ökostrom.
+- **4.3:** Sandkasten (alles frei, 100 Mio.) und fünf Szenarien mit Ziel und Frist.
+- **4.2:** Automatischer Ersatzteil-Nachschub. Spielstand-Format 21, Koop-Protokoll 22.
+- **4.1:** Lexikon im Tablet, Hinweise bei neuen Freischaltungen, Meldungs-Verlauf.
+- **4.0:** Karte aller Standorte mit Schnellreise (Taste M). Koop-Protokoll 21.
+
+## 3
+
+- **3.9:** Standorte Stadt, Bunker, Island und Wüste; Zielwahl beim Fahren. Spielstand-Format 20, Koop-Protokoll 20.
+- **3.8:** Zwei neue Grafikkarten-Generationen, Inferenz-Karten, GPU-Brücke, KI Version 6. Format 19.
+- **3.7:** Automatische Zuweisung, Filter und Sortieren im Tablet, Sammel-Aktionen. Format 18.
+- **3.6:** Unterwasser-Rechenzentrum im See, gewartet nur von Robotern. Format 17.
+- **3.5:** Anteile an Windpark und Wasserkraftwerk, CO2-Bilanz, Ökostrom-Kunden. Format 16.
+- **3.4:** Stammkunden mit Geschichten; eigene Firma mit Name, Farbe, Logo, Deko und Ruf-Titel. Format 15.
+- **3.3:** Standorte Nord und Süd mit eigenem Klima und eigener Glasfaser. Format 14.
+- **3.2:** Büro mit Team und Kaffeemaschine. Format 13.
+- **3.1:** Quantenrechner. Format 12.
+- **3.0:** Drei Tagesaufträge pro Spieltag und ein Spotmarkt; Prämien zählen nicht mehr als Betriebsgewinn. Format 11.
+
+(Bis 3.9 stiegen Spielstand-Format und Koop-Protokoll gemeinsam.)
+
+## 2
+
+- **2.9:** KI-Campus als drittes Gebäude nur für KI. Format 10.
+- **2.8:** E-Mail-Hosting und Video-Streaming, Hardware-Messe, Gebrauchtmarkt. Format 9.
+- **2.7:** Volle KI-Racks (8-GPU-Server, grosse Steckerleisten, Flüssigkühlung, grössere USV), Herausforderungen. Format 8.
+- **2.6.2:** DDoS ab Stufe 9 und Stromausfall auf Stufe 8 kommen sicher; Drosseln schützt das SLA; Filtern schon in
+  der Vorwarnung.
+- **2.6.1:** DDoS- und Stromausfall-Ziele lassen sich zuverlässig erreichen.
+- **2.6:** Kunden-Ereignisse, Ausschreibungen, GPU-Cloud mit Trainingsaufträgen, Ransomware, Einbrecher und
+  Sicherheitstechnik. Format 7.
+- **2.5:** Jahreszeiten, Hitzewellen, Stromtarife mit Energiemanager, Solar, Batterie, Abwärme, Grün-Label,
+  Statistik-Seite. Format 6.
+- **2.4:** Zuverlässigkeit der Teile, GPU-Ausfälle, Baupläne, kompakte Tablet-Reiter. Format 5.
+- **2.3:** Eigene KI (Grafikkarten, Training, Inferenz, Assistentin) und Offline-Einnahmen mit Wartungsrechnung. Format 4.
+- **2.2:** Wartungsroboter und ein zweiter Standort mit Glasfaser und georedundanten Aufträgen. Format 3.
+- **2.1:** Mehrere Aufträge pro Server (sie teilen sich Kerne, RAM und Speicher). Format 2.
+- **2.0:** Das ganze Spiel in 2D-Pixelgrafik mit grosser Rack-Ansicht; Spielregeln, Server und Spielstände bleiben
+  gleich. Die 3D-Fassung liegt auf dem Branch `legacy`.
+
+## 1
+
+- **1.3:** Bestenlisten.
+- **1.2:** Detailliertere 3D-Modelle und klar getrennte Qualitätsstufen.
+- **1.1:** Neues Aussehen der Oberfläche und der Räume.
+- **1.0:** Erste öffentliche Fassung (3D).
