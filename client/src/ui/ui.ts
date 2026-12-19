@@ -126,7 +126,9 @@ export class UI {
     if (!show) return;
     const el = h('div', { class: 'toast ' + lvl }, text);
     this.toasts.appendChild(el);
-    while (this.toasts.children.length > 5) this.toasts.firstChild!.remove();
+    // On a small screen at most three at once, so they do not cover the game.
+    const max = document.documentElement.classList.contains('compact') ? 3 : 5;
+    while (this.toasts.children.length > max) this.toasts.firstChild!.remove();
     setTimeout(() => el.classList.add('out'), lvl === 'bad' || lvl === 'warn' ? 6500 : 4200);
     setTimeout(() => el.remove(), lvl === 'bad' || lvl === 'warn' ? 7000 : 4700);
   }

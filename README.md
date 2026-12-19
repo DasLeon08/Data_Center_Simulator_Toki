@@ -70,6 +70,7 @@ Ab Version 7.1 gibt es Filter im Shop, bei den Herausforderungen und den Szenari
 Ab Version 7.2 gibt es 48 Entscheidungskarten, 35 Anstürme und 30 Kunden-Geschichten.
 Ab Version 7.3 gibt es 30 Szenarien, 70 Herausforderungen, 65 Abzeichen und 14 Megaprojekte.
 Ab Version 7.4 lassen sich Herausforderungen anheften, und der Kalender zeigt Fristen.
+Version 7.5 ist eine Qualitätsrunde: aufgeräumte Handy-Ansicht, sieben Fehlerkorrekturen und drei nachgestellte Szenarien.
 
 - **Modi:** Tutorial, Karriere (16 Stufen), Endlos
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)

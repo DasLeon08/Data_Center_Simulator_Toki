@@ -9,7 +9,7 @@ import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, can
 import { MEGA_BY_ID, MEGA_STAGES, SUPER_TRAIN, megaOpen, megaPay, megaRes, megaStage, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
 import { DONATE_JOBS, DONATE_TIME, LOYALTY_PAY, LOYALTY_TIME, PLEDGE_KWH, PLEDGE_TIME, RCONF_RES, RCONF_TIME, TOUR_JOBS, TOUR_TIME, BONUS_MUL, BONUS_TIME, CYCLING_PAY, CYCLING_TIME, MENTOR_JOBS, MENTOR_TIME, TRIP_RES, TRIP_TIME, WEATHER_KWH, WEATHER_TIME, APPRENTICE_JOBS, APPRENTICE_TIME, AUDIT_KWH, AUDIT_TIME, CERT_PAY, CERT_TIME, EXPO_PAY, EXPO_TIME, OPEN_RES, OPEN_TIME, PATENT_REP, COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
-import { STORIES, STORY_BY_ID, chapterReady, storyBusy, storyOpen } from './stories';
+import { STORIES, STORY_BY_ID, chapterReady, storyOpen } from './stories';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
@@ -653,6 +653,8 @@ export class Sim {
         const d = s.decision;
         if (!d || d.id !== cmd.id) return 'gone';
         if (cmd.opt !== 0) { s.decision = null; this.toast('t.decNo', 'info', { k: d.k }); return; }
+        // The solar subsidy is for one level: bought by hand meanwhile, the card has run out.
+        if (d.k === 'solar' && d.n !== undefined && s.power.hq.solar + 1 !== d.n) { s.decision = null; return 'gone'; }
         if (d.cost > s.money) return 'no_money';
         s.decision = null;
         // Option A costs its price up front (an investment: it stays out of the daily profit).
@@ -2952,11 +2954,15 @@ export class Sim {
   private stepStories() {
     const s = this.s;
     if (s.mode === 'tutorial') return;
-    let running = STORIES.filter((d) => storyBusy(s, d.id)).length;
+    // Stories with an offer or a contract out, found in one pass (this runs every step).
+    const busy = new Set<string>();
+    for (const o of Object.values(s.offers)) if (o.story) busy.add(o.story);
+    for (const c of Object.values(s.contracts)) if (c.story) busy.add(c.story);
+    let running = STORIES.filter((d) => busy.has(d.id)).length;
     for (const d of STORIES) {
       if (!storyOpen(s, d)) continue;
       const st = (s.stories[d.id] ??= { ch: 0, next: s.time + 30 + STORIES.indexOf(d) * 90, done: false });
-      if (st.done || s.time < st.next || storyBusy(s, d.id)) continue;
+      if (st.done || s.time < st.next || busy.has(d.id)) continue;
       // At most two stories at a time; a new one waits for a free place.
       if (st.ch === 0 && running >= C.STORIES_AT_ONCE) continue;
       if (!chapterReady(s, d, st.ch)) { st.next = s.time + 120; continue; }

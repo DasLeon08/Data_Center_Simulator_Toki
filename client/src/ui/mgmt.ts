@@ -27,7 +27,7 @@ export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy'
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
 /** Shop and challenge filters: kept while the game runs, so the tablet opens where it was left. */
-let shopKind: PartKind | '' = '', shopHideLocked = false, chalView: 'open' | 'done' | 'all' = 'open', storyAll = false;
+let shopKind: PartKind | '' = '', shopHideLocked = false, restockOpen = false, chalView: 'open' | 'done' | 'all' = 'open', storyAll = false;
 /** A row of filter buttons (the selected one lit). */
 function chips<T extends string>(id: string, value: T, opts: [T, string][], set: (v: T) => void): HTMLElement {
   return h('div', { class: 'seg', 'data-id': id }, opts.map(([v, label]) => h('button', { class: value === v ? 'on' : '', 'data-id': id + '-' + (v || 'all'), onclick: () => set(v) }, label)));
@@ -510,6 +510,11 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       h('div', { class: 'row spread' }, h('h4', null, t('rs.title')), btn(r.on ? t('ui.on') : t('ui.off'), () => send({ c: 'restock', on: !r.on }), { cls: 'small ' + (r.on ? 'on' : ''), id: 'restock-toggle' })),
       h('span', { class: 'small dim' }, t('rs.help', { n: fmtMoney(C.RESTOCK_RESERVE) })));
     if (!ids.length) { card.appendChild(h('span', { class: 'small dim' }, t('rs.none'))); return card; }
+    // While it is off, the list stays folded: the parts for sale come first.
+    if (!r.on && !restockOpen) {
+      card.appendChild(h('div', { class: 'row right' }, btn(t('rs.set'), () => { restockOpen = true; ui.renderNow(); }, { cls: 'small', id: 'restock-open' })));
+      return card;
+    }
     for (const id of ids) {
       const n = r.min[id] ?? 0;
       card.appendChild(h('div', { class: 'row', 'data-id': 'restock-' + id },

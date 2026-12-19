@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "7.4",
-  "update_title": "Anheften und Fristen",
+  "version": "7.5",
+  "update_title": "Qualitätsrunde",
   "notes": [
-    "Herausforderung anheften: Fortschritt oben rechts",
-    "Alle Kunden-Geschichten auf einen Blick",
-    "Fristen im Kalender"
+    "Aufgeräumte Ansicht auf kleinen Handys",
+    "Tagesauftrag «Ökostrom-Anteil» endlich lösbar, weitere Fehler behoben",
+    "Drei Szenarien nachgestellt"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

@@ -111,6 +111,7 @@ export class Hud {
     const sig = show && d ? d.id + settings.lang + Math.ceil((d.until - s.time) / 15) + (d.cost > s.money) : '';
     if (sig === this.decSig) return;
     this.decSig = sig;
+    this.leftCards.classList.toggle('has-dec', show);
     if (!show || !d) { this.decEl.style.display = 'none'; return; }
     const p = { c: fmtMoney(d.cost), g: fmtMoney(d.gain ?? 0), n: d.n ?? 0, p: d.part ? this.game.partName(d.part) : '' };
     clear(this.decEl);
@@ -409,7 +410,8 @@ export class Hud {
       else if (!c.server && !c.server2) list.push({ text: t('al.unassigned', { c: c.cust, t: s.time < c.grace ? fmtDur(c.grace - s.time) : '0 s' }), lvl: s.time < c.grace ? 'info' : 'bad' });
       else if (c.geo && (!c.server || !c.server2)) list.push({ text: t('al.geoHalf', { c: c.cust, site: t('site.' + (c.server ? 'dc2' : 'hq')) }), lvl: 'warn' });
     }
-    const shown = list.slice(0, 7);
+    // On a small screen three lines, so the cards below stay free.
+    const shown = list.slice(0, document.documentElement.classList.contains('compact') ? 3 : 7);
     const sig = JSON.stringify(shown) + list.length;
     if (sig === this.alertSig) return;
     this.alertSig = sig;

@@ -2423,4 +2423,5 @@ export const en: Record<string, string> = {
   'ev.dl.tender': 'Tender {c}: all servers running',
   'ev.dl.mega': '{k}: stage {n} done',
   'ev.dl.research': 'Research {r} done',
+  'rs.set': 'Set amounts',
 };

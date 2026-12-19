@@ -37,7 +37,7 @@ export function commonSpare(s: SimState): string | null {
 export function commonRam(s: SimState): string | null {
   const n: Record<string, number> = {};
   for (const v of Object.values(s.servers)) if (v.loc.t === 'rack') for (const r of v.ram) n[r] = (n[r] ?? 0) + 1;
-  const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  const best = Object.entries(n).filter(([p]) => PARTS[p]).sort((a, b) => b[1] - a[1])[0];
   return best ? best[0] : null;
 }
 
@@ -149,8 +149,9 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
     const p = (k === 'gpus' ? commonGpu(s) : k === 'nics' ? commonNic(s) : k === 'cases' ? commonCase(s) : commonDisk(s))!, n = k === 'gpus' ? GPU_N : k === 'nics' ? NIC_N : k === 'cases' ? CASE_N : DISK_N;
     d0.part = p; d0.n = n; d0.cost = round(PARTS[p].price * n * PARTS_OFF);
   } else if (k === 'solar') {
-    // A subsidy: the next solar level of the headquarters for half its price.
-    d0.cost = round(SOLAR_LEVELS[s.power.hq.solar + 1].price * 0.5);
+    // A subsidy: the next solar level of the headquarters for half its price (`n`: that level, so a later manual buy makes the card stale).
+    d0.n = s.power.hq.solar + 1;
+    d0.cost = round(SOLAR_LEVELS[d0.n].price * 0.5);
   } else if (k === 'credits') d0.gain = round(Math.max(800, s.rate * 4));
   else if (k === 'bet') d0.gain = round(Math.max(1000, s.rate * 6));
   else if (k === 'startup') d0.gain = d0.cost * 3;

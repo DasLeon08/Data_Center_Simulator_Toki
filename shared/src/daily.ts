@@ -44,13 +44,20 @@ export function dailyProgress(s: SimState, d: Daily, task: DailyTask): { cur: nu
     case 'online': cur = running(s); break;
     case 'serve': cur = serving(s); break;
     case 'rate': cur = Math.floor(s.rate); break;
-    case 'green': cur = Math.round(s.energy?.greenShare ?? 0); break;
+    // Today's share so far: `greenShare` is yesterday's, decided only at midnight.
+    case 'green': cur = greenToday(s); break;
     case 'tb': cur = Math.floor(servedTb(s, Object.values(s.contracts).filter((c) => c.up))); break;
     // A clean day is decided at midnight; until then it shows whether it still holds.
     case 'clean': cur = 0; break;
     default: cur = counter(s, task.k) - task.base;
   }
   return { cur: Math.max(0, Math.min(cur, task.need)), need: task.need, done: cur >= task.need };
+}
+
+/** The share of green power today so far, in percent (the same sum that decides `greenShare` at midnight). */
+export function greenToday(s: SimState): number {
+  const e = s.energy, total = (e?.it ?? 0) + (e?.cool ?? 0);
+  return total > 0.01 ? Math.min(100, Math.round(((e.solarKwh + e.plantKwh) / total) * 100)) : 0;
 }
 
 /** True while a clean-day task can still succeed. */
@@ -72,21 +79,23 @@ export function makeDaily(s: SimState, day: number): Daily {
   if (s.ai.live > 0) pool.push(['ai', Math.round(s.ai.users * 1.15 + 20)]);
   const up = serving(s);
   if (up >= 3) pool.push(['serve', up + 1 + Math.floor(rnd(s) * 2)]);
-  if (s.rate >= 30) pool.push(['rate', Math.round((s.rate * 1.12) / 10) * 10]);
+  if (s.rate >= 30) pool.push(['rate', Math.max(Math.floor(s.rate) + 10, Math.ceil((s.rate * 1.12) / 10) * 10)]);
+  // Only what can end today, before midnight (at midnight the tasks are replaced before anything else happens).
+  const end = (day + 1) * C.DAY;
+  const today = (t: number | null | undefined) => t != null && t > s.time && t < end;
   // A good review needs a contract that ends today.
-  if (Object.values(s.contracts).some((c) => c.up && c.end > s.time && c.end <= s.time + C.DAY)) pool.push(['review', 1]);
+  if (Object.values(s.contracts).some((c) => c.up && today(c.end))) pool.push(['review', 1]);
   if (s.ai.jobs.length > 0) pool.push(['job', 1]);
   if (Object.keys(s.qpus ?? {}).length > 0 && s.quantum.jobs.length > 0) pool.push(['quantum', 1]);
   const green = s.energy?.greenShare ?? 0;
   if (green >= 10 && green < 95) pool.push(['green', Math.min(100, Math.ceil((green + 10) / 5) * 5)]);
-  // Only what can end today: a rush that ends before midnight, a tender due today, a megaproject stage that finishes.
-  const end = (day + 1) * C.DAY;
-  if ((s.events ?? []).some((e) => e.until > s.time && e.until <= end)) pool.push(['rush', 1]);
-  if (Object.values(s.tenders ?? {}).some((tn) => !tn.done && tn.due !== undefined && tn.due > s.time && tn.due <= end)) pool.push(['tender', 1]);
-  if (Object.values(s.mega ?? {}).some((m) => m.until !== null && m.until > s.time && m.until <= end)) pool.push(['mega', 1]);
+  // A rush that ends today, a tender due today, a megaproject stage that finishes today.
+  if ((s.events ?? []).some((e) => today(e.until))) pool.push(['rush', 1]);
+  if (Object.values(s.tenders ?? {}).some((tn) => !tn.done && today(tn.due))) pool.push(['tender', 1]);
+  if (Object.values(s.mega ?? {}).some((m) => today(m.until))) pool.push(['mega', 1]);
   const tb = Math.floor(servedTb(s, Object.values(s.contracts).filter((c) => c.up)));
   if (tb >= 5) pool.push(['tb', Math.ceil((tb * 1.15) / 5) * 5]);
-  if (Object.values(s.contracts).some((c) => c.story && c.up && c.end > s.time && c.end <= end)) pool.push(['chapter', 1]);
+  if (Object.values(s.contracts).some((c) => c.story && c.up && today(c.end))) pool.push(['chapter', 1]);
   const tasks: DailyTask[] = [];
   while (tasks.length < 3 && pool.length) {
     const [k, need] = pool.splice(Math.floor(rnd(s) * pool.length), 1)[0];

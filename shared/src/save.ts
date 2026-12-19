@@ -1,7 +1,7 @@
 // Versioned save games with migrations. A save is plain JSON and lives in each player's localStorage.
 import { C } from './catalog';
 import type { Mode, SimState } from './types';
-import { FIX, ROOMS } from './world';
+import { FIX, ROOMS, SITE_IDS } from './world';
 
 export const SAVE_VERSION = 31;
 
@@ -197,7 +197,9 @@ const migrations: Record<number, Migration> = {
   },
   28: (save) => {
     // A broken save may lack its statistics: validation after the migrations reports it.
-    if (save.state?.stats) { save.state.stats.dayBreaches ??= 0; save.state.stats.goodDays ??= 0; }
+    // The clean days already earned count on (they were the time since the last breach).
+    const s = save.state;
+    if (s?.stats) { s.stats.dayBreaches ??= 0; s.stats.goodDays ??= typeof s.time === 'number' && typeof s.stats.cleanAt === 'number' ? Math.max(0, Math.floor((s.time - s.stats.cleanAt) / C.DAY)) : 0; }
   },
   // Version 30 adds two sites: the harbour and the mountain station.
   29: (save) => addSites(save, ['hafen', 'alpen']),
@@ -238,13 +240,13 @@ export function migrate(raw: unknown): SaveGame {
     if (typeof s[k] !== 'number' || !Number.isFinite(s[k])) throw new SaveError('broken');
   }
   if (!s.infra || !s.stats || !s.ledger || !s.research || !Array.isArray(s.research.done) || !Array.isArray(s.ach) || !s.inv) throw new SaveError('broken');
-  if (!s.power?.hq || !s.power.dc2 || !s.power.nord || !s.power.sued || !s.power.see || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
+  if (!s.power || !SITE_IDS.every((id) => s.power[id]) || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
   if (!s.ai || typeof s.ai !== 'object' || typeof s.ai.ver !== 'number' || !s.ai.nodes) throw new SaveError('broken');
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
   if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.company || !s.stories || !s.plant) throw new SaveError('broken');
   if (!s.energy || typeof s.energy !== 'object' || (s.energy.tariff !== 'fix' && s.energy.tariff !== 'dyn')) throw new SaveError('broken');
   if (!s.hist || !Array.isArray(s.hist.h) || !Array.isArray(s.hist.d)) throw new SaveError('broken');
-  if (!Array.isArray(s.events) || !s.tenders || typeof s.tenders !== 'object' || !s.security?.access) throw new SaveError('broken');
+  if (!Array.isArray(s.events) || !s.tenders || typeof s.tenders !== 'object' || !s.security?.access || !SITE_IDS.every((id) => id in s.security.access)) throw new SaveError('broken');
   if (!['career', 'endless', 'tutorial'].includes(s.mode)) throw new SaveError('broken');
   for (const r of ROOMS) if (!s.rooms[r.id]) throw new SaveError('broken');
   save.meta = {

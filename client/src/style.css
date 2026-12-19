@@ -402,6 +402,8 @@ input[type='range']::-moz-range-thumb { width: 0.8rem; height: 1.4rem; border: 0
 }
 /* ---------- Small screens (dom.ts sets the classes when the interface has little room) ---------- */
 .compact .goals { width: min(18rem, 38vw); }
+/* A decision card waits for nobody: on a small screen the news card waits until it is answered. */
+.compact .left-cards.has-dec .news:not(.dec) { display: none !important; }
 .compact .panel.wide { height: 100%; }
 .compact .panel-body { padding: 0.6rem 0.7rem 0.7rem; }
 .compact .tabs { margin-bottom: 0.6rem; }
