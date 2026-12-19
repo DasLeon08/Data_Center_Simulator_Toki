@@ -10,7 +10,8 @@ export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 
   | 'gpus' | 'disks' | 'energyaudit' | 'patent' | 'opensource' | 'apprentice' | 'expo' | 'certificate'
   | 'nics' | 'teamtrip' | 'mentoring' | 'carbon' | 'bonus' | 'cycling' | 'weatherdata' | 'interview'
   | 'cases' | 'greenpledge' | 'tour' | 'researchconf' | 'donatecompute' | 'loyalty'
-  | 'psus' | 'openday' | 'meetup' | 'workshop' | 'freshair' | 'reference';
+  | 'psus' | 'openday' | 'meetup' | 'workshop' | 'freshair' | 'reference'
+  | 'switches' | 'teamparty' | 'greenaudit' | 'newsletter' | 'maintnight' | 'donatehw';
 
 export interface DecisionDef {
   id: DecisionKind;
@@ -66,6 +67,13 @@ export const commonDisk = (s: SimState) => common(s, 'disks');
 export const commonNic = (s: SimState) => common(s, 'nics');
 export const commonCase = (s: SimState) => common(s, 'cases');
 export const commonPsu = (s: SimState) => common(s, 'psus');
+/** The switch model most often in the racks. */
+export function commonSwitch(s: SimState): string | null {
+  const n: Record<string, number> = {};
+  for (const w of Object.values(s.switches)) n[w.model] = (n[w.model] ?? 0) + 1;
+  const best = Object.entries(n).filter(([p]) => PARTS[p]).sort((a, b) => b[1] - a[1])[0];
+  return best ? best[0] : null;
+}
 
 export const DECISIONS: DecisionDef[] = [
   { id: 'press', cost: 0.5, min: 200 },
@@ -123,6 +131,12 @@ export const DECISIONS: DecisionDef[] = [
   // Cooling with outside air only makes sense when it is not summer.
   { id: 'freshair', cost: 2, min: 600, ok: (s) => s.power.hq.load > 300 && Math.floor(s.time / C.DAY / C.SEASON_DAYS) % 4 !== 1 },
   { id: 'reference', cost: 0, min: 0, ok: (s) => serving(s) >= 10 && s.rep < 95 },
+  { id: 'switches', cost: 0, min: 0, ok: (s) => !!commonSwitch(s) && Object.keys(s.switches).length >= 2 },
+  { id: 'teamparty', cost: 1.5, min: 400, ok: (s) => Object.keys(s.servers).length >= 6 },
+  { id: 'greenaudit', cost: 1, min: 300, ok: (s) => s.power.hq.load > 300 },
+  { id: 'newsletter', cost: 0.5, min: 150, ok: (s) => serving(s) >= 3 },
+  { id: 'maintnight', cost: 0, min: 0, ok: (s) => s.power.hq.load > 300 },
+  { id: 'donatehw', cost: 1, min: 300, ok: (s) => s.rep < 95 && Object.keys(s.servers).length >= 4 },
 ];
 export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 
@@ -155,8 +169,8 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   } else if (k === 'cpus') {
     const p = commonCpu(s)!;
     d0.part = p; d0.n = CPU_N; d0.cost = round(PARTS[p].price * CPU_N * PARTS_OFF);
-  } else if (k === 'gpus' || k === 'disks' || k === 'nics' || k === 'cases' || k === 'psus') {
-    const p = (k === 'gpus' ? commonGpu(s) : k === 'nics' ? commonNic(s) : k === 'cases' ? commonCase(s) : k === 'psus' ? commonPsu(s) : commonDisk(s))!, n = k === 'gpus' ? GPU_N : k === 'nics' ? NIC_N : k === 'cases' ? CASE_N : k === 'psus' ? PSU_N : DISK_N;
+  } else if (k === 'gpus' || k === 'disks' || k === 'nics' || k === 'cases' || k === 'psus' || k === 'switches') {
+    const p = (k === 'gpus' ? commonGpu(s) : k === 'nics' ? commonNic(s) : k === 'cases' ? commonCase(s) : k === 'psus' ? commonPsu(s) : k === 'switches' ? commonSwitch(s) : commonDisk(s))!, n = k === 'gpus' ? GPU_N : k === 'nics' ? NIC_N : k === 'cases' ? CASE_N : k === 'psus' ? PSU_N : k === 'switches' ? SWITCH_N : DISK_N;
     d0.part = p; d0.n = n; d0.cost = round(PARTS[p].price * n * PARTS_OFF);
   } else if (k === 'solar') {
     // A subsidy: the next solar level of the headquarters for half its price (`n`: that level, so a later manual buy makes the card stale).
@@ -224,3 +238,9 @@ export const MEETUP_RES = 1.25, MEETUP_TIME = 480;
 export const WORKSHOP_PAY = 1.05, WORKSHOP_TIME = C.DAY, WORKSHOP_JOBS = 0.9, WORKSHOP_JOBS_TIME = 240;
 export const FRESHAIR_KWH = 0.88, FRESHAIR_TIME = C.DAY;
 export const REF_REP = 2, REF_PAY = 1.03, REF_TIME = C.DAY;
+export const SWITCH_N = 2;
+export const PARTY_JOBS = 1.1, PARTY_TIME = C.DAY;
+export const GAUDIT_REP = 2, GAUDIT_KWH = 0.95, GAUDIT_TIME = C.DAY;
+export const NEWS_PAY = 1.03, NEWS_TIME = C.DAY;
+export const MNIGHT_KWH = 0.85, MNIGHT_KWH_TIME = 720, MNIGHT_JOBS = 0.9, MNIGHT_JOBS_TIME = 180;
+export const DONATEHW_REP = 3;

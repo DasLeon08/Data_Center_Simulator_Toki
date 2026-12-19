@@ -90,6 +90,16 @@ export const CHALLENGES: Challenge[] = [
   { id: 'weather30', need: 30, reward: 400000 },
   { id: 'goodrev1000', need: 1000, reward: 1200000 },
   { id: 'quantum100', need: 100, reward: 1000000 },
+  { id: 'stories40', need: 40, reward: 1500000 },
+  { id: 'decided150', need: 150, reward: 700000 },
+  { id: 'rush100', need: 100, reward: 900000 },
+  { id: 'servers500', need: 500, reward: 1500000 },
+  { id: 'contracts300', need: 300, reward: 1500000 },
+  { id: 'gpu200', need: 200, reward: 700000 },
+  { id: 'money250m', need: 250000000, reward: 4000000 },
+  { id: 'goodrev2000', need: 2000, reward: 2000000 },
+  { id: 'storage20pb', need: 20000, reward: 1200000 },
+  { id: 'quantum200', need: 200, reward: 2000000 },
 ];
 
 /** Weather simulations finished: counted from the reviews (every finished contract leaves one). */
@@ -203,6 +213,16 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
     case 'weather30': cur = weatherDone(s); break;
     case 'goodrev1000': cur = s.stats.goodRev ?? 0; break;
     case 'quantum100': cur = s.stats.qjobs ?? 0; break;
+    case 'stories40': cur = s.stats.stories ?? 0; break;
+    case 'decided150': cur = s.stats.decided ?? 0; break;
+    case 'rush100': cur = s.stats.rushes ?? 0; break;
+    case 'servers500': cur = Object.values(s.servers).filter((v) => v.pw === 'on').length; break;
+    case 'contracts300': cur = serving.length; break;
+    case 'gpu200': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).gpus : 0), 0); break;
+    case 'money250m': cur = Math.floor(s.money); break;
+    case 'goodrev2000': cur = s.stats.goodRev ?? 0; break;
+    case 'storage20pb': cur = Math.floor(servedTb(s, serving)); break;
+    case 'quantum200': cur = s.stats.qjobs ?? 0; break;
   }
   return { cur: Math.max(0, Math.min(cur, ch.need)), need: ch.need, done: cur >= ch.need };
 }

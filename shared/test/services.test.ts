@@ -70,7 +70,7 @@ describe('video streaming', () => {
     expect(req.tb).toBeGreaterThanOrEqual(20);
     expect(traffic).toBeGreaterThan(reqFor('web', 4).traffic);
     const t = setup();
-    const kinds = new Set(Array.from({ length: 60 }, (_, i) => makeEvent(t.s, 'e' + i)?.k));
+    const kinds = new Set(Array.from({ length: 400 }, (_, i) => makeEvent(t.s, 'e' + i)?.k));
     expect(kinds).toContain('final');
   });
 

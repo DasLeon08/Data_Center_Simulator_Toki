@@ -52,17 +52,19 @@ describe('more content (5.9)', () => {
     expect(kinds(2).has('tax')).toBe(false);
   });
 
-  it('a clean day allows one slip; two break the streak', () => {
+  it('a clean day allows one slip; good days count among the last five', () => {
     const t = setup({ mode: 'career' });
     const g = { k: 'clean' as const, days: 3, n: 0 };
+    const day = (d: number, breaches: number) => { t.s.stats.dayBreaches = breaches; t.s.time = (d + 1) * C.DAY - 1; t.s.ledger.day = d; t.run(2, 1); };
     t.s.stats.goodDays = 2;
-    t.s.stats.dayBreaches = 1;
-    t.s.time = C.DAY - 1; t.s.ledger.day = 0;
-    t.run(2, 1);
+    day(0, 1);
     expect(goalProgress(t.s, g).cur).toBe(3);
-    t.s.stats.dayBreaches = 2;
-    t.s.time = 2 * C.DAY - 1; t.s.ledger.day = 1;
-    t.run(2, 1);
-    expect(goalProgress(t.s, g).cur).toBe(0);
+    // A bad day no longer wipes the good ones: they stay until they are five days old.
+    day(1, 2);
+    expect(goalProgress(t.s, g).cur).toBe(3);
+    day(2, 2); day(3, 2);
+    expect(goalProgress(t.s, g).cur).toBe(2);
+    day(4, 3); day(5, 0);
+    expect(goalProgress(t.s, g).cur).toBe(1);
   });
 });

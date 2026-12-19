@@ -43,6 +43,11 @@ export const STORIES: StoryDef[] = [
   { id: 'bibliothek', cust: 'Bibliothek Lindenhof', stage: 6, bonus: 22000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'storage', tier: 3 }, { svc: 'backup', tier: 3 }, { svc: 'storage', tier: 4, sla: 0.999 }] },
   { id: 'velowerk', cust: 'Velowerk Rheintal', stage: 7, bonus: 30000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 3 }, { svc: 'mail', tier: 2 }, { svc: 'web', tier: 4, sla: 0.999 }] },
   { id: 'sonnenhang', cust: 'Solargenossenschaft Sonnenhang', stage: 9, bonus: 50000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 3 }, { svc: 'weather', tier: 3 }, { svc: 'bank', tier: 4 }] },
+  { id: 'imkerei', cust: 'Imkerei Goldwabe', stage: 2, bonus: 5000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'mail', tier: 1 }, { svc: 'db', tier: 2 }, { svc: 'web', tier: 2 }] },
+  { id: 'fahrschule', cust: 'Fahrschule Spurwechsel', stage: 3, bonus: 7000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'db', tier: 2 }, { svc: 'mail', tier: 2 }, { svc: 'stream', tier: 2 }] },
+  { id: 'reisebuero', cust: 'Reisebüro Fernweh', stage: 5, bonus: 15000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 2 }, { svc: 'mail', tier: 2 }, { svc: 'web', tier: 3, sla: 0.999 }] },
+  { id: 'bergbahn', cust: 'Bergbahnen Hohgant', stage: 6, bonus: 22000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'stream', tier: 3 }, { svc: 'db', tier: 3 }, { svc: 'weather', tier: 4 }] },
+  { id: 'netz', cust: 'Netzbetreiber Alpstrom', stage: 11, bonus: 72000, chapters: [{ svc: 'db', tier: 4, sla: 0.999 }, { svc: 'weather', tier: 4 }, { svc: 'storage', tier: 5 }, { svc: 'db', tier: 5, sla: 0.9999 }] },
 ];
 export const STORY_BY_ID: Record<string, StoryDef> = Object.fromEntries(STORIES.map((x) => [x.id, x]));
 

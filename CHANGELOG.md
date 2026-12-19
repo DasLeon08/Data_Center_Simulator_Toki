@@ -3,17 +3,20 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 32, Koop-Protokoll 55. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 32, Koop-Protokoll 56. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 8
 
+- **8.5:** 40 Kunden-Geschichten, 60 Entscheidungskarten, 45 Anstürme, 90 Herausforderungen, 82 Abzeichen; der
+  doppelte Ansturm «marathon» aus 8.2 ist entfernt; das Karriereziel «saubere Tage» zählt die letzten fünf Tage.
+  Koop-Protokoll 56.
 - **8.4:** Gesamtprüfung: eine unerreichbare Herausforderung, Tagesaufträge, die um Mitternacht den falschen Tag
   ansahen oder nicht machbar waren, die Auftragsliste mit Aufträgen ohne Server unten, falsche Texte. Koop-Protokoll
   55.
 - **8.3:** 34 Szenarien, 16 Megaprojekte (neu: Gezeitenkraftwerk und Sternwarte), 23 Arten von Tagesaufträgen,
   76 Abzeichen. Koop-Protokoll 54.
-- **8.2:** 35 Kunden-Geschichten, 54 Entscheidungskarten, 40 Anstürme, 80 Herausforderungen, 72 Abzeichen.
+- **8.2:** 35 Kunden-Geschichten, 54 Entscheidungskarten, 39 Anstürme (einer war doppelt, siehe 8.5), 80 Herausforderungen, 72 Abzeichen.
   Koop-Protokoll 53.
 - **8.1.2:** Katze, Hausmeister und Besucher laufen nur noch durch eigene Räume. Vorher liefen sie nach dem
   Titelbild oder einem Besuch weiter durch Räume, die man noch nicht gekauft hatte.

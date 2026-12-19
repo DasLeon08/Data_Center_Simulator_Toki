@@ -243,7 +243,8 @@ export interface CustEvent {
     | 'concert' | 'lottery' | 'heatwave' | 'greetings' | 'gamejam' | 'render' | 'archive'
     | 'marathon' | 'startup' | 'audit' | 'quizshow' | 'scan'
     | 'easter' | 'eclipse' | 'spam' | 'snowstorm' | 'satellite'
-    | 'marathon' | 'summersale' | 'photo' | 'league' | 'exams';
+    | 'summersale' | 'photo' | 'league' | 'exams'
+    | 'valentine' | 'pollen' | 'bookfair' | 'podcast' | 'census' | 'cartoon';
   svc: CustSvc;
   at: number;
   until: number;
@@ -359,6 +360,8 @@ export interface Stats {
   chapters?: number;
   dayBreaches?: number;
   goodDays?: number;
+  /** The last days, newest in the lowest bit: 1 for a good day (at most one SLA breach). */
+  dayHist?: number;
   /** Counters for the challenges: tenders delivered, rushes with income, customer training jobs finished, robot swaps, green days in a row. */
   tenders: number;
   rushes: number;

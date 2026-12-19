@@ -115,6 +115,8 @@ export const STAGES: Stage[] = [
   { goals: [{ k: 'servers', n: 32 }, { k: 'rate', n: 7000 }, { k: 'money', n: 600000 }], reward: 100000, tier: 6, room: 'dc2hall', cool: 5, ups: 7, uplink: 4 },
 ];
 export const LAST_STAGE = STAGES.length;
+/** The clean-days goal counts the good days among this many recent days (a bad day no longer wipes them all). */
+export const CLEAN_WINDOW = 5;
 
 /** Stage data for the current state (endless mode: everything unlocked). */
 export function stageOf(s: SimState): Stage {

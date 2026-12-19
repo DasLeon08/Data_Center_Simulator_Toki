@@ -145,7 +145,7 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier
 
 /** Customer rushes: which service they hit, how much more traffic it gets and how much better it pays. */
 /** `season`: a rush that only comes in that season (1 summer, 3 winter), and then more often than the others. */
-const EVENT_KINDS: { k: CustEvent['k']; svc: CustSvc; mult: number; bonus: number; season?: number }[] = [
+export const EVENT_KINDS: { k: CustEvent['k']; svc: CustSvc; mult: number; bonus: number; season?: number }[] = [
   { k: 'shop', svc: 'web', mult: 3, bonus: 1.5 },
   { k: 'launch', svc: 'game', mult: 3, bonus: 1.6 },
   { k: 'quarter', svc: 'db', mult: 2.5, bonus: 1.5 },
@@ -181,11 +181,16 @@ const EVENT_KINDS: { k: CustEvent['k']; svc: CustSvc; mult: number; bonus: numbe
   { k: 'spam', svc: 'mail', mult: 3, bonus: 1.5 },
   { k: 'snowstorm', svc: 'weather', mult: 3, bonus: 1.7, season: 3 },
   { k: 'satellite', svc: 'storage', mult: 2.5, bonus: 1.6 },
-  { k: 'marathon', svc: 'stream', mult: 3, bonus: 1.6 },
   { k: 'summersale', svc: 'web', mult: 3, bonus: 1.6, season: 1 },
   { k: 'photo', svc: 'storage', mult: 2.5, bonus: 1.5 },
   { k: 'league', svc: 'game', mult: 3, bonus: 1.6 },
   { k: 'exams', svc: 'db', mult: 2.5, bonus: 1.5 },
+  { k: 'valentine', svc: 'web', mult: 3, bonus: 1.6, season: 3 },
+  { k: 'pollen', svc: 'weather', mult: 3, bonus: 1.6, season: 0 },
+  { k: 'bookfair', svc: 'web', mult: 2.5, bonus: 1.5, season: 2 },
+  { k: 'podcast', svc: 'stream', mult: 3, bonus: 1.6 },
+  { k: 'census', svc: 'db', mult: 2.5, bonus: 1.6 },
+  { k: 'cartoon', svc: 'gpu', mult: 3, bonus: 1.7 },
 ];
 
 /** A rush announced one game day ahead, for a service customers already ask for. */
