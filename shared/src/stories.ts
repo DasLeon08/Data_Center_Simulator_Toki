@@ -67,6 +67,11 @@ export const STORIES: StoryDef[] = [
   { id: 'verkehr', cust: 'Verkehrsbetriebe Talstadt', stage: 10, bonus: 62000, chapters: [{ svc: 'web', tier: 3 }, { svc: 'db', tier: 3, sla: 0.999 }, { svc: 'weather', tier: 3 }, { svc: 'db', tier: 4, sla: 0.9999 }] },
   { id: 'voltera', cust: 'Fahrzeugwerk Voltera', stage: 12, bonus: 95000, chapters: [{ svc: 'gpu', tier: 4 }, { svc: 'storage', tier: 4 }, { svc: 'gpu', tier: 5 }, { svc: 'db', tier: 5, sla: 0.999 }] },
   { id: 'drachenfels', cust: 'Spielestudio Drachenfels', stage: 14, bonus: 140000, chapters: [{ svc: 'game', tier: 4 }, { svc: 'stream', tier: 4 }, { svc: 'gpu', tier: 4 }, { svc: 'game', tier: 5, sla: 0.999 }] },
+  { id: 'kletterhalle', cust: 'Kletterhalle Gipfelglück', stage: 3, bonus: 7000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'db', tier: 1 }, { svc: 'mail', tier: 1 }, { svc: 'stream', tier: 2 }] },
+  { id: 'tierheim', cust: 'Tierheim Sonnenwiese', stage: 5, bonus: 14000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 2 }, { svc: 'mail', tier: 2 }, { svc: 'storage', tier: 2 }] },
+  { id: 'orion', cust: 'Volkssternwarte Orion', stage: 8, bonus: 38000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'storage', tier: 3 }, { svc: 'gpu', tier: 3 }, { svc: 'stream', tier: 3 }] },
+  { id: 'gruensee', cust: 'Kraftwerk Grünsee', stage: 11, bonus: 72000, chapters: [{ svc: 'db', tier: 3, sla: 0.999 }, { svc: 'weather', tier: 4 }, { svc: 'backup', tier: 4 }, { svc: 'db', tier: 5, sla: 0.9999 }] },
+  { id: 'blitzkiste', cust: 'Online-Versand Blitzkiste', stage: 13, bonus: 110000, chapters: [{ svc: 'web', tier: 4 }, { svc: 'bank', tier: 4 }, { svc: 'db', tier: 5 }, { svc: 'web', tier: 5, sla: 0.999 }] },
   { id: 'netz', cust: 'Netzbetreiber Alpstrom', stage: 11, bonus: 72000, chapters: [{ svc: 'db', tier: 4, sla: 0.999 }, { svc: 'weather', tier: 4 }, { svc: 'storage', tier: 5 }, { svc: 'db', tier: 5, sla: 0.9999 }] },
 ];
 export const STORY_BY_ID: Record<string, StoryDef> = Object.fromEntries(STORIES.map((x) => [x.id, x]));

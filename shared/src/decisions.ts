@@ -15,7 +15,8 @@ export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 
   | 'mbs' | 'coffee' | 'innovation' | 'solarclean' | 'sublet' | 'lecture'
   | 'run' | 'pizza' | 'exclusive' | 'coop' | 'rainwater' | 'repaircafe'
   | 'poolheat' | 'betatest' | 'trainee' | 'opendata' | 'backcourse' | 'recycling'
-  | 'peakdeal' | 'spareswap' | 'streamshow' | 'consulting' | 'fantest' | 'scholarship';
+  | 'peakdeal' | 'spareswap' | 'streamshow' | 'consulting' | 'fantest' | 'scholarship'
+  | 'leaseback' | 'ecomode' | 'onboarding' | 'researchprize' | 'aircon' | 'auditprep';
 
 export interface DecisionDef {
   id: DecisionKind;
@@ -172,6 +173,14 @@ export const DECISIONS: DecisionDef[] = [
   // Fans tested at night: cheaper power, but the neighbours hear it.
   { id: 'fantest', cost: 0, min: 0, ok: (s) => s.power.hq.load > 300 && s.rep >= 20 },
   { id: 'scholarship', cost: 1.5, min: 400, ok: (s) => s.rep < 95 && !!s.research.cur && s.research.cur.left > 240 },
+  // Selling servers to a bank and leasing them back: money now, a small fee on new contracts for two days.
+  { id: 'leaseback', cost: 0, min: 0, ok: (s) => s.rate >= 100 && serving(s) >= 5 },
+  // The cooling in eco mode: cheaper power, a little warmer, so tests in the lab take longer.
+  { id: 'ecomode', cost: 0, min: 0, ok: (s) => s.power.hq.load > 300 && !!s.research.cur && s.research.cur.left > 120 },
+  { id: 'onboarding', cost: 0.5, min: 150, ok: (s) => Object.keys(s.servers).length >= 6 },
+  { id: 'researchprize', cost: 0, min: 0, ok: (s) => !!s.research.cur && s.research.cur.left > 240 && s.research.done.length >= 6 },
+  { id: 'aircon', cost: 0, min: 0, ok: (s) => s.power.hq.load > 300 && Object.keys(s.servers).length >= 6 },
+  { id: 'auditprep', cost: 1, min: 300, ok: (s) => s.rep < 95 && serving(s) >= 8 },
 ];
 export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 
@@ -231,6 +240,8 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   else if (k === 'poolheat') d0.gain = round(Math.max(400, s.rate * 1.5));
   else if (k === 'recycling') d0.gain = round(Math.max(300, s.rate));
   else if (k === 'consulting') d0.gain = round(Math.max(800, s.rate * 3));
+  else if (k === 'leaseback') d0.gain = round(Math.max(1000, s.rate * 2.5));
+  else if (k === 'researchprize') d0.gain = round(Math.max(500, s.rate));
   return d0;
 }
 
@@ -316,3 +327,9 @@ export const SHOW_REP = 2, SHOW_PAY = 1.02, SHOW_TIME = C.DAY, SHOW_JOBS = 0.9, 
 export const CONSULT_JOBS = 0.9, CONSULT_RES = 0.95, CONSULT_TIME = C.DAY;
 export const FANTEST_KWH = 0.9, FANTEST_TIME = 720, FANTEST_REP = 1;
 export const SCHOLAR_REP = 3, SCHOLAR_RES = 1.05, SCHOLAR_TIME = 2 * C.DAY;
+export const LEASE_PAY = 0.97, LEASE_TIME = 2 * C.DAY;
+export const ECO_KWH = 0.92, ECO_RES = 0.95, ECO_TIME = C.DAY;
+export const ONBOARD_SLOW = 0.9, ONBOARD_SLOW_TIME = 240, ONBOARD_FAST = 1.08, ONBOARD_TIME = C.DAY;
+export const PRIZE_RES = 1.1, PRIZE_TIME = C.DAY;
+export const AIRCON_KWH = 1.08, AIRCON_JOBS = 1.05, AIRCON_TIME = C.DAY;
+export const AUDIT2_REP = 2, AUDIT2_PAY = 1.04, AUDIT2_TIME = 2 * C.DAY, AUDIT2_JOBS = 0.9, AUDIT2_JOBS_TIME = 360;

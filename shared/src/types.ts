@@ -248,7 +248,8 @@ export interface CustEvent {
     | 'dividend' | 'ransomalert' | 'jobfair' | 'harvest' | 'deadline' | 'cupfinal'
     | 'yearbackup' | 'shopping' | 'filmarchive' | 'protein' | 'vote' | 'regatta'
     | 'mortgage' | 'migration' | 'aihack' | 'inventory' | 'drone' | 'retro'
-    | 'clubnews' | 'yearbook' | 'fiscalarchive' | 'festtickets' | 'foehn' | 'bonus13';
+    | 'clubnews' | 'yearbook' | 'fiscalarchive' | 'festtickets' | 'foehn' | 'bonus13'
+    | 'insurance' | 'adfilm' | 'chessolymp' | 'invites' | 'snapshot' | 'skiopening';
   svc: CustSvc;
   at: number;
   until: number;

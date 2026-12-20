@@ -140,6 +140,16 @@ export const CHALLENGES: Challenge[] = [
   { id: 'weather75', need: 75, reward: 1100000 },
   { id: 'gpu400', need: 400, reward: 1500000 },
   { id: 'quantum300', need: 300, reward: 2800000 },
+  { id: 'stories65', need: 65, reward: 3400000 },
+  { id: 'chapters250', need: 250, reward: 2400000 },
+  { id: 'decided400', need: 400, reward: 1700000 },
+  { id: 'rush350', need: 350, reward: 2400000 },
+  { id: 'games150', need: 150, reward: 1200000 },
+  { id: 'mail200', need: 200, reward: 900000 },
+  { id: 'web200', need: 200, reward: 900000 },
+  { id: 'goodrev4000', need: 4000, reward: 3000000 },
+  { id: 'jobs400', need: 400, reward: 2000000 },
+  { id: 'tenders100', need: 100, reward: 1700000 },
 ];
 
 /** The series a challenge belongs to: its id without the number at the end (stories3, stories8 … stories50 are one). */
@@ -303,6 +313,16 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
     case 'db60': cur = serving.filter((c) => c.req.svc === 'db').length; break;
     case 'backup50': cur = serving.filter((c) => c.req.svc === 'backup').length; break;
     case 'weather50': cur = weatherDone(s); break;
+    case 'stories65': cur = s.stats.stories ?? 0; break;
+    case 'chapters250': cur = s.stats.chapters ?? 0; break;
+    case 'decided400': cur = s.stats.decided ?? 0; break;
+    case 'rush350': cur = s.stats.rushes ?? 0; break;
+    case 'games150': cur = serving.filter((c) => c.req.svc === 'game').length; break;
+    case 'mail200': cur = serving.filter((c) => c.req.svc === 'mail').length; break;
+    case 'web200': cur = serving.filter((c) => c.req.svc === 'web').length; break;
+    case 'goodrev4000': cur = s.stats.goodRev ?? 0; break;
+    case 'jobs400': cur = s.stats.jobs ?? 0; break;
+    case 'tenders100': cur = s.stats.tenders ?? 0; break;
     case 'stories60': cur = s.stats.stories ?? 0; break;
     case 'chapters230': cur = s.stats.chapters ?? 0; break;
     case 'decided350': cur = s.stats.decided ?? 0; break;
