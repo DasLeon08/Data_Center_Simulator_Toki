@@ -36,6 +36,8 @@ export const LED = { off: '#15181c', green: '#4ade80', greenDim: '#1f7a43', blue
 
 /** Jackets of the players, by the colour number the game gives them. */
 export const PLAYER_COLORS = ['#2f8fed', '#f97316', '#22a06b', '#d95be0'];
+/** Jacket colours one may choose for one's figure: the four co-op colours first, then six to earn. */
+export const JACKETS = [...PLAYER_COLORS, '#dc2626', '#eab308', '#0d9488', '#6b7280', '#1f2937', '#e7e5e4'];
 
 /** Each room has its own colour, so players can tell them apart at a glance. */
 /** Jackets of the team in the office: technician, sales, buyer, researcher (a white lab coat). */

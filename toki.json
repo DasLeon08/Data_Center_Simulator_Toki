@@ -6,11 +6,11 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "10.3",
-  "update_title": "Rollen im Koop",
+  "version": "10.4",
+  "update_title": "Figur gestalten",
   "notes": [
-    "Neu im Koop: Jede Person kann eine Rolle wählen – Technik, Logistik, Vertrieb oder Forschung.",
-    "Jede Rolle hilft bei den eigenen Handgriffen; zu finden im Team-Reiter."
+    "Neu: Gestalte deine Figur – Jackenfarbe, Kopfbedeckung und Kleidung, unter Einstellungen oder im Pausenmenü.",
+    "Weitere Teile schaltest du mit Abzeichen frei; im Koop sehen alle deine Figur so."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

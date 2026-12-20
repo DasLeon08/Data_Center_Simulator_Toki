@@ -1,9 +1,9 @@
 // Everything that changes during play: racks and their devices, loose things, cables, the players and the marks above them.
 // Racks are painted into small pictures of their own and only painted again when something in them changed.
-import { FIX, ROOMS, fiberSite, partOf, rackDef, rackId, slotFree, unitsOf, type Server, type SimState } from '@dcs/shared';
+import { FIX, ROOMS, fiberSite, partOf, rackDef, rackId, slotFree, unitsOf, type Look, type Server, type SimState } from '@dcs/shared';
 import { R, dashRect, line, makeCanvas, tag, type G, type Rect } from './draw';
 import { BENCH, BENCH_LIFT, RACK_H, RACK_W, ROUTER, fiberRect, crateRect, partRect, rackLabel, rackRect, serverRect, slotRect, wx, wy } from './geo';
-import { LED, PAL, PLAYER_COLORS, cableColor, idHash } from './pal';
+import { JACKETS, LED, PAL, PLAYER_COLORS, cableColor, idHash } from './pal';
 import type { Prop } from './scene';
 import { Life } from './life';
 import { settings } from '../settings';
@@ -223,13 +223,13 @@ export class WorldView {
       list.push([r.y + r.h, () => qpu(g, r.x - 1, r.y, look)]);
     }
     const hands = new Map<string, [number, number]>();
-    const person = (id: string, x: number, z: number, facing: Facing, step: number, col: number) => {
+    const person = (id: string, x: number, z: number, facing: Facing, step: number, col: number, look?: Look | null) => {
       const fx = wx(x) - 7, fy = wy(z) - TECH_H + 3;
       hands.set(id, handAt(fx, fy, facing));
       list.push([fy + TECH_H, () => {
-        const c = this.carry.get(id), jacket = PLAYER_COLORS[col % PLAYER_COLORS.length];
+        const c = this.carry.get(id), jacket = look && look.jacket >= 0 ? JACKETS[look.jacket] ?? PLAYER_COLORS[col % PLAYER_COLORS.length] : PLAYER_COLORS[col % PLAYER_COLORS.length];
         if (c && facing === 'up') carried(g, fx, fy, facing, c);
-        technician(g, fx, fy, facing, step, jacket);
+        technician(g, fx, fy, facing, step, jacket, undefined, look?.head, look?.wear);
         if (c && facing !== 'up') carried(g, fx, fy, facing, c);
       }]);
     };
@@ -252,8 +252,8 @@ export class WorldView {
       }]);
     }
     for (const p of Object.values(s.players)) {
-      if (p.id === meId && me) person(p.id, me.x, me.z, me.facing, me.step, p.col);
-      else if (p.on) { const av = this.avatars.get(p.id); if (av) person(p.id, av.x, av.z, av.facing, av.step, p.col); }
+      if (p.id === meId && me) person(p.id, me.x, me.z, me.facing, me.step, p.col, p.look);
+      else if (p.on) { const av = this.avatars.get(p.id); if (av) person(p.id, av.x, av.z, av.facing, av.step, p.col, p.look); }
     }
     if (settings.life) for (const it of this.life.items(g)) list.push(it);
     list.sort((a, b) => a[0] - b[0]);

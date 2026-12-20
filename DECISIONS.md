@@ -5,7 +5,7 @@ steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas 
 dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop
-2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick
+2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste
@@ -253,6 +253,19 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 - **Schonend:** Die Bilder werden beim Öffnen einzeln nacheinander gezeichnet (das Spiel läuft weiter) und als kleine JPEGs gehalten, damit auch ein Handy genug Speicher hat. Der ganze Film dauert rund neun Sekunden.
 - **Zu finden** im Pausenmenü und im Statistik-Reiter des Tablets. Am Ende gibt es «Nochmals» und, wo Toki das Teilen anbietet, «Teilen».
 - **Tests:** `shared/test/retro.test.ts` (Zeitpunkte, das Rechenzentrum zu jedem Zeitpunkt, Kabel nur zwischen Vorhandenem, das laufende Spiel bleibt unberührt) und eine Browserprüfung am PC und am Handy.
+
+### Figur gestalten (10.4)
+
+- **Die eigene Figur einkleiden:** In den Einstellungen («Figur gestalten») und im Pausenmenü («Figur») wählt man Jackenfarbe, Kopfbedeckung und Kleidung. Eine Vorschau zeigt die Figur von allen vier Seiten.
+- **Zur Wahl stehen:**
+  - Elf Jackenfarben. Die erste ist die Farbe des eigenen Platzes im Koop, wie bisher.
+  - Acht Kopfbedeckungen: gelber oder weisser Helm, ohne Helm, Schirmmütze, Wollmütze, Headset, Partyhut, Krone.
+  - Vier Kleidungen: Warnweste, ohne Weste, Krawatte, Laborkittel.
+- **Abzeichen schalten frei:** Fünf Farben und drei Kopfbedeckungen sind von Anfang an da. Der Rest kommt mit der Zahl der Abzeichen (5 bis 60), ein paar Teile mit einem bestimmten Abzeichen: Headset mit «Sender», Krone mit «Goldene Jury», Laborkittel mit «Preisträger». Gesperrte Teile sind ausgegraut, darunter steht, was sie öffnet. Bei den Farben steht nur, wie viele noch fehlen und was die nächste öffnet, damit es keine lange Liste wird.
+- **Nur fürs Aussehen,** ohne Wirkung aufs Spiel. Darum gibt es keine Meldung, wenn ein Teil frei wird. Wer nie ins Fenster schaut, verpasst nichts.
+- **Im Koop sehen alle die Figur so:** Die Wahl wird mit den Einstellungen gespeichert und beim Spielen an den Server geschickt (höchstens alle drei Sekunden und nur bei einer Änderung). Der Server prüft nur, ob es die Teile gibt. Ob sie freigeschaltet sind, weiss nur das eigene Gerät, denn die Abzeichen liegen dort. Ist ein gewähltes Teil auf einem Gerät gesperrt (etwa nach dem Löschen der Daten), trägt die Figur dort stattdessen das Standardteil.
+- **Wer nichts wählt, und jeder alte Spielstand,** zeigt die gewohnte Figur: gelber Helm, Warnweste und Platzfarbe.
+- **Geprüft** mit `shared/test/look.test.ts` und `test/look.test.ts` (gültige Teile, Freischaltung, Ersatz bei gesperrten Teilen, Kopfbedeckungen übermalen nie Gesicht oder Körper) und im Browser: am PC und am Handy das Fenster mit gesperrten und freigeschalteten Teilen; im Solo und auf einem echten Server trägt die Figur die Wahl, und die zweite Person sieht sie.
 
 ## 3. Spielarten und Balancing
 

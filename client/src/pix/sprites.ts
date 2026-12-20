@@ -25,17 +25,42 @@ const LEGS_SIDE = [
 ];
 export const TECH_W = 14, TECH_H = 20;
 
-/** Paints a technician; `x`, `y` is the top left corner. `step` is 0 standing, 1 or 2 walking. */
-export function technician(g: G, x: number, y: number, facing: Facing, step: number, jacket: string, vest: string = PAL.vest) {
-  const pal = { y: PAL.hat, Y: PAL.hatLo, h: PAL.hair, s: PAL.skin, e: PAL.boots, j: jacket, v: vest, p: PAL.pants, b: PAL.boots };
+/** What a figure wears on the head instead of the hard hat: the four top rows of the head, and their colours. */
+export const HEADWEAR: Record<string, { rows?: string[]; side?: string[]; pal: Record<string, string> }> = {
+  helmet: { pal: {} },
+  helmetW: { pal: { y: '#eef2f6', Y: '#b8c2cc' } },
+  hair: { rows: ['..............', '....hhhhhh....', '...hhhhhhhh...', '...hhhhhhhh...'], pal: {} },
+  cap: { rows: ['..............', '....cccccc....', '...cccccccc...', '..CCCCCCCCCC..'], side: ['..............', '....cccccc....', '...cccccccc...', '...ccccccccCCC'], pal: { c: '#1d4ed8', C: '#1e3a8a' } },
+  beanie: { rows: ['......ww......', '....wwwwww....', '...wwwwwwww...', '...WWWWWWWW...'], pal: { w: '#be123c', W: '#f5f5f4' } },
+  headset: { rows: ['....hhhhhh....', '...kkkkkkkk...', '..khhhhhhhhk..', '..KKhhhhhhKK..'], side: ['....hhhhhh....', '...hhkkkhhh...', '...hhhhkhhh...', '...hhhKKKhh...'], pal: { k: '#9ca3af', K: '#27272a' } },
+  party: { rows: ['......uu......', '.....mmmm.....', '....nnnnnn....', '...mmmmmmmm...'], pal: { u: '#fde047', m: '#a855f7', n: '#f0abfc' } },
+  crown: { rows: ['...g..gg..g...', '...gggggggg...', '...gGggGggGg..', '...hhhhhhhh...'], side: ['...g..gg..g...', '...gggggggg...', '...gGggGggg...', '...hhhhhhhh...'], pal: { g: '#facc15', G: '#dc2626' } },
+};
+
+/** Paints a technician; `x`, `y` is the top left corner. `step` is 0 standing, 1 or 2 walking. `head` and `wear`
+ *  dress the figure (see look.ts): a hard hat and the safety vest unless said otherwise. */
+export function technician(g: G, x: number, y: number, facing: Facing, step: number, jacket: string, vest: string = PAL.vest, head = 'helmet', wear = 'vest') {
+  const coat = wear === 'coat', hw = HEADWEAR[head] ?? HEADWEAR.helmet;
+  const pal: Record<string, string> = { y: PAL.hat, Y: PAL.hatLo, h: PAL.hair, s: PAL.skin, e: PAL.boots, j: coat ? '#f1f5f9' : jacket, v: wear === 'vest' ? vest : coat ? '#cbd5e1' : jacket, p: PAL.pants, b: PAL.boots, ...hw.pal };
   const side = facing === 'left' || facing === 'right', flip = facing === 'left';
   // A soft shadow under the feet.
   R(g, 'rgba(0,0,0,0.28)', x + 2, y + TECH_H - 1, 10, 2);
   R(g, 'rgba(0,0,0,0.28)', x + 3, y + TECH_H + 1, 8, 1);
   // The body bobs by a pixel on every step.
   const bob = step ? 1 : 0;
-  sprite(g, side ? HEAD_SIDE : facing === 'up' ? HEAD_UP : HEAD_DOWN, x, y + bob, pal, flip);
+  const face = side ? HEAD_SIDE : facing === 'up' ? HEAD_UP : HEAD_DOWN;
+  const top = hw.rows ? (side ? hw.side ?? hw.rows : hw.rows) : face.slice(0, 4);
+  sprite(g, [...top, ...face.slice(4)], x, y + bob, pal, flip);
   sprite(g, side ? BODY_SIDE : facing === 'up' ? BODY_UP : BODY_DOWN, x, y + 8 + bob, pal, flip);
+  // A tie down the front, and the lab coat's open front, when facing forward.
+  if (facing === 'down' && wear === 'tie') { R(g, '#b91c1c', x + 6, y + 9 + bob, 2, 1); R(g, '#dc2626', x + 6, y + 10 + bob, 2, 3); }
+  if (facing === 'down' && coat) R(g, jacket, x + 6, y + 9 + bob, 2, 5);
+  // The headset's microphone: a grey arm from the ear piece round to the mouth, with a dark tip.
+  if (head === 'headset' && facing !== 'up') {
+    const { k, K } = HEADWEAR.headset.pal, X = (c: number) => x + (flip ? 13 - c : c);
+    if (side) { R(g, k, X(6), y + 4 + bob, 1, 2); R(g, k, Math.min(X(7), X(8)), y + 6 + bob, 2, 1); R(g, K, X(9), y + 6 + bob); }
+    else { R(g, k, x + 2, y + 4 + bob, 1, 2); R(g, k, x + 3, y + 6 + bob); R(g, K, x + 4, y + 6 + bob); }
+  }
   sprite(g, (side ? LEGS_SIDE : LEGS)[step], x, y + 16, pal, flip);
 }
 

@@ -343,7 +343,12 @@ export interface Player {
   coffee?: number;
   /** The role this person took in co-op (counts with two or more online). */
   role?: PlayerRole | null;
+  /** How the figure looks (only looks). */
+  look?: Look | null;
 }
+
+/** A figure's look: jacket colour (-1: the co-op place's colour), headwear and clothing (ids in look.ts). */
+export interface Look { jacket: number; head: string; wear: string }
 
 /** Roles in co-op: tech (faster setups), logistics (walks faster, orders arrive sooner), sales (better pay), research. */
 export type PlayerRole = 'tech' | 'logi' | 'sales' | 'lab';
@@ -750,6 +755,7 @@ export type Cmd =
   | { c: 'qDecline'; id: string }
   | { c: 'hire'; role: StaffRole; on: boolean }
   | { c: 'role'; role: PlayerRole | null }
+  | { c: 'look'; look: Look }
   | { c: 'coffee' }
   | { c: 'autoAssign'; on: boolean }
   | { c: 'restock'; on?: boolean; part?: string; min?: number }

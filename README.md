@@ -21,7 +21,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit Team, 30 Megaprojekte, Konkurrent mit Übernahme, Rechenzentrums-Preis, 96 Entscheidungskarten |
-| Belohnungen | 30 Toki-Erfolge, 150 Herausforderungen, 146 Abzeichen, vier Bestenlisten (eine davon täglich) |
+| Belohnungen | 30 Toki-Erfolge, 150 Herausforderungen, 146 Abzeichen, vier Bestenlisten (eine davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 
 Neues kommt nach und nach: Die Karriere schaltet es Stufe für Stufe frei, der Endlos-Modus nach der Grösse des
@@ -196,6 +196,8 @@ Kabel, Figuren, die grosse Rack-Ansicht und auch die Symbole der Oberfläche. Es
 - Die Schrift «DCS Pixel» ist eine eigene Pixelschrift. Ihre Buchstaben stehen in `client/src/pix/glyphs.ts`;
   nach einer Änderung baut `node scripts/font.mjs` die Datei `client/src/pix/pixel.ttf` neu (ein Test
   prüft, dass beides zusammenpasst und dass jeder Text des Spiels darstellbar ist).
+- Unter «Einstellungen → Figur gestalten» kleidet man die eigene Figur ein (Jacke, Kopfbedeckung, Kleidung).
+  Abzeichen schalten weitere Teile frei; im Koop sehen alle die Figur so.
 - Unter «Einstellungen → Bildausschnitt» wählt man «Nah», «Normal» oder «Weit»: wie viel von der Halle
   auf den Bildschirm passt. Es wirkt sofort.
 

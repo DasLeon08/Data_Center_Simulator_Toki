@@ -7,6 +7,7 @@ import { BADGES, badgesEarned, openBadges } from '../badges';
 import { toki } from '../toki';
 import { openGallery, openShare } from './share';
 import { openRetro } from './retro';
+import { openLook } from './lookui';
 import { t } from '../i18n';
 import { saveSettings, settings, type Zoom } from '../settings';
 import { SLOTS, deleteSlot, exportSave, importSave, listSlots, readSlot, writeSlot, type SlotInfo } from '../storage';
@@ -257,6 +258,7 @@ export function openPause(ui: UI) {
         // Publishing only shows when Toki says it works (logged in, sharing on).
         !tut && toki.shareState === 'ready' ? btn([icon('ping'), t('sh.title')], () => openShare(ui), { cls: 'big', id: 'share' }) : null,
         tut ? null : btn([icon('time'), t('rt.short')], () => openRetro(ui, () => openPause(ui)), { cls: 'big', id: 'retro' }),
+        btn([icon('team'), t('look.short')], () => openLook(ui, () => openPause(ui)), { cls: 'big', id: 'look' }),
         tut ? btn([icon('book'), t('tut.skip')], () => game.tutorial?.skip(), { cls: 'big', id: 'skip' }) : btn([icon('book'), t('pause.tutorial2')], () => { game.app.quit(); game.app.startTutorial(); }, { cls: 'big', id: 'to-tutorial' }),
         btn([icon('door'), t(co ? 'pause.leave' : 'pause.quit')], () => { if (co) game.net?.leave(); else game.app.quit(); }, { cls: 'big danger', id: 'quit' }),
         h('p', { class: 'dim small' }, t('pause.keys')),
@@ -277,6 +279,7 @@ export function openSettings(ui: UI, back: () => void) {
         h('div', { class: 'field' }, h('label', null, t('set.lang')), seg(settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { settings.lang = v; apply(); openSettings(ui, back); })),
         h('div', { class: 'field' }, h('label', null, t('set.zoom')), seg<Zoom>(settings.zoom, [['near', t('set.z.near')], ['normal', t('set.z.normal')], ['far', t('set.z.far')]], (v) => { settings.zoom = v; apply(); }), h('span', { class: 'small dim' }, t('set.zoomHelp'))),
         h('div', { class: 'field' }, h('label', null, t('set.sound')), h('div', { class: 'row' }, seg(settings.sound ? 1 : 0, [[1, t('ui.on')], [0, t('ui.off')]], (v) => { settings.sound = v === 1; apply(); }), h('span', { class: 'grow' }, range(settings.volume, 0, 1, 0.05, (n) => { settings.volume = n; })))),
+        h('div', { class: 'row' }, h('span', { class: 'grow' }, t('look.short')), btn(t('look.open'), () => openLook(ui, () => openSettings(ui, back)), { cls: 'small', id: 'set-look' })),
         h('div', { class: 'field' }, h('label', null, t('set.music')), h('div', { class: 'row' }, seg(settings.music ? 1 : 0, [[1, t('ui.on')], [0, t('ui.off')]], (v) => { settings.music = v === 1; apply(); }), h('span', { class: 'grow' }, range(settings.musicVol, 0, 1, 0.05, (n) => { settings.musicVol = n; })))),
         h('div', { class: 'row' }, h('span', { class: 'grow' }, t('set.life')), seg(settings.life ? 1 : 0, [[1, t('ui.on')], [0, t('ui.off')]], (v) => { settings.life = v === 1; apply(); })),
         h('div', { class: 'row' }, h('span', { class: 'grow' }, t('set.decisions')), seg(settings.decisions ? 1 : 0, [[1, t('ui.on')], [0, t('ui.off')]], (v) => { settings.decisions = v === 1; apply(); })),

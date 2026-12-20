@@ -1,11 +1,12 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, SCENARIOS, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, SCENARIOS, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { music } from './music';
 import { scenarioBest, scenarioRecord } from './ui/menu';
 import { showAward } from './ui/award';
-import { checkBadges, earn } from './badges';
+import { badgesEarned, checkBadges, earn } from './badges';
+import { wearable } from './look';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
 import { fmtMoney } from './dom';
 import { hasKey, t } from './i18n';
@@ -56,6 +57,8 @@ export class Game {
   rackView = new RackView();
   session: Session | null = null;
   app!: App;
+  /** When the own look was last sent (game clock of the frame loop). */
+  private lookSent = -10;
   net: NetApi | null = null;
   tutorial: TutorialApi | null = null;
   hit: Hit | null = null;
@@ -588,6 +591,9 @@ export class Game {
         // A quiet repeating alarm while something is acutely wrong.
         const acute = SITE_IDS.some((id) => !s.power[id].grid && siteOwned(s, id)) || Object.values(s.rooms).some((r) => r.owned && r.temp >= C.T_THROTTLE) || Object.values(s.incidents).some((i) => i.k === 'ddos' && i.ph === 1 && !i.scrub && !s.infra.ddosSub);
         if (acute && this.now - this.lastAlarm > 6 && !paused) { this.lastAlarm = this.now; audio.play('alarm', 0.35); }
+        // The own look, sent whenever it differs from what the game shows (also after joining or a reconnect).
+        const want = wearable(settings.look, badgesEarned()), mine = s.players[ses.me];
+        if (mine && !sameLook(mine.look, want) && this.now - this.lookSent > 3) { this.lookSent = this.now; ses.send({ c: 'look', look: want }); }
         // The music: tense while something big is wrong or a customer is in breach, livelier during a rush.
         const tense = acute || Object.values(s.contracts).some((c) => c.breach) || Object.values(s.incidents).some((i) => i.ph === 1 && BIG_INCIDENTS.has(i.k));
         const busy = s.events.some((e) => s.time >= e.at && s.time < e.until);

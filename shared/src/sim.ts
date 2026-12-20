@@ -6,6 +6,7 @@ import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { applyToday, todayScore } from './today';
+import { validLook } from './look';
 import { ROLES, ROLE_JOB, ROLE_PAY, ROLE_RES, ROLE_SHIP, roleOf, roleOnline } from './roles';
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
 import { MEGA_BY_ID, MEGA_STAGES, megaOpen, megaPay, megaRes, megaStage, megaTrain, uplinkMbps } from './mega';
@@ -654,6 +655,11 @@ export class Sim {
         const Q = s.quantum, i = Q.offers.findIndex((x) => x.id === cmd.id);
         if (i < 0) return 'gone';
         Q.offers.splice(i, 1);
+        return;
+      }
+      case 'look': {
+        if (!validLook(cmd.look)) return 'bad_choice';
+        pl.look = { jacket: cmd.look.jacket, head: cmd.look.head, wear: cmd.look.wear };
         return;
       }
       case 'role': {

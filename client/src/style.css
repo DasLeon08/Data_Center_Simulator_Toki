@@ -505,3 +505,11 @@ table.log td { padding: 0.15rem 0.4rem; vertical-align: top; }
 .gal-pic { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #0b0d0f; }
 .visit-bar { position: absolute; top: calc(0.5rem + var(--safe-t)); left: 50%; transform: translateX(-50%); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; max-width: 94vw; padding: 0.45rem 0.8rem; background: #1b2026; border: 2px solid #5ec8f2; box-shadow: 0 0.2rem 0 #0b0d0f; pointer-events: auto; }
 .visit-bar b { color: #5ec8f2; }
+
+/* Dressing the figure: a big pixel preview, rows of pieces that wrap, locked pieces dimmed. */
+.look-preview { display: flex; justify-content: center; margin-bottom: 0.4rem; }
+.look-pic { width: min(100%, 26rem); height: auto; image-rendering: pixelated; background: #1b2028; border: 2px solid #11151a; }
+.seg button.locked { opacity: 0.4; }
+.look-panel .field { margin-bottom: 0.6rem; }
+.look-sw { display: inline-block; width: 1.3rem; height: 1.3rem; vertical-align: middle; border: 2px solid #11151a; }
+.seg button:has(.look-sw) { padding: 0.25rem; }
