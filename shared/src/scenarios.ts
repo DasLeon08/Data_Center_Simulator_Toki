@@ -90,13 +90,19 @@ export const SCENARIOS: ScenarioDef[] = [
   // Data highway: the traffic of all customers together, in Mbit/s.
   { id: 'traffic', capital: 150000, diff: 1, days: 5, research: ['net10', 'cpu12', 'ram32', 'platform2'], need: 4000, focus: 'stream' },
   // Without a mistake: many customers, the last two days without an SLA breach.
-  { id: 'flawless', capital: 100000, diff: 1, days: 6, research: ['raid5', 'monitor', 'psuR'], need: 14 },
+  { id: 'flawless', capital: 100000, diff: 1, days: 6, research: ['raid5', 'monitor', 'psuR'], need: 13 },
   // Media house: streaming and game servers side by side.
   { id: 'media', capital: 120000, diff: 1, days: 5, research: ['net10', 'cpu12', 'ram32'], need: 4 },
   // Disk farm: disks in running servers, with storage customers to fill them.
   { id: 'disks', capital: 150000, diff: 1, days: 5, research: ['raid5', 'hddBig', 'chassis4u'], need: 100, focus: 'storage' },
   // Reliable supplier: contracts fulfilled to their end.
   { id: 'deliver', capital: 80000, diff: 1, days: 6, research: ['cpu12', 'ram32'], need: 10 },
+  // Medium-sized customers: tier 2 and up, which come with a better reputation.
+  { id: 'midsize', capital: 120000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'raid5'], need: 12 },
+  // Record day: income within one game day.
+  { id: 'recordday', capital: 120000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'raid5'], need: 17000 },
+  // Long-term customers: contracts of five days or more, served at once.
+  { id: 'longterm', capital: 120000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'raid5'], need: 9 },
   // Memory: GB of RAM in running servers, with databases that need it.
   { id: 'memory', capital: 150000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'platform2', 'dual', 'ram128'], need: 1200, focus: 'db' },
 ];
@@ -104,6 +110,8 @@ export const SCENARIOS: ScenarioDef[] = [
 export const PUE_CUST = 8;
 /** Days without an SLA breach the heat scenario needs. */
 export const HEAT_CLEAN = 3;
+/** Contract length (game days) that counts as long-term. */
+export const LONG_DAYS = 5;
 /** Days without an SLA breach the flawless scenario needs. */
 export const FLAWLESS_DAYS = 2;
 /** Customers served the green scenario needs. */
@@ -155,6 +163,10 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     case 'sla': cur = serving.filter((c) => c.sla >= 0.999).length; break;
     case 'disks': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? v.disks.length : 0), 0); break;
     case 'deliver': cur = s.stats.done ?? 0; break;
+    case 'midsize': cur = serving.filter((c) => (c.tier ?? 1) >= 2).length; break;
+    // Today's income so far: the goal is met the moment one day gets there.
+    case 'recordday': cur = Math.floor(s.ledger.inc); break;
+    case 'longterm': cur = serving.filter((c) => c.days >= LONG_DAYS).length; break;
     case 'memory': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).ram : 0), 0); break;
     case 'cores': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).cores : 0), 0); break;
     // Customers whose server has an ARM board.

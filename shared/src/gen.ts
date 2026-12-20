@@ -18,18 +18,19 @@ export function rnd(s: SimState): number {
 export const pick = <T>(s: SimState, list: readonly T[]): T => list[Math.floor(rnd(s) * list.length)];
 
 const NAME_A = ['Alpen', 'Glarus', 'Sihl', 'Blauberg', 'Mondschein', 'Furka', 'Tödi', 'Albula', 'Silvretta', 'Nord', 'Rhein', 'Helvet', 'Quanta', 'Pixel', 'Limmat', 'Säntis', 'Nova', 'Delta', 'Kiwi', 'Orbit', 'Lumen', 'Vektor', 'Zephyr', 'Kobalt', 'Aare', 'Gotthard', 'Neon', 'Fjord', 'Mosaik', 'Echo', 'Tessin', 'Bernina',
-  'Rigi', 'Pilatus', 'Emme', 'Jura', 'Saphir', 'Komet', 'Falke', 'Atlas', 'Lötschberg', 'Engadin', 'Polar', 'Basalt', 'Iris', 'Matterhorn', 'Linth', 'Rhone'];
+  'Rigi', 'Pilatus', 'Emme', 'Jura', 'Saphir', 'Komet', 'Falke', 'Atlas', 'Lötschberg', 'Engadin', 'Polar', 'Basalt', 'Iris', 'Matterhorn', 'Linth', 'Rhone',
+  'Brienz', 'Sarnen', 'Weissenstein', 'Chasseral', 'Napf', 'Grimsel', 'Maloja', 'Bergell', 'Toggenburg', 'Zugerberg', 'Moléson', 'Calanda'];
 const NAME_B: Record<CustSvc, string[]> = {
-  web: ['Shop', 'Media', 'Web', 'Travel', 'News', 'Design', 'Tickets', 'Mode', 'Reisen', 'Blog', 'Agentur', 'Markt'],
-  db: ['Bank', 'Finanz', 'Analytics', 'Logistik', 'Versicherung', 'Labs', 'Spedition', 'Apotheken'],
-  storage: ['Archiv', 'Cloud', 'Foto', 'Studio', 'Research', 'Film', 'Bibliothek', 'Vermessung'],
-  backup: ['Treuhand', 'Praxis', 'Kanzlei', 'Backup', 'Verwaltung'],
-  game: ['Games', 'Arena', 'Play', 'Esports', 'Craft', 'Quest', 'Pixelarena', 'Legends', 'Dungeon', 'Racing'],
-  gpu: ['Render', 'Vision', 'Robotik', 'Labor', 'Pixelwerk', 'Simulation'],
-  mail: ['Bäckerei', 'Garage', 'Verein', 'Praxis', 'Schreinerei', 'Coiffeur', 'Gemeinde', 'Metzgerei', 'Gärtnerei', 'Kita'],
-  stream: ['TV', 'Stream', 'Kino', 'Sport', 'Radio', 'Live', 'Podcast', 'Konzert'],
-  bank: ['Privatbank', 'Kantonalbank', 'Börse', 'Vermögen', 'Bank', 'Zahlungen'],
-  weather: ['Meteo', 'Wetterdienst', 'Klima', 'Prognose', 'Lawinendienst'],
+  web: ['Shop', 'Media', 'Web', 'Travel', 'News', 'Design', 'Tickets', 'Mode', 'Reisen', 'Blog', 'Agentur', 'Markt', 'Portal', 'Café', 'Buchhandlung'],
+  db: ['Bank', 'Finanz', 'Analytics', 'Logistik', 'Versicherung', 'Labs', 'Spedition', 'Apotheken', 'Hotels', 'Kliniken'],
+  storage: ['Archiv', 'Cloud', 'Foto', 'Studio', 'Research', 'Film', 'Bibliothek', 'Vermessung', 'Architekten', 'Archäologie'],
+  backup: ['Treuhand', 'Praxis', 'Kanzlei', 'Backup', 'Verwaltung', 'Notariat', 'Steuerbüro', 'Spital'],
+  game: ['Games', 'Arena', 'Play', 'Esports', 'Craft', 'Quest', 'Pixelarena', 'Legends', 'Dungeon', 'Racing', 'Arcade', 'Speedrun'],
+  gpu: ['Render', 'Vision', 'Robotik', 'Labor', 'Pixelwerk', 'Simulation', 'Animation', 'Sprachmodell'],
+  mail: ['Bäckerei', 'Garage', 'Verein', 'Praxis', 'Schreinerei', 'Coiffeur', 'Gemeinde', 'Metzgerei', 'Gärtnerei', 'Kita', 'Bauernhof', 'Velowerkstatt', 'Musikschule'],
+  stream: ['TV', 'Stream', 'Kino', 'Sport', 'Radio', 'Live', 'Podcast', 'Konzert', 'Theater', 'Festival'],
+  bank: ['Privatbank', 'Kantonalbank', 'Börse', 'Vermögen', 'Bank', 'Zahlungen', 'Kreditbank', 'Wertschriften'],
+  weather: ['Meteo', 'Wetterdienst', 'Klima', 'Prognose', 'Lawinendienst', 'Hagelwarnung', 'Flugwetter'],
 };
 
 const T = {

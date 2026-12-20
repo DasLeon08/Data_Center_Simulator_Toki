@@ -307,7 +307,15 @@ export class Bot {
     if (dry) {
       const places = Object.values(s.racks).filter((r) => ROOM[r.room]?.site === 'hq' && cool(s.rooms[r.room]) && r.load + planned + watts <= PDU_LEVELS[r.pdu].cap * 0.8 && this.pduUsed(r.id) + this.plans.size < PDU_LEVELS[r.pdu].outlets && this.sim.occupied(r.id).filter(Boolean).length + units + this.plans.size * 2 < RACK.units);
       const newRack = HQ_ROOMS.some((d) => s.rooms[d.id].owned && cool(s.rooms[d.id]) && d.slots.some((_, i) => !s.racks[d.id + ':' + i])) && s.money > C.RACK_PRICE + 600;
-      const port = this.netUsed('router') < UPLINK_LEVELS[s.infra.uplink].ports || Object.values(s.switches).some((w) => w.up && this.netUsed(w.id) < partOf(w.model, 'switch')!.ports && this.linkOk(w.id, traffic, net));
+      // The contracts still waiting for a server need ports and bandwidth too: count them in, or the bot takes on more
+      // customers than its network can connect, and they leave when their grace time runs out.
+      // A free router port takes a whole new switch; else the free ports of all switches whose link still has room,
+      // together, must be more than the waiting contracts, and one of those links must carry their traffic too.
+      const waiting = [...this.plans.values()].filter((p) => !p.server && p.build);
+      const pend = waiting.length, pendT = waiting.reduce((a, p) => a + (s.contracts[p.contract]?.traffic ?? 0), 0);
+      const usable = Object.values(s.switches).filter((w) => w.up && this.linkOk(w.id, traffic, net));
+      const freeSw = usable.reduce((a, w) => a + Math.max(0, partOf(w.model, 'switch')!.ports - this.netUsed(w.id)), 0);
+      const port = this.netUsed('router') < UPLINK_LEVELS[s.infra.uplink].ports || (freeSw > pend && usable.some((w) => this.netUsed(w.id) < partOf(w.model, 'switch')!.ports && this.linkOk(w.id, traffic + pendT, net)));
       return (places.length || newRack) && port ? { rack: '', u: 0, sw: '' } : null;
     }
     let space = false;

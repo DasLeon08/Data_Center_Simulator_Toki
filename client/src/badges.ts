@@ -29,6 +29,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'cupfinal', icon: '⚽' }, { id: 'dividend', icon: '💹' }, { id: 'stories40', icon: '📕' }, { id: 'mail30', icon: '📮' }, { id: 'games20', icon: '🎮' }, { id: 'coffee', icon: '☕' },
   { id: 'radiolink', icon: '📶' }, { id: 'arena', icon: '🏟️' }, { id: 'reviews500', icon: '📝' }, { id: 'chapter100', icon: '📖' },
   { id: 'regatta', icon: '⛵' }, { id: 'protein', icon: '🧬' }, { id: 'stories45', icon: '📔' }, { id: 'web30', icon: '🌐' }, { id: 'storage20', icon: '💽' }, { id: 'pizza', icon: '🍕' },
+  { id: 'techcenter', icon: '💡' }, { id: 'aipark', icon: '🤖' }, { id: 'ram1tb', icon: '🧠' }, { id: 'disks100', icon: '💿' },
 ];
 const KEY = 'dcs.badges';
 
@@ -106,11 +107,15 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (up.filter((c) => c.req.svc === 'gpu').length >= 10) earn(ui, 'gpu10', s);
   if (up.filter((c) => c.sla >= 0.999).length >= 10) earn(ui, 'sla10', s);
   if (racked.reduce((a, v) => a + specs(v).cores, 0) >= 1000) earn(ui, 'cores1000', s);
+  if (racked.reduce((a, v) => a + specs(v).ram, 0) >= 1024) earn(ui, 'ram1tb', s);
+  if (racked.reduce((a, v) => a + v.disks.length, 0) >= 100) earn(ui, 'disks100', s);
   if ((s.mega?.tidal?.stage ?? 0) >= 3) earn(ui, 'tidal', s);
   if ((s.mega?.observatory?.stage ?? 0) >= 3) earn(ui, 'observatory', s);
   if ((s.mega?.pumped?.stage ?? 0) >= 3) earn(ui, 'pumped', s);
   if ((s.mega?.radiolink?.stage ?? 0) >= 3) earn(ui, 'radiolink', s);
   if ((s.mega?.arena?.stage ?? 0) >= 3) earn(ui, 'arena', s);
+  if ((s.mega?.techcenter?.stage ?? 0) >= 3) earn(ui, 'techcenter', s);
+  if ((s.mega?.aipark?.stage ?? 0) >= 3) earn(ui, 'aipark', s);
   if ((s.mega?.station?.stage ?? 0) >= 3) earn(ui, 'station', s);
   if ((s.infra?.wan ?? 0) >= 10000) earn(ui, 'traffic10g', s);
   if ((s.stats.done ?? 0) >= 100) earn(ui, 'done100', s);

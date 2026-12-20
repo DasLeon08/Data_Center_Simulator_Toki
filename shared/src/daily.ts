@@ -19,6 +19,9 @@ const gpusOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v
 /** Big customers (tier 3 and up) served at once. */
 const bigUp = (s: SimState) => Object.values(s.contracts).filter((c) => c.up && (c.tier ?? 1) >= 3).length;
 const stock = (s: SimState) => Object.values(s.inv).reduce((a, n) => a + (n > 0 ? n : 0), 0);
+/** GB of RAM and disks in running servers. */
+const ramOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).ram : 0), 0);
+const disksOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? v.disks.length : 0), 0);
 /** Processor cores in running servers. */
 const coresOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).cores : 0), 0);
 
@@ -81,6 +84,8 @@ export function dailyProgress(s: SimState, d: Daily, task: DailyTask): { cur: nu
     case 'big': cur = bigUp(s); break;
     case 'traffic': cur = Math.floor(s.infra.wan ?? 0); break;
     case 'cores': cur = coresOn(s); break;
+    case 'ram': cur = ramOn(s); break;
+    case 'disks': cur = disksOn(s); break;
     case 'spot': cur = Math.floor(counter(s, 'spot') - task.base); break;
     // A clean day is decided at midnight; until then it shows whether it still holds.
     case 'clean': cur = 0; break;
@@ -148,6 +153,10 @@ export function makeDaily(s: SimState, day: number): Daily {
   // More processor cores at work; one infrastructure step, when one is open and costs at most a third of the cash.
   const cores = coresOn(s);
   if (cores >= 16) pool.push(['cores', Math.ceil((cores * 1.1) / 8) * 8]);
+  // More memory and more disks at work, like the cores: a tenth more, rounded.
+  const ram = ramOn(s), disks = disksOn(s);
+  if (ram >= 64) pool.push(['ram', Math.ceil((ram * 1.1) / 32) * 32]);
+  if (disks >= 10) pool.push(['disks', Math.ceil(disks * 1.1) + 1]);
   const step = cheapestUpgrade(s);
   if (step != null && step <= s.money / 3) pool.push(['upgrade', 1]);
   const tasks: DailyTask[] = [];

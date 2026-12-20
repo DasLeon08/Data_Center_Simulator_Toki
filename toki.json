@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "9.0",
-  "update_title": "Übersichtlichere Listen",
+  "version": "9.1",
+  "update_title": "Neue Szenarien und Megaprojekte",
   "notes": [
-    "Herausforderungen zeigen pro Reihe nur die nächste Stufe.",
-    "Szenarien, Abzeichen und Geschichten sind kürzer und geordnet.",
-    "Firmenname, Farbe und Logo stehen im Reiter «Firma» oben."
+    "Drei neue Szenarien: Mittelstand, Rekordtag und Langzeitkunden.",
+    "Zwei neue Megaprojekte auf der Karte: Innovationszentrum und KI-Rechenpark.",
+    "Zwei neue Tagesaufträge, vier Abzeichen und mehr Kundennamen."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

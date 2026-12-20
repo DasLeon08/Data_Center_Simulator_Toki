@@ -190,6 +190,20 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
     g.fillStyle = '#16a34a'; g.beginPath(); g.ellipse(x, y, 4, 2, 0, 0, Math.PI * 2); g.fill();
     for (let i = 0; i < st('arena'); i++) { const lx = x - 6 + i * 6; R(g, '#6b7280', lx, y - 7, 1, 3); R(g, '#fde68a', lx - 1, y - 8, 3, 1); }
   }
+  if (st('techcenter') || busy('techcenter')) {
+    // An innovation centre north of the headquarters: a glass building, a lit window per stage.
+    const x = 114, y = 24, c = busy('techcenter') ? '#f59e0b' : '#7dd3fc';
+    R(g, c, x - 4, y - 6, 9, 7); R(g, '#0b0d0f', x - 4, y - 7, 9, 1); R(g, '#e5e7eb', x - 1, y - 1, 3, 2);
+    for (let i = 0; i < st('techcenter'); i++) R(g, '#fde68a', x - 3 + i * 3, y - 5, 1, 2);
+  }
+  if (st('aipark') || busy('aipark')) {
+    // An AI park in the east, between the observatory and the lake: one dark hall more per stage, green lights on each.
+    const n = Math.min(MEGA_STAGES, st('aipark') + (busy('aipark') ? 1 : 0)), x = 202, y = 90;
+    for (let i = 0; i < n; i++) {
+      const hx = x + i * 6, c = i >= st('aipark') ? '#f59e0b' : '#1f2937';
+      R(g, c, hx, y - 4, 5, 4); R(g, '#4ade80', hx + 1, y - 3, 1, 1); R(g, '#4ade80', hx + 3, y - 3, 1, 1);
+    }
+  }
   if (st('tower') || busy('tower')) {
     // A radio tower north of the headquarters, taller with every stage, red and white.
     const x = 106, y = 58, hgt = 6 + st('tower') * 3;

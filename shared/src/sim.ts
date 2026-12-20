@@ -6,7 +6,7 @@ import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
-import { MEGA_BY_ID, MEGA_STAGES, SUPER_TRAIN, megaOpen, megaPay, megaRes, megaStage, uplinkMbps } from './mega';
+import { MEGA_BY_ID, MEGA_STAGES, megaOpen, megaPay, megaRes, megaStage, megaTrain, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
 import { COOP_PAY, COOP_RES, COOP_TIME, EXCL_PAY, EXCL_RES, EXCL_TIME, PIZZA_JOBS, PIZZA_TIME, RAIN_KWH, RAIN_TIME, REPAIR_REP, RUN_JOBS, RUN_REP, RUN_TIME, COFFEE_JOBS, COFFEE_TIME, LECTURE_REP, LECTURE_RES, LECTURE_TIME, INNOV_JOBS, INNOV_JOBS_TIME, INNOV_RES, INNOV_TIME, SOLARCLEAN_KWH, SOLARCLEAN_TIME, SUBLET_JOBS, SUBLET_TIME, GAUDIT_KWH, GAUDIT_REP, GAUDIT_TIME, MNIGHT_JOBS, MNIGHT_JOBS_TIME, MNIGHT_KWH, MNIGHT_KWH_TIME, NEWS_PAY, NEWS_TIME, PARTY_JOBS, PARTY_TIME, DONATEHW_REP, FRESHAIR_KWH, FRESHAIR_TIME, MEETUP_RES, MEETUP_TIME, OPENDAY_JOBS, OPENDAY_REP, OPENDAY_TIME, REF_PAY, REF_REP, REF_TIME, WORKSHOP_JOBS, WORKSHOP_JOBS_TIME, WORKSHOP_PAY, WORKSHOP_TIME, DONATE_JOBS, DONATE_TIME, LOYALTY_PAY, LOYALTY_TIME, PLEDGE_KWH, PLEDGE_TIME, RCONF_RES, RCONF_TIME, TOUR_JOBS, TOUR_TIME, BONUS_MUL, BONUS_TIME, CYCLING_PAY, CYCLING_TIME, MENTOR_JOBS, MENTOR_TIME, TRIP_RES, TRIP_TIME, WEATHER_KWH, WEATHER_TIME, APPRENTICE_JOBS, APPRENTICE_TIME, AUDIT_KWH, AUDIT_TIME, CERT_PAY, CERT_TIME, EXPO_PAY, EXPO_TIME, OPEN_RES, OPEN_TIME, PATENT_REP, COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyOpen } from './stories';
@@ -2665,7 +2665,7 @@ export class Sim {
       let t = 0;
       // Training servers that share a rack with a GPU bridge work faster together.
       const rack = sv.loc.t === 'rack' ? s.racks[sv.loc.rack] : null;
-      const boost = (rack?.cluster && (trainMates.get(rack.id) ?? 0) > 1 ? C.CLUSTER_BOOST : 1) * (1 + SUPER_TRAIN * megaStage(s, 'super'));
+      const boost = (rack?.cluster && (trainMates.get(rack.id) ?? 0) > 1 ? C.CLUSTER_BOOST : 1) * megaTrain(s);
       if (!why) for (const g of liveGpus(sv)) { const task = tasks.find((x) => g.vram >= x.vram); if (task) { const tf = cardTf(g) * hot(sv) * boost; task.tf += tf; t += tf; } }
       if (!why && !t) why = 'vram';
       nodes[sv.id] = why ? { k: 'train', i: 0, u: 0, tf: 0, why } : { k: 'train', i: 0, u: 0, tf: Math.round(t) };
