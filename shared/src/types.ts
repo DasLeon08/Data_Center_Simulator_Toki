@@ -40,9 +40,11 @@ export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game' | 'gpu' | 'ma
 /** Services for the own AI: training it, and running it for its users (inference). */
 export type AiSvc = 'train' | 'infer';
 export type ServiceId = CustSvc | AiSvc;
-export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall' | 'campus' | 'office' | 'nord' | 'sued' | 'see' | 'stadt' | 'bunker' | 'island' | 'wueste' | 'hafen' | 'alpen' | 'arktis' | 'tropen';
+export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall' | 'campus' | 'office' | 'nord' | 'sued' | 'see' | 'stadt' | 'bunker' | 'island' | 'wueste' | 'hafen' | 'alpen' | 'arktis' | 'tropen'
+  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2';
 /** The headquarters and the second data center in another city. */
-export type SiteId = 'hq' | 'dc2' | 'nord' | 'sued' | 'see' | 'stadt' | 'bunker' | 'island' | 'wueste' | 'hafen' | 'alpen' | 'arktis' | 'tropen';
+export type SiteId = 'hq' | 'dc2' | 'nord' | 'sued' | 'see' | 'stadt' | 'bunker' | 'island' | 'wueste' | 'hafen' | 'alpen' | 'arktis' | 'tropen'
+  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2';
 export type Mode = 'career' | 'endless' | 'tutorial';
 
 /** Where a carryable thing is. */

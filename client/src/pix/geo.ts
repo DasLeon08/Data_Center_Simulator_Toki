@@ -117,6 +117,8 @@ export function northSegs(r: RoomDef, owned: (id: string) => boolean): { x0: num
 /** "A-3" style label for a rack. */
 export function rackLabel(id: string): string {
   const [room, slot] = id.split(':');
-  const letter = room === 'closet' ? 'L' : room === 'roomA' ? 'A' : room === 'roomB' ? 'B' : room === 'hall' ? 'H' : room === 'dc2' ? 'Z' : room === 'campus' ? 'K' : room === 'office' ? 'O' : room === 'nord' ? 'N' : room === 'sued' ? 'S' : room === 'see' ? 'W' : room === 'stadt' ? 'C' : room === 'bunker' ? 'R' : room === 'island' ? 'I' : room === 'wueste' ? 'D' : room === 'hafen' ? 'P' : room === 'alpen' ? 'M' : room === 'arktis' ? 'X' : room === 'tropen' ? 'T' : 'Y';
+  const letter = room === 'closet' ? 'L' : room === 'roomA' ? 'A' : room === 'roomB' ? 'B' : room === 'hall' ? 'H' : room === 'dc2' ? 'Z' : room === 'campus' ? 'K' : room === 'office' ? 'O' : room === 'nord' ? 'N' : room === 'sued' ? 'S' : room === 'see' ? 'W' : room === 'stadt' ? 'C' : room === 'bunker' ? 'R' : room === 'island' ? 'I' : room === 'wueste' ? 'D' : room === 'hafen' ? 'P' : room === 'alpen' ? 'M' : room === 'arktis' ? 'X' : room === 'tropen' ? 'T'
+    // The second sites of a kind: the letters still free.
+    : room === 'nord2' ? 'Q' : room === 'stadt2' ? 'J' : room === 'hafen2' ? 'E' : room === 'wueste2' ? 'V' : room === 'island2' ? 'U' : room === 'tropen2' ? 'G' : room === 'alpen2' ? 'F' : 'Y';
   return letter + (Number(slot) + 1);
 }

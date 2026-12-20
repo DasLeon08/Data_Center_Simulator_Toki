@@ -1,7 +1,7 @@
 // The part of the world that stands still: floors, walls, doors, signs and the furniture of the first room.
 // It is painted into a picture of the site the player is at, and only painted again when a room is bought, the language
 // changes or the player travels: one small picture per site instead of one huge one keeps phones fast.
-import { COOL_LEVELS, DOORS, FIX, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId } from '@dcs/shared';
+import { COOL_LEVELS, DOORS, FIX, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId, siteKind } from '@dcs/shared';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { R, frame, logoMark, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
@@ -17,15 +17,17 @@ const H = WALL_T / 2;
 
 function floor(g: G, r: RoomDef, rnd: () => number) {
   const dark = r.id === 'closet';
+  // A second site of a kind has the floor of the first one.
+  const k = r.id === r.site ? siteKind(r.site) : r.id;
   const [f1, f2, hi1, hi2, grout] = dark ? [PAL.dark1, PAL.dark2, PAL.darkHi1, PAL.darkHi2, PAL.darkGrout]
     : r.campus ? [PAL.camp1, PAL.camp2, PAL.campHi1, PAL.campHi2, PAL.campGrout]
       : r.office ? [PAL.wood1, PAL.wood2, PAL.woodHi1, PAL.woodHi2, PAL.woodGrout]
-        : r.id === 'nord' || r.id === 'island' || r.id === 'alpen' || r.id === 'arktis' ? [PAL.ice1, PAL.ice2, PAL.iceHi1, PAL.iceHi2, PAL.iceGrout]
-          : r.id === 'bunker' ? [PAL.rock1, PAL.rock2, PAL.rockHi1, PAL.rockHi2, PAL.rockGrout]
-            : r.id === 'wueste' ? [PAL.sand1, PAL.sand2, PAL.sandHi1, PAL.sandHi2, PAL.sandGrout]
-          : r.id === 'hafen' ? [PAL.dock1, PAL.dock2, PAL.dockHi1, PAL.dockHi2, PAL.dockGrout]
-          : r.id === 'tropen' ? [PAL.jungle1, PAL.jungle2, PAL.jungleHi1, PAL.jungleHi2, PAL.jungleGrout]
-          : r.id === 'sued' ? [PAL.terra1, PAL.terra2, PAL.terraHi1, PAL.terraHi2, PAL.terraGrout]
+        : k === 'nord' || k === 'island' || k === 'alpen' || k === 'arktis' ? [PAL.ice1, PAL.ice2, PAL.iceHi1, PAL.iceHi2, PAL.iceGrout]
+          : k === 'bunker' ? [PAL.rock1, PAL.rock2, PAL.rockHi1, PAL.rockHi2, PAL.rockGrout]
+            : k === 'wueste' ? [PAL.sand1, PAL.sand2, PAL.sandHi1, PAL.sandHi2, PAL.sandGrout]
+          : k === 'hafen' ? [PAL.dock1, PAL.dock2, PAL.dockHi1, PAL.dockHi2, PAL.dockGrout]
+          : k === 'tropen' ? [PAL.jungle1, PAL.jungle2, PAL.jungleHi1, PAL.jungleHi2, PAL.jungleGrout]
+          : k === 'sued' ? [PAL.terra1, PAL.terra2, PAL.terraHi1, PAL.terraHi2, PAL.terraGrout]
             : r.water ? [PAL.sea1, PAL.sea2, PAL.seaHi1, PAL.seaHi2, PAL.seaGrout]
       : [PAL.floor1, PAL.floor2, PAL.floorHi1, PAL.floorHi2, PAL.grout];
   const X0 = wx(r.x0), Y0 = wy(r.z0), X1 = wx(r.x1), Y1 = wy(r.z1);

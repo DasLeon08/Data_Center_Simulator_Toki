@@ -1,5 +1,5 @@
 // Detail panels of the infrastructure: switch, PDU, uplink router, cooling unit and UPS.
-import { C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LIQUID_LEVELS, PDU_LEVELS, REMOTE, ROOM, SITE_IDS, fiberDev, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LIQUID_LEVELS, PDU_LEVELS, REMOTE, ROOM, SITE_IDS, fiberDev, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId, siteKind } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMbps, fmtMoney, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
@@ -130,7 +130,7 @@ export function openDevice(ui: UI, d: DeviceRef) {
       } else if (d.k === 'fiber') {
         // The end of a remote site's line: the second site's can be cut and has a second route, the others not.
         const site: SiteId = (REMOTE as string[]).includes(d.id) ? (d.id as SiteId) : 'dc2', two = site === 'dc2';
-        const lvl = FIBER_LEVELS[s.infra.fiber], f = s.infra, now = two ? fiberMbps(s) : (lvl?.mbps ?? 0) * (site === 'island' ? C.ISLAND_FIBER : 1), use = two ? f.fiberUse : f.uses?.[site] ?? 0;
+        const lvl = FIBER_LEVELS[s.infra.fiber], f = s.infra, now = two ? fiberMbps(s) : (lvl?.mbps ?? 0) * (siteKind(site) === 'island' ? C.ISLAND_FIBER : 1), use = two ? f.fiberUse : f.uses?.[site] ?? 0;
         body.append(
           h('div', { class: 'row' }, h('span', null, t('dev.bandwidth')), h('span', { class: 'grow' }, meter(use, now)), h('b', { class: use > now ? 'bad' : '' }, fmtMbps(use) + ' / ' + fmtMbps(now))),
           two && f.fiberCut ? h('p', { class: 'bad' }, t(f.fiber2 ? 'dev.fiberCut2' : 'dev.fiberCut')) : h('p', { class: 'dim small' }, t('dev.fiberHelp')),

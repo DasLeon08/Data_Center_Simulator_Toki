@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ACHIEVEMENT_INFO, AI_VERSIONS, CHALLENGES, DECISIONS, MEGAS, REVIEW_LINES, OS_LIST, PART_LIST, RESEARCH, ROOMS, SCENARIOS, SERVICES, SITE_IDS, STAFF, STAGES, STORIES, TITLES } from '../shared/src/index';
+import { ACHIEVEMENT_INFO, AI_VERSIONS, CHALLENGES, DECISIONS, MEGAS, REVIEW_LINES, OS_LIST, PART_LIST, RESEARCH, ROOMS, SCENARIOS, SERVICES, SITE_IDS, STAFF, siteKind, STAGES, STORIES, TITLES } from '../shared/src/index';
 import { de } from '../client/src/lang/de';
 import { en } from '../client/src/lang/en';
 
@@ -124,7 +124,7 @@ describe('translations', () => {
     const need: string[] = [];
     for (const c of CHALLENGES) need.push('ch.' + c.id, 'chd.' + c.id);
     for (const st of STORIES) { st.chapters.forEach((_, i) => need.push('story.' + st.id + '.' + i)); need.push('story.' + st.id + '.done'); }
-    for (const id of SITE_IDS) { need.push('site.' + id, 'map.short.' + id); if (id !== 'hq') need.push('site.to.' + id); if (id !== 'hq' && id !== 'dc2') need.push('mg.climate.' + id); }
+    for (const id of SITE_IDS) { need.push('site.' + id, 'map.short.' + id); if (id !== 'hq') need.push('site.to.' + id); if (id !== 'hq' && id !== 'dc2') need.push('mg.climate.' + siteKind(id)); }
     for (const r of STAFF) need.push('staff.' + r.id, 'staffd.' + r.id, 'staff.name.' + r.id);
     TITLES.forEach((_, i) => need.push('title.' + i));
     for (const v of AI_VERSIONS) if (v.v >= 2) need.push('ai.perk' + v.v);

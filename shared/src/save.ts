@@ -3,7 +3,7 @@ import { C } from './catalog';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS, SITE_IDS } from './world';
 
-export const SAVE_VERSION = 32;
+export const SAVE_VERSION = 33;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -209,6 +209,8 @@ const migrations: Record<number, Migration> = {
   31: (save) => {
     if (save.state && typeof save.state === 'object') save.state.calm ??= false;
   },
+  // Version 33 adds seven sites at second places on the earth (a second desert, harbour, city …).
+  32: (save) => addSites(save, ['nord2', 'stadt2', 'hafen2', 'wueste2', 'island2', 'tropen2', 'alpen2']),
 };
 
 /** New sites in an older save: their power line, their access control and their rooms, all unbought. */

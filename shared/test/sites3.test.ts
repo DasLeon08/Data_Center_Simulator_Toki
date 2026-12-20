@@ -1,6 +1,6 @@
 // The third row of sites (6.7): the harbour and the mountain station.
 import { describe, expect, it } from 'vitest';
-import { C, FIX, REMOTE, ROOM, SAVE_VERSION, SITES, SITE_CLIMATE, SITE_IDS, fiberDev, migrate, rackDef, roomUnlocked, siteAt, siteOf, toSave } from '../src/index';
+import { C, FIX, REMOTE, ROOM, SAVE_VERSION, SITES, SITE_CLIMATE, SITE_IDS, TWINS, fiberDev, migrate, rackDef, roomUnlocked, siteAt, siteOf, toSave } from '../src/index';
 import { setup } from './helpers';
 
 type T = ReturnType<typeof setup>;
@@ -88,6 +88,6 @@ describe('the third row: harbour, mountain station, arctic and tropics', () => {
     expect(roomUnlocked(t.s, 'arktis') && roomUnlocked(t.s, 'tropen')).toBe(true);
     expect(SITE_CLIMATE.arktis.dt).toBeLessThan(SITE_CLIMATE.island.dt);
     expect(SITE_CLIMATE.tropen.price).toBeLessThan(1);
-    expect(SITE_IDS.length).toBe(13);
+    expect(SITE_IDS.length).toBe(13 + TWINS.length);
   });
 });

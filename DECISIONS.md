@@ -8,7 +8,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
-5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste
+5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
@@ -496,6 +496,32 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Eine zweite Reihe im Grundriss, aber jeder Standort für sich gezeichnet:** die neuen Standorte liegen im Plan südlich der ersten, damit das Spielbild nicht zu breit für Handys wird. Das Bild zeigt immer nur den Standort, an dem man steht – man sieht nie in eine andere Stadt.
 - **Zielwahl mit Liste:** bei mehr als drei anderen Standorten öffnet der Ausgang ein Fenster «Wohin fahren?» mit allen Standorten, wie viele Server dort laufen und ob es dort warm wird oder ein Stromausfall ist.
 - **Geldbonus im Auftrag sichtbar:** läuft ein Auftrag in der Stadt oder (mit strengem SLA) im Bunker, zeigt die Auftragskarte den Aufschlag.
+
+### Echte Weltkarte und zweite Standorte (11.1)
+
+- **Die Karte ist jetzt die Erde.**
+  - Statt der erfundenen Insel zeigt sie die echte Welt als Pixelbild, 320 × 128 Pixel, von 83° Nord bis 61° Süd (ohne Antarktis).
+  - Die Umrisse stammen aus den gemeinfreien Natural-Earth-Daten (1:50 Mio., Paket world-atlas) und stehen als Bitmaske im Code (`client/src/pix/worldmap.ts`). Bilddateien gibt es weiter keine.
+  - `scripts/worldmap.mjs` erzeugt die Maske neu. Es prüft jeden Punkt auf der Kugel (d3-geo), weil der einfache Test in der Ebene an der Datumsgrenze ein falsches Landband über den ganzen Norden zeichnete.
+  - Das Spiel färbt die Maske selbst: Eis im hohen Norden und auf Grönland, Tundra, grobe Wüstengebiete, dunkle Tropen, eine helle Küstenlinie und schwache Längen- und Breitengrade.
+- **Die Standorte liegen an echten Orten**, passend zu ihrer Art:
+  - Zentrale in Zürich, Ost in Istanbul, Nord in Lappland, Süd in Sevilla, die Unterwasser-Kapsel im Baikalsee, Stadt in New York.
+  - Bunker in Colorado, Geothermie in Reykjavík, Wüste in Dubai, Hafen in Singapur, Bergstation in La Paz, Arktis auf Spitzbergen, Tropen in Manaus.
+  - Die Namen tragen den Ort, etwa «Dubai (Wüste)». Wien und Luleå wären zu nah an Zürich und Spitzbergen gelegen, darum Istanbul und Lappland.
+- **Sieben zweite Standorte derselben Art:** Québec (Nord), Tokio (Stadt), Kapstadt (Hafen), Nevada (Wüste), Neuseeland (Geothermie), Kongo (Tropen), Himalaya (Bergstation).
+  - Jeder hat das Klima, die Regeln (Stadt-Zuschlag, Island-Glasfaser), den Boden, die Freischaltung in der Karriere und den Raum seiner Art, kostet aber 20'000 mehr.
+  - Im Code heisst das `siteKind`: Überall, wo eine Art besondere Regeln hat, fragt das Spiel nach der Art statt nach dem einzelnen Standort.
+  - Die neuen Räume stehen in freien Plätzen rechts in der zweiten und dritten Reihe des Grundrisses. Die Spielwelt wird so nicht grösser; das zählt für den Speicher am Handy.
+  - Es sind sieben, weil für die Rack-Bezeichnungen (ein Buchstabe pro Raum) genau sieben Buchstaben frei waren.
+  - Neue Arten mit eigenen Regeln habe ich bewusst noch nicht gebaut; die zweiten Standorte bringen mehr Welt, ohne neue Regeln zu lernen.
+- **Megaprojekte an echten Orten**, je in der Nähe von dem, worum es geht und ohne einen Standort zu verdecken: Fusion in Culham, Solarpark in der Sahara mit Batteriepark daneben, Windpark in Patagonien, Gezeitenkraftwerk in der Bay of Fundy, Observatorium in der Atacama, Chipfabrik in Taiwan, Supercomputer bei Chicago, Arena in Buenos Aires, Funkstrecke in Sibirien, der Satellit über dem Pazifik und weitere. Das Seekabel führt von Zürich über den Atlantik nach New York, das CDN verbindet Zürich mit São Paulo, Mexiko-Stadt, Sydney und Moskau.
+- **Beschriftung ohne Überlappung:** Die Namen gekaufter Standorte stehen unter, über, rechts oder links der Markierung, wo sie keine andere verdecken. Mit allen 20 Standorten findet jeder Name Platz.
+- **«Weltreise»** verlangt Server an jeder Art von Standort, nicht an allen 20. Die Herausforderung «Auf allen Kontinenten» heisst im Text jetzt «13 Standorte besitzen», weil es mehr als 13 gibt.
+- **Spielstand-Format 33:** Ältere Spielstände bekommen die sieben neuen Standorte ungekauft dazu. Koop-Protokoll 77.
+- **Geprüft:**
+  - Ein Test prüft, dass die Karte die Erde ist (Land und Meer an bekannten Orten, Landanteil), dass jeder Standort auf Land steht und dass keine zwei Markierungen sich überdecken.
+  - Ein zweiter prüft die zweiten Standorte: eigener Raum ohne Überlappung, Ausstattung im Raum, alte Standorte unverändert, Klima und Freischaltung wie ihre Art, kaufbar, Migration.
+  - Im Browser: Tokio kaufen, auf der Karte anklicken und dort ankommen, am PC und am Handy.
 
 ## 6. Strom und Umwelt
 

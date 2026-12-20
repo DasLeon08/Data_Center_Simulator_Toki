@@ -22,7 +22,7 @@ import { SITE_CLIMATE, plantPower, capFactor, copFactor, newEnergy, outsideTemp,
 import { SLA_MULT, makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
 import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
-import { FIX, FIX2, OFFICE, RACK, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, WORLD_X, WORLD_Z, fiberDev, fiberSite, perSite, siteArg, siteOwned, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteOf, unitsOf, type Vec3 } from './world';
+import { FIX, FIX2, OFFICE, RACK, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, WORLD_X, WORLD_Z, fiberDev, fiberSite, perSite, siteArg, siteOwned, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteKind, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length < 64;
@@ -376,7 +376,8 @@ export class Sim {
   /** Where a contract runs can be worth more: close to the customers in the city, and safe in the bunker for strict SLAs. */
   private sitePay(c: Contract): number {
     const site = c.server ? siteOf(this.s, c.server) : null;
-    return site === 'stadt' ? C.CITY_PAY : site === 'bunker' && c.sla >= 0.999 ? C.BUNKER_PAY : 1;
+    const kind = site ? siteKind(site) : null;
+    return kind === 'stadt' ? C.CITY_PAY : kind === 'bunker' && c.sla >= 0.999 ? C.BUNKER_PAY : 1;
   }
   /** Which of its two places a geo-redundant contract would take on a server: one per site. */
   private geoSlot(sv: Server): 'server' | 'server2' {
@@ -1795,7 +1796,7 @@ export class Sim {
     const fiberCap = new Map<string, number>();
     for (const site of REMOTE) {
       if (!siteOwned(s, site)) continue;
-      const mbps = (site === 'dc2' ? this.fiberMbps() : FIBER_LEVELS[s.infra.fiber]?.mbps ?? 0) * (site === 'island' && megaStage(s, 'cable') < MEGA_STAGES ? C.ISLAND_FIBER : 1);
+      const mbps = (site === 'dc2' ? this.fiberMbps() : FIBER_LEVELS[s.infra.fiber]?.mbps ?? 0) * (siteKind(site) === 'island' && megaStage(s, 'cable') < MEGA_STAGES ? C.ISLAND_FIBER : 1);
       if (mbps <= 0) continue;
       const dev = fiberDev(site), cable = site === 'dc2' ? 'fiber-link' : 'fiber-link:' + site;
       fiberCap.set(dev, mbps);

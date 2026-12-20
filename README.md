@@ -17,7 +17,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Hardware | 86 Teile (Gehäuse, Boards, x86- und ARM-Prozessoren, RAM, Disks, Netzteile, Netzkarten, Grafikkarten, Switches), RAID, Betriebssysteme, Selbsttest, Baupläne |
 | Betrieb | Strom und USV, Raum- und Flüssigkühlung, Netzwerk mit Switches und Uplink, Störungen mit Vorwarnung, Wartungsroboter, automatischer Ersatzteil-Nachschub |
 | Kunden | 10 Dienste mit SLA (Web, Datenbank, Speicher, Backup, Spiele, Mail, Streaming, GPU, Bank, Wetter), Bewertungen, 70 Kunden-Geschichten, 81 Anstürme, Ausschreibungen, Tagesaufträge, Spotmarkt |
-| Standorte | 13 Standorte mit eigenem Klima und Glasfaser, KI-Campus, Unterwasser-Rechenzentrum, Karte mit Schnellreise |
+| Standorte | 20 Standorte an echten Orten der Welt (13 Arten, sieben davon ein zweites Mal), je mit eigenem Klima und Glasfaser, KI-Campus, Unterwasser-Rechenzentrum, Weltkarte mit Schnellreise |
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit Team, 30 Megaprojekte, Konkurrent mit Übernahme, Rechenzentrums-Preis, 96 Entscheidungskarten |
@@ -196,6 +196,9 @@ Kabel, Figuren, die grosse Rack-Ansicht und auch die Symbole der Oberfläche. Es
 - Die Schrift «DCS Pixel» ist eine eigene Pixelschrift. Ihre Buchstaben stehen in `client/src/pix/glyphs.ts`;
   nach einer Änderung baut `node scripts/font.mjs` die Datei `client/src/pix/pixel.ttf` neu (ein Test
   prüft, dass beides zusammenpasst und dass jeder Text des Spiels darstellbar ist).
+- Die Weltkarte beruht auf den gemeinfreien Natural-Earth-Umrissen (1:50 Mio.) und steht als Bitmaske in
+  `client/src/pix/worldmap.ts`. `scripts/worldmap.mjs` erzeugt sie neu (braucht world-atlas, topojson-client und
+  d3-geo, die keine Abhängigkeiten des Spiels sind; Anleitung im Kopf des Skripts).
 - Unter «Einstellungen → Barrierefreiheit» gibt es Farben bei Farbschwäche (Grün wird Blau), grössere Schrift
   (wo der Bildschirm Platz hat) und «Kein Blinken».
 - Unter «Einstellungen → Figur gestalten» kleidet man die eigene Figur ein (Jacke, Kopfbedeckung, Kleidung).

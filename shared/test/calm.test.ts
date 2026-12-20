@@ -59,6 +59,6 @@ describe('calm start', () => {
     const s = migrate(save).state;
     expect(s.calm).toBe(false);
     expect(dailyOpen(s)).toBe(true);
-    expect(SAVE_VERSION).toBe(32);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(32);
   });
 });

@@ -4,6 +4,7 @@ import { specs } from './build';
 import { C } from './catalog';
 import { seasonOf } from './energy';
 import type { Contract, CustSvc, IncidentKind, RoomId, SimState } from './types';
+import { ROOM, siteKind } from './world';
 
 export interface ResearchNode { id: string; cost: number; time: number; req: string[]; stage: number }
 
@@ -124,8 +125,10 @@ export function stageOf(s: SimState): Stage {
   return STAGES[Math.min(s.stage, LAST_STAGE) - 1];
 }
 
-export function roomUnlocked(s: SimState, room: RoomId): boolean {
+export function roomUnlocked(s: SimState, room0: RoomId): boolean {
   if (s.mode !== 'career') return s.mode === 'endless';
+  // A twin opens with the first site of its kind.
+  const room = (ROOM[room0]?.site && ROOM[room0].id === ROOM[room0].site ? siteKind(ROOM[room0].site) : room0) as RoomId;
   // The AI campus comes at the very end of the career.
   if (room === 'campus') return s.stage >= C.CAMPUS_STAGE;
   if (room === 'office') return s.stage >= C.OFFICE_STAGE;

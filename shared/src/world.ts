@@ -160,6 +160,21 @@ export const ROOMS: RoomDef[] = [
 /** Outer bounds of the floor plan (a player can stand up to two metres outside a wall). */
 export const WORLD_X = Math.max(...ROOMS.map((r) => r.x1)) + 2;
 export const WORLD_Z = Math.max(...ROOMS.map((r) => r.z1)) + 3;
+/** Sites of the same kind at a second place on the earth: a room like the first one's, set into the free places to the
+ *  right of the second and third rows (the world's size stays as it is), a little dearer. */
+export const TWINS: { id: SiteId; kind: SiteId; x0: number; z0: number }[] = [
+  { id: 'nord2', kind: 'nord', x0: 88, z0: 26 }, { id: 'stadt2', kind: 'stadt', x0: 108, z0: 26 }, { id: 'hafen2', kind: 'hafen', x0: 128, z0: 26 },
+  { id: 'wueste2', kind: 'wueste', x0: 148, z0: 26 }, { id: 'island2', kind: 'island', x0: 80, z0: 52 }, { id: 'tropen2', kind: 'tropen', x0: 100, z0: 52 },
+  { id: 'alpen2', kind: 'alpen', x0: 120, z0: 52 },
+];
+/** What a twin costs more than the first site of its kind. */
+export const TWIN_PRICE = 20000;
+for (const tw of TWINS) {
+  const k = ROOMS.find((r) => r.id === tw.kind)!, dx = tw.x0 - k.x0, dz = tw.z0 - k.z0;
+  const mv = <T extends { x: number; z: number }>(b: T): T => ({ ...b, x: +(b.x + dx).toFixed(2), z: +(b.z + dz).toFixed(2) });
+  ROOMS.push({ ...k, id: tw.id as RoomId, site: tw.id, x0: k.x0 + dx, x1: k.x1 + dx, z0: k.z0 + dz, z1: k.z1 + dz, price: k.price + TWIN_PRICE, slots: k.slots.map(mv), coolers: k.coolers.map(mv) });
+}
+
 export const ROOM: Record<string, RoomDef> = Object.assign(Object.create(null), Object.fromEntries(ROOMS.map((r) => [r.id, r])));
 
 export interface DoorDef { a: RoomId; b: RoomId; axis: 'x' | 'z'; at: number; from: number; to: number }
@@ -256,10 +271,30 @@ export const SITES: Record<SiteId, SiteDef> = {
   alpen: remote('alpen', -26, 52),
   arktis: remote('arktis', -6, 52),
   tropen: remote('tropen', 14, 52),
-};
-export const SITE_IDS: SiteId[] = ['hq', 'dc2', 'nord', 'sued', 'see', 'stadt', 'bunker', 'island', 'wueste', 'hafen', 'alpen', 'arktis', 'tropen'];
+  ...twinSites(),
+} as Record<SiteId, SiteDef>;
+/** The twins' fixtures: those of their kind's site, moved along with the room. */
+function twinSites(): Partial<Record<SiteId, SiteDef>> {
+  const out: Partial<Record<SiteId, SiteDef>> = {};
+  for (const tw of TWINS) {
+    const k = ROOMS.find((r) => r.id === tw.kind)!, dx = tw.x0 - k.x0, dz = tw.z0 - k.z0;
+    const ups = tw.kind === 'wueste' ? { ups: { x: 79.6 + dx, y: 0.6, z: 26.75 + dz, hx: 0.38, hy: 0.6, hz: 0.45 } } : {};
+    out[tw.id] = remote(tw.id, k.x0 - 46 + dx, k.z0 + dz, ups);
+  }
+  return out;
+}
+export const SITE_IDS: SiteId[] = ['hq', 'dc2', 'nord', 'sued', 'see', 'stadt', 'bunker', 'island', 'wueste', 'hafen', 'alpen', 'arktis', 'tropen', ...TWINS.map((t) => t.id)];
 /** The sites away from the headquarters, each joined to it by a fiber line. */
-export const REMOTE: SiteId[] = ['dc2', 'nord', 'sued', 'see', 'stadt', 'bunker', 'island', 'wueste', 'hafen', 'alpen', 'arktis', 'tropen'];
+export const REMOTE: SiteId[] = ['dc2', 'nord', 'sued', 'see', 'stadt', 'bunker', 'island', 'wueste', 'hafen', 'alpen', 'arktis', 'tropen', ...TWINS.map((t) => t.id)];
+/** The kind of a site: what climate, rules and look it has (a twin is the same as the first of its kind). */
+export const siteKind = (site: SiteId): SiteId => TWINS.find((t) => t.id === site)?.kind ?? site;
+/** Where each site lies on the earth (latitude, longitude), for the map. */
+export const SITE_GEO: Record<SiteId, [number, number]> = {
+  hq: [47.37, 8.54], dc2: [41.01, 28.98], nord: [67.86, 20.23], sued: [37.39, -5.98], see: [53.5, 108.2], stadt: [40.71, -74.0],
+  bunker: [38.74, -104.85], island: [64.13, -21.9], wueste: [25.2, 55.27], hafen: [1.29, 103.85], alpen: [-16.5, -68.15], arktis: [78.22, 15.65],
+  tropen: [-3.12, -60.02], nord2: [53.8, -77.0], stadt2: [35.68, 139.69], hafen2: [-33.92, 18.42], wueste2: [36.17, -115.14], island2: [-38.69, 176.07],
+  tropen2: [-5.52, 13.6], alpen2: [29.65, 91.13],
+};
 /** A record with a value for every site. */
 export const perSite = <T>(f: (site: SiteId) => T): Record<SiteId, T> => Object.fromEntries(SITE_IDS.map((id) => [id, f(id)])) as Record<SiteId, T>;
 /** A site is there when its first room is bought (the headquarters always). */
@@ -295,7 +330,7 @@ export function roomAt(x: number, z: number): RoomDef | null {
 }
 
 /** The site a point of the floor plan belongs to. */
-export const siteAt = (x: number, z = 0): SiteId => z > 50 ? (x > 57 ? 'tropen' : x > 37 ? 'arktis' : x > 17 ? 'alpen' : 'hafen') : z > 24 ? (x > 57 ? 'wueste' : x > 37 ? 'island' : x > 17 ? 'bunker' : 'stadt') : (x > 164 ? 'see' : x > 122 ? 'sued' : x > 86 ? 'nord' : x > 37 ? 'dc2' : 'hq');
+export const siteAt = (x: number, z = 0): SiteId => z > 50 ? (x > 117 ? 'alpen2' : x > 97 ? 'tropen2' : x > 77 ? 'island2' : x > 57 ? 'tropen' : x > 37 ? 'arktis' : x > 17 ? 'alpen' : 'hafen') : z > 24 ? (x > 145 ? 'wueste2' : x > 125 ? 'hafen2' : x > 105 ? 'stadt2' : x > 85 ? 'nord2' : x > 57 ? 'wueste' : x > 37 ? 'island' : x > 17 ? 'bunker' : 'stadt') : (x > 164 ? 'see' : x > 122 ? 'sued' : x > 86 ? 'nord' : x > 37 ? 'dc2' : 'hq');
 /** The site of a rack. */
 export const rackSite = (rack: string): SiteId => ROOM[rackDef(rack)?.room ?? '']?.site ?? 'hq';
 /** True when the second data center is bought. */

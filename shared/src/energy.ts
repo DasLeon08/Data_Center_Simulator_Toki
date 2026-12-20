@@ -3,6 +3,7 @@ import { C, HYDRO_LEVELS, WIND_LEVELS } from './catalog';
 import { modMul } from './decisions';
 import { fusionW, megaKwh } from './mega';
 import type { Energy, SimState, SiteId } from './types';
+import { SITE_IDS, siteKind } from './world';
 
 /** 0 spring, 1 summer, 2 autumn, 3 winter. */
 export const seasonOf = (time: number): number => Math.floor(time / C.DAY / C.SEASON_DAYS) % 4;
@@ -22,7 +23,7 @@ export function outsideTemp(s: SimState): number {
 
 /** Where a site lies: how much colder or warmer than the headquarters, how much sun, and its electricity price. */
 /** `green`: share of the site's grid power that is renewable (counts like own green power). */
-export const SITE_CLIMATE: Record<SiteId, { dt: number; sun: number; price: number; green?: number }> = {
+const BASE_CLIMATE: Record<string, { dt: number; sun: number; price: number; green?: number }> = {
   hq: { dt: 0, sun: 1, price: 1 },
   dc2: { dt: 0, sun: 1, price: 1 },
   // The cold north: free cooling most of the year and cheap hydro power, but little sun.
@@ -48,6 +49,8 @@ export const SITE_CLIMATE: Record<SiteId, { dt: number; sun: number; price: numb
   // The tropics: hot, strong sun, cheap green power from the river.
   tropen: { dt: 9, sun: 1.8, price: 0.55, green: 0.85 },
 };
+/** Every site's climate: a twin has the climate of its kind (a second desert is as hot as the first). */
+export const SITE_CLIMATE = Object.fromEntries(SITE_IDS.map((id) => [id, BASE_CLIMATE[siteKind(id)]])) as Record<SiteId, { dt: number; sun: number; price: number; green?: number }>;
 /** Outside temperature at a site. */
 export const siteTemp = (s: SimState, site: SiteId) => Math.round((outsideTemp(s) + SITE_CLIMATE[site].dt) * 10) / 10;
 

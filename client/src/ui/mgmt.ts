@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
+  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { awardCard, reviewCard, rivalCard } from './award';
@@ -389,8 +389,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   /** A bonus for where the contract runs: close to the customers in the city, safe in the bunker for strict SLAs. */
   function sitePayTag(s: SimState, c: Contract) {
     const site = c.server ? siteOf(s, c.server) : null;
-    if (site === 'stadt') return h('span', { class: 'tag eco', title: t('ct.cityHelp') }, '+' + Math.round((C.CITY_PAY - 1) * 100) + ' %');
-    if (site === 'bunker' && c.sla >= 0.999) return h('span', { class: 'tag eco', title: t('ct.bunkerHelp') }, '+' + Math.round((C.BUNKER_PAY - 1) * 100) + ' %');
+    if (site && siteKind(site) === 'stadt') return h('span', { class: 'tag eco', title: t('ct.cityHelp') }, '+' + Math.round((C.CITY_PAY - 1) * 100) + ' %');
+    if (site && siteKind(site) === 'bunker' && c.sla >= 0.999) return h('span', { class: 'tag eco', title: t('ct.bunkerHelp') }, '+' + Math.round((C.BUNKER_PAY - 1) * 100) + ' %');
     return null;
   }
 
@@ -606,7 +606,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       if (def.id === def.site) {
         body.appendChild(cards);
         const owned = s.rooms[def.id].owned;
-        body.append(h('h3', null, t('site.' + def.site)), h('p', { class: 'dim small' }, (def.site === 'dc2' ? t(owned ? 'mg.site2Have' : 'mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.siteInfo', { f: fmtMoney(FIBER_LEVELS[1].fee) })) + (def.site !== 'dc2' ? ' ' + t('mg.climate.' + def.site) : '')));
+        body.append(h('h3', null, t('site.' + def.site)), h('p', { class: 'dim small' }, (def.site === 'dc2' ? t(owned ? 'mg.site2Have' : 'mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.siteInfo', { f: fmtMoney(FIBER_LEVELS[1].fee) })) + (def.site !== 'dc2' ? ' ' + t('mg.climate.' + siteKind(def.site)) : '')));
         cards = h('div', { class: 'cards' });
       }
       const rs = s.rooms[def.id];

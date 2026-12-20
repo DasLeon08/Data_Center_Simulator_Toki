@@ -6,11 +6,11 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "11.0",
-  "update_title": "Rätsel-Werkstatt",
+  "version": "11.1",
+  "update_title": "Echte Weltkarte",
   "notes": [
-    "Neu: jeden Tag ein Tages-Rätsel mit eigener Bestenliste, dazu Zufallsrätsel ohne Ende.",
-    "In der Werkstatt baust du eigene Rätsel und schickst sie als Code oder auf Toki an Freunde – mit deinem Ergebnis als Herausforderung."
+    "Neu: Die Karte zeigt die echte Welt, deine Standorte liegen an echten Orten von Zürich bis Tokio.",
+    "Sieben neue Standorte: Tokio, Nevada, Kapstadt, Québec, Neuseeland, Kongo und Himalaya."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
