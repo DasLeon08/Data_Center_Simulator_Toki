@@ -3236,4 +3236,5 @@ export const de: Record<string, string> = {
   'bdd.games50': 'Bediene 50 Spieleserver-Kunden gleichzeitig.',
   'bd.backup40': 'Feuerfest',
   'bdd.backup40': 'Bediene 40 Backup-Kunden gleichzeitig.',
+  'news.more': '(+{n} weitere)',
 };

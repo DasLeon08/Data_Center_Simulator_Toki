@@ -8,6 +8,9 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 9
 
+- **9.6.1:** Erste Spielstunden geprüft: Die vielen neuen Inhalte bringen neuen Spielern kaum mehr
+  Unterbrechungen als in 7.9. «Neu freigeschaltet»-Hinweise, die zusammen kommen, erscheinen jetzt in einem
+  Hinweis (halb so viele), und eine wirkungslose Konkurrenz-Meldung geht nur noch ins Protokoll.
 - **9.6:** 65 Kunden-Geschichten, 90 Entscheidungskarten, 75 Anstürme, 140 Herausforderungen, 132 Abzeichen;
   «60 Geschichten» sagt nicht mehr «Alle». Koop-Protokoll 66.
 - **9.5:** 48 Szenarien (neu: Spitzenkunden, Flash-Speicher), 26 Megaprojekte (neu: Flusswasser-Kühlung und

@@ -5,7 +5,7 @@ steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas 
 dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung
-2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen
+2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste
@@ -207,6 +207,14 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 - **Abzeichen** mit Filter «Erhalten / Noch offen / Alle»; zuerst «Erhalten» (ohne Abzeichen «Noch offen»). 1,1 statt 10.
 - **Geschichten:** «Nur laufende» zeigt nur noch die laufenden (vorher auch alle fertigen). «Alle zeigen» ordnet: laufende, bald kommende, die ab einer Karriere-Stufe (nach Stufe), fertige; nicht begonnene und fertige stehen in je einer Zeile. Auftrags-Reiter mit allen Geschichten: 5,6 statt 10.
 - **Reiter «Firma»:** Name, Farbe und Logo stehen jetzt oben; vorher lagen sie unter 20 Megaprojekt-Karten, auf dem Handy 4 Bildschirme tief. Fertige Megaprojekte stehen in einer Zeile, offene nach dem Preis der nächsten Etappe. **Verworfen:** Megaprojekte nach acht Stück abzuschneiden: Dann verschwanden die vier grossen, teuren Vorhaben hinter «Weitere anzeigen», auf die man spart.
+
+### Erste Stunden geprüft (9.6.1)
+
+- **Frage:** Bringen die vielen Inhalte seit 7.9 (35 Geschichten, 42 Karten, 40 Anstürme, 70 Herausforderungen, 67 Abzeichen, 18 Szenarien und 12 Megaprojekte mehr) einem neuen Spieler mehr Unterbrechungen? Gemessen mit dem Bot in den ersten drei echten Stunden (eine Spielstunde ist eine echte Minute), auf drei Seeds, in Karriere und Endlos: alle Meldungen, wie der Client sie zeigt (ohne Protokoll-Meldungen, Routine und Bestätigungen eigener Handlungen, gleiche Meldungen innerhalb von 2 Sekunden zusammengefasst), dazu Abzeichen, Toki-Erfolge, Stufenaufstiege, «Neu freigeschaltet»-Hinweise und Entscheidungskarten.
+- **Ergebnis:** Kaum ein Unterschied zu 7.9 (Karriere 0,50 / 0,73 / 1,13 gegenüber 0,53 / 0,72 / 1,12 Unterbrechungen pro Minute in den Stunden 1 bis 3). Die neuen Inhalte verteilen sich auf dieselben Zeitpunkte: eine Karte alle 7 bis 11 Spielstunden, ein Ansturm alle paar Tage, egal wie viele es zur Auswahl gibt.
+- **Grösster Brocken waren die Freischalt-Hinweise:** Ein Stufenaufstieg öffnet oft drei Themen, die dann nacheinander je 25 Sekunden mit «Erklären / Später» auftauchten. Jetzt kommt alles, was seit dem letzten Hinweis aufging, in einem Hinweis (höchstens vier Namen, dann «+N weitere»; «Erklären» springt zum ersten). Halb so viele Hinweise (Karriere 29 statt 57, Endlos 22 statt 51 auf drei Seeds); die Spitze in der Karriere sinkt von 1,12 auf 1,02 Unterbrechungen pro Minute, im Endlos-Spiel von 0,94 auf 0,83.
+- **«Konkurrent senkt die Preise – deine Kunden bleiben»** geht nur noch ins Protokoll: Sie hat keine Wirkung und verlangt nichts. Die Variante, bei der Angebote wirklich billiger werden, bleibt sichtbar.
+- **Bewusst gelassen:** Teile-Warnungen (verlangen einen Tausch, solange keine Roboter mit Nachschub da sind), erledigte Tagesaufträge (bringen Geld; der dritte kommt schon seit 7.8 als eine Meldung), Entscheidungskarten (seit 7.8 seltener, verschwinden von selbst) und Erfolge. Der Bot steigt schneller auf als ein Mensch; ein Mensch sieht pro Minute eher weniger.
 
 ## 3. Spielarten und Balancing
 

@@ -3226,4 +3226,5 @@ export const en: Record<string, string> = {
   'bdd.games50': 'Serve 50 game server customers at once.',
   'bd.backup40': 'Fireproof',
   'bdd.backup40': 'Serve 40 backup customers at once.',
+  'news.more': '(+{n} more)',
 };

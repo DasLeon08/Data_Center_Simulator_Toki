@@ -35,7 +35,7 @@ const HW_WARN = new Set(['i.diskWarn', 'i.psuWarn', 'i.fanWarn', 'i.gpuWarn']);
 const NEWS_WARN = new Set(['t.greenOff', 't.restockMoney', 't.cancelled', 't.tenderLate', 't.rival.price']);
 /** Messages that tell nothing new or ask for nothing: they go to the log and do not pop up. The decision card shows
  *  itself, a card that runs out unanswered costs nothing, a part swapped in time needs no applause, and so on. */
-const LOG_ONLY = new Set(['t.decNew', 't.decGone', 'i.avoided', 't.revAvg', 't.mailRenewed', 't.rival.expand', 't.rival.ad', 't.restocked', 't.arrived', 't.coolServiced', 't.jobNew', 't.qOffer']);
+const LOG_ONLY = new Set(['t.decNew', 't.decGone', 'i.avoided', 't.revAvg', 't.mailRenewed', 't.rival.expand', 't.rival.ad', 't.restocked', 't.arrived', 't.coolServiced', 't.jobNew', 't.qOffer', 't.rival.priceNo']);
 /** Routine once the data center is big enough to look after itself: a finished contract among many, and a worn part
  *  that robots will swap with spares the automatic restock keeps in store. */
 const routine = (key: string, s?: SimState) => !!s && ((key === 't.completed' && Object.values(s.contracts).filter((c) => c.up).length >= 8)

@@ -95,10 +95,13 @@ export class Hud {
     for (const id of openTopics(s)) if (!this.known.has(id)) { this.known.add(id); this.newsQueue.push(id); }
     const now = performance.now();
     if (this.newsEl.style.display !== 'none' && now < this.newsUntil) return;
-    const id = this.newsQueue.shift();
-    if (!id) { this.hideNews(); return; }
+    // Everything that opened since the last note comes in one: a stage-up opens several topics at once, and one note
+    // with all their names interrupts once instead of three times in a row.
+    const ids = this.newsQueue.splice(0);
+    if (!ids.length) { this.hideNews(); return; }
+    const id = ids[0];
     clear(this.newsEl);
-    this.newsEl.append(h('b', null, '★ ' + t('news.new')), h('span', null, t('hl.' + id)),
+    this.newsEl.append(h('b', null, '★ ' + t('news.new')), h('span', null, ids.slice(0, 4).map((x) => t('hl.' + x)).join(' · ') + (ids.length > 4 ? ' ' + t('news.more', { n: ids.length - 4 }) : '')),
       h('div', { class: 'row' }, btn(t('news.explain'), () => { setHelpFocus(id); this.hideNews(); this.game.ui.openMgmt('help'); }, { cls: 'small primary', id: 'news-open' }),
         btn(t('news.later'), () => this.hideNews(), { cls: 'small ghost' })));
     this.newsEl.style.display = '';

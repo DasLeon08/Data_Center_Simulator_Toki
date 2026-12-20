@@ -7,11 +7,10 @@
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
   "version": "9.6",
-  "update_title": "Mehr Geschichten, Karten und Anstürme",
+  "update_title": "Ruhigere erste Stunden",
   "notes": [
-    "Fünf neue Kunden-Geschichten, von der Kletterhalle bis zum Online-Versand.",
-    "Sechs Entscheidungskarten und sechs Anstürme, darunter der Saisonstart im Skigebiet.",
-    "Zehn Herausforderungen und sechs Abzeichen."
+    "Was gleichzeitig freigeschaltet wird, erscheint jetzt in einem einzigen Hinweis.",
+    "Eine Konkurrenz-Meldung ohne Wirkung geht nur noch ins Protokoll."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
