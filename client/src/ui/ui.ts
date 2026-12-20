@@ -1,17 +1,18 @@
 // The HTML layer above the picture of the world: HUD, toasts and one modal panel at a time.
-import { btn, clear, fmtGameDur, fmtMoney, fmtNum, h, morph } from '../dom';
+import { btn, clear, fmtGameDur, fmtMoney, fmtNum, fmtWatts, h, morph } from '../dom';
+import { starRow } from '../puzzlebest';
 import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { openBench } from './bench';
-import type { OfflineReport } from '@dcs/shared';
+import { PUZZLES, puzzleMarks, type OfflineReport } from '@dcs/shared';
 import { openShelf } from './shelf';
 import { openTravel } from './travel';
 import { openOffline } from './offline';
 import { openDevice, type DeviceRef } from './device';
 import { Hud } from './hud';
 import { icon } from './icons';
-import { openMainMenu, openPause, startToday } from './menu';
+import { openMainMenu, openPause, startPuzzle, startToday } from './menu';
 import { openMgmt, type MgmtTab } from './mgmt';
 import { openServer } from './server';
 
@@ -191,6 +192,26 @@ export class UI {
         body.appendChild(h('div', { class: 'row right' },
           btn(t('sc.goOn'), () => this.close(), { id: 'sc-go-on' }),
           btn(t('sc.menu'), () => { this.close(); if (this.game.net) this.game.net.leave(); else this.game.app.quit(); }, { cls: 'primary', id: 'sc-menu' })));
+      },
+    });
+  }
+  /** A build puzzle solved: the stars, the value against the marks, and what next. */
+  openPuzzleEnd(id: string, stars: number, val: number, best: boolean) {
+    const i = PUZZLES.findIndex((d) => d.id === id), d = PUZZLES[i], next = PUZZLES[i + 1];
+    if (!d) return;
+    const [three, two] = puzzleMarks(d), f = d.metric === 'watts' ? fmtWatts : fmtMoney;
+    this.show({
+      id: 'puzzle-end', title: t('pz.endTitle'), icon: 'build',
+      render: (body) => {
+        body.appendChild(h('h3', null, t('pz.name.' + id)));
+        body.appendChild(h('div', { class: 'pz-stars', 'data-id': 'pz-end-stars' }, starRow(stars)));
+        body.appendChild(h('p', null, t(d.metric === 'watts' ? 'pz.endW' : 'pz.endS', { v: f(val) }) + (best ? ' ' + t('pz.endBest') : '')));
+        // What the next star would have needed: never only «try again», always the mark.
+        if (stars < 3) body.appendChild(h('p', { class: 'small dim' }, t(stars === 2 ? 'pz.next3' : 'pz.next2', { v: f(stars === 2 ? three : two) }) + ' ' + t('pz.hint.' + id)));
+        body.appendChild(h('div', { class: 'row right' },
+          btn(t('pz.goOn'), () => this.close(), { id: 'pz-go-on' }),
+          btn(t('pz.again'), () => { this.close(); startPuzzle(this, id); }, { id: 'pz-again' }),
+          next ? btn(t('pz.nextOne'), () => { this.close(); startPuzzle(this, next.id); }, { cls: 'primary', id: 'pz-next' }) : btn(t('sc.menu'), () => { this.close(); this.game.app.quit(); }, { cls: 'primary', id: 'pz-menu' })));
       },
     });
   }

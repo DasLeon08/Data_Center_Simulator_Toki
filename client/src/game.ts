@@ -1,11 +1,12 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, SCENARIOS, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, PUZZLES, SCENARIOS, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { music } from './music';
 import { scenarioBest, scenarioRecord } from './ui/menu';
 import { showAward } from './ui/award';
 import { badgesEarned, checkBadges, earn } from './badges';
+import { puzzleBest, puzzleRecord } from './puzzlebest';
 import { wearable } from './look';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
 import { fmtMoney } from './dom';
@@ -510,6 +511,14 @@ export class Game {
         const solo = this.session instanceof LocalSession;
         const r = solo ? scores.today(ev.date, ev.score) : { sent: false, best: false };
         this.ui.openTodayEnd(ev.date, ev.score, r.sent, r.best, solo);
+        audio.play('good', 0.8);
+        break;
+      }
+      case 'puzzle': {
+        const best = puzzleRecord(ev.id, ev.stars, ev.val), all = puzzleBest();
+        if (PUZZLES.every((d) => all[d.id])) earn(this.ui, 'puzzles', this.session?.state);
+        if (PUZZLES.every((d) => all[d.id]?.stars === 3)) earn(this.ui, 'puzzle-stars', this.session?.state);
+        this.ui.openPuzzleEnd(ev.id, ev.stars, ev.val, best);
         audio.play('good', 0.8);
         break;
       }

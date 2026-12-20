@@ -683,6 +683,8 @@ export interface SimState {
   sandbox?: boolean;
   /** A sandbox built after a shared data center: the id of that creation on Toki (sharing it again names it as the original). */
   remixOf?: string;
+  /** A build puzzle (see puzzles.ts): which one, CHF spent on purchases so far, and once solved its stars and value. */
+  puzzle?: { id: string; spent: number; done: boolean; stars?: number; val?: number } | null;
   /** A scenario: its goal is checked until `until`; then it is done or failed. */
   scenario?: {
     id: string; until: number; done: boolean; failed: boolean;
@@ -828,10 +830,11 @@ export type SimEvent =
   | { e: 'scenario'; id: string; done: boolean; time: number }
   /** The daily challenge of a date ended with these points. */
   | { e: 'today'; date: string; score: number }
+  | { e: 'puzzle'; id: string; stars: number; val: number }
   | { e: 'mega'; id: string; stage: number }
   | { e: 'takeover'; name: string; pay: number }
   | { e: 'award'; k: 'season' | 'year'; medal: number; score: number; prize: number; parts?: { up: number; pue: number; green: number; tidy: number } }
   | { e: 'save' };
 
 /** `scenario`: start one of the scenarios; `sandbox`: everything unlocked, plenty of money, no faults. */
-export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string }
+export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string; /** A build puzzle (puzzles.ts). */ puzzle?: string }

@@ -526,3 +526,9 @@ table.log td { padding: 0.15rem 0.4rem; vertical-align: top; }
 .acc-lights { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; }
 .acc-lights span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .acc-led { display: inline-block; width: 0.8rem; height: 0.8rem; border: 0.2rem solid #0b0d0f; box-sizing: content-box; }
+
+/* Build puzzles: the stars of a result, and a puzzle not yet open. */
+.stars .on { color: var(--acc); }
+.stars .off { color: #3a414b; }
+.pz-stars { font-size: 3rem; line-height: 3rem; color: var(--acc); letter-spacing: 0.4rem; text-align: center; margin: 0.4rem 0 0.6rem; }
+.item.locked { opacity: 0.6; }

@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten
@@ -357,6 +357,23 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Ein Speicherplatz für alle Versuche:** «Nochmals» und neue Versuche aus dem Menü nehmen den Platz der letzten Challenge, statt alle sechs Plätze zu füllen.
 - **Bot-Probe auf acht Tagen:** 1600 bis 2450 Punkte. Er baut in einem Spieltag etwa sieben Server, die Besonderheit macht den grössten Unterschied. Ein Mensch, der mehrere Kunden auf einen Server legt und Strafen vermeidet, sollte mehr schaffen.
 - **Tests:** `shared/test/today.test.ts` (gleiche Aufgabe am gleichen Tag, Start, Punkte, keine Offline-Einnahmen) und `test/scores.test.ts` (Meldung nur am eigenen Tag, Tagesbestes).
+
+### Bau-Rätsel (10.6)
+
+- **Was es ist:** Acht kleine Bauaufgaben, im Fenster «Szenarien» unter dem neuen Reiter «Bau-Rätsel». Das Titelmenü bekommt so keinen Knopf mehr und bleibt auf Laptops ganz sichtbar. Jedes Rätsel hat einen oder wenige Kunden mit genauen Wünschen, die nötige Forschung und ein Budget. Gelöst ist es, sobald alle Kunden bedient sind.
+- **Ohne Druck:** Keine Pannen, keine anderen Kunden, keine Nebensysteme (Tagesaufträge, Geschichten, Ereignisse, Konkurrent bleiben zu), keine Uhr. Ein angenommener Kunde wartet, bis sein Server läuft, und kündigt nicht, solange gebaut wird. Offline gibt es kein Einkommen dazu.
+- **Sterne nach sparsamem Bauen:**
+  - Gezählt werden die Einkäufe (Teile, Versand, Betriebssystem, Ausbauten), nicht Miete oder Strom. Wer langsam baut, verliert also keine Sterne.
+  - Drei Sterne gibt es bis 5 % über dem günstigsten Bau, den der Katalog erlaubt, zwei bis 30 % darüber plus eine Lieferung. Diese Grenzen rechnet das Spiel mit derselben Suche aus, die auch prüft, ob Kundenwünsche baubar sind. Ändern sich Preise, bleiben die Rätsel fair.
+  - Beim Rätsel «Sparflamme» zählen die Watt der Server statt der Franken. Ein ARM-Board mit 48 Kernen braucht rund 155 W, ein x86-Prozessor mit 24 Kernen rund 255 W. Die Grenzen (165 und 270 W) sind von Hand gesetzt und durch einen Test abgesichert.
+  - Das Budget erlaubt zwei Sterne mit etwas Luft, aber keinen Bau, der viel zu gross ist. Bei «Drei unter einem Dach» reicht das Geld nur für einen Server: Die drei Kunden müssen ihn teilen.
+- **Was sie üben:** den günstigsten Server, RAID 1, mehrere Kunden auf einem Server, RAID 5 gegen Spiegeln, SSDs, Strom sparen mit ARM, eine Bestellung statt vieler, einen grossen Prozessor gegen zwei kleine.
+- **Nacheinander:** Ein Rätsel öffnet sich, wenn das vorige gelöst ist. So kommt nicht alles auf einmal. Die Liste zeigt bei jedem Rätsel Budget und Sterngrenzen.
+- **Ergebnis:** Ein Fenster zeigt die Sterne, den Wert und, wenn es nicht drei sind, die Grenze für den nächsten Stern mit einem Tipp. Danach geht es mit «Nächstes Rätsel», «Nochmals» oder «Weiterspielen» weiter. Wer weiterspielt, hat ab dann ein normales Endlos-Spiel mit ruhigem Start.
+- **Gemerkt** werden die meisten Sterne je Rätsel auf dem Gerät. Alle Rätsel teilen sich einen Spielstand-Platz, wie die Tages-Challenge.
+- **Zwei Abzeichen:** «Rätselknacker» für alle acht gelöst, «Sternenbauer» für alle 24 Sterne.
+- **Koop:** Ein Rätsel lässt sich wie jedes Spiel als Koop-Raum öffnen; dann bauen alle zusammen, und jedes Gerät merkt sich das Ergebnis. Koop-Protokoll 75.
+- **Geprüft:** `shared/test/puzzles.test.ts` löst jedes Rätsel mit dem günstigsten Bau in drei Sternen, zeigt, dass ein zu grosser Bau einen Stern bekommt, und dass zwei Server bei «Drei unter einem Dach» nicht ins Budget passen. Das Strom-Rätsel gibt mit ARM drei Sterne, mit x86 zwei. Zwei Spieltage lang kommt nichts anderes dazu, kein Kunde kündigt beim langsamen Bauen, und nach dem Lösen läuft das Spiel normal weiter. Im Browser auf PC und Handy: Liste mit gesperrten Rätseln, Start, Zielkasten, ein verschwenderischer Bau mit einem Stern und Hinweis, ein zweiter Versuch im selben Platz mit drei Sternen, «Nächstes Rätsel» öffnet das zweite.
 
 ## 4. Hardware
 

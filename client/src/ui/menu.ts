@@ -1,8 +1,9 @@
 // Title screen, save slots, co-op, new game, pause menu and settings.
-import { MONEY_GOAL, SCENARIOS, SaveError, TODAY_DAYS, todayDef, todayKey, todayLeftMs, todayOpts, type NewGameOpts } from '@dcs/shared';
+import { MONEY_GOAL, PUZZLES, SCENARIOS, SaveError, puzzleCapital, puzzleMarks, TODAY_DAYS, todayDef, todayKey, todayLeftMs, todayOpts, type NewGameOpts } from '@dcs/shared';
 import { scores } from '../scores';
 import { audio } from '../audio';
-import { btn, fmtDur, fmtGameDur, fmtMoney, fmtNum, h } from '../dom';
+import { btn, fmtDur, fmtGameDur, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
+import { puzzleBest, puzzleOpen, starRow } from '../puzzlebest';
 import { BADGES, badgesEarned, openBadges } from '../badges';
 import { toki } from '../toki';
 import { openGallery, openShare } from './share';
@@ -195,11 +196,15 @@ export function startToday(ui: UI) {
 /** Scenarios: a fixed start, one goal, a deadline; the best time of each is kept on this device. */
 /** Which scenarios the list shows: kept while the game runs. */
 let scView: 'all' | 'open' | 'won' = 'all';
+/** Scenarios or build puzzles: both live in this window, so the title menu keeps its size. */
+let scTab: 'sc' | 'pz' = 'sc';
 function openScenarios(ui: UI) {
   const back = () => openMainMenu(ui);
   ui.show({
     id: 'scenarios', title: t('menu.scenarios'), icon: 'medal', sticky: true, cls: 'menu wide-list', back,
     render: (body) => {
+      body.appendChild(h('div', { class: 'row', 'data-id': 'sc-tabs' }, seg(scTab, [['sc', t('pz.tabSc')], ['pz', t('pz.tab')]], (v) => { scTab = v; openScenarios(ui); })));
+      if (scTab === 'pz') { renderPuzzles(ui, body); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
       const best = scenarioBest();
       const won = SCENARIOS.filter((d) => best[d.id]).length;
       body.appendChild(h('p', { class: 'dim' }, t('sc.intro')));
@@ -224,6 +229,35 @@ function openScenarios(ui: UI) {
       body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' })));
     },
   });
+}
+
+/** The build puzzles, one after the other: each with its customers, budget, star marks and the own best. */
+function renderPuzzles(ui: UI, body: HTMLElement) {
+  const best = puzzleBest(), solved = PUZZLES.filter((d) => best[d.id]).length, stars = PUZZLES.reduce((a, d) => a + (best[d.id]?.stars ?? 0), 0);
+  body.appendChild(h('p', { class: 'dim' }, t('pz.intro')));
+  body.appendChild(h('div', { class: 'row spread' }, h('span', { class: 'tag' + (solved === PUZZLES.length ? ' good' : '') }, t('pz.solved', { n: solved, m: PUZZLES.length })),
+    h('span', { class: 'tag' + (stars === PUZZLES.length * 3 ? ' good' : ''), 'data-id': 'pz-stars' }, t('pz.starsAll', { n: stars, m: PUZZLES.length * 3 }))));
+  const list = h('div', { class: 'list' });
+  PUZZLES.forEach((d, i) => {
+    const b = best[d.id], open = puzzleOpen(i, best), [three, two] = puzzleMarks(d);
+    const f = d.metric === 'watts' ? fmtWatts : fmtMoney;
+    list.appendChild(h('div', { class: 'item sc-row' + (b ? ' won' : '') + (open ? '' : ' locked'), 'data-id': 'pz-' + d.id },
+      h('div', { class: 'grow' },
+        h('b', null, i + 1 + '. ' + t('pz.name.' + d.id), b ? h('span', { class: 'tag', 'data-id': 'pz-best-' + d.id }, starRow(b.stars)) : null),
+        h('span', { class: 'small' }, t(d.metric === 'watts' ? 'pz.lineW' : 'pz.line', { n: d.custs.length, cap: fmtMoney(puzzleCapital(d)) })),
+        h('span', { class: 'small' }, t('pz.marks', { a: f(three), b: f(two) })),
+        h('span', { class: 'small dim' }, open ? t('pz.d.' + d.id) : t('pz.locked', { name: t('pz.name.' + PUZZLES[i - 1].id) }))),
+      open ? btn([icon('play'), t('menu.start')], () => startPuzzle(ui, d.id), { cls: 'good small', id: 'pz-start-' + d.id }) : null));
+  });
+  body.appendChild(list);
+}
+
+/** Starts a build puzzle: in the slot of an earlier puzzle (a new try replaces it), else in a free one. */
+export function startPuzzle(ui: UI, id: string) {
+  const slots = listSlots();
+  const old = slots.findIndex((x) => x?.puzzle), free = old >= 0 ? old : slots.findIndex((x) => !x);
+  if (free < 0) { openSlots(ui, t('menu.noFreeSlot')); return; }
+  ui.game.app.newGame(free, { mode: 'endless', puzzle: id }, t('pz.name.' + id));
 }
 
 const SC_KEY = 'dcs.scenarios';

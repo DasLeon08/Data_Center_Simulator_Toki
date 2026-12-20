@@ -6,11 +6,11 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "10.5",
-  "update_title": "Barrierefreiheit",
+  "version": "10.6",
+  "update_title": "Bau-Rätsel",
   "notes": [
-    "Neu unter Einstellungen → Barrierefreiheit: Farben bei Farbschwäche, grössere Schrift und «Kein Blinken».",
-    "Meldungen zeigen Warnungen mit einem Dreieck und ernste Probleme mit einer Raute, nicht mehr nur mit Farbe."
+    "Neu: acht Bau-Rätsel im Fenster «Szenarien» – bau die richtigen Server mit wenig Geld und hol drei Sterne.",
+    "Ohne Pannen und ohne Zeitdruck; ein Rätsel öffnet sich, wenn das vorige gelöst ist."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

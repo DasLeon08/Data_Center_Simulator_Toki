@@ -7,7 +7,7 @@ export interface AwardParts { up: number; pue: number; green: number; tidy: numb
 
 /** Not in the tutorial, the sandbox or scenarios; in the career once the data center is a real business. */
 export function awardsOpen(s: SimState): boolean {
-  if (s.sandbox || s.scenario || s.mode === 'tutorial') return false;
+  if (s.sandbox || s.scenario || s.mode === 'tutorial' || (s.puzzle && !s.puzzle.done)) return false;
   return s.mode === 'endless' || s.stage >= AWARD_STAGE;
 }
 export const AWARD_STAGE = 5;

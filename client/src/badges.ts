@@ -27,6 +27,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'valentine', icon: '💌' }, { id: 'cartoon', icon: '🎞️' }, { id: 'stories30', icon: '📙' }, { id: 'streams30', icon: '📡' }, { id: 'backup20', icon: '🗄' }, { id: 'teamparty', icon: '🎉' },
   { id: 'pumped', icon: '💧' }, { id: 'station', icon: '🚉' }, { id: 'traffic10g', icon: '🛣️' }, { id: 'done100', icon: '✔️' },
   { id: 'cupfinal', icon: '⚽' }, { id: 'dividend', icon: '💹' }, { id: 'stories40', icon: '📕' }, { id: 'mail30', icon: '📮' }, { id: 'games20', icon: '🎮' }, { id: 'coffee', icon: '☕' },
+  { id: 'puzzles', icon: '🔧' }, { id: 'puzzle-stars', icon: '🌟' },
   { id: 'radiolink', icon: '📶' }, { id: 'arena', icon: '🏟️' }, { id: 'reviews500', icon: '📣' }, { id: 'chapter100', icon: '🔖' },
   { id: 'regatta', icon: '⛵' }, { id: 'protein', icon: '🧬' }, { id: 'stories45', icon: '📔' }, { id: 'web30', icon: '🕸️' }, { id: 'storage20', icon: '📀' }, { id: 'pizza', icon: '🍕' },
   { id: 'techcenter', icon: '💡' }, { id: 'aipark', icon: '🦾' }, { id: 'ram1tb', icon: '🧷' }, { id: 'disks100', icon: '💿' },

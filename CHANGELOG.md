@@ -3,11 +3,13 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 32, Koop-Protokoll 74. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 32, Koop-Protokoll 75. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 10
 
+- **10.6:** Bau-Rätsel: acht kleine Bauaufgaben mit Budget und 1 bis 3 Sternen fürs sparsame Bauen, im Fenster
+  «Szenarien». Ohne Pannen und ohne Uhr, eines nach dem anderen. Zwei neue Abzeichen. Koop-Protokoll 75.
 - **10.5:** Barrierefreiheit: Farben bei Farbschwäche, grössere Schrift und «Kein Blinken» in einem eigenen
   Fenster der Einstellungen. Meldungen zu ernsten Problemen tragen ein eigenes Zeichen. Das Titelmenü passt
   wieder auf Laptop-Bildschirme.

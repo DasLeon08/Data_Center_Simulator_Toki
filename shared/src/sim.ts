@@ -6,6 +6,7 @@ import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { applyToday, todayScore } from './today';
+import { applyPuzzle, puzzleOn, puzzleServed, puzzleStars, puzzleValue, PUZZLE_BY_ID } from './puzzles';
 import { validLook } from './look';
 import { ROLES, ROLE_JOB, ROLE_PAY, ROLE_RES, ROLE_SHIP, roleOf, roleOnline } from './roles';
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
@@ -129,6 +130,7 @@ export function newGame(o: NewGameOpts): SimState {
   }
   if (o.mode === 'endless' && (o.scenario || o.sandbox)) applyStart(s, o.scenario, o.sandbox);
   else if (o.mode === 'endless' && o.today) applyToday(s, o.today);
+  else if (o.mode === 'endless' && o.puzzle) applyPuzzle(s, o.puzzle);
   // A normal endless game starts calm unless the player asked for everything at once.
   else if (o.mode === 'endless' && o.calm !== false) { s.calm = true; s.calmLvl = 0; }
   return s;
@@ -208,7 +210,7 @@ export class Sim {
     const s = this.s, id = this.nid('k');
     const c: Contract = {
       id, cust: o.cust, req: o.req, sla: o.sla, pay: o.pay, days: o.days, traffic: o.traffic, tier: o.tier,
-      start: s.time, end: s.time + o.days * C.DAY, server: null, server2: null, grace: s.time + C.GRACE, D: 0, breach: false, earned: 0, ddos: 1, up: false,
+      start: s.time, end: s.time + o.days * C.DAY, server: null, server2: null, grace: puzzleOn(s) ? 1e12 : s.time + C.GRACE, D: 0, breach: false, earned: 0, ddos: 1, up: false,
     };
     if (o.geo) c.geo = true;
     if (o.story) { c.story = o.story; c.chap = o.chap; }
@@ -230,6 +232,7 @@ export class Sim {
     this.s.money -= n;
     (this.s.ledger[key] as number) += n;
     if (key === 'pen') this.s.stats.pens = (this.s.stats.pens ?? 0) + n;
+    if (key === 'buy' && puzzleOn(this.s)) this.s.puzzle!.spent += n;
   }
   private near(pl: Player, pos: Vec3 | null, r = C.REACH): boolean {
     return !!pos && Math.hypot(pl.x - pos.x, pl.z - pos.z) <= r;
@@ -3229,7 +3232,7 @@ export class Sim {
   private stepOffers() {
     const s = this.s;
     for (const o of Object.values(s.offers)) if (s.time >= o.exp) delete s.offers[o.id];
-    if (s.mode === 'tutorial' || s.time < s.nextOffer) return;
+    if (s.mode === 'tutorial' || puzzleOn(s) || s.time < s.nextOffer) return;
     const open = Object.values(s.offers).filter((o) => !o.renew).length;
     const max = Math.min(7, 3 + Math.floor(s.rep / 25)) + (s.staff.sales ? 1 : 0);
     if (open < max) { const id = this.nid('o'); s.offers[id] = makeOffer(s, id); if (open === 0) this.sfx('offer'); }
@@ -3238,6 +3241,15 @@ export class Sim {
 
   private stepProgress() {
     const s = this.s;
+    // A build puzzle is solved the moment every customer is served: rated now, and the game may go on as a normal one.
+    if (puzzleOn(s)) {
+      const sv = puzzleServed(s), d = PUZZLE_BY_ID[s.puzzle!.id];
+      if (d && sv.of > 0 && sv.n >= sv.of) {
+        const val = puzzleValue(s), stars = puzzleStars(d, val);
+        Object.assign(s.puzzle!, { done: true, stars, val });
+        this.emit({ e: 'puzzle', id: d.id, stars, val });
+      }
+    }
     if (s.mode === 'career' && s.stage <= LAST_STAGE) {
       const st = STAGES[s.stage - 1];
       if (st.goals.every((g) => goalProgress(s, g).done)) {
