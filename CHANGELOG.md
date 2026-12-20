@@ -8,6 +8,9 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 10
 
+- **10.5:** Barrierefreiheit: Farben bei Farbschwäche, grössere Schrift und «Kein Blinken» in einem eigenen
+  Fenster der Einstellungen. Meldungen zu ernsten Problemen tragen ein eigenes Zeichen. Das Titelmenü passt
+  wieder auf Laptop-Bildschirme.
 - **10.4:** Figur gestalten: Jackenfarbe, Kopfbedeckung und Kleidung für die eigene Figur, weitere Teile mit
   Abzeichen. Im Koop sehen alle die Figur so. Koop-Protokoll 74.
 - **10.3:** Rollen im Koop: Technik, Logistik, Vertrieb oder Forschung, je mit einem kleinen Vorteil für die

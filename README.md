@@ -196,6 +196,8 @@ Kabel, Figuren, die grosse Rack-Ansicht und auch die Symbole der Oberfläche. Es
 - Die Schrift «DCS Pixel» ist eine eigene Pixelschrift. Ihre Buchstaben stehen in `client/src/pix/glyphs.ts`;
   nach einer Änderung baut `node scripts/font.mjs` die Datei `client/src/pix/pixel.ttf` neu (ein Test
   prüft, dass beides zusammenpasst und dass jeder Text des Spiels darstellbar ist).
+- Unter «Einstellungen → Barrierefreiheit» gibt es Farben bei Farbschwäche (Grün wird Blau), grössere Schrift
+  (wo der Bildschirm Platz hat) und «Kein Blinken».
 - Unter «Einstellungen → Figur gestalten» kleidet man die eigene Figur ein (Jacke, Kopfbedeckung, Kleidung).
   Abzeichen schalten weitere Teile frei; im Koop sehen alle die Figur so.
 - Unter «Einstellungen → Bildausschnitt» wählt man «Nah», «Normal» oder «Weit»: wie viel von der Halle

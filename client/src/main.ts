@@ -1,5 +1,6 @@
 import './style.css';
 import { App } from './app';
+import { applyAccess } from './access';
 import { fitUi, h } from './dom';
 import { icon } from './ui/icons';
 import { Game } from './game';
@@ -10,7 +11,7 @@ import { settings } from './settings';
 import { Tutorial } from './tutorial';
 import { toki } from './toki';
 
-fitUi();
+applyAccess();
 addEventListener('resize', fitUi);
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const game = new Game(canvas);

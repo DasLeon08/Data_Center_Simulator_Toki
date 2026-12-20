@@ -155,6 +155,9 @@ b, strong { color: #fff; }
 .toast.warn::before { background: var(--hz); }
 .toast.bad::before { background: var(--hz-bad); }
 .toast.out { opacity: 0; }
+.toast .ico { margin-right: 0.4rem; vertical-align: -0.1rem; }
+.toast.warn .ico { color: var(--acc); }
+.toast.bad .ico { color: var(--bad); }
 /* With a panel open the messages move down so they do not cover its head. */
 .has-panel .toasts { top: calc(0.3rem + var(--safe-t)); }
 
@@ -358,7 +361,8 @@ input[type='range']::-moz-range-thumb { width: 0.8rem; height: 1.4rem; border: 0
 
 /* ---------- Title screen and menus ---------- */
 .panel.bare { background: none; box-shadow: none; padding: 0; width: min(46rem, 100%); }
-.panel.bare > .panel-body { background: none; padding: 0.3rem; overflow: visible; display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+/* The title menu scrolls when a short screen cannot hold it, so no button ends up out of reach. */
+.panel.bare > .panel-body { background: none; padding: 0.3rem 0.5rem 0.5rem 0.3rem; overflow: hidden auto; display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
 .title-host { background: rgba(8, 10, 12, 0.32); }
 .logo { position: relative; display: flex; flex-direction: column; align-items: center; text-transform: uppercase; background: var(--panel2); padding: 1.7rem 2.6rem 1.2rem; box-shadow: var(--bevel), var(--out), 0.4rem 0.4rem 0 rgba(0, 0, 0, 0.55); }
 .logo::before, .logo::after { content: ''; position: absolute; left: 0; right: 0; height: 0.8rem; background: var(--hz); }
@@ -417,15 +421,16 @@ input[type='range']::-moz-range-thumb { width: 0.8rem; height: 1.4rem; border: 0
 .compact .panel-body { padding: 0.6rem 0.7rem 0.7rem; }
 .compact .tabs { margin-bottom: 0.6rem; }
 .compact .tab { padding-left: 0.5rem; padding-right: 0.5rem; }
-.compact .logo { padding: 1.3rem 2rem 0.8rem; }
-.compact .logo::before, .compact .logo::after { height: 0.6rem; }
-.compact .logo .l1 { font-size: 1rem; line-height: 1.2rem; letter-spacing: 0.3rem; margin-right: -0.3rem; }
-.compact .logo .l2 { font-size: 3rem; line-height: 3rem; }
-.compact .tagline { display: none; }
-.compact .mbtns { gap: 0.4rem 0.6rem; }
-.compact .mbtn { min-height: 2.6rem; padding: 0.2rem 0.7rem 0.1rem; }
-.compact .mbtn > .ico { width: 1.2rem; height: 1.2rem; }
-.compact .panel.bare > .panel-body { gap: 0.5rem; }
+/* The title menu on a short screen (every compact one is short too): smaller logo, closer buttons. */
+.short .logo { padding: 1.3rem 2rem 0.8rem; }
+.short .logo::before, .short .logo::after { height: 0.6rem; }
+.short .logo .l1 { font-size: 1rem; line-height: 1.2rem; letter-spacing: 0.3rem; margin-right: -0.3rem; }
+.short .logo .l2 { font-size: 3rem; line-height: 3rem; }
+.short .tagline { display: none; }
+.short .mbtns { gap: 0.4rem 0.6rem; }
+.short .mbtn { min-height: 2.6rem; padding: 0.2rem 0.7rem 0.1rem; }
+.short .mbtn > .ico { width: 1.2rem; height: 1.2rem; }
+.short .panel.bare > .panel-body { gap: 0.5rem; }
 .narrow .shop, .narrow .bench { grid-template-columns: 1fr; height: auto; flex: none; }
 .narrow .shop-cart { order: -1; }
 .narrow .stat[data-stat='rep'] { display: none; }
@@ -513,3 +518,11 @@ table.log td { padding: 0.15rem 0.4rem; vertical-align: top; }
 .look-panel .field { margin-bottom: 0.6rem; }
 .look-sw { display: inline-block; width: 1.3rem; height: 1.3rem; vertical-align: middle; border: 2px solid #11151a; }
 .seg button:has(.look-sw) { padding: 0.25rem; }
+
+/* Accessibility (access.ts). Colour blindness: «good» turns blue, like the status lights (pal.ts). */
+.cvd { --good: #60a5fa; }
+/* No blinking: nothing in the interface flashes or turns. */
+.calm *, .calm *::before, .calm *::after { animation: none !important; }
+.acc-lights { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; }
+.acc-lights span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.acc-led { display: inline-block; width: 0.8rem; height: 0.8rem; border: 0.2rem solid #0b0d0f; box-sizing: content-box; }

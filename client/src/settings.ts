@@ -23,13 +23,20 @@ export interface Settings {
   quiet: boolean;
   /** A challenge pinned to the goals box (when no career stage or scenario goal is shown there). */
   pin: string;
+  /** Status lights and colours that stay apart with red-green colour blindness (green becomes blue). */
+  cvd: boolean;
+  /** The interface one step larger, where the screen has room for it. */
+  bigText: boolean;
+  /** Nothing blinks: warning lights glow steadily. Starts as the system's «reduce motion» setting. */
+  calm: boolean;
 }
 
 const KEY = 'dcs.settings';
 
 function defaults(): Settings {
   const nav = (navigator.language || 'en').toLowerCase();
-  return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, music: true, musicVol: 0.5, look: { jacket: -1, head: 'helmet', wear: 'vest' }, name: '', fps: false, tutorialSeen: false, lastSlot: -1, decisions: true, life: true, quiet: false, pin: '' };
+  return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, music: true, musicVol: 0.5, look: { jacket: -1, head: 'helmet', wear: 'vest' }, name: '', fps: false, tutorialSeen: false, lastSlot: -1, decisions: true, life: true, quiet: false, pin: '',
+    cvd: false, bigText: false, calm: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches };
 }
 
 export const settings: Settings = load();

@@ -458,7 +458,7 @@ export class Hud {
     if (sig === this.alertSig) return;
     this.alertSig = sig;
     clear(this.alertsEl);
-    for (const a of shown) this.alertsEl.appendChild(h('div', { class: 'alert ' + a.lvl }, icon(a.lvl === 'info' ? 'info' : 'warn'), h('span', null, a.text)));
+    for (const a of shown) this.alertsEl.appendChild(h('div', { class: 'alert ' + a.lvl }, icon(a.lvl === 'info' ? 'info' : a.lvl === 'bad' ? 'stop' : 'warn'), h('span', null, a.text)));
     if (list.length > shown.length) this.alertsEl.appendChild(h('div', { class: 'alert info' }, h('span', null, '+' + (list.length - shown.length))));
   }
 }

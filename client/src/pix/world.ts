@@ -3,7 +3,7 @@
 import { FIX, ROOMS, fiberSite, partOf, rackDef, rackId, slotFree, unitsOf, type Look, type Server, type SimState } from '@dcs/shared';
 import { R, dashRect, line, makeCanvas, tag, type G, type Rect } from './draw';
 import { BENCH, BENCH_LIFT, RACK_H, RACK_W, ROUTER, fiberRect, crateRect, partRect, rackLabel, rackRect, serverRect, slotRect, wx, wy } from './geo';
-import { JACKETS, LED, PAL, PLAYER_COLORS, cableColor, idHash } from './pal';
+import { JACKETS, LED, PAL, PLAYER_COLORS, blinkOn, cableColor, idHash } from './pal';
 import type { Prop } from './scene';
 import { Life } from './life';
 import { settings } from '../settings';
@@ -219,7 +219,7 @@ export class WorldView {
     for (const q of Object.values(s.qpus ?? {})) {
       const r = rackRect(q.id);
       if (!r) continue;
-      const look = { cold: q.cold, powered: q.draw > 0, run: !!q.job, blink: Math.floor(now * 2.5) % 2 === 0 };
+      const look = { cold: q.cold, powered: q.draw > 0, run: !!q.job, blink: blinkOn(now) };
       list.push([r.y + r.h, () => qpu(g, r.x - 1, r.y, look)]);
     }
     const hands = new Map<string, [number, number]>();
@@ -236,7 +236,7 @@ export class WorldView {
     for (const r of Object.values(s.robots ?? {})) {
       const b = this.bots.get(r.id) ?? { x: r.x, z: r.z, phase: 0 };
       const bx = wx(b.x) - 7, by = wy(b.z) - BOT_H + 3, busy = !!r.task;
-      const look = { facing: BOT_FACING[r.f] ?? 'down', phase: b.phase, work: r.task?.ph === 'work', part: !!r.part, on: r.on, blink: busy && Math.floor(now * 3) % 2 === 0 };
+      const look = { facing: BOT_FACING[r.f] ?? 'down', phase: b.phase, work: r.task?.ph === 'work', part: !!r.part, on: r.on, blink: busy && blinkOn(now, 3) };
       list.push([by + BOT_H, () => robot(g, bx, by, look)]);
     }
     // A burglar: dark clothes, a cap instead of the hard hat, a bag once they have taken something.
@@ -248,7 +248,7 @@ export class WorldView {
         technician(g, fx, fy, facing, step, '#1b1f27', '#2c323b');
         R(g, '#0b0d0f', fx + 2, fy, 10, 4); R(g, '#2a2f37', fx + 2, fy + 3, 10, 1);
         if (b.ph === 'out' && b.t < 0) { R(g, '#3b3226', fx + (facing === 'left' ? -2 : 10), fy + 10, 6, 6); R(g, '#5a4a36', fx + (facing === 'left' ? -2 : 10), fy + 10, 6, 1); }
-        if (b.ph !== 'out' && Math.floor(now * 3) % 2 === 0) tag(g, '!', fx + 7, fy - 12, '#f87171');
+        if (b.ph !== 'out' && blinkOn(now, 3)) tag(g, '!', fx + 7, fy - 12, '#f87171');
       }]);
     }
     for (const p of Object.values(s.players)) {

@@ -1,5 +1,6 @@
 // Tiny helpers for building the HTML interface.
 import { t } from './i18n';
+import { settings } from './settings';
 export type Child = Node | string | number | null | undefined | false | Child[];
 
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props?: Record<string, unknown> | null, ...children: Child[]): HTMLElementTagNameMap[K] {
@@ -71,9 +72,13 @@ export function btn(label: Child, onclick: () => void, opts: { cls?: string; dis
 
 export const isTouch = () => matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
-let px = 2;
+let px = 2, bigOk = false;
 /** How many screen pixels one pixel of the interface takes. */
 export const uiPx = () => px;
+/** Whether «larger text» found room on this screen (a small phone has none to spare). */
+export const uiBigOk = () => bigOk;
+/** The smallest room, in pixels of the interface, the layout is made for. */
+const MIN_W = 520, MIN_H = 240;
 /**
  * Sizes the interface. All its measures hang on the root font size, and that is set so that one pixel of the game's font
  * covers a whole number of screen pixels: the letters stay sharp squares on every display.
@@ -82,12 +87,18 @@ export function fitUi() {
   const dpr = window.devicePixelRatio || 1, w = innerWidth * dpr, hgt = innerHeight * dpr;
   // Phones are held closer but need thumb-sized buttons; monitors get more room for tables.
   let n = matchMedia('(pointer: coarse)').matches ? Math.ceil(1.2 * dpr) : Math.round(hgt / 450);
-  while (n > 1 && (w / n < 520 || hgt / n < 240)) n--;
+  while (n > 1 && (w / n < MIN_W || hgt / n < MIN_H)) n--;
+  // Larger text: one step up, as long as the screen still has the room the layout needs at the normal step (the title
+  // menu and the top bar are made for that; below it buttons would leave the screen).
+  bigOk = settings.bigText && w / (n + 1) >= MIN_W && hgt / (n + 1) >= MIN_H;
+  if (bigOk) n++;
   px = Math.max(1, n);
   const root = document.documentElement;
   root.style.fontSize = (10 * px) / dpr + 'px';
   // Little room: the style sheet then tightens the menus and stacks what stands side by side.
   root.classList.toggle('compact', hgt / px < 340);
+  // Short: the title menu, with «continue» on top, needs about 440 pixels; below that it tightens (and scrolls if need be).
+  root.classList.toggle('short', hgt / px < 440);
   root.classList.toggle('narrow', w / px < 620);
   if (!striped) {
     striped = true;

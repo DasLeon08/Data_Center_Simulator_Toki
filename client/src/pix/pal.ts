@@ -31,8 +31,21 @@ export const PAL = {
   skin: '#e8b796', hat: '#f2c230', hatLo: '#c9971a', pants: '#2a3140', boots: '#101216', hair: '#3a2a1e', vest: '#f8fafc',
 } as const;
 
-/** Status lights. */
-export const LED = { off: '#15181c', green: '#4ade80', greenDim: '#1f7a43', blue: '#38bdf8', blueDim: '#1b5e9c', amber: '#fbbf24', red: '#f87171' } as const;
+/** Status lights. `green` is «runs», `amber` a warning, `red` a fault, `blue` network traffic. */
+const LED_NORMAL = { off: '#15181c', green: '#4ade80', greenDim: '#1f7a43', blue: '#38bdf8', blueDim: '#1b5e9c', amber: '#fbbf24', red: '#f87171' };
+/** The same for red-green colour blindness: «runs» turns blue, traffic white, and warning and fault keep apart by
+ *  lightness too. Measured (OKLab ΔE×100, see test/access.test.ts): running, warning and fault stay at least 25 apart
+ *  with deuteranopia, the white traffic light 17; in the normal set green and amber come down to 7. */
+const LED_CVD: typeof LED_NORMAL = { off: '#15181c', green: '#60a5fa', greenDim: '#1e3a8a', blue: '#e5e7eb', blueDim: '#6b7280', amber: '#fde047', red: '#ef4444' };
+/** The lights in use; `setLedColors` swaps them, the pictures that hold them are painted anew by their keys. */
+export const LED: typeof LED_NORMAL = { ...LED_NORMAL };
+export function setLedColors(cvd: boolean) { Object.assign(LED, cvd ? LED_CVD : LED_NORMAL); }
+
+/** Whether a blinking light is lit at this moment: `rate` changes per second. Always lit when nothing may blink. */
+export const blinkOn = (now: number, rate = 2.5) => calmLights || Math.floor(now * rate) % 2 === 0;
+let calmLights = false;
+export function setCalm(calm: boolean) { calmLights = calm; }
+export const calmNow = () => calmLights;
 
 /** Jackets of the players, by the colour number the game gives them. */
 export const PLAYER_COLORS = ['#2f8fed', '#f97316', '#22a06b', '#d95be0'];

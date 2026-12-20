@@ -131,10 +131,11 @@ export class UI {
     const now = performance.now(), last = this.lastToast;
     if (key && last && last.key === key && now - last.at < 2000 && last.el.isConnected) {
       last.n++; last.at = now;
-      last.el.textContent = last.first + '  (+' + (last.n - 1) + ')';
+      last.el.lastChild!.textContent = last.first + '  (+' + (last.n - 1) + ')';
       return;
     }
-    const el = h('div', { class: 'toast ' + lvl }, text);
+    // Warnings and faults carry their sign, so they are not told apart by colour alone.
+    const el = h('div', { class: 'toast ' + lvl }, lvl === 'warn' || lvl === 'bad' ? icon(lvl === 'bad' ? 'stop' : 'warn') : null, h('span', null, text));
     this.lastToast = key ? { key, el, first: text, n: 1, at: now } : null;
     this.toasts.appendChild(el);
     // On a small screen at most three at once, so they do not cover the game.

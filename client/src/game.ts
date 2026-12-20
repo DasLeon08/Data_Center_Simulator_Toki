@@ -76,6 +76,8 @@ export class Game {
   private tap: { x: number; y: number; px: number; pz: number } | null = null;
   private last = performance.now();
   private lastRev = -1;
+  /** Paints the racks anew on the next frame, after the light colours changed. */
+  repaint() { this.lastRev = -99; this.blinkPhase = -1; }
   /** What the title screen shows behind the menu. */
   private demo: SimState | null = null;
   /** A shared data center being visited: its state, the numbers it came with, and who shared it. */
@@ -531,7 +533,7 @@ export class Game {
     this.last = ts;
     this.now += dt;
     const ses = this.session;
-    const phase = Math.floor(this.now * 2.5);
+    const phase = settings.calm ? 0 : Math.floor(this.now * 2.5);
     if (ses) {
       const s = ses.state;
       const busy = this.ui.blocking;

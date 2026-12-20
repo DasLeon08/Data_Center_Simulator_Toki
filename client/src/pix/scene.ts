@@ -6,7 +6,7 @@ import { t } from '../i18n';
 import { settings } from '../settings';
 import { R, frame, logoMark, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
 import { BENCH, OX, OY, ROUTER, S, TERMINAL, fiberRect, shelfRect, siteBounds, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, boxRect, coolerRect, dockRect, doorsOn, exitRect, lamps, northSegs, onFloor, rackRows, sidesOf, upsRect, upsSpot, wx, wy } from './geo';
-import { CO_COLORS, LED, PAL, STAFF_COLORS, STAFF_VEST, roomColor } from './pal';
+import { CO_COLORS, LED, PAL, STAFF_COLORS, STAFF_VEST, blinkOn, calmNow, roomColor } from './pal';
 import { TECH_H, technician } from './sprites';
 
 /** Something that stands on the floor and can hide a player behind it. It is painted in order with the moving things. */
@@ -126,7 +126,7 @@ function seasonDecor(g: G, x: number, y: number, season: number, now: number) {
   } else if (season === 2) {
     // A pumpkin with a candle that flickers.
     R(g, '#ea580c', x - 6, y - 8, 13, 9); R(g, '#c2410c', x - 2, y - 8, 1, 9); R(g, '#c2410c', x + 3, y - 8, 1, 9); R(g, '#3f6212', x, y - 11, 2, 3);
-    const fl = Math.floor(now * 6) % 2 ? '#fde047' : '#f59e0b';
+    const fl = blinkOn(now, 6) ? '#f59e0b' : '#fde047';
     R(g, fl, x - 4, y - 5, 2, 2); R(g, fl, x + 3, y - 5, 2, 2); R(g, fl, x - 2, y - 2, 6, 1);
   } else {
     // A little fir tree with lights.
@@ -175,7 +175,7 @@ export class Scene {
     // The door signs carry text, so a change of language paints the rooms again too.
     const robots = s.research.done.includes('robots') || Object.keys(s.robots).length > 0;
     const co = s.company ? JSON.stringify([s.company.name, s.company.color, s.company.logo, s.company.deco]) : '';
-    const sig = co + '|' + owned.join(',') + '|' + SITE_IDS.map((id) => (s.power[id]?.ups > 0 ? 1 : 0)).join('') + '|' + robots + '|' + settings.lang;
+    const sig = co + '|' + owned.join(',') + '|' + SITE_IDS.map((id) => (s.power[id]?.ups > 0 ? 1 : 0)).join('') + '|' + robots + '|' + settings.lang + (settings.cvd ? '|cvd' : '');
     if (sig === this.sig && site === this.site) return false;
     this.sig = sig;
     if (site !== this.site) {
@@ -229,7 +229,7 @@ export class Scene {
       if (season === 3) for (const wl of walls) for (let x = wl.x0, i = 0; x < wl.x1; x += 8, i++) {
         const sag = Math.round(Math.sin(((x - wl.x0) / 80) * Math.PI) * 2);
         R(g2, '#1f2937', x, wl.y + sag, 8, 1);
-        const on = (Math.floor(now * 2) + i) % 3 !== 0;
+        const on = calmNow() || (Math.floor(now * 2) + i) % 3 !== 0;
         R(g2, on ? FAIRY[i % FAIRY.length] : '#374151', x + 3, wl.y + sag + 1, 2, 2);
       }
     } });
@@ -283,7 +283,7 @@ export class Scene {
     for (let i = 0; i < 6; i++) R(g, PAL.hole, f.x + 3 + i * 4, f.y + 12, 3, 3);
     R(g, '#a78bfa', f.x + f.w - 4, f.y + f.h, 2, 6);
     this.props.push({ sortY: 0, draw: (g2, st, now) => {
-      const cut = site === 'dc2' && st.infra.fiberCut, on = Math.floor(now * 2.5) % 2 === 0;
+      const cut = site === 'dc2' && st.infra.fiberCut, on = blinkOn(now);
       R(g2, cut ? (on ? LED.red : LED.off) : LED.green, f.x + f.w - 6, f.y + 4, 2, 2);
     } });
     this.ups(g, s, site);
@@ -484,7 +484,7 @@ export class Scene {
         R(g2, '#8b5e34', r.x, r.y, r.w, r.h - 12); R(g2, '#a6743f', r.x, r.y, r.w, 1);
         R(g2, '#6b4524', r.x, r.y + r.h - 12, r.w, 10); R(g2, '#56371c', r.x + 3, r.y + r.h - 10, r.w - 6, 7);
         // Monitor and keyboard; the screen glows while someone works there.
-        const on = !!st.staff?.[role], glow = on ? (Math.floor(now * 1.5 + i) % 3 === 0 ? '#60a5fa' : '#3b82f6') : '#1b2129';
+        const on = !!st.staff?.[role], glow = on ? (!calmNow() && Math.floor(now * 1.5 + i) % 3 === 0 ? '#60a5fa' : '#3b82f6') : '#1b2129';
         // The monitor stands on the left half of the desk, so the person beside it stays visible.
         const mx = r.x + Math.round(r.w / 2) - 20;
         R(g2, '#14181d', mx, r.y - 9, 16, 11); R(g2, glow, mx + 1, r.y - 8, 14, 8); R(g2, '#14181d', mx + 7, r.y + 2, 2, 2);
@@ -496,7 +496,7 @@ export class Scene {
       R(g2, 'rgba(0,0,0,0.28)', c.x, c.y + c.h - 1, c.w, 2);
       R(g2, '#9ca3af', c.x, c.y + 12, c.w, c.h - 12); R(g2, '#d1d5db', c.x, c.y + 12, c.w, 2); R(g2, '#6b7280', c.x + 2, c.y + 18, c.w - 4, c.h - 22);
       // The coffee machine with its lamp, and a few mugs.
-      R(g2, '#1f2937', c.x + 4, c.y, 16, 14); R(g2, '#374151', c.x + 4, c.y, 16, 1); R(g2, Math.floor(now * 2) % 2 ? '#ef4444' : '#7f1d1d', c.x + 16, c.y + 3, 2, 2);
+      R(g2, '#1f2937', c.x + 4, c.y, 16, 14); R(g2, '#374151', c.x + 4, c.y, 16, 1); R(g2, blinkOn(now, 2) ? '#ef4444' : '#7f1d1d', c.x + 16, c.y + 3, 2, 2);
       R(g2, '#0b0d0f', c.x + 8, c.y + 8, 6, 4); R(g2, '#f5f5f4', c.x + 9, c.y + 10, 4, 3);
       for (let i = 0; i < 3; i++) { R(g2, ['#f87171', '#60a5fa', '#facc15'][i], c.x + 26 + i * 6, c.y + 9, 4, 4); R(g2, '#78350f', c.x + 27 + i * 6, c.y + 10, 2, 1); }
     } });
@@ -605,7 +605,7 @@ export class Scene {
 }
 
 function coolerLed(s: SimState, room: string, now: number): string {
-  const bad = s.rooms[room]?.coolBad ?? 0, on = Math.floor(now * 2.5) % 2 === 0;
+  const bad = s.rooms[room]?.coolBad ?? 0, on = blinkOn(now);
   return bad === 2 ? (on ? LED.red : LED.off) : bad === 3 ? (on ? LED.amber : LED.off) : bad === 1 ? LED.amber : LED.green;
 }
 

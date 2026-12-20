@@ -5,7 +5,7 @@ steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas 
 dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop
-2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten
+2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste
@@ -266,6 +266,23 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 - **Im Koop sehen alle die Figur so:** Die Wahl wird mit den Einstellungen gespeichert und beim Spielen an den Server geschickt (höchstens alle drei Sekunden und nur bei einer Änderung). Der Server prüft nur, ob es die Teile gibt. Ob sie freigeschaltet sind, weiss nur das eigene Gerät, denn die Abzeichen liegen dort. Ist ein gewähltes Teil auf einem Gerät gesperrt (etwa nach dem Löschen der Daten), trägt die Figur dort stattdessen das Standardteil.
 - **Wer nichts wählt, und jeder alte Spielstand,** zeigt die gewohnte Figur: gelber Helm, Warnweste und Platzfarbe.
 - **Geprüft** mit `shared/test/look.test.ts` und `test/look.test.ts` (gültige Teile, Freischaltung, Ersatz bei gesperrten Teilen, Kopfbedeckungen übermalen nie Gesicht oder Körper) und im Browser: am PC und am Handy das Fenster mit gesperrten und freigeschalteten Teilen; im Solo und auf einem echten Server trägt die Figur die Wahl, und die zweite Person sieht sie.
+
+### Barrierefreiheit (10.5)
+
+- **Ein eigenes Fenster** unter Einstellungen → «Barrierefreiheit». Die Einstellungen werden so nicht länger. Alle drei Schalter sind aus, bis man sie einschaltet. Nur «Kein Blinken» übernimmt beim ersten Start die Systemeinstellung «Bewegung reduzieren».
+- **Farben bei Farbschwäche:**
+  - Das Spiel zeigt vieles mit Lampen: Grün für «läuft», Gelb für eine Warnung, Rot für einen Defekt. Grün und Gelb liegen bei Rot-Grün-Schwäche nahe beieinander (gerechnet: ΔE 7 statt der empfohlenen 8 oder mehr). Rund 8 % der Männer haben diese Schwäche.
+  - Mit dem Schalter wird «läuft» blau, die Netzwerklampe weiss, Warnung und Defekt hellgelb und rot. Bei Rot-Grün-Schwäche liegen sich so die nächsten zwei Farben noch 17 auseinander, Lampe gegen Lampe meist über 20. Ein Test rechnet das mit dem Modell von Machado (2009) nach, damit spätere Farbänderungen es nicht unbemerkt verschlechtern.
+  - Die Oberfläche folgt: Was dort grün für «gut» steht (etwa das Geld), wird ebenfalls blau. Das Fenster zeigt die vier Lampen mit ihrem Namen, wie sie gerade aussehen.
+  - Ohne den Schalter bleibt alles wie bisher. Defekte blinken dort schon, das hilft ebenfalls.
+- **Grössere Schrift:** Die ganze Oberfläche wird eine Stufe grösser, in ganzen Pixelschritten, damit die Pixelschrift scharf bleibt. Das geht nur, wo der Bildschirm danach noch so viel Platz hat, wie die Oberfläche mindestens braucht. Sonst passen Knöpfe des Titelmenüs nicht mehr auf den Bildschirm. Auf PC-Bildschirmen ab etwa 1600 × 900 und auf Tablets klappt es. Handys sind bereits so gross eingestellt, wie es passt; dort sagt das Fenster, dass kein Platz ist. Mit grösserer Schrift zeigt die obere Leiste wie am Handy keinen Ruf; er steht im Tablet.
+- **Kein Blinken:** Warnlampen, Anzeigen und Warnzeichen leuchten ruhig, auch Lichterketten und die Kerze im Kürbis flackern nicht. Das blinkende Lämpchen ist auch das, was einen Defekt von einer Warnung unterscheidet. Wer Blinken und Farbschwäche zugleich einschaltet, unterscheidet die Lampen dann an den Farben, die dafür gemacht sind.
+- **Für alle, ohne Schalter:** Meldungen und Warnzeilen tragen ein Zeichen: ein Dreieck bei Warnungen, eine neue Raute mit Ausrufezeichen bei ernsten Problemen. Bisher trugen beide dasselbe Dreieck und unterschieden sich nur in der Farbe. Die drei Zeichen (Dreieck, Raute, runder Info-Punkt) haben verschiedene Umrisse.
+- **Nebenbei behoben: das Titelmenü auf niedrigen Bildschirmen.**
+  - Seit der Tages-Challenge (10.0) hat es eine Zeile mehr. Bei einem Browserfenster von 1280 × 720 und ähnlichen Laptop-Grössen war «Einstellungen» halb abgeschnitten, die Sprachknöpfe lagen ausserhalb und waren nicht erreichbar.
+  - Es scrollen konnte das Menü nicht. Wer es am Handy mit grösserer Schrift versuchte, kam nicht mehr zu den Einstellungen zurück; so fiel es auf.
+  - Jetzt rückt es unter rund 440 Pixeln Höhe (in Pixeln der Oberfläche) zusammen wie am Handy: kleineres Logo, ohne Untertitel, engere Knöpfe. Gemessen passt es so bei 1280 × 650, 1280 × 720, 1366 × 768, 1440 × 820, 1536 × 730 und 1920 × 960 ganz, mit und ohne «Weiterspielen». Reicht der Platz trotzdem nicht, scrollt es.
+- **Geprüft** mit `test/access.test.ts` (Farbabstand bei Rot-Grün-Schwäche, Zurückschalten, ruhige Lampen, drei verschiedene Zeichen) und im Browser auf PC, Handy und Tablet: alle grünen Statuspixel der Welt werden blau, ohne Neustart, und beim Ausschalten wieder grün. Grössere Schrift wird am PC und am Tablet grösser, am Handy kommt der Hinweis. Kein Knopf des Titelmenüs ist unerreichbar, Warnungen und Defekte zeigen ihr Zeichen, nichts blinkt. Eine zweite Prüfung misst das Titelmenü auf sechs Fenstergrössen.
 
 ## 3. Spielarten und Balancing
 

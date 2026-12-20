@@ -3,7 +3,7 @@
 import { PDU_LEVELS, RACK, partOf, unitsOf, type Server, type SimState } from '@dcs/shared';
 import type { Target } from '../interact';
 import { R, dashRect, fit, frame, line, makeCanvas, text, tiny, tinyW, type G } from './draw';
-import { LED, PAL, PWR_CABLE, cableColor, idHash } from './pal';
+import { LED, PAL, PWR_CABLE, blinkOn, cableColor, idHash } from './pal';
 import { arrow } from './sprites';
 import { serverLeds } from './world';
 
@@ -65,7 +65,7 @@ export class RackView {
     const g = this.g, rack = s.racks[cur.id];
     g.clearRect(0, 0, W, H);
     if (!rack) return;
-    const on = Math.floor(now * 2.5) % 2 === 0;
+    const on = blinkOn(now);
     const devs = rackDevices(s, cur.id);
     const bottom = Y0 + RACK.units * UH;
 
@@ -206,7 +206,7 @@ export class RackView {
       });
     } else {
       for (let r = 9; r + 2 < h; r += 3) for (let i = 0; i < 8; i++) R(g, PAL.srvLo, px + i * 3, y + r, 2, 1);
-      if (sv.gpus.length) R(g, sv.gpuH.some((x) => x === 2) ? LED.red : '#3ddc84', px, y + h - 2, 24, 1);
+      if (sv.gpus.length) R(g, sv.gpuH.some((x) => x === 2) ? LED.red : LED.green, px, y + h - 2, 24, 1);
     }
   }
 
