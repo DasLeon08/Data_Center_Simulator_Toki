@@ -7,10 +7,10 @@
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
   "version": "9.6",
-  "update_title": "Ruhigere erste Stunden",
+  "update_title": "Flüssiger im grossen Rechenzentrum",
   "notes": [
-    "Was gleichzeitig freigeschaltet wird, erscheint jetzt in einem einzigen Hinweis.",
-    "Eine Konkurrenz-Meldung ohne Wirkung geht nur noch ins Protokoll."
+    "Tagesaufträge und Herausforderungen rechnen in grossen Rechenzentren sparsamer.",
+    "Spielstände bleiben auch nach langem Spiel klein."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

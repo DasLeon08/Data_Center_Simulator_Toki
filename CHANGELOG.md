@@ -8,6 +8,9 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 9
 
+- **9.6.2:** Spätes Spiel geprüft: Der Spielstand bleibt nach 70 Spieltagen bei rund 185 KB. Tagesaufträge und
+  Herausforderungen rechnen in grossen Rechenzentren sparsamer, ein Schritt mit 522 Servern ist wieder so
+  schnell wie in 8.4. Alle 73 Browser-Prüfungen und Koop zu viert grün.
 - **9.6.1:** Erste Spielstunden geprüft: Die vielen neuen Inhalte bringen neuen Spielern kaum mehr
   Unterbrechungen als in 7.9. «Neu freigeschaltet»-Hinweise, die zusammen kommen, erscheinen jetzt in einem
   Hinweis (halb so viele), und eine wirkungslose Konkurrenz-Meldung geht nur noch ins Protokoll.

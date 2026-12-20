@@ -1,6 +1,6 @@
 // The authoritative simulation. It runs unchanged in the browser (solo) and on the server (co-op).
 import { aiFit, canInstall, cardTf, liveGpus, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
-import { CHALLENGES, chalProgress, challengesOpen } from './challenges';
+import { CHALLENGES, chalFacts, chalProgress, challengesOpen } from './challenges';
 import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } from './market';
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
@@ -3080,6 +3080,8 @@ export class Sim {
       d = null;
     }
     if (!d) { d = s.daily = makeDaily(s, day); return; }
+    // Several tasks count over every server: checking every fourth step is soon enough and spares a large data center.
+    if (this.tick % 4 !== 0) return;
     for (const task of d.tasks) if (!task.done && task.k !== 'clean' && dailyProgress(s, d, task).done) this.dailyDone(d, task);
   }
 
@@ -3241,8 +3243,9 @@ export class Sim {
     // Checked once a game minute: some of them look at every contract and server.
     if (challengesOpen(s) && Math.floor(s.time) !== this.chalAt) {
       this.chalAt = Math.floor(s.time);
+      const facts = chalFacts(s);
       for (const ch of CHALLENGES) {
-        if (s.chal.includes(ch.id) || !chalProgress(s, ch).done) continue;
+        if (s.chal.includes(ch.id) || !chalProgress(s, ch, facts).done) continue;
         s.chal.push(ch.id);
         // Rewards are not income from operations: they stay out of the daily profit (and so out of the leaderboard).
         s.money += ch.reward;

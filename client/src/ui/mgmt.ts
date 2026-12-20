@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
+  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { awardCard, reviewCard, rivalCard } from './award';
@@ -1150,7 +1150,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const pick = chalView === 'open' ? chalNext(s) : CHALLENGES.filter((c) => chalView === 'all' || s.chal.includes(c.id));
     const pinned = CHALLENGES.find((c) => c.id === settings.pin && !s.chal.includes(c.id));
     if (chalView === 'open' && pinned && !pick.includes(pinned)) pick.push(pinned);
-    const rows = pick.map((ch) => ({ ch, p: chalProgress(s, ch), ok: s.chal.includes(ch.id) }))
+    const facts = chalFacts(s);
+    const rows = pick.map((ch) => ({ ch, p: chalProgress(s, ch, facts), ok: s.chal.includes(ch.id) }))
       .sort((a, b) => Number(b.ch.id === settings.pin) - Number(a.ch.id === settings.pin) || Number(a.ok) - Number(b.ok) || b.p.cur / b.p.need - a.p.cur / a.p.need);
     for (const { ch, p, ok } of rows.slice(0, chLimit)) {
       const num = (n: number) => (ch.id.startsWith('money') ? fmtMoney(n) : fmtNum(n));

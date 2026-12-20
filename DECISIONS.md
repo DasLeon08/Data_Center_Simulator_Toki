@@ -16,7 +16,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
-13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung
+13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft
 
 ## 1. Grundlagen
 
@@ -742,3 +742,21 @@ Gemessen im Browser mit dem grossen Vorführ-Spielstand (231 Server), einmal nor
 - **Gegenprobe zur Ursache der Wellen:** Gleicher Seed, gleiches Spiel, nur darf der Bot sechs statt zwei angenommene Aufträge gleichzeitig vorbereiten. Bei Seed 11 hält er dann ab Tag 25 stabil 107–123 Kunden statt 53–118. Er verliert aber mehr (11–13 statt 4–6 pro Tag), hat schlechteren Ruf und verdient weniger (rund 19 000 statt 24 000–32 000 pro Stunde). Die Kundenzahl hängt also am Bautempo des Spielers, und wer mehr annimmt, als er rechtzeitig bauen kann, zahlt dafür – so soll es sein.
 - **Koop zu viert:** zwei Spieler am PC, zwei als Handy im Querformat (Touch, 863 × 360), auf einem echten Server-Prozess. Vier gleichzeitige Aktionen (Auftrag annehmen, bestellen, forschen, laufen) sehen alle nach 72 ms, der Stand ist auf allen vier Geräten gleich. Am Handy öffnet ein Fingertipp das Tablet. Ein Handy fällt raus und kommt mit demselben Code zurück. Das Handy hält im Raum 60 Bilder pro Sekunde, ohne Fehler.
 - **Alle 72 Browser-Prüfungen grün:** Vier Prüfskripte suchten Elemente, die sich seither geändert hatten (ein zweiter Umschalter im Endlos-Dialog, Auftragsnummern, die 30er-Grenze der Liste). Sie sind angepasst. Auf dem letzten Stand (nach den Test- und Doku-Nachträgen) laufen alle 72 ohne Fehler und ohne Fehlermeldung im Browser.
+
+### Spätes Spiel geprüft (9.6.2)
+
+- **Geprüft:**
+  - ein Endlos-Spiel des Bots über 70 Spieltage (alle Optionen, vier Standorte);
+  - die Rechenzeit mit 522 Servern, abwechselnd gegen 8.4 gemessen;
+  - Bildrate und Tablet im Browser, ebenfalls neben 8.4;
+  - alle 73 Browser-Prüfungen und Koop zu viert.
+- **Spielstand:** Er wächst mit dem Ausbau (80 KB an Tag 10, 173 KB an Tag 30) und bleibt dann bis Tag 70 bei rund 185 KB stehen. Es gibt kein Leck: Das meiste sind Server (95 KB), Verträge und Kabel. Ein voll bestückter Hauptsitz mit 522 Servern braucht 397 KB, sechs solche Spielstände passen in den Browserspeicher.
+- **Zu viel gerechnet, behoben:**
+  - **Tagesaufträge:** Sie prüften ihren Fortschritt bei jedem Rechenschritt. Mehrere neue Arten (Kerne, RAM, Disks, GPUs) zählen dabei über alle Server. Mit 522 Servern ging so rund ein Fünftel der Rechenzeit an die Tagesaufträge, ein Schritt war spürbar langsamer als in 8.4. Jetzt prüfen sie nur jeden vierten Schritt, also einmal pro Spielminute (eine Sekunde). Ein erfüllter Auftrag wird höchstens so viel später erkannt. Ein Schritt ist wieder gleich schnell wie in 8.4 (rund 2,8 ms).
+  - **Herausforderungen:** Jede der 140 zählte bei jeder Prüfung für sich laufende Verträge, Server, GPUs und Speicher nach. Jetzt wird jede dieser Zahlen pro Prüfung nur einmal ermittelt, auch in der Liste im Tablet. Im grossen Spielstand sinkt ihr Anteil an der Rechenzeit von 18 % auf 7 %, ein Schritt dauert 1,65 statt 1,8 ms.
+- **Bildrate und Tablet:**
+  - Am PC 60 Bilder pro Sekunde, mit vierfach gebremster CPU 52.
+  - In Handygrösse mit sechsfach gebremster CPU 45–51. Version 8.4 schafft auf derselben Maschine am selben Tag 44–45. Die 53 aus der Gesamtprüfung stammen von einem schnelleren Messtag.
+  - Die Tablet-Seiten bauen sich gleich schnell oder schneller auf als in 8.4. Die Übersicht braucht gedrosselt 72–80 ms, in 8.4 waren es 90–146 ms.
+- **Ein Test hält fest,** dass die Herausforderungen mit den gemeinsamen Zahlen dasselbe ergeben wie einzeln und dass ein erfüllter Tagesauftrag innerhalb einer Spielminute zählt (`shared/test/qa962.test.ts`).
+- **Alle 73 Browser-Prüfungen grün,** ohne Fehlermeldung im Browser. Koop zu viert: Alle sehen die vier gleichzeitigen Aktionen nach 73 ms, der Stand ist überall gleich, und das Handy hält 60 Bilder pro Sekunde.
