@@ -7,11 +7,10 @@
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
   "version": "9.3",
-  "update_title": "Neue Szenarien und Megaprojekte",
+  "update_title": "Neue Bilder",
   "notes": [
-    "Zwei neue Szenarien: Fünf-Sterne-Haus und Dicht gepackt.",
-    "Zwei neue Megaprojekte auf der Karte: Umspannwerk und Daten-Knotenpunkt.",
-    "Zwei neue Tagesaufträge, vier Abzeichen und eigene Symbole für alle."
+    "Neue Bilder vom heutigen Spiel für die Toki-Seite.",
+    "Der vierte Screenshot zeigt die Karte mit allen Standorten und Megaprojekten."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

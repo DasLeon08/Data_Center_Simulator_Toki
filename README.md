@@ -256,7 +256,8 @@ Screenshots von Hand ersetzt werden.
 
 `scripts/media.mjs` fotografiert für Titelbild und Banner die volle Beispielhalle des Titelbildschirms (mit einem
 arbeitenden Wartungsroboter) und für die Screenshots den Spielstand `scripts/showcase-save.json`: Serverraum mit
-Roboter, das grosse Rack, die Werkbank mit Selbsttest und die eigene KI im Tablet. Es braucht Playwright (kein Teil
+Roboter, das grosse Rack, die Werkbank mit Selbsttest und die Karte mit allen Standorten und Megaprojekten. Vor den
+Aufnahmen räumt das Skript Störungen, wartende Kunden und Meldungen weg, damit das Bild ruhig ist. Es braucht Playwright (kein Teil
 der Abhängigkeiten):
 
 ```bash

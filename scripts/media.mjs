@@ -9,6 +9,8 @@
 // not a dependency of the project. Cover and screenshots end up in the build and are named in toki.json; the
 // banner can only be set on the game's edit page on Toki, so it stays outside the build.
 // The scene is scripts/showcase-save.json: a career played to the end, with the hall filled up for the picture.
+// Screenshots: 1 the hall with the team and a robot, 2 a rack opened large, 3 the workbench with a failed self-test,
+// 4 the map with every site and the megaprojects (since 9.3; before, the own AI in the tablet).
 import { createReadStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -42,13 +44,16 @@ const browser = await chromium.launch();
 /** Opens the game with the showcase save loaded, in English, with two more technicians at work in the hall. */
 async function open(ctxOpts, zoom = 'normal', title = false) {
   const ctx = await browser.newContext({ locale: 'en-US', ...ctxOpts });
-  await ctx.addInitScript((zoom) => localStorage.setItem('dcs.settings', JSON.stringify({ zoom, sound: false, tutorialSeen: true })), zoom);
+  // No decision cards: they come at random and would cover the hall.
+  await ctx.addInitScript((zoom) => localStorage.setItem('dcs.settings', JSON.stringify({ zoom, sound: false, tutorialSeen: true, decisions: false })), zoom);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('page error:', e.message));
   await page.goto(url);
   await page.waitForFunction(() => !!window.__dcs);
   await page.evaluate(() => document.fonts.ready);
   if (title) return page;
+  // Notes that pop up (badges, titles, challenges) come at random moments: none in the pictures.
+  await page.addStyleTag({ content: '.toasts { display: none !important; }' });
   await page.evaluate((s) => {
     const { app, game } = window.__dcs;
     app.loadSave(s);
@@ -79,13 +84,26 @@ async function open(ctxOpts, zoom = 'normal', title = false) {
     window.view = (x, z) => { const gfx = game.gfx, follow = gfx.follow.bind(gfx); gfx.follow = (_x, _z, dt) => follow(x, z, dt, true); };
     /** Opens a rack large with the cursor on the device at unit `u`. */
     window.openRack = (id, u) => { game.openRack(id); game.rack.col = 1; game.rack.u = u; };
+    /** A calm moment for the pictures: the old save brings faults, waiting customers and a congested link along, and the
+     *  game would announce every system that opened since. Those are real, but four of them at once only crowd the picture. */
+    window.calm = () => {
+      const s = game.session.state;
+      s.incidents = {};
+      for (const c of Object.values(s.contracts)) if (!c.server) delete s.contracts[c.id];
+      for (const v of Object.values(s.servers)) if (v.contracts.length && v.online && v.nf < 0.9) for (const id of v.contracts) delete s.contracts[id];
+      game.ui.hud.news = () => {};
+      game.ui.hud.hideNews();
+      game.session.rev++;
+    };
+    window.calm();
   }, save);
   await page.waitForTimeout(800);
   return page;
 }
-/** Takes the picture once the game has drawn a few more frames. */
+/** Takes the picture once the game has drawn a few more frames, without the notes that came up meanwhile. */
 const shot = async (page, name, dir = OUT) => {
   await page.waitForTimeout(500);
+  await page.evaluate(() => { window.calm?.(); document.querySelectorAll('.toast').forEach((e) => e.remove()); });
   await page.evaluate(() => new Promise((done) => { let n = 0; const f = () => (++n > 3 ? done() : requestAnimationFrame(f)); requestAnimationFrame(f); }));
   await page.screenshot({ path: join(dir, name), type: 'jpeg', quality: 90 });
   console.log('wrote', name);
@@ -170,22 +188,16 @@ await titlePicture('banner.jpg', STORE, { width: 1600, height: 800 }, 'near', 20
   await shot(page, 'shot-3.jpg');
   await page.evaluate(() => window.__dcs.game.ui.close());
 
-  // 4: the own AI in the tablet: version 3 live on inference servers, version 4 in training.
+  // 4: the map: every site, and the megaprojects around them - most of them finished, a few being built (in orange).
   await page.evaluate(() => {
-    const { game } = window.__dcs, ses = game.session, s = ses.state;
-    for (const id of ['gpu', 'ai', 'gpu2']) if (!s.research.done.includes(id)) s.research.done.push(id);
-    const hall = Object.values(s.servers).filter((v) => v.loc.t === 'rack' && v.pw === 'on' && v.online && v.raid && v.os === 'linux' && v.loc.rack.startsWith('hall'));
-    hall.slice(0, 7).forEach((v, i) => {
-      for (const c of [...v.contracts]) ses.send({ c: 'assign', contract: c, server: null, from: v.id });
-      v.gpus = ['gpu48', 'gpu48', 'gpu48', 'gpu48']; v.gpuH = [0, 0, 0, 0];
-      v.svc = i < 3 ? 'train' : 'infer';
-      s.racks[v.loc.rack].pdu = 2;
-    });
-    s.ai.ver = 3; s.ai.live = 3; s.ai.users = 3100;
-    s.ai.run = { v: 4, done: 760000, ckpt: 720000, next: s.time + 80 };
-    game.ui.openMgmt('ai');
+    const { game } = window.__dcs, s = game.session.state;
+    const ids = ['cable', 'fusion', 'satellite', 'super', 'hydrogen', 'ring', 'windpark', 'tower', 'geothermal', 'academy', 'cdn', 'techpark', 'solarpark', 'museum', 'tidal', 'observatory', 'pumped', 'station', 'radiolink', 'arena', 'techcenter', 'aipark', 'substation', 'datahub'];
+    ids.forEach((id, i) => { s.mega[id] = { stage: i % 5 === 4 ? 1 : 3, until: i % 5 === 4 ? s.time + 600 : null }; });
+    for (const r of Object.values(s.rooms)) r.owned = true;
+    game.session.rev++;
+    game.ui.openTravel();
   });
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(1200);
   await quiet();
   await shot(page, 'shot-4.jpg');
   await page.context().close();

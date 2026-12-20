@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 9
 
+- **9.3.1:** Neue Bilder für die Toki-Seite: Titelbild, Banner und vier Screenshots vom heutigen Spiel; der
+  vierte zeigt jetzt die Karte mit allen Standorten und Megaprojekten statt der eigenen KI.
 - **9.3:** 46 Szenarien (neu: Fünf-Sterne-Haus, Dicht gepackt), 24 Megaprojekte (neu: Umspannwerk mit
   günstigerem Strom und Daten-Knotenpunkt, beide auf der Karte), 31 Arten Tagesaufträge (neu: ein Kunde ab
   Stufe 2 mehr, zwei Punkte Ruf), 116 Abzeichen; acht Abzeichen hatten ein doppeltes Symbol, ein Test
