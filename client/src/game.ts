@@ -1,12 +1,13 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, PUZZLES, SCENARIOS, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { music } from './music';
 import { scenarioBest, scenarioRecord } from './ui/menu';
 import { showAward } from './ui/award';
 import { badgesEarned, checkBadges, earn } from './badges';
-import { puzzleBest, puzzleRecord } from './puzzlebest';
+import { puzzleBest, puzzleKey, puzzleRecord } from './puzzlebest';
+import { openPuzzleCode, puzzleFromCreation } from './ui/workshop';
 import { wearable } from './look';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
 import { fmtMoney } from './dom';
@@ -185,7 +186,12 @@ export class Game {
   /** Opens a shared data center from Toki (from the gallery, or when Toki opened the game to show one). */
   openCreation(id: string) {
     toki.creation(id)
-      .then((c) => this.startVisit(String(c?.data ?? ''), { id, name: String(c?.name ?? '').slice(0, 40), by: String(c?.by ?? '').slice(0, 40), mine: !!c?.mine }))
+      .then((c) => {
+        // A shared build puzzle opens as a puzzle to play; everything else is a data center to visit.
+        const pz = puzzleFromCreation(String(c?.data ?? ''));
+        if (pz) { openPuzzleCode(this.ui, () => (this.session ? this.ui.close() : this.ui.openMainMenu()), pz, undefined, true); return; }
+        this.startVisit(String(c?.data ?? ''), { id, name: String(c?.name ?? '').slice(0, 40), by: String(c?.by ?? '').slice(0, 40), mine: !!c?.mine });
+      })
       .catch((e) => this.ui.toast(t('sh.err.' + tokiError(e)), 'bad'));
   }
 
@@ -515,10 +521,15 @@ export class Game {
         break;
       }
       case 'puzzle': {
-        const best = puzzleRecord(ev.id, ev.stars, ev.val), all = puzzleBest();
-        if (PUZZLES.every((d) => all[d.id])) earn(this.ui, 'puzzles', this.session?.state);
-        if (PUZZLES.every((d) => all[d.id]?.stars === 3)) earn(this.ui, 'puzzle-stars', this.session?.state);
-        this.ui.openPuzzleEnd(ev.id, ev.stars, ev.val, best);
+        const d = ses ? puzzleDefOf(ses.state) : null;
+        if (!d) break;
+        const best = puzzleRecord(puzzleKey(d), ev.stars, ev.val), all = puzzleBest();
+        if (PUZZLES.every((x) => all[x.id])) earn(this.ui, 'puzzles', this.session?.state);
+        if (PUZZLES.every((x) => all[x.id]?.stars === 3)) earn(this.ui, 'puzzle-stars', this.session?.state);
+        if (d.kind === 'daily' && ev.stars === 3) earn(this.ui, 'puzzle-daily', this.session?.state);
+        // Only a solo game reports to today's list: in a co-op room the result belongs to everybody.
+        const daily = d.kind === 'daily' ? (this.session instanceof LocalSession ? scores.puzzleDay(d.date!, ev.val) : null) : null;
+        this.ui.openPuzzleEnd(d, ev.stars, ev.val, best, daily);
         audio.play('good', 0.8);
         break;
       }

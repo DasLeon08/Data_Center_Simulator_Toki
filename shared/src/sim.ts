@@ -6,7 +6,7 @@ import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { applyToday, todayScore } from './today';
-import { applyPuzzle, puzzleOn, puzzleServed, puzzleStars, puzzleValue, PUZZLE_BY_ID } from './puzzles';
+import { applyPuzzle, puzzleDefOf, puzzleOn, puzzleServed, puzzleStars, puzzleValue } from './puzzles';
 import { validLook } from './look';
 import { ROLES, ROLE_JOB, ROLE_PAY, ROLE_RES, ROLE_SHIP, roleOf, roleOnline } from './roles';
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
@@ -130,7 +130,7 @@ export function newGame(o: NewGameOpts): SimState {
   }
   if (o.mode === 'endless' && (o.scenario || o.sandbox)) applyStart(s, o.scenario, o.sandbox);
   else if (o.mode === 'endless' && o.today) applyToday(s, o.today);
-  else if (o.mode === 'endless' && o.puzzle) applyPuzzle(s, o.puzzle);
+  else if (o.mode === 'endless' && (o.puzzleDef || o.puzzle)) applyPuzzle(s, o.puzzleDef ?? o.puzzle!);
   // A normal endless game starts calm unless the player asked for everything at once.
   else if (o.mode === 'endless' && o.calm !== false) { s.calm = true; s.calmLvl = 0; }
   return s;
@@ -3243,7 +3243,7 @@ export class Sim {
     const s = this.s;
     // A build puzzle is solved the moment every customer is served: rated now, and the game may go on as a normal one.
     if (puzzleOn(s)) {
-      const sv = puzzleServed(s), d = PUZZLE_BY_ID[s.puzzle!.id];
+      const sv = puzzleServed(s), d = puzzleDefOf(s);
       if (d && sv.of > 0 && sv.n >= sv.of) {
         const val = puzzleValue(s), stars = puzzleStars(d, val);
         Object.assign(s.puzzle!, { done: true, stars, val });

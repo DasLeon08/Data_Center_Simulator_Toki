@@ -9,11 +9,13 @@ export const BOARD_ENDLESS = 'endless';
 export const BOARD_CAREER_DAYS = 'career-days';
 /** The daily challenge: a list with "Today" on Toki (day_list in toki.json). */
 export const BOARD_TODAY = 'today';
+/** The daily build puzzle: CHF spent, lower is better (a day list on Toki). */
+export const BOARD_PUZZLE = 'puzzle-day';
 
 /** A best daily profit and the in-game day (as the clock shows it) that brought it. */
 export interface Best { n: number; day: number }
 /** The player's own records: best day in a career and in an endless game, fewest days for a whole career. */
-export interface Records { career?: Best; endless?: Best; days?: number; /** The best points of the daily challenge, for its date. */ today?: { date: string; n: number } }
+export interface Records { career?: Best; endless?: Best; days?: number; /** The best points of the daily challenge, for its date. */ today?: { date: string; n: number }; /** The lowest spending of the daily puzzle, for its date. */ pday?: { date: string; n: number } }
 /** Something worth telling the player: a new personal record. */
 export type ScoreNews = { k: 'profit'; n: number; day: number } | { k: 'career'; days: number; best: boolean };
 
@@ -63,6 +65,22 @@ export class Scores {
     const rec = this.store.load();
     const best = !rec.today || rec.today.date !== date || n > rec.today.n;
     if (best) { rec.today = { date, n }; this.store.save(rec); }
+    return { sent: true, best };
+  }
+
+  /** The lowest spending of today's puzzle on this device, or null when it was not solved today. */
+  puzzleDayBest(now = Date.now()): number | null {
+    const r = this.store.load().pday;
+    return r && r.date === todayKey(now) ? r.n : null;
+  }
+
+  /** Today's puzzle solved with `n` CHF spent: sent to Toki's day list while it is still that day, kept when lower. */
+  puzzleDay(date: string, n: number, now = Date.now()): { sent: boolean; best: boolean } {
+    if (date !== todayKey(now)) return { sent: false, best: false };
+    this.submit(n, BOARD_PUZZLE);
+    const rec = this.store.load();
+    const best = !rec.pday || rec.pday.date !== date || n < rec.pday.n;
+    if (best) { rec.pday = { date, n }; this.store.save(rec); }
     return { sent: true, best };
   }
 

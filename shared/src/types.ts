@@ -684,7 +684,7 @@ export interface SimState {
   /** A sandbox built after a shared data center: the id of that creation on Toki (sharing it again names it as the original). */
   remixOf?: string;
   /** A build puzzle (see puzzles.ts): which one, CHF spent on purchases so far, and once solved its stars and value. */
-  puzzle?: { id: string; spent: number; done: boolean; stars?: number; val?: number } | null;
+  puzzle?: { id: string; spent: number; done: boolean; stars?: number; val?: number; /** Made, daily and random puzzles travel with the game. */ def?: import('./puzzles').PuzzleDef } | null;
   /** A scenario: its goal is checked until `until`; then it is done or failed. */
   scenario?: {
     id: string; until: number; done: boolean; failed: boolean;
@@ -837,4 +837,4 @@ export type SimEvent =
   | { e: 'save' };
 
 /** `scenario`: start one of the scenarios; `sandbox`: everything unlocked, plenty of money, no faults. */
-export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string; /** A build puzzle (puzzles.ts). */ puzzle?: string }
+export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string; /** A build puzzle (puzzles.ts): one of the fixed ones by id, or any other one. */ puzzle?: string; puzzleDef?: import('./puzzles').PuzzleDef }

@@ -3,8 +3,15 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 32, Koop-Protokoll 75. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 32, Koop-Protokoll 76. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
+
+## 11
+
+- **11.0:** Rätsel-Werkstatt: ein Generator für lösbare Bau-Rätsel, jeden Tag ein Tages-Rätsel mit eigener
+  Toki-Liste (weniger ausgegeben ist besser), Zufallsrätsel, eine Werkstatt für eigene Rätsel mit
+  Live-Prüfung, und Rätsel als Code oder auf Toki teilen – auch als Herausforderung mit dem eigenen Ergebnis.
+  Koop-Protokoll 76.
 
 ## 10
 

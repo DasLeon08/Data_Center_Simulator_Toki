@@ -1,11 +1,12 @@
 // The HTML layer above the picture of the world: HUD, toasts and one modal panel at a time.
 import { btn, clear, fmtGameDur, fmtMoney, fmtNum, fmtWatts, h, morph } from '../dom';
-import { starRow } from '../puzzlebest';
+import { puzzleTitle, starRow } from '../puzzlebest';
+import { openPuzzleCode } from './workshop';
 import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { openBench } from './bench';
-import { PUZZLES, puzzleMarks, type OfflineReport } from '@dcs/shared';
+import { PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PuzzleDef } from '@dcs/shared';
 import { openShelf } from './shelf';
 import { openTravel } from './travel';
 import { openOffline } from './offline';
@@ -195,23 +196,26 @@ export class UI {
       },
     });
   }
-  /** A build puzzle solved: the stars, the value against the marks, and what next. */
-  openPuzzleEnd(id: string, stars: number, val: number, best: boolean) {
-    const i = PUZZLES.findIndex((d) => d.id === id), d = PUZZLES[i], next = PUZZLES[i + 1];
-    if (!d) return;
+  /** A build puzzle solved: the stars, the value against the marks, the daily list, and what next. */
+  openPuzzleEnd(d: PuzzleDef, stars: number, val: number, best: boolean, daily: { sent: boolean; best: boolean } | null) {
+    const i = PUZZLES.findIndex((x) => x.id === d.id), next = d.kind === 'fixed' ? PUZZLES[i + 1] : undefined;
     const [three, two] = puzzleMarks(d), f = d.metric === 'watts' ? fmtWatts : fmtMoney;
     this.show({
       id: 'puzzle-end', title: t('pz.endTitle'), icon: 'build',
       render: (body) => {
-        body.appendChild(h('h3', null, t('pz.name.' + id)));
+        body.appendChild(h('h3', null, puzzleTitle(d)));
         body.appendChild(h('div', { class: 'pz-stars', 'data-id': 'pz-end-stars' }, starRow(stars)));
         body.appendChild(h('p', null, t(d.metric === 'watts' ? 'pz.endW' : 'pz.endS', { v: f(val) }) + (best ? ' ' + t('pz.endBest') : '')));
+        if (d.kind === 'daily') body.appendChild(h('p', { class: 'small', 'data-id': 'pz-end-daily' }, daily?.sent ? t('pz.endSent') + (daily.best ? ' ' + t('pz.endDayBest') : '') : daily ? t('pz.endOld') : t('pz.endCoop')));
         // What the next star would have needed: never only «try again», always the mark.
-        if (stars < 3) body.appendChild(h('p', { class: 'small dim' }, t(stars === 2 ? 'pz.next3' : 'pz.next2', { v: f(stars === 2 ? three : two) }) + ' ' + t('pz.hint.' + id)));
-        body.appendChild(h('div', { class: 'row right' },
+        if (stars < 3) body.appendChild(h('p', { class: 'small dim' }, t(stars === 2 ? 'pz.next3' : 'pz.next2', { v: f(stars === 2 ? three : two) }) + ' ' + (d.kind === 'fixed' ? t('pz.hint.' + d.id) : t('pz.hintGen'))));
+        body.appendChild(h('div', { class: 'row right wrap' },
           btn(t('pz.goOn'), () => this.close(), { id: 'pz-go-on' }),
-          btn(t('pz.again'), () => { this.close(); startPuzzle(this, id); }, { id: 'pz-again' }),
-          next ? btn(t('pz.nextOne'), () => { this.close(); startPuzzle(this, next.id); }, { cls: 'primary', id: 'pz-next' }) : btn(t('sc.menu'), () => { this.close(); this.game.app.quit(); }, { cls: 'primary', id: 'pz-menu' })));
+          btn(t('pz.share'), () => openPuzzleCode(this, () => this.openPuzzleEnd(d, stars, val, false, daily), d, { stars, val }), { id: 'pz-end-share' }),
+          btn(t('pz.again'), () => { this.close(); startPuzzle(this, d.kind === 'fixed' ? d.id : d); }, { id: 'pz-again' }),
+          next ? btn(t('pz.nextOne'), () => { this.close(); startPuzzle(this, next.id); }, { cls: 'primary', id: 'pz-next' })
+            : d.kind === 'random' ? btn(t('pz.random'), () => { this.close(); startPuzzle(this, genPuzzle((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0)); }, { cls: 'primary', id: 'pz-new-random' })
+            : btn(t('sc.menu'), () => { this.close(); this.game.app.quit(); }, { cls: 'primary', id: 'pz-menu' })));
       },
     });
   }

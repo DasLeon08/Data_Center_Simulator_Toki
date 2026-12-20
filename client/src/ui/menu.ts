@@ -1,9 +1,10 @@
 // Title screen, save slots, co-op, new game, pause menu and settings.
-import { MONEY_GOAL, PUZZLES, SCENARIOS, SaveError, puzzleCapital, puzzleMarks, TODAY_DAYS, todayDef, todayKey, todayLeftMs, todayOpts, type NewGameOpts } from '@dcs/shared';
+import { MONEY_GOAL, PUZZLES, SCENARIOS, SaveError, puzzleCapital, puzzleMarks, TODAY_DAYS, todayDef, todayKey, todayLeftMs, todayOpts, type NewGameOpts, type PuzzleDef } from '@dcs/shared';
 import { scores } from '../scores';
 import { audio } from '../audio';
 import { btn, fmtDur, fmtGameDur, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
-import { puzzleBest, puzzleOpen, starRow } from '../puzzlebest';
+import { puzzleBest, puzzleOpen, puzzleTitle, starRow } from '../puzzlebest';
+import { renderPuzzleExtras, setPuzzleStarter } from './workshop';
 import { BADGES, badgesEarned, openBadges } from '../badges';
 import { toki } from '../toki';
 import { openGallery, openShare } from './share';
@@ -204,7 +205,7 @@ function openScenarios(ui: UI) {
     id: 'scenarios', title: t('menu.scenarios'), icon: 'medal', sticky: true, cls: 'menu wide-list', back,
     render: (body) => {
       body.appendChild(h('div', { class: 'row', 'data-id': 'sc-tabs' }, seg(scTab, [['sc', t('pz.tabSc')], ['pz', t('pz.tab')]], (v) => { scTab = v; openScenarios(ui); })));
-      if (scTab === 'pz') { renderPuzzles(ui, body); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
+      if (scTab === 'pz') { renderPuzzleExtras(ui, body, () => openScenarios(ui)); renderPuzzles(ui, body); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
       const best = scenarioBest();
       const won = SCENARIOS.filter((d) => best[d.id]).length;
       body.appendChild(h('p', { class: 'dim' }, t('sc.intro')));
@@ -234,7 +235,8 @@ function openScenarios(ui: UI) {
 /** The build puzzles, one after the other: each with its customers, budget, star marks and the own best. */
 function renderPuzzles(ui: UI, body: HTMLElement) {
   const best = puzzleBest(), solved = PUZZLES.filter((d) => best[d.id]).length, stars = PUZZLES.reduce((a, d) => a + (best[d.id]?.stars ?? 0), 0);
-  body.appendChild(h('p', { class: 'dim' }, t('pz.intro')));
+  body.appendChild(h('h3', null, t('pz.fixedHead')));
+  body.appendChild(h('p', { class: 'dim small' }, t('pz.intro')));
   body.appendChild(h('div', { class: 'row spread' }, h('span', { class: 'tag' + (solved === PUZZLES.length ? ' good' : '') }, t('pz.solved', { n: solved, m: PUZZLES.length })),
     h('span', { class: 'tag' + (stars === PUZZLES.length * 3 ? ' good' : ''), 'data-id': 'pz-stars' }, t('pz.starsAll', { n: stars, m: PUZZLES.length * 3 }))));
   const list = h('div', { class: 'list' });
@@ -252,13 +254,15 @@ function renderPuzzles(ui: UI, body: HTMLElement) {
   body.appendChild(list);
 }
 
-/** Starts a build puzzle: in the slot of an earlier puzzle (a new try replaces it), else in a free one. */
-export function startPuzzle(ui: UI, id: string) {
+/** Starts a build puzzle (a fixed one by id, or any other): in the slot of an earlier puzzle, else in a free one. */
+export function startPuzzle(ui: UI, p: string | PuzzleDef) {
   const slots = listSlots();
   const old = slots.findIndex((x) => x?.puzzle), free = old >= 0 ? old : slots.findIndex((x) => !x);
   if (free < 0) { openSlots(ui, t('menu.noFreeSlot')); return; }
-  ui.game.app.newGame(free, { mode: 'endless', puzzle: id }, t('pz.name.' + id));
+  if (typeof p === 'string') ui.game.app.newGame(free, { mode: 'endless', puzzle: p }, t('pz.name.' + p));
+  else ui.game.app.newGame(free, { mode: 'endless', puzzleDef: p }, puzzleTitle(p));
 }
+setPuzzleStarter(startPuzzle);
 
 const SC_KEY = 'dcs.scenarios';
 /** Best times (game minutes) of the scenarios finished on this device. */

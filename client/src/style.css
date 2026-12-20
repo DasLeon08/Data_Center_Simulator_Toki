@@ -532,3 +532,16 @@ table.log td { padding: 0.15rem 0.4rem; vertical-align: top; }
 .stars .off { color: #3a414b; }
 .pz-stars { font-size: 3rem; line-height: 3rem; color: var(--acc); letter-spacing: 0.4rem; text-align: center; margin: 0.4rem 0 0.6rem; }
 .item.locked { opacity: 0.6; }
+
+/* The puzzle workshop: today's puzzle, the tools, the editor's customers and steppers, and code fields. */
+.pz-daily { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.6rem; }
+.pz-tools { flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+.pz-sum { display: flex; flex-direction: column; gap: 0.2rem; }
+.pz-custs { margin: 0; padding-left: 1rem; }
+.pz-edit { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.5rem; }
+.pz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.4rem 0.8rem; }
+.pz-grid label { display: flex; flex-direction: column; gap: 0.2rem; color: var(--dim); text-transform: uppercase; }
+.stepper { display: inline-flex; align-items: center; gap: 0.3rem; }
+.stepper .val { min-width: 4.6rem; text-align: center; color: var(--text); text-transform: none; }
+.pz-codefield { width: 100%; font: inherit; background: var(--lcd); color: var(--text); border: 0.1rem solid var(--edge); padding: 0.4rem; resize: vertical; user-select: text; -webkit-user-select: text; word-break: break-all; }
+.row.wrap { flex-wrap: wrap; }

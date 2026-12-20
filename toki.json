@@ -6,11 +6,11 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "10.6",
-  "update_title": "Bau-Rätsel",
+  "version": "11.0",
+  "update_title": "Rätsel-Werkstatt",
   "notes": [
-    "Neu: acht Bau-Rätsel im Fenster «Szenarien» – bau die richtigen Server mit wenig Geld und hol drei Sterne.",
-    "Ohne Pannen und ohne Zeitdruck; ein Rätsel öffnet sich, wenn das vorige gelöst ist."
+    "Neu: jeden Tag ein Tages-Rätsel mit eigener Bestenliste, dazu Zufallsrätsel ohne Ende.",
+    "In der Werkstatt baust du eigene Rätsel und schickst sie als Code oder auf Toki an Freunde – mit deinem Ergebnis als Herausforderung."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
@@ -30,7 +30,8 @@
     { "id": "", "name": "Career: best daily profit (CHF)", "name_de": "Karriere: bester Tagesgewinn (CHF)" },
     { "id": "endless", "name": "Endless: best daily profit (CHF)", "name_de": "Endlos: bester Tagesgewinn (CHF)", "score_order": "high", "score_format": "points" },
     { "id": "career-days", "name": "Fastest career (in-game days)", "name_de": "Schnellste Karriere (Spieltage)", "score_order": "low", "score_format": "points" },
-    { "id": "today", "name": "Daily challenge", "name_de": "Tages-Challenge", "score_order": "high", "score_format": "points", "day_list": true }
+    { "id": "today", "name": "Daily challenge", "name_de": "Tages-Challenge", "score_order": "high", "score_format": "points", "day_list": true },
+    { "id": "puzzle-day", "name": "Daily build puzzle (CHF spent)", "name_de": "Tages-Rätsel (CHF ausgegeben)", "score_order": "low", "score_format": "points", "day_list": true }
   ],
   "achievements": [
     {"id": "first-server", "name": "It boots!", "name_de": "Er läuft!", "description": "Build a server that passes its self-test.", "description_de": "Baue einen Server, der den Selbsttest besteht.", "icon": "🖥️"},

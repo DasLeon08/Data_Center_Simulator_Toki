@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten
@@ -374,6 +374,33 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Zwei Abzeichen:** «Rätselknacker» für alle acht gelöst, «Sternenbauer» für alle 24 Sterne.
 - **Koop:** Ein Rätsel lässt sich wie jedes Spiel als Koop-Raum öffnen; dann bauen alle zusammen, und jedes Gerät merkt sich das Ergebnis. Koop-Protokoll 75.
 - **Geprüft:** `shared/test/puzzles.test.ts` löst jedes Rätsel mit dem günstigsten Bau in drei Sternen, zeigt, dass ein zu grosser Bau einen Stern bekommt, und dass zwei Server bei «Drei unter einem Dach» nicht ins Budget passen. Das Strom-Rätsel gibt mit ARM drei Sterne, mit x86 zwei. Zwei Spieltage lang kommt nichts anderes dazu, kein Kunde kündigt beim langsamen Bauen, und nach dem Lösen läuft das Spiel normal weiter. Im Browser auf PC und Handy: Liste mit gesperrten Rätseln, Start, Zielkasten, ein verschwenderischer Bau mit einem Stern und Hinweis, ein zweiter Versuch im selben Platz mit drei Sternen, «Nächstes Rätsel» öffnet das zweite.
+
+### Rätsel-Werkstatt (11.0)
+
+- **Aus den acht Rätseln wird ein Baukasten.** Im Reiter «Bau-Rätsel» stehen jetzt zuoberst das Tages-Rätsel und drei Knöpfe: «Zufallsrätsel», «Werkstatt» und «Code eingeben». Darunter folgen die acht festen Rätsel wie bisher.
+- **Ein Generator für lösbare Rätsel:**
+  - Aus einer Zahl entsteht eine von sechs Aufgaben: ein Kunde, ein Speicherkunde, mehrere Kunden auf einem Server, ein gemischter Laden, ein Grosskunde oder ein Strom-Rätsel. Kunden, Wünsche und Namen sind dabei aus denselben Listen wie im Spiel.
+  - Die Forschung ergibt sich aus dem günstigsten Bau mit allem Freigeschalteten, oft kommt eine Forschung dazu, damit es mehr als einen Weg gibt.
+  - Die Sterngrenzen rechnet dieselbe Suche wie bei den festen Rätseln. Neu sucht sie wahlweise auch den sparsamsten Bau (Watt statt Franken); so bekommen auch erzeugte Strom-Rätsel faire Grenzen.
+  - Teilen sich Kunden einen Server, reicht das Geld für einen Server weniger, als einzeln nötig wären.
+  - Ein Test prüft 300 erzeugte Rätsel (baubar, Bestbau gibt drei Sterne und passt ins Budget) und löst 19 davon in einem echten Spiel. Auch die festen Rätsel bekommen ihre Gruppen jetzt automatisch: Kunden mit demselben Dienst teilen einen Server, wenn das billiger ist.
+- **Tages-Rätsel:** Jeden Tag (Wechsel um 00:00 UTC wie Tokis Tagesliste) bekommen alle dasselbe Rätsel, immer nach Ausgaben gewertet. Wer es löst, schickt die ausgegebenen Franken an die neue Toki-Liste «Tages-Rätsel» (weniger ist besser, mit «Heute»). Wie bei der Tages-Challenge zählt nur ein Solospiel vom selben Tag. Toki hat damit fünf Listen, erlaubt sind zehn.
+- **Werkstatt für eigene Rätsel:**
+  - Bis zu vier Kunden, je mit Dienst, Kernen, RAM, Speicher, erlaubten Plattenausfällen, Takt und Plattenart. Gewählt wird mit − und +, nicht mit Tippen, damit es am Handy gut geht. Dazu kommen Wertung (Ausgaben oder Strom) und Budget (knapp, normal, grosszügig).
+  - Das Spiel prüft beim Ändern, ob es baubar ist, zeigt die nötige Forschung, Budget und Sterngrenzen. Was ein einzelner Server nicht schafft, wird gesperrt, mit einem Hinweis.
+  - Die Forschung legt immer das Spiel fest, nie der Code. So kann ein Rätsel nichts verstecken oder zu viel freischalten.
+  - Der Entwurf bleibt auf dem Gerät gespeichert.
+- **Teilen und Herausfordern:**
+  - Jedes Rätsel (auch das Tages- und ein Zufallsrätsel) lässt sich als kurzer Code weitergeben (etwa 100 Zeichen, «DCS-R1.…»).
+  - Nach dem Lösen erzeugt «Teilen» einen Text mit dem eigenen Ergebnis: «Ich habe … mit ★★★ gelöst (CHF 565). Schaffst du es besser?» und dem Code. Das ist der Duell-Link aus der Ideenliste, ohne Server: Der Code trägt alles.
+  - «Code eingeben» findet den Code auch mitten in einer Nachricht.
+  - Wo Toki es anbietet, lässt sich ein Rätsel als Creation teilen, mit einem Bild als Rätselkarte. In der Galerie öffnet es sich als Rätsel mit «Spielen», ein geteiltes Rechenzentrum weiterhin als Besuch; der Knopf heisst darum jetzt «Öffnen».
+- **Sicherheit:** Was von aussen kommt (Code oder Creation), prüft `checkPuzzle`: nur bekannte Dienste, höchstens vier Kunden, Zahlen in Grenzen, ein Budget im erlaubten Rahmen, und das Rätsel muss baubar sein. Namen werden nur als Text gezeigt.
+- **Gespeichert** wird das beste Ergebnis je Rätsel: feste nach Name, Tages-Rätsel nach Datum, eigene nach Code. Rätsel, die nicht zu den acht festen gehören, reisen im Spielstand mit; damit laufen sie auch im Koop. Koop-Protokoll 76.
+- **Zwei Abzeichen:** «Tagesbauer» für ein Tages-Rätsel mit drei Sternen, «Rätselmacher» für ein auf Toki geteiltes Rätsel.
+- **Geprüft:**
+  - Tests für Generator, Tages-Rätsel (gleich für alle, jeden Tag neu, immer Franken), Codes (Hin und Zurück, auch mitten im Text) und das Abweisen kaputter, zu grosser und nicht baubarer Rätsel.
+  - Im Browser mit nachgestelltem Toki, am PC und am Handy: Tages-Rätsel im Reiter, Werkstatt mit Live-Prüfung (auch der gesperrte Fall), Code, Teilen auf Toki, Code eingeben und lösen, Herausforderungstext, Tagesliste, Zufallsrätsel, und das geteilte Rätsel aus der Galerie gespielt.
 
 ## 4. Hardware
 

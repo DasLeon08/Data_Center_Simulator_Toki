@@ -249,10 +249,12 @@ export function unlocked(done: string[]): Part[] {
   return Object.values(PARTS).filter((p) => !p.research || done.includes(p.research));
 }
 
-export interface RefBuild { case: string; mb: string; cpu: string; cpus: number; ram: string; rams: number; disk: string; disks: number; raid: RaidLevel; nic: string; psu: string; price: number; gpu?: string; gpuN?: number }
+export interface RefBuild { case: string; mb: string; cpu: string; cpus: number; ram: string; rams: number; disk: string; disks: number; raid: RaidLevel; nic: string; psu: string; price: number; peak: number; gpu?: string; gpuN?: number }
 
-/** Cheapest reference build that satisfies the requirement with the researched parts, or null. */
-export function referenceBuild(req: Req, done: string[]): RefBuild | null {
+/** Cheapest reference build that satisfies the requirement with the researched parts, or null. With `by` 'watts' the
+ *  build that draws least instead (the price only breaks ties). */
+export function referenceBuild(req: Req, done: string[], by: 'price' | 'watts' = 'price'): RefBuild | null {
+  const cost = (price: number, watts: number) => (by === 'watts' ? watts * 1e6 + price : price);
   const parts = unlocked(done);
   const of = <K extends Part['kind']>(k: K) => parts.filter((p) => p.kind === k) as Extract<Part, { kind: K }>[];
   const raids: RaidLevel[] = done.includes('raid5') ? RAID_LEVELS : ['single', 'raid0', 'raid1'];
@@ -268,7 +270,7 @@ export function referenceBuild(req: Req, done: string[]): RefBuild | null {
     for (const c of of('cpu')) {
       if (c.socket !== mb.socket || c.ghz < (req.ghz ?? 0)) continue;
       for (let n = 1; n <= mb.cpuSlots; n++) if (c.cores * n >= (req.cores ?? 1)) {
-        if (!cpu || c.price * n < cpu.price) cpu = { id: c.id, n, price: c.price * n, watts: c.watts * n };
+        if (!cpu || cost(c.price * n, c.watts * n) < cost(cpu.price, cpu.watts)) cpu = { id: c.id, n, price: c.price * n, watts: c.watts * n };
         break;
       }
     }
@@ -277,7 +279,7 @@ export function referenceBuild(req: Req, done: string[]): RefBuild | null {
     for (const r of of('ram')) {
       if (r.ramType !== mb.ramType) continue;
       const n = Math.max(1, Math.ceil((req.ram ?? 1) / r.gb));
-      if (n <= mb.ramSlots && (!ram || r.price * n < ram.price)) ram = { id: r.id, n, price: r.price * n, watts: r.watts * n };
+      if (n <= mb.ramSlots && (!ram || cost(r.price * n, r.watts * n) < cost(ram.price, ram.watts))) ram = { id: r.id, n, price: r.price * n, watts: r.watts * n };
     }
     if (!ram) continue;
     let disk: { id: string; n: number; raid: RaidLevel; price: number; watts: number } | null = null;
@@ -287,7 +289,7 @@ export function referenceBuild(req: Req, done: string[]): RefBuild | null {
       for (const lvl of raids) for (let n = 1; n <= max; n++) {
         const info = raidInfo(lvl, Array(n).fill(d.tb));
         if (!info.valid || info.tb < (req.tb ?? 0.1) || info.tol < (req.tol ?? 0)) continue;
-        if (!disk || d.price * n < disk.price) disk = { id: d.id, n, raid: lvl, price: d.price * n, watts: d.watts * n };
+        if (!disk || cost(d.price * n, d.watts * n) < cost(disk.price, disk.watts)) disk = { id: d.id, n, raid: lvl, price: d.price * n, watts: d.watts * n };
         break;
       }
     }
@@ -305,8 +307,8 @@ export function referenceBuild(req: Req, done: string[]): RefBuild | null {
     const psu = of('psu').filter((p) => p.cap >= peak).sort((a, b) => a.price - b.price)[0];
     if (!psu) continue;
     const price = cs.price + mb.price + cpu.price + ram.price + disk.price + nic.price + psu.price + (gpu?.price ?? 0);
-    if (!best || price < best.price) {
-      best = { case: cs.id, mb: mb.id, cpu: cpu.id, cpus: cpu.n, ram: ram.id, rams: ram.n, disk: disk.id, disks: disk.n, raid: disk.raid, nic: nic.id, psu: psu.id, price, ...(gpu ? { gpu: gpu.id, gpuN: gpu.n } : {}) };
+    if (!best || cost(price, peak) < cost(best.price, best.peak)) {
+      best = { case: cs.id, mb: mb.id, cpu: cpu.id, cpus: cpu.n, ram: ram.id, rams: ram.n, disk: disk.id, disks: disk.n, raid: disk.raid, nic: nic.id, psu: psu.id, price, peak, ...(gpu ? { gpu: gpu.id, gpuN: gpu.n } : {}) };
     }
   }
   return best;

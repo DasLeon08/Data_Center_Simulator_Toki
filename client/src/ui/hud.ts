@@ -1,8 +1,8 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, lossIn, todayScore, TODAY_DAYS, PUZZLE_BY_ID, puzzleMarks, puzzleServed, puzzleValue, type SimState, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, lossIn, todayScore, TODAY_DAYS, puzzleDefOf, puzzleMarks, puzzleServed, puzzleValue, type SimState, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { btn, clear, fmtClock, fmtDur, fmtGameDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
-import { starRow } from '../puzzlebest';
+import { puzzleTitle, starRow } from '../puzzlebest';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { settings } from '../settings';
@@ -330,7 +330,7 @@ export class Hud {
       sig = settings.lang + sc.id + JSON.stringify(rows) + left;
     }
     // A build puzzle: customers served, and what the stars count with their marks.
-    const pz = s.puzzle, pd = pz ? PUZZLE_BY_ID[pz.id] : null;
+    const pz = s.puzzle, pd = puzzleDefOf(s);
     if (pz && pd) {
       const served = puzzleServed(s), val = pz.done ? pz.val ?? 0 : puzzleValue(s), [three, two] = puzzleMarks(pd);
       const f = pd.metric === 'watts' ? fmtWatts : fmtMoney;
@@ -338,7 +338,7 @@ export class Hud {
       if (psig === this.goalSig) return;
       this.goalSig = psig;
       clear(this.careerEl);
-      this.careerEl.appendChild(h('div', { class: 'goal-box', 'data-id': 'puzzle-goals' }, h('h4', null, icon('build'), t('pz.name.' + pz.id)),
+      this.careerEl.appendChild(h('div', { class: 'goal-box', 'data-id': 'puzzle-goals' }, h('h4', null, icon('build'), puzzleTitle(pd)),
         h('div', { class: 'goal' + (pz.done ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, t('pz.served')), h('span', { class: 'n' }, served.n + ' / ' + served.of),
           h('div', { class: 'bar' }, h('i', { style: `width:${Math.round((served.of ? served.n / served.of : 0) * 100)}%` }))),
         h('div', { class: 'goal' + (pz.done ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, t(pd.metric === 'watts' ? 'pz.watts' : 'pz.spent')), h('span', { class: 'n', 'data-id': 'pz-val' }, f(val))),

@@ -5,7 +5,7 @@ gemeinsam ein Rechenzentrum. Server werden aus Einzelteilen zusammengebaut, ins 
 verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop rechnet ein kleiner Node-Server.
 
 - **Spielen:** https://data-center-simualtor.playtoki.app
-- **Spielarten:** Tutorial, Karriere (16 Stufen), Endlos (mit ruhigem Start), Sandkasten, 52 Szenarien mit Ziel und Frist, 8 Bau-Rätsel mit Sternen, Tages-Challenge (jeden Tag dieselbe Aufgabe für alle)
+- **Spielarten:** Tutorial, Karriere (16 Stufen), Endlos (mit ruhigem Start), Sandkasten, 52 Szenarien mit Ziel und Frist, 8 Bau-Rätsel mit Sternen, Tages-Rätsel, Zufallsrätsel und eine Werkstatt für eigene Rätsel (teilbar als Code oder auf Toki), Tages-Challenge (jeden Tag dieselbe Aufgabe für alle)
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
 - **Geräte:** PC (Tastatur und Maus) und Handy im Querformat (Joystick, Antippen, grosse Knöpfe)
 - **Versionen:** [CHANGELOG.md](CHANGELOG.md) · **Entscheide,** die der Auftrag offen liess: [DECISIONS.md](DECISIONS.md)
@@ -21,7 +21,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit Team, 30 Megaprojekte, Konkurrent mit Übernahme, Rechenzentrums-Preis, 96 Entscheidungskarten |
-| Belohnungen | 30 Toki-Erfolge, 150 Herausforderungen, 148 Abzeichen, vier Bestenlisten (eine davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Belohnungen | 30 Toki-Erfolge, 150 Herausforderungen, 150 Abzeichen, fünf Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 
 Neues kommt nach und nach: Die Karriere schaltet es Stufe für Stufe frei, der Endlos-Modus nach der Grösse des

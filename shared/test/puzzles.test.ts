@@ -2,7 +2,7 @@
 // build earns fewer, and nothing else happens meanwhile (no other customers, no faults, no customer quits however long
 // the building takes). Afterwards the game goes on as a normal one.
 import { describe, expect, it } from 'vitest';
-import { C, PUZZLES, PUZZLE_BY_ID, groupReq, puzzleCapital, puzzleMarks, puzzlePar, referenceBuild, type RaidLevel, type SimEvent } from '../src/index';
+import { C, PUZZLES, PUZZLE_BY_ID, checkPuzzle, dailyPuzzle, genPuzzle, groupReq, neededResearch, puzzleBuilds, puzzleCapital, puzzleCode, puzzleFromCode, puzzleGroups, puzzleMarks, puzzlePar, referenceBuild, type RaidLevel, type SimEvent } from '../src/index';
 import { setup, type Build } from './helpers';
 
 /** Buys the parts in one order (so the spending counts), then builds, racks and starts the server. */
@@ -17,8 +17,8 @@ function buyAndBuild(t: ReturnType<typeof setup>, b: Required<Pick<Build, 'case'
 }
 
 /** The par build of one group of customers, as the parts the helper takes. */
-function parBuild(reqs: Parameters<typeof groupReq>[0], research: string[]) {
-  const r = referenceBuild(groupReq(reqs), research)!;
+function parBuild(reqs: Parameters<typeof groupReq>[0], research: string[], by: 'price' | 'watts' = 'price') {
+  const r = referenceBuild(groupReq(reqs), research, by)!;
   return { b: { case: r.case, mb: r.mb, cpus: Array(r.cpus).fill(r.cpu), ram: Array(r.rams).fill(r.ram), disks: Array(r.disks).fill(r.disk), psu: r.psu, nic: r.nic }, raid: r.raid };
 }
 
@@ -62,7 +62,7 @@ describe('build puzzles', () => {
   it('gives three stars for the par build of every «spent» puzzle, and the budget allows it', () => {
     for (const d of PUZZLES.filter((x) => x.metric === 'spent')) {
       const t = setup({ puzzle: d.id });
-      const groups = d.groups ?? d.custs.map((_, i) => [i]);
+      const groups = puzzleGroups(d);
       // The par is cheaper than the money, and two stars leave room for a slip or two.
       expect(puzzlePar(d)).toBeLessThan(t.s.money);
       const servers = groups.map((g, i) => {
@@ -116,5 +116,69 @@ describe('build puzzles', () => {
     t.run(C.DAY, 1);
     expect(Object.keys(t.s.offers).length).toBeGreaterThan(0);
     expect(t.s.calmLvl ?? 0).toBeGreaterThan(0);
+  });
+});
+
+describe('generated and made puzzles', () => {
+  it('makes sound puzzles from any number: buildable, the best build earns three stars and fits the money', () => {
+    for (let i = 1; i <= 300; i++) {
+      const d = genPuzzle(i * 104729);
+      const best = puzzleBuilds(d)!;
+      expect(best, `seed ${i}`).toBeTruthy();
+      const [three, two] = puzzleMarks(d);
+      expect(three, `seed ${i}`).toBeLessThan(two);
+      const val = d.metric === 'watts' ? best.reduce((a, b) => a + b.peak, 0) : puzzlePar(d);
+      expect(val, `seed ${i}`).toBeLessThanOrEqual(three);
+      expect(best.reduce((a, b) => a + b.price, C.SHIPPING), `seed ${i}`).toBeLessThanOrEqual(puzzleCapital(d));
+    }
+  });
+
+  it('gives the same daily puzzle to everybody on a date, a new one the next day, and only about money', () => {
+    expect(JSON.stringify(dailyPuzzle('2026-12-20'))).toBe(JSON.stringify(dailyPuzzle('2026-12-20')));
+    expect(JSON.stringify(dailyPuzzle('2026-12-20'))).not.toBe(JSON.stringify(dailyPuzzle('2026-12-21')));
+    for (let k = 0; k < 60; k++) expect(dailyPuzzle('2027-01-' + String(1 + (k % 28)).padStart(2, '0')).metric).toBe('spent');
+  });
+
+  it('solves generated puzzles in a real game with the best builds', () => {
+    const defs = [...Array.from({ length: 16 }, (_, i) => genPuzzle(7 + i * 31337)), dailyPuzzle('2026-12-20'), dailyPuzzle('2026-12-21'), dailyPuzzle('2026-12-22')];
+    for (const d of defs) {
+      const t = setup({ puzzleDef: d });
+      expect(t.s.puzzle!.def).toBeTruthy();
+      const groups = puzzleGroups(d);
+      const servers = groups.map((g, i) => {
+        const { b, raid } = parBuild(g.map((ci) => d.custs[ci].req), d.research, d.metric === 'watts' ? 'watts' : 'price');
+        return buyAndBuild(t, b, raid, d.custs[g[0]].req.svc, 1 + i * 5);
+      });
+      const ev = solve(t, servers, groups);
+      expect(ev, JSON.stringify(d.custs.map((c) => c.req))).toBeTruthy();
+      expect(ev!.stars, `${JSON.stringify(d.custs.map((c) => c.req))}: ${ev!.val} vs ${puzzleMarks(d)}`).toBe(3);
+    }
+  });
+
+  it('passes a puzzle on as a code, and the research always follows from the customers', () => {
+    const made = checkPuzzle({ name: 'Mein Rätsel – Grüezi', metric: 'spent', budget: 1.6, custs: [{ cust: 'Käserei Alp', req: { svc: 'db', cores: 8, ram: 32, tb: 2, tol: 1, tier: 2 } }, { cust: 'Velo Club', req: { svc: 'web', cores: 2, ram: 4 } }] })!;
+    expect(made.research).toEqual(neededResearch(made.custs, 'spent'));
+    const code = puzzleCode(made);
+    expect(code.startsWith('DCS-R1.')).toBe(true);
+    const back = puzzleFromCode('Hier mein Rätsel: ' + code + ' – viel Glück!')!;
+    expect(back.name).toBe('Mein Rätsel – Grüezi');
+    expect(back.custs.map((c) => c.cust)).toEqual(['Käserei Alp', 'Velo Club']);
+    expect(puzzleMarks(back)).toEqual(puzzleMarks(made));
+    expect(puzzleCapital(back)).toBe(puzzleCapital(made));
+  });
+
+  it('turns away codes and puzzles that are broken, too big or cannot be built', () => {
+    expect(puzzleFromCode('DCS-R1.!!!')).toBeNull();
+    expect(puzzleFromCode('nichts')).toBeNull();
+    expect(checkPuzzle({ custs: [] })).toBeNull();
+    expect(checkPuzzle({ custs: [{ req: { svc: 'bank', cores: 4 } }] })).toBeNull();
+    expect(checkPuzzle({ custs: Array.from({ length: 5 }, () => ({ req: { svc: 'web', cores: 1 } })) })).toBeNull();
+    // 400 TB on NVMe drives: no board has the slots.
+    expect(checkPuzzle({ custs: [{ req: { svc: 'storage', tb: 400, tier: 3 } }] })).toBeNull();
+    // Numbers beyond the limits are cut, a budget out of range falls back.
+    const d = checkPuzzle({ budget: 99, custs: [{ req: { svc: 'web', cores: 1e9, ram: -3 } }] })!;
+    expect(d.custs[0].req.cores).toBe(128);
+    expect(d.custs[0].req.ram).toBeUndefined();
+    expect(d.budget).toBe(1.4);
   });
 });
