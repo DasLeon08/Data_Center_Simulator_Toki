@@ -36,6 +36,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'riverwater', icon: '🚰' }, { id: 'expocenter', icon: '🎪' }, { id: 'deco10', icon: '🪴' }, { id: 'flash50', icon: '⚡' },
   { id: 'hospital', icon: '🏥' }, { id: 'biogas', icon: '🐄' }, { id: 'switches10', icon: '🔀' }, { id: 'uplinkmax', icon: '🚄' },
   { id: 'carnival', icon: '🎭' }, { id: 'vrlaunch', icon: '🥽' }, { id: 'stories65', icon: '🦉' }, { id: 'mascot', icon: '🦊' }, { id: 'streams50', icon: '🎬' }, { id: 'db40', icon: '🎙️' },
+  { id: 'chipfab', icon: '🏭' }, { id: 'batterypark', icon: '🔋' }, { id: 'sla25', icon: '🏰' }, { id: 'nvme20', icon: '⚙️' },
   { id: 'skiopening', icon: '⛷️' }, { id: 'chessolymp', icon: '♟️' }, { id: 'stories60', icon: '📰' }, { id: 'researchprize', icon: '🔬' }, { id: 'games50', icon: '👾' }, { id: 'backup40', icon: '🧯' },
 ];
 const KEY = 'dcs.badges';
@@ -142,6 +143,10 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if ((s.mega?.expocenter?.stage ?? 0) >= 3) earn(ui, 'expocenter', s);
   if ((s.mega?.hospital?.stage ?? 0) >= 3) earn(ui, 'hospital', s);
   if ((s.mega?.biogas?.stage ?? 0) >= 3) earn(ui, 'biogas', s);
+  if ((s.mega?.chipfab?.stage ?? 0) >= 3) earn(ui, 'chipfab', s);
+  if ((s.mega?.batterypark?.stage ?? 0) >= 3) earn(ui, 'batterypark', s);
+  if (up.filter((c) => c.sla >= 0.999).length >= 25) earn(ui, 'sla25', s);
+  if (racked.reduce((a, v) => a + v.disks.filter((d) => partOf(d.p, 'disk')?.dtype === 'nvme').length, 0) >= 20) earn(ui, 'nvme20', s);
   if (Object.values(s.switches).filter((w) => w.up).length >= 10) earn(ui, 'switches10', s);
   if (s.infra.uplink >= UPLINK_LEVELS.length - 1) earn(ui, 'uplinkmax', s);
   if (Object.values(s.company?.deco ?? {}).reduce((a, l) => a + l.length, 0) >= 10) earn(ui, 'deco10', s);

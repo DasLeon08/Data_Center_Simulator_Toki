@@ -240,6 +240,17 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
     R(g, '#a8a29e', x - 6, y, 3, 3);
     for (let i = 0; i < Math.max(1, st('biogas')); i++) { R(g, c, x - 2 + i * 4, y - 1, 3, 4); R(g, '#d9f99d', x - 1 + i * 4, y - 2, 1, 1); }
   }
+  if (st('chipfab') || busy('chipfab')) {
+    // A chip factory in the north, between the Arctic link and the dome: a flat hall with a clean-room tower, a chip per stage.
+    const x = 172, y = 24, c = busy('chipfab') ? '#f59e0b' : '#d1d5db';
+    R(g, c, x - 6, y - 2, 12, 4); R(g, c, x + 2, y - 6, 3, 4); R(g, '#a78bfa', x + 3, y - 5, 1, 1);
+    for (let i = 0; i < st('chipfab'); i++) { R(g, '#1f2937', x - 5 + i * 3, y - 1, 2, 2); R(g, '#fbbf24', x - 5 + i * 3, y - 1, 1, 1); }
+  }
+  if (st('batterypark') || busy('batterypark')) {
+    // A battery park at the edge of the desert next to the solar field: one row of storage containers per stage.
+    const x = 155, y = 127, c = busy('batterypark') ? '#f59e0b' : '#e5e7eb';
+    for (let i = 0; i < Math.max(1, st('batterypark')); i++) { R(g, c, x - 4, y - 3 + i * 3, 9, 2); R(g, '#22c55e', x + 3, y - 3 + i * 3, 1, 1); }
+  }
   if (st('tower') || busy('tower')) {
     // A radio tower north of the headquarters, taller with every stage, red and white.
     const x = 106, y = 58, hgt = 6 + st('tower') * 3;

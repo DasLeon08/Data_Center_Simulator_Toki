@@ -111,6 +111,10 @@ export const SCENARIOS: ScenarioDef[] = [
   { id: 'smallbiz', capital: 70000, diff: 1, days: 5, research: ['raid5', 'cpu12'], need: 6, focus: ['web', 'mail'] },
   // Data vault: databases and backups side by side.
   { id: 'datasafe', capital: 130000, diff: 1, days: 5, research: ['raid5', 'ssd', 'cpu12', 'ram32', 'hddBig'], need: 5, focus: ['db', 'backup'] },
+  // Online shops: websites and their databases side by side.
+  { id: 'webshop', capital: 130000, diff: 1, days: 4, research: ['ssd', 'raid5', 'ram32', 'cpu12'], need: 5, focus: ['web', 'db'] },
+  // Archive centre: storage and backups side by side.
+  { id: 'archives', capital: 130000, diff: 1, days: 5, research: ['raid5', 'hddBig', 'chassis4u', 'jbod'], need: 6, focus: ['storage', 'backup'] },
   // Five-star house: reviews with five stars (a contract fulfilled without a slip).
   { id: 'fivestar', capital: 120000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'raid5', 'monitor'], need: 8 },
   // Densely packed: racks with many running servers each, which asks for power strips and cooling.
@@ -183,6 +187,8 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     case 'flash': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? v.disks.filter((d) => FLASH.has(partOf(d.p, 'disk')?.dtype ?? '')).length : 0), 0); break;
     case 'smallbiz': cur = Math.min(serving.filter((c) => c.req.svc === 'web').length, serving.filter((c) => c.req.svc === 'mail').length); break;
     case 'datasafe': cur = Math.min(serving.filter((c) => c.req.svc === 'db').length, serving.filter((c) => c.req.svc === 'backup').length); break;
+    case 'webshop': cur = Math.min(serving.filter((c) => c.req.svc === 'web').length, serving.filter((c) => c.req.svc === 'db').length); break;
+    case 'archives': cur = Math.min(serving.filter((c) => c.req.svc === 'storage').length, serving.filter((c) => c.req.svc === 'backup').length); break;
     case 'fivestar': cur = s.stats.fiveRev ?? 0; break;
     case 'dense': {
       const per = new Map<string, number>();

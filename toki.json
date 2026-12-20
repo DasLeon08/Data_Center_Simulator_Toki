@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "9.8",
-  "update_title": "Fünf neue Stammkunden",
+  "version": "9.9",
+  "update_title": "Chipfabrik und Batteriepark",
   "notes": [
-    "Fünf neue Kunden-Geschichten, vom Blumenladen bis zum KI-Startup.",
-    "Sechs neue Entscheidungskarten, darunter ein Maskottchen namens Bit.",
-    "Sechs neue Anstürme, zum Beispiel an der Fasnacht."
+    "Zwei neue Szenarien: Online-Shops und Archivzentrum.",
+    "Zwei neue Megaprojekte auf der Karte: Chipfabrik und Batteriepark.",
+    "Zwei neue Tagesaufträge und vier neue Abzeichen."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

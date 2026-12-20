@@ -438,7 +438,7 @@ export interface Quantum { offers: QJob[]; jobs: QJob[]; next: number }
 
 export type DailyKind = 'earn' | 'accept' | 'build' | 'online' | 'swap' | 'research' | 'sell' | 'clean' | 'ai'
   | 'serve' | 'rate' | 'review' | 'job' | 'quantum' | 'green' | 'rush' | 'tender' | 'mega' | 'tb' | 'chapter'
-  | 'spot' | 'gpus' | 'big' | 'finish' | 'traffic' | 'cores' | 'upgrade' | 'ram' | 'disks' | 'mid' | 'rep' | 'stock' | 'deco' | 'mix' | 'rack';
+  | 'spot' | 'gpus' | 'big' | 'finish' | 'traffic' | 'cores' | 'upgrade' | 'ram' | 'disks' | 'mid' | 'rep' | 'stock' | 'deco' | 'mix' | 'rack' | 'sla' | 'flash';
 /** A daily task: `base` is the counter it watches at the start of the day. */
 export interface DailyTask { k: DailyKind; need: number; base: number; done: boolean }
 /** The tasks of one game day, the reward per task, and whether the bonus for all three was paid. */

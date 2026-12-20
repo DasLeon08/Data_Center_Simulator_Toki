@@ -2,7 +2,7 @@
 import { RESEARCH, servedTb, stageOf } from './career';
 import { calmOpen } from './calm';
 import { specs } from './build';
-import { C, COOL_LEVELS, PDU_LEVELS, UPLINK_LEVELS, UPS_LEVELS, aiVersion } from './catalog';
+import { C, COOL_LEVELS, PDU_LEVELS, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { ROOM, rackId } from './world';
 import { slotFree } from './quantum';
 import { rnd } from './gen';
@@ -37,6 +37,10 @@ function cheapestDeco(s: SimState): number | null {
 const svcMix = (s: SimState) => new Set(Object.values(s.contracts).filter((c) => c.up).map((c) => c.req.svc));
 /** True when an owned room has a free place for a rack (racks cost the same everywhere). */
 const rackPlace = (s: SimState) => Object.values(s.rooms).some((r) => r.owned && ROOM[r.id]?.slots.some((_, i) => slotFree(s, rackId(r.id, i))));
+/** Customers with an SLA of 99.9 % or more, served now. */
+const slaUp = (s: SimState) => Object.values(s.contracts).filter((c) => c.up && c.sla >= 0.999).length;
+/** SSDs and NVMe drives in running servers. */
+const flashOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? v.disks.filter((d) => partOf(d.p, 'disk')?.dtype !== 'hdd').length : 0), 0);
 /** GB of RAM and disks in running servers. */
 const ramOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).ram : 0), 0);
 const disksOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? v.disks.length : 0), 0);
@@ -110,6 +114,8 @@ export function dailyProgress(s: SimState, d: Daily, task: DailyTask): { cur: nu
     case 'mid': cur = midUp(s); break;
     case 'stock': cur = stock(s); break;
     case 'mix': cur = svcMix(s).size; break;
+    case 'sla': cur = slaUp(s); break;
+    case 'flash': cur = flashOn(s); break;
     // Reputation gained since the morning.
     case 'rep': cur = Math.floor(s.rep) - task.base; break;
     case 'spot': cur = Math.floor(counter(s, 'spot') - task.base); break;
@@ -196,6 +202,11 @@ export function makeDaily(s: SimState, day: number): Daily {
   const mix = svcMix(s);
   if (mix.size >= 2 && Object.values(s.offers).some((o) => !mix.has(o.req.svc))) pool.push(['mix', mix.size + 1]);
   if (Object.keys(s.racks).length >= 2 && s.money > C.RACK_PRICE * 3 && rackPlace(s)) pool.push(['rack', 1]);
+  // One more customer with a strict SLA (when there are such or offers for them); two more flash drives at work.
+  const sla = slaUp(s);
+  if (sla >= 1 || Object.values(s.offers).some((o) => o.sla >= 0.999)) pool.push(['sla', sla + 1]);
+  const flash = flashOn(s);
+  if (flash >= 2) pool.push(['flash', flash + 2]);
   const step = cheapestUpgrade(s);
   if (step != null && step <= s.money / 3) pool.push(['upgrade', 1]);
   const tasks: DailyTask[] = [];
