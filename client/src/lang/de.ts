@@ -3364,4 +3364,6 @@ export const de: Record<string, string> = {
   'bdd.sla25': 'Bediene 25 Kunden mit mindestens 99,9 % SLA gleichzeitig.',
   'bd.nvme20': 'Turbo-Speicher',
   'bdd.nvme20': 'Habe 20 NVMe-Laufwerke in laufenden Servern.',
+  'al.leaves': '– kündigt in {t}',
+  'al.noServer': '{c}: kein Server zugewiesen',
 };

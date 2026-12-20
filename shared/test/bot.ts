@@ -449,8 +449,9 @@ export class Bot {
     const waiting = Object.values(s.contracts).filter((c) => !c.server).length;
     if (waiting >= this.pipeline) return;
     const idle = (o: SimState['offers'][string]) => !!this.shareable(o.req) || Object.values(s.servers).some((v) => v.loc.t === 'rack' && !v.contracts.length && v.pw === 'on' && ![...this.plans.values()].some((p) => p.server === v.id) && this.fits(v, o.req));
-    // Without the GPU skill the bot leaves GPU cloud offers to human players.
-    const offers = Object.values(s.offers).filter((o) => this.opts.gpus || !o.req.gpus).map((o) => ({ o, b: this.buildFor(o.req) })).filter((x) => x.b && x.o.exp > s.time + 30 && (idle(x.o) || this.findPlace(unitsOf(x.b.case), x.b.nic, this.watts(x.b), x.o.traffic, true)));
+    // Without the GPU skill the bot leaves GPU cloud offers to human players, and geo-redundant ones always: it builds
+    // one server per contract, and such a customer on one site alone runs into its SLA and leaves.
+    const offers = Object.values(s.offers).filter((o) => (this.opts.gpus || !o.req.gpus) && !o.geo).map((o) => ({ o, b: this.buildFor(o.req) })).filter((x) => x.b && x.o.exp > s.time + 30 && (idle(x.o) || this.findPlace(unitsOf(x.b.case), x.b.nic, this.watts(x.b), x.o.traffic, true)));
     // What pays best for its price comes first, unless the stage asks for something specific.
     const goals = s.mode === 'career' && s.stage <= LAST_STAGE ? STAGES[s.stage - 1].goals.filter((g) => !goalProgress(s, g).done).map((g) => g.k) : [];
     // A scenario with a service of its own: those customers first.

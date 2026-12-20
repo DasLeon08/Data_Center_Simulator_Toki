@@ -1,5 +1,5 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, type SimState, type SiteId } from '@dcs/shared';
+import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, lossIn, type SimState, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { btn, clear, fmtClock, fmtDur, fmtGameDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import type { Game } from '../game';
@@ -8,6 +8,9 @@ import { settings } from '../settings';
 import { icon } from './icons';
 import { openTopics, setHelpFocus } from './help';
 import { TAB_ICON, goalText, mgmtTabs, tabBadge, type MgmtTab } from './mgmt';
+
+/** Game minutes before a customer leaves at which its warning moves to the top of the list. */
+const URGENT_LEAVE = 30;
 
 /** One read-out of the bar at the top. Built once, then only its texts change. */
 interface Stat { el: HTMLElement; val: HTMLElement; sub: HTMLElement; bar: HTMLElement | null; fill: HTMLElement | null; sig: string }
@@ -429,11 +432,21 @@ export class Hud {
     if (s.ai.offers.length) list.push({ text: t('al.jobs', { n: s.ai.offers.length }), lvl: 'info' });
     if (s.quantum.offers.length && Object.keys(s.qpus).length) list.push({ text: t('al.qjobs', { n: s.quantum.offers.length }), lvl: 'info' });
     if (run && ver) list.push(s.ai.tf > 0 ? { text: t('al.aiTrain', { n: s.ai.name, v: run.v, p: Math.floor((run.done / ver.need) * 100) }), lvl: 'info' } : { text: t('al.aiStalled', { n: s.ai.name, v: run.v }), lvl: 'warn' });
+    // Customers on their way out say how long they still wait; the ones closest to leaving go to the top, so they are
+    // seen first (on a phone only three lines show).
+    const urgent: { text: string; lvl: string; left: number }[] = [];
     for (const c of Object.values(s.contracts)) {
-      if (c.breach) list.push({ text: t('al.breach', { c: c.cust }), lvl: 'bad' });
-      else if (!c.server && !c.server2) list.push({ text: t('al.unassigned', { c: c.cust, t: s.time < c.grace ? fmtDur(c.grace - s.time) : '0 s' }), lvl: s.time < c.grace ? 'info' : 'bad' });
-      else if (c.geo && (!c.server || !c.server2)) list.push({ text: t('al.geoHalf', { c: c.cust, site: t('site.' + (c.server ? 'dc2' : 'hq')) }), lvl: 'warn' });
+      const left = lossIn(c);
+      const leave = left != null ? ' ' + t('al.leaves', { t: fmtDur(left) }) : '';
+      let a: { text: string; lvl: string } | null = null;
+      if (c.breach) a = { text: t('al.breach', { c: c.cust }) + leave, lvl: 'bad' };
+      else if (!c.server && !c.server2) a = s.time < c.grace ? { text: t('al.unassigned', { c: c.cust, t: fmtDur(c.grace - s.time) }), lvl: 'info' } : { text: t('al.noServer', { c: c.cust }) + leave, lvl: 'bad' };
+      else if (c.geo && (!c.server || !c.server2)) a = { text: t('al.geoHalf', { c: c.cust, site: t('site.' + (c.server ? 'dc2' : 'hq')) }) + leave, lvl: 'warn' };
+      if (!a) continue;
+      if (left != null && left < URGENT_LEAVE) urgent.push({ ...a, lvl: 'bad', left });
+      else list.push(a);
     }
+    list.unshift(...urgent.sort((x, y) => x.left - y.left).map(({ text, lvl }) => ({ text, lvl })));
     // On a small screen three lines, so the cards below stay free.
     const shown = list.slice(0, document.documentElement.classList.contains('compact') ? 3 : 7);
     const sig = JSON.stringify(shown) + list.length;

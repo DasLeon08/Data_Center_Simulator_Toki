@@ -3,11 +3,14 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 32, Koop-Protokoll 69. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 32, Koop-Protokoll 70. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 9
 
+- **9.9.1:** Kündigungen geprüft: Die Warnung zeigt jetzt, in wie vielen Sekunden ein Kunde kündigt, die
+  dringendste steht zuoberst. Mehrere Kündigungen kurz hintereinander kosten weniger Ruf (die zweite die
+  Hälfte, die dritte einen Drittel). Koop-Protokoll 70.
 - **9.9:** 52 Szenarien (neu: Online-Shops und Archivzentrum), 30 Megaprojekte (neu: Chipfabrik und
   Batteriepark, beide auf der Karte), 37 Arten Tagesaufträge (neu: ein Kunde mehr mit strenger SLA, zwei SSDs
   mehr), 146 Abzeichen. Koop-Protokoll 69.

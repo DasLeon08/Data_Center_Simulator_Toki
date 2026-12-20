@@ -3354,4 +3354,6 @@ export const en: Record<string, string> = {
   'bdd.sla25': 'Serve 25 customers with an SLA of at least 99.9 % at once.',
   'bd.nvme20': 'Turbo storage',
   'bdd.nvme20': 'Have 20 NVMe drives in running servers.',
+  'al.leaves': '– leaves in {t}',
+  'al.noServer': '{c}: no server assigned',
 };

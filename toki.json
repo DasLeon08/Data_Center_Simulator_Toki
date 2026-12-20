@@ -7,11 +7,10 @@
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
   "version": "9.9",
-  "update_title": "Chipfabrik und Batteriepark",
+  "update_title": "Rechtzeitig gewarnt",
   "notes": [
-    "Zwei neue Szenarien: Online-Shops und Archivzentrum.",
-    "Zwei neue Megaprojekte auf der Karte: Chipfabrik und Batteriepark.",
-    "Zwei neue Tagesaufträge und vier neue Abzeichen."
+    "Die Warnung zeigt jetzt, in wie vielen Sekunden ein Kunde kündigt.",
+    "Mehrere Kündigungen kurz hintereinander kosten weniger Ruf."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

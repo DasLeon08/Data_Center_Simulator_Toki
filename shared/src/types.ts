@@ -222,6 +222,8 @@ export interface Contract {
   grace: number;
   /** Downtime account in minutes (leaky bucket over the SLA window). */
   D: number;
+  /** How fast the downtime account grows right now, in minutes per game minute (0 while the customer is served well). */
+  drain?: number;
   breach: boolean;
   earned: number;
   /** Traffic multiplier while under attack. */
@@ -379,6 +381,9 @@ export interface Stats {
   fixes?: number;
   /** Infrastructure steps bought (cooling, UPS, uplink, fiber, power strips, liquid cooling, GPU bridges). */
   upgrades?: number;
+  /** The last time a customer left, and how many left one after another since (each costs less reputation). */
+  lostAt?: number;
+  lostRun?: number;
   greenRun: number;
   /** Offers accepted, parts sold on the used market, days with all daily tasks done. */
   accepted: number;

@@ -16,7 +16,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
-13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft
+13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft
 
 ## 1. Grundlagen
 
@@ -770,3 +770,23 @@ Gemessen im Browser mit dem grossen Vorführ-Spielstand (231 Server), einmal nor
   - Die Tablet-Seiten bauen sich gleich schnell oder schneller auf als in 8.4. Die Übersicht braucht gedrosselt 72–80 ms, in 8.4 waren es 90–146 ms.
 - **Ein Test hält fest,** dass die Herausforderungen mit den gemeinsamen Zahlen dasselbe ergeben wie einzeln und dass ein erfüllter Tagesauftrag innerhalb einer Spielminute zählt (`shared/test/qa962.test.ts`).
 - **Alle 73 Browser-Prüfungen grün,** ohne Fehlermeldung im Browser. Koop zu viert: Alle sehen die vier gleichzeitigen Aktionen nach 73 ms, der Stand ist überall gleich, und das Handy hält 60 Bilder pro Sekunde.
+
+### Kündigungen und Schwierigkeit geprüft (9.9.1)
+
+- **Anlass:** Im 40-Tage-Spiel der Runde 9.9 fiel der Ruf an Tag 10 von 47 auf 7. Das Spiel lief auf «Normal» (Stufe 2), nicht auf «Schwer».
+- **Gemessen:** Der Bot spielte je 20 Tage auf «Normal» und «Schwer», mit zwei Seeds. Erfasst wurde jeder Einbruch von 20 oder mehr Ruf innerhalb von drei Spielstunden, jeweils mit seiner Ursache.
+- **Meist lag es am Bot:**
+  - Er nahm georedundante Aufträge an, gab ihnen aber nur einen Server. Ein solcher Kunde liefert höchstens 85 % Qualität. Sein Ausfallkonto wächst darum stetig, auch wenn der Server voll läuft, und nach einigen Stunden kündigt er.
+  - So verlor der Bot 52 bis 66 Kunden in 20 Tagen und hatte 5 bis 6 Einbrüche.
+  - Jetzt lässt er solche Aufträge aus, wie die GPU-Aufträge ohne GPU-Fähigkeit. Danach sind es noch 16 bis 22 verlorene Kunden und 1 bis 3 Einbrüche.
+- **Was blieb, sind echte Ereignisse:** Nach einem DDoS-Angriff kündigten vier Kunden gleichzeitig, der Ruf fiel von 100 auf 51. «Schwer» hat ähnlich viele Einbrüche wie «Normal», dafür mehr Störungen und höhere Kosten, wie im Menü beschrieben.
+- **Neu: Die Warnung sagt, wann ein Kunde kündigt.**
+  - Bisher stand nur «SLA verletzt», ohne Hinweis, wie viel Zeit bleibt. Bei vollem Ausfall kündigt ein Kunde mit 99 % SLA nach rund 6 Minuten, einer mit 99,9 % schon nach gut einer Minute.
+  - Jetzt steht in der Zeile zum Beispiel «– kündigt in 1:10». Das gilt auch für Aufträge ohne Server und für georedundante mit nur einem Standort.
+  - Wer in weniger als 30 Sekunden kündigt, steht zuoberst. So sieht man es auch am Handy, wo nur drei Zeilen Platz haben.
+- **Neu: Mehrere Kündigungen kurz hintereinander kosten weniger Ruf.**
+  - Kündigen Kunden innerhalb einer Spielstunde nacheinander (meist wegen derselben Panne), kostet die zweite Kündigung die Hälfte, die dritte einen Drittel und so weiter.
+  - Vertragsstrafe und verlorene Einnahmen bleiben gleich.
+  - Der DDoS-Fall kostet so 31 statt 49 Ruf. Mit beidem hat der Bot auf «Normal» 0 bis 2 Einbrüche in 20 Tagen, auf «Schwer» je einen.
+- **Karriere-Tempo danach** 14, 14, 15 und 16 Spieltage; «Vier Städte» schafft der Bot weiterhin.
+- **Ein Test hält beides fest** (`shared/test/losses991.test.ts`).

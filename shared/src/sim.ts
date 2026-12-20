@@ -136,6 +136,12 @@ export const maxLoan = (s: SimState) => 2000 * Math.max(1, Math.min(s.stage, LAS
 export const repLoss = (s: SimState) => (s.diff <= 1 ? 0.5 : 1);
 export const costFactor = (s: SimState) => (s.mode === 'tutorial' ? 0 : s.diff === 3 ? 1.25 : s.diff <= 1 ? 0.8 : 1);
 export const slaBudget = (sla: number) => (1 - sla) * C.SLA_WINDOW;
+/** The downtime account at which a customer leaves: three times the SLA's budget and three quarters of an hour more. */
+export const lossLimit = (sla: number) => slaBudget(sla) * 3 + 45;
+/** Game minutes until this customer leaves if nothing changes, or null while its downtime account does not grow. */
+export const lossIn = (c: Contract): number | null => (c.drain && c.drain > 0 ? Math.max(0, (lossLimit(c.sla) - c.D) / c.drain) : null);
+/** Customers leaving within this many game minutes of the one before count as one run: the n-th of a run costs 1/n of the reputation. */
+export const LOSS_RUN = 60;
 /** Sentences per number of stars, and how many reviews the state keeps. */
 export const REVIEW_LINES = 12, REVIEWS_KEPT = 20;
 export const availability = (c: Contract) => 1 - c.D / C.SLA_WINDOW;
@@ -1945,7 +1951,9 @@ export class Sim {
       }
       // A throttled server under attack serves its customer slowly on purpose: that keeps the SLA, it only pays less.
       const shielded = c.ddos > 1 && [c.server, c.server2].some((id) => id && s.servers[id]?.thr);
-      if (s.time >= c.grace && !((rushing || shielded) && q >= 0.5)) c.D += (q >= 0.9 ? 0 : 1 - q) * dt;
+      const counts = s.time >= c.grace && !((rushing || shielded) && q >= 0.5);
+      c.drain = counts && q < 0.9 ? r2(1 - q) : 0;
+      if (counts) c.D += (q >= 0.9 ? 0 : 1 - q) * dt;
       c.D = Math.round(c.D * decay * 1000) / 1000;
       const budget = slaBudget(c.sla);
       const breach = c.D > budget;
@@ -1965,10 +1973,13 @@ export class Sim {
       c.breach = breach;
       if (breach) s.rep = Math.max(0, s.rep - (dt / C.DAY) * 4 * repLoss(s));
       else if (c.up) s.rep = Math.min(100, s.rep + (dt / C.DAY) * 1.0 * (1 - s.rep / 108));
-      if (c.D > budget * 3 + 45) {
+      if (c.D > lossLimit(c.sla)) {
         const pen = Math.round(c.pay * 24);
         this.spend(pen, 'pen');
-        s.rep = Math.max(0, s.rep - (4 + c.tier) * repLoss(s));
+        // Several customers leaving one after another (mostly after one incident) cost less each: the second half, the third a third.
+        const run = s.time - (s.stats.lostAt ?? -1e9) <= LOSS_RUN ? (s.stats.lostRun ?? 0) + 1 : 1;
+        s.stats.lostAt = s.time; s.stats.lostRun = run;
+        s.rep = Math.max(0, s.rep - ((4 + c.tier) * repLoss(s)) / run);
         s.stats.lost++;
         s.award.lost++;
         this.review(c, true);
