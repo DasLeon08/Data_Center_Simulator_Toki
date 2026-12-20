@@ -2847,6 +2847,7 @@ export class Sim {
     // Praise spreads: good reviews bring a little reputation (bad ones cost nothing more than the breach already did).
     if (stars >= 4) s.rep = Math.min(100, s.rep + (stars === 5 ? 1 : 0.5));
     if (stars >= 4) s.stats.goodRev = (s.stats.goodRev ?? 0) + 1;
+    if (stars >= 5) s.stats.fiveRev = (s.stats.fiveRev ?? 0) + 1;
     if (s.revN % 10 === 0) this.toast('t.revAvg', 'info', { a: (s.revSum / s.revN).toFixed(1), k: s.revN });
   }
 

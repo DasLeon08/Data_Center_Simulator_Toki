@@ -103,6 +103,10 @@ export const SCENARIOS: ScenarioDef[] = [
   { id: 'recordday', capital: 120000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'raid5'], need: 17000 },
   // Long-term customers: contracts of five days or more, served at once.
   { id: 'longterm', capital: 120000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'raid5'], need: 9 },
+  // Five-star house: reviews with five stars (a contract fulfilled without a slip).
+  { id: 'fivestar', capital: 120000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'raid5', 'monitor'], need: 8 },
+  // Densely packed: racks with many running servers each, which asks for power strips and cooling.
+  { id: 'dense', capital: 200000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'pdu2', 'cool2'], need: 3 },
   // Memory: GB of RAM in running servers, with databases that need it.
   { id: 'memory', capital: 150000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'platform2', 'dual', 'ram128'], need: 1200, focus: 'db' },
 ];
@@ -110,6 +114,8 @@ export const SCENARIOS: ScenarioDef[] = [
 export const PUE_CUST = 8;
 /** Days without an SLA breach the heat scenario needs. */
 export const HEAT_CLEAN = 3;
+/** Running servers a rack needs to count as densely packed. */
+export const DENSE_SERVERS = 10;
 /** Contract length (game days) that counts as long-term. */
 export const LONG_DAYS = 5;
 /** Days without an SLA breach the flawless scenario needs. */
@@ -163,6 +169,13 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     case 'sla': cur = serving.filter((c) => c.sla >= 0.999).length; break;
     case 'disks': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? v.disks.length : 0), 0); break;
     case 'deliver': cur = s.stats.done ?? 0; break;
+    case 'fivestar': cur = s.stats.fiveRev ?? 0; break;
+    case 'dense': {
+      const per = new Map<string, number>();
+      for (const v of Object.values(s.servers)) if (v.pw === 'on' && v.loc.t === 'rack') per.set(v.loc.rack, (per.get(v.loc.rack) ?? 0) + 1);
+      cur = [...per.values()].filter((n) => n >= DENSE_SERVERS).length;
+      break;
+    }
     case 'midsize': cur = serving.filter((c) => (c.tier ?? 1) >= 2).length; break;
     // Today's income so far: the goal is met the moment one day gets there.
     case 'recordday': cur = Math.floor(s.ledger.inc); break;

@@ -204,6 +204,18 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
       R(g, c, hx, y - 4, 5, 4); R(g, '#4ade80', hx + 1, y - 3, 1, 1); R(g, '#4ade80', hx + 3, y - 3, 1, 1);
     }
   }
+  if (st('substation') || busy('substation')) {
+    // A substation between the mountain site and the lake: a fenced yard, one transformer more per stage, a line to the east.
+    const n = Math.min(MEGA_STAGES, st('substation') + (busy('substation') ? 1 : 0)), x = 164, y = 110;
+    R(g, '#6b7280', x - 1, y - 6, 17, 1); R(g, '#6b7280', x - 1, y + 1, 17, 1); R(g, '#6b7280', x - 1, y - 6, 1, 8); R(g, '#6b7280', x + 15, y - 6, 1, 8);
+    for (let i = 0; i < n; i++) { const c = i >= st('substation') ? '#f59e0b' : '#9ca3af'; R(g, c, x + 1 + i * 5, y - 4, 3, 4); R(g, '#fde68a', x + 2 + i * 5, y - 5, 1, 1); }
+  }
+  if (st('datahub') || busy('datahub')) {
+    // A data hub south of the arena: a low building with a mast, a lit link per stage.
+    const x = 142, y = 138, c = busy('datahub') ? '#f59e0b' : '#cbd5e1';
+    R(g, c, x - 4, y - 4, 9, 4); R(g, '#6b7280', x + 3, y - 8, 1, 4); R(g, '#ef4444', x + 3, y - 9, 1, 1);
+    for (let i = 0; i < st('datahub'); i++) R(g, '#67e8f9', x - 3 + i * 3, y + 1, 2, 1);
+  }
   if (st('tower') || busy('tower')) {
     // A radio tower north of the headquarters, taller with every stage, red and white.
     const x = 106, y = 58, hgt = 6 + st('tower') * 3;

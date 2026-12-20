@@ -1,6 +1,7 @@
 // Texts that promise something must say what the code asks for.
 import { describe, expect, it } from 'vitest';
 import { CHALLENGES, MEGAS, SITE_IDS, STORIES } from '../shared/src/index';
+import { readFileSync } from 'node:fs';
 import { de } from '../client/src/lang/de';
 import { en } from '../client/src/lang/en';
 
@@ -36,6 +37,16 @@ describe('texts match the rules', () => {
         seen.set(v, m);
       }
     }
+  });
+
+  it('every badge has its own id, its own symbol and texts in both languages (9.3)', () => {
+    const src = readFileSync(new URL('../client/src/badges.ts', import.meta.url), 'utf8');
+    const list = [...src.matchAll(/\{ id: '([a-z0-9-]+)', icon: '([^']+)' \}/g)].map((m) => ({ id: m[1], icon: m[2] }));
+    expect(list.length).toBeGreaterThan(100);
+    expect(new Set(list.map((b) => b.id)).size).toBe(list.length);
+    const icons = new Map<string, string>();
+    for (const b of list) { expect(icons.get(b.icon), `${b.id} shares ${b.icon} with ${icons.get(b.icon)}`).toBeUndefined(); icons.set(b.icon, b.id); }
+    for (const b of list) for (const lang of ['de', 'en']) for (const k of ['bd.', 'bdd.']) expect(L[lang][k + b.id], lang + ' ' + k + b.id).toBeTruthy();
   });
 
   it('texts corrected in the full check (8.4) stay correct', () => {

@@ -17,6 +17,7 @@ const serving = (s: SimState) => Object.values(s.contracts).filter((c) => c.up).
 /** Graphics cards working in running servers. */
 const gpusOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).gpus : 0), 0);
 /** Big customers (tier 3 and up) served at once. */
+const midUp = (s: SimState) => Object.values(s.contracts).filter((c) => c.up && (c.tier ?? 1) >= 2).length;
 const bigUp = (s: SimState) => Object.values(s.contracts).filter((c) => c.up && (c.tier ?? 1) >= 3).length;
 const stock = (s: SimState) => Object.values(s.inv).reduce((a, n) => a + (n > 0 ? n : 0), 0);
 /** GB of RAM and disks in running servers. */
@@ -63,6 +64,7 @@ function counter(s: SimState, k: DailyKind): number {
     case 'spot': return s.spot?.total ?? 0;
     case 'finish': return s.stats.done ?? 0;
     case 'upgrade': return s.stats.upgrades ?? 0;
+    case 'rep': return Math.floor(s.rep);
     default: return 0;
   }
 }
@@ -86,6 +88,9 @@ export function dailyProgress(s: SimState, d: Daily, task: DailyTask): { cur: nu
     case 'cores': cur = coresOn(s); break;
     case 'ram': cur = ramOn(s); break;
     case 'disks': cur = disksOn(s); break;
+    case 'mid': cur = midUp(s); break;
+    // Reputation gained since the morning.
+    case 'rep': cur = Math.floor(s.rep) - task.base; break;
     case 'spot': cur = Math.floor(counter(s, 'spot') - task.base); break;
     // A clean day is decided at midnight; until then it shows whether it still holds.
     case 'clean': cur = 0; break;
@@ -157,6 +162,11 @@ export function makeDaily(s: SimState, day: number): Daily {
   const ram = ramOn(s), disks = disksOn(s);
   if (ram >= 64) pool.push(['ram', Math.ceil((ram * 1.1) / 32) * 32]);
   if (disks >= 10) pool.push(['disks', Math.ceil(disks * 1.1) + 1]);
+  // One more customer of tier 2 and up (when there are such or offers for them); two points of reputation, when
+  // contracts end today and leave reviews.
+  const mid = midUp(s);
+  if (mid >= 1 || Object.values(s.offers).some((o) => (o.tier ?? 1) >= 2)) pool.push(['mid', mid + 1]);
+  if (s.rep <= 95 && Object.values(s.contracts).filter((c) => c.up && today(c.end)).length >= 2) pool.push(['rep', 2]);
   const step = cheapestUpgrade(s);
   if (step != null && step <= s.money / 3) pool.push(['upgrade', 1]);
   const tasks: DailyTask[] = [];
