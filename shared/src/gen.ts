@@ -94,7 +94,7 @@ export function maxTier(s: SimState): number {
 export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier?: number }): Offer {
   const svcs = servicesUnlocked(s);
   // A scenario's own service comes more often (when it can be offered at all).
-  const want = s.scenario ? SCENARIO_BY_ID[s.scenario.id]?.focus : undefined;
+  const want = s.scenario ? SCENARIO_BY_ID[s.scenario.id]?.focus ?? s.scenario.focus : undefined;
   const focus = Array.isArray(want) ? want[rnd(s) < 0.5 ? 0 : 1] : want;
   const svc = force?.svc ?? (focus && svcs.includes(focus) && rnd(s) < FOCUS_SHARE ? focus : pick(s, svcs.length ? svcs : (['web'] as CustSvc[])));
   const top = maxTier(s);

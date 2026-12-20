@@ -6,11 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "9.9",
-  "update_title": "Rechtzeitig gewarnt",
+  "version": "10.0",
+  "update_title": "Neu: die Tages-Challenge",
   "notes": [
-    "Die Warnung zeigt jetzt, in wie vielen Sekunden ein Kunde kündigt.",
-    "Mehrere Kündigungen kurz hintereinander kosten weniger Ruf."
+    "Jeden Tag eine neue Aufgabe – für alle dieselbe.",
+    "Ein Spieltag, dann zählen die Punkte: Einnahmen minus Strafen.",
+    "Eine eigene Tagesliste auf Toki zeigt, wer heute vorne liegt."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
@@ -29,7 +30,8 @@
   "boards": [
     { "id": "", "name": "Career: best daily profit (CHF)", "name_de": "Karriere: bester Tagesgewinn (CHF)" },
     { "id": "endless", "name": "Endless: best daily profit (CHF)", "name_de": "Endlos: bester Tagesgewinn (CHF)", "score_order": "high", "score_format": "points" },
-    { "id": "career-days", "name": "Fastest career (in-game days)", "name_de": "Schnellste Karriere (Spieltage)", "score_order": "low", "score_format": "points" }
+    { "id": "career-days", "name": "Fastest career (in-game days)", "name_de": "Schnellste Karriere (Spieltage)", "score_order": "low", "score_format": "points" },
+    { "id": "today", "name": "Daily challenge", "name_de": "Tages-Challenge", "score_order": "high", "score_format": "points", "day_list": true }
   ],
   "achievements": [
     {"id": "first-server", "name": "It boots!", "name_de": "Er läuft!", "description": "Build a server that passes its self-test.", "description_de": "Baue einen Server, der den Selbsttest besteht.", "icon": "🖥️"},

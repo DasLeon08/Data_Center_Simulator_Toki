@@ -5,6 +5,7 @@ import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } fro
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
+import { applyToday, todayScore } from './today';
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
 import { MEGA_BY_ID, MEGA_STAGES, megaOpen, megaPay, megaRes, megaStage, megaTrain, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
@@ -125,6 +126,7 @@ export function newGame(o: NewGameOpts): SimState {
     for (let i = 0; i < 2; i++) { const id = 'o' + s.nid++; s.offers[id] = makeOffer(s, id, { svc: 'web', tier: 1 }); }
   }
   if (o.mode === 'endless' && (o.scenario || o.sandbox)) applyStart(s, o.scenario, o.sandbox);
+  else if (o.mode === 'endless' && o.today) applyToday(s, o.today);
   // A normal endless game starts calm unless the player asked for everything at once.
   else if (o.mode === 'endless' && o.calm !== false) { s.calm = true; s.calmLvl = 0; }
   return s;
@@ -223,6 +225,7 @@ export class Sim {
   private spend(n: number, key: keyof Ledger) {
     this.s.money -= n;
     (this.s.ledger[key] as number) += n;
+    if (key === 'pen') this.s.stats.pens = (this.s.stats.pens ?? 0) + n;
   }
   private near(pl: Player, pos: Vec3 | null, r = C.REACH): boolean {
     return !!pos && Math.hypot(pl.x - pos.x, pl.z - pos.z) <= r;
@@ -3243,7 +3246,10 @@ export class Sim {
     if (title > s.company.title) { s.company.title = title; if (title > 0) this.toast('t.newTitle', 'good', { k: title }); }
     // A scenario ends when its goal is reached, or at its deadline.
     const sc = s.scenario;
-    if (sc && !sc.done && !sc.failed) {
+    // The daily challenge has no goal: at its end the points are kept and reported, and the game goes on.
+    if (sc?.id === 'today') {
+      if (!sc.done && s.time >= sc.until) { sc.done = true; sc.score = todayScore(s); this.emit({ e: 'today', date: sc.date ?? '', score: sc.score }); this.sfx('good'); this.emit({ e: 'save' }); }
+    } else if (sc && !sc.done && !sc.failed) {
       if (scenarioProgress(s)?.done) { sc.done = true; this.toast('t.scDone', 'good', { k: sc.id }); this.sfx('good'); this.emit({ e: 'scenario', done: true, id: sc.id, time: Math.round(s.time - (sc.until - SCENARIO_BY_ID[sc.id].days * C.DAY)) }); this.emit({ e: 'save' }); }
       else if (s.time >= sc.until) { sc.failed = true; this.toast('t.scFail', 'bad', { k: sc.id }); this.emit({ e: 'scenario', done: false, id: sc.id, time: 0 }); this.emit({ e: 'save' }); }
     }

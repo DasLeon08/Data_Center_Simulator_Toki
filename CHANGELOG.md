@@ -3,8 +3,14 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 32, Koop-Protokoll 70. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 32, Koop-Protokoll 71. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
+
+## 10
+
+- **10.0:** Tages-Challenge: jeden Tag dieselbe Aufgabe für alle (Schwerpunkt, Startgeld, Forschung,
+  Jahreszeit, eine Besonderheit, gleicher Startzufall), ein Spieltag, Punkte = Einnahmen minus
+  Vertragsstrafen, eigene Toki-Liste mit «Heute». Koop-Protokoll 71.
 
 ## 9
 

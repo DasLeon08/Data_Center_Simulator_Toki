@@ -384,6 +384,8 @@ export interface Stats {
   /** The last time a customer left, and how many left one after another since (each costs less reputation). */
   lostAt?: number;
   lostRun?: number;
+  /** Contract penalties paid since the start (for the daily challenge's points). */
+  pens?: number;
   greenRun: number;
   /** Offers accepted, parts sold on the used market, days with all daily tasks done. */
   accepted: number;
@@ -666,7 +668,11 @@ export interface SimState {
   /** A sandbox built after a shared data center: the id of that creation on Toki (sharing it again names it as the original). */
   remixOf?: string;
   /** A scenario: its goal is checked until `until`; then it is done or failed. */
-  scenario?: { id: string; until: number; done: boolean; failed: boolean } | null;
+  scenario?: {
+    id: string; until: number; done: boolean; failed: boolean;
+    /** The daily challenge (id `today`): its UTC date, its focus, and the points it ended with. */
+    date?: string; focus?: CustSvc | [CustSvc, CustSvc]; score?: number;
+  } | null;
   /** Automatic restocking: keep at least `min` of each spare part in store; deliveries go straight into the store. */
   restock: { on: boolean; min: Record<string, number> };
   /** The open decision card, when the next one comes, and the effects decisions left for a while. */
@@ -802,10 +808,12 @@ export type SimEvent =
   | { e: 'stage'; n: number }
   /** A scenario ended: reached (with the game minutes it took) or not. */
   | { e: 'scenario'; id: string; done: boolean; time: number }
+  /** The daily challenge of a date ended with these points. */
+  | { e: 'today'; date: string; score: number }
   | { e: 'mega'; id: string; stage: number }
   | { e: 'takeover'; name: string; pay: number }
   | { e: 'award'; k: 'season' | 'year'; medal: number; score: number; prize: number; parts?: { up: number; pue: number; green: number; tidy: number } }
   | { e: 'save' };
 
 /** `scenario`: start one of the scenarios; `sandbox`: everything unlocked, plenty of money, no faults. */
-export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean }
+export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string }

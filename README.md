@@ -5,7 +5,7 @@ gemeinsam ein Rechenzentrum. Server werden aus Einzelteilen zusammengebaut, ins 
 verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop rechnet ein kleiner Node-Server.
 
 - **Spielen:** https://data-center-simualtor.playtoki.app
-- **Spielarten:** Tutorial, Karriere (16 Stufen), Endlos (mit ruhigem Start), Sandkasten, 52 Szenarien mit Ziel und Frist
+- **Spielarten:** Tutorial, Karriere (16 Stufen), Endlos (mit ruhigem Start), Sandkasten, 52 Szenarien mit Ziel und Frist, Tages-Challenge (jeden Tag dieselbe Aufgabe für alle)
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
 - **Geräte:** PC (Tastatur und Maus) und Handy im Querformat (Joystick, Antippen, grosse Knöpfe)
 - **Versionen:** [CHANGELOG.md](CHANGELOG.md) · **Entscheide,** die der Auftrag offen liess: [DECISIONS.md](DECISIONS.md)
@@ -21,7 +21,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit Team, 30 Megaprojekte, Konkurrent mit Übernahme, Rechenzentrums-Preis, 96 Entscheidungskarten |
-| Belohnungen | 30 Toki-Erfolge, 150 Herausforderungen, 146 Abzeichen, drei Bestenlisten |
+| Belohnungen | 30 Toki-Erfolge, 150 Herausforderungen, 146 Abzeichen, vier Bestenlisten (eine davon täglich) |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 
 Neues kommt nach und nach: Die Karriere schaltet es Stufe für Stufe frei, der Endlos-Modus nach der Grösse des
@@ -208,6 +208,7 @@ Das Spiel meldet Punkte über `window.toki.score` an Toki (`client/src/scores.ts
 | Karriere: bester Tagesgewinn (Hauptliste) | Betriebsgewinn eines Spieltags in CHF: Einnahmen minus Strom, Miete, Gebühren und Strafen, ohne Einkäufe | am Ende jedes Spieltags |
 | Endlos: bester Tagesgewinn | dasselbe, in Endlos-Spielen | am Ende jedes Spieltags |
 | Schnellste Karriere | Spieltage bis alle 16 Stufen geschafft sind, weniger ist besser | beim Abschluss der letzten Stufe |
+| Tages-Challenge (mit «Heute») | Einnahmen minus Vertragsstrafen in einem Spieltag, alle mit derselben Aufgabe | am Ende der Challenge, nur am selben UTC-Tag und nur solo |
 
 Toki behält je Person das beste Ergebnis. Der Finanz-Tab im Tablet zeigt den Betriebsgewinn und die eigenen
 Rekorde. Im Tutorial und ausserhalb von Toki wird nichts gemeldet.

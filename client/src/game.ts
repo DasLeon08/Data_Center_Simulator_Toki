@@ -16,7 +16,7 @@ import { RackView, cursorTarget, deviceAt, rackDevices, type RackCursor } from '
 import { Gfx } from './pix/renderer';
 import { PlayerCtl } from './player';
 import { scores, type ScoreNews } from './scores';
-import type { Session } from './session';
+import { LocalSession, type Session } from './session';
 import { settings } from './settings';
 import { firstFreeSlot } from './storage';
 import { toki, tokiError } from './toki';
@@ -497,6 +497,14 @@ export class Game {
         break;
       case 'mega': if (ev.stage >= 3) earn(this.ui, 'mega', this.session?.state); break;
       case 'takeover': if (!this.ui.blocking) this.ui.openTakeover(ev.name, ev.pay); earn(this.ui, 'takeover', this.session?.state); break;
+      case 'today': {
+        // Only a solo game reports: in a co-op room the points belong to everybody.
+        const solo = this.session instanceof LocalSession;
+        const r = solo ? scores.today(ev.date, ev.score) : { sent: false, best: false };
+        this.ui.openTodayEnd(ev.date, ev.score, r.sent, r.best, solo);
+        audio.play('good', 0.8);
+        break;
+      }
       case 'scenario': {
         const best = ev.done && scenarioRecord(ev.id, ev.time);
         if (ev.done) earn(this.ui, 'sc-first', this.session?.state);

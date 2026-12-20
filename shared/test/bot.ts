@@ -456,7 +456,7 @@ export class Bot {
     const goals = s.mode === 'career' && s.stage <= LAST_STAGE ? STAGES[s.stage - 1].goals.filter((g) => !goalProgress(s, g).done).map((g) => g.k) : [];
     // A scenario with a service of its own: those customers first.
     // With two (a scenario that asks for both at once), the one with fewer customers so far a little more.
-    const focus = s.scenario ? SCENARIO_BY_ID[s.scenario.id]?.focus : undefined;
+    const focus = s.scenario ? SCENARIO_BY_ID[s.scenario.id]?.focus ?? s.scenario.focus : undefined;
     const fs: string[] = focus == null ? [] : Array.isArray(focus) ? focus : [focus];
     const have = (svc: string) => Object.values(s.contracts).filter((c) => c.req.svc === svc).length;
     const fewest = fs.length > 1 ? Math.min(...fs.map(have)) : 0;

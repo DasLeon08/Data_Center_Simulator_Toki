@@ -1,7 +1,7 @@
 // The high-score lists: what is reported to Toki, and when.
 import { describe, expect, it } from 'vitest';
 import { C, LAST_STAGE, type Ledger, type SimState } from '@dcs/shared';
-import { BOARD_CAREER_DAYS, BOARD_ENDLESS, Scores, dayProfit, type Records } from '../client/src/scores';
+import { BOARD_CAREER_DAYS, BOARD_ENDLESS, BOARD_TODAY, Scores, dayProfit, type Records } from '../client/src/scores';
 
 const ledger = (day: number, inc = 0, costs = 0, buy = 0): Ledger => ({ day, inc, power: costs, rent: 0, fees: 0, pen: 0, buy });
 /** Only what the score watch reads. */
@@ -81,5 +81,21 @@ describe('high scores', () => {
     expect(scores.watch(loaded, state('career', ledger(30), LAST_STAGE + 1, 31 * C.DAY + 9))).toEqual([]);
     expect(sent).toEqual([[10, BOARD_CAREER_DAYS], [22, BOARD_CAREER_DAYS]]);
     expect(records()).toEqual({ days: 10 });
+  });
+
+  it('sends the daily challenge to the day list only on its own UTC day and keeps the best of the day', () => {
+    const { scores, sent, records } = setup();
+    const noon = Date.UTC(2026, 11, 20, 12), next = Date.UTC(2026, 11, 21, 0, 5);
+    expect(scores.todayBest(noon)).toBeNull();
+    expect(scores.today('2026-12-20', 4000, noon)).toEqual({ sent: true, best: true });
+    expect(scores.today('2026-12-20', 3000, noon)).toEqual({ sent: true, best: false });
+    expect(scores.todayBest(noon)).toBe(4000);
+    // A save of yesterday's challenge finished after midnight: not for today's list.
+    expect(scores.today('2026-12-20', 9000, next)).toEqual({ sent: false, best: false });
+    expect(scores.todayBest(next)).toBeNull();
+    expect(sent).toEqual([[4000, BOARD_TODAY], [3000, BOARD_TODAY]]);
+    expect(records().today).toEqual({ date: '2026-12-20', n: 4000 });
+    expect(scores.today('2026-12-21', 1000, next)).toEqual({ sent: true, best: true });
+    expect(records().today).toEqual({ date: '2026-12-21', n: 1000 });
   });
 });

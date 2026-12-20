@@ -1,17 +1,19 @@
 // High-score lists on Toki. Every finished in-game day reports what the data center earned by running, and finishing
 // the career reports how many days it took. Toki keeps each player's best result itself; the game only remembers
 // the player's own records to show them.
-import { C, LAST_STAGE, type Ledger, type SimState } from '@dcs/shared';
+import { C, LAST_STAGE, todayKey, type Ledger, type SimState } from '@dcs/shared';
 import { toki } from './toki';
 
 /** Ids of the lists besides the main one, as they are named in toki.json. */
 export const BOARD_ENDLESS = 'endless';
 export const BOARD_CAREER_DAYS = 'career-days';
+/** The daily challenge: a list with "Today" on Toki (day_list in toki.json). */
+export const BOARD_TODAY = 'today';
 
 /** A best daily profit and the in-game day (as the clock shows it) that brought it. */
 export interface Best { n: number; day: number }
 /** The player's own records: best day in a career and in an endless game, fewest days for a whole career. */
-export interface Records { career?: Best; endless?: Best; days?: number }
+export interface Records { career?: Best; endless?: Best; days?: number; /** The best points of the daily challenge, for its date. */ today?: { date: string; n: number } }
 /** Something worth telling the player: a new personal record. */
 export type ScoreNews = { k: 'profit'; n: number; day: number } | { k: 'career'; days: number; best: boolean };
 
@@ -44,6 +46,25 @@ export class Scores {
   ) {}
 
   records(): Records { return this.store.load(); }
+
+  /** The best points of today's challenge on this device, or null when it was not played today. */
+  todayBest(now = Date.now()): number | null {
+    const r = this.store.load().today;
+    return r && r.date === todayKey(now) ? r.n : null;
+  }
+
+  /**
+   * The daily challenge of `date` ended with `n` points: sent to Toki's day list only while it is still that day
+   * (a saved game from yesterday does not count for today), and kept when it beats today's best.
+   */
+  today(date: string, n: number, now = Date.now()): { sent: boolean; best: boolean } {
+    if (date !== todayKey(now)) return { sent: false, best: false };
+    this.submit(n, BOARD_TODAY);
+    const rec = this.store.load();
+    const best = !rec.today || rec.today.date !== date || n > rec.today.n;
+    if (best) { rec.today = { date, n }; this.store.save(rec); }
+    return { sent: true, best };
+  }
 
   /**
    * Looks at the running game and reports what has just been achieved. `game` tells games apart: a new or loaded game

@@ -1,5 +1,5 @@
 // The HTML layer above the picture of the world: HUD, toasts and one modal panel at a time.
-import { btn, clear, fmtGameDur, fmtMoney, h, morph } from '../dom';
+import { btn, clear, fmtGameDur, fmtMoney, fmtNum, h, morph } from '../dom';
 import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
@@ -11,7 +11,7 @@ import { openOffline } from './offline';
 import { openDevice, type DeviceRef } from './device';
 import { Hud } from './hud';
 import { icon } from './icons';
-import { openMainMenu, openPause } from './menu';
+import { openMainMenu, openPause, startToday } from './menu';
 import { openMgmt, type MgmtTab } from './mgmt';
 import { openServer } from './server';
 
@@ -163,6 +163,20 @@ export class UI {
         body.appendChild(h('h3', null, t('rv.boughtHead', { co: name })));
         body.appendChild(h('p', null, t('rv.boughtText', { n: fmtMoney(pay), co: next })));
         body.appendChild(h('div', { class: 'row right' }, btn(t('ui.ok'), () => this.close(), { cls: 'primary', id: 'takeover-ok' })));
+      },
+    });
+  }
+  /** The end of the daily challenge: the points, whether they went to today's list, and what next. */
+  openTodayEnd(date: string, score: number, sent: boolean, best: boolean, solo: boolean) {
+    this.show({
+      id: 'today-end', title: t('td.endTitle'), icon: 'flag',
+      render: (body) => {
+        body.appendChild(h('h3', { 'data-id': 'td-score' }, t('td.endScore', { n: fmtNum(score) })));
+        body.appendChild(h('p', null, sent ? t('td.endSent') + (best ? ' ' + t('td.endBest') : '') : !solo ? t('td.endCoop') : t('td.endOld', { d: date.split('-').reverse().join('.') })));
+        body.appendChild(h('div', { class: 'row right' },
+          btn(t('sc.goOn'), () => this.close(), { id: 'td-go-on' }),
+          btn(t('td.again'), () => { this.close(); if (!solo) this.game.net?.leave(); startToday(this); }, { id: 'td-again' }),
+          btn(t('sc.menu'), () => { this.close(); if (this.game.net) this.game.net.leave(); else this.game.app.quit(); }, { cls: 'primary', id: 'td-menu' })));
       },
     });
   }

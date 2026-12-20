@@ -6,11 +6,11 @@ const key = (i: number) => 'dcs.save.' + i;
 const INDEX = 'dcs.saves';
 
 /** What the menu shows about a slot without reading the whole save. */
-export interface SlotInfo { slot: number; gid: string; name: string; mode: Mode; stage: number; day: number; money: number; updated: number; played: number }
+export interface SlotInfo { slot: number; gid: string; name: string; mode: Mode; stage: number; day: number; money: number; updated: number; played: number; /** Holds a daily challenge. */ today?: boolean }
 
 function info(slot: number, save: SaveGame): SlotInfo {
   const s = save.state;
-  return { slot, gid: save.meta.gid, name: save.meta.name, mode: s.mode, stage: s.stage, day: Math.floor(s.time / 1440) + 1, money: Math.round(s.money), updated: save.meta.updated, played: save.meta.played };
+  return { slot, gid: save.meta.gid, name: save.meta.name, mode: s.mode, stage: s.stage, day: Math.floor(s.time / 1440) + 1, money: Math.round(s.money), updated: save.meta.updated, played: save.meta.played, today: s.scenario?.id === 'today' };
 }
 
 let cache: (SlotInfo | null)[] | null = null;

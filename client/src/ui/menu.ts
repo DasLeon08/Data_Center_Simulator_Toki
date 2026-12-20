@@ -1,5 +1,6 @@
 // Title screen, save slots, co-op, new game, pause menu and settings.
-import { MONEY_GOAL, SCENARIOS, SaveError, type NewGameOpts } from '@dcs/shared';
+import { MONEY_GOAL, SCENARIOS, SaveError, TODAY_DAYS, todayDef, todayKey, todayLeftMs, todayOpts, type NewGameOpts } from '@dcs/shared';
+import { scores } from '../scores';
 import { audio } from '../audio';
 import { btn, fmtDur, fmtGameDur, fmtMoney, fmtNum, h } from '../dom';
 import { BADGES, badgesEarned, openBadges } from '../badges';
@@ -44,6 +45,7 @@ export function openMainMenu(ui: UI) {
         mbtn('career', t('menu.newCareer'), t('menu.newCareerSub'), () => start('career'), 'career', last < 0),
         mbtn('build', t('menu.newEndless'), t('menu.newEndlessSub'), () => start('endless'), 'endless'),
         mbtn('medal', t('menu.scenarios'), t('menu.scenariosSub'), () => openScenarios(ui), 'scenarios'),
+        mbtn('flag', t('menu.today'), todaySub(), () => openToday(ui), 'today'),
         mbtn('ping', t('sh.gallery'), t('sh.gallerySub'), () => openGallery(ui, () => openMainMenu(ui)), 'gallery'),
         mbtn('badge', t('bd.title'), t('bd.sub', { n: BADGES.filter((b) => badgesEarned()[b.id]).length, m: BADGES.length }), () => openBadges(ui, () => openMainMenu(ui)), 'badges'),
         mbtn('folder', t('menu.slots'), slots.some((x) => x) ? t('menu.slotsUsed', { n: slots.filter((x) => x).length, m: SLOTS }) : t('menu.slotsSub'), () => openSlots(ui), 'slots'),
@@ -145,6 +147,46 @@ function openNewGame(ui: UI, slot: number, mode: 'career' | 'endless', back: () 
       ));
     },
   });
+}
+
+/** The daily challenge's line in the main menu: today's focus, and the own best when there is one. */
+function todaySub(): string {
+  const d = todayDef(todayKey(Date.now())), best = scores.todayBest();
+  return t('td.sub', { s: focusName(d.focus) }) + (best != null ? ' · ' + t('td.bestShort', { n: fmtNum(best) }) : '');
+}
+const focusName = (f: string | string[]) => (Array.isArray(f) ? f : [f]).map((x) => t('svc.' + x)).join(' + ');
+
+/** The daily challenge: today's task, the own best, when the next one comes, and the start. */
+function openToday(ui: UI) {
+  const back = () => openMainMenu(ui);
+  const date = todayKey(Date.now()), d = todayDef(date), best = scores.todayBest();
+  const shown = date.split('-').reverse().join('.');
+  ui.show({
+    id: 'today', title: t('td.title', { d: shown }), icon: 'flag', sticky: true, cls: 'menu', back,
+    render: (body) => {
+      body.appendChild(h('p', null, t('td.intro', { n: TODAY_DAYS })));
+      body.appendChild(h('div', { class: 'list' },
+        h('div', { class: 'item' }, h('span', { class: 'grow' }, t('td.focus')), h('b', null, focusName(d.focus))),
+        h('div', { class: 'item' }, h('span', { class: 'grow' }, t('td.capital')), h('b', null, fmtMoney(d.capital))),
+        h('div', { class: 'item' }, h('span', { class: 'grow' }, t('td.season')), h('b', null, t('season.' + d.season))),
+        h('div', { class: 'item' }, h('span', { class: 'grow' }, t('td.twist')), h('b', { 'data-id': 'td-twist' }, t('td.tw.' + d.twist)))));
+      body.appendChild(h('p', { class: 'small dim' }, t('td.rules')));
+      body.appendChild(h('p', { 'data-id': 'td-best' }, best != null ? t('td.best', { n: fmtNum(best) }) : t('td.noBest')));
+      body.appendChild(h('p', { class: 'small dim' }, t('td.next', { t: fmtDur(todayLeftMs(Date.now()) / 1000) })));
+      body.appendChild(h('div', { class: 'row right' },
+        btn(t('ui.back'), back, { id: 'back' }),
+        btn([icon('play'), t('menu.start')], () => startToday(ui), { cls: 'good', id: 'td-start' })));
+    },
+  });
+}
+
+/** Starts today's challenge: in the slot of an earlier challenge (one try replaces the last), else in a free one. */
+export function startToday(ui: UI) {
+  const slots = listSlots();
+  const old = slots.findIndex((x) => x?.today), free = old >= 0 ? old : slots.findIndex((x) => !x);
+  if (free < 0) { openSlots(ui, t('menu.noFreeSlot')); return; }
+  const date = todayKey(Date.now());
+  ui.game.app.newGame(free, todayOpts(date), t('td.name', { d: date.split('-').reverse().join('.') }));
 }
 
 /** Scenarios: a fixed start, one goal, a deadline; the best time of each is kept on this device. */
