@@ -35,6 +35,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'foehn', icon: '🌬️' }, { id: 'bonus13', icon: '🎁' }, { id: 'stories55', icon: '🧾' }, { id: 'streamshow', icon: '🎥' }, { id: 'mail60', icon: '📬' }, { id: 'web60', icon: '🖧' },
   { id: 'riverwater', icon: '🚰' }, { id: 'expocenter', icon: '🎪' }, { id: 'deco10', icon: '🪴' }, { id: 'flash50', icon: '⚡' },
   { id: 'hospital', icon: '🏥' }, { id: 'biogas', icon: '🐄' }, { id: 'switches10', icon: '🔀' }, { id: 'uplinkmax', icon: '🚄' },
+  { id: 'carnival', icon: '🎭' }, { id: 'vrlaunch', icon: '🥽' }, { id: 'stories65', icon: '🦉' }, { id: 'mascot', icon: '🦊' }, { id: 'streams50', icon: '🎬' }, { id: 'db40', icon: '🎙️' },
   { id: 'skiopening', icon: '⛷️' }, { id: 'chessolymp', icon: '♟️' }, { id: 'stories60', icon: '📰' }, { id: 'researchprize', icon: '🔬' }, { id: 'games50', icon: '👾' }, { id: 'backup40', icon: '🧯' },
 ];
 const KEY = 'dcs.badges';
@@ -96,7 +97,7 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (sites.has('tropen')) earn(ui, 'tropics', s);
   if (SITE_IDS.every((id) => sites.has(id))) earn(ui, 'all-sites', s);
   if (s.events.some((e) => e.earned >= 100_000)) earn(ui, 'rush-big', s);
-  for (const [k, id] of [['eclipse', 'eclipse'], ['easter', 'easter'], ['snowstorm', 'snow'], ['marathon', 'marathon'], ['summersale', 'summersale'], ['valentine', 'valentine'], ['cartoon', 'cartoon'], ['cupfinal', 'cupfinal'], ['dividend', 'dividend'], ['regatta', 'regatta'], ['protein', 'protein'], ['retro', 'retro'], ['drone', 'drone'], ['foehn', 'foehn'], ['bonus13', 'bonus13'], ['skiopening', 'skiopening'], ['chessolymp', 'chessolymp']] as const) if (s.events.some((e) => e.k === k && e.earned > 0)) earn(ui, id, s);
+  for (const [k, id] of [['eclipse', 'eclipse'], ['easter', 'easter'], ['snowstorm', 'snow'], ['marathon', 'marathon'], ['summersale', 'summersale'], ['valentine', 'valentine'], ['cartoon', 'cartoon'], ['cupfinal', 'cupfinal'], ['dividend', 'dividend'], ['regatta', 'regatta'], ['protein', 'protein'], ['retro', 'retro'], ['drone', 'drone'], ['foehn', 'foehn'], ['bonus13', 'bonus13'], ['skiopening', 'skiopening'], ['chessolymp', 'chessolymp'], ['carnival', 'carnival'], ['vrlaunch', 'vrlaunch']] as const) if (s.events.some((e) => e.k === k && e.earned > 0)) earn(ui, id, s);
   if (Object.values(s.mega ?? {}).filter((m) => m.stage >= 3).length >= 6) earn(ui, 'mega6', s);
   if ((s.stats.stories ?? 0) >= 10) earn(ui, 'stories10', s);
   if ((s.stats.stories ?? 0) >= 20) earn(ui, 'stories20', s);
@@ -108,6 +109,9 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if ((s.stats.stories ?? 0) >= 60) earn(ui, 'stories60', s);
   if (up.filter((c) => c.req.svc === 'game').length >= 50) earn(ui, 'games50', s);
   if (up.filter((c) => c.req.svc === 'backup').length >= 40) earn(ui, 'backup40', s);
+  if ((s.stats.stories ?? 0) >= 65) earn(ui, 'stories65', s);
+  if (up.filter((c) => c.req.svc === 'stream').length >= 50) earn(ui, 'streams50', s);
+  if (up.filter((c) => c.req.svc === 'db').length >= 40) earn(ui, 'db40', s);
   if (up.filter((c) => c.req.svc === 'mail').length >= 60) earn(ui, 'mail60', s);
   if (up.filter((c) => c.req.svc === 'web').length >= 60) earn(ui, 'web60', s);
   if (up.filter((c) => c.req.svc === 'bank').length >= 20) earn(ui, 'bank20', s);

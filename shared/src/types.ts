@@ -249,7 +249,8 @@ export interface CustEvent {
     | 'yearbackup' | 'shopping' | 'filmarchive' | 'protein' | 'vote' | 'regatta'
     | 'mortgage' | 'migration' | 'aihack' | 'inventory' | 'drone' | 'retro'
     | 'clubnews' | 'yearbook' | 'fiscalarchive' | 'festtickets' | 'foehn' | 'bonus13'
-    | 'insurance' | 'adfilm' | 'chessolymp' | 'invites' | 'snapshot' | 'skiopening';
+    | 'insurance' | 'adfilm' | 'chessolymp' | 'invites' | 'snapshot' | 'skiopening'
+    | 'hailstorm' | 'vrlaunch' | 'pension' | 'gardenshow' | 'holidays' | 'carnival';
   svc: CustSvc;
   at: number;
   until: number;

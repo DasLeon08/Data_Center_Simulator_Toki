@@ -16,7 +16,8 @@ export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 
   | 'run' | 'pizza' | 'exclusive' | 'coop' | 'rainwater' | 'repaircafe'
   | 'poolheat' | 'betatest' | 'trainee' | 'opendata' | 'backcourse' | 'recycling'
   | 'peakdeal' | 'spareswap' | 'streamshow' | 'consulting' | 'fantest' | 'scholarship'
-  | 'leaseback' | 'ecomode' | 'onboarding' | 'researchprize' | 'aircon' | 'auditprep';
+  | 'leaseback' | 'ecomode' | 'onboarding' | 'researchprize' | 'aircon' | 'auditprep'
+  | 'firedrill' | 'jury' | 'pricetest' | 'helpdesk' | 'guestresearch' | 'mascot';
 
 export interface DecisionDef {
   id: DecisionKind;
@@ -181,6 +182,15 @@ export const DECISIONS: DecisionDef[] = [
   { id: 'researchprize', cost: 0, min: 0, ok: (s) => !!s.research.cur && s.research.cur.left > 240 && s.research.done.length >= 6 },
   { id: 'aircon', cost: 0, min: 0, ok: (s) => s.power.hq.load > 300 && Object.keys(s.servers).length >= 6 },
   { id: 'auditprep', cost: 1, min: 300, ok: (s) => s.rep < 95 && serving(s) >= 8 },
+  // A fire drill: the team leaves the building for a while, the fire brigade praises the data center.
+  { id: 'firedrill', cost: 0, min: 0, ok: (s) => s.rep < 98 && Object.keys(s.servers).length >= 6 },
+  // A seat on the jury of a start-up prize: a good name, but the team reads business plans instead of researching.
+  { id: 'jury', cost: 0, min: 0, ok: (s) => s.rep >= 30 && s.rep < 97 && !!s.research.cur && s.research.cur.left > 240 },
+  // Higher prices for new customers, as a test: more money for a day, some grumbling.
+  { id: 'pricetest', cost: 0, min: 0, ok: (s) => s.rep >= 30 && serving(s) >= 6 },
+  { id: 'helpdesk', cost: 1, min: 300, ok: (s) => s.rep < 95 && serving(s) >= 5 },
+  { id: 'guestresearch', cost: 1, min: 300, ok: (s) => !!s.research.cur && s.research.cur.left > 240 },
+  { id: 'mascot', cost: 0.8, min: 200, ok: (s) => s.rep < 95 && Object.keys(s.servers).length >= 4 },
 ];
 export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 
@@ -332,4 +342,10 @@ export const ECO_KWH = 0.92, ECO_RES = 0.95, ECO_TIME = C.DAY;
 export const ONBOARD_SLOW = 0.9, ONBOARD_SLOW_TIME = 240, ONBOARD_FAST = 1.08, ONBOARD_TIME = C.DAY;
 export const PRIZE_RES = 1.1, PRIZE_TIME = C.DAY;
 export const AIRCON_KWH = 1.08, AIRCON_JOBS = 1.05, AIRCON_TIME = C.DAY;
+export const FIRE_REP = 2, FIRE_JOBS = 0.85, FIRE_TIME = 180;
+export const JURY_REP = 3, JURY_RES = 0.93, JURY_TIME = C.DAY;
+export const PRICETEST_PAY = 1.06, PRICETEST_REP = 2, PRICETEST_TIME = C.DAY;
+export const HELP_REP = 1, HELP_PAY = 1.03, HELP_TIME = 2 * C.DAY;
+export const GUEST_RES = 1.08, GUEST_TIME = C.DAY;
+export const MASCOT_REP = 3;
 export const AUDIT2_REP = 2, AUDIT2_PAY = 1.04, AUDIT2_TIME = 2 * C.DAY, AUDIT2_JOBS = 0.9, AUDIT2_JOBS_TIME = 360;

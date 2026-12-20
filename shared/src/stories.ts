@@ -71,6 +71,11 @@ export const STORIES: StoryDef[] = [
   { id: 'tierheim', cust: 'Tierheim Sonnenwiese', stage: 5, bonus: 14000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 2 }, { svc: 'mail', tier: 2 }, { svc: 'storage', tier: 2 }] },
   { id: 'orion', cust: 'Volkssternwarte Orion', stage: 8, bonus: 38000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'storage', tier: 3 }, { svc: 'gpu', tier: 3 }, { svc: 'stream', tier: 3 }] },
   { id: 'gruensee', cust: 'Kraftwerk Grünsee', stage: 11, bonus: 72000, chapters: [{ svc: 'db', tier: 3, sla: 0.999 }, { svc: 'weather', tier: 4 }, { svc: 'backup', tier: 4 }, { svc: 'db', tier: 5, sla: 0.9999 }] },
+  { id: 'blumen', cust: 'Blumenladen Rosenhag', stage: 2, bonus: 6000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'mail', tier: 1 }, { svc: 'db', tier: 1 }, { svc: 'web', tier: 2 }] },
+  { id: 'alpenwelle', cust: 'Radio Alpenwelle', stage: 6, bonus: 20000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'stream', tier: 2 }, { svc: 'storage', tier: 3 }, { svc: 'stream', tier: 3, sla: 0.999 }] },
+  { id: 'seebaeren', cust: 'Eishockeyclub Seebären', stage: 9, bonus: 45000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 3 }, { svc: 'stream', tier: 3 }, { svc: 'stream', tier: 4, sla: 0.999 }] },
+  { id: 'firnblick', cust: 'Lawinenwarndienst Firnblick', stage: 12, bonus: 80000, chapters: [{ svc: 'weather', tier: 3 }, { svc: 'storage', tier: 3 }, { svc: 'web', tier: 4, sla: 0.999 }, { svc: 'weather', tier: 5 }] },
+  { id: 'neurofalke', cust: 'KI-Startup Neurofalke', stage: 15, bonus: 130000, chapters: [{ svc: 'gpu', tier: 4 }, { svc: 'db', tier: 4 }, { svc: 'web', tier: 5 }, { svc: 'gpu', tier: 5, sla: 0.999 }] },
   { id: 'blitzkiste', cust: 'Online-Versand Blitzkiste', stage: 13, bonus: 110000, chapters: [{ svc: 'web', tier: 4 }, { svc: 'bank', tier: 4 }, { svc: 'db', tier: 5 }, { svc: 'web', tier: 5, sla: 0.999 }] },
   { id: 'netz', cust: 'Netzbetreiber Alpstrom', stage: 11, bonus: 72000, chapters: [{ svc: 'db', tier: 4, sla: 0.999 }, { svc: 'weather', tier: 4 }, { svc: 'storage', tier: 5 }, { svc: 'db', tier: 5, sla: 0.9999 }] },
 ];

@@ -150,6 +150,16 @@ export const CHALLENGES: Challenge[] = [
   { id: 'goodrev4000', need: 4000, reward: 3000000 },
   { id: 'jobs400', need: 400, reward: 2000000 },
   { id: 'tenders100', need: 100, reward: 1700000 },
+  { id: 'stories70', need: 70, reward: 3800000 },
+  { id: 'chapters270', need: 270, reward: 2700000 },
+  { id: 'decided450', need: 450, reward: 1900000 },
+  { id: 'rush400', need: 400, reward: 2700000 },
+  { id: 'streams100', need: 100, reward: 1500000 },
+  { id: 'db100', need: 100, reward: 1500000 },
+  { id: 'backup100', need: 100, reward: 1300000 },
+  { id: 'weather100', need: 100, reward: 1400000 },
+  { id: 'gpu500', need: 500, reward: 1900000 },
+  { id: 'quantum400', need: 400, reward: 3500000 },
 ];
 
 /** The series a challenge belongs to: its id without the number at the end (stories3, stories8 … stories50 are one). */
@@ -338,6 +348,16 @@ export function chalProgress(s: SimState, ch: Challenge, f: ChalFacts = chalFact
     case 'weather75': cur = weatherDone(s); break;
     case 'gpu400': cur = (f.gpus ??= Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).gpus : 0), 0)); break;
     case 'quantum300': cur = s.stats.qjobs ?? 0; break;
+    case 'stories70': cur = s.stats.stories ?? 0; break;
+    case 'chapters270': cur = s.stats.chapters ?? 0; break;
+    case 'decided450': cur = s.stats.decided ?? 0; break;
+    case 'rush400': cur = s.stats.rushes ?? 0; break;
+    case 'streams100': cur = svcN(f, 'stream'); break;
+    case 'db100': cur = svcN(f, 'db'); break;
+    case 'backup100': cur = svcN(f, 'backup'); break;
+    case 'weather100': cur = weatherDone(s); break;
+    case 'gpu500': cur = (f.gpus ??= Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).gpus : 0), 0)); break;
+    case 'quantum400': cur = s.stats.qjobs ?? 0; break;
     case 'stories55': cur = s.stats.stories ?? 0; break;
     case 'chapters210': cur = s.stats.chapters ?? 0; break;
     case 'decided300': cur = s.stats.decided ?? 0; break;
