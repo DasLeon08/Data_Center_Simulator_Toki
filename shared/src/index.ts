@@ -18,6 +18,7 @@ export * from './quantum';
 export * from './stories';
 export * from './scenarios';
 export * from './today';
+export * from './retro';
 export * from './decisions';
 export * from './calm';
 export * from './awards';

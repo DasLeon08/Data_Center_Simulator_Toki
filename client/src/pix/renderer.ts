@@ -70,7 +70,8 @@ export class Gfx {
   }
 
   /** A picture of a whole site, for sharing: the rooms and everything that stands in them, scaled down. */
-  snapshot(s: SimState, site: SiteId, maxW = 720, maxH = 460): string {
+  /** A picture of a whole site in a state, at most maxW × maxH (for sharing and the retrospective). */
+  picture(s: SimState, site: SiteId, maxW = 720, maxH = 460): HTMLCanvasElement {
     this.scene.sync(s, site);
     this.view.sync(s, true);
     const sc = this.scene, W = sc.canvas.width, H = sc.canvas.height;
@@ -83,6 +84,11 @@ export class Gfx {
     const [out, g2] = makeCanvas(W * k, H * k);
     g2.imageSmoothingEnabled = true;
     g2.drawImage(full, 0, 0, out.width, out.height);
+    return out;
+  }
+
+  snapshot(s: SimState, site: SiteId, maxW = 720, maxH = 460): string {
+    const out = this.picture(s, site, maxW, maxH);
     // Toki takes pictures up to 300 KB: webp where the browser can, else jpeg, smaller if needed.
     for (const q of [0.82, 0.6, 0.4]) {
       let url = out.toDataURL('image/webp', q);

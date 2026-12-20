@@ -3385,4 +3385,13 @@ export const en: Record<string, string> = {
   'td.again': 'Again',
   'td.intro': 'Today everyone plays the same task: the same start money, the same research, the same luck. You have {n} game day, which is 24 minutes. Time-lapse is quicker, but it also leaves less time to build.',
   'set.music': 'Music',
+  'rt.title': 'Time-lapse look back',
+  'rt.short': 'Look back',
+  'rt.cap': 'Day {d} · {n} servers · rooms: {r}',
+  'rt.sites': '{n} sites',
+  'rt.inc': 'income that day: {n}',
+  'rt.prep': 'Drawing the pictures … {n} of {m}',
+  'rt.again': 'Again',
+  'rt.none': 'Nothing built yet. As soon as the first server is in a rack, there is a look back.',
+  'rt.old': 'This save is older than the look back. From now on the game remembers when you add rooms, racks and servers.',
 };

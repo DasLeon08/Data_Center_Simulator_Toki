@@ -5,7 +5,7 @@ steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas 
 dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung
-2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code
+2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste
@@ -231,6 +231,15 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 - **Im versteckten Tab** pausieren Ton und Musik. Zurück im Tab spielt die Musik weiter, statt Verpasstes auf einmal nachzuholen.
 - **Kostet keine Bildrate:** am Handy mit sechsfach gebremster CPU 39–42 Bilder pro Sekunde mit Musik und 38–41 ohne (Messrauschen).
 - **Geprüft** mit `test/music.test.ts` (Tonarten, nur passende Töne, mehr Rhythmus bei Spannung, verzögertes Abklingen) und im Browser: Start nach dem ersten Klick, jede Stimme erzeugt Ton, Stimmung bei einem Stromausfall und danach, Schalter in den Einstellungen.
+
+### Zeitraffer-Rückblick (10.2)
+
+- **Wie das Rechenzentrum gewachsen ist, in wenigen Sekunden:** Der Rückblick zeigt ein Bild der Zentrale pro Spieltag, bei langen Spielen höchstens 48 Bilder, bei kurzen mindestens 12. Unter jedem Bild stehen der Tag, die Server, die Räume, die Standorte und die Einnahmen jenes Tages (soweit die Statistik sie noch kennt, also für die letzten 30 Tage).
+- **Aus dem Heute zurückgerechnet statt laufend fotografiert:** Das Spiel merkt sich neu, wann ein Raum gekauft, ein Rack aufgestellt und ein Server oder Switch zum ersten Mal ins Rack geschoben wurde. Für jeden Zeitpunkt baut es daraus das damalige Rechenzentrum und zeichnet es mit demselben Zeichner wie das Bild zum Teilen. Das kostet im Spielstand nur eine Zahl pro Raum, Rack und Gerät. Bilder pro Tag würden ihn dagegen sprengen.
+- **Grenzen, bewusst in Kauf genommen:** Was inzwischen verkauft oder abgebaut wurde, fehlt in den frühen Bildern. Ein umgezogener Server steht von Anfang an am neuen Ort. Ältere Spielstände kennen die Zeiten noch nicht; der Rückblick sagt das und zeichnet ab jetzt auf.
+- **Schonend:** Die Bilder werden beim Öffnen einzeln nacheinander gezeichnet (das Spiel läuft weiter) und als kleine JPEGs gehalten, damit auch ein Handy genug Speicher hat. Der ganze Film dauert rund neun Sekunden.
+- **Zu finden** im Pausenmenü und im Statistik-Reiter des Tablets. Am Ende gibt es «Nochmals» und, wo Toki das Teilen anbietet, «Teilen».
+- **Tests:** `shared/test/retro.test.ts` (Zeitpunkte, das Rechenzentrum zu jedem Zeitpunkt, Kabel nur zwischen Vorhandenem, das laufende Spiel bleibt unberührt) und eine Browserprüfung am PC und am Handy.
 
 ## 3. Spielarten und Balancing
 

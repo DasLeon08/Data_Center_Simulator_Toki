@@ -3395,4 +3395,13 @@ export const de: Record<string, string> = {
   'td.again': 'Nochmals',
   'td.intro': 'Heute spielen alle dieselbe Aufgabe: gleiches Startgeld, gleiche Forschung, gleicher Zufall. Du hast {n} Spieltag Zeit, das sind 24 Minuten. Im Zeitraffer geht es schneller, dann bleibt aber auch weniger Zeit zum Bauen.',
   'set.music': 'Musik',
+  'rt.title': 'Zeitraffer-Rückblick',
+  'rt.short': 'Rückblick',
+  'rt.cap': 'Tag {d} · {n} Server · Räume: {r}',
+  'rt.sites': '{n} Standorte',
+  'rt.inc': 'Einnahmen an dem Tag: {n}',
+  'rt.prep': 'Die Bilder werden gezeichnet … {n} von {m}',
+  'rt.again': 'Nochmals',
+  'rt.none': 'Noch nichts gebaut. Sobald der erste Server im Rack steht, gibt es einen Rückblick.',
+  'rt.old': 'Dieser Spielstand ist älter als der Rückblick. Ab jetzt merkt sich das Spiel, wann du Räume, Racks und Server dazubaust.',
 };

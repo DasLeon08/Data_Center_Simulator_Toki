@@ -64,6 +64,8 @@ export interface Server {
   id: string;
   name: string;
   loc: Loc;
+  /** When it first went into a rack (for the retrospective). */
+  at?: number;
   case: string;
   mb: string | null;
   cpus: string[];
@@ -117,6 +119,8 @@ export interface Server {
 }
 
 export interface Switch {
+  /** When it went into its rack (for the retrospective). */
+  at?: number;
   id: string;
   model: string;
   rack: string;
@@ -312,6 +316,8 @@ export interface Order { id: string; parts: Record<string, number>; eta: number;
 export interface RoomState {
   id: RoomId;
   owned: boolean;
+  /** When it was bought (for the retrospective). */
+  since?: number;
   temp: number;
   cool: number;
   /** 0 ok, 1 warning, 2 failed, 3 being repaired. */
@@ -321,7 +327,7 @@ export interface RoomState {
 }
 
 /** `liq`: level of direct liquid cooling, which takes the heat of the rack's servers out before it reaches the room. */
-export interface Rack { id: string; room: RoomId; slot: number; pdu: number; trip: boolean; ov: number; load: number; liq?: number; /** A fast GPU bridge between the servers of this rack: training together goes faster. */ cluster?: boolean }
+export interface Rack { id: string; room: RoomId; slot: number; pdu: number; trip: boolean; ov: number; load: number; liq?: number; /** When it was set up (for the retrospective). */ at?: number; /** A fast GPU bridge between the servers of this rack: training together goes faster. */ cluster?: boolean }
 
 export interface Player {
   id: string;

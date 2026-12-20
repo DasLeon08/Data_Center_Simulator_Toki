@@ -6,6 +6,7 @@ import { btn, fmtDur, fmtGameDur, fmtMoney, fmtNum, h } from '../dom';
 import { BADGES, badgesEarned, openBadges } from '../badges';
 import { toki } from '../toki';
 import { openGallery, openShare } from './share';
+import { openRetro } from './retro';
 import { t } from '../i18n';
 import { saveSettings, settings, type Zoom } from '../settings';
 import { SLOTS, deleteSlot, exportSave, importSave, listSlots, readSlot, writeSlot, type SlotInfo } from '../storage';
@@ -255,6 +256,7 @@ export function openPause(ui: UI) {
         btn([icon('badge'), t('bd.title')], () => openBadges(ui, () => openPause(ui)), { cls: 'big', id: 'badges' }),
         // Publishing only shows when Toki says it works (logged in, sharing on).
         !tut && toki.shareState === 'ready' ? btn([icon('ping'), t('sh.title')], () => openShare(ui), { cls: 'big', id: 'share' }) : null,
+        tut ? null : btn([icon('time'), t('rt.short')], () => openRetro(ui, () => openPause(ui)), { cls: 'big', id: 'retro' }),
         tut ? btn([icon('book'), t('tut.skip')], () => game.tutorial?.skip(), { cls: 'big', id: 'skip' }) : btn([icon('book'), t('pause.tutorial2')], () => { game.app.quit(); game.app.startTutorial(); }, { cls: 'big', id: 'to-tutorial' }),
         btn([icon('door'), t(co ? 'pause.leave' : 'pause.quit')], () => { if (co) game.net?.leave(); else game.app.quit(); }, { cls: 'big danger', id: 'quit' }),
         h('p', { class: 'dim small' }, t('pause.keys')),

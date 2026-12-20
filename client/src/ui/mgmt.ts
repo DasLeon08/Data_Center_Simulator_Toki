@@ -15,6 +15,7 @@ import { lineChart } from './chart';
 import { CO_COLORS, PLAYER_COLORS } from '../pix/pal';
 import { logoMark } from '../pix/draw';
 import { helpTab } from './help';
+import { openRetro } from './retro';
 import { icon } from './icons';
 import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
@@ -676,6 +677,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const hourLabel = (x: number) => t('hud.day', { d: Math.floor(x / 24) + 1 }) + ' ' + String(x % 24).padStart(2, '0') + ':00';
     const dayLabel = (d: number) => t('hud.day', { d: d + 1 });
     body.appendChild(h('div', { class: 'row' }, h('p', { class: 'dim small grow' }, t('stat.help')),
+      btn([icon('time'), t('rt.short')], () => openRetro(ui, () => openMgmt(ui, 'stats')), { cls: 'small', id: 'stat-retro' }),
       btn(statTable ? t('stat.charts') : t('stat.table'), () => { statTable = !statTable; ui.renderNow(); }, { cls: 'small', id: 'stat-table' })));
     if (!H.length) { body.appendChild(h('p', { class: 'dim' }, t('stat.none'))); return; }
     if (statTable) {

@@ -906,12 +906,13 @@ export class Sim {
           const u = this.fitUnit(rack.id, Math.floor(cmd.u), unitsOf(sv.case));
           if (u < 0) return 'no_space';
           sv.loc = { t: 'rack', rack: rack.id, u };
+          sv.at ??= s.time;
           pl.hold = null;
         } else if (h.k === 'item' && partOf(s.items[h.id]?.part, 'switch')) {
           const u = this.fitUnit(rack.id, Math.floor(cmd.u), 1);
           if (u < 0) return 'no_space';
           const id = this.nid('w');
-          s.switches[id] = { id, model: s.items[h.id].part!, rack: rack.id, u, hasPw: false, up: false };
+          s.switches[id] = { id, model: s.items[h.id].part!, rack: rack.id, u, hasPw: false, up: false, at: s.time };
           delete s.items[h.id];
           pl.hold = null;
         } else return 'need_device';
@@ -1152,7 +1153,7 @@ export class Sim {
         if (def.water && !this.has('robots')) return 'need_research';
         if (def.price > s.money) return 'no_money';
         this.spend(def.price, 'buy');
-        room.owned = true; room.temp = C.T_AMBIENT;
+        room.owned = true; room.temp = C.T_AMBIENT; room.since = s.time;
         if (def.campus) room.cool = Math.max(room.cool, C.CAMPUS_COOL);
         if (def.id === 'hall') this.ach('the-hall');
         // The second data center comes with a first fiber line to the headquarters.
@@ -1174,7 +1175,7 @@ export class Sim {
         this.spend(C.RACK_PRICE, 'buy');
         // In the AI campus every rack comes with the largest power strip and liquid cooling.
         const top = def.campus;
-        s.racks[id] = { id, room: def.id, slot, pdu: top ? PDU_LEVELS.length - 1 : 0, liq: top ? LIQUID_LEVELS.length - 1 : 0, trip: false, ov: 0, load: 0 };
+        s.racks[id] = { id, room: def.id, slot, at: s.time, pdu: top ? PDU_LEVELS.length - 1 : 0, liq: top ? LIQUID_LEVELS.length - 1 : 0, trip: false, ov: 0, load: 0 };
         this.sfx('cash');
         return;
       }
