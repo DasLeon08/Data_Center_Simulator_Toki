@@ -120,6 +120,16 @@ export const CHALLENGES: Challenge[] = [
   { id: 'backup50', need: 50, reward: 700000 },
   { id: 'weather50', need: 50, reward: 800000 },
   { id: 'gpu300', need: 300, reward: 1100000 },
+  { id: 'stories55', need: 55, reward: 2600000 },
+  { id: 'chapters210', need: 210, reward: 1800000 },
+  { id: 'decided300', need: 300, reward: 1300000 },
+  { id: 'rush250', need: 250, reward: 1800000 },
+  { id: 'games100', need: 100, reward: 900000 },
+  { id: 'mail150', need: 150, reward: 700000 },
+  { id: 'web150', need: 150, reward: 700000 },
+  { id: 'goodrev3000', need: 3000, reward: 2500000 },
+  { id: 'jobs300', need: 300, reward: 1600000 },
+  { id: 'tenders75', need: 75, reward: 1300000 },
 ];
 
 /** The series a challenge belongs to: its id without the number at the end (stories3, stories8 … stories50 are one). */
@@ -283,6 +293,16 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
     case 'db60': cur = serving.filter((c) => c.req.svc === 'db').length; break;
     case 'backup50': cur = serving.filter((c) => c.req.svc === 'backup').length; break;
     case 'weather50': cur = weatherDone(s); break;
+    case 'stories55': cur = s.stats.stories ?? 0; break;
+    case 'chapters210': cur = s.stats.chapters ?? 0; break;
+    case 'decided300': cur = s.stats.decided ?? 0; break;
+    case 'rush250': cur = s.stats.rushes ?? 0; break;
+    case 'games100': cur = serving.filter((c) => c.req.svc === 'game').length; break;
+    case 'mail150': cur = serving.filter((c) => c.req.svc === 'mail').length; break;
+    case 'web150': cur = serving.filter((c) => c.req.svc === 'web').length; break;
+    case 'goodrev3000': cur = s.stats.goodRev ?? 0; break;
+    case 'jobs300': cur = s.stats.jobs ?? 0; break;
+    case 'tenders75': cur = s.stats.tenders ?? 0; break;
     case 'gpu300': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).gpus : 0), 0); break;
   }
   return { cur: Math.max(0, Math.min(cur, ch.need)), need: ch.need, done: cur >= ch.need };

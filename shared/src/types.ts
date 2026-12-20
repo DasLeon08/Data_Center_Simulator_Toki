@@ -246,7 +246,8 @@ export interface CustEvent {
     | 'summersale' | 'photo' | 'league' | 'exams'
     | 'valentine' | 'pollen' | 'bookfair' | 'podcast' | 'census' | 'cartoon'
     | 'dividend' | 'ransomalert' | 'jobfair' | 'harvest' | 'deadline' | 'cupfinal'
-    | 'yearbackup' | 'shopping' | 'filmarchive' | 'protein' | 'vote' | 'regatta';
+    | 'yearbackup' | 'shopping' | 'filmarchive' | 'protein' | 'vote' | 'regatta'
+    | 'mortgage' | 'migration' | 'aihack' | 'inventory' | 'drone' | 'retro';
   svc: CustSvc;
   at: number;
   until: number;

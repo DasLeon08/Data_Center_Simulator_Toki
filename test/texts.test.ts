@@ -26,6 +26,18 @@ describe('texts match the rules', () => {
     }
   });
 
+  it('no two challenges, badges, scenarios, megaprojects, rushes or cards share a title (9.2)', () => {
+    for (const lang of ['de', 'en']) for (const pre of ['ch', 'bd', 'sc.name', 'mega.n', 'rush', 'dec.t']) {
+      const seen = new Map<string, string>();
+      for (const [k, v] of Object.entries(L[lang])) {
+        const m = k.startsWith(pre + '.') ? k.slice(pre.length + 1) : null;
+        if (!m || m.includes('.')) continue;
+        expect(seen.get(v), `${lang} ${k} «${v}» is also ${pre}.${seen.get(v)}`).toBeUndefined();
+        seen.set(v, m);
+      }
+    }
+  });
+
   it('texts corrected in the full check (8.4) stay correct', () => {
     expect(de['chd.mega8']).not.toMatch(/alle/i);
     expect(en['chd.mega8']).not.toMatch(/\ball\b/i);

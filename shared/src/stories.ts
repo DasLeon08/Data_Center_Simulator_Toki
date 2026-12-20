@@ -57,6 +57,11 @@ export const STORIES: StoryDef[] = [
   { id: 'gemuese', cust: 'Gemüsebau Grünfeld', stage: 9, bonus: 45000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 3 }, { svc: 'weather', tier: 3 }, { svc: 'weather', tier: 4 }] },
   { id: 'loewenstein', cust: 'Privatbank Löwenstein', stage: 13, bonus: 110000, chapters: [{ svc: 'web', tier: 3 }, { svc: 'bank', tier: 4, sla: 0.999 }, { svc: 'backup', tier: 4 }, { svc: 'bank', tier: 5, sla: 0.9999 }] },
   { id: 'gletscher', cust: 'Klimaforschung Gletscherblick', stage: 14, bonus: 130000, chapters: [{ svc: 'storage', tier: 4 }, { svc: 'weather', tier: 5 }, { svc: 'gpu', tier: 4 }, { svc: 'weather', tier: 5, sla: 0.999 }] },
+  { id: 'zirkus', cust: 'Zirkus Sternenzelt', stage: 4, bonus: 10000, chapters: [{ svc: 'web', tier: 1 }, { svc: 'stream', tier: 2 }, { svc: 'mail', tier: 1 }, { svc: 'stream', tier: 3 }] },
+  { id: 'apotheke', cust: 'Apotheke Kräutergarten', stage: 6, bonus: 20000, chapters: [{ svc: 'web', tier: 2 }, { svc: 'db', tier: 2, sla: 0.995 }, { svc: 'mail', tier: 2 }, { svc: 'db', tier: 3, sla: 0.999 }] },
+  { id: 'flugplatz', cust: 'Flugplatz Talwiesen', stage: 11, bonus: 75000, chapters: [{ svc: 'web', tier: 3 }, { svc: 'db', tier: 4, sla: 0.999 }, { svc: 'weather', tier: 4 }, { svc: 'stream', tier: 4 }] },
+  { id: 'merkur', cust: 'Handelsplatz Merkur', stage: 15, bonus: 150000, chapters: [{ svc: 'bank', tier: 4 }, { svc: 'db', tier: 5, sla: 0.999 }, { svc: 'backup', tier: 5 }, { svc: 'bank', tier: 5, sla: 0.9999 }] },
+  { id: 'quantenfeld', cust: 'Teilchenlabor Quantenfeld', stage: 16, bonus: 180000, chapters: [{ svc: 'storage', tier: 5 }, { svc: 'gpu', tier: 4 }, { svc: 'db', tier: 5 }, { svc: 'gpu', tier: 5, sla: 0.999 }] },
   { id: 'netz', cust: 'Netzbetreiber Alpstrom', stage: 11, bonus: 72000, chapters: [{ svc: 'db', tier: 4, sla: 0.999 }, { svc: 'weather', tier: 4 }, { svc: 'storage', tier: 5 }, { svc: 'db', tier: 5, sla: 0.9999 }] },
 ];
 export const STORY_BY_ID: Record<string, StoryDef> = Object.fromEntries(STORIES.map((x) => [x.id, x]));

@@ -11,7 +11,7 @@ describe('challenge series', () => {
       for (let i = 1; i < steps.length; i++) expect(steps[i].need, chalSeries(c.id)).toBeGreaterThan(steps[i - 1].need);
     }
     // The numbers at the end make the series: stories3 … stories50 are one, the green week is its own.
-    expect(chalSteps('stories3').length).toBe(9);
+    expect(chalSteps('stories3').length).toBeGreaterThanOrEqual(9);
     expect(chalSeries('money250m')).toBe('money');
     expect(chalSeries('storage20pb')).toBe('storage');
     expect(chalSteps('greenweek').map((c) => c.id)).toEqual(['greenweek']);

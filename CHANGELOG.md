@@ -3,11 +3,14 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 32, Koop-Protokoll 61. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 32, Koop-Protokoll 62. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 9
 
+- **9.2:** 55 Kunden-Geschichten (zwei erstmals für die Stufen 15 und 16), 78 Entscheidungskarten, 63
+  Anstürme, 120 Herausforderungen, 112 Abzeichen; doppelte Titel (zehn Herausforderungen, zwei Abzeichen, eine
+  Karte) sind umbenannt, ein Test verhindert neue. Koop-Protokoll 62.
 - **9.1:** 44 Szenarien (neu: Mittelstand, Rekordtag, Langzeitkunden), 22 Megaprojekte (neu:
   Innovationszentrum und KI-Rechenpark, beide auf der Karte), 29 Arten Tagesaufträge (neu: mehr
   Arbeitsspeicher, mehr Festplatten), 106 Abzeichen, mehr Kundennamen; Fehlerfrei verlangt 13 statt 14 Kunden.
