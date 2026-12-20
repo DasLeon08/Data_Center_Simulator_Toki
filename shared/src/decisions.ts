@@ -14,7 +14,8 @@ export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 
   | 'switches' | 'teamparty' | 'greenaudit' | 'newsletter' | 'maintnight' | 'donatehw'
   | 'mbs' | 'coffee' | 'innovation' | 'solarclean' | 'sublet' | 'lecture'
   | 'run' | 'pizza' | 'exclusive' | 'coop' | 'rainwater' | 'repaircafe'
-  | 'poolheat' | 'betatest' | 'trainee' | 'opendata' | 'backcourse' | 'recycling';
+  | 'poolheat' | 'betatest' | 'trainee' | 'opendata' | 'backcourse' | 'recycling'
+  | 'peakdeal' | 'spareswap' | 'streamshow' | 'consulting' | 'fantest' | 'scholarship';
 
 export interface DecisionDef {
   id: DecisionKind;
@@ -163,6 +164,14 @@ export const DECISIONS: DecisionDef[] = [
   { id: 'opendata', cost: 0, min: 0, ok: (s) => s.rep < 95 && serving(s) >= 5 },
   { id: 'backcourse', cost: 1, min: 300, ok: (s) => Object.keys(s.servers).length >= 6 },
   { id: 'recycling', cost: 0, min: 0, ok: (s) => s.rep < 95 && Object.keys(s.servers).length >= 8 },
+  // A peak-load deal: better pay for a few hours, but the power for it costs more.
+  { id: 'peakdeal', cost: 0, min: 0, ok: (s) => serving(s) >= 5 && s.power.hq.load > 300 },
+  { id: 'spareswap', cost: 0, min: 0, ok: (s) => !!commonSpare(s) && Object.keys(s.servers).length >= 6 },
+  { id: 'streamshow', cost: 1, min: 300, ok: (s) => s.rep < 95 && serving(s) >= 5 },
+  { id: 'consulting', cost: 0, min: 0, ok: (s) => s.rate >= 100 && !!s.research.cur && s.research.cur.left > 120 },
+  // Fans tested at night: cheaper power, but the neighbours hear it.
+  { id: 'fantest', cost: 0, min: 0, ok: (s) => s.power.hq.load > 300 && s.rep >= 20 },
+  { id: 'scholarship', cost: 1.5, min: 400, ok: (s) => s.rep < 95 && !!s.research.cur && s.research.cur.left > 240 },
 ];
 export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 
@@ -198,6 +207,9 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   } else if (k === 'gpus' || k === 'disks' || k === 'nics' || k === 'cases' || k === 'psus' || k === 'switches' || k === 'mbs') {
     const p = (k === 'gpus' ? commonGpu(s) : k === 'nics' ? commonNic(s) : k === 'cases' ? commonCase(s) : k === 'psus' ? commonPsu(s) : k === 'switches' ? commonSwitch(s) : k === 'mbs' ? commonMb(s) : commonDisk(s))!, n = k === 'gpus' ? GPU_N : k === 'nics' ? NIC_N : k === 'cases' ? CASE_N : k === 'psus' ? PSU_N : k === 'switches' ? SWITCH_N : k === 'mbs' ? MB_N : DISK_N;
     d0.part = p; d0.n = n; d0.cost = round(PARTS[p].price * n * PARTS_OFF);
+  } else if (k === 'spareswap') {
+    // A neighbour swaps two of the spare parts used most here.
+    d0.part = commonSpare(s)!; d0.n = SWAP_N;
   } else if (k === 'betatest') {
     // A maker sends one card of the kind most used here, to try out.
     d0.part = commonGpu(s)!; d0.n = BETA_N;
@@ -218,6 +230,7 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   else if (k === 'sublet') d0.gain = round(Math.max(600, s.rate * 2));
   else if (k === 'poolheat') d0.gain = round(Math.max(400, s.rate * 1.5));
   else if (k === 'recycling') d0.gain = round(Math.max(300, s.rate));
+  else if (k === 'consulting') d0.gain = round(Math.max(800, s.rate * 3));
   return d0;
 }
 
@@ -297,3 +310,9 @@ export const TRAINEE_REP = 2, TRAINEE_JOBS = 0.95, TRAINEE_RES = 1.05, TRAINEE_T
 export const OPENDATA_REP = 2, OPENDATA_PAY = 0.98, OPENDATA_TIME = C.DAY;
 export const BACK_JOBS = 1.04, BACK_TIME = 3 * C.DAY;
 export const RECYCLE_REP = 1;
+export const PEAK_PAY = 1.08, PEAK_KWH = 1.1, PEAK_TIME = 360;
+export const SWAP_N = 2, SWAP_JOBS = 0.95, SWAP_TIME = 180;
+export const SHOW_REP = 2, SHOW_PAY = 1.02, SHOW_TIME = C.DAY, SHOW_JOBS = 0.9, SHOW_JOBS_TIME = 180;
+export const CONSULT_JOBS = 0.9, CONSULT_RES = 0.95, CONSULT_TIME = C.DAY;
+export const FANTEST_KWH = 0.9, FANTEST_TIME = 720, FANTEST_REP = 1;
+export const SCHOLAR_REP = 3, SCHOLAR_RES = 1.05, SCHOLAR_TIME = 2 * C.DAY;

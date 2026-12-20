@@ -472,6 +472,7 @@ export class Game {
         if (ev.key === 't.decYes' && ev.p?.k === 'coffee') earn(this.ui, 'coffee', this.session?.state);
         if (ev.key === 't.decYes' && ev.p?.k === 'pizza') earn(this.ui, 'pizza', this.session?.state);
         if (ev.key === 't.decYes' && ev.p?.k === 'trainee') earn(this.ui, 'trainee', this.session?.state);
+        if (ev.key === 't.decYes' && ev.p?.k === 'streamshow') earn(this.ui, 'streamshow', this.session?.state);
         // A press tour: the visitors come at once.
         if (ev.key === 't.decYes' && (ev.p?.k === 'press' || ev.p?.k === 'tour' || ev.p?.k === 'openday') && this.session) this.gfx.view.life.visit(this.session.state);
         break;

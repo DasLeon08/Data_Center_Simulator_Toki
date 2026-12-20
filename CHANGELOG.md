@@ -3,11 +3,13 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 32, Koop-Protokoll 63. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 32, Koop-Protokoll 64. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 9
 
+- **9.4:** 60 Kunden-Geschichten, 84 Entscheidungskarten, 69 Anstürme, 130 Herausforderungen, 122 Abzeichen;
+  «55 Geschichten» sagt nicht mehr «Alle». Koop-Protokoll 64.
 - **9.3.1:** Neue Bilder für die Toki-Seite: Titelbild, Banner und vier Screenshots vom heutigen Spiel; der
   vierte zeigt jetzt die Karte mit allen Standorten und Megaprojekten statt der eigenen KI.
 - **9.3:** 46 Szenarien (neu: Fünf-Sterne-Haus, Dicht gepackt), 24 Megaprojekte (neu: Umspannwerk mit

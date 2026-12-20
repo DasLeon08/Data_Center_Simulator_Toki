@@ -6,11 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "9.3",
-  "update_title": "Neue Bilder",
+  "version": "9.4",
+  "update_title": "Mehr Geschichten, Karten und Anstürme",
   "notes": [
-    "Neue Bilder vom heutigen Spiel für die Toki-Seite.",
-    "Der vierte Screenshot zeigt die Karte mit allen Standorten und Megaprojekten."
+    "Fünf neue Kunden-Geschichten, vom Kammerorchester bis zum Spielestudio.",
+    "Sechs Entscheidungskarten und sechs Anstürme, darunter ein Föhnsturm.",
+    "Zehn Herausforderungen und sechs Abzeichen."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

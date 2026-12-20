@@ -16,12 +16,12 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | --- | --- |
 | Hardware | 86 Teile (Gehäuse, Boards, x86- und ARM-Prozessoren, RAM, Disks, Netzteile, Netzkarten, Grafikkarten, Switches), RAID, Betriebssysteme, Selbsttest, Baupläne |
 | Betrieb | Strom und USV, Raum- und Flüssigkühlung, Netzwerk mit Switches und Uplink, Störungen mit Vorwarnung, Wartungsroboter, automatischer Ersatzteil-Nachschub |
-| Kunden | 10 Dienste mit SLA (Web, Datenbank, Speicher, Backup, Spiele, Mail, Streaming, GPU, Bank, Wetter), Bewertungen, 55 Kunden-Geschichten, 63 Anstürme, Ausschreibungen, Tagesaufträge, Spotmarkt |
+| Kunden | 10 Dienste mit SLA (Web, Datenbank, Speicher, Backup, Spiele, Mail, Streaming, GPU, Bank, Wetter), Bewertungen, 60 Kunden-Geschichten, 69 Anstürme, Ausschreibungen, Tagesaufträge, Spotmarkt |
 | Standorte | 13 Standorte mit eigenem Klima und Glasfaser, KI-Campus, Unterwasser-Rechenzentrum, Karte mit Schnellreise |
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
-| Spätspiel | Büro mit Team, 24 Megaprojekte, Konkurrent mit Übernahme, Rechenzentrums-Preis, 78 Entscheidungskarten |
-| Belohnungen | 30 Toki-Erfolge, 120 Herausforderungen, 116 Abzeichen, drei Bestenlisten |
+| Spätspiel | Büro mit Team, 24 Megaprojekte, Konkurrent mit Übernahme, Rechenzentrums-Preis, 84 Entscheidungskarten |
+| Belohnungen | 30 Toki-Erfolge, 130 Herausforderungen, 122 Abzeichen, drei Bestenlisten |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 
 Neues kommt nach und nach: Die Karriere schaltet es Stufe für Stufe frei, der Endlos-Modus nach der Grösse des

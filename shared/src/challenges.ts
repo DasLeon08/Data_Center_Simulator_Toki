@@ -130,6 +130,16 @@ export const CHALLENGES: Challenge[] = [
   { id: 'goodrev3000', need: 3000, reward: 2500000 },
   { id: 'jobs300', need: 300, reward: 1600000 },
   { id: 'tenders75', need: 75, reward: 1300000 },
+  { id: 'stories60', need: 60, reward: 3000000 },
+  { id: 'chapters230', need: 230, reward: 2100000 },
+  { id: 'decided350', need: 350, reward: 1500000 },
+  { id: 'rush300', need: 300, reward: 2100000 },
+  { id: 'streams80', need: 80, reward: 1200000 },
+  { id: 'db80', need: 80, reward: 1200000 },
+  { id: 'backup75', need: 75, reward: 1000000 },
+  { id: 'weather75', need: 75, reward: 1100000 },
+  { id: 'gpu400', need: 400, reward: 1500000 },
+  { id: 'quantum300', need: 300, reward: 2800000 },
 ];
 
 /** The series a challenge belongs to: its id without the number at the end (stories3, stories8 … stories50 are one). */
@@ -293,6 +303,16 @@ export function chalProgress(s: SimState, ch: Challenge): { cur: number; need: n
     case 'db60': cur = serving.filter((c) => c.req.svc === 'db').length; break;
     case 'backup50': cur = serving.filter((c) => c.req.svc === 'backup').length; break;
     case 'weather50': cur = weatherDone(s); break;
+    case 'stories60': cur = s.stats.stories ?? 0; break;
+    case 'chapters230': cur = s.stats.chapters ?? 0; break;
+    case 'decided350': cur = s.stats.decided ?? 0; break;
+    case 'rush300': cur = s.stats.rushes ?? 0; break;
+    case 'streams80': cur = serving.filter((c) => c.req.svc === 'stream').length; break;
+    case 'db80': cur = serving.filter((c) => c.req.svc === 'db').length; break;
+    case 'backup75': cur = serving.filter((c) => c.req.svc === 'backup').length; break;
+    case 'weather75': cur = weatherDone(s); break;
+    case 'gpu400': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).gpus : 0), 0); break;
+    case 'quantum300': cur = s.stats.qjobs ?? 0; break;
     case 'stories55': cur = s.stats.stories ?? 0; break;
     case 'chapters210': cur = s.stats.chapters ?? 0; break;
     case 'decided300': cur = s.stats.decided ?? 0; break;
