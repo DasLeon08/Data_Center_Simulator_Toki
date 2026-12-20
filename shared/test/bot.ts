@@ -4,21 +4,22 @@
 import {
   C, COOL_LEVELS, SCENARIO_BY_ID, FIX, PARTS, PDU_LEVELS, RACK, RESEARCH, ROOM, ROOMS, STAGES, LAST_STAGE, UPLINK_LEVELS, UPS_LEVELS,
   AI_MAX, BATTERY_LEVELS, HYDRO_LEVELS, SOLAR_LEVELS, WIND_LEVELS, aiVersion, fiberDev, roomUnlocked, siteOwned,
-  goalProgress, maxLoan, osSupports, partOf, postCheck, rackDef, referenceBuild, specs, unitsOf, unmet,
+  goalProgress, maxLoan, osSupports, partOf, postCheck, rackDef, referenceBuild, specs, unitsOf, unmet, unmetShared,
   type Cmd, type Contract, type RefBuild, type Server, type Sim, type SimState,
 } from '../src/index';
 
 /** The bot plays the headquarters only: the second site is optional and would change the measured pacing. */
 const HQ_ROOMS = ROOMS.filter((d) => d.site === 'hq');
 
-interface Plan { contract: string; build: RefBuild; server: string | null; ordered: boolean }
+interface Plan { contract: string; build: RefBuild; server: string | null; ordered: boolean; shared?: boolean }
 
 /**
  * Extra skills, off by default so the measured career pacing stays comparable; the scenario runs switch them on.
  * `gpus`: takes GPU cloud offers. `green`: buys solar, batteries and power plants. `sites`: runs servers at this many
- * sites (headquarters included). `ai`: trains the own AI up to `aiVer` and then serves its users.
+ * sites (headquarters included). `ai`: trains the own AI up to `aiVer` and then serves its users. `share`: puts several
+ * mail customers on one mail server, as a player would (a mail customer pays for a quarter of a machine).
  */
-export interface BotOpts { gpus?: boolean; green?: boolean; sites?: number; ai?: boolean; aiVer?: number }
+export interface BotOpts { gpus?: boolean; green?: boolean; sites?: number; ai?: boolean; aiVer?: number; share?: boolean }
 
 /** A server the bot builds for itself (no contract): for a far site or for the own AI. */
 interface OwnBuild { why: 'site' | 'ai'; site: string; build: RefBuild; server: string | null; ordered: boolean }
@@ -215,6 +216,8 @@ export class Bot {
       if (c.server) { this.plans.delete(c.id); continue; }
       let plan = this.plans.get(c.id);
       if (!plan) {
+        const mate = this.shareable(c.req);
+        if (mate) { plan = { contract: c.id, build: null as never, server: mate.id, ordered: true, shared: true }; this.plans.set(c.id, plan); this.advance(plan, c); continue; }
         // A server whose contract ended can take the new one.
         const idle = Object.values(s.servers).find((v) => v.loc.t === 'rack' && !v.contracts.length && v.pw === 'on' && !v.job && ![...this.plans.values()].some((p) => p.server === v.id) && this.fits(v, c.req));
         if (idle) { plan = { contract: c.id, build: null as never, server: idle.id, ordered: true }; this.plans.set(c.id, plan); }
@@ -272,7 +275,20 @@ export class Bot {
     if (!sv.raid) { this.cmd({ c: 'setRaid', server: sv.id, level: plan.build?.raid ?? 'raid1' }); return; }
     if (!sv.os) { this.cmd({ c: 'installOs', server: sv.id, os: c.req.os ?? 'linux' }); return; }
     if (sv.svc !== c.req.svc) { this.cmd({ c: 'installSvc', server: sv.id, svc: c.req.svc }); return; }
-    if (this.cmd({ c: 'assign', contract: c.id, server: sv.id })) this.plans.delete(c.id);
+    // A shared server that has no room left after all: plan anew.
+    if (this.cmd({ c: 'assign', contract: c.id, server: sv.id }) || plan.shared) this.plans.delete(c.id);
+  }
+
+  /** A running mail server with room for one more mailbox customer (with the `share` skill). */
+  private shareable(req: Contract['req']): Server | undefined {
+    const s = this.s;
+    if (!this.opts.share || req.svc !== 'mail') return undefined;
+    const planned = [...this.plans.values()];
+    return Object.values(s.servers).find((v) => {
+      if (v.loc.t !== 'rack' || v.pw !== 'on' || v.job || v.svc !== 'mail' || !v.contracts.length) return false;
+      const others = [...v.contracts.map((k) => s.contracts[k]?.req), ...planned.filter((p) => p.server === v.id).map((p) => s.contracts[p.contract]?.req)].filter(Boolean) as Contract['req'][];
+      return unmetShared(v, req, others).length === 0;
+    });
   }
 
   // ------------------------------------------------------------------ space, power and network
@@ -432,14 +448,19 @@ export class Bot {
     const s = this.s;
     const waiting = Object.values(s.contracts).filter((c) => !c.server).length;
     if (waiting >= this.pipeline) return;
-    const idle = (o: SimState['offers'][string]) => Object.values(s.servers).some((v) => v.loc.t === 'rack' && !v.contracts.length && v.pw === 'on' && ![...this.plans.values()].some((p) => p.server === v.id) && this.fits(v, o.req));
+    const idle = (o: SimState['offers'][string]) => !!this.shareable(o.req) || Object.values(s.servers).some((v) => v.loc.t === 'rack' && !v.contracts.length && v.pw === 'on' && ![...this.plans.values()].some((p) => p.server === v.id) && this.fits(v, o.req));
     // Without the GPU skill the bot leaves GPU cloud offers to human players.
     const offers = Object.values(s.offers).filter((o) => this.opts.gpus || !o.req.gpus).map((o) => ({ o, b: this.buildFor(o.req) })).filter((x) => x.b && x.o.exp > s.time + 30 && (idle(x.o) || this.findPlace(unitsOf(x.b.case), x.b.nic, this.watts(x.b), x.o.traffic, true)));
     // What pays best for its price comes first, unless the stage asks for something specific.
     const goals = s.mode === 'career' && s.stage <= LAST_STAGE ? STAGES[s.stage - 1].goals.filter((g) => !goalProgress(s, g).done).map((g) => g.k) : [];
     // A scenario with a service of its own: those customers first.
+    // With two (a scenario that asks for both at once), the one with fewer customers so far a little more.
     const focus = s.scenario ? SCENARIO_BY_ID[s.scenario.id]?.focus : undefined;
-    const want = (o: SimState['offers'][string]) => (goals.includes('tb') ? (o.req.tb ?? 0) / 20 : 0) + (goals.includes('sla') && o.sla >= 0.999 ? 5 : 0) + (focus && o.req.svc === focus ? 5 : 0);
+    const fs: string[] = focus == null ? [] : Array.isArray(focus) ? focus : [focus];
+    const have = (svc: string) => Object.values(s.contracts).filter((c) => c.req.svc === svc).length;
+    const fewest = fs.length > 1 ? Math.min(...fs.map(have)) : 0;
+    const svcWant = (svc: string) => (fs.includes(svc) ? 5 + (fs.length > 1 && have(svc) <= fewest ? 2 : 0) : 0);
+    const want = (o: SimState['offers'][string]) => (goals.includes('tb') ? (o.req.tb ?? 0) / 20 : 0) + (goals.includes('sla') && o.sla >= 0.999 ? 5 : 0) + svcWant(o.req.svc);
     offers.sort((a, b) => want(b.o) + b.o.pay / b.b!.price - (want(a.o) + a.o.pay / a.b!.price));
     const best = offers[0];
     if (!best) return;

@@ -3,7 +3,8 @@ import { RESEARCH, servedTb, stageOf } from './career';
 import { calmOpen } from './calm';
 import { specs } from './build';
 import { C, COOL_LEVELS, PDU_LEVELS, UPLINK_LEVELS, UPS_LEVELS, aiVersion } from './catalog';
-import { ROOM } from './world';
+import { ROOM, rackId } from './world';
+import { slotFree } from './quantum';
 import { rnd } from './gen';
 import type { Daily, DailyKind, DailyTask, SimState } from './types';
 
@@ -32,6 +33,10 @@ function cheapestDeco(s: SimState): number | null {
   }
   return best;
 }
+/** The services served right now. */
+const svcMix = (s: SimState) => new Set(Object.values(s.contracts).filter((c) => c.up).map((c) => c.req.svc));
+/** True when an owned room has a free place for a rack (racks cost the same everywhere). */
+const rackPlace = (s: SimState) => Object.values(s.rooms).some((r) => r.owned && ROOM[r.id]?.slots.some((_, i) => slotFree(s, rackId(r.id, i))));
 /** GB of RAM and disks in running servers. */
 const ramOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).ram : 0), 0);
 const disksOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? v.disks.length : 0), 0);
@@ -78,6 +83,7 @@ function counter(s: SimState, k: DailyKind): number {
     case 'upgrade': return s.stats.upgrades ?? 0;
     case 'rep': return Math.floor(s.rep);
     case 'deco': return decoCount(s);
+    case 'rack': return Object.keys(s.racks).length;
     default: return 0;
   }
 }
@@ -103,6 +109,7 @@ export function dailyProgress(s: SimState, d: Daily, task: DailyTask): { cur: nu
     case 'disks': cur = disksOn(s); break;
     case 'mid': cur = midUp(s); break;
     case 'stock': cur = stock(s); break;
+    case 'mix': cur = svcMix(s).size; break;
     // Reputation gained since the morning.
     case 'rep': cur = Math.floor(s.rep) - task.base; break;
     case 'spot': cur = Math.floor(counter(s, 'spot') - task.base); break;
@@ -185,6 +192,10 @@ export function makeDaily(s: SimState, day: number): Daily {
   if (on >= 4 && s.money > 3000) pool.push(['stock', stock(s) + 3]);
   const deco = cheapestDeco(s);
   if (deco != null && deco <= s.money / 3) pool.push(['deco', 1]);
+  // One more service at the same time (when an offer brings a new one); a new rack, when a room has room for it.
+  const mix = svcMix(s);
+  if (mix.size >= 2 && Object.values(s.offers).some((o) => !mix.has(o.req.svc))) pool.push(['mix', mix.size + 1]);
+  if (Object.keys(s.racks).length >= 2 && s.money > C.RACK_PRICE * 3 && rackPlace(s)) pool.push(['rack', 1]);
   const step = cheapestUpgrade(s);
   if (step != null && step <= s.money / 3) pool.push(['upgrade', 1]);
   const tasks: DailyTask[] = [];

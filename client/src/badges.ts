@@ -1,6 +1,6 @@
 // Badges: achievements of the game itself, kept on this device across all games (Toki allows 30 achievements of
 // its own, and the game has them all). They are earned in normal games and scenarios, not in the sandbox or tutorial.
-import { C, MEGAS, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, partOf, rackDef, siteOf, specs, unitsOf, type SimState } from '@dcs/shared';
+import { C, MEGAS, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, UPLINK_LEVELS, partOf, rackDef, siteOf, specs, unitsOf, type SimState } from '@dcs/shared';
 import { audio } from './audio';
 import { btn, h } from './dom';
 import { t } from './i18n';
@@ -34,6 +34,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'substation', icon: '🔌' }, { id: 'datahub', icon: '🛰️' }, { id: 'racks20', icon: '🧱' }, { id: 'tier5', icon: '💎' },
   { id: 'foehn', icon: '🌬️' }, { id: 'bonus13', icon: '🎁' }, { id: 'stories55', icon: '🧾' }, { id: 'streamshow', icon: '🎥' }, { id: 'mail60', icon: '📬' }, { id: 'web60', icon: '🖧' },
   { id: 'riverwater', icon: '🚰' }, { id: 'expocenter', icon: '🎪' }, { id: 'deco10', icon: '🪴' }, { id: 'flash50', icon: '⚡' },
+  { id: 'hospital', icon: '🏥' }, { id: 'biogas', icon: '🐄' }, { id: 'switches10', icon: '🔀' }, { id: 'uplinkmax', icon: '🚄' },
   { id: 'skiopening', icon: '⛷️' }, { id: 'chessolymp', icon: '♟️' }, { id: 'stories60', icon: '📰' }, { id: 'researchprize', icon: '🔬' }, { id: 'games50', icon: '👾' }, { id: 'backup40', icon: '🧯' },
 ];
 const KEY = 'dcs.badges';
@@ -135,6 +136,10 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if ((s.mega?.datahub?.stage ?? 0) >= 3) earn(ui, 'datahub', s);
   if ((s.mega?.riverwater?.stage ?? 0) >= 3) earn(ui, 'riverwater', s);
   if ((s.mega?.expocenter?.stage ?? 0) >= 3) earn(ui, 'expocenter', s);
+  if ((s.mega?.hospital?.stage ?? 0) >= 3) earn(ui, 'hospital', s);
+  if ((s.mega?.biogas?.stage ?? 0) >= 3) earn(ui, 'biogas', s);
+  if (Object.values(s.switches).filter((w) => w.up).length >= 10) earn(ui, 'switches10', s);
+  if (s.infra.uplink >= UPLINK_LEVELS.length - 1) earn(ui, 'uplinkmax', s);
   if (Object.values(s.company?.deco ?? {}).reduce((a, l) => a + l.length, 0) >= 10) earn(ui, 'deco10', s);
   if (Object.keys(s.racks).length >= 20) earn(ui, 'racks20', s);
   if (up.some((c) => (c.tier ?? 1) >= 5)) earn(ui, 'tier5', s);

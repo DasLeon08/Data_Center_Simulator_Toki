@@ -16,8 +16,8 @@ export interface ScenarioDef {
   /** Start in this season (0 spring … 3 winter). */
   season?: number;
   need: number;
-  /** The service of the scenario: this share of the offers asks for it (the rest as usual). */
-  focus?: CustSvc;
+  /** The service of the scenario: this share of the offers asks for it (the rest as usual). With two, each gets half the share. */
+  focus?: CustSvc | [CustSvc, CustSvc];
 }
 export const FOCUS_SHARE = 0.45;
 
@@ -107,6 +107,10 @@ export const SCENARIOS: ScenarioDef[] = [
   { id: 'tier4', capital: 250000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'raid5', 'platform2', 'dual', 'ssd'], need: 3 },
   // Flash storage: SSDs and NVMe drives in running servers.
   { id: 'flash', capital: 150000, diff: 1, days: 6, research: ['ssd', 'nvme', 'cpu12', 'ram32', 'raid5'], need: 32, focus: 'db' },
+  // Small businesses: websites and mailboxes side by side, from little money.
+  { id: 'smallbiz', capital: 70000, diff: 1, days: 5, research: ['raid5', 'cpu12'], need: 6, focus: ['web', 'mail'] },
+  // Data vault: databases and backups side by side.
+  { id: 'datasafe', capital: 130000, diff: 1, days: 5, research: ['raid5', 'ssd', 'cpu12', 'ram32', 'hddBig'], need: 5, focus: ['db', 'backup'] },
   // Five-star house: reviews with five stars (a contract fulfilled without a slip).
   { id: 'fivestar', capital: 120000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'raid5', 'monitor'], need: 8 },
   // Densely packed: racks with many running servers each, which asks for power strips and cooling.
@@ -177,6 +181,8 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     case 'deliver': cur = s.stats.done ?? 0; break;
     case 'tier4': cur = serving.filter((c) => (c.tier ?? 1) >= 4).length; break;
     case 'flash': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? v.disks.filter((d) => FLASH.has(partOf(d.p, 'disk')?.dtype ?? '')).length : 0), 0); break;
+    case 'smallbiz': cur = Math.min(serving.filter((c) => c.req.svc === 'web').length, serving.filter((c) => c.req.svc === 'mail').length); break;
+    case 'datasafe': cur = Math.min(serving.filter((c) => c.req.svc === 'db').length, serving.filter((c) => c.req.svc === 'backup').length); break;
     case 'fivestar': cur = s.stats.fiveRev ?? 0; break;
     case 'dense': {
       const per = new Map<string, number>();

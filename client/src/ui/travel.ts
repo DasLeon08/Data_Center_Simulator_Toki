@@ -228,6 +228,18 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
     R(g, c, x - 6, y - 3, 13, 4); R(g, c, x - 5, y - 4, 11, 1); R(g, '#38bdf8', x - 4, y - 2, 9, 1);
     for (let i = 0; i < st('expocenter'); i++) { R(g, '#6b7280', x - 5 + i * 5, y - 8, 1, 4); R(g, ['#ef4444', '#22c55e', '#3b82f6'][i], x - 4 + i * 5, y - 8, 2, 1); }
   }
+  if (st('hospital') || busy('hospital')) {
+    // A hospital at the northern edge of the city with its own computer wing: a white block with a red cross, one wing more per stage.
+    const x = 84, y = 40, c = busy('hospital') ? '#f59e0b' : '#f5f5f4';
+    R(g, c, x - 4, y - 4, 8, 5); R(g, '#ef4444', x - 1, y - 3, 2, 3); R(g, '#ef4444', x - 2, y - 2, 4, 1);
+    for (let i = 0; i < st('hospital'); i++) { R(g, '#cbd5e1', x + 5, y - 4 + i * 2, 3, 1); R(g, '#38bdf8', x + 6, y - 4 + i * 2, 1, 1); }
+  }
+  if (st('biogas') || busy('biogas')) {
+    // A biogas plant in the farmland east of the mountains: a green dome per stage and a small engine house.
+    const x = 183, y = 92, c = busy('biogas') ? '#f59e0b' : '#84cc16';
+    R(g, '#a8a29e', x - 6, y, 3, 3);
+    for (let i = 0; i < Math.max(1, st('biogas')); i++) { R(g, c, x - 2 + i * 4, y - 1, 3, 4); R(g, '#d9f99d', x - 1 + i * 4, y - 2, 1, 1); }
+  }
   if (st('tower') || busy('tower')) {
     // A radio tower north of the headquarters, taller with every stage, red and white.
     const x = 106, y = 58, hgt = 6 + st('tower') * 3;
