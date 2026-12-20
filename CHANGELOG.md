@@ -3,11 +3,13 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 32, Koop-Protokoll 72. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 32, Koop-Protokoll 73. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 10
 
+- **10.3:** Rollen im Koop: Technik, Logistik, Vertrieb oder Forschung, je mit einem kleinen Vorteil für die
+  eigenen Handgriffe. Gewählt im Team-Reiter, wirksam ab zwei Personen online. Koop-Protokoll 73.
 - **10.2:** Zeitraffer-Rückblick: Wie das Rechenzentrum Tag für Tag gewachsen ist, in rund neun Sekunden, mit
   Tag, Servern, Räumen und Einnahmen. Im Pausenmenü und im Statistik-Reiter. Koop-Protokoll 72.
 - **10.1:** Musik aus Code: ruhige Hintergrundmusik, die beim Spielen entsteht. Die Jahreszeit wählt die

@@ -4,7 +4,7 @@ Alles, was der Auftrag offen liess, steht hier mit einem Satz Begründung, nach 
 steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas geändert, steht der heutige Stand
 dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
-1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung
+1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
@@ -85,6 +85,19 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 - **Bilder in Tokis eigenen Formaten:** Titelbild 4:3 (so schneidet Toki die Spielkarten zu), Banner 2:1 für die Startseite und Screenshots in 16:9 – damit schneidet Toki nichts Wichtiges ab.
 - **Vier Screenshots statt fünf, ohne das Handybild:** Toki zeigt höchstens vier und alle in 16:9, das schmale Handyformat wäre an den Rändern beschnitten worden.
 - **Das Banner liegt in `store/` und nicht im Build:** `toki.json` kennt kein Feld dafür, es wird auf Toki von Hand hochgeladen und soll den Upload nicht unnötig vergrössern.
+
+### Rollen im Koop (10.3)
+
+- **Jede Person kann eine Rolle wählen,** im Team-Reiter des Tablets direkt unter dem Raumcode. Alle sehen bei den Spielern, wer welche Rolle hat. So teilt man sich die Arbeit, ohne viel abzusprechen.
+- **Vier Rollen, jede für das, was man selbst tut:**
+  - Technik: RAID, Betriebssystem, Dienst und Wiederherstellung, die man startet, gehen 25 % schneller.
+  - Logistik: Man geht 15 % schneller, und was man bestellt, kommt 25 % früher.
+  - Vertrieb: Aufträge, die man annimmt, zahlen 5 % mehr.
+  - Forschung: Solange man mitspielt, forscht das ganze Team 10 % schneller (einmal, auch wenn zwei diese Rolle haben).
+- **Anders als das Büro-Team:** Die Angestellten im Büro helfen allen und kosten Lohn. Eine Rolle hilft bei den eigenen Handgriffen, kostet nichts und ist bewusst kleiner. Beides zusammen wirkt.
+- **Nur im Koop:** Rollen zählen, solange mindestens zwei Personen online sind. So bleibt ein Solospiel ausgeglichen, und ein Koop-Spielstand, den man später allein weiterspielt, bekommt keine Gratis-Vorteile. Der Reiter sagt, ob die Rollen gerade wirken.
+- **Standard: keine Rolle.** Niemand muss etwas wählen. Es gibt keine Meldung, die dazu drängt.
+- **Geprüft** mit `shared/test/roles.test.ts` (jede Wirkung, nur mit zwei Personen, Forschung nur einmal) und im Browser auf einem echten Server: Rolle wählen, die andere Person sieht sie, die Bestellung der Logistik-Person kommt früher (29 statt 39 Sekunden), am Handy passt die Auswahl.
 
 ## 2. Bedienung und Aussehen
 

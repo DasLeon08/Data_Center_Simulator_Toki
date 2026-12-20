@@ -6,6 +6,7 @@ import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { applyToday, todayScore } from './today';
+import { ROLES, ROLE_JOB, ROLE_PAY, ROLE_RES, ROLE_SHIP, roleOf, roleOnline } from './roles';
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
 import { MEGA_BY_ID, MEGA_STAGES, megaOpen, megaPay, megaRes, megaStage, megaTrain, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
@@ -222,6 +223,8 @@ export class Sim {
   private has(research: string) {
     return this.s.research.done.includes(research);
   }
+  /** The share of a setup's time when this person starts it: less for a technician in co-op. */
+  private jobFor(pl: Player) { return roleOf(this.s, pl.id) === 'tech' ? ROLE_JOB : 1; }
   private spend(n: number, key: keyof Ledger) {
     this.s.money -= n;
     (this.s.ledger[key] as number) += n;
@@ -653,6 +656,11 @@ export class Sim {
         Q.offers.splice(i, 1);
         return;
       }
+      case 'role': {
+        if (cmd.role !== null && !ROLES.includes(cmd.role)) return 'bad_choice';
+        pl.role = cmd.role;
+        return;
+      }
       case 'hire': {
         const role = STAFF.find((x) => x.id === cmd.role);
         if (!role) return 'bad_choice';
@@ -1001,7 +1009,7 @@ export class Sim {
         if (!info || !info.valid) return 'raid_disks';
         if (sv.disks.some((d) => d.h >= 2)) return 'raid_bad_disk';
         sv.raid = null; sv.lost = false; sv.os = null; sv.svc = null; sv.auto = null;
-        sv.job = { k: 'raid', v: cmd.level, left: C.JOB_RAID, total: C.JOB_RAID };
+        { const t = Math.round(C.JOB_RAID * this.jobFor(pl)); sv.job = { k: 'raid', v: cmd.level, left: t, total: t }; }
         return;
       }
       case 'installOs': {
@@ -1015,7 +1023,7 @@ export class Sim {
         if (os.id === 'windows' && partOf(sv.mb, 'mb')?.socket === 'ARM1') return 'arm_windows';
         if (os.price > s.money) return 'no_money';
         if (os.price) this.spend(os.price, 'buy');
-        const t = Math.round(C.JOB_OS * (this.hasBackup() ? 0.5 : 1));
+        const t = Math.round(C.JOB_OS * (this.hasBackup() ? 0.5 : 1) * this.jobFor(pl));
         sv.os = null; sv.svc = null; sv.auto = null;
         sv.job = { k: 'os', v: os.id, left: t, total: t };
         return;
@@ -1033,7 +1041,7 @@ export class Sim {
         if (ai && !sv.gpus.length) return 'need_gpu';
         if (cmd.svc === 'gpu' && !this.has('gpu')) return 'need_research';
         if (cmd.svc === 'gpu' && !sv.gpus.length) return 'need_gpu';
-        const t = Math.round(C.JOB_SVC * (this.hasBackup() ? 0.5 : 1));
+        const t = Math.round(C.JOB_SVC * (this.hasBackup() ? 0.5 : 1) * this.jobFor(pl));
         sv.svc = null; sv.auto = null;
         sv.job = { k: 'svc', v: cmd.svc, left: t, total: t };
         return;
@@ -1081,7 +1089,7 @@ export class Sim {
         if (cost > s.money) return 'no_money';
         this.spend(cost, 'buy');
         const id = this.nid('d');
-        const fast = s.mode === 'tutorial' ? 8 : cmd.express ? C.DELIVERY_EXPRESS : C.DELIVERY;
+        const fast = s.mode === 'tutorial' ? 8 : Math.round((cmd.express ? C.DELIVERY_EXPRESS : C.DELIVERY) * (roleOf(s, pl.id) === 'logi' ? ROLE_SHIP : 1));
         s.orders[id] = { id, parts, eta: s.time + fast };
         this.sfx('cash');
         this.toast('t.ordered', 'info', { t: fast });
@@ -1090,7 +1098,8 @@ export class Sim {
       case 'accept': {
         const o = s.offers[cmd.offer];
         if (!o) return 'gone';
-        this.acceptOffer(o);
+        const k = this.acceptOffer(o);
+        if (roleOf(s, pl.id) === 'sales') k.pay = Math.round(k.pay * ROLE_PAY * 100) / 100;
         s.stats.accepted++;
         this.toast('t.accepted', 'good', { c: o.cust });
         this.emit({ e: 'save' });
@@ -1342,7 +1351,7 @@ export class Sim {
         if (!this.hasBackup()) return 'need_backup';
         if (sv.pw !== 'on') return 'not_running';
         if (sv.job) return 'busy';
-        sv.job = { k: 'restore', v: '', left: C.RESTORE, total: C.RESTORE };
+        { const t = Math.round(C.RESTORE * this.jobFor(pl)); sv.job = { k: 'restore', v: '', left: t, total: t }; }
         return;
       }
       case 'security': {
@@ -1649,7 +1658,7 @@ export class Sim {
   private stepResearch(dt: number) {
     const cur = this.s.research.cur;
     if (!cur) return;
-    cur.left -= dt * (this.s.staff.res ? C.RES_FAST : 1) * modMul(this.s, 'res') * megaRes(this.s);
+    cur.left -= dt * (this.s.staff.res ? C.RES_FAST : 1) * modMul(this.s, 'res') * megaRes(this.s) * (roleOnline(this.s, 'lab') ? ROLE_RES : 1);
     if (cur.left > 0) return;
     this.s.research.done.push(cur.id);
     this.s.research.cur = null;

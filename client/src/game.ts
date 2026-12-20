@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, SCENARIOS, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, SCENARIOS, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { music } from './music';
@@ -538,7 +538,9 @@ export class Game {
       this.input.nav = !!this.rack;
       this.input.poll();
       const coffee = (s.players[ses.me]?.coffee ?? 0) > s.time ? C.COFFEE_SPEED : 1;
-      this.player.update(dt, this.input, this.colliders, coffee);
+      // Logistics in co-op walks a little faster.
+      const role = roleOf(s, ses.me) === 'logi' ? ROLE_WALK : 1;
+      this.player.update(dt, this.input, this.colliders, coffee * role);
       // Solo: time stands still while the pause menu or the settings are open.
       const paused = ses.status === 'local' && PAUSING.has(this.ui.open ?? '');
       if (!paused) ses.update(dt);

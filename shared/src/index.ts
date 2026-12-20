@@ -19,6 +19,7 @@ export * from './stories';
 export * from './scenarios';
 export * from './today';
 export * from './retro';
+export * from './roles';
 export * from './decisions';
 export * from './calm';
 export * from './awards';

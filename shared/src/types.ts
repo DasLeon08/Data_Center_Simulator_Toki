@@ -341,7 +341,12 @@ export interface Player {
   hold: { k: 'server' | 'item' | 'cable'; id: string } | null;
   /** Game time until which a coffee makes this player walk faster. */
   coffee?: number;
+  /** The role this person took in co-op (counts with two or more online). */
+  role?: PlayerRole | null;
 }
+
+/** Roles in co-op: tech (faster setups), logistics (walks faster, orders arrive sooner), sales (better pay), research. */
+export type PlayerRole = 'tech' | 'logi' | 'sales' | 'lab';
 
 /** The team in the office: a technician, a salesperson, a buyer and a researcher. */
 export type StaffRole = 'tech' | 'sales' | 'buy' | 'res';
@@ -744,6 +749,7 @@ export type Cmd =
   | { c: 'qAccept'; id: string }
   | { c: 'qDecline'; id: string }
   | { c: 'hire'; role: StaffRole; on: boolean }
+  | { c: 'role'; role: PlayerRole | null }
   | { c: 'coffee' }
   | { c: 'autoAssign'; on: boolean }
   | { c: 'restock'; on?: boolean; part?: string; min?: number }

@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId,
+  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { awardCard, reviewCard, rivalCard } from './award';
@@ -1180,11 +1180,18 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const link = location.origin + location.pathname + '?room=' + (ses.code ?? '');
     body.appendChild(h('div', { class: 'card', style: 'align-items:center' }, h('span', { class: 'dim' }, t('team.code')), h('div', { class: 'code-big' }, ses.code ?? ''), h('span', { class: 'small dim' }, t('team.codeHelp')),
       btn(t('team.copy'), () => { void navigator.clipboard?.writeText(link).then(() => ui.toast(t('team.copied'), 'good'), () => ui.toast(link)); }, { cls: 'small', id: 'copy-link' })));
+    // The own role: one of four, or none; what each does, and that it counts with two or more online.
+    const mine = s.players[ses.me]?.role ?? null;
+    body.appendChild(h('h3', null, t('team.role')));
+    body.appendChild(h('div', { class: 'row wrap' }, chips<string>('role', mine ?? 'none', [['none', t('role.none')], ...ROLES.map((r) => [r, t('role.' + r)] as [string, string])], (v) => { ses.send({ c: 'role', role: v === 'none' ? null : (v as PlayerRole) }); ui.renderNow(); })));
+    body.appendChild(h('p', { class: 'small', 'data-id': 'role-help' }, mine ? t('role.d.' + mine) : t('role.d.none')));
+    body.appendChild(h('p', { class: 'dim small' }, t(rolesOn(s) ? 'team.roleOn' : 'team.roleOff')));
     body.appendChild(h('h3', null, t('team.players') + ' (' + Object.values(s.players).filter((p) => p.on).length + ' / 4)'));
     const list = h('div', { class: 'list' });
     for (const p of Object.values(s.players)) {
-      list.appendChild(h('div', { class: 'item' }, h('span', { class: 'swatch', style: `background:${PLAYER_COLORS[p.col % PLAYER_COLORS.length]}` }),
-        h('div', { class: 'grow' }, h('b', null, p.name + (p.id === ses.me ? ' (' + t('team.you') + ')' : '')), h('span', { class: 'small dim' }, p.on ? (p.hold ? t('team.carrying') : t('team.online')) : t('team.offline')))));
+      list.appendChild(h('div', { class: 'item', 'data-id': 'player-' + p.id }, h('span', { class: 'swatch', style: `background:${PLAYER_COLORS[p.col % PLAYER_COLORS.length]}` }),
+        h('div', { class: 'grow' }, h('b', null, p.name + (p.id === ses.me ? ' (' + t('team.you') + ')' : '')), h('span', { class: 'small dim' }, p.on ? (p.hold ? t('team.carrying') : t('team.online')) : t('team.offline'))),
+        p.role ? h('span', { class: 'tag' + (rolesOn(s) ? ' good' : ''), 'data-id': 'role-of-' + p.id }, t('role.' + p.role)) : null));
     }
     body.appendChild(list);
     body.appendChild(h('p', { class: 'dim small' }, t(ses.status === 'online' ? 'team.ping' : 'al.reconnect', { n: ses.latency ?? 0 })));
