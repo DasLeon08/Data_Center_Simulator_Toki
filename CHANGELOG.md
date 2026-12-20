@@ -3,11 +3,14 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 32, Koop-Protokoll 64. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 32, Koop-Protokoll 65. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 9
 
+- **9.5:** 48 Szenarien (neu: Spitzenkunden, Flash-Speicher), 26 Megaprojekte (neu: Flusswasser-Kühlung und
+  Messezentrum, beide auf der Karte), 33 Arten Tagesaufträge (neu: Ersatzteile auf Lager, eine Dekoration
+  kaufen), 126 Abzeichen; Datenautobahn hat 6 statt 5 Tage. Koop-Protokoll 65.
 - **9.4:** 60 Kunden-Geschichten, 84 Entscheidungskarten, 69 Anstürme, 130 Herausforderungen, 122 Abzeichen;
   «55 Geschichten» sagt nicht mehr «Alle». Koop-Protokoll 64.
 - **9.3.1:** Neue Bilder für die Toki-Seite: Titelbild, Banner und vier Screenshots vom heutigen Spiel; der

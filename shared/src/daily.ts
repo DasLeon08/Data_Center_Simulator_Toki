@@ -20,6 +20,18 @@ const gpusOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v
 const midUp = (s: SimState) => Object.values(s.contracts).filter((c) => c.up && (c.tier ?? 1) >= 2).length;
 const bigUp = (s: SimState) => Object.values(s.contracts).filter((c) => c.up && (c.tier ?? 1) >= 3).length;
 const stock = (s: SimState) => Object.values(s.inv).reduce((a, n) => a + (n > 0 ? n : 0), 0);
+/** Decorations bought for the rooms. */
+const decoCount = (s: SimState) => Object.values(s.company?.deco ?? {}).reduce((a, l) => a + l.length, 0);
+/** The cheapest decoration still missing in an owned room (null when every room has all). */
+function cheapestDeco(s: SimState): number | null {
+  let best: number | null = null;
+  for (const [id, room] of Object.entries(s.rooms)) {
+    if (!room.owned) continue;
+    const have = s.company?.deco?.[id] ?? [];
+    for (const [k, p] of Object.entries(C.DECO_PRICE)) if (!have.includes(k as never) && (best == null || p < best)) best = p;
+  }
+  return best;
+}
 /** GB of RAM and disks in running servers. */
 const ramOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).ram : 0), 0);
 const disksOn = (s: SimState) => Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? v.disks.length : 0), 0);
@@ -65,6 +77,7 @@ function counter(s: SimState, k: DailyKind): number {
     case 'finish': return s.stats.done ?? 0;
     case 'upgrade': return s.stats.upgrades ?? 0;
     case 'rep': return Math.floor(s.rep);
+    case 'deco': return decoCount(s);
     default: return 0;
   }
 }
@@ -89,6 +102,7 @@ export function dailyProgress(s: SimState, d: Daily, task: DailyTask): { cur: nu
     case 'ram': cur = ramOn(s); break;
     case 'disks': cur = disksOn(s); break;
     case 'mid': cur = midUp(s); break;
+    case 'stock': cur = stock(s); break;
     // Reputation gained since the morning.
     case 'rep': cur = Math.floor(s.rep) - task.base; break;
     case 'spot': cur = Math.floor(counter(s, 'spot') - task.base); break;
@@ -167,6 +181,10 @@ export function makeDaily(s: SimState, day: number): Daily {
   const mid = midUp(s);
   if (mid >= 1 || Object.values(s.offers).some((o) => (o.tier ?? 1) >= 2)) pool.push(['mid', mid + 1]);
   if (s.rep <= 95 && Object.values(s.contracts).filter((c) => c.up && today(c.end)).length >= 2) pool.push(['rep', 2]);
+  // Three spare parts more in the store (ordered in time, they arrive the same day); a decoration for a room.
+  if (on >= 4 && s.money > 3000) pool.push(['stock', stock(s) + 3]);
+  const deco = cheapestDeco(s);
+  if (deco != null && deco <= s.money / 3) pool.push(['deco', 1]);
   const step = cheapestUpgrade(s);
   if (step != null && step <= s.money / 3) pool.push(['upgrade', 1]);
   const tasks: DailyTask[] = [];

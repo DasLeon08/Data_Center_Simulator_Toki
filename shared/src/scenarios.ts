@@ -88,7 +88,7 @@ export const SCENARIOS: ScenarioDef[] = [
   // GPU farm: graphics cards working in running servers, with GPU customers to rent them to.
   { id: 'gpufarm', capital: 300000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'platform2', 'dual', 'chassis4u', 'pdu2', 'cool2', 'gpu'], need: 16, focus: 'gpu' },
   // Data highway: the traffic of all customers together, in Mbit/s.
-  { id: 'traffic', capital: 150000, diff: 1, days: 5, research: ['net10', 'cpu12', 'ram32', 'platform2'], need: 4000, focus: 'stream' },
+  { id: 'traffic', capital: 150000, diff: 1, days: 6, research: ['net10', 'cpu12', 'ram32', 'platform2'], need: 4000, focus: 'stream' },
   // Without a mistake: many customers, the last two days without an SLA breach.
   { id: 'flawless', capital: 100000, diff: 1, days: 6, research: ['raid5', 'monitor', 'psuR'], need: 13 },
   // Media house: streaming and game servers side by side.
@@ -103,6 +103,10 @@ export const SCENARIOS: ScenarioDef[] = [
   { id: 'recordday', capital: 120000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'raid5'], need: 17000 },
   // Long-term customers: contracts of five days or more, served at once.
   { id: 'longterm', capital: 120000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'raid5'], need: 9 },
+  // Top customers: tier 4 and up, which only come to a data center with a very good name.
+  { id: 'tier4', capital: 250000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'raid5', 'platform2', 'dual', 'ssd'], need: 3 },
+  // Flash storage: SSDs and NVMe drives in running servers.
+  { id: 'flash', capital: 150000, diff: 1, days: 6, research: ['ssd', 'nvme', 'cpu12', 'ram32', 'raid5'], need: 32, focus: 'db' },
   // Five-star house: reviews with five stars (a contract fulfilled without a slip).
   { id: 'fivestar', capital: 120000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'raid5', 'monitor'], need: 8 },
   // Densely packed: racks with many running servers each, which asks for power strips and cooling.
@@ -114,6 +118,8 @@ export const SCENARIOS: ScenarioDef[] = [
 export const PUE_CUST = 8;
 /** Days without an SLA breach the heat scenario needs. */
 export const HEAT_CLEAN = 3;
+/** Disk types that count as flash storage. */
+const FLASH = new Set(['ssd', 'nvme']);
 /** Running servers a rack needs to count as densely packed. */
 export const DENSE_SERVERS = 10;
 /** Contract length (game days) that counts as long-term. */
@@ -169,6 +175,8 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     case 'sla': cur = serving.filter((c) => c.sla >= 0.999).length; break;
     case 'disks': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? v.disks.length : 0), 0); break;
     case 'deliver': cur = s.stats.done ?? 0; break;
+    case 'tier4': cur = serving.filter((c) => (c.tier ?? 1) >= 4).length; break;
+    case 'flash': cur = Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? v.disks.filter((d) => FLASH.has(partOf(d.p, 'disk')?.dtype ?? '')).length : 0), 0); break;
     case 'fivestar': cur = s.stats.fiveRev ?? 0; break;
     case 'dense': {
       const per = new Map<string, number>();

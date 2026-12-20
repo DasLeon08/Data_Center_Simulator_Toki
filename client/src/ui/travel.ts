@@ -216,6 +216,18 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
     R(g, c, x - 4, y - 4, 9, 4); R(g, '#6b7280', x + 3, y - 8, 1, 4); R(g, '#ef4444', x + 3, y - 9, 1, 1);
     for (let i = 0; i < st('datahub'); i++) R(g, '#67e8f9', x - 3 + i * 3, y + 1, 2, 1);
   }
+  if (st('riverwater') || busy('riverwater')) {
+    // River-water cooling on the river bank west of the city: a pump house, one pipe more per stage down into the river.
+    const x = 74, y = 83, c = busy('riverwater') ? '#f59e0b' : '#cbd5e1';
+    R(g, c, x - 3, y - 4, 6, 4); R(g, '#1d4ed8', x - 2, y - 3, 3, 2);
+    for (let i = 0; i < st('riverwater'); i++) R(g, '#93c5fd', x - 3 + i * 2, y, 1, 3 + i);
+  }
+  if (st('expocenter') || busy('expocenter')) {
+    // An exhibition centre in the north-east: a long hall with a curved roof, a flag per stage.
+    const x = 205, y = 50, c = busy('expocenter') ? '#f59e0b' : '#e5e7eb';
+    R(g, c, x - 6, y - 3, 13, 4); R(g, c, x - 5, y - 4, 11, 1); R(g, '#38bdf8', x - 4, y - 2, 9, 1);
+    for (let i = 0; i < st('expocenter'); i++) { R(g, '#6b7280', x - 5 + i * 5, y - 8, 1, 4); R(g, ['#ef4444', '#22c55e', '#3b82f6'][i], x - 4 + i * 5, y - 8, 2, 1); }
+  }
   if (st('tower') || busy('tower')) {
     // A radio tower north of the headquarters, taller with every stage, red and white.
     const x = 106, y = 58, hgt = 6 + st('tower') * 3;

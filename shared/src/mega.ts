@@ -4,7 +4,7 @@ import { calmOpen } from './calm';
 import { UPLINK_LEVELS } from './catalog';
 import type { SimState } from './types';
 
-export type MegaId = 'cable' | 'fusion' | 'satellite' | 'super' | 'hydrogen' | 'ring' | 'windpark' | 'tower' | 'geothermal' | 'academy' | 'cdn' | 'techpark' | 'solarpark' | 'museum' | 'tidal' | 'observatory' | 'pumped' | 'station' | 'radiolink' | 'arena' | 'techcenter' | 'aipark' | 'substation' | 'datahub';
+export type MegaId = 'cable' | 'fusion' | 'satellite' | 'super' | 'hydrogen' | 'ring' | 'windpark' | 'tower' | 'geothermal' | 'academy' | 'cdn' | 'techpark' | 'solarpark' | 'museum' | 'tidal' | 'observatory' | 'pumped' | 'station' | 'radiolink' | 'arena' | 'techcenter' | 'aipark' | 'substation' | 'datahub' | 'riverwater' | 'expocenter';
 export interface MegaDef { id: MegaId; cost: number[]; hours: number[] }
 
 export const MEGAS: MegaDef[] = [
@@ -32,6 +32,8 @@ export const MEGAS: MegaDef[] = [
   { id: 'aipark', cost: [180_000, 400_000, 800_000], hours: [8, 14, 20] },
   { id: 'substation', cost: [120_000, 280_000, 560_000], hours: [6, 12, 18] },
   { id: 'datahub', cost: [100_000, 240_000, 480_000], hours: [6, 10, 14] },
+  { id: 'riverwater', cost: [90_000, 210_000, 420_000], hours: [6, 10, 14] },
+  { id: 'expocenter', cost: [110_000, 260_000, 520_000], hours: [6, 12, 18] },
 ];
 export const MEGA_BY_ID: Record<string, MegaDef> = Object.fromEntries(MEGAS.map((m) => [m.id, m]));
 export const MEGA_STAGES = 3;
@@ -47,12 +49,12 @@ export const CABLE_UP = 0.15, FUSION_W = 2_000_000, SAT_PAY = 1500, SUPER_RES = 
   WINDPARK_W = 1_200_000, TOWER_PAY = 700, GEO_W = 1_000_000, ACADEMY_RES = 0.15,
   CDN_UP = 0.08, PARK_PAY = 900, SOLARPARK_W = 900_000, MUSEUM_PAY = 450, TIDAL_W = 1_100_000, OBS_RES = 0.1, PUMPED_W = 1_000_000, STATION_PAY = 600,
   RADIO_UP = 0.06, ARENA_PAY = 750, TECH_RES = 0.08, AIPARK_TRAIN = 0.1,
-  SUBST_KWH = 0.03, HUB_UP = 0.07;
+  SUBST_KWH = 0.03, HUB_UP = 0.07, RIVER_KWH = 0.02, EXPOCENTER_PAY = 650;
 
 /** The uplink's capacity with the own submarine cable. */
 export const uplinkMbps = (s: SimState) => UPLINK_LEVELS[s.infra.uplink].mbps * (1 + CABLE_UP * megaStage(s, 'cable') + RING_UP * megaStage(s, 'ring') + CDN_UP * megaStage(s, 'cdn') + RADIO_UP * megaStage(s, 'radiolink') + HUB_UP * megaStage(s, 'datahub'));
 /** What power costs with the own substation: a few per cent less per stage. */
-export const megaKwh = (s: SimState) => 1 - SUBST_KWH * megaStage(s, 'substation');
+export const megaKwh = (s: SimState) => 1 - SUBST_KWH * megaStage(s, 'substation') - RIVER_KWH * megaStage(s, 'riverwater');
 /** The power of the fusion share, the hydrogen store and the offshore wind park in watts (green, like the other plants). */
 export const fusionW = (s: SimState) => FUSION_W * megaStage(s, 'fusion') + HYDROGEN_W * megaStage(s, 'hydrogen') + WINDPARK_W * megaStage(s, 'windpark') + GEO_W * megaStage(s, 'geothermal') + SOLARPARK_W * megaStage(s, 'solarpark') + TIDAL_W * megaStage(s, 'tidal') + PUMPED_W * megaStage(s, 'pumped');
 /** How much faster research runs with the supercomputer and the academy. */
@@ -60,4 +62,4 @@ export const megaRes = (s: SimState) => 1 + SUPER_RES * megaStage(s, 'super') + 
 /** How much faster the own AI trains: the supercomputer and the AI park. */
 export const megaTrain = (s: SimState) => 1 + SUPER_TRAIN * megaStage(s, 'super') + AIPARK_TRAIN * megaStage(s, 'aipark');
 /** Fixed hourly income from the satellite and the radio tower. */
-export const megaPay = (s: SimState) => SAT_PAY * megaStage(s, 'satellite') + TOWER_PAY * megaStage(s, 'tower') + PARK_PAY * megaStage(s, 'techpark') + MUSEUM_PAY * megaStage(s, 'museum') + STATION_PAY * megaStage(s, 'station') + ARENA_PAY * megaStage(s, 'arena');
+export const megaPay = (s: SimState) => SAT_PAY * megaStage(s, 'satellite') + TOWER_PAY * megaStage(s, 'tower') + PARK_PAY * megaStage(s, 'techpark') + MUSEUM_PAY * megaStage(s, 'museum') + STATION_PAY * megaStage(s, 'station') + ARENA_PAY * megaStage(s, 'arena') + EXPOCENTER_PAY * megaStage(s, 'expocenter');

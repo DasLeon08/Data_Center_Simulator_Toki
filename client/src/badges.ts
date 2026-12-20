@@ -33,6 +33,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'retro', icon: '🕹️' }, { id: 'drone', icon: '🚁' }, { id: 'stories50', icon: '🗂️' }, { id: 'trainee', icon: '🎓' }, { id: 'bank20', icon: '🏛' }, { id: 'gpu25', icon: '🎛️' },
   { id: 'substation', icon: '🔌' }, { id: 'datahub', icon: '🛰️' }, { id: 'racks20', icon: '🧱' }, { id: 'tier5', icon: '💎' },
   { id: 'foehn', icon: '🌬️' }, { id: 'bonus13', icon: '🎁' }, { id: 'stories55', icon: '🧾' }, { id: 'streamshow', icon: '🎥' }, { id: 'mail60', icon: '📬' }, { id: 'web60', icon: '🖧' },
+  { id: 'riverwater', icon: '🚰' }, { id: 'expocenter', icon: '🎪' }, { id: 'deco10', icon: '🪴' }, { id: 'flash50', icon: '⚡' },
 ];
 const KEY = 'dcs.badges';
 
@@ -118,6 +119,7 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (racked.reduce((a, v) => a + specs(v).cores, 0) >= 1000) earn(ui, 'cores1000', s);
   if (racked.reduce((a, v) => a + specs(v).ram, 0) >= 1024) earn(ui, 'ram1tb', s);
   if (racked.reduce((a, v) => a + v.disks.length, 0) >= 100) earn(ui, 'disks100', s);
+  if (racked.reduce((a, v) => a + v.disks.filter((d) => partOf(d.p, 'disk')?.dtype !== 'hdd').length, 0) >= 50) earn(ui, 'flash50', s);
   if ((s.mega?.tidal?.stage ?? 0) >= 3) earn(ui, 'tidal', s);
   if ((s.mega?.observatory?.stage ?? 0) >= 3) earn(ui, 'observatory', s);
   if ((s.mega?.pumped?.stage ?? 0) >= 3) earn(ui, 'pumped', s);
@@ -127,6 +129,9 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if ((s.mega?.aipark?.stage ?? 0) >= 3) earn(ui, 'aipark', s);
   if ((s.mega?.substation?.stage ?? 0) >= 3) earn(ui, 'substation', s);
   if ((s.mega?.datahub?.stage ?? 0) >= 3) earn(ui, 'datahub', s);
+  if ((s.mega?.riverwater?.stage ?? 0) >= 3) earn(ui, 'riverwater', s);
+  if ((s.mega?.expocenter?.stage ?? 0) >= 3) earn(ui, 'expocenter', s);
+  if (Object.values(s.company?.deco ?? {}).reduce((a, l) => a + l.length, 0) >= 10) earn(ui, 'deco10', s);
   if (Object.keys(s.racks).length >= 20) earn(ui, 'racks20', s);
   if (up.some((c) => (c.tier ?? 1) >= 5)) earn(ui, 'tier5', s);
   if ((s.mega?.station?.stage ?? 0) >= 3) earn(ui, 'station', s);
