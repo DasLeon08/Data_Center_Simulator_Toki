@@ -199,6 +199,15 @@ Kabel, Figuren, die grosse Rack-Ansicht und auch die Symbole der Oberfläche. Es
 - Unter «Einstellungen → Bildausschnitt» wählt man «Nah», «Normal» oder «Weit»: wie viel von der Halle
   auf den Bildschirm passt. Es wirkt sofort.
 
+
+## Ton und Musik
+
+Auch Geräusche und Musik entstehen im Code (WebAudio), es gibt keine Audiodateien. Die Musik wird gespielt,
+während sie entsteht: `client/src/musicgen.ts` schreibt Takt für Takt die Noten (Akkord, Bass, Melodie,
+leiser Rhythmus), `client/src/music.ts` spielt sie. Die Jahreszeit wählt die Tonart; bei einem Ansturm wird
+die Musik lebhafter, bei Störungen spannender, danach wieder ruhig. In den Einstellungen hat sie einen
+eigenen Schalter und Regler. Browser spielen Ton erst nach dem ersten Klick oder Antippen.
+
 ## Bestenlisten
 
 Das Spiel meldet Punkte über `window.toki.score` an Toki (`client/src/scores.ts`); die Listen stehen in `toki.json`.

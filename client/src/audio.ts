@@ -1,12 +1,16 @@
 // Sound effects are synthesised with WebAudio: no audio files, nothing to download.
+import { music } from './music';
 import { settings } from './settings';
 
 type Wave = OscillatorType;
+/** The music sits below the sounds of the game: at full music volume it is this loud next to them. */
+const MUSIC_LEVEL = 0.6;
 
 class AudioSys {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private fan: GainNode | null = null;
+  private musicBus: GainNode | null = null;
   private fanLevel = 0;
 
   /** Browsers only allow audio after a user gesture, so this is called from the first click or tap. */
@@ -17,7 +21,12 @@ class AudioSys {
       this.ctx = new AC();
       this.master = this.ctx.createGain();
       this.master.connect(this.ctx.destination);
+      this.musicBus = this.ctx.createGain();
+      this.musicBus.connect(this.master);
       this.applyVolume();
+      music.start(this.ctx, this.musicBus);
+      // Nothing plays in a hidden tab; the music skips what it missed when the tab comes back.
+      document.addEventListener('visibilitychange', () => { if (!this.ctx) return; if (document.hidden) void this.ctx.suspend(); else void this.ctx.resume(); });
       // Fan hum: looped noise through a low-pass filter.
       const len = this.ctx.sampleRate * 2;
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -37,6 +46,8 @@ class AudioSys {
 
   applyVolume() {
     if (this.master) this.master.gain.value = settings.sound ? settings.volume : 0;
+    if (this.musicBus) this.musicBus.gain.value = settings.music ? settings.musicVol * MUSIC_LEVEL : 0;
+    music.on = settings.music && settings.sound && settings.musicVol > 0;
   }
 
   /** Fan noise level 0..1, from the running servers around the player. */

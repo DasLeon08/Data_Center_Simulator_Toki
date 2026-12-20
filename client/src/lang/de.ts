@@ -3394,4 +3394,5 @@ export const de: Record<string, string> = {
   'td.endCoop': 'Im Koop zählt das Ergebnis nicht für die Tagesliste.',
   'td.again': 'Nochmals',
   'td.intro': 'Heute spielen alle dieselbe Aufgabe: gleiches Startgeld, gleiche Forschung, gleicher Zufall. Du hast {n} Spieltag Zeit, das sind 24 Minuten. Im Zeitraffer geht es schneller, dann bleibt aber auch weniger Zeit zum Bauen.',
+  'set.music': 'Musik',
 };

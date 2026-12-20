@@ -5,6 +5,7 @@ import { icon } from './ui/icons';
 import { Game } from './game';
 import { Net } from './net';
 import { t } from './i18n';
+import { music } from './music';
 import { settings } from './settings';
 import { Tutorial } from './tutorial';
 import { toki } from './toki';
@@ -18,7 +19,7 @@ game.tutorial = new Tutorial(game);
 document.documentElement.lang = settings.lang;
 
 // ?debug exposes the game for automated browser tests. It changes nothing for players.
-if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __dcs: unknown }).__dcs = { game, app, settings };
+if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __dcs: unknown }).__dcs = { game, app, settings, music };
 
 game.ui.openMainMenu();
 

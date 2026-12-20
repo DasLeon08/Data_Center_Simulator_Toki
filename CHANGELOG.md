@@ -8,6 +8,9 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 10
 
+- **10.1:** Musik aus Code: ruhige Hintergrundmusik, die beim Spielen entsteht. Die Jahreszeit wählt die
+  Tonart, bei einem Ansturm wird sie lebhafter, bei Störungen spannender. Eigener Schalter und Regler in den
+  Einstellungen.
 - **10.0:** Tages-Challenge: jeden Tag dieselbe Aufgabe für alle (Schwerpunkt, Startgeld, Forschung,
   Jahreszeit, eine Besonderheit, gleicher Startzufall), ein Spieltag, Punkte = Einnahmen minus
   Vertragsstrafen, eigene Toki-Liste mit «Heute». Koop-Protokoll 71.

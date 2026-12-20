@@ -1,7 +1,8 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, SCENARIOS, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, SCENARIOS, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
+import { music } from './music';
 import { scenarioBest, scenarioRecord } from './ui/menu';
 import { showAward } from './ui/award';
 import { checkBadges, earn } from './badges';
@@ -30,6 +31,8 @@ export interface NetApi { available: boolean; pendingCode: string; host(slot: nu
 /** The tutorial as the menus see it (see tutorial.ts). */
 export interface TutorialApi { offer(): void; skip(): void; readonly active: boolean }
 
+/** Incidents that make the music tense while they run; a single worn part does not. */
+const BIG_INCIDENTS = new Set(['outage', 'cooling', 'ddos', 'fiber', 'heat', 'ransom', 'thief']);
 /** Warnings that do not stop the time-lapse: the robots swap worn parts by themselves, and some are only news. */
 const HW_WARN = new Set(['i.diskWarn', 'i.psuWarn', 'i.fanWarn', 'i.gpuWarn']);
 const NEWS_WARN = new Set(['t.greenOff', 't.restockMoney', 't.cancelled', 't.tenderLate', 't.rival.price']);
@@ -583,6 +586,10 @@ export class Game {
         // A quiet repeating alarm while something is acutely wrong.
         const acute = SITE_IDS.some((id) => !s.power[id].grid && siteOwned(s, id)) || Object.values(s.rooms).some((r) => r.owned && r.temp >= C.T_THROTTLE) || Object.values(s.incidents).some((i) => i.k === 'ddos' && i.ph === 1 && !i.scrub && !s.infra.ddosSub);
         if (acute && this.now - this.lastAlarm > 6 && !paused) { this.lastAlarm = this.now; audio.play('alarm', 0.35); }
+        // The music: tense while something big is wrong or a customer is in breach, livelier during a rush.
+        const tense = acute || Object.values(s.contracts).some((c) => c.breach) || Object.values(s.incidents).some((i) => i.ph === 1 && BIG_INCIDENTS.has(i.k));
+        const busy = s.events.some((e) => s.time >= e.at && s.time < e.until);
+        music.setMood(tense ? 2 : busy ? 1 : 0, seasonOf(s.time));
         if (acute) this.slowDown();
       }
       for (const f of this.onFrame) f(dt);

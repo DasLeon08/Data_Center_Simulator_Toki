@@ -5,7 +5,7 @@ steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas 
 dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung
-2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft
+2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste
@@ -215,6 +215,22 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 - **Grösster Brocken waren die Freischalt-Hinweise:** Ein Stufenaufstieg öffnet oft drei Themen, die dann nacheinander je 25 Sekunden mit «Erklären / Später» auftauchten. Jetzt kommt alles, was seit dem letzten Hinweis aufging, in einem Hinweis (höchstens vier Namen, dann «+N weitere»; «Erklären» springt zum ersten). Halb so viele Hinweise (Karriere 29 statt 57, Endlos 22 statt 51 auf drei Seeds); die Spitze in der Karriere sinkt von 1,12 auf 1,02 Unterbrechungen pro Minute, im Endlos-Spiel von 0,94 auf 0,83.
 - **«Konkurrent senkt die Preise – deine Kunden bleiben»** geht nur noch ins Protokoll: Sie hat keine Wirkung und verlangt nichts. Die Variante, bei der Angebote wirklich billiger werden, bleibt sichtbar.
 - **Bewusst gelassen:** Teile-Warnungen (verlangen einen Tausch, solange keine Roboter mit Nachschub da sind), erledigte Tagesaufträge (bringen Geld; der dritte kommt schon seit 7.8 als eine Meldung), Entscheidungskarten (seit 7.8 seltener, verschwinden von selbst) und Erfolge. Der Bot steigt schneller auf als ein Mensch; ein Mensch sieht pro Minute eher weniger.
+
+### Musik aus Code (10.1)
+
+- **Komponiert, während sie spielt:** Wie Grafik und Geräusche kommt die Musik ohne Audiodatei aus. Ein Komponist (`client/src/musicgen.ts`) schreibt Takt für Takt Noten, ein Abspieler (`client/src/music.ts`) spielt sie mit WebAudio. Sie wiederholt sich nie genau.
+- **Fünf Stimmen:** ein weicher Akkord, ein Bass, eine Melodie mit kurzem Echo, leise Ticks und ein weicher Schlag. Die Akkorde wechseln in einer Folge über vier Takte. Die Melodie wandert zufällig auf einer Pentatonik, darum klingt kein Ton schief, was auch immer der Zufall wählt.
+- **Die Jahreszeit wählt die Tonart:** Frühling D-Dur, Sommer F-Dur, Herbst a-Moll, Winter e-Moll.
+- **Die Stimmung folgt dem Spiel, ohne zu drängen:**
+  - Ruhig: 84 Schläge pro Minute, nur Akkord, Bass und eine spärliche Melodie; jeder vierte Takt atmet.
+  - Lebhafter während eines Ansturms: 92 Schläge, leise Ticks.
+  - Angespannt bei Stromausfall, Klimaausfall, DDoS, Einbruch, Erpressung, Glasfaserschnitt, Hitze oder einer SLA-Verletzung: 100 Schläge, Moll, pulsierender Bass, weicher Schlag. Ein einzelnes defektes Teil macht sie nicht nervös.
+  - Spannender wird sie sofort, ruhiger erst nach 12 Sekunden, damit sie bei kurzen Störungen nicht hin und her springt.
+- **Unter den Geräuschen:** Die Musik hat in den Einstellungen einen eigenen Schalter und Regler. Voll aufgedreht ist sie 60 % so laut wie die Spielgeräusche, standardmässig halb so laut. Warnungen bleiben gut hörbar. «Ton aus» schaltet auch die Musik aus. Ausgeschaltet wird nichts geplant.
+- **Standardmässig an:** Sie ist leise, trägt die Stimmung und lässt sich mit einem Klick abschalten. Browser spielen ohnehin erst nach dem ersten Klick oder Antippen Ton.
+- **Im versteckten Tab** pausieren Ton und Musik. Zurück im Tab spielt die Musik weiter, statt Verpasstes auf einmal nachzuholen.
+- **Kostet keine Bildrate:** am Handy mit sechsfach gebremster CPU 39–42 Bilder pro Sekunde mit Musik und 38–41 ohne (Messrauschen).
+- **Geprüft** mit `test/music.test.ts` (Tonarten, nur passende Töne, mehr Rhythmus bei Spannung, verzögertes Abklingen) und im Browser: Start nach dem ersten Klick, jede Stimme erzeugt Ton, Stimmung bei einem Stromausfall und danach, Schalter in den Einstellungen.
 
 ## 3. Spielarten und Balancing
 

@@ -3384,4 +3384,5 @@ export const en: Record<string, string> = {
   'td.endCoop': 'In co-op the result does not count for the day list.',
   'td.again': 'Again',
   'td.intro': 'Today everyone plays the same task: the same start money, the same research, the same luck. You have {n} game day, which is 24 minutes. Time-lapse is quicker, but it also leaves less time to build.',
+  'set.music': 'Music',
 };

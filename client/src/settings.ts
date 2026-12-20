@@ -6,6 +6,9 @@ export interface Settings {
   zoom: Zoom;
   sound: boolean;
   volume: number;
+  /** Background music, made in code; its own volume, under the sound volume. */
+  music: boolean;
+  musicVol: number;
   name: string;
   fps: boolean;
   tutorialSeen: boolean;
@@ -24,7 +27,7 @@ const KEY = 'dcs.settings';
 
 function defaults(): Settings {
   const nav = (navigator.language || 'en').toLowerCase();
-  return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, name: '', fps: false, tutorialSeen: false, lastSlot: -1, decisions: true, life: true, quiet: false, pin: '' };
+  return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, music: true, musicVol: 0.5, name: '', fps: false, tutorialSeen: false, lastSlot: -1, decisions: true, life: true, quiet: false, pin: '' };
 }
 
 export const settings: Settings = load();

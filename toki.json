@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "10.0",
-  "update_title": "Neu: die Tages-Challenge",
+  "version": "10.1",
+  "update_title": "Musik!",
   "notes": [
-    "Jeden Tag eine neue Aufgabe – für alle dieselbe.",
-    "Ein Spieltag, dann zählen die Punkte: Einnahmen minus Strafen.",
-    "Eine eigene Tagesliste auf Toki zeigt, wer heute vorne liegt."
+    "Neu: Hintergrundmusik, die im Spiel entsteht und nie gleich klingt.",
+    "Die Jahreszeit wählt die Tonart; bei Störungen wird die Musik spannender.",
+    "In den Einstellungen mit eigenem Schalter und Regler."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
