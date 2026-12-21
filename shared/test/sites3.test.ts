@@ -88,6 +88,6 @@ describe('the third row: harbour, mountain station, arctic and tropics', () => {
     expect(roomUnlocked(t.s, 'arktis') && roomUnlocked(t.s, 'tropen')).toBe(true);
     expect(SITE_CLIMATE.arktis.dt).toBeLessThan(SITE_CLIMATE.island.dt);
     expect(SITE_CLIMATE.tropen.price).toBeLessThan(1);
-    expect(SITE_IDS.length).toBe(13 + TWINS.length);
+    expect(SITE_IDS.length).toBe(13 + TWINS.length + 1);
   });
 });

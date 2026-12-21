@@ -91,6 +91,7 @@ class AudioSys {
       case 'alarm': for (let i = 0; i < 3; i++) { this.tone(760, 0.16, 'square', v(0.09), undefined, i * 0.36); this.tone(560, 0.16, 'square', v(0.09), undefined, i * 0.36 + 0.18); } break;
       case 'trip': this.tone(90, 0.3, 'sawtooth', v(0.25), 40); break;
       case 'delivery': this.tone(520, 0.12, 'sine', v(0.14)); this.tone(390, 0.2, 'sine', v(0.14), undefined, 0.14); break;
+      case 'launch': this.tone(70, 1.4, 'sawtooth', v(0.16), 160); this.tone(110, 1.6, 'triangle', v(0.14), 420, 0.1); break;
       case 'offer': this.tone(990, 0.08, 'sine', v(0.1)); break;
       case 'ping': this.tone(1500, 0.12, 'sine', v(0.16), 1900); break;
     }

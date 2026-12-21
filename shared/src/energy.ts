@@ -2,6 +2,7 @@
 import { C, HYDRO_LEVELS, WIND_LEVELS } from './catalog';
 import { modMul } from './decisions';
 import { fusionW, megaKwh } from './mega';
+import { moonTemp } from './moon';
 import type { Energy, SimState, SiteId } from './types';
 import { SITE_IDS, siteKind } from './world';
 
@@ -48,11 +49,13 @@ const BASE_CLIMATE: Record<string, { dt: number; sun: number; price: number; gre
   arktis: { dt: -22, sun: 0.15, price: 1.25 },
   // The tropics: hot, strong sun, cheap green power from the river.
   tropen: { dt: 9, sun: 1.8, price: 0.55, green: 0.85 },
+  // The moon has no grid to buy from: its power is worked out in moon.ts.
+  mond: { dt: 0, sun: 1.4, price: 0, green: 1 },
 };
 /** Every site's climate: a twin has the climate of its kind (a second desert is as hot as the first). */
 export const SITE_CLIMATE = Object.fromEntries(SITE_IDS.map((id) => [id, BASE_CLIMATE[siteKind(id)]])) as Record<SiteId, { dt: number; sun: number; price: number; green?: number }>;
 /** Outside temperature at a site. */
-export const siteTemp = (s: SimState, site: SiteId) => Math.round((outsideTemp(s) + SITE_CLIMATE[site].dt) * 10) / 10;
+export const siteTemp = (s: SimState, site: SiteId) => site === 'mond' ? moonTemp(s.time) : Math.round((outsideTemp(s) + SITE_CLIMATE[site].dt) * 10) / 10;
 
 /** Cooling needs less electricity when it is cool outside and more when it is hot (a factor on its efficiency). */
 export const copFactor = (out: number) => Math.max(0.7, Math.min(1.35, 1 + (18 - out) * 0.02));

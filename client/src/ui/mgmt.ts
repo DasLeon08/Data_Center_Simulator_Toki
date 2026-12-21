@@ -1,6 +1,6 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
-  AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
@@ -601,12 +601,13 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(h('h3', null, t('mg.rooms')));
     let cards = h('div', { class: 'cards' });
     // The rooms site by site; every remote site comes under a heading of its own with what makes it special.
-    const ordered = SITE_IDS.flatMap((site) => ROOMS.filter((r) => r.site === site));
+    const ordered = SITE_IDS.filter((site) => site !== MOON || moonShown(s)).flatMap((site) => ROOMS.filter((r) => r.site === site));
     for (const def of ordered) {
       if (def.id === def.site) {
         body.appendChild(cards);
         const owned = s.rooms[def.id].owned;
-        body.append(h('h3', null, t('site.' + def.site)), h('p', { class: 'dim small' }, (def.site === 'dc2' ? t(owned ? 'mg.site2Have' : 'mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.siteInfo', { f: fmtMoney(FIBER_LEVELS[1].fee) })) + (def.site !== 'dc2' ? ' ' + t('mg.climate.' + siteKind(def.site)) : '')));
+        if (def.moon) body.append(h('h3', null, t('site.mond')), h('p', { class: 'dim small' }, t('mo.short')));
+        else body.append(h('h3', null, t('site.' + def.site)), h('p', { class: 'dim small' }, (def.site === 'dc2' ? t(owned ? 'mg.site2Have' : 'mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.siteInfo', { f: fmtMoney(FIBER_LEVELS[1].fee) })) + (def.site !== 'dc2' ? ' ' + t('mg.climate.' + siteKind(def.site)) : '')));
         cards = h('div', { class: 'cards' });
       }
       const rs = s.rooms[def.id];
@@ -621,13 +622,14 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         card.append(
           h('div', { class: 'kv' }, h('span', null, 'Racks'), h('span', null, racks + ' / ' + def.slots.length), h('span', null, t('mg.cooling')), h('span', null, t('dev.level') + ' ' + rs.cool + ' / ' + def.maxCool + ' · ' + fmtWatts(COOL_LEVELS[rs.cool].cap))),
           h('div', { class: 'row right' },
-            btn(t('mg.buyRack', { n: fmtMoney(C.RACK_PRICE) }), () => send({ c: 'buyRack', room: def.id, slot: free }), { cls: 'small', disabled: free < 0 || C.RACK_PRICE > s.money, id: 'rack-' + def.id }),
+            def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small primary', id: 'open-moon' }) : null,
+            btn(t('mg.buyRack', { n: fmtMoney(sitePrice(def.site, C.RACK_PRICE)) }), () => send({ c: 'buyRack', room: def.id, slot: free }), { cls: 'small', disabled: free < 0 || sitePrice(def.site, C.RACK_PRICE) > s.money, id: 'rack-' + def.id }),
             btn(t('mg.coolBtn'), () => ui.openDevice({ k: 'cooler', id: def.id }), { cls: 'small' })));
       } else {
         const site2 = !def.campus || !!s.rooms.dc2?.owned, ok = roomUnlocked(s, def.id) && site2;
         if (def.campus) card.append(h('span', { class: 'small' }, t('mg.campusInfo')));
         card.append(h('span', { class: 'small dim' }, def.office ? t('mg.officeInfo') : t('mg.roomInfo', { n: def.slots.length })),
-          h('div', { class: 'row right' }, ok ? null : h('span', { class: 'small warn grow' }, t(site2 ? 'r.need_stage' : 'r.need_site2')), btn(t('mg.buyRoom', { n: fmtMoney(def.price) }), () => send({ c: 'buyRoom', room: def.id }), { cls: 'small primary', disabled: !ok || def.price > s.money, id: 'room-' + def.id })));
+          h('div', { class: 'row right' }, ok ? null : h('span', { class: 'small warn grow' }, t(def.moon ? 'mo.need' : site2 ? 'r.need_stage' : 'r.need_site2')), def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small', id: 'open-moon' }) : btn(t('mg.buyRoom', { n: fmtMoney(def.price) }), () => send({ c: 'buyRoom', room: def.id }), { cls: 'small primary', disabled: !ok || def.price > s.money, id: 'room-' + def.id })));
       }
       cards.appendChild(card);
     }
@@ -644,7 +646,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(h('div', { class: 'col' },
       h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('o.router')), h('span', null, fmtMbps(uplinkMbps(s)) + ' · ' + up.ports + ' Ports')),
         upN ? upgradeButton(s, send, 'uplink', undefined, s.infra.uplink + 1, upN.price, t('dev.uplinkNext', { s: fmtMbps(upN.mbps), p: upN.ports, f: fmtMoney(upN.fee) })) : h('span', { class: 'dim small' }, t('r.max_level'))),
-      ...sites.map((site) => upsCard(site)),
+      ...sites.filter((site) => site !== MOON).map((site) => upsCard(site)),
       away ? h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('o.fiber')), h('span', null, fmtMbps(fb.mbps) + ' · ' + fb.ports + ' Ports' + (s.infra.fiber2 ? ' · ' + t('dev.fiber2Short') : ''))),
         fbN ? upgradeButton(s, send, 'fiber', undefined, s.infra.fiber + 1, fbN.price, t('dev.fiberNext', { s: fmtMbps(fbN.mbps), p: fbN.ports, f: fmtMoney(fbN.fee) })) : null,
         s.infra.fiber2 || !s.rooms.dc2?.owned ? null : upgradeButton(s, send, 'fiber2', undefined, 1, FIBER2.price, t('dev.fiber2', { f: fmtMoney(FIBER2.fee) }))) : null,
@@ -660,7 +662,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const card = h('div', { class: 'card' }, h('h4', null, t('sec.title')),
       h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, t('sec.sub')), h('div', { class: 'small ' + (has ? 'dim' : 'warn') }, has ? t('sec.subHelp', { n: fmtMoney(C.SEC_FEE) }) : t('r.need_research'))),
         btn(sec.sub ? t('ui.on') : t('ui.off'), () => send({ c: 'security', what: sec.sub ? 'unsub' : 'sub' }), { cls: sec.sub ? 'on' : '', disabled: !has && !sec.sub, id: 'sec-sub' })));
-    const sites = SITE_IDS.filter((id) => siteOwned(s, id)), many = sites.length > 1;
+    // No burglar gets to the moon.
+    const sites = SITE_IDS.filter((id) => siteOwned(s, id) && id !== MOON), many = sites.length > 1;
     for (const site of sites) {
       card.appendChild(sec.access[site] ? h('p', { class: 'good small' }, t('sec.accessOn') + (many ? ' · ' + t('site.' + site) : ''))
         : h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, t('sec.access') + (many ? ' · ' + t('site.' + site) : '')), h('div', { class: 'small ' + (has ? 'dim' : 'warn') }, has ? t('sec.accessHelp') : t('r.need_research'))),
@@ -746,7 +749,10 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(plant);
 
     // Per site: solar roof, battery and waste heat.
+    if (siteOwned(s, MOON)) body.appendChild(h('div', { class: 'card' }, h('h4', null, t('en.site') + ' · ' + t('site.mond')), h('span', { class: 'small dim' }, t('mo.short')),
+      h('div', { class: 'row right' }, btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'energy')), { cls: 'small primary', id: 'energy-moon' }))));
     for (const site of sites) {
+      if (site === MOON) continue;
       const p = s.power[site], sol = SOLAR_LEVELS[p.solar], solN = SOLAR_LEVELS[p.solar + 1], bat = BATTERY_LEVELS[p.battery], batN = BATTERY_LEVELS[p.battery + 1];
       const card = h('div', { class: 'card' }, h('h4', null, t('en.site') + (two ? ' · ' + t('site.' + site) : '')),
         h('div', { class: 'kv' },

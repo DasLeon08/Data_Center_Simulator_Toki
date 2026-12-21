@@ -1,5 +1,6 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, MOON, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { flight } from './ui/flight';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { music } from './music';
@@ -392,6 +393,9 @@ export class Game {
     if (!ses) return;
     // The command goes first, so the simulation still sees the player at the exit; then the player stands at the other one.
     ses.send({ c: 'travel', to, fast });
+    // To the moon and back one takes the rocket.
+    const here = siteAt(this.player.x, this.player.z);
+    if ((to === MOON) !== (here === MOON)) { flight(this.ui.root, to === MOON, ses.state.time); audio.play('launch', 0.8); }
     const a = SITES[to].arrive;
     this.player.x = a.x; this.player.z = a.z;
     this.player.facing = 'right';
@@ -441,6 +445,7 @@ export class Game {
     if (typeof q.n === 'number' && /^t\.(breach|lost|completed|cancelled|tenderDone|rushEnd|jobDone|jobLate|stolen|chalDone|marketSold|dailyDone|dailyAll|qDone|qLate|storyDone|decInvestWin|decHeatPaid|decInvestLoss|decBetWin|decBetLoss|rival\.bought)$/.test(key)) q.n = fmtMoney(q.n);
     if (typeof q.k === 'string' && key.startsWith('t.rush')) q.k = t('rush.' + q.k);
     if (typeof q.ch === 'string') q.ch = t('ch.' + q.ch);
+    if (key === 't.moonStep') { q.k = t('mo.step.' + q.k); q.n = fmtMoney(Number(q.n)); }
     if (typeof q.k === 'string' && (key === 't.scDone' || key === 't.scFail')) q.k = t('sc.name.' + q.k);
     if (typeof q.k === 'string' && /^t\.dec(New|Gone|Yes|No)$/.test(key)) q.k = t('dec.t.' + q.k);
     if (typeof q.k === 'string' && /^t\.mega(Start|Stage|Done)$/.test(key)) q.k = t('mega.n.' + q.k);

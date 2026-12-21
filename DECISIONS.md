@@ -8,7 +8,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
-5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte
+5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
@@ -522,6 +522,35 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   - Ein Test prüft, dass die Karte die Erde ist (Land und Meer an bekannten Orten, Landanteil), dass jeder Standort auf Land steht und dass keine zwei Markierungen sich überdecken.
   - Ein zweiter prüft die zweiten Standorte: eigener Raum ohne Überlappung, Ausstattung im Raum, alte Standorte unverändert, Klima und Freischaltung wie ihre Art, kaufbar, Migration.
   - Im Browser: Tokio kaufen, auf der Karte anklicken und dort ankommen, am PC und am Handy.
+
+### Mondbasis (12.0)
+
+- **Ein letzter Standort mit eigenen Regeln.** Die anderen 20 Standorte unterscheiden sich in Klima und Preis; der Mond
+  dreht die Grundregeln um. So gibt es im Spätspiel noch einmal etwas Neues zu lernen, statt nur mehr vom Gleichen.
+- **Offen nach dem Satelliten und mit Robotern.** Die Basis kostet 1,5 Millionen und braucht das fertige Megaprojekt
+  «Satelliten-Rechenzentrum» und die Wartungsroboter. Vorher zeigt die Karte den Mond, sobald Megaprojekte offen sind,
+  damit man weiss, worauf man spart. In Szenarien und Rätseln kommt er nicht vor, in der Sandbox ist er sofort offen.
+- **Kein Stromnetz, aber auch kein Stromausfall.** Strom kommt von Solarpanels (ein Spieltag Sonne, ein Spieltag dunkel),
+  einer Batterie und einem Reaktor, der ab dem ersten Tag 10 kW liefert. Reicht es nicht, fährt der Basiscomputer Server
+  sauber herunter und weckt sie wieder: zuerst die ohne Kunden, Kundenserver erst, wenn gar nichts mehr geht. Eine zu
+  dunkle Nacht ist so eine Pause und kein Absturz. Zwei Spielstunden vor Sonnenuntergang kommt eine Meldung, aber nur,
+  wenn in der Nacht wirklich etwas schlafen wird.
+- **Keine Luft.** Radiatoren statt Klimageräte (im Dunkeln 15 % besser, in der Sonne 20 % schlechter), fast ohne Strom.
+  Lüfter gibt es nicht, also fallen auch keine aus.
+- **Über eine Sekunde Verzögerung.** Nur Backup, Storage, Wetter-Simulation und KI-Training sind erlaubt, dafür zahlen
+  Kunden dort 50 % mehr. Ein abgelehnter Dienst wird mit dem Grund erklärt.
+- **Eigenes Lager und Rakete.** Ersatzteile für den Mond fliegen mit der Rakete (20 Teile, CHF 12'000 in vier Stunden oder
+  Express). Der automatische Nachschub hält von jedem verbauten Teil zwei bereit, damit niemand Listen führen muss. Fertige
+  Server und einzelne Teile kann man weiterhin selbst in der Hand mitnehmen. Was vor Ort gebaut wird, kostet das Dreifache.
+- **Zwei Gefahren, ein Schild.** Sonnenstürme drücken die Verbindung und können ohne Schild bis zu zwei Server abstürzen
+  lassen, Meteoriten reissen ein Loch in den Radiator. Beide kündigen sich drei Spielstunden vorher an. Mit dem Schild
+  passiert fast nichts mehr, und ein Roboter auf dem Mond flickt den Radiator von selbst.
+- **Aufbauplan statt Handbuch.** Fünf Schritte mit Prämien (erster Server, eigener Strom, drei Kunden, eine ganze Nacht,
+  fertige Basis) zeigen immer nur, was als Nächstes dran ist.
+- **Alles in einem Fenster.** Strom, Schild, Rakete und Aufbauplan stehen im Fenster «Mondbasis» (über Karte, Ausbau,
+  Reaktor oder Teileschrank). Die Seiten im Tablet bleiben dadurch, wie sie waren.
+- **Der Flug dauert zwei Sekunden und lässt sich wegklicken.** Wer «Ruhige Bilder» eingeschaltet hat, sieht ihn gar nicht.
+- **Rack-Schilder mit zwei Buchstaben.** Alle 26 Buchstaben sind vergeben, darum heissen die Racks auf dem Mond MO1 bis MO24.
 
 ## 6. Strom und Umwelt
 

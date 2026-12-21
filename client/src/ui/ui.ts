@@ -8,6 +8,7 @@ import { t } from '../i18n';
 import { openBench } from './bench';
 import { PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PuzzleDef } from '@dcs/shared';
 import { openShelf } from './shelf';
+import { openMoon } from './moon';
 import { openTravel } from './travel';
 import { openOffline } from './offline';
 import { openDevice, type DeviceRef } from './device';
@@ -157,6 +158,7 @@ export class UI {
   openBench(serverId?: string) { openBench(this, serverId); }
   openShelf() { openShelf(this); }
   openTravel() { openTravel(this); }
+  openMoon(back?: () => void) { openMoon(this, back); }
   /** A rival bought: what it brings, and who comes next. */
   openTakeover(name: string, pay: number) {
     const next = this.game.session?.state.rival?.name ?? '';

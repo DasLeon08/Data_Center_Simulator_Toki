@@ -2,9 +2,10 @@
 // change and to share again as a remix. Customers, money, awards, robots and megaprojects stay with the original.
 // What the showcase does not say, or what does not fit (power strips, cooling, network ports), is sized so that the
 // copy runs: a remix should start working, not with a room full of alarms.
-import { C, COOL_LEVELS, FIBER_LEVELS, LIQUID_LEVELS, PART_LIST, PDU_LEVELS, UPLINK_LEVELS, UPS_LEVELS, partOf } from './catalog';
+import { BATTERY_LEVELS, C, COOL_LEVELS, FIBER_LEVELS, LIQUID_LEVELS, PART_LIST, PDU_LEVELS, SOLAR_LEVELS, UPLINK_LEVELS, UPS_LEVELS, partOf } from './catalog';
 import { gpuSlots, postCheck, raidInfo, serverDraw, specs } from './build';
 import { fromShowcase } from './showcase';
+import { REACTOR_LEVELS } from './moon';
 import { newGame } from './sim';
 import { RACK, REMOTE, ROOM, fiberDev, fiberSite, rackSite, unitsOf } from './world';
 import type { CasePart, CpuPart, GpuPart, MbPart, NicPart, PsuPart, RaidLevel, RamPart, Server, SimState, SiteId, SwitchPart } from './types';
@@ -74,6 +75,8 @@ export function remixGame(raw: unknown, o: { seed?: number; from?: string | null
     room.owned = true; room.temp = C.T_AMBIENT; room.cool = Math.min(def.maxCool, r.cool);
     if (def.campus) room.cool = Math.max(room.cool, C.CAMPUS_COOL);
     if (def.site !== 'hq') s.infra.fiber = Math.max(1, s.infra.fiber);
+    // A copied moon base comes with everything it needs to run through the night.
+    if (def.moon) { s.moon.reactor = REACTOR_LEVELS.length - 1; s.moon.shield = true; s.power.mond.solar = SOLAR_LEVELS.length - 1; s.power.mond.battery = BATTERY_LEVELS.length - 1; s.power.mond.bat = BATTERY_LEVELS[s.power.mond.battery].kwh; }
   }
   s.infra.uplink = Math.max(s.infra.uplink, v.infra.uplink);
   s.infra.fiber = Math.max(s.infra.fiber, v.infra.fiber);

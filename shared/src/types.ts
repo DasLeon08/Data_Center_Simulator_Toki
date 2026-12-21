@@ -41,10 +41,10 @@ export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game' | 'gpu' | 'ma
 export type AiSvc = 'train' | 'infer';
 export type ServiceId = CustSvc | AiSvc;
 export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall' | 'campus' | 'office' | 'nord' | 'sued' | 'see' | 'stadt' | 'bunker' | 'island' | 'wueste' | 'hafen' | 'alpen' | 'arktis' | 'tropen'
-  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2';
+  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2' | 'mond';
 /** The headquarters and the second data center in another city. */
 export type SiteId = 'hq' | 'dc2' | 'nord' | 'sued' | 'see' | 'stadt' | 'bunker' | 'island' | 'wueste' | 'hafen' | 'alpen' | 'arktis' | 'tropen'
-  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2';
+  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2' | 'mond';
 export type Mode = 'career' | 'endless' | 'tutorial';
 
 /** Where a carryable thing is. */
@@ -108,6 +108,8 @@ export interface Server {
   thr: boolean;
   /** Unclean shutdown: next boot runs a file system check. */
   dirty: boolean;
+  /** On the moon: sent to sleep by the base computer for lack of power; the watts it will need when it wakes. */
+  nap?: number;
   /** Its data was encrypted by ransomware: nothing runs until it is restored from a backup or set up anew. */
   enc?: boolean;
   // Derived each step:
@@ -293,7 +295,7 @@ export interface Tender {
   done?: boolean;
 }
 
-export type IncidentKind = 'disk' | 'psu' | 'fan' | 'gpu' | 'outage' | 'cooling' | 'ddos' | 'fiber' | 'heat' | 'ransom' | 'thief';
+export type IncidentKind = 'disk' | 'psu' | 'fan' | 'gpu' | 'outage' | 'cooling' | 'ddos' | 'fiber' | 'heat' | 'ransom' | 'thief' | 'flare' | 'meteor';
 /** Parts that wear out in a running server and get swapped. */
 export type WearKind = 'disk' | 'psu' | 'fan' | 'gpu';
 export interface Incident {
@@ -310,6 +312,26 @@ export interface Incident {
   scrub: boolean;
   /** Something went down because of this incident. */
   hurt: boolean;
+}
+
+/** The moon base: level of the reactor, the shield, its own store of parts, the rocket under way, and the build-up plan. */
+export interface MoonState {
+  reactor: number;
+  shield: boolean;
+  stock: Record<string, number>;
+  ship: { parts: Record<string, number>; at: number; eta: number; express: boolean } | null;
+  /** Spare parts are flown in by themselves. */
+  auto: boolean;
+  /** A solar storm is raging. */
+  flare: boolean;
+  /** Finished steps of the build-up plan. */
+  step: number;
+  /** The step «a whole night»: 0 not yet, 1 this night is going well, 2 done. */
+  night: 0 | 1 | 2;
+  /** The lunar day whose evening warning was already given. */
+  told: number;
+  /** Meteorites the shield has caught. */
+  hits: number;
 }
 
 /** `auto`: placed by the automatic restocking, delivered straight into the store. */
@@ -693,6 +715,8 @@ export interface SimState {
     /** The daily challenge (id `today`): its UTC date, its focus, and the points it ended with. */
     date?: string; focus?: CustSvc | [CustSvc, CustSvc]; score?: number;
   } | null;
+  /** The moon base (see moon.ts). */
+  moon: MoonState;
   /** Automatic restocking: keep at least `min` of each spare part in store; deliveries go straight into the store. */
   restock: { on: boolean; min: Record<string, number> };
   /** The open decision card, when the next one comes, and the effects decisions left for a while. */
@@ -762,6 +786,8 @@ export type Cmd =
   | { c: 'look'; look: Look }
   | { c: 'coffee' }
   | { c: 'autoAssign'; on: boolean }
+  | { c: 'moon'; what: 'reactor' | 'shield' | 'auto'; on?: boolean }
+  | { c: 'moonShip'; parts: Record<string, number>; express?: boolean }
   | { c: 'restock'; on?: boolean; part?: string; min?: number }
   | { c: 'decide'; id: string; opt: number }
   | { c: 'mega'; id: string }

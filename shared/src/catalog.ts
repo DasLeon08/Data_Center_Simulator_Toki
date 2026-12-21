@@ -360,6 +360,11 @@ export const C = {
   BANK_STAGE: 9,
   BUNKER_PAY: 1.2,
   ISLAND_FIBER: 0.5,
+  /** The moon base: its laser link, what customers pay more for data kept there, and how soon a solar storm or a
+   *  meteorite is seen coming. */
+  MOON_MBPS: 10000,
+  MOON_PAY: 1.5,
+  MOON_WARN: 180,
   WATER_FAIL: 0.35,
   WATER_PUMP: 0.03,
   /** Customer stories: at most this many at once, chapters pay this much more (and a little more each), hours between chapters. */

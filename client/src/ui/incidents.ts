@@ -26,6 +26,7 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
       else if (inc.k === 'gpu' && sv) out.push({ lvl: 'warn', text: t('al.warn.gpu', { s: where(sv.id), n: inc.n + 1, t: left }), hint: t('fx.gpuWarn', { p: partName(sv.gpus[inc.n]), n: inc.n + 1 }) + tip(sv.gpus[inc.n]), action: order(sv.gpus[inc.n]) });
       else if (inc.k === 'fan' && sv) out.push({ lvl: 'warn', text: t('al.warn.fan', { s: where(sv.id), t: left }), hint: t('fx.fanWarn') + tip('fan'), action: order('fan') });
       else if (inc.k === 'outage') { const site = inc.target as SiteId; out.push({ lvl: 'warn', text: at(site) + t('al.warn.outage', { t: left }), hint: s.power[site]?.ups > 0 ? t('fx.outageWarn', { r: fmtDur(upsRuntime(s, site)), d: fmtDur(inc.until - inc.at) }) : t('fx.outageNoUps') }); }
+      else if (inc.k === 'flare' || inc.k === 'meteor') out.push({ lvl: 'warn', text: t('al.warn.' + inc.k, { t: left }), hint: t(s.moon.shield ? 'fx.shieldOk' : inc.k === 'flare' ? 'fx.flareWarn' : 'fx.meteorWarn') });
       else if (inc.k === 'heat') out.push({ lvl: 'warn', text: t('al.warn.heat', { t: left }), hint: t('fx.heatWarn') });
       else if (inc.k === 'ransom' && sv) out.push({ lvl: 'warn', text: t('al.warn.ransom', { s: where(sv.id), t: left }), hint: t('fx.ransomWarn'),
         action: btn(t('a.secure'), () => send({ c: 'secure', server: sv.id }), { cls: 'small primary' }) });
@@ -42,6 +43,8 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
       out.push({ lvl: 'bad', text: at(site) + t('al.outage', { t: left, r: pw.ups > 0 && !pw.upsTrip ? fmtDur(upsRuntime(s, site)) : '0 s', p: lvl.wm ? Math.round((pw.upsWm / lvl.wm) * 100) : 0 }), hint: t('fx.outage') });
     } else if (inc.k === 'thief') {
       out.push({ lvl: 'bad', text: at(inc.target as SiteId) + t('al.thief'), hint: t('fx.thief') });
+    } else if (inc.k === 'flare') {
+      out.push({ lvl: s.moon.shield ? 'warn' : 'bad', text: t('al.flare', { t: left }), hint: t(s.moon.shield ? 'fx.shieldOk' : 'fx.flare') });
     } else if (inc.k === 'heat') {
       out.push({ lvl: 'warn', text: t('al.heat', { t: left }), hint: t('fx.heat') });
     } else if (inc.k === 'fiber') {

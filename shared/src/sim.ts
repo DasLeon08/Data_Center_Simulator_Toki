@@ -18,6 +18,7 @@ import { calmAdvance, calmOpen } from './calm';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, CLEAN_WINDOW, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
+import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LEVELS, SHIELD_PRICE, isMoonSvc, moonBatteryW, moonCool, moonCustomers, moonDay, moonLacks, moonLeft, moonLink, moonProgress, moonServers, moonSun, moonSupply, newMoon, nightNeed, reactorW, sitePrice } from './moon';
 import { SITE_CLIMATE, plantPower, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor } from './energy';
 import { SLA_MULT, makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
@@ -102,6 +103,7 @@ export function newGame(o: NewGameOpts): SimState {
     award: newAward(),
     awards: [],
     mega: {},
+    moon: newMoon(),
     rival: null,
     subs: [],
     reviews: [],
@@ -245,6 +247,10 @@ export class Sim {
   private atStock(pl: Player): boolean {
     return this.near(pl, FIX.bench) || REMOTE.some((r) => siteOwned(this.s, r) && this.near(pl, SITES[r].shelf!));
   }
+  /** The store a player at a cabinet or the bench reaches into: the moon has one of its own. */
+  private stockOf(pl: Player): Record<string, number> {
+    return siteAt(pl.x, pl.z) === MOON ? this.s.moon.stock : this.s.inv;
+  }
   private cablesOf(dev: string): Cable[] {
     return Object.values(this.s.cables).filter((c) => c.a.d === dev || c.b?.d === dev);
   }
@@ -377,7 +383,7 @@ export class Sim {
   private sitePay(c: Contract): number {
     const site = c.server ? siteOf(this.s, c.server) : null;
     const kind = site ? siteKind(site) : null;
-    return kind === 'stadt' ? C.CITY_PAY : kind === 'bunker' && c.sla >= 0.999 ? C.BUNKER_PAY : 1;
+    return kind === 'stadt' ? C.CITY_PAY : kind === 'bunker' && c.sla >= 0.999 ? C.BUNKER_PAY : kind === MOON ? C.MOON_PAY : 1;
   }
   /** Which of its two places a geo-redundant contract would take on a server: one per site. */
   private geoSlot(sv: Server): 'server' | 'server2' {
@@ -517,9 +523,9 @@ export class Sim {
         const h = pl.hold;
         if (!h || h.k !== 'item') return 'nothing_to_unpack';
         if (!this.atStock(pl)) return 'too_far';
-        const it = s.items[h.id];
-        if (it.kind === 'crate') for (const [p, n] of Object.entries(it.parts ?? {})) s.inv[p] = (s.inv[p] ?? 0) + n;
-        else if (it.part) s.inv[it.part] = (s.inv[it.part] ?? 0) + 1;
+        const it = s.items[h.id], inv = this.stockOf(pl);
+        if (it.kind === 'crate') for (const [p, n] of Object.entries(it.parts ?? {})) inv[p] = (inv[p] ?? 0) + n;
+        else if (it.part) inv[it.part] = (inv[it.part] ?? 0) + 1;
         delete s.items[it.id];
         pl.hold = null;
         this.sfx('unpack', FIX.bench);
@@ -842,6 +848,45 @@ export class Sim {
         this.emit({ e: 'save' });
         return;
       }
+      case 'moon': {
+        if (!s.rooms.mond.owned) return 'bad_choice';
+        const m = s.moon;
+        if (cmd.what === 'auto') { m.auto = !!cmd.on; return; }
+        if (cmd.what === 'reactor') {
+          const next = REACTOR_LEVELS[m.reactor + 1];
+          if (!next) return 'max_level';
+          if (next.price > s.money) return 'no_money';
+          this.spend(next.price, 'buy');
+          m.reactor++;
+        } else if (cmd.what === 'shield') {
+          if (m.shield) return 'max_level';
+          if (SHIELD_PRICE > s.money) return 'no_money';
+          this.spend(SHIELD_PRICE, 'buy');
+          m.shield = true;
+        } else return 'bad_choice';
+        this.sfx('cash');
+        this.emit({ e: 'save' });
+        return;
+      }
+      case 'moonShip': {
+        if (!s.rooms.mond.owned || !cmd.parts || typeof cmd.parts !== 'object') return 'bad_choice';
+        if (s.moon.ship) return 'moon_busy';
+        const parts: Record<string, number> = {};
+        let n = 0;
+        for (const [id, v] of Object.entries(cmd.parts)) {
+          const p = Object.hasOwn(PARTS, id) ? PARTS[id] : null, k = num(v) ? Math.floor(v) : 0;
+          if (k <= 0) continue;
+          if (!p || !(CARGO_KINDS as readonly string[]).includes(p.kind)) return 'bad_choice';
+          if (!((s.inv[id] ?? 0) >= k)) return 'no_part';
+          parts[id] = k; n += k;
+        }
+        if (!n) return 'no_part';
+        if (n > CARGO.max) return 'moon_full';
+        if ((cmd.express ? CARGO.fast : CARGO.price) > s.money) return 'no_money';
+        for (const [id, k] of Object.entries(parts)) s.inv[id] -= k;
+        this.moonLaunch(parts, !!cmd.express);
+        return;
+      }
       case 'restock': {
         if (typeof cmd.on === 'boolean') s.restock.on = cmd.on;
         if (typeof cmd.part === 'string') {
@@ -901,9 +946,10 @@ export class Sim {
         if (pl.hold) return 'hands_full';
         const p = PARTS[cmd.part];
         if (!p || !['disk', 'psu', 'fan', 'gpu', 'switch'].includes(p.kind)) return 'no_part';
-        if (!(s.inv[cmd.part] > 0)) return 'no_part';
+        const inv = this.stockOf(pl);
+        if (!(inv[cmd.part] > 0)) return 'no_part';
         if (!this.atStock(pl)) return 'too_far';
-        s.inv[cmd.part]--;
+        inv[cmd.part]--;
         const id = this.nid('i');
         s.items[id] = { id, kind: 'part', part: p.id, loc: { t: 'hand', p: pl.id } };
         pl.hold = { k: 'item', id };
@@ -921,6 +967,7 @@ export class Sim {
           const sv = s.servers[h.id];
           const svc = sv.svc ?? sv.auto?.svc ?? null;
           if (ROOM[rack.room]?.campus && svc && !isCampusSvc(svc)) return 'campus_ai';
+          if (ROOM[rack.room]?.moon && svc && !isMoonSvc(svc)) return 'moon_lag';
           const u = this.fitUnit(rack.id, Math.floor(cmd.u), unitsOf(sv.case));
           if (u < 0) return 'no_space';
           sv.loc = { t: 'rack', rack: rack.id, u };
@@ -999,6 +1046,7 @@ export class Sim {
         if (cmd.on) {
           if (sv.pw !== 'off') return;
           if (!this.powered(sv.id)) return 'no_power';
+          delete sv.nap;
           sv.pw = 'boot'; sv.t = C.BOOT + (sv.dirty ? C.FSCK : 0); sv.post = []; sv.warn = [];
           this.sfx('click', devPos(s, sv.id));
         } else {
@@ -1047,6 +1095,7 @@ export class Sim {
         const ai = (AI_SERVICES as string[]).includes(cmd.svc);
         if (!(ai || (SERVICES as string[]).includes(cmd.svc)) || !osSupports(sv.os, cmd.svc)) return 'os_no_svc';
         if (sv.loc.t === 'rack' && ROOM[s.racks[sv.loc.rack]?.room]?.campus && !isCampusSvc(cmd.svc)) return 'campus_ai';
+        if (sv.loc.t === 'rack' && ROOM[s.racks[sv.loc.rack]?.room]?.moon && !isMoonSvc(cmd.svc)) return 'moon_lag';
         if (ai && !this.has('ai')) return 'need_research';
         if (ai && !sv.gpus.length) return 'need_gpu';
         if (cmd.svc === 'gpu' && !this.has('gpu')) return 'need_research';
@@ -1166,7 +1215,7 @@ export class Sim {
         const def = ROOM[cmd.room];
         const room = s.rooms[cmd.room];
         if (!def || !room || room.owned) return 'bad_choice';
-        if (!roomUnlocked(s, def.id)) return 'need_stage';
+        if (!roomUnlocked(s, def.id)) return def.moon ? 'need_moon' : 'need_stage';
         if (def.campus && !s.rooms.dc2?.owned) return 'need_site2';
         // Nobody works inside the pod: without robots it could not be maintained.
         if (def.water && !this.has('robots')) return 'need_research';
@@ -1174,6 +1223,8 @@ export class Sim {
         this.spend(def.price, 'buy');
         room.owned = true; room.temp = C.T_AMBIENT; room.since = s.time;
         if (def.campus) room.cool = Math.max(room.cool, C.CAMPUS_COOL);
+        // The base lands with its first radiators already unfolded.
+        if (def.moon) room.cool = Math.max(room.cool, 1);
         if (def.id === 'hall') this.ach('the-hall');
         // The second data center comes with a first fiber line to the headquarters.
         // Every remote site comes with a first fiber line to the headquarters.
@@ -1190,8 +1241,9 @@ export class Sim {
         const slot = num(cmd.slot) ? Math.floor(cmd.slot) : -1;
         const id = rackId(def.id, slot);
         if (!def.slots[slot] || !slotFree(s, id)) return 'bad_choice';
-        if (C.RACK_PRICE > s.money) return 'no_money';
-        this.spend(C.RACK_PRICE, 'buy');
+        const price = sitePrice(def.site, C.RACK_PRICE);
+        if (price > s.money) return 'no_money';
+        this.spend(price, 'buy');
         // In the AI campus every rack comes with the largest power strip and liquid cooling.
         const top = def.campus;
         s.racks[id] = { id, room: def.id, slot, at: s.time, pdu: top ? PDU_LEVELS.length - 1 : 0, liq: top ? LIQUID_LEVELS.length - 1 : 0, trip: false, ov: 0, load: 0 };
@@ -1208,12 +1260,14 @@ export class Sim {
           if (next > def.maxCool || !COOL_LEVELS[next]) return 'max_level';
           if (next > cap.cool) return 'need_stage';
           if (next >= 3 && !this.has('cool2')) return 'need_research';
-          if (COOL_LEVELS[next].price > s.money) return 'no_money';
-          this.spend(COOL_LEVELS[next].price, 'buy');
+          const price = sitePrice(def.site, COOL_LEVELS[next].price);
+          if (price > s.money) return 'no_money';
+          this.spend(price, 'buy');
           room.cool = next;
         } else if (cmd.what === 'ups') {
           const site = siteArg(s, cmd.target ?? 'hq');
-          if (!site) return 'bad_choice';
+          // The moon has a reactor and a battery instead.
+          if (!site || site === MOON) return 'bad_choice';
           const pw = s.power[site];
           const next = pw.ups + 1;
           if (!UPS_LEVELS[next]) return 'max_level';
@@ -1248,8 +1302,9 @@ export class Sim {
           const next = rack.pdu + 1;
           if (!PDU_LEVELS[next]) return 'max_level';
           if (!this.has(PDU_LEVELS[next].research ?? 'pdu2')) return 'need_research';
-          if (PDU_LEVELS[next].price > s.money) return 'no_money';
-          this.spend(PDU_LEVELS[next].price, 'buy');
+          const price = sitePrice(rackSite(rack.id), PDU_LEVELS[next].price);
+          if (price > s.money) return 'no_money';
+          this.spend(price, 'buy');
           rack.pdu = next;
         } else if (cmd.what === 'liquid') {
           const rack = s.racks[cmd.target ?? ''];
@@ -1257,8 +1312,9 @@ export class Sim {
           const next = (rack.liq ?? 0) + 1;
           if (!LIQUID_LEVELS[next]) return 'max_level';
           if (!this.has(LIQUID_LEVELS[next].research ?? 'liquid')) return 'need_research';
-          if (LIQUID_LEVELS[next].price > s.money) return 'no_money';
-          this.spend(LIQUID_LEVELS[next].price, 'buy');
+          const price = sitePrice(rackSite(rack.id), LIQUID_LEVELS[next].price);
+          if (price > s.money) return 'no_money';
+          this.spend(price, 'buy');
           rack.liq = next;
         } else if (cmd.what === 'cluster') {
           const rack = s.racks[cmd.target ?? ''];
@@ -1422,6 +1478,8 @@ export class Sim {
           if (!site) return 'bad_choice';
           const pw = s.power[site];
           if (cmd.what === 'heatSale') {
+            // Nobody lives next door up there.
+            if (site === MOON) return 'bad_choice';
             if (pw.heatSale) return 'max_level';
             if (C.HEAT_SALE_PRICE > s.money) return 'no_money';
             this.spend(C.HEAT_SALE_PRICE, 'buy');
@@ -1430,8 +1488,9 @@ export class Sim {
             const levels = cmd.what === 'solar' ? SOLAR_LEVELS : BATTERY_LEVELS;
             const next = (cmd.what === 'solar' ? pw.solar : pw.battery) + 1;
             if (!levels[next]) return 'max_level';
-            if (levels[next].price > s.money) return 'no_money';
-            this.spend(levels[next].price, 'buy');
+            const price = sitePrice(site, levels[next].price);
+            if (price > s.money) return 'no_money';
+            this.spend(price, 'buy');
             if (cmd.what === 'solar') pw.solar = next; else pw.battery = next;
           }
         }
@@ -1602,6 +1661,7 @@ export class Sim {
     this.stepQuantum(dt);
     this.stepMega(dt);
     this.stepCosts(dt);
+    this.stepMoon();
     this.stepIncidents();
     this.stepRobots(dt);
     this.stepIntruder(dt);
@@ -1796,7 +1856,7 @@ export class Sim {
     const fiberCap = new Map<string, number>();
     for (const site of REMOTE) {
       if (!siteOwned(s, site)) continue;
-      const mbps = (site === 'dc2' ? this.fiberMbps() : FIBER_LEVELS[s.infra.fiber]?.mbps ?? 0) * (siteKind(site) === 'island' && megaStage(s, 'cable') < MEGA_STAGES ? C.ISLAND_FIBER : 1);
+      const mbps = site === MOON ? moonLink(s) : (site === 'dc2' ? this.fiberMbps() : FIBER_LEVELS[s.infra.fiber]?.mbps ?? 0) * (siteKind(site) === 'island' && megaStage(s, 'cable') < MEGA_STAGES ? C.ISLAND_FIBER : 1);
       if (mbps <= 0) continue;
       const dev = fiberDev(site), cable = site === 'dc2' ? 'fiber-link' : 'fiber-link:' + site;
       fiberCap.set(dev, mbps);
@@ -1901,11 +1961,13 @@ export class Sim {
       if (room.coolBad === 3) { room.fix = r2(room.fix - dt); if (room.fix <= 0) { room.coolBad = 0; room.fix = 0; this.toast('t.coolFixed', 'good'); } }
       const capF = capFactor(outAt[def.site]), copF = copFactor(outAt[def.site]);
       // Under water the lake takes all the heat; only the pumps need a little power.
-      let cap = def.water ? h * 2 + 100000 : COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * capF;
+      // No air on the moon: radiators send the heat into space, better in the dark than in the sun, and only the pumps
+      // need a little power.
+      let cap = def.moon ? COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * moonCool(s.time) : def.water ? h * 2 + 100000 : COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * capF;
       if (room.coolBad >= 2) cap = 0;
       else if (!s.power[def.site].grid && !def.campus) cap *= C.COOL_EMERGENCY;
       const cool = Math.min(cap, Math.max(0, h + (room.temp - C.T_AMBIENT) * def.loss * 5));
-      coolEl[def.site] += def.water ? cool * C.WATER_PUMP : (cool / (C.COP * copF)) * (s.ai.ver >= 4 ? C.AI_COOL : 1);
+      coolEl[def.site] += def.water || def.moon ? cool * C.WATER_PUMP : (cool / (C.COP * copF)) * (s.ai.ver >= 4 ? C.AI_COOL : 1);
       const dT = ((h - cool - (room.temp - C.T_AMBIENT) * def.loss) / (def.cth + h * C.CTH_PER_W)) * dt;
       room.temp = Math.round(Math.max(10, Math.min(90, room.temp + dT)) * 1000) / 1000;
       room.heat = Math.round(h);
@@ -2082,6 +2144,7 @@ export class Sim {
     for (const site of SITE_IDS) {
       const p = s.power[site];
       if (!siteOwned(s, site)) { p.sun = 0; p.grid2 = 0; continue; }
+      if (site === MOON) { this.moonPower(dt); it += p.itLoad; cool += Math.max(0, p.load - p.itLoad); solar += p.load; continue; }
       const clim = SITE_CLIMATE[site];
       const sun = SOLAR_LEVELS[p.solar].kw * 1000 * sunF * clim.sun;
       let net = p.load - sun;
@@ -2236,17 +2299,20 @@ export class Sim {
     switch (k) {
       case 'disk': return running.filter((v) => v.disks.some((d) => d.h === 0) && !v.disks.some((d) => d.h === 1)).map((v) => v.id);
       case 'psu': return running.filter((v) => v.psu && !v.psuWarn && v.psuBad === 0).map((v) => v.id);
-      case 'fan': return running.filter((v) => !v.fanBad && !v.fanWarn).map((v) => v.id);
+      // Fans have nothing to blow in a vacuum: up there cold plates do the work.
+      case 'fan': return running.filter((v) => !v.fanBad && !v.fanWarn && siteOf(s, v.id) !== MOON).map((v) => v.id);
       case 'gpu': return running.filter((v) => v.gpuH.some((h) => h === 0) && !v.gpuH.some((h) => h === 1)).map((v) => v.id);
       // The bunker in the mountain has its own protected supply: no power cuts from outside.
-      case 'outage': return busy.size ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && s.power[id].grid && id !== 'bunker');
+      case 'outage': return busy.size ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && s.power[id].grid && id !== 'bunker' && id !== MOON);
       case 'fiber': return hasSite2(s) && s.infra.fiber > 0 && !s.infra.fiberCut && !busy.size ? ['fiber'] : [];
       case 'heat': return seasonOf(s.time) === 1 && !s.energy.heat && !busy.size ? ['weather'] : [];
       case 'ransom': return running.filter((v) => v.online && v.contracts.length && !v.enc).map((v) => v.id);
       case 'thief': {
         const stock = Object.values(s.inv).some((n) => n > 0);
-        return busy.size || s.intruder || !stock ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && !s.security.access[id] && id !== 'see' && id !== 'bunker');
+        return busy.size || s.intruder || !stock ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && !s.security.access[id] && id !== 'see' && id !== 'bunker' && id !== MOON);
       }
+      // The dangers of space only matter once something runs up there.
+      case 'flare': case 'meteor': return !busy.size && s.rooms.mond.owned && moonServers(s).some((v) => v.pw === 'on') ? [MOON] : [];
       case 'cooling': return Object.values(s.rooms).filter((r) => r.owned && r.coolBad === 0 && r.heat > 0 && !busy.has(r.id) && !ROOM[r.id].water).map((r) => r.id);
       // A healthy running contract that lasts beyond the attack (warning and attack take at most eight minutes).
       case 'ddos': return Object.values(s.contracts).filter((c) => c.up && !c.breach && c.end - s.time > 600 && !busy.has(c.id)).map((c) => c.id);
@@ -2255,13 +2321,13 @@ export class Sim {
 
   private chooseIncident(): IncidentKind | null {
     const s = this.s;
-    const major = (k: IncidentKind) => k === 'outage' || k === 'cooling' || k === 'ddos' || k === 'fiber' || k === 'heat';
+    const major = (k: IncidentKind) => k === 'outage' || k === 'cooling' || k === 'ddos' || k === 'fiber' || k === 'heat' || k === 'flare' || k === 'meteor';
     // A failed cooling unit waits for the player's repair; it must not hold back every other fault meanwhile.
     const active = Object.values(s.incidents).filter((i) => !(i.k === 'cooling' && i.ph === 1));
     const majors = active.filter((i) => major(i.k)).length;
     const minors = active.length - majors;
     const hard = s.diff === 3 ? 1 : 0;
-    const weights: Record<IncidentKind, number> = { disk: 4, psu: 1.5, fan: 2, gpu: 0.8, cooling: 1.3, outage: 1.2, ddos: 1.5, fiber: 0.8, heat: 1, ransom: 0.7, thief: 0.7 };
+    const weights: Record<IncidentKind, number> = { disk: 4, psu: 1.5, fan: 2, gpu: 0.8, cooling: 1.3, outage: 1.2, ddos: 1.5, fiber: 0.8, heat: 1, ransom: 0.7, thief: 0.7, flare: s.moon.shield ? 0.3 : 0.7, meteor: s.moon.shield ? 0.3 : 0.6 };
     const options = faultsEnabled(s).filter((k) => (major(k) ? majors < 1 + hard : minors < 2 + hard) && this.targetsFor(k).length > 0);
     // Hardware faults come as often as the parts in use are unreliable: enterprise parts make them rarer.
     for (const k of ['disk', 'psu', 'gpu'] as const) if (options.includes(k)) weights[k] *= this.avgRel(k);
@@ -2316,8 +2382,8 @@ export class Sim {
     if (hwKind && !target && s.servers[t]?.loc.t === 'rack' && ROOM[s.racks[(s.servers[t].loc as { rack: string }).rack]?.room]?.water && rnd(s) > C.WATER_FAIL) return null;
     const hw = k === 'disk' || k === 'psu' || k === 'fan' || k === 'gpu';
     const warnFor = lead ?? (s.diff === 3 ? 80 : 120) + (this.has('monitor') ? 60 : 0) + (hw && s.ai.ver >= 2 ? C.AI_WARN : 0);
-    const st = faultStage(s);
-    const inc: Incident = { id: this.nid('x'), k, target: t, n: 0, at: s.time + warnFor, until: 0, ph: 0, scrub: false, hurt: false };
+    const st = faultStage(s), space = k === 'flare' || k === 'meteor';
+    const inc: Incident = { id: this.nid('x'), k, target: t, n: 0, at: s.time + (space ? lead ?? C.MOON_WARN : warnFor), until: 0, ph: 0, scrub: false, hurt: false };
     if (!s.ach.includes('seen:' + k)) s.ach.push('seen:' + k);
     const sv = s.servers[t];
     if (k === 'disk') {
@@ -2346,7 +2412,11 @@ export class Sim {
         const cap = COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * C.COOL_EMERGENCY;
         if (room.owned && ROOM[room.id].site === t && room.heat > cap) this.toast('i.coolEmergency', 'warn', { room: room.id, h: room.heat, c: Math.round(cap) });
       }
-    } else if (k === 'ransom') this.toast('i.ransomWarn', 'warn', { s: sv.name, t: warnFor });
+    } else if (k === 'flare') {
+      inc.until = inc.at + 60 + Math.round(rnd(s) * 60);
+      this.toast(s.moon.shield ? 'i.flareWarn2' : 'i.flareWarn', s.moon.shield ? 'info' : 'warn', { t: inc.at - s.time });
+    } else if (k === 'meteor') this.toast(s.moon.shield ? 'i.meteorWarn2' : 'i.meteorWarn', s.moon.shield ? 'info' : 'warn', { t: inc.at - s.time });
+    else if (k === 'ransom') this.toast('i.ransomWarn', 'warn', { s: sv.name, t: warnFor });
     else if (k === 'thief') this.toast('i.thiefWarn', 'warn', { site: t, t: warnFor });
     else if (k === 'heat') {
       // The weather service warns early: a few hours of heat that cost the cooling some capacity.
@@ -2442,6 +2512,25 @@ export class Sim {
         s.energy.heat = true;
         this.toast('i.heat', 'bad', { t: Math.round(inc.until - s.time) });
         return;
+      case 'flare': {
+        // Without a shield the storm drowns the link and may crash up to two servers; with it the link only gets slower.
+        s.moon.flare = true;
+        this.toast(s.moon.shield ? 'i.flare2' : 'i.flare', s.moon.shield ? 'info' : 'bad', { t: Math.round(inc.until - s.time) });
+        if (s.moon.shield) return;
+        inc.hurt = true;
+        this.sfx('alarm');
+        for (const v of moonServers(s).filter((x) => x.pw === 'on').slice(0, 2)) if (rnd(s) < 0.5) this.hardOff(v, 'i.flareCrash');
+        return;
+      }
+      case 'meteor': {
+        const room = s.rooms.mond;
+        if (s.moon.shield) { s.moon.hits++; this.toast('i.meteorSafe', 'good'); return end(); }
+        // It tears a hole into a radiator, like a failed cooling unit anywhere else.
+        if (room.coolBad < 2) room.coolBad = 2;
+        this.toast('i.meteor', 'bad');
+        this.sfx('alarm');
+        return end();
+      }
       case 'fiber':
         s.infra.fiberCut = true;
         this.toast(s.infra.fiber2 ? 'i.fiberCut2' : 'i.fiberCut', 'bad', { t: Math.round(inc.until - s.time) });
@@ -2479,6 +2568,11 @@ export class Sim {
       s.energy.heat = false;
       this.toast('i.heatOver', 'good');
       delete s.incidents[inc.id];
+    } else if (inc.k === 'flare') {
+      if (s.time < inc.until) return;
+      s.moon.flare = false;
+      if (inc.hurt) this.toast('i.flareOver', 'good');
+      delete s.incidents[inc.id];
     } else if (inc.k === 'fiber') {
       if (s.time < inc.until) return;
       s.infra.fiberCut = false;
@@ -2502,6 +2596,112 @@ export class Sim {
       }
       c.ddos = s.infra.ddosSub || inc.scrub ? r2(1 + (inc.n - 1) * 0.04) : inc.n;
     } else delete s.incidents[inc.id];
+  }
+
+  // ---------------------------------------------------------------- the moon base
+
+  /** Power on the moon for one step: the sun and the reactor carry the load, the battery takes what is left over and gives
+   *  back what is missing. */
+  private moonPower(dt: number) {
+    const s = this.s, p = s.power.mond, b = BATTERY_LEVELS[p.battery], kwh = (w: number) => (w * dt) / 60000;
+    const net = p.load - moonSupply(s);
+    if (b.kwh) {
+      const w = Math.min(Math.abs(net), b.kw * 1000);
+      p.bat = Math.round(Math.max(0, Math.min(b.kwh, p.bat + kwh(net < 0 ? w : -w))) * 1e6) / 1e6;
+    }
+    p.sun = Math.round(moonSun(s)); p.grid2 = 0;
+  }
+
+  /** Once a game minute: the base computer sends servers to sleep when power runs short and wakes them when there is enough. */
+  private stepMoon() {
+    const s = this.s, m = s.moon;
+    if (this.tick % 4 !== 0 || !s.rooms.mond.owned) return;
+    const day = moonDay(s.time), here = moonServers(s);
+    // A napping server that was carried away or taken apart is simply switched off.
+    for (const v of Object.values(s.servers)) if (v.nap && (v.pw !== 'off' || !here.includes(v))) delete v.nap;
+    const paid = (v: Server) => v.contracts.some((id) => s.contracts[id]);
+    // The rocket has landed.
+    if (m.ship && s.time >= m.ship.eta) {
+      let n = 0;
+      for (const [p, k] of Object.entries(m.ship.parts)) { m.stock[p] = (m.stock[p] ?? 0) + k; n += k; }
+      m.ship = null;
+      this.toast('t.moonCargo', 'good', { n });
+    }
+    if (m.auto && !m.ship && s.time % 60 < 1) this.moonRestock(here);
+    // A robot patches a torn radiator by itself.
+    const room = s.rooms.mond;
+    if (room.coolBad === 2 && Object.values(s.robots).some((r) => r.site === MOON && r.on)) { room.coolBad = 3; room.fix = C.REPAIR_TIME; this.toast('t.moonPatch', 'good'); }
+
+    // Too little power: servers without customers go first, those with customers only when nothing else is left.
+    const p = s.power.mond, over = p.itLoad > 0 ? p.load / p.itLoad : 1;
+    let load = p.load, slept = 0;
+    const awake = here.filter((v) => v.pw === 'on' && !v.job).sort((a, b) => Number(paid(a)) - Number(paid(b)) || b.draw - a.draw);
+    for (const v of awake) {
+      const short = paid(v) ? load > moonSupply(s) + moonBatteryW(s) : moonLacks(s, load);
+      if (!short) break;
+      if (paid(v)) m.night = m.night === 2 ? 2 : 0;
+      const w = Math.max(1, Math.round(v.draw));
+      v.nap = w; v.pw = 'off'; v.t = 0;
+      load -= w * over; slept++;
+    }
+    if (slept) this.toast('t.moonSleep', 'info', { n: slept });
+    // Enough again: one server after the other (the next one when the last has booted and its load is known), customers first.
+    else if (!here.some((v) => v.pw === 'boot')) {
+      const next = here.filter((v) => v.nap && this.powered(v.id)).sort((a, b) => Number(paid(b)) - Number(paid(a)) || a.nap! - b.nap!)[0];
+      if (next && !moonLacks(s, (load + next.nap!) * 1.05)) { delete next.nap; next.pw = 'boot'; next.t = C.BOOT; next.post = []; next.warn = []; }
+    }
+
+    // Two hours before sunset: say what the night will bring, but only if it will bring something.
+    const no = Math.floor(s.time / C.DAY);
+    if (day && moonLeft(s.time) <= 120 && m.told !== no) {
+      m.told = no;
+      const need = nightNeed(s, here.filter((v) => v.pw === 'on' && paid(v)).reduce((a, v) => a + v.draw, 0) * over), all = nightNeed(s, p.load);
+      if (need > p.bat + 0.5) this.toast('t.moonNightBad', 'warn', { n: Math.ceil(need), b: Math.floor(p.bat) });
+      else if (all > p.bat + 0.5) this.toast('t.moonNight', 'info');
+    }
+    // The step «a whole night»: it counts from sunset to sunrise without a customer's server going to sleep.
+    if (m.night !== 2 && MOON_STEPS[m.step]?.id === 'night') {
+      const left = moonLeft(s.time);
+      if (!day && left > C.DAY - 5) m.night = moonCustomers(s) >= MOON_CUST ? 1 : 0;
+      else if (!day && moonCustomers(s) < MOON_CUST) m.night = 0;
+      else if (day && m.night === 1) m.night = 2;
+    }
+    const step = MOON_STEPS[m.step], at = moonProgress(s);
+    if (step && at.cur >= at.max) {
+      m.step++;
+      if (!s.sandbox) s.money += step.reward;
+      this.toast('t.moonStep', 'good', { k: step.id, n: s.sandbox ? 0 : step.reward });
+      this.sfx('good');
+      this.emit({ e: 'save' });
+    }
+  }
+
+  /** Loads the rocket with these parts and pays for the flight. */
+  private moonLaunch(parts: Record<string, number>, express: boolean) {
+    const s = this.s;
+    this.spend(express ? CARGO.fast : CARGO.price, 'fees');
+    s.moon.ship = { parts, at: s.time, eta: s.time + (express ? CARGO.fastTime : CARGO.time), express };
+    this.toast('t.moonLaunch', 'info', { n: Object.values(parts).reduce((a, b) => a + b, 0) });
+    this.sfx('launch');
+  }
+
+  /** The automatic supply: a few of every disk, power supply and card that runs up there, from the store or bought new. */
+  private moonRestock(here: Server[]) {
+    const s = this.s, m = s.moon, parts: Record<string, number> = {};
+    const used = new Set(here.flatMap((v) => [...v.disks.map((d) => d.p), v.psu ?? '', ...v.gpus]).filter(Boolean));
+    let n = 0, cost = CARGO.price;
+    for (const id of used) {
+      const k = Math.min(CARGO_KEEP - (m.stock[id] ?? 0), CARGO.max - n);
+      if (k <= 0) continue;
+      parts[id] = k; n += k;
+      cost += Math.max(0, k - (s.inv[id] ?? 0)) * partPrice(s, id);
+    }
+    if (!n) return;
+    if (s.money - cost < C.RESTOCK_RESERVE) { if (!this.warned.has('moonstock')) { this.warned.add('moonstock'); this.toast('t.restockMoney', 'warn'); } return; }
+    this.warned.delete('moonstock');
+    this.spend(cost - CARGO.price, 'buy');
+    for (const [id, k] of Object.entries(parts)) s.inv[id] = Math.max(0, (s.inv[id] ?? 0) - k);
+    this.moonLaunch(parts, false);
   }
 
   // ---------------------------------------------------------------- robots
@@ -2532,22 +2732,23 @@ export class Sim {
         }
         this.robotHome(r);
       } else {
-        if (r.part) { s.inv[r.part] = (s.inv[r.part] ?? 0) + 1; r.part = null; }
+        if (r.part) { const inv = this.robotStock(r); inv[r.part] = (inv[r.part] ?? 0) + 1; r.part = null; }
         r.task = null;
         r.f = SITES[r.site].dock.z < r.z ? 2 : 0;
       }
     }
   }
 
+  /** A robot takes its parts from the store of its site: the moon has one of its own, all others share one. */
+  private robotStock(r: Robot) { return r.site === MOON ? this.s.moon.stock : this.s.inv; }
   private stillBroken(r: Robot, sv: Server, k: WearKind, i: number): boolean {
     if (sv.loc.t !== 'rack' || rackSite(sv.loc.rack) !== r.site) return false;
     return k === 'disk' ? sv.disks[i]?.h === 2 : k === 'gpu' ? sv.gpuH[i] === 2 : k === 'psu' ? sv.psuBad > 0 : sv.fanBad;
   }
 
   /** The spare part for a job: the same model if it is in stock, else the cheapest one that fits. */
-  private spareFor(sv: Server, k: WearKind, i: number): string | null {
-    const s = this.s;
-    const have = (id: string | null | undefined): id is string => !!id && (s.inv[id] ?? 0) > 0;
+  private spareFor(sv: Server, k: WearKind, i: number, inv: Record<string, number>): string | null {
+    const have = (id: string | null | undefined): id is string => !!id && (inv[id] ?? 0) > 0;
     const cheapest = (ok: (id: string) => boolean) => Object.values(PARTS).filter((p) => have(p.id) && ok(p.id)).sort((a, b) => a.price - b.price || (a.id < b.id ? -1 : 1))[0]?.id ?? null;
     if (k === 'fan') return cheapest((id) => !!partOf(id, 'fan'));
     if (k === 'gpu') {
@@ -2582,7 +2783,7 @@ export class Sim {
     for (const j of jobs) {
       if (taken.has(j.sv.id + ':' + j.k + ':' + j.i) || j.sv.loc.t !== 'rack') continue;
       const key = 'robot:' + j.sv.id + ':' + j.k + ':' + j.i;
-      const part = this.spareFor(j.sv, j.k, j.i);
+      const part = this.spareFor(j.sv, j.k, j.i, this.robotStock(r));
       if (!part) {
         if (!this.warned.has(key)) { this.warned.add(key); this.toast('t.robotNoPart', 'warn', { r: r.name, s: j.sv.name, p: j.k }); }
         continue;
@@ -2594,7 +2795,7 @@ export class Sim {
         continue;
       }
       this.warned.delete(key);
-      s.inv[part]--;
+      this.robotStock(r)[part]--;
       r.part = part;
       r.task = { k: j.k, server: j.sv.id, i: j.i, ph: 'go', t: 0 };
       r.path = path;

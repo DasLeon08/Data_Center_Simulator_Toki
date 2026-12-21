@@ -39,7 +39,8 @@ export const HEADWEAR: Record<string, { rows?: string[]; side?: string[]; pal: R
 
 /** Paints a technician; `x`, `y` is the top left corner. `step` is 0 standing, 1 or 2 walking. `head` and `wear`
  *  dress the figure (see look.ts): a hard hat and the safety vest unless said otherwise. */
-export function technician(g: G, x: number, y: number, facing: Facing, step: number, jacket: string, vest: string = PAL.vest, head = 'helmet', wear = 'vest') {
+export function technician(g: G, x: number, y: number, facing: Facing, step: number, jacket: string, vest: string = PAL.vest, head = 'helmet', wear = 'vest', air = 0) {
+  if (wear === 'suit') { astronaut(g, x, y, facing, step, jacket, air); return; }
   const coat = wear === 'coat', hw = HEADWEAR[head] ?? HEADWEAR.helmet;
   const pal: Record<string, string> = { y: PAL.hat, Y: PAL.hatLo, h: PAL.hair, s: PAL.skin, e: PAL.boots, j: coat ? '#f1f5f9' : jacket, v: wear === 'vest' ? vest : coat ? '#cbd5e1' : jacket, p: PAL.pants, b: PAL.boots, ...hw.pal };
   const side = facing === 'left' || facing === 'right', flip = facing === 'left';
@@ -61,6 +62,24 @@ export function technician(g: G, x: number, y: number, facing: Facing, step: num
     if (side) { R(g, k, X(6), y + 4 + bob, 1, 2); R(g, k, Math.min(X(7), X(8)), y + 6 + bob, 2, 1); R(g, K, X(9), y + 6 + bob); }
     else { R(g, k, x + 2, y + 4 + bob, 1, 2); R(g, k, x + 3, y + 6 + bob); R(g, K, x + 4, y + 6 + bob); }
   }
+  sprite(g, (side ? LEGS_SIDE : LEGS)[step], x, y + 16, pal, flip);
+}
+
+/** The figure in a spacesuit: white all over, stripes in the player's colour, a golden visor and a pack on the back.
+ *  `air`: how many pixels it is above the ground; the shadow stays below. */
+function astronaut(g: G, x: number, y: number, facing: Facing, step: number, color: string, air: number) {
+  const side = facing === 'left' || facing === 'right', flip = facing === 'left', X = (c: number, w: number) => x + (flip ? 14 - c - w : c);
+  R(g, 'rgba(0,0,0,0.3)', x + 2 + Math.min(2, air >> 1), y + TECH_H - 1 + air, 10 - Math.min(4, air), 2);
+  const pal: Record<string, string> = { j: '#e5e7eb', v: color, p: '#cbd5e1', b: '#64748b', s: '#94a3b8' };
+  // The pack: behind the body, or in full view from the back.
+  if (side) R(g, '#9aa5b1', X(0, 3), y + 9, 3, 7);
+  sprite(g, side ? BODY_SIDE : facing === 'up' ? BODY_UP : BODY_DOWN, x, y + 8, pal, flip);
+  if (facing === 'up') { R(g, '#9aa5b1', x + 3, y + 8, 8, 8); R(g, '#7b8794', x + 3, y + 15, 8, 1); R(g, color, x + 5, y + 10, 4, 2); }
+  // A round helmet with a visor on the side one looks to.
+  R(g, '#f1f5f9', x + 4, y - 1, 6, 1); R(g, '#f1f5f9', x + 3, y, 8, 1); R(g, '#f1f5f9', x + 2, y + 1, 10, 6); R(g, '#cbd5e1', x + 3, y + 7, 8, 1);
+  if (facing === 'down') { R(g, '#b45309', x + 3, y + 2, 8, 4); R(g, '#fbbf24', x + 3, y + 2, 8, 1); R(g, '#fef3c7', x + 4, y + 3, 2, 1); }
+  else if (side) { R(g, '#b45309', X(7, 5), y + 2, 5, 4); R(g, '#fbbf24', X(7, 5), y + 2, 5, 1); R(g, '#fef3c7', X(9, 2), y + 3, 2, 1); }
+  else R(g, '#cbd5e1', x + 4, y + 3, 6, 2);
   sprite(g, (side ? LEGS_SIDE : LEGS)[step], x, y + 16, pal, flip);
 }
 

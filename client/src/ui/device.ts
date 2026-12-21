@@ -1,5 +1,5 @@
 // Detail panels of the infrastructure: switch, PDU, uplink router, cooling unit and UPS.
-import { C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LIQUID_LEVELS, PDU_LEVELS, REMOTE, ROOM, SITE_IDS, fiberDev, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId, siteKind } from '@dcs/shared';
+import { MOON, moonCool, moonLink, rackSite, sitePrice, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LIQUID_LEVELS, PDU_LEVELS, REMOTE, ROOM, SITE_IDS, fiberDev, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId, siteKind } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMbps, fmtMoney, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
@@ -41,7 +41,7 @@ export function openDevice(ui: UI, d: DeviceRef) {
   const game = ui.game;
   const s0 = game.session?.state;
   if (!s0) return;
-  const title = d.k === 'switch' ? 'Switch' : d.k === 'pdu' ? t('o.pdu') + ' · ' + t('o.rack', { n: rackLabel(d.id) }) : d.k === 'router' ? t('o.router') : d.k === 'fiber' ? t('o.fiber') : d.k === 'cooler' ? t('o.cooler') + ' · ' + t('room.' + d.id) : t('o.ups') + (REMOTE.some((r) => s0.rooms[r]?.owned) ? ' · ' + t('site.' + (d.id || 'hq')) : '');
+  const title = d.k === 'switch' ? 'Switch' : d.k === 'pdu' ? t('o.pdu') + ' · ' + t('o.rack', { n: rackLabel(d.id) }) : d.k === 'router' ? t('o.router') : d.k === 'fiber' ? t(d.id === MOON ? 'o.laser' : 'o.fiber') : d.k === 'cooler' ? t(ROOM[d.id]?.moon ? 'o.radiator' : 'o.cooler') + ' · ' + t('room.' + d.id) : t('o.ups') + (REMOTE.some((r) => s0.rooms[r]?.owned) ? ' · ' + t('site.' + (d.id || 'hq')) : '');
   ui.show({
     id: 'device', title, icon: d.k === 'switch' || d.k === 'router' || d.k === 'fiber' ? 'net' : d.k === 'cooler' ? 'temp' : 'power',
     render: (body) => {
@@ -85,12 +85,12 @@ export function openDevice(ui: UI, d: DeviceRef) {
           portList('pdu:' + rack.id, 'pwr', lvl.outlets, (o) => (s.servers[o] ? Math.round(s.servers[o].draw) + ' W' : (partOf(s.switches[o]?.model, 'switch')?.watts ?? 0) + ' W'), (o) => !rack.trip && (s.servers[o]?.hasPw || !!s.switches[o]?.hasPw)),
         );
         const next = PDU_LEVELS[rack.pdu + 1];
-        if (next) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'pdu', rack.id, rack.pdu + 1, next.price, t('dev.pduNext', { o: next.outlets, w: next.cap })));
+        if (next) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'pdu', rack.id, rack.pdu + 1, sitePrice(rackSite(rack.id), next.price), t('dev.pduNext', { o: next.outlets, w: next.cap })));
         // Direct liquid cooling: the rack's heat goes into a water loop instead of the room.
         const liq = LIQUID_LEVELS[rack.liq ?? 0], liqN = LIQUID_LEVELS[(rack.liq ?? 0) + 1];
         body.append(h('h3', null, t('dev.liquid')),
           h('p', { class: 'dim small' }, liq.cap ? t('dev.liquidOn', { w: fmtWatts(liq.cap), n: fmtWatts(Math.min(liq.cap, rack.load)) }) : t('dev.liquidHelp')));
-        if (liqN) body.append(upgradeButton(s, send, 'liquid', rack.id, (rack.liq ?? 0) + 1, liqN.price, t('dev.liquidNext', { w: fmtWatts(liqN.cap) })));
+        if (liqN) body.append(upgradeButton(s, send, 'liquid', rack.id, (rack.liq ?? 0) + 1, sitePrice(rackSite(rack.id), liqN.price), t('dev.liquidNext', { w: fmtWatts(liqN.cap) })));
         // The GPU bridge: training servers in this rack work together faster.
         if (s.research.done.includes('cluster') || rack.cluster) {
           const mates = Object.values(s.servers).filter((v) => v.svc === 'train' && v.pw === 'on' && v.loc.t === 'rack' && v.loc.rack === rack.id).length;
@@ -113,7 +113,7 @@ export function openDevice(ui: UI, d: DeviceRef) {
         const def = ROOM[d.id];
         if (!room || !def) { ui.close(); return; }
         const lvl = COOL_LEVELS[room.cool];
-        const cap = lvl.cap * (s.research.done.includes('contain') ? 1.3 : 1);
+        const cap = lvl.cap * (s.research.done.includes('contain') ? 1.3 : 1) * (def.moon ? moonCool(s.time) : 1);
         body.append(
           h('div', { class: 'row' }, h('span', null, t('dev.heat')), h('span', { class: 'grow' }, meter(room.heat, cap)), h('b', null, fmtWatts(room.heat) + ' / ' + fmtWatts(cap))),
           h('div', { class: 'kv', style: 'margin:.5rem 0' },
@@ -123,17 +123,17 @@ export function openDevice(ui: UI, d: DeviceRef) {
           ),
           room.coolBad === 1 ? h('div', { class: 'row' }, h('span', { class: 'warn grow' }, t('dev.coolWarn')), btn(t('a.service', { n: fmtMoney(C.REPAIR_COST) }), () => send({ c: 'repair', room: room.id }), { cls: 'primary', id: 'repair' }))
             : room.coolBad === 2 ? h('div', { class: 'row' }, h('span', { class: 'bad grow' }, t('dev.coolFail')), btn(t('a.repair', { n: fmtMoney(C.REPAIR_COST) }), () => send({ c: 'repair', room: room.id }), { cls: 'danger', id: 'repair' }))
-              : room.coolBad === 3 ? h('p', { class: 'warn' }, t('al.coolRepair', { room: t('room.' + room.id), t: fmtDur(room.fix) })) : h('p', { class: 'dim small' }, t('dev.coolHelp')),
+              : room.coolBad === 3 ? h('p', { class: 'warn' }, t('al.coolRepair', { room: t('room.' + room.id), t: fmtDur(room.fix) })) : h('p', { class: 'dim small' }, t(def.moon ? 'dev.radHelp' : 'dev.coolHelp')),
         );
         const next = COOL_LEVELS[room.cool + 1];
-        if (next && room.cool < def.maxCool) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'cool', room.id, room.cool + 1, next.price, t('dev.coolNext', { w: fmtWatts(next.cap) })));
+        if (next && room.cool < def.maxCool) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'cool', room.id, room.cool + 1, sitePrice(def.site, next.price), t('dev.coolNext', { w: fmtWatts(next.cap) })));
       } else if (d.k === 'fiber') {
         // The end of a remote site's line: the second site's can be cut and has a second route, the others not.
         const site: SiteId = (REMOTE as string[]).includes(d.id) ? (d.id as SiteId) : 'dc2', two = site === 'dc2';
-        const lvl = FIBER_LEVELS[s.infra.fiber], f = s.infra, now = two ? fiberMbps(s) : (lvl?.mbps ?? 0) * (siteKind(site) === 'island' ? C.ISLAND_FIBER : 1), use = two ? f.fiberUse : f.uses?.[site] ?? 0;
+        const lvl = FIBER_LEVELS[s.infra.fiber], f = s.infra, now = site === MOON ? moonLink(s) : two ? fiberMbps(s) : (lvl?.mbps ?? 0) * (siteKind(site) === 'island' ? C.ISLAND_FIBER : 1), use = two ? f.fiberUse : f.uses?.[site] ?? 0;
         body.append(
           h('div', { class: 'row' }, h('span', null, t('dev.bandwidth')), h('span', { class: 'grow' }, meter(use, now)), h('b', { class: use > now ? 'bad' : '' }, fmtMbps(use) + ' / ' + fmtMbps(now))),
-          two && f.fiberCut ? h('p', { class: 'bad' }, t(f.fiber2 ? 'dev.fiberCut2' : 'dev.fiberCut')) : h('p', { class: 'dim small' }, t('dev.fiberHelp')),
+          two && f.fiberCut ? h('p', { class: 'bad' }, t(f.fiber2 ? 'dev.fiberCut2' : 'dev.fiberCut')) : h('p', { class: 'dim small' }, t(site === MOON ? 'dev.laserHelp' : 'dev.fiberHelp')),
           portList(fiberDev(site), 'net', lvl?.ports ?? 0, (o) => fmtMbps(Math.min(now, portSpeed(s, o))), (o) => !two || !f.fiberCut || f.fiber2 ? !!s.switches[o]?.hasPw || s.servers[o]?.pw === 'on' : false),
           h('div', { class: 'gap' }),
         );

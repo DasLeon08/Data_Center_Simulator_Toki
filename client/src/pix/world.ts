@@ -1,9 +1,9 @@
 // Everything that changes during play: racks and their devices, loose things, cables, the players and the marks above them.
 // Racks are painted into small pictures of their own and only painted again when something in them changed.
-import { FIX, ROOMS, fiberSite, partOf, rackDef, rackId, slotFree, unitsOf, type Look, type Server, type SimState } from '@dcs/shared';
+import { FIX, MOON, ROOMS, fiberSite, siteAt, partOf, rackDef, rackId, slotFree, unitsOf, type Look, type Server, type SimState } from '@dcs/shared';
 import { R, dashRect, line, makeCanvas, tag, type G, type Rect } from './draw';
 import { BENCH, BENCH_LIFT, RACK_H, RACK_W, ROUTER, fiberRect, crateRect, partRect, rackLabel, rackRect, serverRect, slotRect, wx, wy } from './geo';
-import { JACKETS, LED, PAL, PLAYER_COLORS, blinkOn, cableColor, idHash } from './pal';
+import { JACKETS, LED, PAL, PLAYER_COLORS, blinkOn, cableColor, calmNow, idHash } from './pal';
 import type { Prop } from './scene';
 import { Life } from './life';
 import { settings } from '../settings';
@@ -194,6 +194,17 @@ export class WorldView {
     }
   }
 
+  private prints: { x: number; y: number }[] = [];
+  private lastPrint = new Map<string, { x: number; y: number; step: number }>();
+  /** A footprint whenever the other foot comes down. */
+  private print(id: string, x: number, y: number, step: number) {
+    const l = this.lastPrint.get(id);
+    if (l && (l.step === step || Math.hypot(l.x - x, l.y - y) < 7)) return;
+    this.lastPrint.set(id, { x, y, step });
+    this.prints.push({ x: Math.round(x) + (step === 1 ? -4 : 2), y: Math.round(y) });
+    if (this.prints.length > 160) this.prints.shift();
+  }
+
   /** Shows a marker where a player pointed. */
   ping(name: string, col: number, x: number, z: number, now: number) {
     this.pings.push({ name, col: PLAYER_COLORS[col % PLAYER_COLORS.length], x: wx(x), y: wy(z), until: now + 6 });
@@ -210,6 +221,8 @@ export class WorldView {
       dashRect(g, PAL.line, r, 0, 3);
       R(g, PAL.line, r.x + r.w / 2 - 3, r.y + r.h / 2, 7, 1); R(g, PAL.line, r.x + r.w / 2, r.y + r.h / 2 - 3, 1, 7);
     }
+    // Footprints on the moon: nothing blows them away, only the oldest ones go.
+    for (const p of this.prints) { R(g, 'rgba(40,42,48,0.55)', p.x, p.y, 2, 3); R(g, 'rgba(160,162,168,0.45)', p.x, p.y + 3, 2, 1); }
     // Everything that stands up, from the back of the picture to the front.
     const list: [number, () => void][] = [];
     for (const p of props) list.push([p.sortY, () => p.draw(g, s, now)]);
@@ -224,12 +237,15 @@ export class WorldView {
     }
     const hands = new Map<string, [number, number]>();
     const person = (id: string, x: number, z: number, facing: Facing, step: number, col: number, look?: Look | null) => {
-      const fx = wx(x) - 7, fy = wy(z) - TECH_H + 3;
+      // On the moon everybody wears a suit and hops along, leaving prints in the dust.
+      const moon = siteAt(x, z) === MOON, air = moon && step && !calmNow() ? Math.round(Math.abs(Math.sin(now * 5.5)) * 6) : 0;
+      if (moon && step) this.print(id, wx(x), wy(z), step);
+      const fx = wx(x) - 7, fy = wy(z) - TECH_H + 3 - air;
       hands.set(id, handAt(fx, fy, facing));
-      list.push([fy + TECH_H, () => {
+      list.push([fy + air + TECH_H, () => {
         const c = this.carry.get(id), jacket = look && look.jacket >= 0 ? JACKETS[look.jacket] ?? PLAYER_COLORS[col % PLAYER_COLORS.length] : PLAYER_COLORS[col % PLAYER_COLORS.length];
         if (c && facing === 'up') carried(g, fx, fy, facing, c);
-        technician(g, fx, fy, facing, step, jacket, undefined, look?.head, look?.wear);
+        technician(g, fx, fy, facing, step, jacket, undefined, look?.head, moon ? 'suit' : look?.wear, air);
         if (c && facing !== 'up') carried(g, fx, fy, facing, c);
       }]);
     };

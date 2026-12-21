@@ -1,6 +1,6 @@
 // Badges: achievements of the game itself, kept on this device across all games (Toki allows 30 achievements of
 // its own, and the game has them all). They are earned in normal games and scenarios, not in the sandbox or tutorial.
-import { C, MEGAS, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, UPLINK_LEVELS, partOf, rackDef, siteKind, siteOf, specs, unitsOf, type SimState, type SiteId } from '@dcs/shared';
+import { C, MEGAS, MOON, MOON_STEPS, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, UPLINK_LEVELS, partOf, rackDef, siteKind, siteOf, specs, unitsOf, type SimState, type SiteId } from '@dcs/shared';
 import { audio } from './audio';
 import { btn, h } from './dom';
 import { t } from './i18n';
@@ -13,7 +13,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'weather', icon: '🌦️' }, { id: 'xmas', icon: '🎄' }, { id: 'scenarios', icon: '🎯' },
   { id: 'hundred', icon: '💯' }, { id: 'gpu-farm', icon: '🖥️' }, { id: 'quantum', icon: '⚛️' }, { id: 'iceland', icon: '🧊' }, { id: 'green100', icon: '🌱' },
   { id: 'rich', icon: '💰' }, { id: 'subs3', icon: '🏢' }, { id: 'reviews100', icon: '📝' }, { id: 'story-all', icon: '📖' }, { id: 'chal10', icon: '🏅' },
-  { id: 'streams', icon: '📺' }, { id: 'campus', icon: '🧠' }, { id: 'underwater', icon: '🌊' }, { id: 'desert', icon: '🏜️' }, { id: 'daily-all', icon: '✅' },
+  { id: 'streams', icon: '📺' }, { id: 'campus', icon: '🧠' }, { id: 'underwater', icon: '🌊' }, { id: 'moon', icon: '🌕' }, { id: 'moon-night', icon: '🌑' }, { id: 'moon-full', icon: '🚀' }, { id: 'desert', icon: '🏜️' }, { id: 'daily-all', icon: '✅' },
   { id: 'robots5', icon: '🤖' }, { id: 'tender', icon: '📜' }, { id: 'sc-first', icon: '🚩' }, { id: 'million-day', icon: '💸' }, { id: 'rep100', icon: '👑' },
   { id: 'harbour', icon: '⚓' }, { id: 'mountain', icon: '🏔️' }, { id: 'all-sites', icon: '🗺️' }, { id: 'rush-big', icon: '🎢' }, { id: 'sc-ten', icon: '🎖️' },
   { id: 'qpu3', icon: '🧪' }, { id: 'team', icon: '👥' }, { id: 'brand', icon: '🎨' }, { id: 'share', icon: '📸' }, { id: 'visitor', icon: '🧳' }, { id: 'remix', icon: '🔁' },
@@ -86,6 +86,9 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   const rooms = racked.map((v) => ROOM[(v.loc.t === 'rack' ? rackDef(v.loc.rack)?.room : '') ?? '']);
   if (rooms.some((r) => r?.campus)) earn(ui, 'campus', s);
   if (rooms.some((r) => r?.water)) earn(ui, 'underwater', s);
+  if (rooms.some((r) => r?.moon)) earn(ui, 'moon', s);
+  if (s.moon.night === 2) earn(ui, 'moon-night', s);
+  if (s.moon.step >= MOON_STEPS.length) earn(ui, 'moon-full', s);
   if (racked.some((v) => siteKind(siteOf(s, v.id)) === 'wueste')) earn(ui, 'desert', s);
   if (s.daily?.all) earn(ui, 'daily-all', s);
   if (Object.keys(s.robots ?? {}).length >= 5) earn(ui, 'robots5', s);
@@ -99,7 +102,8 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (kinds.has('arktis')) earn(ui, 'arctic', s);
   if (kinds.has('tropen')) earn(ui, 'tropics', s);
   // Every kind of site: a second desert or harbour is welcome, but not needed for the world tour.
-  if (SITE_IDS.every((id) => kinds.has(siteKind(id)))) earn(ui, 'all-sites', s);
+  // The moon has a badge of its own.
+  if (SITE_IDS.every((id) => id === MOON || kinds.has(siteKind(id)))) earn(ui, 'all-sites', s);
   if (s.events.some((e) => e.earned >= 100_000)) earn(ui, 'rush-big', s);
   for (const [k, id] of [['eclipse', 'eclipse'], ['easter', 'easter'], ['snowstorm', 'snow'], ['marathon', 'marathon'], ['summersale', 'summersale'], ['valentine', 'valentine'], ['cartoon', 'cartoon'], ['cupfinal', 'cupfinal'], ['dividend', 'dividend'], ['regatta', 'regatta'], ['protein', 'protein'], ['retro', 'retro'], ['drone', 'drone'], ['foehn', 'foehn'], ['bonus13', 'bonus13'], ['skiopening', 'skiopening'], ['chessolymp', 'chessolymp'], ['carnival', 'carnival'], ['vrlaunch', 'vrlaunch']] as const) if (s.events.some((e) => e.k === k && e.earned > 0)) earn(ui, id, s);
   if (Object.values(s.mega ?? {}).filter((m) => m.stage >= 3).length >= 6) earn(ui, 'mega6', s);

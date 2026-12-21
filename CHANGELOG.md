@@ -3,8 +3,16 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 33, Koop-Protokoll 77. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 34, Koop-Protokoll 78. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
+
+## 12
+
+- **12.0:** Mondbasis: der letzte Standort mit eigenen Regeln – kein Stromnetz (Sonne, Batterie, Reaktor),
+  keine Luft (Radiatoren), nur Kunden, denen eine Sekunde Verzögerung egal ist, dafür 50 % mehr Einnahmen;
+  eigenes Lager mit Rakete und automatischem Nachschub, Sonnenstürme und Meteoriten mit Vorwarnung und
+  Schutzschild, ein Aufbauplan mit fünf Prämien, Raumanzug, Mondstaub mit Fussspuren und die Erde im Fenster;
+  drei neue Abzeichen. Spielstand-Format 34, Koop-Protokoll 78.
 
 ## 11
 

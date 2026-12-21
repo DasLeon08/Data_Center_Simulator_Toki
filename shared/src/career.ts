@@ -3,6 +3,7 @@ import ACH_DATA from './achievements.json';
 import { specs } from './build';
 import { C } from './catalog';
 import { seasonOf } from './energy';
+import { moonOpen } from './moon';
 import type { Contract, CustSvc, IncidentKind, RoomId, SimState } from './types';
 import { ROOM, siteKind } from './world';
 
@@ -126,6 +127,8 @@ export function stageOf(s: SimState): Stage {
 }
 
 export function roomUnlocked(s: SimState, room0: RoomId): boolean {
+  // The moon has conditions of its own in every kind of game.
+  if (room0 === 'mond') return moonOpen(s);
   if (s.mode !== 'career') return s.mode === 'endless';
   // A twin opens with the first site of its kind.
   const room = (ROOM[room0]?.site && ROOM[room0].id === ROOM[room0].site ? siteKind(ROOM[room0].site) : room0) as RoomId;
@@ -172,6 +175,8 @@ export function faultsEnabled(s: SimState): IncidentKind[] {
   // Burglars and ransomware come with a bigger data center (and have their own protection to research).
   if (st >= 8) out.push('thief');
   if (st >= 9) out.push('ransom');
+  // The two dangers of space, for whoever has built there.
+  if (s.rooms.mond?.owned) out.push('flare', 'meteor');
   // Heat waves come in summer, once the data center has grown a little.
   if (st >= 7 && seasonOf(s.time) === 1) out.push('heat');
   // Graphics cards fail like disks, once there are any.

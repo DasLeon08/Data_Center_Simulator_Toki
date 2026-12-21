@@ -1,5 +1,5 @@
 // Turns "what am I looking at" and "what am I carrying" into the context actions on E, F, Q and R.
-import { C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, SITE_IDS, STAFF, fiberDev, siteOwned, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
+import { MOON, REACTOR_LEVELS, sitePrice, C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, SITE_IDS, STAFF, fiberDev, siteOwned, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
 import { fmtMoney } from './dom';
 import type { Game } from './game';
 import { t } from './i18n';
@@ -15,7 +15,7 @@ export interface Prompt { title: string; sub?: string; actions: Action[] }
 /** What a server is doing, in a few words. */
 export const serverState = (s: SimState, id: string): string => {
   const sv = s.servers[id];
-  if (sv.pw === 'off') return t('st.off');
+  if (sv.pw === 'off') return t(sv.nap ? 'st.nap' : 'st.off');
   if (sv.pw === 'boot') return t('st.boot');
   if (sv.pw === 'down') return t('st.down');
   if (sv.pw === 'fail') return t('st.fail');
@@ -176,13 +176,20 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       break;
     case 'cooler': {
       const room = s.rooms[tg.room];
-      title = t('o.cooler');
+      title = t(ROOM[tg.room]?.moon ? 'o.radiator' : 'o.cooler');
       sub = room.coolBad === 2 ? t('o.failed') : room.coolBad === 3 ? t('o.repairing') : room.coolBad === 1 ? t('o.needsService') : Math.round(room.heat) + ' / ' + COOL_LEVELS[room.cool].cap + ' W · ' + room.temp.toFixed(1) + ' °C';
       actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openDevice({ k: 'cooler', id: tg.room }) });
       if (room.coolBad === 1 || room.coolBad === 2) actions.push({ slot: 'F', label: t(room.coolBad === 1 ? 'a.service' : 'a.repair', { n: fmtMoney(C.REPAIR_COST) }), run: () => send({ c: 'repair', room: room.id }) });
       break;
     }
     case 'ups':
+      if (tg.site === MOON) {
+        title = t('o.reactor');
+        sub = REACTOR_LEVELS[s.moon.reactor].kw + ' kW';
+        actions.push({ slot: 'E', label: t('mo.open'), run: () => game.ui.openMoon() });
+        if (hold) dropAction();
+        break;
+      }
       title = t('o.ups');
       sub = s.power[tg.site].ups > 0 ? '' : t('o.noUps');
       actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openDevice({ k: 'ups', id: tg.site }) });
@@ -190,7 +197,7 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       break;
     case 'fiber': {
       const dev = fiberDev(tg.site), p = portsFree(s, dev, 'net');
-      title = t('o.fiber');
+      title = t(tg.site === MOON ? 'o.laser' : 'o.fiber');
       sub = tg.site === 'dc2' && s.infra.fiberCut ? t(s.infra.fiber2 ? 'o.fiberHalf' : 'o.fiberCut') : t('o.ports', { a: p.used, b: p.cap });
       if (heldCable) { plug(dev); dropAction(); }
       else if (!hold) {
@@ -260,7 +267,7 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
     }
     case 'slot':
       title = t('o.slot');
-      sub = fmtMoney(C.RACK_PRICE);
+      sub = fmtMoney(sitePrice(ROOM[tg.room].site, C.RACK_PRICE));
       if (!hold) actions.push({ slot: 'E', label: t('a.buyRack'), run: () => send({ c: 'buyRack', room: tg.room as never, slot: tg.slot }) });
       else dropAction();
       break;

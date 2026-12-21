@@ -411,6 +411,8 @@ export class Hud {
         if (!pw) continue;
         const run = pw.ups > 0 && !pw.upsTrip ? fmtDur(upsRuntime(s, site)) : '0 s';
         list.push({ text: (two ? t('site.' + site) + ': ' : '') + t('al.outage', { t: left, r: run, p: Math.round((pw.upsWm / Math.max(1, UPS_LEVELS[pw.ups].wm)) * 100) }), lvl: 'bad' });
+      } else if (inc.k === 'flare') {
+        list.push({ text: t('al.flare', { t: left }), lvl: s.moon.shield ? 'info' : 'bad' });
       } else if (inc.k === 'heat') {
         list.push({ text: t('al.heat', { t: left }), lvl: 'warn' });
       } else if (inc.k === 'thief') {
@@ -430,7 +432,7 @@ export class Hud {
       if (r.trip) list.push({ text: t('al.trip', { r: this.game.rackLabel(r.id) }), lvl: 'bad' });
       else if (r.ov > 0) list.push({ text: t('al.over', { r: this.game.rackLabel(r.id), t: fmtDur(C.PDU_TRIP_AFTER - r.ov) }), lvl: 'bad' });
     }
-    let bad = 0;
+    let bad = 0, naps = 0;
     for (const sv of Object.values(s.servers)) {
       if (sv.loc.t !== 'rack') continue;
       if (sv.lost) list.push({ text: t('al.lost', { s: sv.name }), lvl: 'bad' });
@@ -440,9 +442,12 @@ export class Hud {
       if (sv.enc) list.push({ text: t('al.enc', { s: sv.name }), lvl: 'bad' });
       if (sv.psuBad > 0) list.push({ text: t('al.psu', { s: sv.name }), lvl: 'bad' });
       if (sv.pw === 'fail') list.push({ text: t('al.post', { s: sv.name }), lvl: 'warn' });
-      if (sv.contracts.length && sv.pw === 'off') bad++;
+      if (sv.nap) naps++;
+      else if (sv.contracts.length && sv.pw === 'off') bad++;
     }
     if (bad) list.push({ text: t('al.down', { n: bad }), lvl: 'bad' });
+    // Asleep on the moon: only worth a warning when customers wait for them.
+    if (naps) list.push({ text: t('al.nap', { n: naps }), lvl: Object.values(s.servers).some((v) => v.nap && v.contracts.length) ? 'warn' : 'info' });
     // A congested link hurts every contract behind it, so it gets a line of its own.
     const slow = Object.values(s.servers).filter((v) => v.contracts.length && v.online && v.nf < 0.9).length;
     if (slow) list.push({ text: t(s.infra.wan > uplinkMbps(s) ? 'al.wanFull' : 'al.netSlow', { n: slow }), lvl: 'bad' });

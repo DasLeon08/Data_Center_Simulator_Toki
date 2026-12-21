@@ -26,6 +26,7 @@ export * from './decisions';
 export * from './calm';
 export * from './awards';
 export * from './mega';
+export * from './moon';
 export * from './rival';
 export * from './showcase';
 export * from './remix';

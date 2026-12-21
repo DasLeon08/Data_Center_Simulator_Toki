@@ -1,13 +1,16 @@
 // The part of the world that stands still: floors, walls, doors, signs and the furniture of the first room.
 // It is painted into a picture of the site the player is at, and only painted again when a room is bought, the language
 // changes or the player travels: one small picture per site instead of one huge one keeps phones fast.
-import { COOL_LEVELS, DOORS, FIX, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId, siteKind } from '@dcs/shared';
+import { COOL_LEVELS, DOORS, FIX, MOON, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId, siteKind } from '@dcs/shared';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { R, frame, logoMark, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
 import { BENCH, OX, OY, ROUTER, S, TERMINAL, fiberRect, shelfRect, siteBounds, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, boxRect, coolerRect, dockRect, doorsOn, exitRect, lamps, northSegs, onFloor, rackRows, sidesOf, upsRect, upsSpot, wx, wy } from './geo';
 import { CO_COLORS, LED, PAL, STAFF_COLORS, STAFF_VEST, blinkOn, calmNow, roomColor } from './pal';
+import { airlock, flagSort, linkLed, moonFlag, moonFloor, moonPane, moonPanes, moonReactor, radiator } from './moon';
 import { TECH_H, technician } from './sprites';
+
+const PAL0: Record<keyof typeof PAL, string> = PAL;
 
 /** Something that stands on the floor and can hide a player behind it. It is painted in order with the moving things. */
 export interface Prop { sortY: number; draw: (g: G, s: SimState, now: number) => void }
@@ -34,6 +37,7 @@ function floor(g: G, r: RoomDef, rnd: () => number) {
   const pools = lamps(r).map(([x, z]) => [wx(x), wy(z)]);
   g.save();
   g.beginPath(); g.rect(X0, Y0, X1 - X0, Y1 - Y0); g.clip();
+  if (r.moon) { moonFloor(g, r, rnd, (x, y) => pools.some(([lx, ly]) => Math.hypot((x - lx) / 1.6, y - ly) < 34 + rnd() * 34)); g.restore(); return; }
   for (let ty = 0; Y0 + ty * TILE < Y1; ty++) for (let tx = 0; X0 + tx * TILE < X1; tx++) {
     const x = X0 + tx * TILE, y = Y0 + ty * TILE, odd = (tx + ty) % 2;
     // Tiles under a ceiling lamp are a shade brighter.
@@ -51,6 +55,8 @@ function northFace(g: G, r: RoomDef, x0: number, x1: number, tall: boolean, rnd:
   const X0 = wx(x0), w = wx(x1) - X0, y = wy(r.z0);
   if (w <= 0) return;
   if (tall) {
+    // The moon base has white panels instead of concrete.
+    const PAL = r.moon ? { ...PAL0, wall: '#cfd5dd', wallHi: '#e9edf2', wallLo: '#bcc3cd', seam: '#a3abb6' } : PAL0;
     R(g, PAL.wall, X0, y - WALL_UP, w, WALL_UP + 4); R(g, PAL.wallHi, X0, y - WALL_UP, w, 1);
     // Panel joints with their bolts, and the weathering of bare concrete.
     for (let x = Math.ceil(X0 / 80) * 80; x < X0 + w; x += 80) {
@@ -215,7 +221,7 @@ export class Scene {
     // Windows in the tall outer walls (not in the parts closet, not under water): they show the sky of the game's hour.
     const wins: { x: number; y: number }[] = [], walls: { x0: number; x1: number; y: number }[] = [];
     for (const r of rooms) {
-      if (r.id === 'closet' || r.water || r.office) continue;
+      if (r.id === 'closet' || r.water || r.office || r.moon) continue;
       for (const seg of northSegs(r, owned)) {
         if (!seg.tall) continue;
         const X0 = wx(seg.x0), X1 = wx(seg.x1), y = wy(r.z0) - WALL_UP + 9;
@@ -245,6 +251,12 @@ export class Scene {
     for (const r of rooms) this.signs(g, r);
     for (const r of rooms) this.deco(g, r, s);
     for (const r of rooms) if (r.water) this.portholes(g, r);
+    // The moon base: its windows change with the sun, and the company's flag stands in the dust.
+    for (const r of rooms) if (r.moon) {
+      this.props.push({ sortY: 0, draw: (g2, st, now) => moonPanes(r).forEach((p, i) => moonPane(g2, p, i, st, now)) });
+      this.props.push({ sortY: flagSort(), draw: (g2, st) => moonFlag(g2, st) });
+      airlock(g, exitRect(MOON));
+    }
     if (owned('closet')) this.closet(g, s);
     if (owned('office')) this.office(g);
     const away = REMOTE.filter((id) => owned(id));
@@ -281,12 +293,12 @@ export class Scene {
     // The fiber panel on the wall: where the line from the headquarters ends.
     const f = fiberRect(site);
     frame(g, f.x, f.y, f.w, f.h, '#24313d', '#121a22');
-    tiny(g, settings.lang === 'de' ? 'GLAS' : 'FIBR', f.x + 3, f.y + 3, '#c4b5fd');
+    tiny(g, site === MOON ? 'LASER' : settings.lang === 'de' ? 'GLAS' : 'FIBR', f.x + 3, f.y + 3, '#c4b5fd');
     for (let i = 0; i < 6; i++) R(g, PAL.hole, f.x + 3 + i * 4, f.y + 12, 3, 3);
     R(g, '#a78bfa', f.x + f.w - 4, f.y + f.h, 2, 6);
     this.props.push({ sortY: 0, draw: (g2, st, now) => {
       const cut = site === 'dc2' && st.infra.fiberCut, on = blinkOn(now);
-      R(g2, cut ? (on ? LED.red : LED.off) : LED.green, f.x + f.w - 6, f.y + 4, 2, 2);
+      R(g2, site === MOON ? linkLed(st, now) : cut ? (on ? LED.red : LED.off) : LED.green, f.x + f.w - (site === MOON ? 4 : 6), f.y + 4, 2, 2);
     } });
     this.ups(g, s, site);
   }
@@ -318,6 +330,7 @@ export class Scene {
 
   /** A UPS: its marked place while there is none, else the cabinet (painted with the moving things). */
   private ups(g: G, s: SimState, site: SiteId) {
+    if (site === MOON) { const u = upsRect(site); this.props.push({ sortY: u.y + u.h, draw: (g2, st, now) => moonReactor(g2, st, now) }); return; }
     if (s.power[site].ups <= 0) {
       const u = upsSpot(site);
       for (let x = 0; x < u.w; x += 6) { R(g, PAL.stripe, u.x + x, u.y, 3, 1); R(g, PAL.stripe, u.x + x, u.y + u.h - 1, 3, 1); }
@@ -571,6 +584,7 @@ export class Scene {
 
   private cooler(g: G, room: RoomDef, c: Box) {
     const r = coolerRect(c);
+    if (room.moon) { this.props.push({ sortY: r.y + r.h, draw: (g2, st, now) => radiator(g2, st, room, c, coolerLed(st, room.id, now)) }); return; }
     if (!onFloor(c)) {
       // The small unit of the first room hangs on the east wall.
       R(g, 'rgba(0,0,0,0.25)', r.x - 2, r.y + 2, r.w, r.h);

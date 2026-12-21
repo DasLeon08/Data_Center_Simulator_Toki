@@ -1,10 +1,11 @@
 // The map of all sites: the earth as pixels, a marker per site at its real place and the fiber lines to the headquarters.
 // A click on an owned site (or its button below) takes the player there at once, from anywhere.
-import { MEGA_STAGES, ROOMS, ROOM, SITE_GEO, SITE_IDS, roomUnlocked, siteAt, siteOwned, siteOf, type RoomId, type SimState, type SiteId } from '@dcs/shared';
+import { MEGA_STAGES, MOON, moonShown, ROOMS, ROOM, SITE_GEO, SITE_IDS, roomUnlocked, siteAt, siteOwned, siteOf, type RoomId, type SimState, type SiteId } from '@dcs/shared';
 import { MAP_BOTTOM, MAP_H, MAP_TOP, MAP_W, isLand, toMap } from '../pix/worldmap';
 import { btn, h } from '../dom';
 import { t } from '../i18n';
 import { R, tiny, tinyW } from '../pix/draw';
+import { moonDisc, stars } from '../pix/moon';
 import { roomColor } from '../pix/pal';
 import type { UI } from './ui';
 
@@ -65,6 +66,17 @@ function labels(g: CanvasRenderingContext2D, s: SimState) {
   }
 }
 
+/** The sites on the map: the moon only once it can be reached. */
+const shown = (s: SimState) => SITE_IDS.filter((id) => id !== MOON || moonShown(s));
+
+/** The moon in a dark corner of its own over the empty South Pacific. */
+function moonCorner(g: CanvasRenderingContext2D) {
+  const [x, y] = SPOTS.mond;
+  R(g, '#33415a', x - 18, y - 17, 38, 33); R(g, '#05070d', x - 17, y - 16, 36, 31);
+  stars(g, x - 16, y - 15, 34, 29, 14, 5);
+  moonDisc(g, x + 0.5, y + 0.5, 10);
+}
+
 function paint(g: CanvasRenderingContext2D, s: SimState, here: SiteId) {
   g.drawImage(earth(), 0, 0);
   // Fiber lines from the headquarters to every owned site.
@@ -77,8 +89,9 @@ function paint(g: CanvasRenderingContext2D, s: SimState, here: SiteId) {
   }
   g.setLineDash([]);
   megaMarks(g, s);
+  if (moonShown(s)) moonCorner(g);
   // Markers: owned sites in their colour, the others as grey rings; a white ring where the player is.
-  for (const site of SITE_IDS) {
+  for (const site of shown(s)) {
     const [x, y] = SPOTS[site], own = siteOwned(s, site), col = roomColor(site === 'hq' ? 'closet' : site);
     if (site === here) { R(g, '#ffffff', x - 4, y - 4, 9, 9); }
     R(g, '#0b0d0f', x - 3, y - 3, 7, 7);
@@ -316,13 +329,13 @@ export function openTravel(ui: UI) {
       paint(cv.getContext('2d')!, s, here);
       cv.addEventListener('click', (e) => {
         const b = cv.getBoundingClientRect(), px = ((e.clientX - b.left) / b.width) * W, py = ((e.clientY - b.top) / b.height) * H;
-        const hit = SITE_IDS.map((id) => ({ id, d: Math.hypot(SPOTS[id][0] - px, SPOTS[id][1] - py) })).sort((a, b2) => a.d - b2.d)[0];
+        const hit = shown(s).map((id) => ({ id, d: Math.hypot(SPOTS[id][0] - px, SPOTS[id][1] - py) })).sort((a, b2) => a.d - b2.d)[0];
         if (hit && hit.d < 10 && hit.id !== here && siteOwned(s, hit.id)) go(hit.id);
       });
       body.appendChild(cv);
       body.appendChild(h('p', { class: 'small dim' }, t('map.help')));
       const list = h('div', { class: 'cards' });
-      for (const site of SITE_IDS) {
+      for (const site of shown(s)) {
         const own = siteOwned(s, site), main = ROOM[site === 'hq' ? 'closet' : site];
         const servers = Object.values(s.servers).filter((v) => v.loc.t === 'rack' && siteOf(s, v.id) === site);
         const on = servers.filter((v) => v.pw === 'on').length;
@@ -332,10 +345,11 @@ export function openTravel(ui: UI) {
           h('div', { class: 'row spread' }, h('h4', null, t('site.' + site)), site === here ? h('span', { class: 'tag' }, t('tv.here')) : null));
         if (own) {
           card.append(h('span', { class: 'small' }, t('tv.servers', { n: on, m: servers.length }) + (hot ? ' · ' + t('tv.hot') : '') + (dark ? ' · ' + t('tv.dark') : '')),
-            h('div', { class: 'row right' }, btn(t('a.travel', { n: t('site.' + site) }), () => go(site), { cls: 'small primary', disabled: site === here, id: 'go-' + site })));
+            h('div', { class: 'row right' }, site === MOON ? btn(t('mo.open'), () => ui.openMoon(() => openTravel(ui)), { cls: 'small', id: 'map-moon' }) : null, btn(t('a.travel', { n: t('site.' + site) }), () => go(site), { cls: 'small primary', disabled: site === here, id: 'go-' + site })));
         } else {
           const open = main && roomUnlocked(s, main.id as RoomId);
-          card.append(h('span', { class: 'small dim' }, open ? t('map.forSale') : t('map.later')));
+          card.append(h('span', { class: 'small dim' }, open ? t('map.forSale') : t(site === MOON ? 'mo.need' : 'map.later')));
+          if (site === MOON) card.append(h('div', { class: 'row right' }, btn(t('mo.open'), () => ui.openMoon(() => openTravel(ui)), { cls: 'small', id: 'map-moon' })));
         }
         list.appendChild(card);
       }
