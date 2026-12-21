@@ -314,6 +314,13 @@ export interface Incident {
   hurt: boolean;
 }
 
+export type StormPrep = 'gen' | 'filter' | 'crew';
+/** One disaster night: when it starts, whether the player takes it on, what is hired, the wave that comes next, the
+ *  customers of the evening (id and end of the contract), and the share online summed per wave. */
+export interface StormNight { at: number; yes: boolean; prep: StormPrep[]; wave: number; base: Record<string, number> | null; sum: number[]; cnt: number[]; rate: number }
+/** `ask`: nights are announced; `next`: when the next one may come; nights taken on, and the best stars. */
+export interface StormState { ask: boolean; next: number; cur: StormNight | null; n: number; best: number; /** Strength of the next storm, 1 to 5. */ lvl: number }
+
 /** The moon base: level of the reactor, the shield, its own store of parts, the rocket under way, and the build-up plan. */
 export interface MoonState {
   reactor: number;
@@ -717,6 +724,8 @@ export interface SimState {
   } | null;
   /** The moon base (see moon.ts). */
   moon: MoonState;
+  /** The disaster nights (see storm.ts). */
+  storm: StormState;
   /** Automatic restocking: keep at least `min` of each spare part in store; deliveries go straight into the store. */
   restock: { on: boolean; min: Record<string, number> };
   /** The open decision card, when the next one comes, and the effects decisions left for a while. */
@@ -790,6 +799,8 @@ export type Cmd =
   | { c: 'moonShip'; parts: Record<string, number>; express?: boolean }
   | { c: 'restock'; on?: boolean; part?: string; min?: number }
   | { c: 'decide'; id: string; opt: number }
+  | { c: 'storm'; a: 'yes' | 'no' | 'ask'; on?: boolean }
+  | { c: 'storm'; a: 'prep'; what: StormPrep }
   | { c: 'mega'; id: string }
   | { c: 'rival'; on: boolean }
   | { c: 'takeover' }
@@ -861,6 +872,7 @@ export type SimEvent =
   | { e: 'puzzle'; id: string; stars: number; val: number }
   | { e: 'mega'; id: string; stage: number }
   | { e: 'takeover'; name: string; pay: number }
+  | { e: 'storm'; stars: number; share: number; reward: number; waves: (number | null)[]; prep: number; lvl: number }
   | { e: 'award'; k: 'season' | 'year'; medal: number; score: number; prize: number; parts?: { up: number; pue: number; green: number; tidy: number } }
   | { e: 'save' };
 

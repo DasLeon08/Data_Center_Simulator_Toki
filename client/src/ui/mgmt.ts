@@ -1,6 +1,6 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
-  MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
@@ -299,11 +299,16 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       const speed = (s.staff?.res ? C.RES_FAST : 1) * modMul(s, 'res') * megaRes(s);
       dl.push({ text: t('ev.dl.research', { r: t('res.' + s.research.cur.id) }), at: s.time + s.research.cur.left / Math.max(0.1, speed) });
     }
-    if (!s.events.length && !s.fair && !dl.length) return;
+    const night = s.storm.cur;
+    if (!s.events.length && !s.fair && !dl.length && !night && !stormOpen(s)) return;
     body.appendChild(h('h3', null, t('ev.title')));
     const list = h('div', { class: 'col' });
     if (dl.length) list.appendChild(h('div', { class: 'card', 'data-id': 'deadlines' }, h('h4', null, t('ev.dl.title')),
       dl.sort((a, b) => a.at - b.at).map((d) => h('div', { class: 'row spread small' }, h('span', null, d.text), h('span', { class: 'dim nowrap' }, t('ev.in', { t: fmtDur(d.at - s.time) }))))));
+    // The storm tonight; without one a small line that leads to the switch for the announcements.
+    if (night) list.appendChild(h('div', { class: 'card' + (night.yes ? ' sel' : '') }, h('div', { class: 'row spread' }, h('h4', null, t('stn.title')), h('span', { class: 'dim' }, s.time < night.at ? t('ev.in', { t: fmtDur(night.at - s.time) }) : t('ev.running', { t: fmtDur(night.at + STORM_LEN - s.time) }))),
+      h('div', { class: 'row right' }, btn(t('stn.look'), () => ui.openStorm(), { cls: 'small primary', id: 'ev-storm' }))));
+    else if (stormOpen(s)) list.appendChild(h('div', { class: 'row spread small' }, h('span', { class: 'dim' }, t('stn.ask') + ': ' + t(s.storm.ask ? 'ui.on' : 'ui.off')), btn(t('stn.look'), () => ui.openStorm(), { cls: 'small ghost', id: 'ev-storm' })));
     if (s.fair) list.appendChild(fairCard(s));
     for (const e of [...s.events].sort((a, b) => a.at - b.at)) {
       const on = s.time >= e.at;

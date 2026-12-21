@@ -57,7 +57,7 @@ export function stars(g: G, x: number, y: number, w: number, h: number, n: numbe
 }
 
 /** Where the big windows of the base are: three along its tall north wall. */
-export const moonPanes = (r: RoomDef): Rect[] => [0.16, 0.42, 0.68].map((f) => ({ x: Math.round(wx(r.x0) + (wx(r.x1) - wx(r.x0)) * f), y: wy(r.z0) - 27, w: 92, h: 22 }));
+export const moonPanes = (r: RoomDef): Rect[] => [0.24, 0.46, 0.68].map((f) => ({ x: Math.round(wx(r.x0) + (wx(r.x1) - wx(r.x0)) * f), y: wy(r.z0) - 27, w: 92, h: 22 }));
 
 /** A window onto the black sky: stars, the grey horizon (bright in the sun, dark at night), in the middle one the earth. */
 export function moonPane(g: G, p: Rect, i: number, s: SimState, now: number) {

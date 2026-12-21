@@ -3,11 +3,15 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 34, Koop-Protokoll 78. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 35, Koop-Protokoll 79. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 12
 
+- **12.1:** Katastrophennacht: etwa einmal pro Woche ein Sturm, den man annehmen kann, mit vier Wellen von 20
+  bis 4 Uhr (Blitzschlag, DDoS, Kühlung, noch ein Einschlag); vorher Generator, Filter und Techniker mieten,
+  am Morgen Sterne und eine Prämie nach dem Anteil der Kunden, die online blieben; Sturmstärke 1 bis 5, Blitz,
+  Regen und Donner, drei neue Abzeichen. Spielstand-Format 35, Koop-Protokoll 79.
 - **12.0:** Mondbasis: der letzte Standort mit eigenen Regeln – kein Stromnetz (Sonne, Batterie, Reaktor),
   keine Luft (Radiatoren), nur Kunden, denen eine Sekunde Verzögerung egal ist, dafür 50 % mehr Einnahmen;
   eigenes Lager mit Rakete und automatischem Nachschub, Sonnenstürme und Meteoriten mit Vorwarnung und

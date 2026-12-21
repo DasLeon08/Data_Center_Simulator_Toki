@@ -9,7 +9,7 @@
 // not a dependency of the project. Cover and screenshots end up in the build and are named in toki.json; the
 // banner can only be set on the game's edit page on Toki, so it stays outside the build.
 // The scene is scripts/showcase-save.json: a career played to the end, with the hall filled up for the picture.
-// Screenshots: 1 the hall with the team and a robot, 2 a rack opened large, 3 the workbench with a failed self-test,
+// Screenshots: 1 the hall with the team and a robot, 2 a rack opened large, 3 the moon base (since 12.1; before, the workbench),
 // 4 the map with every site and the megaprojects (since 9.3; before, the own AI in the tablet).
 import { createReadStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -81,14 +81,14 @@ async function open(ctxOpts, zoom = 'normal', title = false) {
       }
     };
     /** Holds the view on a point instead of following the player. */
-    window.view = (x, z) => { const gfx = game.gfx, follow = gfx.follow.bind(gfx); gfx.follow = (_x, _z, dt) => follow(x, z, dt, true); };
+    window.view = (x, z) => { const gfx = game.gfx, follow = (window.follow0 ??= gfx.follow.bind(gfx)); gfx.follow = (_x, _z, dt) => follow(x, z, dt, true); };
     /** Opens a rack large with the cursor on the device at unit `u`. */
     window.openRack = (id, u) => { game.openRack(id); game.rack.col = 1; game.rack.u = u; };
     /** A calm moment for the pictures: the old save brings faults, waiting customers and a congested link along, and the
      *  game would announce every system that opened since. Those are real, but four of them at once only crowd the picture. */
     window.calm = () => {
       const s = game.session.state;
-      s.incidents = {};
+      s.incidents = {}; s.nextInc = 1e9; s.storm.next = 1e9;
       for (const c of Object.values(s.contracts)) if (!c.server) delete s.contracts[c.id];
       for (const v of Object.values(s.servers)) if (v.contracts.length && v.online && v.nf < 0.9) for (const id of v.contracts) delete s.contracts[id];
       game.ui.hud.news = () => {};
@@ -170,23 +170,33 @@ await titlePicture('banner.jpg', STORE, { width: 1600, height: 800 }, 'near', 20
   await shot(page, 'shot-2.jpg');
   await page.evaluate(() => window.__dcs.game.closeRack());
 
-  // 3: the workbench with a server that cannot start, and the reasons.
+  // 3: the moon base: racks of the hall set up there once more, the team in spacesuits, a robot, by day.
   await page.evaluate(() => {
-    const { game } = window.__dcs, s = game.session.state;
-    for (const p of ['case2u', 'mb_a2', 'cpu_a16', 'cpu_v12', 'ram4_32', 'ram5_64', 'ssd2', 'nvme1', 'psu300', 'psu800', 'nic10']) s.inv[p] = (s.inv[p] ?? 0) + (p.startsWith('ram') || p === 'ssd2' ? 4 : 1);
+    const { game } = window.__dcs, s = game.session.state, copy = (o) => JSON.parse(JSON.stringify(o));
+    s.rooms.mond.owned = true; s.rooms.mond.cool = 5;
+    Object.assign(s.moon, { reactor: 2, shield: true, step: 5 });
+    Object.assign(s.power.mond, { solar: 3, battery: 3, bat: 1200 });
+    const full = Object.keys(s.racks).filter((r) => Object.values(s.servers).filter((v) => v.loc.t === 'rack' && v.loc.rack === r).length >= 5);
+    for (let k = 0; k < 24; k++) {
+      if (k === 10 || k === 11 || k > 20) continue;
+      const from = full[k % full.length], to = 'mond:' + k, ids = { ['pdu:' + from]: 'pdu:' + to, router: 'fiber:mond' };
+      s.racks[to] = { ...copy(s.racks[from]), id: to, room: 'mond', slot: k, trip: false, ov: 0, pdu: 5 };
+      for (const v of Object.values(s.servers)) if (v.loc.t === 'rack' && v.loc.rack === from) { const id = 'm' + k + v.id; ids[v.id] = id; s.servers[id] = { ...copy(v), id, contracts: [], svc: 'backup', pw: 'on', loc: { ...v.loc, rack: to } }; }
+      for (const w of Object.values(s.switches)) if (w.rack === from) { const id = 'm' + k + w.id; ids[w.id] = id; s.switches[id] = { ...copy(w), id, rack: to }; }
+      for (const c of Object.values(s.cables)) if (c.b && ids[c.a.d] && ids[c.b.d]) { const id = 'm' + k + c.id; s.cables[id] = { ...copy(c), id, a: { ...c.a, d: ids[c.a.d] }, b: { ...c.b, d: ids[c.b.d], ...(c.b.d === 'router' ? { p: k } : {}) } }; }
+    }
+    // Early on a lunar day.
+    s.time = Math.ceil(s.time / 2880) * 2880 + 600;
+    s.robots.m1 = { id: 'm1', name: 'R-2', site: 'mond', bay: 0, x: 147.4, z: 54, f: 2, on: true, task: { k: 'disk', server: '', i: 0, ph: 'work', t: 999 }, part: null, path: [] };
+    Object.assign(s.players.mira, { x: 154.4, z: 55.9, yaw: Math.PI / 2 });
+    Object.assign(s.players.jon, { x: 146.2, z: 57.2, yaw: -Math.PI / 2 });
     game.session.rev++;
-    window.stand(3.4, 1.9, 'up');
-    game.ui.openBench();
+    window.stand(151.4, 54.6, 'up');
+    window.view(150.6, 54.7);
   });
-  await page.waitForTimeout(400);
-  await click('[data-id="new-case2u"]');
-  for (const p of ['mb_a2', 'cpu_a16', 'ram4_32', 'ram4_32', 'ram5_64', 'ssd2', 'ssd2', 'ssd2', 'nic10', 'psu300']) await click(`[data-id="add-${p}"]`);
-  await click('[data-id="test"]');
+  await page.waitForTimeout(900);
   await quiet();
-  // The clicks scrolled the columns; show the whole self-test on the left and the start of the store on the right.
-  await page.evaluate(() => { const [l, r] = document.querySelectorAll('.bench > div'); l.scrollTop = l.scrollHeight; r.scrollTop = 0; });
   await shot(page, 'shot-3.jpg');
-  await page.evaluate(() => window.__dcs.game.ui.close());
 
   // 4: the map: every site, and the megaprojects around them - most of them finished, a few being built (in orange).
   await page.evaluate(() => {
@@ -194,6 +204,7 @@ await titlePicture('banner.jpg', STORE, { width: 1600, height: 800 }, 'near', 20
     const ids = ['cable', 'fusion', 'satellite', 'super', 'hydrogen', 'ring', 'windpark', 'tower', 'geothermal', 'academy', 'cdn', 'techpark', 'solarpark', 'museum', 'tidal', 'observatory', 'pumped', 'station', 'radiolink', 'arena', 'techcenter', 'aipark', 'substation', 'datahub'];
     ids.forEach((id, i) => { s.mega[id] = { stage: i % 5 === 4 ? 1 : 3, until: i % 5 === 4 ? s.time + 600 : null }; });
     for (const r of Object.values(s.rooms)) r.owned = true;
+    window.stand(3.4, 3.4);
     game.session.rev++;
     game.ui.openTravel();
   });

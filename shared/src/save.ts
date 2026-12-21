@@ -1,10 +1,11 @@
 // Versioned save games with migrations. A save is plain JSON and lives in each player's localStorage.
 import { C } from './catalog';
 import { newMoon } from './moon';
+import { newStorm } from './storm';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS, SITE_IDS } from './world';
 
-export const SAVE_VERSION = 34;
+export const SAVE_VERSION = 35;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -211,6 +212,8 @@ const migrations: Record<number, Migration> = {
     if (save.state && typeof save.state === 'object') save.state.calm ??= false;
   },
   // Version 33 adds seven sites at second places on the earth (a second desert, harbour, city …).
+  // Version 35 adds the disaster nights.
+  34: (save) => { if (save.state && typeof save.state === 'object') save.state.storm ??= newStorm(); },
   // Version 34 adds the moon base.
   33: (save) => { addSites(save, ['mond']); if (save.state && typeof save.state === 'object') save.state.moon ??= newMoon(); },
   32: (save) => addSites(save, ['nord2', 'stadt2', 'hafen2', 'wueste2', 'island2', 'tropen2', 'alpen2']),
@@ -254,6 +257,7 @@ export function migrate(raw: unknown): SaveGame {
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
   if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.company || !s.stories || !s.plant) throw new SaveError('broken');
   if (!s.moon || typeof s.moon !== 'object' || !s.moon.stock || typeof s.moon.stock !== 'object') throw new SaveError('broken');
+  if (!s.storm || typeof s.storm !== 'object') throw new SaveError('broken');
   if (!s.energy || typeof s.energy !== 'object' || (s.energy.tariff !== 'fix' && s.energy.tariff !== 'dyn')) throw new SaveError('broken');
   if (!s.hist || !Array.isArray(s.hist.h) || !Array.isArray(s.hist.d)) throw new SaveError('broken');
   if (!Array.isArray(s.events) || !s.tenders || typeof s.tenders !== 'object' || !s.security?.access || !SITE_IDS.every((id) => id in s.security.access)) throw new SaveError('broken');

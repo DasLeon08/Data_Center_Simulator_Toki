@@ -1,5 +1,6 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, MOON, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { ACHIEVEMENT_INFO, MOON, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
@@ -42,7 +43,7 @@ const HW_WARN = new Set(['i.diskWarn', 'i.psuWarn', 'i.fanWarn', 'i.gpuWarn']);
 const NEWS_WARN = new Set(['t.greenOff', 't.restockMoney', 't.cancelled', 't.tenderLate', 't.rival.price']);
 /** Messages that tell nothing new or ask for nothing: they go to the log and do not pop up. The decision card shows
  *  itself, a card that runs out unanswered costs nothing, a part swapped in time needs no applause, and so on. */
-const LOG_ONLY = new Set(['t.decNew', 't.decGone', 'i.avoided', 't.revAvg', 't.mailRenewed', 't.rival.expand', 't.rival.ad', 't.restocked', 't.arrived', 't.coolServiced', 't.jobNew', 't.qOffer', 't.rival.priceNo']);
+const LOG_ONLY = new Set(['t.decNew', 't.decGone', 'i.avoided', 't.revAvg', 't.mailRenewed', 't.rival.expand', 't.rival.ad', 't.restocked', 't.arrived', 't.stormPassed', 't.coolServiced', 't.jobNew', 't.qOffer', 't.rival.priceNo']);
 /** Routine once the data center is big enough to look after itself: a finished contract among many, and a worn part
  *  that robots will swap with spares the automatic restock keeps in store. */
 const routine = (key: string, s?: SimState) => !!s && ((key === 't.completed' && Object.values(s.contracts).filter((c) => c.up).length >= 8)
@@ -93,6 +94,7 @@ export class Game {
   private promptTimer = 0;
   private sentPos = '';
   private snap = true;
+  private lastBolt = -1;
   private lastAlarm = -99;
   private fpsAcc = 0;
   private fpsN = 0;
@@ -515,6 +517,13 @@ export class Game {
         showAward(this.ui, ev);
         if (ev.k === 'year') earn(this.ui, 'dc-year', this.session?.state); else if (ev.medal === 3) earn(this.ui, 'gold', this.session?.state);
         break;
+      case 'storm':
+        if (ev.stars >= 1) earn(this.ui, 'storm', this.session?.state);
+        if (ev.stars === 3) earn(this.ui, 'storm3', this.session?.state);
+        if (ev.stars === 3 && !ev.prep) earn(this.ui, 'storm-own', this.session?.state);
+        this.ui.openStormEnd(ev);
+        audio.play(ev.stars ? 'good' : 'warn', 0.8);
+        break;
       case 'mega': if (ev.stage >= 3) earn(this.ui, 'mega', this.session?.state); break;
       case 'takeover': if (!this.ui.blocking) this.ui.openTakeover(ev.name, ev.pay); earn(this.ui, 'takeover', this.session?.state); break;
       case 'today': {
@@ -596,6 +605,8 @@ export class Game {
       if (this.promptTimer <= 0) { this.promptTimer = 0.08; this.refreshPrompt(); }
       this.gfx.view.frame(s, ses.me, dt);
       this.gfx.setMood(s.power[siteAt(this.player.x, this.player.z)].grid ? 1 : 0, dt);
+      // Thunder after every lightning of a disaster night.
+      if (stormNow(s) && !paused) { const no = lightningNo(this.now); if (no !== this.lastBolt) { this.lastBolt = no; audio.play('thunder', 0.35); } }
       this.gfx.render(s, ses.me, { x: this.player.x, z: this.player.z, facing: this.player.facing, step: this.player.step }, this.now);
       if (this.rack && !busy) {
         const rack = s.racks[this.rack.id];
@@ -622,7 +633,7 @@ export class Game {
         const want = wearable(settings.look, badgesEarned()), mine = s.players[ses.me];
         if (mine && !sameLook(mine.look, want) && this.now - this.lookSent > 3) { this.lookSent = this.now; ses.send({ c: 'look', look: want }); }
         // The music: tense while something big is wrong or a customer is in breach, livelier during a rush.
-        const tense = acute || Object.values(s.contracts).some((c) => c.breach) || Object.values(s.incidents).some((i) => i.ph === 1 && BIG_INCIDENTS.has(i.k));
+        const tense = acute || stormNow(s) || Object.values(s.contracts).some((c) => c.breach) || Object.values(s.incidents).some((i) => i.ph === 1 && BIG_INCIDENTS.has(i.k));
         const busy = s.events.some((e) => s.time >= e.at && s.time < e.until);
         music.setMood(tense ? 2 : busy ? 1 : 0, seasonOf(s.time));
         if (acute) this.slowDown();

@@ -9,6 +9,7 @@ import { openBench } from './bench';
 import { PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PuzzleDef } from '@dcs/shared';
 import { openShelf } from './shelf';
 import { openMoon } from './moon';
+import { openStorm, openStormEnd } from './storm';
 import { openTravel } from './travel';
 import { openOffline } from './offline';
 import { openDevice, type DeviceRef } from './device';
@@ -159,6 +160,8 @@ export class UI {
   openShelf() { openShelf(this); }
   openTravel() { openTravel(this); }
   openMoon(back?: () => void) { openMoon(this, back); }
+  openStorm() { openStorm(this); }
+  openStormEnd(e: Parameters<typeof openStormEnd>[1]) { openStormEnd(this, e); }
   /** A rival bought: what it brings, and who comes next. */
   openTakeover(name: string, pay: number) {
     const next = this.game.session?.state.rival?.name ?? '';

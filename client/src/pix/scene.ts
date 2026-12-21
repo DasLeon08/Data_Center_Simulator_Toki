@@ -1,7 +1,7 @@
 // The part of the world that stands still: floors, walls, doors, signs and the furniture of the first room.
 // It is painted into a picture of the site the player is at, and only painted again when a room is bought, the language
 // changes or the player travels: one small picture per site instead of one huge one keeps phones fast.
-import { COOL_LEVELS, DOORS, FIX, MOON, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId, siteKind } from '@dcs/shared';
+import { stormNow, COOL_LEVELS, DOORS, FIX, MOON, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId, siteKind } from '@dcs/shared';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { R, frame, logoMark, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
@@ -9,6 +9,7 @@ import { BENCH, OX, OY, ROUTER, S, TERMINAL, fiberRect, shelfRect, siteBounds, W
 import { CO_COLORS, LED, PAL, STAFF_COLORS, STAFF_VEST, blinkOn, calmNow, roomColor } from './pal';
 import { airlock, flagSort, linkLed, moonFlag, moonFloor, moonPane, moonPanes, moonReactor, radiator } from './moon';
 import { TECH_H, technician } from './sprites';
+import { rainPane } from './storm';
 
 const PAL0: Record<keyof typeof PAL, string> = PAL;
 
@@ -232,7 +233,7 @@ export class Scene {
     if (wins.length) this.props.push({ sortY: 0, draw: (g2, st, now) => {
       if (!settings.life) return;
       const season = seasonOf(st.time);
-      for (const w of wins) { skyWindow(g2, w.x, w.y, st.time); seasonWindow(g2, w.x, w.y, season, st.time, now); }
+      for (const w of wins) { skyWindow(g2, w.x, w.y, st.time); seasonWindow(g2, w.x, w.y, season, st.time, now); if (stormNow(st)) { rainPane(g2, w.x + 2, w.y + 2, 22, 12, now); R(g2, PAL.steelDk, w.x + 12, w.y + 2, 2, 12); } }
       // Winter: fairy lights along the tall walls, blinking in turns.
       if (season === 3) for (const wl of walls) for (let x = wl.x0, i = 0; x < wl.x1; x += 8, i++) {
         const sag = Math.round(Math.sin(((x - wl.x0) / 80) * Math.PI) * 2);

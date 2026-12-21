@@ -345,7 +345,7 @@ export function openTravel(ui: UI) {
           h('div', { class: 'row spread' }, h('h4', null, t('site.' + site)), site === here ? h('span', { class: 'tag' }, t('tv.here')) : null));
         if (own) {
           card.append(h('span', { class: 'small' }, t('tv.servers', { n: on, m: servers.length }) + (hot ? ' · ' + t('tv.hot') : '') + (dark ? ' · ' + t('tv.dark') : '')),
-            h('div', { class: 'row right' }, site === MOON ? btn(t('mo.open'), () => ui.openMoon(() => openTravel(ui)), { cls: 'small', id: 'map-moon' }) : null, btn(t('a.travel', { n: t('site.' + site) }), () => go(site), { cls: 'small primary', disabled: site === here, id: 'go-' + site })));
+            h('div', { class: 'row right' }, site === MOON ? btn(t('mo.open'), () => ui.openMoon(() => openTravel(ui)), { cls: 'small', id: 'map-moon' }) : null, btn(site === MOON ? t('mo.go') : t('a.travel', { n: t('site.' + site) }), () => go(site), { cls: 'small primary', disabled: site === here, id: 'go-' + site })));
         } else {
           const open = main && roomUnlocked(s, main.id as RoomId);
           card.append(h('span', { class: 'small dim' }, open ? t('map.forSale') : t(site === MOON ? 'mo.need' : 'map.later')));

@@ -1,5 +1,5 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, lossIn, todayScore, TODAY_DAYS, puzzleDefOf, puzzleMarks, puzzleServed, puzzleValue, type SimState, type SiteId } from '@dcs/shared';
+import { STORM_LEN, stormResult, stormReward, C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, lossIn, todayScore, TODAY_DAYS, puzzleDefOf, puzzleMarks, puzzleServed, puzzleValue, type SimState, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { btn, clear, fmtClock, fmtDur, fmtGameDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import { puzzleTitle, starRow } from '../puzzlebest';
@@ -87,7 +87,10 @@ export class Hud {
   /** The open decision card, above the notices. */
   private decEl = h('div', { class: 'news dec', 'data-id': 'decision', style: 'display:none' });
   private decSig = '';
-  private leftCards = h('div', { class: 'left-cards' }, this.decEl, this.newsEl);
+  /** The storm warning of the day, until somebody answers it or the night begins. */
+  private stormEl = h('div', { class: 'news dec storm', 'data-id': 'storm-card', style: 'display:none' });
+  private stormSig = '';
+  private leftCards = h('div', { class: 'left-cards' }, this.decEl, this.stormEl, this.newsEl);
   private newsFor: unknown = null;
   private known = new Set<string>();
   private newsQueue: string[] = [];
@@ -111,14 +114,27 @@ export class Hud {
     this.newsEl.style.display = '';
     this.newsUntil = now + 25000;
   }
+  private storm(s: SimState): boolean {
+    const ses = this.game.session!, c = s.storm.cur, show = !!c && !c.yes && s.time < c.at && !this.rackSig;
+    const sig = show && c ? c.at + settings.lang + Math.ceil((c.at - s.time) / 15) : '';
+    if (sig === this.stormSig) return show;
+    this.stormSig = sig;
+    if (!show || !c) { this.stormEl.style.display = 'none'; return false; }
+    clear(this.stormEl);
+    this.stormEl.append(h('b', null, icon('warn'), ' ' + t('stn.title')), h('span', { class: 'small' }, t('stn.cardText', { t: fmtDur(c.at - s.time), n: fmtMoney(stormReward(s.rate, 3, s.storm.lvl)) })),
+      h('div', { class: 'row' }, btn(t('stn.look'), () => this.game.ui.openStorm(), { cls: 'small primary', id: 'storm-look' }), btn(t('stn.no'), () => ses.send({ c: 'storm', a: 'no' }), { cls: 'small ghost', id: 'storm-skip' })));
+    this.stormEl.style.display = '';
+    return true;
+  }
   /** A decision: what it is about, what option A costs or brings, and how long it waits. */
   private decision(s: SimState) {
     const ses = this.game.session!, d = s.decision;
-    const show = !!d && settings.decisions && !this.rackSig;
-    const sig = show && d ? d.id + settings.lang + Math.ceil((d.until - s.time) / 15) + (d.cost > s.money) : '';
+    // One card at a time: the storm warning comes first.
+    const storm = this.storm(s), show = !!d && settings.decisions && !this.rackSig && !storm;
+    const sig = storm ? 'storm' : show && d ? d.id + settings.lang + Math.ceil((d.until - s.time) / 15) + (d.cost > s.money) : '';
     if (sig === this.decSig) return;
     this.decSig = sig;
-    this.leftCards.classList.toggle('has-dec', show);
+    this.leftCards.classList.toggle('has-dec', show || storm);
     if (!show || !d) { this.decEl.style.display = 'none'; return; }
     const p = { c: fmtMoney(d.cost), g: fmtMoney(d.gain ?? 0), n: d.n ?? 0, p: d.part ? this.game.partName(d.part) : '' };
     clear(this.decEl);
@@ -400,6 +416,9 @@ export class Hud {
     const list: { text: string; lvl: string }[] = [];
     const two = REMOTE.some((r) => s.rooms[r]?.owned);
     if (this.game.session!.status === 'reconnecting') list.push({ text: t('al.reconnect'), lvl: 'bad' });
+    const night = s.storm.cur;
+    if (night?.yes) list.push(s.time < night.at ? { text: t('al.stormSoon', { t: fmtDur(night.at - s.time) }), lvl: 'info' }
+      : { text: t('al.storm', { p: Math.round(stormResult(night).share * 100) + ' %', t: fmtDur(night.at + STORM_LEN - s.time) }), lvl: 'warn' });
     for (const inc of Object.values(s.incidents)) {
       const left = fmtDur((inc.ph === 0 ? inc.at : inc.until) - s.time);
       const sv = s.servers[inc.target];

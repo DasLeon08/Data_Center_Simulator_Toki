@@ -1,13 +1,17 @@
 // The canvas of the world: a small picture enlarged by a whole number, so every pixel stays a sharp square.
 // It holds the camera, paints the standing and the moving parts, and darkens the hall during a power outage.
-import { ROOMS, siteAt, type SimState, type SiteId } from '@dcs/shared';
+import { MOON, ROOMS, moonDay, siteAt, stormNow, type SimState, type SiteId } from '@dcs/shared';
 import { settings } from '../settings';
 import { makeCanvas, type G } from './draw';
 import { S, wx, wy } from './geo';
 import { PAL } from './pal';
 import { Scene } from './scene';
 import { arrow } from './sprites';
+import { lightning } from './storm';
 import { WorldView, type Me } from './world';
+
+/** Sites without a sky above them: under water, inside the mountain, on the moon. */
+const NO_SKY = new Set<SiteId>(['see', 'bunker', 'mond']);
 
 /** How many pixels of the picture the screen is tall, per zoom setting. */
 const ROWS = { near: 250, normal: 330, far: 440 };
@@ -117,13 +121,23 @@ export class Gfx {
     g.restore();
     // Night: the hall gets a little darker and bluer (with the life setting); the server lights stay bright.
     if (settings.life) {
-      const h = (s.time % 1440) / 60, n = h >= 21 || h < 5 ? 1 : h >= 19 ? (h - 19) / 2 : h < 7 ? (7 - h) / 2 : 0;
+      // On the moon the sun of the moon counts, not the clock at home.
+      const h = (s.time % 1440) / 60, n = site === MOON ? (moonDay(s.time) ? 0 : 1) : h >= 21 || h < 5 ? 1 : h >= 19 ? (h - 19) / 2 : h < 7 ? (7 - h) / 2 : 0;
       if (n > 0.01) {
         g.globalCompositeOperation = 'multiply';
         g.fillStyle = `rgb(${Math.round(255 - 46 * n)},${Math.round(255 - 38 * n)},${Math.round(255 - 10 * n)})`;
         g.fillRect(0, 0, this.W, this.H);
         g.globalCompositeOperation = 'source-over';
       }
+    }
+    // A disaster night: darker still, and lightning lights the rooms up for a moment (where there are windows).
+    if (site && stormNow(s) && !NO_SKY.has(site)) {
+      // (While the power is out the emergency light is dark enough.)
+      const f = lightning(now);
+      g.globalCompositeOperation = f > 0 ? 'screen' : 'multiply';
+      g.fillStyle = f > 0 ? `rgba(191,219,254,${(f * 0.4).toFixed(2)})` : 'rgb(205,212,232)';
+      if (f > 0 || this.mood > 0.999) g.fillRect(0, 0, this.W, this.H);
+      g.globalCompositeOperation = 'source-over';
     }
     if (this.mood < 0.999) {
       // Emergency light: everything dims towards a dark red.

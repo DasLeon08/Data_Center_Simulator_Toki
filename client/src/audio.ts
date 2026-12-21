@@ -12,6 +12,7 @@ class AudioSys {
   private fan: GainNode | null = null;
   private musicBus: GainNode | null = null;
   private fanLevel = 0;
+  private noise: AudioBuffer | null = null;
 
   /** Browsers only allow audio after a user gesture, so this is called from the first click or tap. */
   unlock() {
@@ -34,7 +35,7 @@ class AudioSys {
       let last = 0;
       for (let i = 0; i < len; i++) { last = last * 0.96 + (Math.random() * 2 - 1) * 0.04; d[i] = last * 6; }
       const src = this.ctx.createBufferSource();
-      src.buffer = buf; src.loop = true;
+      src.buffer = buf; src.loop = true; this.noise = buf;
       const lp = this.ctx.createBiquadFilter();
       lp.type = 'lowpass'; lp.frequency.value = 520;
       this.fan = this.ctx.createGain();
@@ -72,6 +73,18 @@ class AudioSys {
     o.start(t0); o.stop(t0 + dur + 0.02);
   }
 
+  /** A rumble out of the noise: `cut` is how dark it is, and it fades away over `dur` seconds. */
+  private rumble(dur: number, cut: number, vol: number, delay = 0) {
+    const c = this.ctx;
+    if (!c || !this.master || !this.noise || !settings.sound) return;
+    const t0 = c.currentTime + delay, src = c.createBufferSource(), lp = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = this.noise; src.loop = true; lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(cut, t0); lp.frequency.exponentialRampToValueAtTime(60, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(lp).connect(g).connect(this.master);
+    src.start(t0); src.stop(t0 + dur + 0.05);
+  }
+
   play(id: string, vol = 1) {
     if (!this.ctx || vol <= 0.02) return;
     const v = (x: number) => x * vol;
@@ -91,7 +104,8 @@ class AudioSys {
       case 'alarm': for (let i = 0; i < 3; i++) { this.tone(760, 0.16, 'square', v(0.09), undefined, i * 0.36); this.tone(560, 0.16, 'square', v(0.09), undefined, i * 0.36 + 0.18); } break;
       case 'trip': this.tone(90, 0.3, 'sawtooth', v(0.25), 40); break;
       case 'delivery': this.tone(520, 0.12, 'sine', v(0.14)); this.tone(390, 0.2, 'sine', v(0.14), undefined, 0.14); break;
-      case 'launch': this.tone(70, 1.4, 'sawtooth', v(0.16), 160); this.tone(110, 1.6, 'triangle', v(0.14), 420, 0.1); break;
+      case 'thunder': this.rumble(0.5, 1800, v(0.5)); this.rumble(2.6, 320, v(0.9), 0.12); break;
+      case 'launch': this.rumble(2.2, 700, v(0.5)); this.tone(70, 1.4, 'sawtooth', v(0.16), 160); this.tone(110, 1.6, 'triangle', v(0.14), 420, 0.1); break;
       case 'offer': this.tone(990, 0.08, 'sine', v(0.1)); break;
       case 'ping': this.tone(1500, 0.12, 'sine', v(0.16), 1900); break;
     }

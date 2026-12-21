@@ -9,7 +9,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis
-6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten
+6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
 9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum
@@ -577,6 +577,30 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 
 - **Deko, die mit der Spielzeit wechselt:** Blumenkästen unter den Fenstern und ein Tulpenkübel im Frühling, Sonne im Fenster und eine Topfpalme im Sommer, fallende Blätter und ein Kürbis mit flackernder Kerze im Herbst, Schnee auf den Fenstersimsen, Schneeflocken, Lichterketten an den Aussenwänden und ein Tannenbaum im Winter. Rein optisch, gezeichnet direkt aus der Spielzeit, und mit «Leben im RZ» abschaltbar.
 - **Zwei Kunden-Anstürme der Saison:** das Weihnachtsgeschäft (Webshops, im Winter) und ein Sommer-Sportturnier (Streaming, im Sommer). Sie gehören zum bestehenden Ansturm-System mit einem Tag Vorwarnung, kommen nur in ihrer Saison und dort öfter als die anderen.
+
+### Katastrophennacht (12.1)
+
+- **Eine Prüfung, die man annimmt.** Etwa einmal pro Woche kündigt sich mittags ein schwerer Sturm an. Wer nichts
+  antwortet oder ablehnt, verliert nichts: Der Sturm zieht vorbei. So stört die Nacht niemanden, der gerade in Ruhe bauen
+  will, und die Ankündigung lässt sich im Fenster ganz abschalten.
+- **Vier Wellen, die jeder schon kennt.** Stromausfall, DDoS, defekte Kühlung und zum Schluss noch einmal Strom oder
+  Glasfaser. Neu ist nur die Reihenfolge und das Tempo, nicht die Bedienung. Der Zufall pausiert in dieser Nacht, damit
+  nicht noch mehr dazukommt.
+- **Gezählt wird, wer online bleibt.** Der Anteil der Kunden vom Abend, die über die ganze Nacht erreichbar sind, gibt ein
+  bis drei Sterne (60, 85, 95 %) und eine Prämie von 2, 5 oder 10 Stunden Einnahmen. Kunden, die im Zorn kündigen, zählen
+  als offline; wessen Vertrag einfach endet, zählt nicht mit.
+- **Vorbereiten statt Glück.** Von Mittag bis 20 Uhr kann man Generator, Filter und Techniker mieten, jede Massnahme hilft
+  gegen eine Welle. Das Fenster sagt vorher, ob die eigene USV für den ersten Ausfall reicht. In einer Simulation mit dem
+  grossen Beispielstand fiel ohne USV beim ersten Blitz alles aus; darum überbrückt der Generator den Ausfall sofort.
+- **Halbe Strenge.** Ausfälle zählen während des Sturms nur halb gegen die SLA: Kunden haben Verständnis, und ein
+  misslungener Versuch kostet nicht die Firma.
+- **Sturmstärke 1 bis 5.** Nach einer Nacht mit drei Sternen wird der nächste Sturm stärker: längere Ausfälle, mehr
+  Angriffe, zwei defekte Kühlungen, dafür 15 % mehr Prämie pro Stufe. Auch der stärkste erste Ausfall (155 Minuten) ist
+  kürzer, als eine USV bei voller Last hält (200 Minuten).
+- **Blitz, Regen und Donner.** Fenster im Regen, ein heller Doppelblitz alle paar Sekunden und Donner aus Rauschen. Mit
+  «Ruhige Bilder» blitzt nichts.
+- **Erst ab einem grösseren Betrieb:** Karrierestufe 10 oder im Endlos-Modus, wenn die späten Systeme offen sind, und nur
+  mit mindestens acht Kunden. In der Sandbox, in Szenarien, in Rätseln und ohne Störungen kommt kein Sturm.
 
 ## 7. Kunden und Aufträge
 

@@ -19,10 +19,11 @@ import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from '.
 import { ACHIEVEMENTS, CLEAN_WINDOW, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LEVELS, SHIELD_PRICE, isMoonSvc, moonBatteryW, moonCool, moonCustomers, moonDay, moonLacks, moonLeft, moonLink, moonProgress, moonServers, moonSun, moonSupply, newMoon, nightNeed, reactorW, sitePrice } from './moon';
+import { STORM_CUST, STORM_CUT_GEN, STORM_DDOS, STORM_FIRST, STORM_GAP, STORM_LEN, STORM_LEVELS, STORM_NOON, STORM_PREPS, STORM_REP, STORM_SLA, STORM_START, STORM_WAVES, newNight, newStorm, stormCut, stormGen, stormUnits, stormVictims, stormNow, stormOpen, stormPrice, stormResult, stormReward, stormShare, stormStars } from './storm';
 import { SITE_CLIMATE, plantPower, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor } from './energy';
 import { SLA_MULT, makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
-import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, ToastLevel } from './types';
+import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, StormNight, ToastLevel } from './types';
 import { FIX, FIX2, OFFICE, RACK, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, WORLD_X, WORLD_Z, fiberDev, fiberSite, perSite, siteArg, siteOwned, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteKind, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -104,6 +105,7 @@ export function newGame(o: NewGameOpts): SimState {
     awards: [],
     mega: {},
     moon: newMoon(),
+    storm: newStorm(),
     rival: null,
     subs: [],
     reviews: [],
@@ -302,7 +304,7 @@ export class Sim {
   }
   private supply(site: SiteId): boolean {
     const f = this.s.power[site];
-    return f.grid || (f.ups > 0 && f.upsWm > 0 && !f.upsTrip);
+    return f.grid || stormGen(this.s) || (f.ups > 0 && f.upsWm > 0 && !f.upsTrip);
   }
   private feedOf(dev: string): string | null {
     for (const c of this.cablesOf(dev)) if (c.k === 'pwr' && c.b) {
@@ -683,6 +685,22 @@ export class Sim {
         if (cmd.on && !s.rooms.office?.owned) return 'need_office';
         s.staff[role.id] = !!cmd.on;
         if (cmd.on) { this.toast('t.hired', 'good', { r: role.id }); this.sfx('good'); }
+        return;
+      }
+      case 'storm': {
+        const st = s.storm, c = st.cur;
+        if (cmd.a === 'ask') { st.ask = !!cmd.on; return; }
+        // Everything is decided before the first lightning.
+        if (!c || s.time >= c.at) return 'gone';
+        if (cmd.a === 'no') { st.cur = null; return; }
+        if (cmd.a === 'yes') { if (!c.yes) { c.yes = true; this.sfx('good'); } return; }
+        if (cmd.a !== 'prep' || !STORM_PREPS.includes(cmd.what)) return 'bad_choice';
+        if (!c.yes || c.prep.includes(cmd.what)) return 'bad_choice';
+        const price = stormPrice(s);
+        if (price > s.money) return 'no_money';
+        this.spend(price, 'fees');
+        c.prep.push(cmd.what);
+        this.sfx('cash');
         return;
       }
       case 'decide': {
@@ -1667,6 +1685,7 @@ export class Sim {
     this.stepIntruder(dt);
     this.stepOffers();
     this.stepEvents();
+    this.stepStorm();
     this.stepStories();
     this.stepAutoAssign();
     this.stepRestock();
@@ -1823,12 +1842,14 @@ export class Sim {
       if (!campus) onUps[site] += q.draw;
     }
     // Every site has its own grid connection and its own UPS.
+    const gen = stormGen(s);
     for (const site of SITE_IDS) {
       const f = s.power[site];
       f.itLoad = Math.round(it[site]);
       const ups = UPS_LEVELS[f.ups];
       if (!f.grid) {
-        if (f.ups > 0 && !f.upsTrip && f.upsWm > 0) {
+        // While the hired generator runs, the battery rests.
+        if (f.ups > 0 && !f.upsTrip && f.upsWm > 0 && !gen) {
           f.upsWm = Math.max(0, Math.round(f.upsWm - onUps[site] * dt));
           if (onUps[site] > ups.cap) {
             if (f.upsOv === 0) this.toast('t.upsOver', 'bad', { t: C.UPS_TRIP_AFTER, site });
@@ -1991,6 +2012,8 @@ export class Sim {
     const s = this.s;
     let rate = 0;
     const decay = Math.exp(-dt / C.SLA_WINDOW);
+    // In a disaster night the customers are patient.
+    const storming = stormNow(s);
     // Quality per contract and server; a server shows the worst of its contracts.
     const quality = new Map<string, number>();
     for (const sv of Object.values(s.servers)) {
@@ -2038,7 +2061,7 @@ export class Sim {
       const shielded = c.ddos > 1 && [c.server, c.server2].some((id) => id && s.servers[id]?.thr);
       const counts = s.time >= c.grace && !((rushing || shielded) && q >= 0.5);
       c.drain = counts && q < 0.9 ? r2(1 - q) : 0;
-      if (counts) c.D += (q >= 0.9 ? 0 : 1 - q) * dt;
+      if (counts) c.D += (q >= 0.9 ? 0 : 1 - q) * dt * (storming ? STORM_SLA : 1);
       c.D = Math.round(c.D * decay * 1000) / 1000;
       const budget = slaBudget(c.sla);
       const breach = c.D > budget;
@@ -2403,7 +2426,8 @@ export class Sim {
       // One to a little over three hours: a battery sized for the load bridges it, an overloaded one does not.
       inc.until = inc.at + 60 + Math.round(rnd(s) * (60 + st * 5));
       const pw = s.power[t as SiteId];
-      this.toast(REMOTE.some((r) => siteOwned(s, r)) ? 'i.outageWarnSite' : 'i.outageWarn', 'warn', { t: warnFor, site: t });
+      if (stormNow(s)) this.toast('i.stormCut', 'warn', { t: warnFor, site: t });
+      else this.toast(REMOTE.some((r) => siteOwned(s, r)) ? 'i.outageWarnSite' : 'i.outageWarn', 'warn', { t: warnFor, site: t });
       // Fair warning when the battery cannot carry what is running: there is still time to shut servers down.
       const ups = UPS_LEVELS[pw.ups];
       if (pw.ups > 0 && pw.itLoad > ups.cap) this.toast('i.upsSmall', 'bad', { l: Math.round(pw.itLoad), c: ups.cap });
@@ -3082,6 +3106,76 @@ export class Sim {
         tn.done = true;
         this.toast('t.tenderLate', 'warn', { c: tn.cust });
       }
+    }
+  }
+
+  // ---------------------------------------------------------------- the disaster night
+
+  /** Once a game minute: announce a night, start its waves one after the other, and count who stays online. */
+  private stepStorm() {
+    const s = this.s, st = s.storm;
+    if (this.tick % 4 !== 0) return;
+    const c = st.cur;
+    if (!c) {
+      if (!st.ask || !stormOpen(s)) return;
+      if (!st.next) st.next = s.time + STORM_FIRST;
+      const min = s.time % C.DAY;
+      if (s.time < st.next || min < STORM_NOON || min >= STORM_NOON + 60) return;
+      if (Object.values(s.contracts).filter((x) => x.up).length < STORM_CUST) return;
+      st.cur = newNight(Math.floor(s.time / C.DAY) * C.DAY + STORM_START);
+      st.next = st.cur.at + STORM_GAP + Math.round(rnd(s) * 3 * C.DAY);
+      this.toast('t.stormWarn', 'info');
+      this.sfx('warn');
+      return;
+    }
+    if (s.time < c.at) return;
+    // Nobody took it on: the storm passes by without a scratch.
+    if (!c.yes) { st.cur = null; this.toast('t.stormPassed', 'info'); return; }
+    if (!c.base) {
+      c.base = Object.fromEntries(Object.values(s.contracts).filter((x) => x.up).map((x) => [x.id, x.end]));
+      c.rate = s.rate;
+      this.toast('t.stormStart', 'warn');
+      this.sfx('thunder');
+    }
+    // Chance takes the night off: only the four waves happen.
+    s.nextInc = Math.max(s.nextInc, c.at + STORM_LEN + 120);
+    if (c.wave < STORM_WAVES.length && s.time >= c.at + STORM_WAVES[c.wave].at) this.stormWave(c, STORM_WAVES[c.wave++].id);
+    if (c.wave > 0) { c.sum[c.wave - 1] += stormShare(s); c.cnt[c.wave - 1]++; }
+    if (s.time < c.at + STORM_LEN) return;
+    const res = stormResult(c), stars = stormStars(res.share), lvl = st.lvl, reward = stormReward(c.rate, stars, lvl);
+    st.cur = null; st.n++; st.best = Math.max(st.best, stars);
+    if (stars === 3) st.lvl = Math.min(STORM_LEVELS, lvl + 1);
+    // A prize, not income from operations, like the awards.
+    s.money += reward;
+    s.rep = Math.min(100, s.rep + STORM_REP[stars]);
+    this.emit({ e: 'storm', stars, share: res.share, reward, waves: res.waves, prep: c.prep.length, lvl });
+    this.emit({ e: 'save' });
+  }
+
+  private stormWave(c: StormNight, k: (typeof STORM_WAVES)[number]['id']) {
+    const s = this.s, gen = c.prep.includes('gen'), lvl = s.storm.lvl;
+    const cut = (min: number) => {
+      const site = this.targetsFor('outage').sort((a, b) => s.power[b as SiteId].itLoad - s.power[a as SiteId].itLoad)[0];
+      const inc = site ? this.spawnIncident('outage', site, 10) : null;
+      if (inc) inc.until = inc.at + (gen ? STORM_CUT_GEN : min);
+    };
+    if (k === 'power') { this.sfx('thunder'); cut(stormCut(lvl)); }
+    else if (k === 'ddos') {
+      for (const id of this.targetsFor('ddos').sort((a, b) => s.contracts[b].traffic - s.contracts[a].traffic).slice(0, stormVictims(lvl))) {
+        const inc = this.spawnIncident('ddos', id, 10);
+        if (inc) { inc.until = inc.at + STORM_DDOS; if (c.prep.includes('filter')) inc.scrub = true; }
+      }
+    } else if (k === 'cool') {
+      for (const id of this.targetsFor('cooling').sort((a, b) => s.rooms[b].heat - s.rooms[a].heat).slice(0, stormUnits(lvl))) {
+        const inc = this.spawnIncident('cooling', id, 30);
+        // The crew is on site and services the unit before it fails.
+        if (inc && c.prep.includes('crew')) { s.rooms[id].coolBad = 0; this.toast('t.coolServiced', 'good'); }
+      }
+    } else {
+      // With a second site the line between the two goes, else the power once more.
+      if (hasSite2(s) && this.targetsFor('fiber').length) { const inc = this.spawnIncident('fiber', 'fiber', 10); if (inc) inc.until = inc.at + stormCut(lvl, true); }
+      else cut(stormCut(lvl, true));
+      this.sfx('thunder');
     }
   }
 

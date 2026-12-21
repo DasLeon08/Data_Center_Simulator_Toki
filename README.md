@@ -20,7 +20,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Standorte | 20 Standorte an echten Orten der Welt (13 Arten, sieben davon ein zweites Mal), je mit eigenem Klima und Glasfaser, KI-Campus, Unterwasser-Rechenzentrum, Weltkarte mit Schnellreise; zuletzt die Mondbasis mit eigenen Regeln (kein Stromnetz, Radiatoren, Rakete) |
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
-| Spätspiel | Büro mit Team, 30 Megaprojekte, Konkurrent mit Übernahme, Rechenzentrums-Preis, 96 Entscheidungskarten |
+| Spätspiel | Büro mit Team, 30 Megaprojekte, Mondbasis, Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 96 Entscheidungskarten |
 | Belohnungen | 30 Toki-Erfolge, 150 Herausforderungen, 150 Abzeichen, fünf Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 
@@ -273,7 +273,7 @@ Screenshots von Hand ersetzt werden.
 
 `scripts/media.mjs` fotografiert für Titelbild und Banner die volle Beispielhalle des Titelbildschirms (mit einem
 arbeitenden Wartungsroboter) und für die Screenshots den Spielstand `scripts/showcase-save.json`: Serverraum mit
-Roboter, das grosse Rack, die Werkbank mit Selbsttest und die Karte mit allen Standorten und Megaprojekten. Vor den
+Roboter, das grosse Rack, die Mondbasis und die Weltkarte mit allen Standorten und Megaprojekten. Vor den
 Aufnahmen räumt das Skript Störungen, wartende Kunden und Meldungen weg, damit das Bild ruhig ist. Es braucht Playwright (kein Teil
 der Abhängigkeiten):
 
