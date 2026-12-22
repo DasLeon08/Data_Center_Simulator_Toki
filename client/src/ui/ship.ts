@@ -41,8 +41,9 @@ export function openShip(ui: UI, back?: () => void) {
         btn(t('mg.buyRoom', { n: fmtMoney(price) }), () => send({ c: 'buyRoom', room: 'schiff' }), { cls: 'primary', disabled: !ok || price > s.money, id: 'ship-buy' })));
   }
 
-  const onBoard = (s: SimState) => { const ids = new Set(shipServers(s).map((v) => v.id)); return Object.values(s.contracts).filter((c) => c.server && ids.has(c.server)); };
-  const board = (s: SimState) => h('span', { class: 'small dim' }, t('ship.board', { n: shipServers(s).length, c: onBoard(s).length }));
+  // (Function declarations: the window draws itself at once, before the lines below have run.)
+  function onBoard(s: SimState) { const ids = new Set(shipServers(s).map((v) => v.id)); return Object.values(s.contracts).filter((c) => c.server && ids.has(c.server)); }
+  function board(s: SimState) { return h('span', { class: 'small dim' }, t('ship.board', { n: shipServers(s).length, c: onBoard(s).length })); }
 
   function inPort(body: HTMLElement, s: SimState) {
     const p = PORT[s.ship.port], w = wishOf(s, p.id), yours = onBoard(s).filter((c) => c.req.svc === w.svc && c.up), more = Math.round(yours.reduce((a, c) => a + c.pay, 0) * w.bonus);
