@@ -137,7 +137,7 @@ export class WorldView {
     this.slots = [];
     for (const room of ROOMS) {
       if (!s.rooms[room.id]?.owned) continue;
-      room.slots.forEach((sl, i) => { if (slotFree(s, rackId(room.id, i))) this.slots.push(slotRect(sl.x, sl.z)); });
+      room.slots.forEach((sl, i) => { if (!s.call && slotFree(s, rackId(room.id, i))) this.slots.push(slotRect(sl.x, sl.z)); });
     }
 
     // Loose things, and what the players carry.
@@ -165,7 +165,7 @@ export class WorldView {
 
   /** Per-frame work: the other players glide to where the game says they are, and walk while they do. */
   frame(s: SimState, me: string, dt: number) {
-    if (settings.life) this.life.update(s, dt);
+    if (settings.life && !s.call) this.life.update(s, dt);
     const k = 1 - Math.exp(-dt * 12);
     for (const p of Object.values(s.players)) {
       if (p.id === me) continue;
@@ -279,7 +279,7 @@ export class WorldView {
       if (p.id === meId && me) person(p.id, me.x, me.z, me.facing, me.step, p.col, p.look);
       else if (p.on) { const av = this.avatars.get(p.id); if (av) person(p.id, av.x, av.z, av.facing, av.step, p.col, p.look); }
     }
-    if (settings.life) for (const it of this.life.items(g)) list.push(it);
+    if (settings.life && !s.call) for (const it of this.life.items(g)) list.push(it);
     // The heavy load between the two who carry it.
     const load = loadAt(s, at), held = s.team?.cur?.hold?.length ?? 0;
     if (load) list.push([wy(load.z) + 5, () => { loadBox(g, wx(load.x), wy(load.z), held); loadTag(g, load, held); }]);

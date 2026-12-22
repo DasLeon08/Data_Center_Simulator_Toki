@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
@@ -14,6 +14,7 @@ import { openPuzzleCode, puzzleFromCreation } from './ui/workshop';
 import { wearable } from './look';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
 import { fmtDur, fmtGameDur, fmtMoney } from './dom';
+import { callBook, callRecord, callStarSum } from './callbest';
 import { hasKey, t } from './i18n';
 import { Input, type ActionKey } from './input';
 import { Interact, cableOf, type Hit, type Target } from './interact';
@@ -153,7 +154,7 @@ export class Game {
   /** The time-lapse of solo games: off in co-op (the server keeps the time) and in the tutorial. */
   canSpeed(): boolean {
     const ses = this.session;
-    return !!ses && ses.status === 'local' && ses.state.mode !== 'tutorial' && !ses.state.watch;
+    return !!ses && ses.status === 'local' && ses.state.mode !== 'tutorial' && !ses.state.watch && !ses.state.call;
   }
   /** 1× → 2× → 3× → 1×. */
   cycleSpeed() {
@@ -255,7 +256,7 @@ export class Game {
     }
     if (!this.session) return;
     if (k === 'TAB') {
-      if (this.ui.open === 'mgmt') this.ui.close(); else if (!this.ui.blocking) this.ui.openMgmt();
+      if (this.ui.open === 'mgmt' || this.ui.open === 'call') this.ui.close(); else if (!this.ui.blocking) this.ui.openMgmt();
       return;
     }
     if (k === 'MAP') {
@@ -437,6 +438,7 @@ export class Game {
     if (key === 't.teamStart') q.k = t('tm.k.' + q.k);
     if (typeof q.port === 'string') q.port = t('port.' + q.port);
     if (key.startsWith('t.ship')) { if (typeof q.svc === 'string') q.svc = t('svc.' + q.svc); if (typeof q.t === 'number') q.t = fmtGameDur(q.t); }
+    if (key === 't.ringPaid') q.n = fmtMoney(Number(q.n));
     if (key === 't.moonStep') { q.k = t('mo.step.' + q.k); q.n = fmtMoney(Number(q.n)); }
     if (typeof q.k === 'string' && (key === 't.scDone' || key === 't.scFail')) q.k = t('sc.name.' + q.k);
     if (typeof q.k === 'string' && /^t\.dec(New|Gone|Yes|No)$/.test(key)) q.k = t('dec.t.' + q.k);
@@ -550,6 +552,15 @@ export class Game {
         // Only a solo game reports: in a co-op room the points belong to everybody.
         const r = this.session instanceof LocalSession ? scores.watchDone(ev.score, ev.n) : { sent: false, best: false };
         this.ui.openWatchEnd(ev.n, ev.score, r.sent, r.best);
+        break;
+      }
+      case 'call': {
+        const best = callRecord(ev.id, ev.lvl, ev.stars, ev.time), b = callBook();
+        earn(this.ui, 'call1', ses.state);
+        if (ev.lvl >= 5 && ev.stars === 3 && !ev.hints) earn(this.ui, 'call5', ses.state);
+        if (CALLS.every((x) => b.fixed[x.id])) earn(this.ui, 'calls-all', ses.state);
+        if (callStarSum(b) >= CALLS.length * 3) earn(this.ui, 'calls-stars', ses.state);
+        this.ui.openCallEnd(ev, best);
         break;
       }
       case 'puzzle': {

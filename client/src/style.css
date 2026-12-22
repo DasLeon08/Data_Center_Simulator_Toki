@@ -127,6 +127,10 @@ b, strong { color: #fff; }
 .goal .n { color: var(--acc); white-space: nowrap; }
 .goal .bar { grid-column: 1 / 4; height: 0.3rem; }
 .goal .bar > i { background-color: var(--acc); }
+.call-svcs { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.1rem 0.4rem; }
+.call-svcs .tag.bad { color: var(--bad); }
+.call-tip { margin: 0.4rem; padding: 0.3rem 0.4rem; color: #16181b; background: var(--yellow); }
+.call-box { max-width: 22rem; }
 .goal .bar.bad > i { background-color: var(--bad); }
 .goal .n.bad { color: var(--bad); }
 .goal.done .bar > i { background-color: var(--good); }

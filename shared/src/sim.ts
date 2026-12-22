@@ -19,6 +19,7 @@ import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from '.
 import { ACHIEVEMENTS, CLEAN_WINDOW, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LEVELS, SHIELD_PRICE, isMoonSvc, moonBatteryW, moonCool, moonCustomers, moonDay, moonLacks, moonLeft, moonLink, moonProgress, moonServers, moonSun, moonSupply, newMoon, nightNeed, reactorW, sitePrice } from './moon';
+import { CALL_BY_ID, CALL_HOLD, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { PILOT_STAY, PORT, SHIP, CARD_CHANCE, CARD_MIN, shipDelay, atSea, bestPort, newShip, portFee, sailTime, seaLink, shipPay, wishOf } from './ship';
 import { HEAVY_APART, HEAVY_GOAL, HEAVY_REACH, HEAVY_START, SYNC_HOLD, SYNC_NEAR, SYNC_ROUNDS, TEAM_ALONE, TEAM_FAST, TEAM_FIRST, TEAM_GAP, TEAM_REP, TEAM_REST, JOB_TIME, TEAM_WAIT, heavyGoal, newTeam, relayOk, syncSpots, teamKinds, teamLevel, teamOnline, teamOpen, teamPay, teamReward } from './team';
@@ -112,6 +113,8 @@ export function newGame(o: NewGameOpts): SimState {
     team: newTeam(),
     ship: newShip(),
     watch: null,
+    call: null,
+    ring: newRing(),
     rival: null,
     subs: [],
     reviews: [],
@@ -140,6 +143,7 @@ export function newGame(o: NewGameOpts): SimState {
   }
   if (o.mode === 'endless' && (o.scenario || o.sandbox)) applyStart(s, o.scenario, o.sandbox);
   else if (o.mode === 'endless' && o.today) applyToday(s, o.today);
+  else if (o.mode === 'endless' && o.call) { const def = typeof o.call === 'string' ? CALL_BY_ID[o.call] : randomCall(o.call.seed, o.call.lvl); if (def) applyCall(s, def, (id, cs, rack, u) => newServer(id, cs, { t: 'rack', rack, u })); }
   else if (o.mode === 'endless' && o.watch) applyWatch(s, (id, cs, rack, u) => newServer(id, cs, { t: 'rack', rack, u }));
   else if (o.mode === 'endless' && (o.puzzleDef || o.puzzle)) applyPuzzle(s, o.puzzleDef ?? o.puzzle!);
   // A normal endless game starts calm unless the player asked for everything at once.
@@ -213,7 +217,7 @@ export class Sim {
   private ach(id: (typeof ACHIEVEMENTS)[number]) {
     // The sandbox starts with everything: achievements would be a gift there.
     // So does the storm watch, with twelve customers from the first second.
-    if (this.s.sandbox || this.s.watch || this.s.ach.includes(id)) return;
+    if (this.s.sandbox || this.s.watch || this.s.call || this.s.ach.includes(id)) return;
     this.s.ach.push(id);
     this.emit({ e: 'ach', id });
   }
@@ -618,6 +622,8 @@ export class Sim {
       case 'scrap': {
         const sv = s.servers[cmd.server];
         if (!sv || sv.loc.t !== 'bench') return 'not_on_bench';
+        // Nothing of a customer's is taken apart for good.
+        if (s.call) return 'bad_choice';
         const back = (id: string | null) => { if (id) s.inv[id] = (s.inv[id] ?? 0) + 1; };
         back(sv.case); back(sv.mb); sv.cpus.forEach(back); sv.ram.forEach(back); back(sv.nic); sv.gpus.forEach((g, k) => { if (sv.gpuH[k] !== 2) back(g); });
         if (sv.psuBad === 0) back(sv.psu);
@@ -630,6 +636,8 @@ export class Sim {
         const p = PARTS[cmd.part];
         const n = num(cmd.n) ? Math.floor(cmd.n) : 0;
         if (!p || n < 1 || !(s.inv[cmd.part] >= n)) return 'no_part';
+        // At a customer's the spare parts are for the repair.
+        if (s.call) return 'bad_choice';
         s.inv[cmd.part] -= n;
         s.money += Math.round(p.price * C.SELL_SHARE * n);
         this.sfx('cash');
@@ -696,6 +704,34 @@ export class Sim {
         if (cmd.on && !s.rooms.office?.owned) return 'need_office';
         s.staff[role.id] = !!cmd.on;
         if (cmd.on) { this.toast('t.hired', 'good', { r: role.id }); this.sfx('good'); }
+        return;
+      }
+      case 'call': {
+        const c = s.call;
+        if (!c || c.done) return 'bad_choice';
+        if (cmd.a === 'go') { if (c.start === null) c.start = s.time; return; }
+        if (cmd.a !== 'hint' || c.start === null) return 'bad_choice';
+        // The tip on the table is still good: nothing new, nothing to pay.
+        const i = callTip(s);
+        if (i < 0 || c.hint === i) return;
+        c.hint = i; c.hints++;
+        this.sfx('ping');
+        return;
+      }
+      case 'ring': {
+        const g = s.ring;
+        if (cmd.a === 'ask') { g.ask = !!cmd.on; if (!g.ask) g.cur = null; g.next = s.time + RING_GAP / 2; return; }
+        if (!g.cur) return 'gone';
+        if (cmd.a === 'no') { g.cur = null; g.next = s.time + RING_GAP + rnd(s) * RING_SPREAD; return; }
+        if (cmd.a !== 'done') return 'bad_choice';
+        const stars = Math.max(0, Math.min(3, Math.floor(num(cmd.stars) ? cmd.stars : 0))), pay = ringPay(s, g.cur.lvl, stars);
+        g.cur = null; g.next = s.time + RING_GAP + rnd(s) * RING_SPREAD;
+        if (!stars) return;
+        // A prize, not income from operations, like the awards.
+        s.money += pay; s.rep = Math.min(100, s.rep + ringRep(stars)); g.n++; g.stars += stars;
+        this.toast('t.ringPaid', 'good', { n: pay, s: '★'.repeat(stars) });
+        this.sfx('cash');
+        this.emit({ e: 'save' });
         return;
       }
       case 'watch': {
@@ -1280,6 +1316,8 @@ export class Sim {
       case 'cancel': {
         const c = s.contracts[cmd.contract];
         if (!c) return 'gone';
+        // A customer who rang for help is not sent away.
+        if (s.call) return 'bad_choice';
         this.endContract(c);
         this.storyAgain(c);
         const pen = Math.round(c.pay * 12);
@@ -1688,7 +1726,9 @@ export class Sim {
       if (!sv.fanBad && !sv.fanWarn) return 'nothing_to_swap';
       sv.fanBad = false; sv.fanWarn = false;
     } else if (p.kind === 'psu') {
-      if (sv.psuBad === 0 && !sv.psuWarn && sv.pw !== 'off') return 'nothing_to_swap';
+      // (One that is too weak lets the self-test fail: a stronger one is the cure.)
+      if (sv.psuBad === 0 && !sv.psuWarn && sv.pw !== 'off' && sv.pw !== 'fail') return 'nothing_to_swap';
+      if (sv.pw === 'fail') sv.pw = 'off';
       sv.psu = p.id; sv.psuBad = 0; sv.psuWarn = false;
     } else if (p.kind === 'disk') {
       let i = at ?? sv.disks.findIndex((d) => d.h === 2);
@@ -1747,6 +1787,8 @@ export class Sim {
     this.stepMoon();
     this.stepShip();
     this.stepWatch(dt);
+    this.stepCall(dt);
+    this.stepRing();
     this.stepIncidents();
     this.stepRobots(dt);
     this.stepIntruder(dt);
@@ -3184,6 +3226,34 @@ export class Sim {
     }
   }
 
+  // ---------------------------------------------------------------- service calls
+
+  /** On a call: done once every service runs, nothing is broken any more, and that for a few seconds. */
+  private stepCall(dt: number) {
+    const s = this.s, c = s.call;
+    if (!c || c.done || c.start === null) return;
+    const fixed = callFixed(s);
+    if (c.hint !== null && fixed[c.hint]) c.hint = null;
+    c.held = fixed.every(Boolean) && callServices(s).filter((x) => x.up).length >= c.n ? c.held + dt : 0;
+    if (c.held < CALL_HOLD) return;
+    const time = callTime(s);
+    c.done = true; c.time = Math.round(time); c.stars = callStars(time, c.par); s.scenario!.done = true;
+    this.emit({ e: 'call', id: c.id, lvl: c.lvl, time: c.time, par: c.par, stars: c.stars, hints: c.hints });
+    this.sfx('good');
+  }
+  /** Once a game minute: the phone rings by day, when nothing else is going on; unanswered it stops. */
+  private stepRing() {
+    const s = this.s, g = s.ring;
+    if (this.tick % 4 !== 0) return;
+    if (g.cur) { if (s.time >= g.cur.until) { g.cur = null; g.next = s.time + RING_GAP + rnd(s) * RING_SPREAD; } return; }
+    if (!g.ask || !ringOpen(s)) return;
+    if (!g.next) { g.next = s.time + RING_FIRST; return; }
+    const h = (s.time % C.DAY) / 60;
+    if (s.time < g.next || h < 8 || h >= 17 || s.storm.cur || s.decision || Object.keys(s.incidents).length) return;
+    g.cur = newRingCall(s);
+    this.sfx('phone');
+  }
+
   // ---------------------------------------------------------------- the storm watch
 
   /** Puts a robot into its bay. */
@@ -3819,7 +3889,7 @@ export class Sim {
   private stepOffers() {
     const s = this.s;
     for (const o of Object.values(s.offers)) if (s.time >= o.exp) delete s.offers[o.id];
-    if (s.mode === 'tutorial' || puzzleOn(s) || s.watch || s.time < s.nextOffer) return;
+    if (s.mode === 'tutorial' || puzzleOn(s) || s.watch || s.call || s.time < s.nextOffer) return;
     const open = Object.values(s.offers).filter((o) => !o.renew).length;
     const max = Math.min(7, 3 + Math.floor(s.rep / 25)) + (s.staff.sales ? 1 : 0);
     if (open < max) { const id = this.nid('o'); s.offers[id] = makeOffer(s, id); if (open === 0) this.sfx('offer'); }

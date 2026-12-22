@@ -2,6 +2,7 @@
 // other, each a little rougher. While it rages, faults come every few seconds, and every customer who is offline costs
 // trust. Between two storms there is a breather and a choice of one improvement out of three. When the trust is gone it
 // is over, and the points go to a list of their own on Toki.
+import { titleOf } from './career';
 import { UPLINK_LEVELS, UPS_LEVELS } from './catalog';
 import { rnd } from './gen';
 import type { CustSvc, IncidentKind, Server, SimState, SiteId, WatchState } from './types';
@@ -91,7 +92,7 @@ export function watchCustomer(s: SimState) {
 /** Sets up the data center of the storm watch: three racks in two rooms, nine servers, twelve customers, some spares. */
 export function applyWatch(s: SimState, make: (id: string, caseId: string, rack: string, u: number) => Server) {
   // Chance faults stay off: the storm brings its own.
-  s.diff = 0; s.calm = true; s.calmLvl = 0; s.offers = {}; s.money = 4000; s.rep = 40; s.time = 18 * 60; s.stats.cleanAt = s.time;
+  s.diff = 0; s.calm = true; s.calmLvl = 0; s.offers = {}; s.money = 4000; s.rep = 40; s.company.title = titleOf(s.rep); s.time = 18 * 60; s.stats.cleanAt = s.time;
   s.scenario = { id: 'watch', until: 1e12, done: false, failed: false };
   s.rooms.roomA.owned = true; s.rooms.roomA.cool = 1; s.rooms.closet.cool = 1;
   s.infra.uplink = 1;

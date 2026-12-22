@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -472,6 +472,35 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Zwei Abkürzungen am Rack, auch im normalen Spiel:** «Einschalten (3)» schaltet alle ausgefallenen Server eines Racks auf
   einmal ein, und mit dem passenden Ersatzteil in der Hand tauscht man direkt, ohne das Rack zu öffnen. Vorher waren das
   nach einem Stromausfall sechs Tastendrücke pro Server.
+
+### Kundeneinsätze (12.7)
+
+- **Warum:** Bisher baut man immer am eigenen Rechenzentrum, und Fehler kommen mit Ansage. Hier ist es umgekehrt: Alles ist
+  schon kaputt, niemand sagt genau was, und man sucht selbst. Das ist die erste Aufgabe, bei der man zuerst denkt und dann
+  zugreift.
+- **Nur bekannte Handgriffe.** 19 Arten von Fehlern, alle aus Dingen gemacht, die es schon gab: loses Kabel, Sicherung,
+  Netzteil, Lüfter, Disk, falscher Dienst, RAID 0, fehlender Speicher, Verschlüsselung und mehr. Der Bildschirm jedes
+  Servers nannte solche Fehler schon immer; er ist jetzt das Werkzeug zur Suche.
+- **Der Kunde beschreibt, was er merkt, nicht was es ist** («Es hat geknallt, und seither lässt sich ein Gerät nicht mehr
+  einschalten»). Störungsliste, Tablet und Meldungen, die alles verraten würden, sind beim Kunden aus; hinter der
+  Tablet-Taste liegt der Auftrag. Wer nicht weiterkommt, holt einen Tipp, der ein Viertel der Sternezeit kostet.
+- **Zwölf feste Einsätze und beliebig viele zufällige.** Die festen führen jede Fehlerart ein und öffnen sich nacheinander.
+  Zufällige haben fünf Stufen; jede enthält mindestens einen Fehler, der erst auf dieser Stufe vorkommt.
+- **Immer lösbar, geprüft statt gehofft.** Ein automatischer Techniker (`shared/test/fixer.ts`) repariert in den Tests alle
+  festen und 150 zufällige Einsätze mit denselben Befehlen wie ein Mensch. An ihm hängen auch die Sterne: Wer den Fehler
+  schon kennt, braucht etwa die halbe Zeit, der Rest ist fürs Suchen.
+- **Jeder Kunde hat seinen Raum:** Boden, Wand, Name und ein Ding von oben (Brotregal, Tafel, Pinguin). Derselbe Grundriss
+  mit derselben Werkbank, damit man sich sofort zurechtfindet.
+- **Im normalen Spiel ruft etwa alle zwei Tage jemand an**, nur tagsüber und nur, wenn sonst nichts los ist. Während des
+  Einsatzes steht das eigene Rechenzentrum still: Sonst käme man in ein Durcheinander zurück, und niemand ginge hin. Der
+  Kunde zahlt nach Stufe und Sternen; das zählt wie ein Preis und nicht für die Bestenlisten. Abschalten kann man die
+  Anrufe im Kalender des Tablets.
+- **Nichts wird gespeichert.** Ein Einsatz dauert fünf Minuten und belegt keinen Speicherplatz. Schliesst man das Spiel
+  mittendrin, ist das eigene Rechenzentrum gesichert, und der Anruf wartet dort noch.
+- **Zu zweit** geht es über «Raum öffnen» im Pausenmenü. Der Anruf im normalen Spiel ist nur für Solo-Spiele, weil im
+  Koop-Raum die Zeit für die anderen weiterläuft.
+- **Nebenbei fürs ganze Spiel:** Ein zu schwaches Netzteil kann man jetzt direkt im Rack gegen ein stärkeres tauschen, statt
+  den Server auszubauen.
 
 ## 4. Hardware
 

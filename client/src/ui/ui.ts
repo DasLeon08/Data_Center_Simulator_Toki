@@ -11,6 +11,7 @@ import { openShelf } from './shelf';
 import { openMoon } from './moon';
 import { openShip } from './ship';
 import { openWatchEnd, openWatchPick } from './watch';
+import { openCall, openCallEnd } from './calls';
 import { openStorm, openStormEnd } from './storm';
 import { openTravel } from './travel';
 import { openOffline } from './offline';
@@ -160,7 +161,10 @@ export class UI {
   openServer(id: string) { openServer(this, id); }
   openBench(serverId?: string) { openBench(this, serverId); }
   openShelf() { openShelf(this); }
-  openTravel() { openTravel(this); }
+  /** The order of a service call. In a customer's room it stands in for the tablet and the map. */
+  openCall() { openCall(this); }
+  openCallEnd(e: Parameters<typeof openCallEnd>[1], best: boolean) { openCallEnd(this, e, best); }
+  openTravel() { if (this.game.session?.state.call) this.openCall(); else openTravel(this); }
   openMoon(back?: () => void) { openMoon(this, back); }
   openShip(back?: () => void) { openShip(this, back); }
   openWatchPick(e?: Parameters<typeof openWatchPick>[1]) { openWatchPick(this, e); }
@@ -230,7 +234,7 @@ export class UI {
     });
   }
   openOffline(r: OfflineReport) { openOffline(this, r); }
-  openMgmt(tab?: MgmtTab, atTerminal = false) { openMgmt(this, tab, atTerminal); }
+  openMgmt(tab?: MgmtTab, atTerminal = false) { if (this.game.session?.state.call) this.openCall(); else openMgmt(this, tab, atTerminal); }
   openDevice(d: DeviceRef) { openDevice(this, d); }
   openPause() { openPause(this); }
   openMainMenu() { openMainMenu(this); }

@@ -80,24 +80,50 @@ export class App {
     return this.load(slot);
   }
 
+  /** The own game while the player is out on a call: it waits, nothing happens there meanwhile. */
+  private home: { ses: LocalSession; slot: number } | null = null;
+  /** The own game a call came from, or null for a call from the title menu. */
+  onRing(): SimState | null { return this.home?.ses.state ?? null; }
+  /** Drives to a customer: a game of its own that is never saved. With `ring` the own data center waits for the return. */
+  startCall(call: NonNullable<NewGameOpts['call']>, ring = false) {
+    const own = this.game.session, home = ring && own instanceof LocalSession ? { ses: own, slot: this.slot } : null;
+    if (home) this.save();
+    this.begin(LocalSession.create({ mode: 'endless', call }, t('call.title'), this.playerName()), -1);
+    this.home = home;
+    this.game.ui.openCall();
+  }
+  /** Back from a call with its stars (0: given up): into the own data center, or to the menu. */
+  endCall(stars: number) {
+    const home = this.home;
+    if (!home) { if (this.game.session?.code) this.game.net?.leave(); else this.quit(); return; }
+    home.ses.status = 'local';
+    this.begin(home.ses, home.slot);
+    home.ses.send({ c: 'ring', a: 'done', stars });
+    this.save();
+  }
+
   startTutorial() {
     this.begin(LocalSession.create({ mode: 'tutorial' }, 'Tutorial', this.playerName()), -1);
   }
 
   /** Enters a co-op game. Its copy goes into the slot that already holds this game, else into a free one. */
   beginRemote(ses: Session, spawn: boolean) {
-    const slot = slotForCopy(ses.meta.gid);
+    // A service call is over in minutes and keeps no copy.
+    const call = !!ses.state.call, slot = call ? -1 : slotForCopy(ses.meta.gid);
+    this.home = null;
     this.slot = slot;
     this.sinceSave = 0;
     this.dirty = false;
     if (slot >= 0) { settings.lastSlot = slot; saveSettings(); }
     this.game.start(ses, spawn);
+    if (call) return;
     if (slot < 0) this.game.ui.toast(t('net.noCopy'), 'warn');
     else this.save();
   }
 
   /** Co-op: stores the copy of the game the server sent. */
   storeCopy(save: SaveGame) {
+    if (save.state.call) return;
     if (this.slot < 0) this.slot = slotForCopy(save.meta.gid);
     if (this.slot < 0) return;
     writeSlot(this.slot, save);
@@ -119,6 +145,7 @@ export class App {
   }
 
   private begin(ses: LocalSession, slot: number) {
+    this.home = null;
     this.slot = slot;
     this.sinceSave = 0;
     this.dirty = false;
@@ -131,7 +158,7 @@ export class App {
     const ses = this.game.session;
     this.sinceSave = 0;
     this.dirty = false;
-    if (!ses || ses.state.mode === 'tutorial') return false;
+    if (!ses || ses.state.mode === 'tutorial' || ses.state.call) return false;
     if (this.slot < 0) this.slot = slotForCopy(ses.meta.gid);
     if (this.slot < 0) return false;
     const ok = writeSlot(this.slot, ses.snapshot());
@@ -142,6 +169,7 @@ export class App {
   /** Back to the main menu. */
   quit() {
     this.save();
+    this.home = null;
     this.game.stop();
     this.slot = -1;
     this.game.ui.openMainMenu();

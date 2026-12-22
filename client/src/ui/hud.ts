@@ -8,6 +8,7 @@ import { t } from '../i18n';
 import { settings } from '../settings';
 import { icon } from './icons';
 import { watchBox } from './watch';
+import { callBox, ringCard } from './calls';
 import { openTopics, setHelpFocus } from './help';
 import { TAB_ICON, goalText, groupBadge, groupName, mgmtGroups, type MgmtTab } from './mgmt';
 
@@ -94,7 +95,10 @@ export class Hud {
   /** A team job: offered, or running with what to do next, how far it is and how much time is left. */
   private teamEl = h('div', { class: 'news dec team', 'data-id': 'team-card', style: 'display:none' });
   private teamSig = '';
-  private leftCards = h('div', { class: 'left-cards' }, this.decEl, this.stormEl, this.teamEl, this.newsEl);
+  /** The phone rings: somebody needs help. */
+  private ringEl = h('div', { class: 'news dec ring', 'data-id': 'ring-card', style: 'display:none' });
+  private ringSig = '';
+  private leftCards = h('div', { class: 'left-cards' }, this.decEl, this.stormEl, this.teamEl, this.ringEl, this.newsEl);
   private newsFor: unknown = null;
   private known = new Set<string>();
   private newsQueue: string[] = [];
@@ -159,11 +163,20 @@ export class Hud {
     this.teamEl.style.display = '';
     return true;
   }
+  private ring(s: SimState): boolean {
+    const card = this.rackSig ? null : ringCard(this.game.ui, s), sig = card ? card.sig + settings.lang : '';
+    if (sig === this.ringSig) return !!card;
+    this.ringSig = sig;
+    clear(this.ringEl);
+    this.ringEl.style.display = card ? '' : 'none';
+    if (card) this.ringEl.append(...card.draw().filter((x): x is HTMLElement => !!x));
+    return !!card;
+  }
   /** A decision: what it is about, what option A costs or brings, and how long it waits. */
   private decision(s: SimState) {
     const ses = this.game.session!, d = s.decision;
     // One card at a time: the storm warning comes first.
-    const storm = [this.storm(s), this.team(s)].some(Boolean), show = !!d && settings.decisions && !this.rackSig && !storm;
+    const storm = [this.storm(s), this.team(s), this.ring(s)].some(Boolean), show = !!d && settings.decisions && !this.rackSig && !storm;
     const sig = storm ? 'storm' : show && d ? d.id + settings.lang + Math.ceil((d.until - s.time) / 15) + (d.cost > s.money) : '';
     if (sig === this.decSig) return;
     this.decSig = sig;
@@ -282,10 +295,11 @@ export class Hud {
     const ses = this.game.session;
     if (!ses) return;
     const s = ses.state;
-    const statIds = ['money', 'time', 'rep', 'temp', 'power', 'net'];
+    // In a customer's server room only what the room itself shows.
+    const statIds = s.call ? ['temp', 'power', 'net'] : ['money', 'time', 'rep', 'temp', 'power', 'net'];
     if (ses.code) statIds.push('room');
-    const groups = mgmtGroups(s, !!ses.code), tabs = groups.map((g) => g[0]);
-    const topSig = settings.lang + statIds.length + tabs.join();
+    const groups = s.call ? [] : mgmtGroups(s, !!ses.code), tabs = groups.map((g) => g[0]);
+    const topSig = settings.lang + statIds.join() + tabs.join();
     if (topSig !== this.topSig) { this.topSig = topSig; this.buildTop(statIds, tabs); }
     // Layout is read before anything below writes to the page, so the browser does not have to lay it out twice.
     const fits = this.statsEl.offsetWidth + this.toolsEl.offsetWidth + this.statsEl.offsetHeight <= this.el.clientWidth;
@@ -379,6 +393,12 @@ export class Hud {
       left = sc.done ? t('sc.reached') : sc.failed ? t('sc.over') : t('sc.left', { t: fmtGameDur(sc.until - s.time) });
       sig = settings.lang + sc.id + JSON.stringify(rows) + left;
     }
+    // A service call: the customer's services, the faults and the time.
+    if (s.call) {
+      const box = callBox(this.game.ui, s), csig = settings.lang + box.sig;
+      if (csig !== this.goalSig) { this.goalSig = csig; clear(this.careerEl); this.careerEl.appendChild(box.draw()); }
+      return;
+    }
     // A storm watch: trust, customers and points instead of goals.
     if (s.watch) {
       const box = watchBox(this.game.ui, s), wsig = settings.lang + box.sig;
@@ -456,6 +476,8 @@ export class Hud {
     const list: { text: string; lvl: string }[] = [];
     const two = REMOTE.some((r) => s.rooms[r]?.owned);
     if (this.game.session!.status === 'reconnecting') list.push({ text: t('al.reconnect'), lvl: 'bad' });
+    // At a customer's nothing says what is wrong: finding out is the job.
+    if (s.call) { this.showAlerts(list); return; }
     const night = s.storm.cur;
     if (night?.yes) list.push(s.time < night.at ? { text: t('al.stormSoon', { t: fmtDur(night.at - s.time) }), lvl: 'info' }
       : { text: t('al.storm', { p: Math.round(stormResult(night).share * 100) + ' %', t: fmtDur(night.at + STORM_LEN - s.time) }), lvl: 'warn' });
@@ -533,6 +555,9 @@ export class Hud {
       else list.push(a);
     }
     list.unshift(...urgent.sort((x, y) => x.left - y.left).map(({ text, lvl }) => ({ text, lvl })));
+    this.showAlerts(list);
+  }
+  private showAlerts(list: { text: string; lvl: string }[]) {
     // On a small screen three lines, so the cards below stay free.
     const shown = list.slice(0, document.documentElement.classList.contains('compact') ? 3 : 7);
     const sig = JSON.stringify(shown) + list.length;

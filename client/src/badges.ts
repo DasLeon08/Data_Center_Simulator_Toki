@@ -13,7 +13,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'weather', icon: '🌦️' }, { id: 'xmas', icon: '🎄' }, { id: 'scenarios', icon: '🎯' },
   { id: 'hundred', icon: '💯' }, { id: 'gpu-farm', icon: '🖥️' }, { id: 'quantum', icon: '⚛️' }, { id: 'iceland', icon: '🧊' }, { id: 'green100', icon: '🌱' },
   { id: 'rich', icon: '💰' }, { id: 'subs3', icon: '🏢' }, { id: 'reviews100', icon: '📝' }, { id: 'story-all', icon: '📖' }, { id: 'chal10', icon: '🏅' },
-  { id: 'streams', icon: '📺' }, { id: 'campus', icon: '🧠' }, { id: 'underwater', icon: '🌊' }, { id: 'moon', icon: '🌕' }, { id: 'moon-night', icon: '🌑' }, { id: 'moon-full', icon: '🚀' }, { id: 'watch3', icon: '🌩️' }, { id: 'watch6', icon: '🌪️' }, { id: 'watch9', icon: '🏯' }, { id: 'watch-clean', icon: '☔' }, { id: 'ship', icon: '🚢' }, { id: 'ship-wish', icon: '🧭' }, { id: 'ship-ports', icon: '🛳️' }, { id: 'team1', icon: '👯' }, { id: 'team-fast', icon: '💨' }, { id: 'team-all', icon: '🎽' }, { id: 'team-top', icon: '🫂' }, { id: 'storm', icon: '⛈️' }, { id: 'storm3', icon: '🗼' }, { id: 'storm-own', icon: '💪' }, { id: 'desert', icon: '🏜️' }, { id: 'daily-all', icon: '✅' },
+  { id: 'streams', icon: '📺' }, { id: 'campus', icon: '🧠' }, { id: 'underwater', icon: '🌊' }, { id: 'moon', icon: '🌕' }, { id: 'moon-night', icon: '🌑' }, { id: 'moon-full', icon: '🚀' }, { id: 'call1', icon: '📞' }, { id: 'calls-all', icon: '🧰' }, { id: 'calls-stars', icon: '🪛' }, { id: 'call5', icon: '🕵️' }, { id: 'watch3', icon: '🌩️' }, { id: 'watch6', icon: '🌪️' }, { id: 'watch9', icon: '🏯' }, { id: 'watch-clean', icon: '☔' }, { id: 'ship', icon: '🚢' }, { id: 'ship-wish', icon: '🧭' }, { id: 'ship-ports', icon: '🛳️' }, { id: 'team1', icon: '👯' }, { id: 'team-fast', icon: '💨' }, { id: 'team-all', icon: '🎽' }, { id: 'team-top', icon: '🫂' }, { id: 'storm', icon: '⛈️' }, { id: 'storm3', icon: '🗼' }, { id: 'storm-own', icon: '💪' }, { id: 'desert', icon: '🏜️' }, { id: 'daily-all', icon: '✅' },
   { id: 'robots5', icon: '🤖' }, { id: 'tender', icon: '📜' }, { id: 'sc-first', icon: '🚩' }, { id: 'million-day', icon: '💸' }, { id: 'rep100', icon: '👑' },
   { id: 'harbour', icon: '⚓' }, { id: 'mountain', icon: '🏔️' }, { id: 'all-sites', icon: '🗺️' }, { id: 'rush-big', icon: '🎢' }, { id: 'sc-ten', icon: '🎖️' },
   { id: 'qpu3', icon: '🧪' }, { id: 'team', icon: '👥' }, { id: 'brand', icon: '🎨' }, { id: 'share', icon: '📸' }, { id: 'visitor', icon: '🧳' }, { id: 'remix', icon: '🔁' },
@@ -61,7 +61,7 @@ export function earn(ui: UI, id: string, s?: SimState | null) {
 /** Badges that follow from the state of the running game (checked every few seconds). */
 export function checkBadges(ui: UI, s: SimState, speed: number) {
   // The storm watch starts with a whole data center: it has badges of its own.
-  if (s.sandbox || s.mode === 'tutorial' || s.watch) return;
+  if (s.sandbox || s.mode === 'tutorial' || s.watch || s.call) return;
   if (speed >= 3) earn(ui, 'time-lapse', s);
   const racked = Object.values(s.servers).filter((v) => v.loc.t === 'rack' && v.pw === 'on');
   if (racked.some((v) => partOf(v.mb, 'mb')?.socket === 'ARM1')) earn(ui, 'arm', s);

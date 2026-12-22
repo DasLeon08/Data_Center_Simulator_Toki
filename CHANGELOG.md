@@ -3,11 +3,16 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 38, Koop-Protokoll 83. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 39, Koop-Protokoll 84. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 12
 
+- **12.7:** Kundeneinsätze: in fremden Serverräumen selbst herausfinden, was kaputt ist, und alles zum Laufen
+  bringen. Zwölf Einsätze mit eigener Geschichte und eigenem Raum, beliebig viele zufällige in fünf Stufen, 19
+  Arten von Fehlern, Tipps und Sterne; im normalen Spiel ruft ab und zu jemand an und zahlt dafür. Vier neue
+  Abzeichen; ein zu schwaches Netzteil lässt sich direkt im Rack tauschen. Spielstand-Format 39,
+  Koop-Protokoll 84.
 - **12.6:** Auf See: Auf längeren Überfahrten des Schiffs passiert etwas (acht neue Karten, von Walen bis zum
   blinden Passagier); acht Herausforderungen zu Schiff und Sturm, das Szenario «Handelsreise» und ein neues
   Bild für die Toki-Seite. Behoben: Das Fenster des Schiffs stürzte ab, wenn man es nach dem Kauf öffnete.

@@ -1,5 +1,6 @@
 // What the player cannot walk through: walls, locked doors, furniture and racks. Boxes on the floor plan, in metres.
 import { HELM, DOORS, FIX, OFFICE, RACK, ROOM, ROOMS, SITE_IDS, SITES, rackDef, siteOwned, type Box, type RoomDef, type SimState } from '@dcs/shared';
+import { CALL_BOX } from './pix/callroom';
 
 export interface Collider { x0: number; z0: number; x1: number; z1: number }
 
@@ -48,6 +49,7 @@ export function allColliders(s: SimState, walls: Collider[]): Collider[] {
     if (sh) box({ ...sh, z: sh.z / 2 + 0.05, hz: sh.z / 2 + sh.hz - 0.05 });
   }
   if (s.rooms.schiff?.owned) box(HELM);
+  if (s.call) out.push({ x0: CALL_BOX.x - CALL_BOX.hx, x1: CALL_BOX.x + CALL_BOX.hx, z0: CALL_BOX.z - CALL_BOX.hz, z1: CALL_BOX.z + CALL_BOX.hz });
   if (s.rooms.office?.owned) for (const b of [...OFFICE.desks, OFFICE.coffee, OFFICE.sofa, OFFICE.plant]) box(b);
   for (const r of ROOMS) {
     if (!s.rooms[r.id]?.owned) continue;

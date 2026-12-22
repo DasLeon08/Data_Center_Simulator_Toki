@@ -10,6 +10,8 @@ const NEWS_WARN = new Set(['t.greenOff', 't.restockMoney', 't.cancelled', 't.ten
  *  costs nothing, a part swapped in time needs no applause, a storm the shield will catch is no news, and so on. */
 export const LOG_ONLY = new Set(['t.decNew', 't.decGone', 'i.avoided', 't.revAvg', 't.mailRenewed', 't.rival.expand', 't.rival.ad', 't.restocked', 't.arrived', 't.stormPassed', 't.coolServiced', 't.jobNew', 't.qOffer', 't.rival.priceNo',
   'i.flareWarn2', 'i.meteorWarn2']);
+/** What pops up on a service call. */
+const CALL_POP = new Set(['t.swapped', 't.rebuilt', 't.restored', 't.wiped', 't.pduOver', 't.pduTrip', 't.coolRepair', 't.coolFixed']);
 /** From this many customers on the everyday things look after themselves. */
 const BIG = 8;
 
@@ -17,6 +19,8 @@ const BIG = 8;
  *  automatic restock keeps in store, a danger that the own protection catches, the daily rhythm of the moon base. */
 export function routine(key: string, s?: SimState): boolean {
   if (!s) return false;
+  // At a customer's the room does not say what is wrong with it; only what follows from one's own work does.
+  if (s.call) return !CALL_POP.has(key);
   // In a storm watch the fault itself comes seconds after its warning.
   if (s.watch && (HW_WARN.has(key) || ['i.outageOver', 'i.outageOverHurt', 'i.upsSmall', 'i.upsNone', 't.upsEmpty'].includes(key))) return true;
   const big = () => Object.values(s.contracts).filter((c) => c.up).length >= BIG;

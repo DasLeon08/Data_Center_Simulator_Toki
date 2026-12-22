@@ -10,6 +10,7 @@ import { CO_COLORS, LED, PAL, STAFF_COLORS, STAFF_VEST, blinkOn, calmNow, roomCo
 import { airlock, flagSort, linkLed, moonFlag, moonFloor, moonPane, moonPanes, moonReactor, radiator } from './moon';
 import { TECH_H, technician } from './sprites';
 import { helm, holes, porthole, shipFloor } from './ship';
+import { CALL_BOX, callLook, callProp, callSign } from './callroom';
 import { rainPane } from './storm';
 
 const PAL0: Record<keyof typeof PAL, string> = PAL;
@@ -17,14 +18,16 @@ const PAL0: Record<keyof typeof PAL, string> = PAL;
 /** Something that stands on the floor and can hide a player behind it. It is painted in order with the moving things. */
 export interface Prop { sortY: number; draw: (g: G, s: SimState, now: number) => void }
 
+/** A colour a little lighter or darker. */
+const tint = (c: string, d: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, parseInt(c.slice(i, i + 2), 16) + d)).toString(16).padStart(2, '0')).join('');
 const TILE = 24;
 const H = WALL_T / 2;
 
-function floor(g: G, r: RoomDef, rnd: () => number) {
+function floor(g: G, r: RoomDef, rnd: () => number, own?: string[] | null) {
   const dark = r.id === 'closet';
   // A second site of a kind has the floor of the first one.
   const k = r.id === r.site ? siteKind(r.site) : r.id;
-  const [f1, f2, hi1, hi2, grout] = dark ? [PAL.dark1, PAL.dark2, PAL.darkHi1, PAL.darkHi2, PAL.darkGrout]
+  const [f1, f2, hi1, hi2, grout] = own ?? (dark ? [PAL.dark1, PAL.dark2, PAL.darkHi1, PAL.darkHi2, PAL.darkGrout]
     : r.campus ? [PAL.camp1, PAL.camp2, PAL.campHi1, PAL.campHi2, PAL.campGrout]
       : r.office ? [PAL.wood1, PAL.wood2, PAL.woodHi1, PAL.woodHi2, PAL.woodGrout]
         : k === 'nord' || k === 'island' || k === 'alpen' || k === 'arktis' ? [PAL.ice1, PAL.ice2, PAL.iceHi1, PAL.iceHi2, PAL.iceGrout]
@@ -34,7 +37,7 @@ function floor(g: G, r: RoomDef, rnd: () => number) {
           : k === 'tropen' ? [PAL.jungle1, PAL.jungle2, PAL.jungleHi1, PAL.jungleHi2, PAL.jungleGrout]
           : k === 'sued' ? [PAL.terra1, PAL.terra2, PAL.terraHi1, PAL.terraHi2, PAL.terraGrout]
             : r.water ? [PAL.sea1, PAL.sea2, PAL.seaHi1, PAL.seaHi2, PAL.seaGrout]
-      : [PAL.floor1, PAL.floor2, PAL.floorHi1, PAL.floorHi2, PAL.grout];
+      : [PAL.floor1, PAL.floor2, PAL.floorHi1, PAL.floorHi2, PAL.grout]);
   const X0 = wx(r.x0), Y0 = wy(r.z0), X1 = wx(r.x1), Y1 = wy(r.z1);
   const pools = lamps(r).map(([x, z]) => [wx(x), wy(z)]);
   g.save();
@@ -54,12 +57,12 @@ function floor(g: G, r: RoomDef, rnd: () => number) {
 }
 
 /** The face of a north wall between two points: bare concrete where it stands tall, then the yellow line and the dark base. */
-function northFace(g: G, r: RoomDef, x0: number, x1: number, tall: boolean, rnd: () => number) {
+function northFace(g: G, r: RoomDef, x0: number, x1: number, tall: boolean, rnd: () => number, own?: string) {
   const X0 = wx(x0), w = wx(x1) - X0, y = wy(r.z0);
   if (w <= 0) return;
   if (tall) {
     // The moon base has white panels instead of concrete.
-    const PAL = r.moon ? { ...PAL0, wall: '#cfd5dd', wallHi: '#e9edf2', wallLo: '#bcc3cd', seam: '#a3abb6' } : r.id === SHIP ? { ...PAL0, wall: '#dfe5ea', wallHi: '#f4f7f9', wallLo: '#c9d1d9', seam: '#aab4bf' } : PAL0;
+    const PAL = r.moon ? { ...PAL0, wall: '#cfd5dd', wallHi: '#e9edf2', wallLo: '#bcc3cd', seam: '#a3abb6' } : r.id === SHIP ? { ...PAL0, wall: '#dfe5ea', wallHi: '#f4f7f9', wallLo: '#c9d1d9', seam: '#aab4bf' } : own ? { ...PAL0, wall: own, wallHi: tint(own, 22), wallLo: tint(own, -18), seam: tint(own, -36) } : PAL0;
     R(g, PAL.wall, X0, y - WALL_UP, w, WALL_UP + 4); R(g, PAL.wallHi, X0, y - WALL_UP, w, 1);
     // Panel joints with their bolts, and the weathering of bare concrete.
     for (let x = Math.ceil(X0 / 80) * 80; x < X0 + w; x += 80) {
@@ -186,7 +189,7 @@ export class Scene {
     // The door signs carry text, so a change of language paints the rooms again too.
     const robots = s.research.done.includes('robots') || Object.keys(s.robots).length > 0;
     const co = s.company ? JSON.stringify([s.company.name, s.company.color, s.company.logo, s.company.deco]) : '';
-    const sig = co + '|' + owned.join(',') + '|' + SITE_IDS.map((id) => (s.power[id]?.ups > 0 ? 1 : 0)).join('') + '|' + robots + '|' + settings.lang + (settings.cvd ? '|cvd' : '');
+    const sig = (s.call ? s.call.theme + s.call.name : '') + co + '|' + owned.join(',') + '|' + SITE_IDS.map((id) => (s.power[id]?.ups > 0 ? 1 : 0)).join('') + '|' + robots + '|' + settings.lang + (settings.cvd ? '|cvd' : '');
     if (sig === this.sig && site === this.site) return false;
     this.sig = sig;
     if (site !== this.site) {
@@ -208,7 +211,7 @@ export class Scene {
     g.clearRect(0, 0, WORLD_W, WORLD_H);
     // Rooms that are not bought yet show as a faint plan.
     for (const r of ROOMS) {
-      if (owned(r.id)) continue;
+      if (owned(r.id) || s.call) continue;
       const X0 = wx(r.x0), Y0 = wy(r.z0), w = wx(r.x1) - X0, h = wy(r.z1) - Y0;
       g.fillStyle = PAL.blueprint;
       for (let x = 0; x < w; x += 8) { g.fillRect(X0 + x, Y0, 4, 1); g.fillRect(X0 + x, Y0 + h - 1, 4, 1); }
@@ -217,10 +220,12 @@ export class Scene {
       tiny(g, name, X0 + Math.round((w - tinyW(name)) / 2), Y0 + Math.round(h / 2) - 2, '#2b343e');
     }
     const rooms = ROOMS.filter((r) => owned(r.id));
-    for (const r of rooms) floor(g, r, rnd);
+    // A customer's room has the tiles and walls of the house.
+    const look = callLook(s);
+    for (const r of rooms) floor(g, r, rnd, look?.floor);
     for (const r of rooms) this.markings(g, r);
-    if (owned('closet')) this.rampZone(g);
-    for (const r of rooms) for (const seg of northSegs(r, owned)) northFace(g, r, seg.x0, seg.x1, seg.tall, rnd);
+    if (owned('closet') && !look) this.rampZone(g);
+    for (const r of rooms) for (const seg of northSegs(r, owned)) northFace(g, r, seg.x0, seg.x1, seg.tall, rnd, look?.wall);
     // Windows in the tall outer walls (not in the parts closet, not under water): they show the sky of the game's hour.
     const wins: { x: number; y: number }[] = [], walls: { x0: number; x1: number; y: number }[] = [];
     for (const r of rooms) {
@@ -250,8 +255,9 @@ export class Scene {
       this.props.push({ sortY: dy + 2, draw: (g2, st, now) => { if (settings.life) seasonDecor(g2, dx, dy, seasonOf(st.time), now); } });
     }
     for (const r of rooms) this.tops(g, r, owned);
-    for (const d of DOORS) if (owned(d.a) || owned(d.b)) this.door(g, d, owned);
-    for (const r of rooms) this.signs(g, r);
+    // (A customer's room is one room: no doors to rooms for sale, no signs.)
+    if (!look) for (const d of DOORS) if (owned(d.a) || owned(d.b)) this.door(g, d, owned);
+    if (!look) for (const r of rooms) this.signs(g, r);
     for (const r of rooms) this.deco(g, r, s);
     for (const r of rooms) if (r.water) this.portholes(g, r);
     // The ship: portholes onto the harbour or the sea, and the wheel.
@@ -268,6 +274,7 @@ export class Scene {
       airlock(g, exitRect(MOON));
     }
     if (owned('closet')) this.closet(g, s);
+    if (look) { callSign(g, s); this.props.push({ sortY: wy(CALL_BOX.z + CALL_BOX.hz), draw: (g2, st, now) => callProp(g2, st, now) }); }
     if (owned('office')) this.office(g);
     const away = REMOTE.filter((id) => owned(id));
     for (const site of away) this.remoteSite(g, s, site, away);
@@ -342,6 +349,7 @@ export class Scene {
   private ups(g: G, s: SimState, site: SiteId) {
     if (site === MOON) { const u = upsRect(site); this.props.push({ sortY: u.y + u.h, draw: (g2, st, now) => moonReactor(g2, st, now) }); return; }
     if (s.power[site].ups <= 0) {
+      if (s.call) return;
       const u = upsSpot(site);
       for (let x = 0; x < u.w; x += 6) { R(g, PAL.stripe, u.x + x, u.y, 3, 1); R(g, PAL.stripe, u.x + x, u.y + u.h - 1, 3, 1); }
       for (let y = 0; y < u.h; y += 6) { R(g, PAL.stripe, u.x, u.y + y, 1, 3); R(g, PAL.stripe, u.x + u.w - 1, u.y + y, 1, 3); }

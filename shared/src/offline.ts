@@ -29,7 +29,7 @@ function events(mean: number, rand: () => number): number {
  */
 export function offlineReport(s: SimState, awayMs: number, rand: () => number = Math.random): OfflineReport | null {
   // Not during the daily challenge or a build puzzle: points and budget must come from playing.
-  if (s.mode === 'tutorial' || (s.scenario?.id === 'today' && !s.scenario.done) || (s.puzzle && !s.puzzle.done) || s.watch || !(awayMs >= C.OFFLINE_MIN * 60000)) return null;
+  if (s.mode === 'tutorial' || (s.scenario?.id === 'today' && !s.scenario.done) || (s.puzzle && !s.puzzle.done) || s.watch || s.call || !(awayMs >= C.OFFLINE_MIN * 60000)) return null;
   const hours = Math.min(awayMs / 3600000, C.OFFLINE_MAX_H);
   const gross = Math.round(Math.max(0, s.rate) * C.OFFLINE_SHARE * hours);
   if (gross < 1) return null;

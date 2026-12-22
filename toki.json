@@ -6,11 +6,11 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "12.6",
-  "update_title": "Auf See",
+  "version": "12.7",
+  "update_title": "Kundeneinsätze",
   "notes": [
-    "Neu: Auf langen Überfahrten begegnen dir Wale, Notrufe, blinde Passagiere und Sturmtiefs.",
-    "Dazu das Szenario «Handelsreise» und acht neue Herausforderungen."
+    "Neu: Kundeneinsätze! Fahr zur Bäckerei, ins Kino oder in den Zoo und finde heraus, warum dort nichts mehr läuft.",
+    "Zwölf Einsätze mit Geschichte, dazu beliebig viele zufällige, auch zu zweit."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

@@ -65,7 +65,7 @@ export class Interact {
     const sites = SITE_IDS.filter((id) => siteOwned(s, id)), docks = s.research.done.includes('robots') || Object.keys(s.robots).length > 0;
     for (const site of sites) {
       const def = SITES[site], up = def.ups, ex = def.exit, dk = def.dock;
-      add({ k: 'ups', site }, up.x, up.z, up.hx, up.hz, s.power[site].ups > 0 ? upsRect(site) : upsSpot(site));
+      if (!s.call) add({ k: 'ups', site }, up.x, up.z, up.hx, up.hz, s.power[site].ups > 0 ? upsRect(site) : upsSpot(site));
       if (sites.length > 1) add({ k: 'exit', site }, ex.x, ex.z, ex.hx, ex.hz, exitRect(site));
       if (docks) add({ k: 'dock', site }, dk.x, dk.z, dk.hx, dk.hz, dockRect(site));
       if (def.fiber && def.shelf) {
@@ -78,12 +78,12 @@ export class Interact {
       if (!s.rooms[room.id]?.owned) continue;
       for (const c of room.coolers) add({ k: 'cooler', room: room.id }, c.x, c.z, c.hx, c.hz, coolerRect(c));
       room.slots.forEach((sl, i) => {
-        if (slotFree(s, rackId(room.id, i))) add({ k: 'slot', room: room.id, slot: i }, sl.x, sl.z, RACK.w / 2, RACK.d / 2, slotRect(sl.x, sl.z));
+        if (!s.call && slotFree(s, rackId(room.id, i))) add({ k: 'slot', room: room.id, slot: i }, sl.x, sl.z, RACK.w / 2, RACK.d / 2, slotRect(sl.x, sl.z));
       });
     }
     for (const d of DOORS) {
       const a = s.rooms[d.a]?.owned, o = s.rooms[d.b]?.owned;
-      if (a === o) continue;
+      if (a === o || s.call) continue;
       const mid = (d.from + d.to) / 2, half = (d.to - d.from) / 2;
       if (d.axis === 'x') add({ k: 'door', room: a ? d.b : d.a }, d.at, mid, 0.12, half, doorRect(d));
       else add({ k: 'door', room: a ? d.b : d.a }, mid, d.at, half, 0.12, doorRect(d));

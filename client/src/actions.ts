@@ -128,7 +128,7 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
         sub = (rack.trip ? t('o.tripped') + ' · ' : '') + t('o.rackUse', { a: used, b: RACK.units }) + ' · ' + Math.round(rack.load) + ' / ' + PDU_LEVELS[rack.pdu].cap + ' W';
         const here = Object.values(s.servers).filter((v) => v.loc.t === 'rack' && v.loc.rack === rack.id);
         // The right spare part in the hand: straight into the server that needs it.
-        const kind = heldPart?.kind, sick = kind === 'psu' ? here.find((v) => v.psuBad) ?? here.find((v) => v.psuWarn) : kind === 'fan' ? here.find((v) => v.fanBad) ?? here.find((v) => v.fanWarn)
+        const kind = heldPart?.kind, sick = kind === 'psu' ? here.find((v) => v.psuBad) ?? here.find((v) => v.psuWarn) ?? here.find((v) => v.pw === 'fail' && v.post.includes('psu_weak')) : kind === 'fan' ? here.find((v) => v.fanBad) ?? here.find((v) => v.fanWarn)
           : kind === 'disk' ? here.find((v) => v.disks.some((d) => d.h === 2)) ?? here.find((v) => v.disks.some((d) => d.h === 1)) : undefined;
         if (sick && heldPart) actions.push({ slot: 'E', label: t('a.swapIn', { p: t('a.swap.' + kind), s: sick.name }), run: () => send({ c: 'swap', server: sick.id }) });
         else actions.push({ slot: 'E', label: t('a.openRack'), run: () => game.openRack(rack.id) });

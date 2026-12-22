@@ -1,6 +1,6 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
-  upsShare, SHIP, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  ringOpen, upsShare, SHIP, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
@@ -383,6 +383,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     if (night) list.appendChild(h('div', { class: 'card' + (night.yes ? ' sel' : '') }, h('div', { class: 'row spread' }, h('h4', null, t('stn.title')), h('span', { class: 'dim' }, s.time < night.at ? t('ev.in', { t: fmtDur(night.at - s.time) }) : t('ev.running', { t: fmtDur(night.at + STORM_LEN - s.time) }))),
       h('div', { class: 'row right' }, btn(t('stn.look'), () => ui.openStorm(), { cls: 'small primary', id: 'ev-storm' }))));
     else if (stormOpen(s)) list.appendChild(h('div', { class: 'row spread small' }, h('span', { class: 'dim' }, t('stn.ask') + ': ' + t(s.storm.ask ? 'ui.on' : 'ui.off')), btn(t('stn.look'), () => ui.openStorm(), { cls: 'small ghost', id: 'ev-storm' })));
+    // The phone: whether customers in need may ring.
+    if (ringOpen(s)) list.appendChild(h('div', { class: 'row spread small' }, h('span', { class: 'dim' }, t('call.ask') + ': ' + t(s.ring.ask ? 'ui.on' : 'ui.off')), btn(t(s.ring.ask ? 'call.askOff' : 'call.askOn'), () => { game.session?.send({ c: 'ring', a: 'ask', on: !s.ring.ask }); ui.renderNow(); }, { cls: 'small ghost', id: 'ev-ring' })));
     if (s.fair) list.appendChild(fairCard(s));
     for (const e of [...s.events].sort((a, b) => a.at - b.at)) {
       const on = s.time >= e.at;

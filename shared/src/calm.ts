@@ -25,8 +25,8 @@ export function calmOpen(s: SimState, id: CalmStep): boolean {
 
 /** Moves a calm game on: the steps whose condition holds open, and stay open. Returns the steps that opened now. */
 export function calmAdvance(s: SimState): CalmStep[] {
-  // Nothing opens while a build puzzle is being solved, or in a storm watch.
-  if (s.mode !== 'endless' || !s.calm || (s.puzzle && !s.puzzle.done) || s.watch) return [];
+  // Nothing opens while a build puzzle is being solved, or in a storm watch or service call.
+  if (s.mode !== 'endless' || !s.calm || (s.puzzle && !s.puzzle.done) || s.watch || s.call) return [];
   const on = Object.values(s.servers).filter((v) => v.pw === 'on').length;
   const day = Math.floor(s.time / C.DAY);
   const opened: CalmStep[] = [];

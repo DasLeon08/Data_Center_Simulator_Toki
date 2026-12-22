@@ -53,7 +53,7 @@ export function openBench(ui: UI, serverId?: string) {
         const list = Object.values(s.plans);
         const box = h('div', { class: 'col plans' });
         const head = h('div', { class: 'row' }, h('b', { class: 'grow' }, t('plan.title')));
-        if (sv && !naming) head.appendChild(btn(t('plan.save'), () => { naming = true; ui.renderNow(); }, { cls: 'small', disabled: list.length >= C.MAX_PLANS, id: 'plan-save' }));
+        if (sv && !naming && !s.call) head.appendChild(btn(t('plan.save'), () => { naming = true; ui.renderNow(); }, { cls: 'small', disabled: list.length >= C.MAX_PLANS, id: 'plan-save' }));
         box.appendChild(head);
         if (sv && naming) {
           const inp = h('input', { type: 'text', value: sv.name, maxLength: 20, style: 'width:10rem' }) as HTMLInputElement;
@@ -119,7 +119,8 @@ export function openBench(ui: UI, serverId?: string) {
         const acts = h('div', { class: 'row' },
           btn(t('bench.test'), () => { tested.set(v.id, buildSig(v)); send({ c: 'benchTest', server: v.id }); }, { cls: 'primary', id: 'test' }),
           btn(t('bench.take'), () => { closeWhenHolding = true; send({ c: 'grab', id: v.id }); }, { cls: 'good', id: 'take' }),
-          btn(t('bench.scrap'), () => send({ c: 'scrap', server: v.id }), { cls: 'ghost', id: 'scrap' }),
+          // What belongs to a customer is neither taken apart nor sold.
+          s.call ? null : btn(t('bench.scrap'), () => send({ c: 'scrap', server: v.id }), { cls: 'ghost', id: 'scrap' }),
         );
         return h('div', { class: 'col' }, el, info, screen, acts);
       }
@@ -145,7 +146,7 @@ export function openBench(ui: UI, serverId?: string) {
           p.kind !== 'case' && p.kind !== 'switch' && p.kind !== 'fan'
             ? btn(t('bench.install'), () => { audio.play('click', 0.6); send({ c: 'benchAdd', server: sel, part: p.id }); }, { cls: 'small primary', disabled: !sv || why !== null, title: why && why !== 'x' ? t('r.bench_' + why) : '', id: 'add-' + p.id }) : null,
           canTake ? btn(t('bench.hand'), () => { closeWhenHolding = true; send({ c: 'take', part: p.id }); }, { cls: 'small', id: 'hand-' + p.id }) : null,
-          btn(t('bench.sell', { n: fmtMoney(Math.round(p.price * 0.5)).replace('CHF ', '') }), () => send({ c: 'sell', part: p.id, n: 1 }), { cls: 'small ghost' }),
+          s.call ? null : btn(t('bench.sell', { n: fmtMoney(Math.round(p.price * 0.5)).replace('CHF ', '') }), () => send({ c: 'sell', part: p.id, n: 1 }), { cls: 'small ghost' }),
         );
       }
 

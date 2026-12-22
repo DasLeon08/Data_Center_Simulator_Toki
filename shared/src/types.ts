@@ -314,6 +314,15 @@ export interface Incident {
   hurt: boolean;
 }
 
+/** What can be wrong in a customer's server room (calls.ts). */
+export type FaultKind = 'off' | 'pwr' | 'net' | 'breaker' | 'psu' | 'fan' | 'disk' | 'uplink' | 'swpwr' | 'svc' | 'os' | 'raid0' | 'noram' | 'weak' | 'cooling' | 'hog' | 'ramtype' | 'nocpu' | 'enc';
+/** One fault: its kind and the server, rack or room it is in. */
+export interface CallFault { k: FaultKind; t: string }
+/** A service call: which one, whose room, its faults, how many services have to run, when the work began (null: not yet),
+ *  the time for three stars, tips taken and the fault the last one is about, how long everything has been running, and the result. */
+export interface CallState { id: string; seed: number; lvl: number; theme: string; name: string; faults: CallFault[]; n: number; start: number | null; par: number; hints: number; hint: number | null; held: number; done: boolean; stars: number; time: number }
+/** The phone: does it ring at all, when next, the call waiting for an answer, calls done and stars earned. */
+export interface RingState { ask: boolean; next: number; cur: { seed: number; lvl: number; until: number } | null; n: number; stars: number }
 /** The storm watch: the storm it is at, the phase and when it ends, trust (0 to 100), points, when the next fault comes,
  *  the improvements picked and those on offer, and the share of customers online in this storm (sum and time). */
 export interface WatchState { n: number; phase: 'prep' | 'storm' | 'over'; at: number; until: number; trust: number; score: number; next: number; boons: Record<string, number>; offer: string[]; sum: number; cnt: number; /** Power cuts so far in this storm. */ cuts: number }
@@ -760,6 +769,9 @@ export interface SimState {
   ship: ShipState;
   /** The storm watch, in a game of that kind only (see watch.ts). */
   watch: WatchState | null;
+  /** A service call, in a game of that kind only; and the phone that rings in a normal game (see calls.ts). */
+  call: CallState | null;
+  ring: RingState;
   /** Automatic restocking: keep at least `min` of each spare part in store; deliveries go straight into the store. */
   restock: { on: boolean; min: Record<string, number> };
   /** The open decision card, when the next one comes, and the effects decisions left for a while. */
@@ -833,6 +845,10 @@ export type Cmd =
   | { c: 'moonShip'; parts: Record<string, number>; express?: boolean }
   | { c: 'restock'; on?: boolean; part?: string; min?: number }
   | { c: 'decide'; id: string; opt: number }
+  | { c: 'call'; a: 'go' | 'hint' }
+  | { c: 'ring'; a: 'no' }
+  | { c: 'ring'; a: 'ask'; on: boolean }
+  | { c: 'ring'; a: 'done'; stars: number }
   | { c: 'watch'; a: 'pick'; id: string }
   | { c: 'watch'; a: 'go' }
   | { c: 'ship'; a: 'sail'; port: string }
@@ -908,6 +924,8 @@ export type SimEvent =
   | { e: 'scenario'; id: string; done: boolean; time: number }
   /** The daily challenge of a date ended with these points. */
   | { e: 'today'; date: string; score: number }
+  /** A service call is done: the time on site with the tips, the par time and the stars. */
+  | { e: 'call'; id: string; lvl: number; time: number; par: number; stars: number; hints: number }
   /** A storm of the storm watch is over: how many customers stayed online and what it brought. */
   | { e: 'watchStorm'; n: number; share: number; bonus: number }
   /** The trust is gone: points and the storm it ended in. */
@@ -921,4 +939,4 @@ export type SimEvent =
   | { e: 'save' };
 
 /** `scenario`: start one of the scenarios; `sandbox`: everything unlocked, plenty of money, no faults. */
-export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string; /** A storm watch (watch.ts). */ watch?: boolean; /** A build puzzle (puzzles.ts): one of the fixed ones by id, or any other one. */ puzzle?: string; puzzleDef?: import('./puzzles').PuzzleDef }
+export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string; /** A storm watch (watch.ts). */ watch?: boolean; /** A service call (calls.ts): one of the fixed ones by id, or a random one. */ call?: string | { seed: number; lvl: number }; /** A build puzzle (puzzles.ts): one of the fixed ones by id, or any other one. */ puzzle?: string; puzzleDef?: import('./puzzles').PuzzleDef }

@@ -1,5 +1,6 @@
 // Title screen, save slots, co-op, new game, pause menu and settings.
 import { watchPage } from './watch';
+import { callsPage } from './calls';
 import { MONEY_GOAL, PUZZLES, SCENARIOS, SaveError, puzzleCapital, puzzleMarks, TODAY_DAYS, todayDef, todayKey, todayLeftMs, todayOpts, type NewGameOpts, type PuzzleDef } from '@dcs/shared';
 import { scores } from '../scores';
 import { audio } from '../audio';
@@ -163,16 +164,17 @@ function todaySub(): string {
 const focusName = (f: string | string[]) => (Array.isArray(f) ? f : [f]).map((x) => t('svc.' + x)).join(' + ');
 
 /** The quick rounds: the daily challenge or the storm watch. Kept while the game runs. */
-let quickTab: 'td' | 'sw' = 'td';
+let quickTab: 'td' | 'call' | 'sw' = 'td';
 /** The daily challenge: today's task, the own best, when the next one comes, and the start; beside it the storm watch. */
 function openToday(ui: UI) {
   const back = () => openMainMenu(ui);
   const date = todayKey(Date.now()), d = todayDef(date), best = scores.todayBest();
   const shown = date.split('-').reverse().join('.');
   ui.show({
-    id: 'today', title: t('menu.quick'), icon: 'flag', sticky: true, cls: 'menu', back,
+    id: 'today', title: t('menu.quick'), icon: 'flag', sticky: true, cls: quickTab === 'call' ? 'menu wide-list' : 'menu', back,
     render: (body) => {
-      body.appendChild(h('div', { class: 'row', 'data-id': 'quick-tabs' }, seg(quickTab, [['td', t('menu.today')], ['sw', t('sw.title')]], (v) => { quickTab = v; openToday(ui); })));
+      body.appendChild(h('div', { class: 'row', 'data-id': 'quick-tabs' }, seg(quickTab, [['td', t('menu.today')], ['call', t('call.tab')], ['sw', t('sw.title')]], (v) => { quickTab = v; openToday(ui); })));
+      if (quickTab === 'call') { callsPage(ui, body, () => openToday(ui)); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
       if (quickTab === 'sw') {
         const start = watchPage(ui, body, () => openSlots(ui, t('menu.noFreeSlot')));
         body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }), start));
@@ -296,6 +298,15 @@ export function openPause(ui: UI) {
       if (!ses) return;
       const co = !!ses.code;
       const tut = ses.state.mode === 'tutorial';
+      // At a customer's: on with the work, invite somebody, or drive home.
+      if (ses.state.call) {
+        body.appendChild(h('div', { class: 'col' }, co ? h('div', { class: 'card', style: 'align-items:center' }, h('span', { class: 'dim small' }, t('team.code')), h('div', { class: 'code-big' }, ses.code)) : null,
+          btn([icon('play'), t('pause.resume')], () => ui.close(), { cls: 'big primary', id: 'resume' }),
+          !co && !game.app.onRing() ? btn([icon('team'), t('pause.host')], () => game.net?.hostCurrent(), { cls: 'big', id: 'host', disabled: !game.net?.available }) : null,
+          btn([icon('gear'), t('menu.settings')], () => openSettings(ui, () => openPause(ui)), { cls: 'big', id: 'settings' }),
+          btn([icon('door'), t(game.app.onRing() ? 'call.giveUp' : 'call.quit')], () => { ui.close(); game.app.endCall(0); }, { cls: 'big danger', id: 'quit' })));
+        return;
+      }
       body.appendChild(h('div', { class: 'col' },
         co ? h('div', { class: 'card', style: 'align-items:center' }, h('span', { class: 'dim small' }, t('team.code')), h('div', { class: 'code-big' }, ses.code), h('span', { class: 'small dim' }, t('team.codeHelp'))) : h('p', { class: 'dim small' }, t(tut ? 'pause.tutorial' : 'pause.solo')),
         btn([icon('play'), t('pause.resume')], () => ui.close(), { cls: 'big primary', id: 'resume' }),
