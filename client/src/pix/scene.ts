@@ -8,6 +8,7 @@ import { R, frame, logoMark, makeCanvas, plate, rng, tiny, tinyW, type G } from 
 import { BENCH, OX, OY, ROUTER, S, TERMINAL, fiberRect, shelfRect, siteBounds, WALL_IN, WALL_T, WALL_UP, WORLD_H, WORLD_W, boxRect, coolerRect, dockRect, doorsOn, exitRect, lamps, northSegs, onFloor, rackRows, sidesOf, upsRect, upsSpot, wx, wy } from './geo';
 import { CO_COLORS, LED, PAL, STAFF_COLORS, STAFF_VEST, blinkOn, calmNow, roomColor } from './pal';
 import { airlock, flagSort, linkLed, moonFlag, moonFloor, moonPane, moonPanes, moonReactor, radiator } from './moon';
+import { marsFloor, marsPane, marsPanes } from './mars';
 import { TECH_H, technician } from './sprites';
 import { helm, holes, porthole, shipFloor } from './ship';
 import { CALL_BOX, callLook, callProp, callSign } from './callroom';
@@ -43,6 +44,7 @@ function floor(g: G, r: RoomDef, rnd: () => number, own?: string[] | null) {
   g.save();
   g.beginPath(); g.rect(X0, Y0, X1 - X0, Y1 - Y0); g.clip();
   if (r.moon) { moonFloor(g, r, rnd, (x, y) => pools.some(([lx, ly]) => Math.hypot((x - lx) / 1.6, y - ly) < 34 + rnd() * 34)); g.restore(); return; }
+  if (r.mars) { marsFloor(g, r, rnd, (x, y) => pools.some(([lx, ly]) => Math.hypot((x - lx) / 1.6, y - ly) < 34 + rnd() * 34)); g.restore(); return; }
   if (r.id === SHIP) { shipFloor(g, r, rnd, (x, y) => pools.some(([lx, ly]) => Math.hypot((x - lx) / 1.5, y - ly) < 50)); g.restore(); return; }
   for (let ty = 0; Y0 + ty * TILE < Y1; ty++) for (let tx = 0; X0 + tx * TILE < X1; tx++) {
     const x = X0 + tx * TILE, y = Y0 + ty * TILE, odd = (tx + ty) % 2;
@@ -62,7 +64,7 @@ function northFace(g: G, r: RoomDef, x0: number, x1: number, tall: boolean, rnd:
   if (w <= 0) return;
   if (tall) {
     // The moon base has white panels instead of concrete.
-    const PAL = r.moon ? { ...PAL0, wall: '#cfd5dd', wallHi: '#e9edf2', wallLo: '#bcc3cd', seam: '#a3abb6' } : r.id === SHIP ? { ...PAL0, wall: '#dfe5ea', wallHi: '#f4f7f9', wallLo: '#c9d1d9', seam: '#aab4bf' } : own ? { ...PAL0, wall: own, wallHi: tint(own, 22), wallLo: tint(own, -18), seam: tint(own, -36) } : PAL0;
+    const PAL = r.moon || r.mars ? { ...PAL0, wall: '#cfd5dd', wallHi: '#e9edf2', wallLo: '#bcc3cd', seam: '#a3abb6' } : r.id === SHIP ? { ...PAL0, wall: '#dfe5ea', wallHi: '#f4f7f9', wallLo: '#c9d1d9', seam: '#aab4bf' } : own ? { ...PAL0, wall: own, wallHi: tint(own, 22), wallLo: tint(own, -18), seam: tint(own, -36) } : PAL0;
     R(g, PAL.wall, X0, y - WALL_UP, w, WALL_UP + 4); R(g, PAL.wallHi, X0, y - WALL_UP, w, 1);
     // Panel joints with their bolts, and the weathering of bare concrete.
     for (let x = Math.ceil(X0 / 80) * 80; x < X0 + w; x += 80) {
@@ -229,7 +231,7 @@ export class Scene {
     // Windows in the tall outer walls (not in the parts closet, not under water): they show the sky of the game's hour.
     const wins: { x: number; y: number }[] = [], walls: { x0: number; x1: number; y: number }[] = [];
     for (const r of rooms) {
-      if (r.id === 'closet' || r.water || r.office || r.moon || r.id === SHIP) continue;
+      if (r.id === 'closet' || r.water || r.office || r.moon || r.mars || r.id === SHIP) continue;
       for (const seg of northSegs(r, owned)) {
         if (!seg.tall) continue;
         const X0 = wx(seg.x0), X1 = wx(seg.x1), y = wy(r.z0) - WALL_UP + 9;
@@ -273,6 +275,8 @@ export class Scene {
       this.props.push({ sortY: flagSort(), draw: (g2, st) => moonFlag(g2, st) });
       airlock(g, exitRect(MOON));
     }
+    // Mars: the domes of the town behind the windows, and an airlock.
+    for (const r of rooms) if (r.mars) { this.props.push({ sortY: 0, draw: (g2, st, now) => marsPanes(r).forEach((p, i) => marsPane(g2, p, i, st, now)) }); airlock(g, exitRect('mars')); }
     if (owned('closet')) this.closet(g, s);
     if (look) { callSign(g, s); this.props.push({ sortY: wy(CALL_BOX.z + CALL_BOX.hz), draw: (g2, st, now) => callProp(g2, st, now) }); }
     if (owned('office')) this.office(g);

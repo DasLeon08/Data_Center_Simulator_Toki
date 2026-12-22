@@ -8,7 +8,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
-5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See
+5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
@@ -690,6 +690,34 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   12.7 waren es 12'000; das Schiff gehört einem von Anfang an).
 - **Ein Test gegen einen Fehler aus 12.4:** Das Fenster des Schiffs stürzte ab, wenn man es öffnete, nachdem man das
   Schiff gekauft hatte. `test/windows.test.ts` findet solche Stellen jetzt in allen Fenstern.
+
+### Sonnensystem und Marskolonie (13.0)
+
+- **Anlass:** «vielleicht weiter ins sonnensystem expandieren». Nach der Mondbasis kam nichts mehr. Eine zweite Mondbasis auf jedem Planeten wäre viel Arbeit für wenig Neues gewesen. Darum gibt es drei Teile, die sich je anders spielen.
+- **Karte mit wandernden Planeten:**
+  - Neun Ziele von Merkur bis Pluto. Sie laufen mit ihren echten Umlaufzeiten zueinander, aber im Zeitraffer: Ein Erdjahr dauert drei Spieltage. So kommt jedes Startfenster nach spätestens sieben Tagen wieder.
+  - Die Entfernung bestimmt Flugzeit und Preis. Zum Mars dauert der Flug im besten Moment halb so lang wie im schlechtesten. Wer nicht warten mag, fliegt sofort; wer nicht aufpassen mag, bestellt den Start zum nächsten Fenster und kann ihn bis dahin gratis absagen.
+  - Die Bahnen stehen im Bild in gleichen Abständen. Massstäblich sässen die inneren Planeten alle in der Sonne.
+- **Expeditionen:**
+  - Vor dem Start wird der Frachtraum gepackt: Energie, Funk, Schutz und Rechner. Solarzellen lohnen sich nur nahe bei der Sonne. Überall passt genau das Nötige hinein und ein Platz bleibt übrig, für einen Reparaturroboter (Sicherheit) oder einen Tank (Tempo). Das ist dieselbe Lehre wie im Rechenzentrum: Redundanz. Ein Test prüft das für alle Ziele.
+  - Auf jedem zweiten Flug geht ein Modul kaputt. Ohne Roboter kostet das Sterne, aber nie den Aussenposten: Ein zweiter Flug bessert nach.
+  - Der Knopf «Vorschlag» packt sinnvoll. Niemand muss rechnen.
+  - Unterwegs kommt höchstens eine Karte (fünf verschiedene). Alle sind Gelegenheiten, keine Gefahren.
+- **Aussenposten:** Jeder Stern bringt CHF 300 pro Stunde und je nach Ziel etwas anderes: Ökostrom, billigere Kühlung, eine günstigere Marsbasis, billigere Hardware, schnellere Forschung, kürzere Flüge, weniger Ausfälle, frühere Warnungen oder ein Ruf, der nicht unter eine Grenze fällt.
+- **Mars mit Kolonie:**
+  - Ein begehbarer Standort. Neu ist die Stadt daneben: Sie fragt nach Diensten, und solange alle laufen, wächst sie von 12 auf 20'000 Menschen. Hinter den Fenstern der Halle sieht man ihre Kuppeln.
+  - Fehlt ein Dienst, wartet die Kolonie. Es gibt keine Strafen, und niemand kommt zu Schaden.
+  - Ihre Aufträge brauchen keine Leitung zur Erde. Kunden auf der Erde nehmen den Mars nur für Dienste, denen Minuten Verzögerung nichts ausmachen, und zahlen dafür 30 % mehr.
+  - Staubstürme sind die Stromausfälle des Mars. Sie nutzen dieselben Regeln, also hilft eine USV wie überall.
+- **Damit es nicht zu viel wird:**
+  - Alles öffnet erst nach drei Schritten der Mondbasis (im Sandkasten sofort) und passiert nur, wenn man es startet.
+  - Es gibt ein einziges neues Fenster, erreichbar über die Karte und die Mondbasis. Der Kalender nennt Starts und Ankünfte.
+  - Die Dienste der Kolonie stehen in der Meldungsspalte in einer Zeile, nicht in zehn. Kolonie und Katastrophennacht stören sich nicht.
+- **Szenario «Rote Stadt»:** Wer noch weit vom Mond entfernt ist, kann den Mars dort ausprobieren. Bots, die alle 150 bis 340 Minuten einen Server bauten, schafften die 1200 Menschen in 2,1 bis 2,5 von 4 Tagen.
+- **Balance (gerechnet, nicht von Menschen ausprobiert):** Alle neun Aussenposten mit drei Sternen kosten rund 4 Mio. nach Abzug der Prämien und bringen CHF 8100 pro Stunde. Die Kolonie zahlt auf der höchsten Stufe rund CHF 11'000 pro Stunde.
+- **Behoben beim Bauen:** Wurde dasselbe Fenster zweimal direkt hintereinander geöffnet, malten zwei Zeichenschleifen in dasselbe Bild.
+- **Bilder für Toki:** Bild 4 zeigt jetzt das Sonnensystem statt des Schiffs.
+- **Spielstand:** Version 41 (`space`, `mars`, Standort `mars`). Protokoll 86.
 
 ## 6. Strom und Umwelt
 

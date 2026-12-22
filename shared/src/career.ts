@@ -3,6 +3,7 @@ import ACH_DATA from './achievements.json';
 import { specs } from './build';
 import { C } from './catalog';
 import { seasonOf } from './energy';
+import { marsOpen } from './mars';
 import { moonOpen } from './moon';
 import type { Contract, CustSvc, IncidentKind, RoomId, SimState } from './types';
 import { ROOM, siteKind } from './world';
@@ -132,6 +133,7 @@ export function stageOf(s: SimState): Stage {
 export function roomUnlocked(s: SimState, room0: RoomId): boolean {
   // The moon has conditions of its own in every kind of game.
   if (room0 === 'mond') return moonOpen(s);
+  if (room0 === 'mars') return marsOpen(s);
   if (s.mode !== 'career') return s.mode === 'endless';
   if (room0 === 'schiff') return s.stage >= C.SHIP_STAGE;
   // A twin opens with the first site of its kind.

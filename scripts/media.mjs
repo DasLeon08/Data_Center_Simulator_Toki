@@ -10,7 +10,7 @@
 // banner can only be set on the game's edit page on Toki, so it stays outside the build.
 // The scene is scripts/showcase-save.json: a career played to the end, with the hall filled up for the picture.
 // Screenshots: 1 the hall with the team and a robot, 2 a rack opened large, 3 the moon base (since 12.1; before, the workbench),
-// 4 the map with every site and the megaprojects (since 9.3; before, the own AI in the tablet).
+// 4 the solar system with the town on Mars (since 13.0; before, the ship at sea).
 import { createReadStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -198,28 +198,22 @@ await titlePicture('banner.jpg', STORE, { width: 1600, height: 800 }, 'near', 20
   await quiet();
   await shot(page, 'shot-3.jpg');
 
-  // 4: the ship under way: its picture, what waits at the next port, and the sea chart with the course.
+  // 4: the solar system: outposts and flights on the map, and the town on Mars that has grown with the servers there.
   await page.evaluate(() => {
     const { game } = window.__dcs, s = game.session.state;
-    s.rooms.schiff.owned = true;
-    // Eight racks with customers go on board, cables and all.
-    const full = Object.keys(s.racks).filter((r) => s.racks[r].room !== 'mond' && Object.values(s.servers).some((v) => v.loc.t === 'rack' && v.loc.rack === r && v.contracts.some((id) => s.contracts[id]))).slice(-8);
-    full.forEach((from, k) => {
-      const to = 'schiff:' + k;
-      s.racks[to] = { ...s.racks[from], id: to, room: 'schiff', slot: k }; delete s.racks[from];
-      for (const v of Object.values(s.servers)) if (v.loc.t === 'rack' && v.loc.rack === from) v.loc.rack = to;
-      for (const w of Object.values(s.switches)) if (w.rack === from) w.rack = to;
-      for (const c of Object.values(s.cables)) for (const e of [c.a, c.b]) { if (e?.d === 'pdu:' + from) e.d = 'pdu:' + to; if (e?.d === 'router' && s.switches[(e === c.a ? c.b : c.a)?.d]?.rack === to) e.d = 'fiber:schiff'; }
-    });
-    // By day, two thirds of the way from Lisbon to Perth.
+    s.rooms.mars.owned = true; s.mars.lvl = 5; s.mars.prog = 1500;
+    // By day on Mars, with every service running: the pictures and the list look at these.
     s.time = Math.ceil(s.time / 1440) * 1440 + 11 * 60;
-    Object.assign(s.ship, { from: 'lissabon', port: 'perth', at: s.time - 460, eta: s.time + 250, trips: 14, seen: ['hamburg', 'lissabon', 'mumbai', 'perth', 'kapstadt'] });
-    s.stats.wish = 184300;
+    s.space.out = { venus: 3, mars: 3, merkur: 2, ceres: 3, europa: 2 };
+    s.space.fly = [{ id: 'f1', to: 'titan', at: s.time - 1500, eta: s.time + 700, mods: ['rtg', 'dish', 'shield', 'cpu', 'bot'], broke: null, paid: 1 }, { id: 'f2', to: 'uranus', at: s.time - 900, eta: s.time + 2300, mods: ['rtg', 'dish', 'shield', 'cpu', 'bot'], broke: null, paid: 1 }];
     window.stand(3.4, 3.4);
     game.session.rev++;
-    game.ui.openShip();
+    game.ui.openSpace(undefined, 'mars');
   });
-  await page.waitForTimeout(1200);
+  // The colony's contracts are there after a game minute; they count as served for the picture.
+  await page.waitForTimeout(1300);
+  await page.evaluate(() => { const { game } = window.__dcs, up = () => { for (const c of Object.values(game.session.state.contracts)) if (c.colony) c.up = true; }; game.session.sim.stepContracts = up; up(); });
+  await page.waitForTimeout(700);
   await quiet();
   await shot(page, 'shot-4.jpg');
   await page.context().close();

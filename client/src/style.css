@@ -582,3 +582,13 @@ table.log td { padding: 0.15rem 0.4rem; vertical-align: top; }
 .tabs.main .tab .badge { position: absolute; top: 0.15rem; left: 52%; margin: 0; }
 table.t.lines tr[data-id] { cursor: pointer; }
 table.t.lines tr[data-id]:hover td { background: #333a43; }
+/* The solar system: the map beside the chosen place; on narrow screens one below the other. */
+.space-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 0.6rem; align-items: start; }
+.space-grid > :first-child { position: sticky; top: 0; }
+.space-map { display: block; width: 100%; height: auto; image-rendering: pixelated; cursor: pointer; box-shadow: var(--out); }
+.space-grid .chips { margin: 0; }
+.chip.off { opacity: 0.55; }
+.needs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2rem 0.6rem; }
+.need { display: grid; grid-template-columns: 5rem 1fr auto; gap: 0.3rem; align-items: center; }
+.row.mod { gap: 0.3rem; }
+@media (max-width: 640px) { .space-grid { grid-template-columns: 1fr; } .space-grid > :first-child { position: static; } }

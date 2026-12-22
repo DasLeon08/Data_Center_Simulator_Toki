@@ -63,7 +63,7 @@ export const moonTemp = (time: number) => (moonDay(time) ? 110 : -150);
 export const moonLink = (s: SimState) => C.MOON_MBPS * (s.moon.flare ? (s.moon.shield ? 0.5 : 0.1) : 1);
 
 /** What something costs at a site: up there everything has to be flown in. */
-export const sitePrice = (site: SiteId, price: number) => (site === MOON ? price * MOON_PRICE : price);
+export const sitePrice = (site: SiteId, price: number) => (site === MOON || site === 'mars' ? price * MOON_PRICE : price);
 
 export const moonServers = (s: SimState) => Object.values(s.servers).filter((v) => v.loc.t === 'rack' && siteOf(s, v.id) === MOON);
 /** Customers a server on the moon serves right now. */

@@ -1,6 +1,6 @@
 // The handbook in the tablet: every system of the game in a few sentences, shown once it is available.
 // A short notice tells the player when something new opens up, with a link to its entry.
-import { C, calmOpen, RESEARCH_BY_ID, REMOTE, awardsOpen, megaOpen, moonOpen, ringOpen, shipOpen, stormOpen, teamOnline, servicesUnlocked, challengesOpen, dailyOpen, decisionsOpen, roomUnlocked, siteOwned, spotOpen, storyOpen, STORIES, SITE_IDS, type SimState } from '@dcs/shared';
+import { marsOpen, spaceOpen, C, calmOpen, RESEARCH_BY_ID, REMOTE, awardsOpen, megaOpen, moonOpen, ringOpen, shipOpen, stormOpen, teamOnline, servicesUnlocked, challengesOpen, dailyOpen, decisionsOpen, roomUnlocked, siteOwned, spotOpen, storyOpen, STORIES, SITE_IDS, type SimState } from '@dcs/shared';
 import { toki } from '../toki';
 import { h } from '../dom';
 import { t } from '../i18n';
@@ -67,6 +67,8 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'teamjobs', open: (s) => teamOnline(s).length >= 2 || s.team.n > 0 },
   { id: 'storm', open: (s) => stormOpen(s) },
   { id: 'moon', open: (s) => lateOk(s) && moonOpen(s) },
+  { id: 'space', open: (s) => lateOk(s) && spaceOpen(s) },
+  { id: 'mars', open: (s) => !!s.rooms.mars.owned || (lateOk(s) && marsOpen(s)) },
   { id: 'map', open: (s) => SITE_IDS.filter((id) => siteOwned(s, id)).length > 1 },
 ];
 

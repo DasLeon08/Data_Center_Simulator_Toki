@@ -21,7 +21,7 @@ describe('world map', () => {
   it('puts every site on land (or on its coast) and keeps the markers apart', () => {
     const spots = SITE_IDS.map((id) => [id, toMap(...SITE_GEO[id])] as const);
     // The moon hangs over the open sea, in a corner of its own.
-    for (const [id, [x, y]] of spots) expect(near(x, y), id).toBe(id !== 'mond');
+    for (const [id, [x, y]] of spots) expect(near(x, y), id).toBe(id !== 'mond' && id !== 'mars');
     for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
       const [a, [ax, ay]] = spots[i], [b, [bx, by]] = spots[j];
       expect(Math.hypot(ax - bx, ay - by), `${a} / ${b}`).toBeGreaterThanOrEqual(7);

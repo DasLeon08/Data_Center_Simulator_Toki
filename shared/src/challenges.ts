@@ -1,4 +1,6 @@
 import { calmOpen } from './calm';
+import { colonyPop, marsCustomers } from './mars';
+import { outposts, spaceStars } from './planets';
 import { shipServers } from './ship';
 import { C } from './catalog';
 import { specs } from './build';
@@ -169,6 +171,14 @@ export const CHALLENGES: Challenge[] = [
   { id: 'wish500k', need: 500000, reward: 400000 },
   { id: 'storms5', need: 5, reward: 120000 },
   { id: 'stormtop', need: 5, reward: 300000 },
+  { id: 'outpost3', need: 3, reward: 150000 },
+  { id: 'outpost9', need: 9, reward: 800000 },
+  { id: 'spacestars15', need: 15, reward: 300000 },
+  { id: 'spacestars27', need: 27, reward: 1500000 },
+  { id: 'flights15', need: 15, reward: 400000 },
+  { id: 'marspop1200', need: 1200, reward: 250000 },
+  { id: 'marspop20k', need: 20000, reward: 1000000 },
+  { id: 'marscust15', need: 15, reward: 300000 },
 ];
 
 /** The series a challenge belongs to: its id without the number at the end (stories3, stories8 … stories50 are one). */
@@ -232,6 +242,11 @@ export function chalProgress(s: SimState, ch: Challenge, f: ChalFacts = chalFact
     case 'ports11': cur = s.rooms.schiff.owned ? s.ship.seen.length : 0; break;
     case 'crew20': { const ids = new Set(shipServers(s).map((v) => v.id)); cur = serving.filter((c) => c.server && ids.has(c.server)).length; break; }
     case 'wish50k': case 'wish500k': cur = Math.floor(s.stats.wish ?? 0); break;
+    case 'outpost3': case 'outpost9': cur = outposts(s); break;
+    case 'spacestars15': case 'spacestars27': cur = spaceStars(s); break;
+    case 'flights15': cur = s.space.n; break;
+    case 'marspop1200': case 'marspop20k': cur = s.rooms.mars.owned ? colonyPop(s) : 0; break;
+    case 'marscust15': cur = s.rooms.mars.owned ? marsCustomers(s) : 0; break;
     case 'storms5': cur = s.storm.n; break;
     case 'stormtop': cur = s.storm.lvl; break;
     case 'airack': cur = gpusInRack(s); break;

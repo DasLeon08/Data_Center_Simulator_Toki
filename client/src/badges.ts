@@ -1,6 +1,6 @@
 // Badges: achievements of the game itself, kept on this device across all games (Toki allows 30 achievements of
 // its own, and the game has them all). They are earned in normal games and scenarios, not in the sandbox or tutorial.
-import { PORTS, SHIP, atSea, shipServers, wishOf, C, MEGAS, MOON, MOON_STEPS, ownMoney, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, UPLINK_LEVELS, partOf, rackDef, siteKind, siteOf, specs, unitsOf, type SimState, type SiteId } from '@dcs/shared';
+import { COLONY_MAX, PLANETS, outposts, spaceStars, PORTS, SHIP, atSea, shipServers, wishOf, C, MEGAS, MOON, MOON_STEPS, ownMoney, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, UPLINK_LEVELS, partOf, rackDef, siteKind, siteOf, specs, unitsOf, type SimState, type SiteId } from '@dcs/shared';
 import { audio } from './audio';
 import { btn, h } from './dom';
 import { t } from './i18n';
@@ -39,6 +39,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'carnival', icon: '🎭' }, { id: 'vrlaunch', icon: '🥽' }, { id: 'stories65', icon: '🦉' }, { id: 'mascot', icon: '🦊' }, { id: 'streams50', icon: '🎬' }, { id: 'db40', icon: '🎙️' },
   { id: 'chipfab', icon: '🏭' }, { id: 'batterypark', icon: '🔋' }, { id: 'sla25', icon: '🏰' }, { id: 'nvme20', icon: '⚙️' },
   { id: 'skiopening', icon: '⛷️' }, { id: 'chessolymp', icon: '♟️' }, { id: 'stories60', icon: '📰' }, { id: 'researchprize', icon: '🔬' }, { id: 'games50', icon: '👾' }, { id: 'backup40', icon: '🧯' },
+  { id: 'space1', icon: '🛸' }, { id: 'space3', icon: '🌠' }, { id: 'space-bot', icon: '👽' }, { id: 'space-all', icon: '🌌' }, { id: 'space-stars', icon: '🪐' }, { id: 'mars', icon: '🔴' }, { id: 'mars-town', icon: '🏘️' }, { id: 'mars-city', icon: '🥔' },
 ];
 const KEY = 'dcs.badges';
 
@@ -89,6 +90,11 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (rooms.some((r) => r?.water)) earn(ui, 'underwater', s);
   if (rooms.some((r) => r?.moon)) earn(ui, 'moon', s);
   if (s.moon.night === 2) earn(ui, 'moon-night', s);
+  if (rooms.some((r) => r?.mars)) earn(ui, 'mars', s);
+  if (s.mars.lvl >= 4) earn(ui, 'mars-town', s);
+  if (s.mars.lvl >= COLONY_MAX) earn(ui, 'mars-city', s);
+  if (outposts(s) >= PLANETS.length) earn(ui, 'space-all', s);
+  if (spaceStars(s) >= PLANETS.length * 3) earn(ui, 'space-stars', s);
   if (s.moon.step >= MOON_STEPS.length) earn(ui, 'moon-full', s);
   if (racked.some((v) => siteKind(siteOf(s, v.id)) === 'wueste')) earn(ui, 'desert', s);
   if (s.daily?.all) earn(ui, 'daily-all', s);
@@ -104,7 +110,7 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (kinds.has('tropen')) earn(ui, 'tropics', s);
   // Every kind of site: a second desert or harbour is welcome, but not needed for the world tour.
   // The moon and the ship have badges of their own.
-  if (SITE_IDS.every((id) => id === MOON || id === SHIP || kinds.has(siteKind(id)))) earn(ui, 'all-sites', s);
+  if (SITE_IDS.every((id) => id === MOON || id === SHIP || id === 'mars' || kinds.has(siteKind(id)))) earn(ui, 'all-sites', s);
   if (s.rooms.schiff?.owned) {
     if (s.ship.trips) earn(ui, 'ship', s);
     if (s.ship.seen.length >= PORTS.length) earn(ui, 'ship-ports', s);

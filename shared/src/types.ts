@@ -41,10 +41,10 @@ export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game' | 'gpu' | 'ma
 export type AiSvc = 'train' | 'infer';
 export type ServiceId = CustSvc | AiSvc;
 export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall' | 'campus' | 'office' | 'nord' | 'sued' | 'see' | 'stadt' | 'bunker' | 'island' | 'wueste' | 'hafen' | 'alpen' | 'arktis' | 'tropen'
-  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2' | 'mond' | 'schiff';
+  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2' | 'mond' | 'schiff' | 'mars';
 /** The headquarters and the second data center in another city. */
 export type SiteId = 'hq' | 'dc2' | 'nord' | 'sued' | 'see' | 'stadt' | 'bunker' | 'island' | 'wueste' | 'hafen' | 'alpen' | 'arktis' | 'tropen'
-  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2' | 'mond' | 'schiff';
+  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2' | 'mond' | 'schiff' | 'mars';
 export type Mode = 'career' | 'endless' | 'tutorial';
 
 /** Where a carryable thing is. */
@@ -233,6 +233,8 @@ export interface Contract {
   /** How fast the downtime account grows right now, in minutes per game minute (0 while the customer is served well). */
   drain?: number;
   breach: boolean;
+  /** A service of the colony on Mars: it stays, has no penalties, and can only be served from there. */
+  colony?: boolean;
   earned: number;
   /** Traffic multiplier while under attack. */
   ddos: number;
@@ -355,6 +357,16 @@ export type StormPrep = 'gen' | 'filter' | 'crew';
 export interface StormNight { had?: string[]; at: number; yes: boolean; prep: StormPrep[]; wave: number; base: Record<string, number> | null; sum: number[]; cnt: number[]; rate: number }
 /** `ask`: nights are announced; `next`: when the next one may come; nights taken on, and the best stars. */
 export interface StormState { ask: boolean; next: number; cur: StormNight | null; n: number; best: number; /** Strength of the next storm, 1 to 5. */ lvl: number }
+
+export type PlanetId = 'merkur' | 'venus' | 'mars' | 'ceres' | 'europa' | 'titan' | 'uranus' | 'neptun' | 'pluto';
+export type ModuleId = 'solar' | 'rtg' | 'dish' | 'shield' | 'cpu' | 'bot' | 'tank';
+/** A flight: it starts at `at` (which may still lie ahead, when it waits for its window) and arrives at `eta`. `broke`: the
+ *  module that breaks on the way; `card`: when something turns up. */
+export interface Mission { id: string; to: PlanetId; at: number; eta: number; mods: ModuleId[]; broke: ModuleId | null; card?: number; paid: number }
+/** Expeditions: stars of the outposts, flights, arrivals so far, and how often a robot saved a module. */
+export interface SpaceState { out: Partial<Record<PlanetId, number>>; fly: Mission[]; n: number; saved: number }
+/** The colony on Mars: its level (0: nobody there) and the minutes everything has been running towards the next one. */
+export interface MarsState { lvl: number; prog: number }
 
 /** The moon base: level of the reactor, the shield, its own store of parts, the rocket under way, and the build-up plan. */
 export interface MoonState {
@@ -773,6 +785,8 @@ export interface SimState {
   team: TeamState;
   /** The data center ship (see ship.ts). */
   ship: ShipState;
+  space: SpaceState;
+  mars: MarsState;
   /** The storm watch, in a game of that kind only (see watch.ts). */
   watch: WatchState | null;
   /** A service call, in a game of that kind only; and the phone that rings in a normal game (see calls.ts). */
@@ -804,7 +818,7 @@ export interface SimState {
 }
 
 /** A decision card: amounts fixed when it came (`cost` of option A, `gain` of a bet or an investment, the dealer's part). */
-export interface Decision { id: string; k: string; until: number; cost: number; gain?: number; part?: string; n?: number }
+export interface Decision { id: string; k: string; until: number; cost: number; gain?: number; part?: string; n?: number; /** The flight it is about. */ to?: PlanetId }
 export type ModKind = 'pay' | 'res' | 'jobs' | 'kwh' | 'invest' | 'bet';
 /** An effect for a while: a factor (`pay`, `res`, `jobs`, `kwh`), or money that comes at the end (`invest`, `bet` from `from`). */
 export interface Mod { k: ModKind; until: number; v: number; from?: number; win?: boolean; /** The decision behind an `invest`. */ src?: string }
@@ -859,6 +873,9 @@ export type Cmd =
   | { c: 'watch'; a: 'go' }
   | { c: 'ship'; a: 'sail'; port: string }
   | { c: 'ship'; a: 'auto'; on: boolean }
+  /** An expedition: with `wait` it starts at the next window. */
+  | { c: 'space'; a: 'go'; to: PlanetId; mods: ModuleId[]; wait?: boolean }
+  | { c: 'space'; a: 'stop'; id: string }
   | { c: 'team'; a: 'yes' | 'no' | 'ask' | 'hold' | 'stop'; kind?: TeamKind }
   | { c: 'storm'; a: 'yes' | 'no' | 'ask'; on?: boolean }
   | { c: 'storm'; a: 'prep'; what: StormPrep }
@@ -939,6 +956,9 @@ export type SimEvent =
   | { e: 'puzzle'; id: string; stars: number; val: number }
   | { e: 'mega'; id: string; stage: number }
   | { e: 'takeover'; name: string; pay: number }
+  /** An expedition has arrived: its stars, the first outpost there or a better one, what broke, and whether the robot saved it. */
+  | { e: 'space'; to: PlanetId; stars: number; was: number; broke: ModuleId | null; saved: boolean; prize: number }
+  | { e: 'colony'; lvl: number; prize: number }
   | { e: 'team'; kind: TeamKind; ok: boolean; reward: number; fast: boolean; time: number; level: number; up: boolean }
   | { e: 'storm'; stars: number; share: number; reward: number; waves: (number | null)[]; prep: number; lvl: number }
   | { e: 'award'; k: 'season' | 'year'; medal: number; score: number; prize: number; parts?: { up: number; pue: number; green: number; tidy: number } }

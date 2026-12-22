@@ -56,6 +56,8 @@ const BASE_CLIMATE: Record<string, { dt: number; sun: number; price: number; gre
   schiff: { dt: 0, sun: 0.8, price: 1 },
   // The moon has no grid to buy from: its power is worked out in moon.ts.
   mond: { dt: 0, sun: 1.4, price: 0, green: 1 },
+  // A thin, icy air and a weak sun; the colony's reactor sells dear but clean power.
+  mars: { dt: -75, sun: 0.6, price: 3, green: 1 },
 };
 /** Every site's climate: a twin has the climate of its kind (a second desert is as hot as the first). */
 export const SITE_CLIMATE = Object.fromEntries(SITE_IDS.map((id) => [id, BASE_CLIMATE[siteKind(id)]])) as Record<SiteId, { dt: number; sun: number; price: number; green?: number }>;

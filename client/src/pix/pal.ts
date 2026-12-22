@@ -59,7 +59,7 @@ export const STAFF_VEST: Record<string, string> = { tech: '#facc15', sales: '#15
 /** The company colours to choose from. */
 export const CO_COLORS = ['#f59e0b', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#14b8a6', '#e5e7eb'];
 export const ROOM_COLORS: Record<string, string> = { closet: '#f97316', roomA: '#3b82f6', roomB: '#22c55e', hall: '#ef4444', dc2: '#a78bfa', dc2hall: '#22d3ee', campus: '#f472b6', office: '#facc15', nord: '#93c5fd', sued: '#fb923c', see: '#38bdf8', stadt: '#e879f9', bunker: '#a8a29e', island: '#bae6fd', wueste: '#fcd34d', hafen: '#2dd4bf', alpen: '#c4b5fd', arktis: '#e0f2fe', tropen: '#4ade80',
-  nord2: '#bfdbfe', stadt2: '#f0abfc', hafen2: '#5eead4', wueste2: '#fde68a', island2: '#7dd3fc', tropen2: '#86efac', alpen2: '#ddd6fe', mond: '#e2e8f0', schiff: '#38bdf8' };
+  nord2: '#bfdbfe', stadt2: '#f0abfc', hafen2: '#5eead4', wueste2: '#fde68a', island2: '#7dd3fc', tropen2: '#86efac', alpen2: '#ddd6fe', mond: '#e2e8f0', mars: '#f0764a', schiff: '#38bdf8' };
 export const roomColor = (id: string) => ROOM_COLORS[id] ?? '#94a3b8';
 
 export const PWR_CABLE = '#f97316';

@@ -1,6 +1,8 @@
 // Versioned save games with migrations. A save is plain JSON and lives in each player's localStorage.
 import { C, PARTS } from './catalog';
+import { newMars } from './mars';
 import { newMoon } from './moon';
+import { newSpace } from './space';
 import { PORT, newShip } from './ship';
 import { watchValid } from './watch';
 import { callValid, newRing } from './calls';
@@ -9,7 +11,7 @@ import { newTeam } from './team';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS, SITE_IDS } from './world';
 
-export const SAVE_VERSION = 40;
+export const SAVE_VERSION = 41;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -216,6 +218,8 @@ const migrations: Record<number, Migration> = {
     if (save.state && typeof save.state === 'object') save.state.calm ??= false;
   },
   // Version 33 adds seven sites at second places on the earth (a second desert, harbour, city …).
+  // Version 41 adds the expeditions and the base on Mars.
+  40: (save) => { addSites(save, ['mars']); if (save.state && typeof save.state === 'object') { save.state.space ??= newSpace(); save.state.mars ??= newMars(); } },
   // Version 40 brings home what got stuck on the moon: parts its cabinet cannot hand out, and quantum computers it cannot feed (money back).
   39: (save) => {
     const s = save.state;

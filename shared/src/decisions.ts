@@ -19,7 +19,8 @@ export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 
   | 'peakdeal' | 'spareswap' | 'streamshow' | 'consulting' | 'fantest' | 'scholarship'
   | 'leaseback' | 'ecomode' | 'onboarding' | 'researchprize' | 'aircon' | 'auditprep'
   | 'firedrill' | 'jury' | 'pricetest' | 'helpdesk' | 'guestresearch' | 'mascot'
-  | 'whales' | 'stowaway' | 'squall' | 'flotsam' | 'sos' | 'kite' | 'freight' | 'equator';
+  | 'whales' | 'stowaway' | 'squall' | 'flotsam' | 'sos' | 'kite' | 'freight' | 'equator'
+  | 'comet' | 'swingby' | 'oldprobe' | 'classcall' | 'spacefilm';
 
 export interface DecisionDef {
   id: DecisionKind;
@@ -30,6 +31,8 @@ export interface DecisionDef {
   ok?: (s: SimState) => boolean;
   /** Only on a crossing of the ship. */
   sea?: true;
+  /** Only on an expedition. */
+  space?: true;
 }
 
 const serving = (s: SimState) => Object.values(s.contracts).filter((c) => c.up).length;
@@ -204,6 +207,11 @@ export const DECISIONS: DecisionDef[] = [
   { id: 'kite', cost: 0.5, min: 600, sea: true },
   { id: 'freight', cost: 0, min: 0, sea: true },
   { id: 'equator', cost: 0.3, min: 300, sea: true, ok: (s) => !!s.ship.from && PORT[s.ship.from].at[0] * PORT[s.ship.port].at[0] < 0 },
+  { id: 'comet', cost: 0, min: 0, space: true },
+  { id: 'swingby', cost: 0.5, min: 1500, space: true },
+  { id: 'oldprobe', cost: 0, min: 0, space: true },
+  { id: 'classcall', cost: 0.1, min: 300, space: true },
+  { id: 'spacefilm', cost: 0, min: 0, space: true },
 ];
 export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 
@@ -264,6 +272,8 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   else if (k === 'recycling') d0.gain = round(Math.max(300, s.rate));
   else if (k === 'consulting') d0.gain = round(Math.max(800, s.rate * 3));
   else if (k === 'leaseback') d0.gain = round(Math.max(1000, s.rate * 2.5));
+  else if (k === 'oldprobe') d0.gain = round(Math.max(3000, s.rate * 3));
+  else if (k === 'spacefilm') d0.gain = round(Math.max(2500, s.rate * 2));
   else if (k === 'flotsam') { d0.part = commonSpare(s)!; d0.n = FLOTSAM_N; }
   else if (k === 'freight') d0.gain = round(Math.max(800, s.rate * 2));
   else if (k === 'researchprize') d0.gain = round(Math.max(500, s.rate));
@@ -281,6 +291,8 @@ export function modMul(s: SimState, k: ModKind): number {
 /** At sea: minutes a stop costs, and what the wind does to the time that is left. */
 export const WHALE_WAIT = 60, WHALE_REP = 2, FLOTSAM_WAIT = 45, FLOTSAM_N = 3, SOS_WAIT = 90, SOS_REP = 4, FREIGHT_WAIT = 40, SQUALL_LEFT = 0.6, KITE_LEFT = 0.65;
 export const STOW_JOBS = 1.1, STOW_TIME = C.DAY, EQUATOR_REP = 1, EQUATOR_RES = 1.2, EQUATOR_TIME = 720;
+/** Expeditions: a comet to measure costs time and speeds research up; a swing-by saves time; an old probe to pick up and a film cost time and bring money; a school class asks questions. */
+export const COMET_WAIT = 240, COMET_RES = 1.3, COMET_TIME = C.DAY, SWING_LEFT = 0.7, PROBE_WAIT = 180, PROBE_REP = 2, CLASS_REP = 3, FILM_WAIT = 120;
 export const ADS_PAY = 1.1, ADS_TIME = C.DAY;
 export const OVERTIME_RES = 2, OVERTIME_TIME = 360;
 export const INTERN_JOBS = 1.35, INTERN_TIME = C.DAY;

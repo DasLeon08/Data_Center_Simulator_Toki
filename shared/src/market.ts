@@ -1,4 +1,5 @@
 // The hardware fair (a discount now and then, announced in the calendar) and the used-parts market.
+import { CERES_OFF, outpost } from './planets';
 import { C, PARTS } from './catalog';
 import { pick, rnd } from './gen';
 import type { Fair, PartKind, SimState } from './types';
@@ -22,7 +23,7 @@ export function fairOff(s: SimState, id: string): number {
 /** What a part costs in the shop now: the fair's discount, and the buyer's in the office. */
 export function partPrice(s: SimState, id: string): number {
   const p = PARTS[id];
-  return p ? Math.round(p.price * (1 - fairOff(s, id)) * (s.staff?.buy ? 1 - C.BUY_OFF : 1)) : 0;
+  return p ? Math.round(p.price * (1 - fairOff(s, id)) * (s.staff?.buy ? 1 - C.BUY_OFF : 1) * (1 - CERES_OFF * outpost(s, 'ceres'))) : 0;
 }
 
 /** Shipping of a standard order: free with a buyer in the office. */

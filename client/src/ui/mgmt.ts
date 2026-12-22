@@ -1,6 +1,6 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
-  ringOpen, upsShare, SHIP, shipPay, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  ringOpen, upsShare, MARS, MARS_PAY, marsOpen, SHIP, shipPay, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
@@ -105,7 +105,7 @@ const SUB_NAME: Partial<Record<MgmtTab, string>> = { jobs: 'mg.sub.jobs', build:
 /** The number on a page's button: what waits for the player there. */
 export function tabBadge(s: SimState, id: MgmtTab): { n: number; bad: boolean } {
   if (id === 'over') return { n: faultRows(s, () => {}).length, bad: true };
-  if (id === 'jobs') { const open = Object.values(s.contracts).filter(needsServer).length; return { n: Object.keys(s.offers).length + Object.values(s.tenders).filter((x) => !x.contracts).length + open, bad: open > 0 }; }
+  if (id === 'jobs') { const open = Object.values(s.contracts).filter((c) => needsServer(c) && !c.colony).length; return { n: Object.keys(s.offers).length + Object.values(s.tenders).filter((x) => !x.contracts).length + open, bad: open > 0 }; }
   if (id === 'shop') return { n: Object.keys(s.orders).length, bad: false };
   if (id === 'quantum') return { n: s.quantum.offers.length, bad: false };
   if (id === 'ai') return { n: s.ai.offers.length, bad: false };
@@ -293,7 +293,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   function jobs(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
     tenders(body, s, send);
     // What was accepted and has no server yet comes first: it costs money until somebody deals with it.
-    const waiting = Object.values(s.contracts).filter(needsServer);
+    const waiting = Object.values(s.contracts).filter(needsServer).sort((a, b) => Number(!!a.colony) - Number(!!b.colony));
     if (waiting.length) body.append(h('h3', null, t('mg.waiting') + ' (' + waiting.length + ')'), h('div', { class: 'cards' }, waiting.slice(0, 30).map((c) => contractCard(s, c, send))));
     // Automatic assignment: one switch, explained right there.
     body.appendChild(h('div', { class: 'card' + (s.autoAssign ? ' sel' : ''), 'data-id': 'auto-assign', style: 'margin-bottom:.5rem' },
@@ -370,6 +370,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const dl: { text: string; at: number }[] = [];
     for (const tn of Object.values(s.tenders)) if (tn.contracts && !tn.done && tn.due !== undefined && tn.due > s.time) dl.push({ text: t('ev.dl.tender', { c: tn.cust }), at: tn.due });
     for (const [id, m] of Object.entries(s.mega ?? {})) if (m.until !== null && m.until > s.time) dl.push({ text: t('ev.dl.mega', { k: t('mega.n.' + id), n: m.stage + 1 }), at: m.until });
+    for (const m of s.space.fly) dl.push(s.time < m.at ? { text: t('ev.dl.launch', { p: t('sp.n.' + m.to) }), at: m.at } : { text: t('ev.dl.space', { p: t('sp.n.' + m.to) }), at: m.eta });
     if (s.research.cur) {
       // The research runs faster with the researcher, decision cards and megaprojects.
       const speed = (s.staff?.res ? C.RES_FAST : 1) * modMul(s, 'res') * megaRes(s);
@@ -475,6 +476,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const site = c.server ? siteOf(s, c.server) : null;
     if (site && siteKind(site) === 'stadt') return h('span', { class: 'tag eco', title: t('ct.cityHelp') }, '+' + Math.round((C.CITY_PAY - 1) * 100) + ' %');
     if (site === MOON) return h('span', { class: 'tag eco', title: t('ct.moonHelp') }, '+' + Math.round((C.MOON_PAY - 1) * 100) + ' %');
+    if (site === MARS && !c.colony) return h('span', { class: 'tag eco', title: t('ct.marsHelp') }, '+' + Math.round((MARS_PAY - 1) * 100) + ' %');
     if (site === SHIP && shipPay(s, c.req.svc) > 1) return h('span', { class: 'tag eco', title: t('ct.shipHelp') }, '+' + Math.round((shipPay(s, c.req.svc) - 1) * 100) + ' %');
     if (site && siteKind(site) === 'bunker' && c.sla >= 0.999) return h('span', { class: 'tag eco', title: t('ct.bunkerHelp') }, '+' + Math.round((C.BUNKER_PAY - 1) * 100) + ' %');
     return null;
@@ -521,7 +523,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         btn(t('ui.no'), () => { cancelAsk = ''; ui.renderNow(); }, { cls: 'small' }), btn(t('ui.yes'), () => { cancelAsk = ''; send({ c: 'cancel', contract: c.id }); }, { cls: 'small danger' })));
     } else {
       el.appendChild(h('div', { class: 'row right' },
-        s.watch ? null : btn(t('mg.cancel'), () => { cancelAsk = c.id; ui.renderNow(); }, { cls: 'small ghost' }),
+        s.watch || c.colony ? null : btn(t('mg.cancel'), () => { cancelAsk = c.id; ui.renderNow(); }, { cls: 'small ghost' }),
         sv || sv2 ? btn(t('ct.unassign'), () => send({ c: 'assign', contract: c.id, server: null }), { cls: 'small' }) : null,
         btn(assignFor === c.id ? t('ui.close') : needsServer(c) ? t('ct.assign') : t('mg.reassign'), () => { assignFor = assignFor === c.id ? '' : c.id; ui.renderNow(); }, { cls: 'small ' + (needsServer(c) ? 'primary' : ''), id: 'pick-' + c.id })));
     }
@@ -696,7 +698,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   // ------------------------------------------------------------------ expansion
 
   /** Which sites could be bought: the moon only shows once it is within sight. */
-  function forSale(s: SimState) { return SITE_IDS.filter((id) => !siteOwned(s, id) && (id !== MOON || moonShown(s))); }
+  function forSale(s: SimState) { return SITE_IDS.filter((id) => !siteOwned(s, id) && (id !== MOON || moonShown(s)) && (id !== MARS || marsOpen(s))); }
 
   function build(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
     const left = forSale(s), open = left.filter((id) => roomUnlocked(s, id as RoomId));
@@ -706,6 +708,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     if (at === 'new') { newSites(body, s, send, left); return; }
     const cards = h('div', { class: 'cards' });
     if (at === MOON) body.appendChild(h('p', { class: 'dim small' }, t('mo.short')));
+    if (at === MARS) body.appendChild(h('p', { class: 'dim small' }, t('ms.short')));
     else if (at !== 'hq' && at !== 'dc2') body.appendChild(h('p', { class: 'dim small' }, t('mg.climate.' + siteKind(at))));
     for (const def of ROOMS.filter((r) => r.site === at)) cards.appendChild(roomCard(s, def, send));
     // What protects this site: its battery against power cuts, and who may come in.
@@ -735,9 +738,10 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     for (const site of [...left].sort((a, b) => Number(roomUnlocked(s, b as RoomId)) - Number(roomUnlocked(s, a as RoomId)))) {
       const def = ROOM[site], ok = roomUnlocked(s, def.id);
       cards.appendChild(h('div', { class: 'card' + (ok ? '' : ' off'), 'data-id': 'new-' + site }, h('div', { class: 'row spread' }, h('h4', null, t('site.' + site)), h('span', { class: 'small dim nowrap' }, t('mg.rent', { n: fmtMoney(def.rent) }))),
-        h('span', { class: 'small' }, def.moon ? t('mo.short') : site === 'dc2' ? t('mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.climate.' + siteKind(site))),
+        h('span', { class: 'small' }, def.moon ? t('mo.short') : def.mars ? t('ms.short') : site === 'dc2' ? t('mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.climate.' + siteKind(site))),
         h('div', { class: 'row right' }, ok ? null : h('span', { class: 'small warn grow' }, t(def.moon ? 'mo.need' : 'r.need_stage')),
-          def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small', id: 'open-moon' })
+          def.mars ? btn(t('ms.open'), () => ui.openSpace(() => openMgmt(ui, 'build'), 'mars'), { cls: 'small', id: 'open-mars' })
+            : def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small', id: 'open-moon' })
             : site === SHIP ? btn(t('ship.open'), () => ui.openShip(() => openMgmt(ui, 'build')), { cls: 'small', id: 'open-ship' })
             : btn(t('mg.buyRoom', { n: fmtMoney(def.price) }), () => { siteSel = site; send({ c: 'buyRoom', room: def.id }); }, { cls: 'small primary', disabled: !ok || def.price > s.money, id: 'room-' + def.id }))));
     }
@@ -757,7 +761,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       card.append(
         h('div', { class: 'kv' }, h('span', null, 'Racks'), h('span', null, racks + ' / ' + def.slots.length), h('span', null, t('mg.cooling')), h('span', null, t('dev.level') + ' ' + rs.cool + ' / ' + def.maxCool + ' · ' + fmtWatts(COOL_LEVELS[rs.cool].cap))),
         h('div', { class: 'row right' },
-          def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small primary', id: 'open-moon' }) : def.id === SHIP ? btn(t('ship.open'), () => ui.openShip(() => openMgmt(ui, 'build')), { cls: 'small primary', id: 'open-ship' }) : null,
+          def.mars ? btn(t('ms.open'), () => ui.openSpace(() => openMgmt(ui, 'build'), 'mars'), { cls: 'small primary', id: 'open-mars' }) : def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small primary', id: 'open-moon' }) : def.id === SHIP ? btn(t('ship.open'), () => ui.openShip(() => openMgmt(ui, 'build')), { cls: 'small primary', id: 'open-ship' }) : null,
           btn(t('mg.buyRack', { n: fmtMoney(sitePrice(def.site, C.RACK_PRICE)) }), () => send({ c: 'buyRack', room: def.id, slot: free }), { cls: 'small', disabled: free < 0 || sitePrice(def.site, C.RACK_PRICE) > s.money, id: 'rack-' + def.id }),
           def.water ? null : btn(t('mg.coolBtn'), () => ui.openDevice({ k: 'cooler', id: def.id }), { cls: 'small' })));
     } else {

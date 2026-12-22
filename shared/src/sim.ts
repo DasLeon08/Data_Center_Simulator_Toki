@@ -12,7 +12,7 @@ import { ROLES, ROLE_JOB, ROLE_PAY, ROLE_RES, ROLE_SHIP, roleOf, roleOnline } fr
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
 import { MEGA_BY_ID, MEGA_STAGES, megaOpen, megaPay, megaRes, megaStage, megaTrain, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
-import { DECISION_BY_ID, WHALE_WAIT, WHALE_REP, SOS_WAIT, SOS_REP, FLOTSAM_WAIT, FREIGHT_WAIT, KITE_LEFT, SQUALL_LEFT, STOW_JOBS, STOW_TIME, EQUATOR_REP, EQUATOR_RES, EQUATOR_TIME, FIRE_JOBS, FIRE_REP, FIRE_TIME, GUEST_RES, GUEST_TIME, HELP_PAY, HELP_REP, HELP_TIME, JURY_REP, JURY_RES, JURY_TIME, MASCOT_REP, PRICETEST_PAY, PRICETEST_REP, PRICETEST_TIME, AIRCON_JOBS, AIRCON_KWH, AIRCON_TIME, AUDIT2_JOBS, AUDIT2_JOBS_TIME, AUDIT2_PAY, AUDIT2_REP, AUDIT2_TIME, ECO_KWH, ECO_RES, ECO_TIME, LEASE_PAY, LEASE_TIME, ONBOARD_FAST, ONBOARD_SLOW, ONBOARD_SLOW_TIME, ONBOARD_TIME, PRIZE_RES, PRIZE_TIME, CONSULT_JOBS, CONSULT_RES, CONSULT_TIME, FANTEST_KWH, FANTEST_REP, FANTEST_TIME, PEAK_KWH, PEAK_PAY, PEAK_TIME, SCHOLAR_REP, SCHOLAR_RES, SCHOLAR_TIME, SHOW_JOBS, SHOW_JOBS_TIME, SHOW_PAY, SHOW_REP, SHOW_TIME, SWAP_JOBS, SWAP_TIME, BACK_JOBS, BACK_TIME, BETA_RES, BETA_TIME, OPENDATA_PAY, OPENDATA_REP, OPENDATA_TIME, POOL_KWH, POOL_TIME, RECYCLE_REP, TRAINEE_JOBS, TRAINEE_REP, TRAINEE_RES, TRAINEE_TIME, COOP_PAY, COOP_RES, COOP_TIME, EXCL_PAY, EXCL_RES, EXCL_TIME, PIZZA_JOBS, PIZZA_TIME, RAIN_KWH, RAIN_TIME, REPAIR_REP, RUN_JOBS, RUN_REP, RUN_TIME, COFFEE_JOBS, COFFEE_TIME, LECTURE_REP, LECTURE_RES, LECTURE_TIME, INNOV_JOBS, INNOV_JOBS_TIME, INNOV_RES, INNOV_TIME, SOLARCLEAN_KWH, SOLARCLEAN_TIME, SUBLET_JOBS, SUBLET_TIME, GAUDIT_KWH, GAUDIT_REP, GAUDIT_TIME, MNIGHT_JOBS, MNIGHT_JOBS_TIME, MNIGHT_KWH, MNIGHT_KWH_TIME, NEWS_PAY, NEWS_TIME, PARTY_JOBS, PARTY_TIME, DONATEHW_REP, FRESHAIR_KWH, FRESHAIR_TIME, MEETUP_RES, MEETUP_TIME, OPENDAY_JOBS, OPENDAY_REP, OPENDAY_TIME, REF_PAY, REF_REP, REF_TIME, WORKSHOP_JOBS, WORKSHOP_JOBS_TIME, WORKSHOP_PAY, WORKSHOP_TIME, DONATE_JOBS, DONATE_TIME, LOYALTY_PAY, LOYALTY_TIME, PLEDGE_KWH, PLEDGE_TIME, RCONF_RES, RCONF_TIME, TOUR_JOBS, TOUR_TIME, BONUS_MUL, BONUS_TIME, CYCLING_PAY, CYCLING_TIME, MENTOR_JOBS, MENTOR_TIME, TRIP_RES, TRIP_TIME, WEATHER_KWH, WEATHER_TIME, APPRENTICE_JOBS, APPRENTICE_TIME, AUDIT_KWH, AUDIT_TIME, CERT_PAY, CERT_TIME, EXPO_PAY, EXPO_TIME, OPEN_RES, OPEN_TIME, PATENT_REP, COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
+import { DECISION_BY_ID, COMET_WAIT, COMET_RES, COMET_TIME, SWING_LEFT, PROBE_WAIT, PROBE_REP, CLASS_REP, FILM_WAIT, WHALE_WAIT, WHALE_REP, SOS_WAIT, SOS_REP, FLOTSAM_WAIT, FREIGHT_WAIT, KITE_LEFT, SQUALL_LEFT, STOW_JOBS, STOW_TIME, EQUATOR_REP, EQUATOR_RES, EQUATOR_TIME, FIRE_JOBS, FIRE_REP, FIRE_TIME, GUEST_RES, GUEST_TIME, HELP_PAY, HELP_REP, HELP_TIME, JURY_REP, JURY_RES, JURY_TIME, MASCOT_REP, PRICETEST_PAY, PRICETEST_REP, PRICETEST_TIME, AIRCON_JOBS, AIRCON_KWH, AIRCON_TIME, AUDIT2_JOBS, AUDIT2_JOBS_TIME, AUDIT2_PAY, AUDIT2_REP, AUDIT2_TIME, ECO_KWH, ECO_RES, ECO_TIME, LEASE_PAY, LEASE_TIME, ONBOARD_FAST, ONBOARD_SLOW, ONBOARD_SLOW_TIME, ONBOARD_TIME, PRIZE_RES, PRIZE_TIME, CONSULT_JOBS, CONSULT_RES, CONSULT_TIME, FANTEST_KWH, FANTEST_REP, FANTEST_TIME, PEAK_KWH, PEAK_PAY, PEAK_TIME, SCHOLAR_REP, SCHOLAR_RES, SCHOLAR_TIME, SHOW_JOBS, SHOW_JOBS_TIME, SHOW_PAY, SHOW_REP, SHOW_TIME, SWAP_JOBS, SWAP_TIME, BACK_JOBS, BACK_TIME, BETA_RES, BETA_TIME, OPENDATA_PAY, OPENDATA_REP, OPENDATA_TIME, POOL_KWH, POOL_TIME, RECYCLE_REP, TRAINEE_JOBS, TRAINEE_REP, TRAINEE_RES, TRAINEE_TIME, COOP_PAY, COOP_RES, COOP_TIME, EXCL_PAY, EXCL_RES, EXCL_TIME, PIZZA_JOBS, PIZZA_TIME, RAIN_KWH, RAIN_TIME, REPAIR_REP, RUN_JOBS, RUN_REP, RUN_TIME, COFFEE_JOBS, COFFEE_TIME, LECTURE_REP, LECTURE_RES, LECTURE_TIME, INNOV_JOBS, INNOV_JOBS_TIME, INNOV_RES, INNOV_TIME, SOLARCLEAN_KWH, SOLARCLEAN_TIME, SUBLET_JOBS, SUBLET_TIME, GAUDIT_KWH, GAUDIT_REP, GAUDIT_TIME, MNIGHT_JOBS, MNIGHT_JOBS_TIME, MNIGHT_KWH, MNIGHT_KWH_TIME, NEWS_PAY, NEWS_TIME, PARTY_JOBS, PARTY_TIME, DONATEHW_REP, FRESHAIR_KWH, FRESHAIR_TIME, MEETUP_RES, MEETUP_TIME, OPENDAY_JOBS, OPENDAY_REP, OPENDAY_TIME, REF_PAY, REF_REP, REF_TIME, WORKSHOP_JOBS, WORKSHOP_JOBS_TIME, WORKSHOP_PAY, WORKSHOP_TIME, DONATE_JOBS, DONATE_TIME, LOYALTY_PAY, LOYALTY_TIME, PLEDGE_KWH, PLEDGE_TIME, RCONF_RES, RCONF_TIME, TOUR_JOBS, TOUR_TIME, BONUS_MUL, BONUS_TIME, CYCLING_PAY, CYCLING_TIME, MENTOR_JOBS, MENTOR_TIME, TRIP_RES, TRIP_TIME, WEATHER_KWH, WEATHER_TIME, APPRENTICE_JOBS, APPRENTICE_TIME, AUDIT_KWH, AUDIT_TIME, CERT_PAY, CERT_TIME, EXPO_PAY, EXPO_TIME, OPEN_RES, OPEN_TIME, PATENT_REP, COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyOpen } from './stories';
 import { calmAdvance, calmOpen } from './calm';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
@@ -21,13 +21,16 @@ import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BA
 import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LEVELS, SHIELD_PRICE, isMoonSvc, moonBatteryW, moonCool, moonCustomers, moonDay, moonLacks, moonLeft, moonLink, moonProgress, moonServers, moonSun, moonSupply, newMoon, nightNeed, reactorW, sitePrice } from './moon';
 import { CALL_BY_ID, CALL_HOLD, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
+import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
+import { NEPTUNE_WARN, PLANET, PLUTO_REP, URANUS_SAVE, VENUS_COOL, outpost } from './planets';
+import { COLONY, COLONY_MAX, COLONY_NEEDS, MARS, MARS_MBPS, MARS_PAY, colonyContract, colonyId, colonyNeeds, colonyPay, colonyUp, marsPrice, marsSun, newMars, placeOk } from './mars';
 import { PILOT_STAY, PORT, SHIP, CARD_CHANCE, CARD_MIN, shipDelay, atSea, bestPort, newShip, portFee, sailTime, seaLink, shipPay, wishOf } from './ship';
 import { HEAVY_APART, HEAVY_GOAL, HEAVY_REACH, HEAVY_START, SYNC_HOLD, SYNC_NEAR, SYNC_ROUNDS, TEAM_ALONE, TEAM_FAST, TEAM_FIRST, TEAM_GAP, TEAM_REP, TEAM_REST, JOB_TIME, TEAM_WAIT, heavyGoal, newTeam, relayOk, syncSpots, teamKinds, teamLevel, teamOnline, teamOpen, teamPay, teamReward } from './team';
 import { STORM_CUST, STORM_CUT_GEN, STORM_DDOS, STORM_FIRST, STORM_GAP, STORM_LEN, STORM_LEVELS, STORM_NOON, STORM_PREPS, STORM_REP, STORM_SLA, STORM_START, STORM_WAVES, newNight, newStorm, stormCut, stormGen, stormUnits, stormVictims, stormNow, stormOpen, stormPrice, stormResult, stormReward, stormShare, stormStars } from './storm';
 import { climateOf, plantPower, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor, upsLoad } from './energy';
 import { SLA_MULT, makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
-import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, StormNight, TeamJob, TeamKind, ToastLevel } from './types';
+import type { Mission, AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, StormNight, TeamJob, TeamKind, ToastLevel } from './types';
 import { FIX, FIX2, OFFICE, RACK, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, WORLD_X, WORLD_Z, fiberDev, fiberSite, perSite, siteArg, siteOwned, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteKind, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -112,6 +115,8 @@ export function newGame(o: NewGameOpts): SimState {
     storm: newStorm(),
     team: newTeam(),
     ship: newShip(),
+    space: newSpace(),
+    mars: newMars(),
     watch: null,
     call: null,
     ring: newRing(),
@@ -406,7 +411,7 @@ export class Sim {
   private sitePay(c: Contract): number {
     const site = c.server ? siteOf(this.s, c.server) : null;
     const kind = site ? siteKind(site) : null;
-    return kind === 'stadt' ? C.CITY_PAY : kind === 'bunker' && c.sla >= 0.999 ? C.BUNKER_PAY : kind === MOON ? C.MOON_PAY : kind === SHIP ? shipPay(this.s, c.req.svc) : 1;
+    return kind === 'stadt' ? C.CITY_PAY : kind === 'bunker' && c.sla >= 0.999 ? C.BUNKER_PAY : kind === MOON ? C.MOON_PAY : kind === MARS && !c.colony ? MARS_PAY : kind === SHIP ? shipPay(this.s, c.req.svc) : 1;
   }
   /** Which of its two places a geo-redundant contract would take on a server: one per site. */
   private geoSlot(sv: Server): 'server' | 'server2' {
@@ -768,6 +773,33 @@ export class Sim {
         this.setSail(cmd.port);
         return;
       }
+      case 'space': {
+        if (cmd.a === 'stop') {
+          // Only what has not left the ground yet can be called off, and then the whole price comes back.
+          const i = s.space.fly.findIndex((m) => m.id === cmd.id), m = s.space.fly[i];
+          if (!m || inFlight(s, m)) return 'gone';
+          s.space.fly.splice(i, 1);
+          s.money += m.paid; s.ledger.buy = Math.max(0, s.ledger.buy - m.paid);
+          return;
+        }
+        if (cmd.a !== 'go' || !Object.hasOwn(PLANET, String(cmd.to))) return 'bad_choice';
+        if (!planetOpen(s, cmd.to)) return 'need_space';
+        if (missionTo(s, cmd.to) || s.space.fly.length >= FLIGHTS) return 'space_busy';
+        if (!Array.isArray(cmd.mods) || !cmd.mods.length || cmd.mods.length > cargoSlots(s) || !cmd.mods.every(isModule)) return 'bad_choice';
+        if (!starsFor(covered(cmd.to, cmd.mods))) return 'space_weak';
+        const mods = [...cmd.mods], at = cmd.wait ? Math.round(nextWindow(cmd.to, s.time)) : s.time, paid = flightPrice(cmd.to, at, mods);
+        if (paid > s.money) return 'no_money';
+        this.spend(paid, 'buy');
+        const eta = at + flightTime(s, cmd.to, at, mods), parts = mods.filter((m) => m !== 'bot' && m !== 'tank');
+        const broke = parts.length && rnd(s) < BREAK ? parts[Math.floor(rnd(s) * parts.length)] : null;
+        const m: Mission = { id: this.nid('f'), to: cmd.to, at, eta, mods, broke, paid };
+        if (eta - at >= SPACE_CARD_MIN && rnd(s) < SPACE_CARD) m.card = Math.round(at + (eta - at) * (0.2 + 0.5 * rnd(s)));
+        s.space.fly.push(m);
+        this.toast(cmd.wait ? 't.spaceWait' : 't.spaceGo', 'info', { p: cmd.to, t: at - s.time });
+        if (!cmd.wait) this.sfx('launch');
+        this.emit({ e: 'save' });
+        return;
+      }
       case 'team': {
         const tm = s.team, j = tm.cur;
         if (cmd.a === 'ask') {
@@ -803,7 +835,7 @@ export class Sim {
         // Everything is decided before the first lightning.
         if (!c || s.time >= c.at) return 'gone';
         if (cmd.a === 'no') { st.cur = null; return; }
-        if (cmd.a === 'yes') { if (!c.yes) { c.yes = true; c.had = Object.values(s.contracts).filter((x) => x.up).map((x) => x.id); this.sfx('good'); } return; }
+        if (cmd.a === 'yes') { if (!c.yes) { c.yes = true; c.had = Object.values(s.contracts).filter((x) => x.up && !x.colony).map((x) => x.id); this.sfx('good'); } return; }
         if (cmd.a !== 'prep' || !STORM_PREPS.includes(cmd.what)) return 'bad_choice';
         if (!c.yes || c.prep.includes(cmd.what)) return 'bad_choice';
         const price = stormPrice(s);
@@ -835,6 +867,17 @@ export class Sim {
           // Straight through the squall: sooner there, but a fan on board gets wet feet.
           case 'squall': { shipDelay(s, (s.ship.eta - s.time) * SQUALL_LEFT); const v = this.targetsFor('fan').find((id) => siteOf(s, id) === SHIP); if (v) this.spawnIncident('fan', v); break; }
           case 'stowaway': mod('jobs', STOW_JOBS, STOW_TIME); break;
+          // On an expedition: a detour costs time, a swing-by saves some.
+          case 'comet': case 'swingby': case 'oldprobe': case 'spacefilm': {
+            const m = d.to && missionTo(s, d.to);
+            if (!m || !inFlight(s, m)) break;
+            flightDelay(s, m, d.k === 'swingby' ? (m.eta - s.time) * SWING_LEFT : m.eta - s.time + (d.k === 'comet' ? COMET_WAIT : d.k === 'oldprobe' ? PROBE_WAIT : FILM_WAIT));
+            if (d.k === 'comet') mod('res', COMET_RES, COMET_TIME);
+            if (d.k === 'oldprobe') s.rep = Math.min(100, s.rep + PROBE_REP);
+            if (d.gain) s.money += d.gain;
+            break;
+          }
+          case 'classcall': s.rep = Math.min(100, s.rep + CLASS_REP); break;
           case 'equator': mod('res', EQUATOR_RES, EQUATOR_TIME); s.rep = Math.min(100, s.rep + EQUATOR_REP); break;
           case 'school': s.rep = Math.min(100, s.rep + 3); break;
           case 'ads': mod('pay', ADS_PAY, ADS_TIME); break;
@@ -1319,6 +1362,8 @@ export class Sim {
         if (!sv) return 'gone';
         if (c.server === sv.id || c.server2 === sv.id) return;
         // A server serves several contracts, as long as each fits and together they fit into its cores, RAM and storage.
+        const far = placeOk(s, sv, c);
+        if (far) return far;
         const miss = unmetShared(sv, c.req, this.reqsOn(sv));
         if (miss.length) return 'req_' + miss[0];
         // A geo-redundant contract has one place at the headquarters and one at the second site; a normal one moves.
@@ -1334,6 +1379,8 @@ export class Sim {
         if (!c) return 'gone';
         // A customer who rang for help is not sent away.
         if (s.call) return 'bad_choice';
+        // The colony has nobody else.
+        if (c.colony) return 'bad_choice';
         // Nor may anybody get out of a storm watch by having no customers left.
         if (s.watch) return 'not_now';
         this.endContract(c);
@@ -1359,16 +1406,17 @@ export class Sim {
         const def = ROOM[cmd.room];
         const room = s.rooms[cmd.room];
         if (!def || !room || room.owned) return 'bad_choice';
-        if (!roomUnlocked(s, def.id)) return def.moon ? 'need_moon' : 'need_stage';
+        if (!roomUnlocked(s, def.id)) return def.moon ? 'need_moon' : def.mars ? 'need_mars' : 'need_stage';
         if (def.campus && !s.rooms.dc2?.owned) return 'need_site2';
         // Nobody works inside the pod: without robots it could not be maintained.
         if (def.water && !this.has('robots')) return 'need_research';
-        if (def.price > s.money) return 'no_money';
-        this.spend(def.price, 'buy');
+        const cost = def.mars ? marsPrice(s) : def.price;
+        if (cost > s.money) return 'no_money';
+        this.spend(cost, 'buy');
         room.owned = true; room.temp = C.T_AMBIENT; room.since = s.time;
         if (def.campus) room.cool = Math.max(room.cool, C.CAMPUS_COOL);
         // The base lands with its first radiators already unfolded.
-        if (def.moon) room.cool = Math.max(room.cool, 1);
+        if (def.moon || def.mars) room.cool = Math.max(room.cool, 1);
         if (def.id === 'hall') this.ach('the-hall');
         // The second data center comes with a first fiber line to the headquarters.
         // Every remote site comes with a first fiber line to the headquarters.
@@ -1790,6 +1838,8 @@ export class Sim {
     this.stepCosts(dt);
     this.stepMoon();
     this.stepShip();
+    this.stepSpace();
+    this.stepMars();
     this.stepWatch(dt);
     this.stepCall(dt);
     this.stepRing();
@@ -1991,7 +2041,7 @@ export class Sim {
     const fiberCap = new Map<string, number>();
     for (const site of REMOTE) {
       if (!siteOwned(s, site)) continue;
-      const mbps = site === MOON ? moonLink(s) : (site === 'dc2' ? this.fiberMbps() : FIBER_LEVELS[s.infra.fiber]?.mbps ?? 0) * (siteKind(site) === 'island' && megaStage(s, 'cable') < MEGA_STAGES ? C.ISLAND_FIBER : 1) * (site === SHIP ? seaLink(s) : 1);
+      const mbps = site === MOON ? moonLink(s) : site === MARS ? MARS_MBPS : (site === 'dc2' ? this.fiberMbps() : FIBER_LEVELS[s.infra.fiber]?.mbps ?? 0) * (siteKind(site) === 'island' && megaStage(s, 'cable') < MEGA_STAGES ? C.ISLAND_FIBER : 1) * (site === SHIP ? seaLink(s) : 1);
       if (mbps <= 0) continue;
       const dev = fiberDev(site), cable = site === 'dc2' ? 'fiber-link' : 'fiber-link:' + site;
       fiberCap.set(dev, mbps);
@@ -2043,7 +2093,8 @@ export class Sim {
     s.infra.fiberUse = Math.round(load.get('fiber-link') ?? 0);
     s.infra.uses = Object.fromEntries(REMOTE.filter((r) => siteOwned(s, r)).map((r) => [r, Math.round(load.get(r === 'dc2' ? 'fiber-link' : 'fiber-link:' + r) ?? 0)]));
     for (const sv of Object.values(s.servers)) {
-      let nf = wanF;
+      // The colony lives next door: its data never leaves Mars.
+      let nf = sv.contracts.length && sv.contracts.every((id) => s.contracts[id]?.colony) ? 1 : wanF;
       if (demand.has(sv.id)) for (let n = sv.id; via.has(n); n = via.get(n)!.parent) {
         const e = via.get(n)!;
         const cap = Math.min(speed(n), speed(e.parent));
@@ -2060,6 +2111,7 @@ export class Sim {
    */
   private ready(sv: Server, c: Contract): boolean {
     if (sv.pw !== 'on' || sv.job || !sv.os || !sv.svc || !sv.raid || sv.lost || sv.enc) return false;
+    if (this.s.rooms[MARS].owned && placeOk(this.s, sv, c)) return false;
     const i = sv.contracts.indexOf(c.id);
     const before = sv.contracts.slice(0, Math.max(0, i)).flatMap((id) => (this.s.contracts[id] ? [this.s.contracts[id].req] : []));
     return unmetShared(sv, c.req, before).length === 0;
@@ -2102,7 +2154,7 @@ export class Sim {
       if (room.coolBad >= 2) cap = 0;
       else if (!s.power[def.site].grid && !def.campus) cap *= C.COOL_EMERGENCY;
       const cool = Math.min(cap, Math.max(0, h + (room.temp - C.T_AMBIENT) * def.loss * 5));
-      coolEl[def.site] += def.water || def.moon ? cool * C.WATER_PUMP : (cool / (C.COP * copF)) * (s.ai.ver >= 4 ? C.AI_COOL : 1);
+      coolEl[def.site] += def.water || def.moon ? cool * C.WATER_PUMP : (cool / (C.COP * copF)) * (s.ai.ver >= 4 ? C.AI_COOL : 1) * (1 - VENUS_COOL * outpost(s, 'venus'));
       const dT = ((h - cool - (room.temp - C.T_AMBIENT) * def.loss) / (def.cth + h * C.CTH_PER_W)) * dt;
       room.temp = Math.round(Math.max(10, Math.min(90, room.temp + dT)) * 1000) / 1000;
       room.heat = Math.round(h);
@@ -2177,7 +2229,7 @@ export class Sim {
       const shielded = c.ddos > 1 && [c.server, c.server2].some((id) => id && s.servers[id]?.thr);
       // At sea the satellite link is slow, and the ship's customers know it: slow costs money there, but no SLA.
       const crossing = sailing && !!c.server && siteOf(s, c.server) === SHIP && q > 0;
-      const counts = s.time >= c.grace && !((rushing || shielded) && q >= 0.5) && !crossing;
+      const counts = s.time >= c.grace && !((rushing || shielded) && q >= 0.5) && !crossing && !c.colony;
       c.drain = counts && q < 0.9 ? r2(1 - q) : 0;
       if (counts) c.D += (q >= 0.9 ? 0 : 1 - q) * dt * (storming ? STORM_SLA : 1);
       c.D = Math.round(c.D * decay * 1000) / 1000;
@@ -2296,7 +2348,7 @@ export class Sim {
       if (!siteOwned(s, site)) { p.sun = 0; p.grid2 = 0; continue; }
       if (site === MOON) { this.moonPower(dt); it += p.itLoad; cool += Math.max(0, p.load - p.itLoad); solar += p.load; continue; }
       const clim = climateOf(s, site);
-      const sun = SOLAR_LEVELS[p.solar].kw * 1000 * sunF * clim.sun;
+      const sun = SOLAR_LEVELS[p.solar].kw * 1000 * sunF * clim.sun * (site === MARS ? marsSun(s) : 1);
       let net = p.load - sun;
       const b = BATTERY_LEVELS[p.battery];
       if (b.kwh) {
@@ -2460,13 +2512,13 @@ export class Sim {
       case 'ransom': return running.filter((v) => v.online && v.contracts.length && !v.enc).map((v) => v.id);
       case 'thief': {
         const stock = Object.values(s.inv).some((n) => n > 0);
-        return busy.size || s.intruder || !stock ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && !s.security.access[id] && id !== 'see' && id !== 'bunker' && id !== MOON && !(id === SHIP && atSea(s)));
+        return busy.size || s.intruder || !stock ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && !s.security.access[id] && id !== 'see' && id !== 'bunker' && id !== MOON && id !== MARS && !(id === SHIP && atSea(s)));
       }
       // The dangers of space only matter once something runs up there.
       case 'flare': case 'meteor': return !busy.size && s.rooms.mond.owned && moonServers(s).some((v) => v.pw === 'on') ? [MOON] : [];
       case 'cooling': return Object.values(s.rooms).filter((r) => r.owned && r.coolBad === 0 && r.heat > 0 && !busy.has(r.id) && !ROOM[r.id].water).map((r) => r.id);
       // A healthy running contract that lasts beyond the attack (warning and attack take at most eight minutes).
-      case 'ddos': return Object.values(s.contracts).filter((c) => c.up && !c.breach && c.end - s.time > 600 && !busy.has(c.id)).map((c) => c.id);
+      case 'ddos': return Object.values(s.contracts).filter((c) => c.up && !c.colony && !c.breach && c.end - s.time > 600 && !busy.has(c.id)).map((c) => c.id);
     }
   }
 
@@ -2530,9 +2582,11 @@ export class Sim {
     // Parts in the sealed underwater pod fail far less often; from version 6 on the own AI plans the maintenance.
     const hwKind = k === 'disk' || k === 'psu' || k === 'fan' || k === 'gpu';
     if (hwKind && !target && s.ai.ver >= 6 && rnd(s) > C.AI_FAIL) return null;
+    // Diamond parts from Uranus last longer.
+    if (hwKind && !target && outpost(s, 'uranus') && rnd(s) < URANUS_SAVE * outpost(s, 'uranus')) return null;
     if (hwKind && !target && s.servers[t]?.loc.t === 'rack' && ROOM[s.racks[(s.servers[t].loc as { rack: string }).rack]?.room]?.water && rnd(s) > C.WATER_FAIL) return null;
     const hw = k === 'disk' || k === 'psu' || k === 'fan' || k === 'gpu';
-    const warnFor = lead ?? (s.diff === 3 ? 80 : 120) + (this.has('monitor') ? 60 : 0) + (hw && s.ai.ver >= 2 ? C.AI_WARN : 0);
+    const warnFor = lead ?? (s.diff === 3 ? 80 : 120) + (this.has('monitor') ? 60 : 0) + (hw && s.ai.ver >= 2 ? C.AI_WARN : 0) + (lead === undefined ? NEPTUNE_WARN * outpost(s, 'neptun') : 0);
     const st = faultStage(s), space = k === 'flare' || k === 'meteor';
     const inc: Incident = { id: this.nid('x'), k, target: t, n: 0, at: s.time + (space ? lead ?? C.MOON_WARN : warnFor), until: 0, ph: 0, scrub: false, hurt: false };
     const first = !s.ach.includes('seen:' + k);
@@ -2558,7 +2612,7 @@ export class Sim {
       // The very first one, met without a UPS, is a lesson and not a catastrophe: it is over before most customers mind.
       if (first && pw.ups === 0 && s.diff < 3) inc.until = inc.at + 35 + Math.round(rnd(s) * 15);
       if (stormNow(s)) this.toast('i.stormCut', 'warn', { t: warnFor, site: t });
-      else this.toast(REMOTE.some((r) => siteOwned(s, r)) ? 'i.outageWarnSite' : 'i.outageWarn', 'warn', { t: warnFor, site: t });
+      else this.toast(t === MARS ? 'i.dustWarn' : REMOTE.some((r) => siteOwned(s, r)) ? 'i.outageWarnSite' : 'i.outageWarn', 'warn', { t: warnFor, site: t });
       // Fair warning when the battery cannot carry what is running: there is still time to shut servers down.
       const ups = UPS_LEVELS[pw.ups];
       if (pw.ups > 0 && upsLoad(pw) > ups.cap) this.toast('i.upsSmall', 'bad', { l: Math.round(upsLoad(pw)), c: ups.cap });
@@ -2653,7 +2707,7 @@ export class Sim {
         const pw = s.power[inc.target as SiteId];
         if (!pw) return end();
         pw.grid = false;
-        this.toast(REMOTE.some((r) => siteOwned(s, r)) ? 'i.outageSite' : 'i.outage', 'bad', { t: Math.round(inc.until - s.time), site: inc.target });
+        this.toast(inc.target === MARS ? 'i.dust' : REMOTE.some((r) => siteOwned(s, r)) ? 'i.outageSite' : 'i.outage', 'bad', { t: Math.round(inc.until - s.time), site: inc.target });
         this.sfx('alarm');
         return;
       }
@@ -3356,6 +3410,65 @@ export class Sim {
     this.emit({ e: 'save' });
   }
 
+  // ---------------------------------------------------------------- expeditions and Mars
+
+  /** Once a game minute: launches that waited for their window, something on the way, and arrivals. */
+  private stepSpace() {
+    const s = this.s, sp = s.space;
+    if (this.tick % 4 !== 0) return;
+    const floor = PLUTO_REP * outpost(s, 'pluto');
+    if (s.rep < floor) s.rep = floor;
+    for (const m of [...sp.fly]) {
+      if (!inFlight(s, m)) continue;
+      if (m.card !== undefined && s.time >= m.card) { delete m.card; this.spaceCard(m); }
+      if (s.time < m.eta) continue;
+      sp.fly.splice(sp.fly.indexOf(m), 1);
+      if (s.decision?.to === m.to) s.decision = null;
+      const was = outpost(s, m.to), stars = starsFor(covered(m.to, arrived(m))), saved = !!m.broke && m.mods.includes('bot');
+      sp.n++; if (saved) sp.saved++;
+      let prize = 0;
+      if (stars > was) {
+        sp.out[m.to] = stars;
+        if (!was) s.rep = Math.min(100, s.rep + SPACE_REP);
+        prize = s.sandbox ? 0 : Math.round((PLANET[m.to].price * SPACE_PRIZE * (stars - was)) / 3000) * 1000;
+        s.money += prize;
+      }
+      this.emit({ e: 'space', to: m.to, stars, was, broke: m.broke, saved, prize });
+      this.sfx('good');
+      this.emit({ e: 'save' });
+    }
+  }
+  /** Something on the way: a card about this flight, if no other one lies on the table. */
+  private spaceCard(m: Mission) {
+    const s = this.s, can = DECISIONS.filter((d) => d.space && d.id !== this.lastDecision);
+    if (!decisionsOpen(s) || s.decision || !can.length) return;
+    const def = can[Math.floor(rnd(s) * can.length)];
+    this.lastDecision = def.id;
+    s.decision = makeDecision(s, this.nid('d'), def.id);
+    s.decision.to = m.to;
+    s.decision.until = Math.min(s.decision.until, m.eta - 5);
+    this.sfx('ping');
+  }
+  /** Once a game minute: the colony grows while everything it needs runs, and asks for more on every level. */
+  private stepMars() {
+    const s = this.s, m = s.mars;
+    if (this.tick % 4 !== 0 || !s.rooms[MARS].owned) return;
+    if (!m.lvl) this.colonyLevel(1);
+    const need = colonyNeeds(s);
+    for (const n of need) if (!s.contracts[colonyId(n.id)]) s.contracts[colonyId(n.id)] = colonyContract(n, s);
+    if (m.lvl >= COLONY_MAX || colonyUp(s) < need.length) return;
+    m.prog++;
+    if (m.prog >= COLONY[m.lvl].time) this.colonyLevel(m.lvl + 1);
+  }
+  private colonyLevel(lvl: number) {
+    const s = this.s, prize = s.sandbox ? 0 : COLONY[lvl].prize;
+    s.mars.lvl = lvl; s.mars.prog = 0; s.money += prize;
+    // More people pay more for what is already there.
+    for (const n of COLONY_NEEDS) { const c = s.contracts[colonyId(n.id)]; if (c) c.pay = colonyPay(n, lvl); }
+    if (lvl > 1) { this.emit({ e: 'colony', lvl, prize }); this.sfx('good'); }
+    this.emit({ e: 'save' });
+  }
+
   // ---------------------------------------------------------------- the ship
 
   private setSail(port: string) {
@@ -3513,7 +3626,7 @@ export class Sim {
       if (!st.next) st.next = s.time + STORM_FIRST;
       const min = s.time % C.DAY;
       if (s.time < st.next || min < STORM_NOON || min >= STORM_NOON + 60) return;
-      if (Object.values(s.contracts).filter((x) => x.up).length < STORM_CUST) return;
+      if (Object.values(s.contracts).filter((x) => x.up && !x.colony).length < STORM_CUST) return;
       st.cur = newNight(Math.floor(s.time / C.DAY) * C.DAY + STORM_START);
       st.next = st.cur.at + STORM_GAP + Math.round(rnd(s) * 3 * C.DAY);
       this.toast('t.stormWarn', 'info');
@@ -3526,7 +3639,7 @@ export class Sim {
     if (!c.base) {
       // Everybody online now, and whoever was when the night was taken on and is still a customer (taking them off their
       // servers for a minute, or a failure just before eight, does not make them disappear from the count).
-      c.base = Object.fromEntries(Object.values(s.contracts).filter((x) => x.up || c.had?.includes(x.id)).map((x) => [x.id, x.end]));
+      c.base = Object.fromEntries(Object.values(s.contracts).filter((x) => !x.colony && (x.up || c.had?.includes(x.id))).map((x) => [x.id, x.end]));
       c.rate = s.rate;
       this.toast('t.stormStart', 'warn');
       this.sfx('thunder');
@@ -3549,7 +3662,7 @@ export class Sim {
   private stormWave(c: StormNight, k: (typeof STORM_WAVES)[number]['id']) {
     const s = this.s, gen = c.prep.includes('gen'), lvl = s.storm.lvl;
     const cut = (min: number) => {
-      const site = this.targetsFor('outage').sort((a, b) => upsLoad(s.power[b as SiteId]) - upsLoad(s.power[a as SiteId]))[0];
+      const site = this.targetsFor('outage').filter((x) => x !== MARS).sort((a, b) => upsLoad(s.power[b as SiteId]) - upsLoad(s.power[a as SiteId]))[0];
       const inc = site ? this.spawnIncident('outage', site, 10) : null;
       // With the storm the last cut is over as well, however strong it was.
       if (inc) inc.until = Math.min(inc.at + (gen ? STORM_CUT_GEN : min), c.at + STORM_LEN - 5);
@@ -3561,8 +3674,8 @@ export class Sim {
         if (inc) { inc.until = inc.at + STORM_DDOS; if (c.prep.includes('filter')) inc.scrub = true; }
       }
     } else if (k === 'cool') {
-      // The storm is down here: neither the moon nor a ship out at sea notices.
-      for (const id of this.targetsFor('cooling').filter((x) => x !== MOON && !(ROOM[x as RoomId].site === SHIP && atSea(s))).sort((a, b) => s.rooms[b].heat - s.rooms[a].heat).slice(0, stormUnits(lvl))) {
+      // The storm is down here: neither the moon, nor Mars, nor a ship out at sea notices.
+      for (const id of this.targetsFor('cooling').filter((x) => x !== MOON && x !== MARS && !(ROOM[x as RoomId].site === SHIP && atSea(s))).sort((a, b) => s.rooms[b].heat - s.rooms[a].heat).slice(0, stormUnits(lvl))) {
         // The hired crew is on site and has it running again before anybody notices.
         if (c.prep.includes('crew')) this.toast('t.stormCrew', 'good', { room: id });
         else this.spawnIncident('cooling', id, 30);
@@ -3683,7 +3796,7 @@ export class Sim {
     if (!s.nextDecision) s.nextDecision = s.time + DECISION_GAP;
     if (s.decision || s.time < s.nextDecision) return;
     s.nextDecision = s.time + DECISION_GAP + Math.floor(rnd(s) * DECISION_SPREAD);
-    const can = DECISIONS.filter((d) => !d.sea && d.id !== this.lastDecision && (!d.ok || d.ok(s)));
+    const can = DECISIONS.filter((d) => !d.sea && !d.space && d.id !== this.lastDecision && (!d.ok || d.ok(s)));
     if (!can.length) return;
     const def = can[Math.floor(rnd(s) * can.length)];
     this.lastDecision = def.id;
@@ -3732,7 +3845,7 @@ export class Sim {
         const best = Object.values(s.servers)
           .filter((v) => v.loc.t === 'rack' && v.pw === 'on' && !v.lost && !v.enc && v.svc === c.req.svc && v.id !== c.server && v.id !== c.server2
             && (!c.geo || siteOf(s, v.id) === (k === 'server2' ? 'dc2' : 'hq'))
-            && !unmetShared(v, c.req, this.reqsOn(v)).length)
+            && !placeOk(s, v, c) && !unmetShared(v, c.req, this.reqsOn(v)).length)
           // Fill servers up before starting on empty ones: the one with the fewest free cores left wins.
           .map((v) => ({ v, free: specs(v).cores - this.reqsOn(v).reduce((a, r) => a + (r.cores ?? 0), 0) }))
           .sort((a, b) => a.free - b.free || (a.v.id < b.v.id ? -1 : 1))[0]?.v;

@@ -36,7 +36,7 @@ export function routine(key: string, s?: SimState): boolean {
   }
 }
 /** Confirmations of what one just did in the tablet: with the tablet open, the list shows it already. */
-const TABLET_DONE = new Set(['t.accepted', 't.assigned', 't.ordered']);
+const TABLET_DONE = new Set(['t.accepted', 't.assigned', 't.ordered', 't.spaceGo', 't.spaceWait']);
 
 /** Does this message pop up? (All of them are in the log.) */
 export const popsUp = (key: string, s: SimState | undefined, tablet: boolean) => !LOG_ONLY.has(key) && !routine(key, s) && !(TABLET_DONE.has(key) && tablet);

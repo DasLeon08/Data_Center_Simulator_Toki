@@ -6,10 +6,11 @@ import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { openBench } from './bench';
-import { PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PuzzleDef } from '@dcs/shared';
+import { PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PlanetId, type PuzzleDef, type SimEvent } from '@dcs/shared';
 import { openShelf } from './shelf';
 import { openMoon } from './moon';
 import { openShip } from './ship';
+import { openSpace, openSpaceEnd } from './space';
 import { openWatchEnd, openWatchPick } from './watch';
 import { openCall, openCallEnd } from './calls';
 import { openStorm, openStormEnd } from './storm';
@@ -181,6 +182,8 @@ export class UI {
   openTravel() { if (this.game.session?.state.call) this.openCall(); else openTravel(this); }
   openMoon(back?: () => void) { openMoon(this, back); }
   openShip(back?: () => void) { openShip(this, back); }
+  openSpace(back?: () => void, at?: PlanetId) { openSpace(this, back, at); }
+  openSpaceEnd(ev: Extract<SimEvent, { e: 'space' }>, after?: () => void) { openSpaceEnd(this, ev, after); }
   openWatchPick(e?: Parameters<typeof openWatchPick>[1]) { openWatchPick(this, e); }
   openWatchEnd(n: number, score: number, sent: boolean, best: boolean) { openWatchEnd(this, n, score, sent, best); }
   openStorm() { openStorm(this); }

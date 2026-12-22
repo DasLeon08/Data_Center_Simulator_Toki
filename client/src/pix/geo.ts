@@ -121,6 +121,6 @@ export function rackLabel(id: string): string {
     // The second sites of a kind: the letters still free.
     : room === 'nord2' ? 'Q' : room === 'stadt2' ? 'J' : room === 'hafen2' ? 'E' : room === 'wueste2' ? 'V' : room === 'island2' ? 'U' : room === 'tropen2' ? 'G' : room === 'alpen2' ? 'F'
     // All letters are taken: the moon and the ship get two.
-    : room === 'mond' ? 'MO' : room === 'schiff' ? 'SH' : 'Y';
+    : room === 'mond' ? 'MO' : room === 'mars' ? 'MA' : room === 'schiff' ? 'SH' : 'Y';
   return letter + (Number(slot) + 1);
 }

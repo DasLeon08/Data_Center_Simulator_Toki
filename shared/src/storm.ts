@@ -54,7 +54,7 @@ export const stormGen = (s: SimState) => stormNow(s) && !!s.storm.cur?.prep.incl
 export const stormWeak = (s: SimState): SiteId[] => SITE_IDS.filter((id) => {
   const p = s.power[id];
   const w = upsLoad(p);
-  if (w <= 0 || id === 'bunker' || id === 'mond' || (id === 'schiff' && atSea(s))) return false;
+  if (w <= 0 || id === 'bunker' || id === 'mond' || id === 'mars' || (id === 'schiff' && atSea(s))) return false;
   const u = UPS_LEVELS[p.ups];
   return w > u.cap || u.wm / w < stormCut(s.storm.lvl);
 });

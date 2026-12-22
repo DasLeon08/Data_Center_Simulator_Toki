@@ -12,7 +12,7 @@ import { lightning } from './storm';
 import { WorldView, type Me } from './world';
 
 /** Sites without a sky above them: under water, inside the mountain, on the moon. */
-const NO_SKY = new Set<SiteId>(['see', 'bunker', 'mond']);
+const NO_SKY = new Set<SiteId>(['see', 'bunker', 'mond', 'mars']);
 
 /** How many pixels of the picture the screen is tall, per zoom setting. */
 const ROWS = { near: 250, normal: 330, far: 440 };

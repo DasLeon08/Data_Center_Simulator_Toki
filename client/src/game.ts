@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
@@ -396,7 +396,8 @@ export class Game {
     ses.send({ c: 'travel', to, fast });
     // To the moon and back one takes the rocket.
     const here = siteAt(this.player.x, this.player.z);
-    if ((to === MOON) !== (here === MOON)) { flight(this.ui.root, to === MOON, ses.state.time); audio.play('launch', 0.8); }
+    if ((to === MARS) !== (here === MARS)) { flight(this.ui.root, to === MARS, ses.state.time, true); audio.play('launch', 0.8); }
+    else if ((to === MOON) !== (here === MOON)) { flight(this.ui.root, to === MOON, ses.state.time); audio.play('launch', 0.8); }
     const a = SITES[to].arrive;
     this.player.x = a.x; this.player.z = a.z;
     this.player.facing = 'right';
@@ -448,6 +449,7 @@ export class Game {
     if (typeof q.ch === 'string') q.ch = t('ch.' + q.ch);
     if (key === 't.teamStart') q.k = t('tm.k.' + q.k);
     if (typeof q.port === 'string') q.port = t('port.' + q.port);
+    if (key.startsWith('t.space')) { q.p = t('sp.n.' + q.p); if (typeof q.t === 'number') q.t = fmtGameDur(q.t); }
     if (key.startsWith('t.ship')) { if (typeof q.svc === 'string') q.svc = t('svc.' + q.svc); if (typeof q.t === 'number') q.t = fmtGameDur(q.t); }
     if (key === 't.ringPaid') q.n = fmtMoney(Number(q.n));
     if (key === 't.moonStep') { q.k = t('mo.step.' + q.k); q.n = fmtMoney(Number(q.n)); }
@@ -541,6 +543,17 @@ export class Game {
         audio.play(ev.stars ? 'good' : 'warn', 0.8);
         break;
       case 'mega': if (ev.stage >= 3) earn(this.ui, 'mega', this.session?.state); break;
+      case 'space': {
+        const st = this.session?.state;
+        // The badges come when the picture is put away: they would cover it.
+        const badges = () => { if (ev.stars > ev.was && !ev.was) earn(this.ui, 'space1', st); if (ev.stars === 3) earn(this.ui, 'space3', st); if (ev.saved) earn(this.ui, 'space-bot', st); };
+        // Whoever is in the middle of something reads it in a message, the others see the place.
+        if (!this.ui.blocking && !this.rack) this.ui.openSpaceEnd(ev, badges);
+        else { badges(); this.ui.toast('★ ' + t('sp.arrived', { p: t('sp.n.' + ev.to) }) + ' ' + '★'.repeat(ev.stars), 'good'); }
+        audio.play('good', 0.8);
+        break;
+      }
+      case 'colony': this.ui.toast('★ ' + t('ms.up', { n: fmtNum(COLONY[ev.lvl].pop), s: COLONY_NEEDS.filter((n) => n.lvl === ev.lvl).map((n) => n.name).join(', ') }) + (ev.prize ? ' ' + t('sp.prize', { n: fmtMoney(ev.prize) }) : ''), 'good'); break;
       case 'takeover': if (!this.ui.blocking) this.ui.openTakeover(ev.name, ev.pay); earn(this.ui, 'takeover', this.session?.state); break;
       case 'today': {
         // Only a solo game reports: in a co-op room the points belong to everybody.

@@ -187,7 +187,7 @@ export class Hud {
     this.decSig = sig;
     this.leftCards.classList.toggle('has-dec', show || storm);
     if (!show || !d) { this.decEl.style.display = 'none'; return; }
-    const p = { c: fmtMoney(d.cost), g: fmtMoney(d.gain ?? 0), n: d.n ?? 0, p: d.part ? this.game.partName(d.part) : '' };
+    const p = { c: fmtMoney(d.cost), g: fmtMoney(d.gain ?? 0), n: d.n ?? 0, p: d.part ? this.game.partName(d.part) : '', o: d.to ? t('sp.n.' + d.to) : '' };
     clear(this.decEl);
     this.decEl.append(
       h('div', { class: 'row spread' }, h('b', null, '? ' + t('dec.head')), h('span', { class: 'small dim' }, fmtDur(d.until - s.time))),
@@ -491,7 +491,7 @@ export class Hud {
       const sv = s.servers[inc.target];
       if (inc.ph === 0) {
         const key = 'al.warn.' + inc.k;
-        list.push({ text: (two && inc.k === 'outage' ? t('site.' + inc.target) + ': ' : '') + t(key, { s: sv?.name ?? '', room: t('room.' + inc.target), c: s.contracts[inc.target]?.cust ?? '', t: left }), lvl: 'warn' });
+        list.push({ text: (two && inc.k === 'outage' ? t('site.' + inc.target) + ': ' : '') + t(inc.k === 'outage' && inc.target === 'mars' ? 'al.warn.dust' : key, { s: sv?.name ?? '', room: t('room.' + inc.target), c: s.contracts[inc.target]?.cust ?? '', t: left }), lvl: 'warn' });
       } else if (inc.k === 'outage') {
         const site = inc.target as SiteId, pw = s.power[site];
         if (!pw) continue;
@@ -549,7 +549,10 @@ export class Hud {
     // Customers on their way out say how long they still wait; the ones closest to leaving go to the top, so they are
     // seen first (on a phone only three lines show).
     const urgent: { text: string; lvl: string; left: number }[] = [];
+    // The colony on Mars waits without complaint: one quiet line for everything it still misses.
+    let colony = 0;
     for (const c of Object.values(s.contracts)) {
+      if (c.colony) { if (!c.server) colony++; continue; }
       const left = lossIn(c);
       const leave = left != null ? ' ' + t('al.leaves', { t: fmtDur(left) }) : '';
       let a: { text: string; lvl: string } | null = null;
@@ -560,6 +563,7 @@ export class Hud {
       if (left != null && left < URGENT_LEAVE) urgent.push({ ...a, lvl: 'bad', left });
       else list.push(a);
     }
+    if (colony) list.push({ text: t(colony === 1 ? 'al.colony1' : 'al.colony', { n: colony }), lvl: 'info' });
     list.unshift(...urgent.sort((x, y) => x.left - y.left).map(({ text, lvl }) => ({ text, lvl })));
     this.showAlerts(list);
   }

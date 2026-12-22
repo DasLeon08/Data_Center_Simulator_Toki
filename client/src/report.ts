@@ -54,6 +54,8 @@ export function marksOf(s: SimState): string[] {
   if (own.some((r) => ROOM[r]?.site !== 'hq')) out.push('site2');
   if (own.includes(SHIP)) out.push('ship');
   if (own.includes('mond')) out.push('moon');
+  if (Object.keys(s.space.out).length) out.push('space');
+  if (own.includes('mars')) out.push('mars');
   if (k === 'career') for (let n = 2; n <= Math.min(17, s.stage); n++) out.push('st:' + n);
   return out;
 }

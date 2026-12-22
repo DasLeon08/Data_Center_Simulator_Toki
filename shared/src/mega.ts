@@ -2,6 +2,7 @@
 // bonus at once, so the money already works while the next stage is saved for. Nothing can go wrong with them.
 import { calmOpen } from './calm';
 import { UPLINK_LEVELS } from './catalog';
+import { EUROPA_RES, MERCURY_W, STAR_PAY, outpost, spaceStars } from './planets';
 import type { SimState } from './types';
 
 export type MegaId = 'cable' | 'fusion' | 'satellite' | 'super' | 'hydrogen' | 'ring' | 'windpark' | 'tower' | 'geothermal' | 'academy' | 'cdn' | 'techpark' | 'solarpark' | 'museum' | 'tidal' | 'observatory' | 'pumped' | 'station' | 'radiolink' | 'arena' | 'techcenter' | 'aipark' | 'substation' | 'datahub' | 'riverwater' | 'expocenter' | 'hospital' | 'biogas' | 'chipfab' | 'batterypark';
@@ -61,10 +62,10 @@ export const uplinkMbps = (s: SimState) => UPLINK_LEVELS[s.infra.uplink].mbps * 
 /** What power costs with the own substation: a few per cent less per stage. */
 export const megaKwh = (s: SimState) => 1 - SUBST_KWH * megaStage(s, 'substation') - RIVER_KWH * megaStage(s, 'riverwater') - BATTPARK_KWH * megaStage(s, 'batterypark');
 /** The power of the fusion share, the hydrogen store and the offshore wind park in watts (green, like the other plants). */
-export const fusionW = (s: SimState) => FUSION_W * megaStage(s, 'fusion') + HYDROGEN_W * megaStage(s, 'hydrogen') + WINDPARK_W * megaStage(s, 'windpark') + GEO_W * megaStage(s, 'geothermal') + SOLARPARK_W * megaStage(s, 'solarpark') + TIDAL_W * megaStage(s, 'tidal') + PUMPED_W * megaStage(s, 'pumped') + BIOGAS_W * megaStage(s, 'biogas');
+export const fusionW = (s: SimState) => FUSION_W * megaStage(s, 'fusion') + HYDROGEN_W * megaStage(s, 'hydrogen') + WINDPARK_W * megaStage(s, 'windpark') + GEO_W * megaStage(s, 'geothermal') + SOLARPARK_W * megaStage(s, 'solarpark') + TIDAL_W * megaStage(s, 'tidal') + PUMPED_W * megaStage(s, 'pumped') + BIOGAS_W * megaStage(s, 'biogas') + MERCURY_W * outpost(s, 'merkur');
 /** How much faster research runs with the supercomputer and the academy. */
-export const megaRes = (s: SimState) => 1 + SUPER_RES * megaStage(s, 'super') + ACADEMY_RES * megaStage(s, 'academy') + OBS_RES * megaStage(s, 'observatory') + TECH_RES * megaStage(s, 'techcenter');
+export const megaRes = (s: SimState) => 1 + SUPER_RES * megaStage(s, 'super') + ACADEMY_RES * megaStage(s, 'academy') + OBS_RES * megaStage(s, 'observatory') + TECH_RES * megaStage(s, 'techcenter') + EUROPA_RES * outpost(s, 'europa');
 /** How much faster the own AI trains: the supercomputer and the AI park. */
 export const megaTrain = (s: SimState) => 1 + SUPER_TRAIN * megaStage(s, 'super') + AIPARK_TRAIN * megaStage(s, 'aipark') + CHIP_TRAIN * megaStage(s, 'chipfab');
 /** Fixed hourly income from the satellite and the radio tower. */
-export const megaPay = (s: SimState) => SAT_PAY * megaStage(s, 'satellite') + TOWER_PAY * megaStage(s, 'tower') + PARK_PAY * megaStage(s, 'techpark') + MUSEUM_PAY * megaStage(s, 'museum') + STATION_PAY * megaStage(s, 'station') + ARENA_PAY * megaStage(s, 'arena') + EXPOCENTER_PAY * megaStage(s, 'expocenter') + HOSPITAL_PAY * megaStage(s, 'hospital');
+export const megaPay = (s: SimState) => SAT_PAY * megaStage(s, 'satellite') + TOWER_PAY * megaStage(s, 'tower') + PARK_PAY * megaStage(s, 'techpark') + MUSEUM_PAY * megaStage(s, 'museum') + STATION_PAY * megaStage(s, 'station') + ARENA_PAY * megaStage(s, 'arena') + EXPOCENTER_PAY * megaStage(s, 'expocenter') + HOSPITAL_PAY * megaStage(s, 'hospital') + STAR_PAY * spaceStars(s);

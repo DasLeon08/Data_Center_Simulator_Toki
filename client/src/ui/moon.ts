@@ -1,6 +1,6 @@
 // The moon base in one window: its picture, the build-up plan, power through the night, the shield, and the rocket with
 // supplies. Everything about the moon is here, so the other pages stay as they are.
-import { BATTERY_LEVELS, C, COOL_LEVELS, ROOM, moonCool, CARGO, CARGO_KINDS, MOON, MOON_STEPS, PARTS, PART_LIST, REACTOR_LEVELS, SHIELD_PRICE, SOLAR_LEVELS, moonCustomers, moonDay, moonLeft, moonOpen, moonProgress, moonServers, moonSun, moonSupply, nightNeed, reactorW, sitePrice, type Cmd, type SimState } from '@dcs/shared';
+import { spaceOpen, BATTERY_LEVELS, C, COOL_LEVELS, ROOM, moonCool, CARGO, CARGO_KINDS, MOON, MOON_STEPS, PARTS, PART_LIST, REACTOR_LEVELS, SHIELD_PRICE, SOLAR_LEVELS, moonCustomers, moonDay, moonLeft, moonOpen, moonProgress, moonServers, moonSun, moonSupply, nightNeed, reactorW, sitePrice, type Cmd, type SimState } from '@dcs/shared';
 import { btn, fmtDur, fmtGameDur, fmtMoney, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
 import { BANNER_H, BANNER_W, moonBanner } from '../pix/moon';
@@ -32,6 +32,7 @@ export function openMoon(ui: UI, back?: () => void) {
       cooling(body, s, send);
       shield(body, s, send);
       cargo(body, s, send);
+      body.appendChild(h('div', { class: 'card', 'data-id': 'moon-space' }, h('div', { class: 'row spread' }, h('h4', null, t('sp.title')), btn(t('acc.open'), () => ui.openSpace(() => openMoon(ui, back)), { cls: 'small' + (spaceOpen(s) ? ' primary' : ''), id: 'moon-to-space' })), h('span', { class: 'small dim' }, t(spaceOpen(s) ? 'sp.fromMoon' : 'sp.need'))));
     },
   });
 
