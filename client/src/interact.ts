@@ -3,7 +3,8 @@
 import { C, DOORS, FIBER_LEVELS, FIX, OFFICE, RACK, fiberSite, siteOwned, ROOM, ROOMS, SITE_IDS, SITES, UPLINK_LEVELS, partOf, rackDef, rackId, slotFree, unitsOf, type SimState, type SiteId } from '@dcs/shared';
 import { blocked, type Collider } from './colliders';
 import type { Rect } from './pix/draw';
-import { BENCH, BENCH_LIFT, ROUTER, TERMINAL, boxRect, fiberRect, shelfRect, coolerRect, dockRect, exitRect, upsRect, upsSpot, crateRect, doorRect, partRect, rackRect, serverRect, slotRect } from './pix/geo';
+import { LOAD_H, LOAD_W } from './pix/team';
+import { wx, wy, BENCH, BENCH_LIFT, ROUTER, TERMINAL, boxRect, fiberRect, shelfRect, coolerRect, dockRect, exitRect, upsRect, upsSpot, crateRect, doorRect, partRect, rackRect, serverRect, slotRect } from './pix/geo';
 
 export type Target =
   | { k: 'item'; id: string }
@@ -28,6 +29,8 @@ export type Target =
   | { k: 'slot'; room: string; slot: number }
   | { k: 'qpu'; id: string }
   | { k: 'coffee' }
+  /** The heavy load of a team job. */
+  | { k: 'load' }
   | { k: 'desk'; i: number };
 
 export interface Hit { t: Target; rect: Rect; dist: number }
@@ -51,6 +54,8 @@ export class Interact {
     this.rev = rev;
     const out: Entry[] = [];
     const add = (t: Target, x: number, z: number, hx: number, hz: number, rect: Rect, more: Partial<Entry> = {}) => out.push({ t, x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, rect, ...more });
+    const j = s.team?.cur;
+    if (j?.on && j.kind === 'heavy') add({ k: 'load' }, j.x!, j.z!, 0.4, 0.25, { x: Math.round(wx(j.x!) - LOAD_W / 2), y: Math.round(wy(j.z!) - LOAD_H + 6), w: LOAD_W, h: LOAD_H + 2 }, { small: true });
     const b = FIX.bench, tm = FIX.terminal, ro = FIX.router;
     add({ k: 'bench' }, b.x, b.z, b.hx, b.hz, BENCH);
     add({ k: 'terminal' }, tm.x, tm.z, 0.4, 0.25, TERMINAL);

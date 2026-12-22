@@ -249,6 +249,14 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       if (hold) dropAction();
       break;
     }
+    case 'load': {
+      const j = s.team.cur, held = j?.hold ?? [], mine = held.includes(game.session!.me);
+      title = t('tm.load');
+      sub = mine ? t(held.length === 2 ? 'tm.carry' : 'tm.wait') : t('tm.loadSub', { n: held.length });
+      if (mine || (!hold && held.length < 2)) actions.push({ slot: 'E', label: t(mine ? 'tm.letGo' : 'tm.grab'), run: () => send({ c: 'team', a: 'hold' }) });
+      else if (hold) dropAction();
+      break;
+    }
     case 'coffee': {
       title = t('o.coffee');
       const left = (s.players[game.session!.me]?.coffee ?? 0) - s.time;

@@ -147,9 +147,8 @@ export class Gfx {
       g.fillRect(0, 0, this.W, this.H);
       g.globalCompositeOperation = 'source-over';
     }
-    // The tutorial's spot lies outside the view: an arrow at the edge shows the way.
-    const gd = this.view.guide;
-    if (gd) {
+    // The tutorial's spot, or a mark of a team job, lies outside the view: an arrow at the edge shows the way.
+    for (const gd of [...(this.view.guide ? [this.view.guide] : []), ...this.view.marks]) {
       const x = gd.x - cx, y = gd.y - cy, m = 14;
       if (x < 0 || x > this.W || y < 0 || y > this.H) {
         const ex = Math.max(m, Math.min(this.W - m, x)), ey = Math.max(m + 30, Math.min(this.H - m, y));

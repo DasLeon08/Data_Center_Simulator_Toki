@@ -28,6 +28,7 @@ export * from './awards';
 export * from './mega';
 export * from './moon';
 export * from './storm';
+export * from './team';
 export * from './rival';
 export * from './showcase';
 export * from './remix';

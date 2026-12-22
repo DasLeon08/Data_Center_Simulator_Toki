@@ -13,7 +13,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'weather', icon: '🌦️' }, { id: 'xmas', icon: '🎄' }, { id: 'scenarios', icon: '🎯' },
   { id: 'hundred', icon: '💯' }, { id: 'gpu-farm', icon: '🖥️' }, { id: 'quantum', icon: '⚛️' }, { id: 'iceland', icon: '🧊' }, { id: 'green100', icon: '🌱' },
   { id: 'rich', icon: '💰' }, { id: 'subs3', icon: '🏢' }, { id: 'reviews100', icon: '📝' }, { id: 'story-all', icon: '📖' }, { id: 'chal10', icon: '🏅' },
-  { id: 'streams', icon: '📺' }, { id: 'campus', icon: '🧠' }, { id: 'underwater', icon: '🌊' }, { id: 'moon', icon: '🌕' }, { id: 'moon-night', icon: '🌑' }, { id: 'moon-full', icon: '🚀' }, { id: 'storm', icon: '⛈️' }, { id: 'storm3', icon: '🗼' }, { id: 'storm-own', icon: '💪' }, { id: 'desert', icon: '🏜️' }, { id: 'daily-all', icon: '✅' },
+  { id: 'streams', icon: '📺' }, { id: 'campus', icon: '🧠' }, { id: 'underwater', icon: '🌊' }, { id: 'moon', icon: '🌕' }, { id: 'moon-night', icon: '🌑' }, { id: 'moon-full', icon: '🚀' }, { id: 'team1', icon: '👯' }, { id: 'team-fast', icon: '💨' }, { id: 'team-all', icon: '🎽' }, { id: 'team-top', icon: '🫂' }, { id: 'storm', icon: '⛈️' }, { id: 'storm3', icon: '🗼' }, { id: 'storm-own', icon: '💪' }, { id: 'desert', icon: '🏜️' }, { id: 'daily-all', icon: '✅' },
   { id: 'robots5', icon: '🤖' }, { id: 'tender', icon: '📜' }, { id: 'sc-first', icon: '🚩' }, { id: 'million-day', icon: '💸' }, { id: 'rep100', icon: '👑' },
   { id: 'harbour', icon: '⚓' }, { id: 'mountain', icon: '🏔️' }, { id: 'all-sites', icon: '🗺️' }, { id: 'rush-big', icon: '🎢' }, { id: 'sc-ten', icon: '🎖️' },
   { id: 'qpu3', icon: '🧪' }, { id: 'team', icon: '👥' }, { id: 'brand', icon: '🎨' }, { id: 'share', icon: '📸' }, { id: 'visitor', icon: '🧳' }, { id: 'remix', icon: '🔁' },

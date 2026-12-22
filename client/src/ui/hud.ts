@@ -1,5 +1,5 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { STORM_LEN, stormResult, stormReward, C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, lossIn, todayScore, TODAY_DAYS, puzzleDefOf, puzzleMarks, puzzleServed, puzzleValue, type SimState, type SiteId } from '@dcs/shared';
+import { HEAVY_START, SYNC_HOLD, SYNC_ROUNDS, relayBest, teamReward, STORM_LEN, stormResult, stormReward, C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, lossIn, todayScore, TODAY_DAYS, puzzleDefOf, puzzleMarks, puzzleServed, puzzleValue, type SimState, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { btn, clear, fmtClock, fmtDur, fmtGameDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import { puzzleTitle, starRow } from '../puzzlebest';
@@ -90,7 +90,10 @@ export class Hud {
   /** The storm warning of the day, until somebody answers it or the night begins. */
   private stormEl = h('div', { class: 'news dec storm', 'data-id': 'storm-card', style: 'display:none' });
   private stormSig = '';
-  private leftCards = h('div', { class: 'left-cards' }, this.decEl, this.stormEl, this.newsEl);
+  /** A team job: offered, or running with what to do next, how far it is and how much time is left. */
+  private teamEl = h('div', { class: 'news dec team', 'data-id': 'team-card', style: 'display:none' });
+  private teamSig = '';
+  private leftCards = h('div', { class: 'left-cards' }, this.decEl, this.stormEl, this.teamEl, this.newsEl);
   private newsFor: unknown = null;
   private known = new Set<string>();
   private newsQueue: string[] = [];
@@ -126,11 +129,40 @@ export class Hud {
     this.stormEl.style.display = '';
     return true;
   }
+  private team(s: SimState): boolean {
+    const ses = this.game.session!, j = s.team?.cur ?? null, show = !!j && !this.rackSig;
+    const name = (id?: string) => s.players[id ?? '']?.name ?? '';
+    let line = '', bar = 0;
+    if (j?.on) {
+      if (j.kind === 'heavy') {
+        const n = j.hold!.length, start = Math.hypot(j.gx! - HEAVY_START.x, j.gz! - HEAVY_START.z), left = Math.hypot(j.gx! - j.x!, j.gz! - j.z!);
+        line = n === 2 ? t('tm.h.carry') : n === 1 ? (j.hold![0] === ses.me ? t('tm.h.waitMe') : t('tm.h.wait', { n: name(j.hold![0]) })) : t('tm.h.start');
+        bar = 1 - Math.min(1, left / Math.max(1, start));
+      } else if (j.kind === 'sync') { line = t('tm.s.do', { r: j.round! + 1, m: SYNC_ROUNDS }); bar = (j.round! + (j.held ?? 0) / SYNC_HOLD) / SYNC_ROUNDS; }
+      else {
+        const v = relayBest(j);
+        line = !v ? t('tm.r.build') : !v.r ? t('tm.r.rack', { n: name(v.b) }) : v.r === v.b ? t('tm.r.same') : !v.c ? t('tm.r.cable', { n: name(v.r) }) : v.c === v.r ? t('tm.r.sameC', { n: name(v.r) }) : t('tm.r.on');
+        bar = !v ? 0 : v.c && v.c !== v.r ? 0.9 : v.r && v.r !== v.b ? 0.6 : 0.3;
+      }
+    }
+    const sig = show && j ? [j.kind, j.on, settings.lang, Math.ceil((j.until - s.time) / (j.on ? 1 : 10)), line, Math.round(bar * 40)].join('|') : '';
+    if (sig === this.teamSig) return show;
+    this.teamSig = sig;
+    if (!show || !j) { this.teamEl.style.display = 'none'; return false; }
+    clear(this.teamEl);
+    this.teamEl.append(h('div', { class: 'row spread' }, h('b', null, icon('team'), ' ' + t('tm.k.' + j.kind)), h('span', { class: 'small dim' }, fmtDur(j.until - s.time))));
+    if (j.on) this.teamEl.append(h('span', { class: 'small', 'data-id': 'team-line' }, line), h('div', { class: 'bar acc', style: 'height:.4rem' }, h('i', { style: `width:${Math.round(bar * 100)}%` })),
+      h('div', { class: 'row right' }, btn(t('tm.stop'), () => ses.send({ c: 'team', a: 'stop' }), { cls: 'small ghost', id: 'team-stop' })));
+    else this.teamEl.append(h('span', { class: 'small' }, t('tm.d.' + j.kind)), h('span', { class: 'small good' }, t('tm.reward', { n: fmtMoney(teamReward(s)) })),
+      h('div', { class: 'row' }, btn(t('stn.yes'), () => ses.send({ c: 'team', a: 'yes' }), { cls: 'small primary', id: 'team-yes' }), btn(t('stn.no'), () => ses.send({ c: 'team', a: 'no' }), { cls: 'small ghost', id: 'team-no' })));
+    this.teamEl.style.display = '';
+    return true;
+  }
   /** A decision: what it is about, what option A costs or brings, and how long it waits. */
   private decision(s: SimState) {
     const ses = this.game.session!, d = s.decision;
     // One card at a time: the storm warning comes first.
-    const storm = this.storm(s), show = !!d && settings.decisions && !this.rackSig && !storm;
+    const storm = [this.storm(s), this.team(s)].some(Boolean), show = !!d && settings.decisions && !this.rackSig && !storm;
     const sig = storm ? 'storm' : show && d ? d.id + settings.lang + Math.ceil((d.until - s.time) / 15) + (d.cost > s.money) : '';
     if (sig === this.decSig) return;
     this.decSig = sig;
@@ -299,6 +331,7 @@ export class Hud {
     let hold = '';
     if (me?.hold) {
       if (me.hold.k === 'server') hold = s.servers[me.hold.id]?.name ?? '';
+      else if (me.hold.k === 'load') hold = t('tm.load');
       else if (me.hold.k === 'cable') hold = t(s.cables[me.hold.id]?.k === 'pwr' ? 'hold.pwr' : 'hold.net');
       else { const it = s.items[me.hold.id]; hold = it?.kind === 'crate' ? t('o.crate') : this.game.partName(it?.part); }
     }

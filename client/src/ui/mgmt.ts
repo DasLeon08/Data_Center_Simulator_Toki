@@ -1,6 +1,6 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
-  siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
@@ -1297,6 +1297,19 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   // ------------------------------------------------------------------ team (co-op)
 
+  /** The team jobs: how well attuned the team is, and one button per kind to start one right away. */
+  function teamJobs(body: HTMLElement, s: SimState) {
+    const ses = game.session!, tm = s.team, lvl = teamLevel(s), next = TEAM_LEVELS[lvl], prev = TEAM_LEVELS[lvl - 1] ?? 0, kinds = teamKinds(s);
+    body.append(h('h3', null, t('tm.title')), h('p', { class: 'dim small' }, t('tm.help')),
+      h('div', { class: 'card', 'data-id': 'team-level' }, h('div', { class: 'row spread' }, h('h4', null, t('tm.level', { n: lvl, m: TEAM_LEVELS.length })), h('span', { class: lvl ? 'good' : 'dim' }, t('tm.pay', { p: Math.round(lvl * TEAM_PAY * 100) }))),
+        next ? [h('div', { class: 'bar acc', style: 'height:.4rem' }, h('i', { style: `width:${Math.round(((tm.n - prev) / (next - prev)) * 100)}%` })), h('span', { class: 'small dim' }, t('tm.toNext', { n: next - tm.n }))] : h('span', { class: 'small good' }, t('tm.top'))));
+    const why = tm.cur ? t('r.team_busy') : !teamOpen(s) ? t('r.team_two') : s.time < tm.asked ? t('tm.rest', { t: fmtDur(tm.asked - s.time) }) : '';
+    if (why) body.appendChild(h('p', { class: 'small warn' }, why));
+    body.appendChild(h('div', { class: 'cards' }, TEAM_KINDS.map((k) => h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('tm.k.' + k)), h('span', { class: 'small dim' }, tm.done[k] ? tm.done[k] + ' ×' : '')),
+      h('span', { class: 'small' }, t('tm.d.' + k)), kinds.includes(k) ? null : h('span', { class: 'small warn' }, t('tm.needRoom')),
+      h('div', { class: 'row right' }, btn(t('tm.go'), () => { ses.send({ c: 'team', a: 'ask', kind: k }); ui.close(); }, { cls: 'small primary', disabled: !!why || !kinds.includes(k), id: 'team-ask-' + k }))))));
+  }
+
   function team(body: HTMLElement, s: SimState) {
     const ses = game.session!;
     const link = location.origin + location.pathname + '?room=' + (ses.code ?? '');
@@ -1316,6 +1329,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         p.role ? h('span', { class: 'tag' + (rolesOn(s) ? ' good' : ''), 'data-id': 'role-of-' + p.id }, t('role.' + p.role)) : null));
     }
     body.appendChild(list);
+    teamJobs(body, s);
     body.appendChild(h('p', { class: 'dim small' }, t(ses.status === 'online' ? 'team.ping' : 'al.reconnect', { n: ses.latency ?? 0 })));
     body.appendChild(h('p', { class: 'dim small' }, t('team.help')));
   }

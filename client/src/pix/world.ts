@@ -5,6 +5,7 @@ import { R, dashRect, line, makeCanvas, tag, type G, type Rect } from './draw';
 import { BENCH, BENCH_LIFT, RACK_H, RACK_W, ROUTER, fiberRect, crateRect, partRect, rackLabel, rackRect, serverRect, slotRect, wx, wy } from './geo';
 import { JACKETS, LED, PAL, PLAYER_COLORS, blinkOn, cableColor, calmNow, idHash } from './pal';
 import type { Prop } from './scene';
+import { loadAt, loadBox, loadTag, teamFloor, teamMarks } from './team';
 import { Life } from './life';
 import { settings } from '../settings';
 import { BOT_H, TECH_H, arrow, carried, crate, handAt, looseServer, part, qpu, rack, robot, technician, type Carry, type Facing, type RackDevice, type RackLook } from './sprites';
@@ -52,6 +53,8 @@ export class WorldView {
   /** The frame around what the player can use right now, and the spot the tutorial points at (pixels of the world). */
   highlight: Rect | null = null;
   guide: { x: number; y: number } | null = null;
+  /** Places a team job sends the player to; the picture shows an arrow to those outside of it. */
+  marks: { x: number; y: number }[] = [];
 
   /** Where a cable leaves a device, as a point of the picture. */
   private outlet(s: SimState, dev: string): [number, number] | null {
@@ -221,6 +224,10 @@ export class WorldView {
       dashRect(g, PAL.line, r, 0, 3);
       R(g, PAL.line, r.x + r.w / 2 - 3, r.y + r.h / 2, 7, 1); R(g, PAL.line, r.x + r.w / 2, r.y + r.h / 2 - 3, 1, 7);
     }
+    // Marks of a team job, and where everybody is as they are seen.
+    const at = (id: string) => (id === meId && me ? { x: me.x, z: me.z } : this.avatars.get(id) ?? null);
+    teamFloor(g, s, now, at);
+    this.marks = teamMarks(s, meId, at);
     // Footprints on the moon: nothing blows them away, only the oldest ones go.
     for (const p of this.prints) { R(g, 'rgba(40,42,48,0.55)', p.x, p.y, 2, 3); R(g, 'rgba(160,162,168,0.45)', p.x, p.y + 3, 2, 1); }
     // Everything that stands up, from the back of the picture to the front.
@@ -272,6 +279,9 @@ export class WorldView {
       else if (p.on) { const av = this.avatars.get(p.id); if (av) person(p.id, av.x, av.z, av.facing, av.step, p.col, p.look); }
     }
     if (settings.life) for (const it of this.life.items(g)) list.push(it);
+    // The heavy load between the two who carry it.
+    const load = loadAt(s, at), held = s.team?.cur?.hold?.length ?? 0;
+    if (load) list.push([wy(load.z) + 5, () => { loadBox(g, wx(load.x), wy(load.z), held); loadTag(g, load, held); }]);
     list.sort((a, b) => a[0] - b[0]);
     for (const [, f] of list) f();
 

@@ -2,10 +2,11 @@
 import { C } from './catalog';
 import { newMoon } from './moon';
 import { newStorm } from './storm';
+import { newTeam } from './team';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS, SITE_IDS } from './world';
 
-export const SAVE_VERSION = 35;
+export const SAVE_VERSION = 36;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -212,6 +213,8 @@ const migrations: Record<number, Migration> = {
     if (save.state && typeof save.state === 'object') save.state.calm ??= false;
   },
   // Version 33 adds seven sites at second places on the earth (a second desert, harbour, city …).
+  // Version 36 adds the team jobs of co-op rooms.
+  35: (save) => { if (save.state && typeof save.state === 'object') save.state.team ??= newTeam(); },
   // Version 35 adds the disaster nights.
   34: (save) => { if (save.state && typeof save.state === 'object') save.state.storm ??= newStorm(); },
   // Version 34 adds the moon base.
@@ -257,7 +260,7 @@ export function migrate(raw: unknown): SaveGame {
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
   if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.company || !s.stories || !s.plant) throw new SaveError('broken');
   if (!s.moon || typeof s.moon !== 'object' || !s.moon.stock || typeof s.moon.stock !== 'object') throw new SaveError('broken');
-  if (!s.storm || typeof s.storm !== 'object') throw new SaveError('broken');
+  if (!s.storm || typeof s.storm !== 'object' || !s.team || typeof s.team !== 'object' || !s.team.done) throw new SaveError('broken');
   if (!s.energy || typeof s.energy !== 'object' || (s.energy.tariff !== 'fix' && s.energy.tariff !== 'dyn')) throw new SaveError('broken');
   if (!s.hist || !Array.isArray(s.hist.h) || !Array.isArray(s.hist.d)) throw new SaveError('broken');
   if (!Array.isArray(s.events) || !s.tenders || typeof s.tenders !== 'object' || !s.security?.access || !SITE_IDS.every((id) => id in s.security.access)) throw new SaveError('broken');
@@ -278,6 +281,8 @@ export function migrate(raw: unknown): SaveGame {
 /** Removes everything that belongs to a session rather than to the game: players and what they carried. */
 export function normalize(s: SimState) {
   s.players = {};
+  // A team job ends with the session: nobody is there any more.
+  if (s.team) s.team.cur = null;
   const floor = { t: 'floor' as const, x: FIX.spawn.x, z: FIX.spawn.z, r: 0 };
   let n = 0;
   const put = () => ({ ...floor, x: FIX.spawn.x + (n % 3) * 0.6 - 0.6, z: FIX.spawn.z + Math.floor(n++ / 3) * 0.6 });

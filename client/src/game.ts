@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { ACHIEVEMENT_INFO, MOON, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
@@ -13,7 +13,7 @@ import { puzzleBest, puzzleKey, puzzleRecord } from './puzzlebest';
 import { openPuzzleCode, puzzleFromCreation } from './ui/workshop';
 import { wearable } from './look';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
-import { fmtMoney } from './dom';
+import { fmtDur, fmtMoney } from './dom';
 import { hasKey, t } from './i18n';
 import { Input, type ActionKey } from './input';
 import { Interact, cableOf, type Hit, type Target } from './interact';
@@ -434,6 +434,7 @@ export class Game {
     if (typeof q.n === 'number' && /^t\.(breach|lost|completed|cancelled|tenderDone|rushEnd|jobDone|jobLate|stolen|chalDone|marketSold|dailyDone|dailyAll|qDone|qLate|storyDone|decInvestWin|decHeatPaid|decInvestLoss|decBetWin|decBetLoss|rival\.bought)$/.test(key)) q.n = fmtMoney(q.n);
     if (typeof q.k === 'string' && key.startsWith('t.rush')) q.k = t('rush.' + q.k);
     if (typeof q.ch === 'string') q.ch = t('ch.' + q.ch);
+    if (key === 't.teamStart') q.k = t('tm.k.' + q.k);
     if (key === 't.moonStep') { q.k = t('mo.step.' + q.k); q.n = fmtMoney(Number(q.n)); }
     if (typeof q.k === 'string' && (key === 't.scDone' || key === 't.scFail')) q.k = t('sc.name.' + q.k);
     if (typeof q.k === 'string' && /^t\.dec(New|Gone|Yes|No)$/.test(key)) q.k = t('dec.t.' + q.k);
@@ -504,6 +505,18 @@ export class Game {
         showAward(this.ui, ev);
         if (ev.k === 'year') earn(this.ui, 'dc-year', this.session?.state); else if (ev.medal === 3) earn(this.ui, 'gold', this.session?.state);
         break;
+      case 'team': {
+        const k = t('tm.k.' + ev.kind);
+        if (!ev.ok) { this.ui.toast(t('tm.fail', { k }), 'warn'); break; }
+        this.ui.toast('★ ' + t(ev.fast ? 'tm.doneFast' : 'tm.done', { k, n: fmtMoney(ev.reward), t: fmtDur(ev.time) }), 'good');
+        if (ev.up) this.ui.toast(t('tm.levelUp', { n: ev.level, p: Math.round(ev.level * TEAM_PAY * 100) }), 'good');
+        const st = this.session?.state;
+        earn(this.ui, 'team1', st);
+        if (ev.fast) earn(this.ui, 'team-fast', st);
+        if (st && Object.values(st.team.done).every((n) => n > 0)) earn(this.ui, 'team-all', st);
+        if (ev.level >= TEAM_LEVELS.length) earn(this.ui, 'team-top', st);
+        break;
+      }
       case 'storm':
         if (ev.stars >= 1) earn(this.ui, 'storm', this.session?.state);
         if (ev.stars === 3) earn(this.ui, 'storm3', this.session?.state);
@@ -566,7 +579,9 @@ export class Game {
       const coffee = (s.players[ses.me]?.coffee ?? 0) > s.time ? C.COFFEE_SPEED : 1;
       // Logistics in co-op walks a little faster.
       const role = roleOf(s, ses.me) === 'logi' ? ROLE_WALK : 1;
-      this.player.update(dt, this.input, this.colliders, coffee * role);
+      // One end of the heavy load in the hands: slowly together, hardly at all alone.
+      const load = s.players[ses.me]?.hold?.k === 'load' ? ((s.team.cur?.hold?.length ?? 0) >= 2 ? HEAVY_WALK : HEAVY_ALONE) : 1;
+      this.player.update(dt, this.input, this.colliders, coffee * role * load);
       // Solo: time stands still while the pause menu or the settings are open.
       const paused = ses.status === 'local' && PAUSING.has(this.ui.open ?? '');
       if (!paused) ses.update(dt);

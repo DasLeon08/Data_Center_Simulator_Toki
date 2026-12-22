@@ -19,11 +19,12 @@ import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from '.
 import { ACHIEVEMENTS, CLEAN_WINDOW, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LEVELS, SHIELD_PRICE, isMoonSvc, moonBatteryW, moonCool, moonCustomers, moonDay, moonLacks, moonLeft, moonLink, moonProgress, moonServers, moonSun, moonSupply, newMoon, nightNeed, reactorW, sitePrice } from './moon';
+import { HEAVY_APART, HEAVY_GOAL, HEAVY_REACH, HEAVY_START, SYNC_HOLD, SYNC_NEAR, SYNC_ROUNDS, TEAM_ALONE, TEAM_FAST, TEAM_FIRST, TEAM_GAP, TEAM_REP, TEAM_REST, JOB_TIME, TEAM_WAIT, heavyGoal, newTeam, relayOk, syncSpots, teamKinds, teamLevel, teamOnline, teamOpen, teamPay, teamReward } from './team';
 import { STORM_CUST, STORM_CUT_GEN, STORM_DDOS, STORM_FIRST, STORM_GAP, STORM_LEN, STORM_LEVELS, STORM_NOON, STORM_PREPS, STORM_REP, STORM_SLA, STORM_START, STORM_WAVES, newNight, newStorm, stormCut, stormGen, stormUnits, stormVictims, stormNow, stormOpen, stormPrice, stormResult, stormReward, stormShare, stormStars } from './storm';
 import { SITE_CLIMATE, plantPower, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor } from './energy';
 import { SLA_MULT, makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
-import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, StormNight, ToastLevel } from './types';
+import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, StormNight, TeamJob, TeamKind, ToastLevel } from './types';
 import { FIX, FIX2, OFFICE, RACK, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, WORLD_X, WORLD_Z, fiberDev, fiberSite, perSite, siteArg, siteOwned, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteKind, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -106,6 +107,7 @@ export function newGame(o: NewGameOpts): SimState {
     mega: {},
     moon: newMoon(),
     storm: newStorm(),
+    team: newTeam(),
     rival: null,
     subs: [],
     reviews: [],
@@ -436,6 +438,7 @@ export class Sim {
     if (h.k === 'server' && this.s.servers[h.id]) this.s.servers[h.id].loc = loc;
     if (h.k === 'item' && this.s.items[h.id]) this.s.items[h.id].loc = loc;
     if (h.k === 'cable' && this.s.cables[h.id]) delete this.s.cables[h.id];
+    if (h.k === 'load') this.letGo(p.id);
     p.hold = null;
   }
 
@@ -510,6 +513,7 @@ export class Sim {
         const h = pl.hold;
         if (!h) return;
         if (h.k === 'cable') { const c = s.cables[h.id]; if (c) this.dropCable(c); pl.hold = null; return; }
+        if (h.k === 'load') { this.letGo(pl.id); return; }
         if (!num(cmd.x) || !num(cmd.z)) return 'bad_spot';
         const room = roomAt(cmd.x, cmd.z);
         if (!room || !s.rooms[room.id].owned || Math.hypot(cmd.x - pl.x, cmd.z - pl.z) > 4) return 'bad_spot';
@@ -570,6 +574,7 @@ export class Sim {
         else if (p.kind === 'nic') sv.nic = p.id;
         else if (p.kind === 'gpu') { sv.gpus.push(p.id); sv.gpuH.push(0); }
         sv.post = []; sv.warn = [];
+        this.relay('b', sv.id, pl.id);
         this.sfx('click', FIX.bench);
         return;
       }
@@ -686,6 +691,35 @@ export class Sim {
         s.staff[role.id] = !!cmd.on;
         if (cmd.on) { this.toast('t.hired', 'good', { r: role.id }); this.sfx('good'); }
         return;
+      }
+      case 'team': {
+        const tm = s.team, j = tm.cur;
+        if (cmd.a === 'ask') {
+          // Whoever does not want to wait for the next offer asks for one.
+          if (j) return 'team_busy';
+          if (!teamOpen(s)) return 'team_two';
+          if (s.time < tm.asked) return 'team_rest';
+          const kinds = teamKinds(s), kind = cmd.kind && kinds.includes(cmd.kind) ? cmd.kind : null;
+          if (cmd.kind && !kind) return 'bad_choice';
+          this.teamOffer(kind ?? kinds[Math.floor(rnd(s) * kinds.length)]);
+          this.teamStart();
+          return;
+        }
+        if (!j) return 'gone';
+        if (cmd.a === 'yes') { if (!j.on) this.teamStart(); return; }
+        if (cmd.a === 'no') { if (j.on) return 'gone'; tm.cur = null; tm.next = s.time + TEAM_GAP; return; }
+        if (cmd.a === 'stop') { if (j.on) this.teamEnd(false); return; }
+        if (cmd.a === 'hold') {
+          if (!j.on || j.kind !== 'heavy') return 'gone';
+          if (j.hold!.includes(pl.id)) { this.letGo(pl.id); return; }
+          if (pl.hold) return 'hands_full';
+          if (j.hold!.length >= 2) return 'taken';
+          if (Math.hypot(pl.x - j.x!, pl.z - j.z!) > HEAVY_REACH) return 'too_far';
+          j.hold!.push(pl.id); pl.hold = { k: 'load', id: 'load' };
+          this.sfx('grab', { x: j.x!, y: 0, z: j.z! });
+          return;
+        }
+        return 'bad_choice';
       }
       case 'storm': {
         const st = s.storm, c = st.cur;
@@ -991,6 +1025,7 @@ export class Sim {
           sv.loc = { t: 'rack', rack: rack.id, u };
           sv.at ??= s.time;
           pl.hold = null;
+          this.relay('r', sv.id, pl.id);
         } else if (h.k === 'item' && partOf(s.items[h.id]?.part, 'switch')) {
           const u = this.fitUnit(rack.id, Math.floor(cmd.u), 1);
           if (u < 0) return 'no_space';
@@ -1041,6 +1076,7 @@ export class Sim {
         const p = this.freePort(b, c.k);
         if (p < 0) return 'no_free_port';
         c.b = { d: b, p }; c.hold = null; pl.hold = null;
+        if (c.k === 'pwr') this.relay('c', s.servers[a] ? a : b, pl.id);
         this.sfx('plug', pos);
         return;
       }
@@ -1549,6 +1585,7 @@ export class Sim {
         sv.psu = plan.psu; sv.nic = plan.nic; sv.gpus = [...plan.gpus]; sv.gpuH = plan.gpus.map(() => 0 as const);
         if (plan.raid) sv.auto = { raid: plan.raid, os: plan.os, svc: plan.svc };
         s.servers[id] = sv;
+        this.relay('b', id, pl.id);
         this.sfx('click', FIX.bench);
         this.toast('t.planBuilt', 'good', { n: plan.name, s: sv.name }, pl.id);
         return;
@@ -1686,6 +1723,7 @@ export class Sim {
     this.stepOffers();
     this.stepEvents();
     this.stepStorm();
+    this.stepTeam(dt);
     this.stepStories();
     this.stepAutoAssign();
     this.stepRestock();
@@ -2012,8 +2050,8 @@ export class Sim {
     const s = this.s;
     let rate = 0;
     const decay = Math.exp(-dt / C.SLA_WINDOW);
-    // In a disaster night the customers are patient.
-    const storming = stormNow(s);
+    // In a disaster night the customers are patient; a team that works well together earns a little more.
+    const storming = stormNow(s), attuned = teamPay(s);
     // Quality per contract and server; a server shows the worst of its contracts.
     const quality = new Map<string, number>();
     for (const sv of Object.values(s.servers)) {
@@ -2050,7 +2088,7 @@ export class Sim {
       if (q > 0) {
         // A green customer pays the extra only while the data center runs on green power.
         const eco = c.eco && (s.energy.greenShare ?? 0) < C.ECO_SHARE ? 1 / C.ECO_PAY : 1;
-        const base = c.pay * eco * this.sitePay(c) * (q >= 0.9 ? 1 : q) * (c.breach ? 0.5 : 1);
+        const base = c.pay * eco * attuned * this.sitePay(c) * (q >= 0.9 ? 1 : q) * (c.breach ? 0.5 : 1);
         const hourly = base * (rush && q >= 0.9 ? rush.bonus : 1);
         const inc = (hourly * dt) / 60;
         s.money += inc; s.ledger.inc += inc; s.stats.earned += inc; c.earned = r2(c.earned + inc);
@@ -3108,6 +3146,98 @@ export class Sim {
         this.toast('t.tenderLate', 'warn', { c: tn.cust });
       }
     }
+  }
+
+  // ---------------------------------------------------------------- team jobs
+
+  private teamOffer(kind: TeamKind) {
+    const s = this.s, n = Math.min(4, teamOnline(s).length);
+    const j: TeamJob = { kind, on: false, at: s.time, until: s.time + TEAM_WAIT, n, alone: 0 };
+    if (kind === 'heavy') { const g = heavyGoal(s)!; Object.assign(j, { x: HEAVY_START.x, z: HEAVY_START.z, gx: g.x, gz: g.z, hold: [] }); }
+    else if (kind === 'sync') Object.assign(j, { spots: [], round: 0, held: 0 });
+    else j.by = {};
+    s.team.cur = j;
+  }
+  private teamStart() {
+    const s = this.s, j = s.team.cur!;
+    j.on = true; j.at = s.time; j.until = s.time + JOB_TIME[j.kind]; j.n = Math.min(4, teamOnline(s).length);
+    if (j.kind === 'sync') j.spots = syncSpots(s, j.n, () => rnd(s));
+    this.toast('t.teamStart', 'info', { k: j.kind });
+    this.sfx('good');
+  }
+  /** Lets go of the heavy load; it stays where it is. */
+  private letGo(pid: string) {
+    const j = this.s.team.cur, p = this.s.players[pid];
+    if (j?.hold) j.hold = j.hold.filter((x) => x !== pid);
+    if (p?.hold?.k === 'load') p.hold = null;
+    if (j?.hold) this.sfx('drop', { x: j.x!, y: 0, z: j.z! });
+  }
+  private teamEnd(ok: boolean, silent = false) {
+    const s = this.s, tm = s.team, j = tm.cur!;
+    for (const p of Object.values(s.players)) if (p.hold?.k === 'load') p.hold = null;
+    tm.cur = null;
+    tm.next = s.time + TEAM_GAP; tm.asked = s.time + TEAM_REST;
+    if (silent) { this.toast('t.teamGone', 'info'); return; }
+    const time = s.time - j.at, fast = ok && time <= JOB_TIME[j.kind] * TEAM_FAST, before = teamLevel(s), reward = ok ? teamReward(s, fast) : 0;
+    if (ok) { tm.n++; tm.done[j.kind]++; s.money += reward; s.rep = Math.min(100, s.rep + TEAM_REP); }
+    this.emit({ e: 'team', kind: j.kind, ok, reward, fast, time: Math.round(time), level: teamLevel(s), up: teamLevel(s) > before });
+    this.sfx(ok ? 'good' : 'warn');
+    if (ok) this.emit({ e: 'save' });
+  }
+
+  /** The offer, the clock, and what each kind needs to be done. */
+  private stepTeam(dt: number) {
+    const s = this.s, tm = s.team, j = tm.cur;
+    if (!j) {
+      if (this.tick % 4 !== 0 || !teamOpen(s)) return;
+      if (!tm.next) { tm.next = s.time + TEAM_FIRST; return; }
+      if (s.time < tm.next) return;
+      const kinds = teamKinds(s);
+      // The kinds take turns: the one done least often comes first, chance decides between equals.
+      const least = Math.min(...kinds.map((k) => tm.done[k])), pool = kinds.filter((k) => tm.done[k] === least);
+      this.teamOffer(pool[Math.floor(rnd(s) * pool.length)]);
+      this.sfx('offer');
+      return;
+    }
+    const on = teamOnline(s);
+    if (!j.on) { if (s.time >= j.until || on.length < 2) { tm.cur = null; tm.next = s.time + TEAM_GAP; } return; }
+    // A lost connection: wait a while for the other one, then end it without blame.
+    if (on.length < 2) { j.alone = r2(j.alone + dt); j.until += dt; if (j.alone >= TEAM_ALONE) this.teamEnd(false, true); return; }
+    j.alone = 0;
+    if (s.time >= j.until) { this.teamEnd(false); return; }
+    if (j.kind === 'heavy') {
+      const who = j.hold!.map((id) => s.players[id]).filter((p) => p?.on && p.hold?.k === 'load');
+      if (who.length < j.hold!.length) j.hold = who.map((p) => p.id);
+      if (who.length === 2) {
+        const [a, b] = who;
+        if (Math.hypot(a.x - b.x, a.z - b.z) > HEAVY_APART) { this.toast('t.teamSlip', 'warn'); this.letGo(a.id); this.letGo(b.id); return; }
+        j.x = r2((a.x + b.x) / 2); j.z = r2((a.z + b.z) / 2);
+        if (Math.hypot(j.x - j.gx!, j.z - j.gz!) <= HEAVY_GOAL) this.teamEnd(true);
+      } else if (who.length === 1 && Math.hypot(who[0].x - j.x!, who[0].z - j.z!) > HEAVY_REACH + 0.4) this.letGo(who[0].id);
+    } else if (j.kind === 'sync') {
+      // Somebody left for good: the rest go on with fewer spots.
+      if (on.length < j.spots!.length) j.spots = j.spots!.slice(0, on.length);
+      const free = [...on], all = j.spots!.every((sp) => { const i = free.findIndex((p) => Math.hypot(p.x - sp.x, p.z - sp.z) <= SYNC_NEAR); if (i < 0) return false; free.splice(i, 1); return true; });
+      j.held = all ? r2(j.held! + dt) : 0;
+      if (j.held < SYNC_HOLD) return;
+      j.round!++; j.held = 0;
+      if (j.round! >= SYNC_ROUNDS) { this.teamEnd(true); return; }
+      j.spots = syncSpots(s, Math.min(4, on.length), () => rnd(s), j.spots);
+      this.sfx('beep');
+    } else {
+      for (const [id, v] of Object.entries(j.by!)) {
+        if (!s.servers[id]) { delete j.by![id]; continue; }
+        if (relayOk(v) && s.servers[id].pw === 'on') { this.teamEnd(true); return; }
+      }
+    }
+  }
+  /** The relay watches who does what with a server that was started since the job began. */
+  private relay(step: 'b' | 'r' | 'c', server: string, pid: string) {
+    const j = this.s.team.cur;
+    if (!j?.on || j.kind !== 'relay') return;
+    if (step === 'b') { (j.by![server] ??= {}).b = pid; return; }
+    const v = j.by![server];
+    if (v) v[step] = pid;
   }
 
   // ---------------------------------------------------------------- the disaster night

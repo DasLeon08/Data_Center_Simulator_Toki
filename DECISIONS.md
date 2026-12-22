@@ -4,7 +4,7 @@ Alles, was der Auftrag offen liess, steht hier mit einem Satz Begründung, nach 
 steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas geändert, steht der heutige Stand
 dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
-1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop
+1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
@@ -98,6 +98,28 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 - **Nur im Koop:** Rollen zählen, solange mindestens zwei Personen online sind. So bleibt ein Solospiel ausgeglichen, und ein Koop-Spielstand, den man später allein weiterspielt, bekommt keine Gratis-Vorteile. Der Reiter sagt, ob die Rollen gerade wirken.
 - **Standard: keine Rolle.** Niemand muss etwas wählen. Es gibt keine Meldung, die dazu drängt.
 - **Geprüft** mit `shared/test/roles.test.ts` (jede Wirkung, nur mit zwei Personen, Forschung nur einmal) und im Browser auf einem echten Server: Rolle wählen, die andere Person sieht sie, die Bestellung der Logistik-Person kommt früher (29 statt 39 Sekunden), am Handy passt die Auswahl.
+
+### Team-Aufträge im Koop (12.3)
+
+- **Warum:** Im Koop teilten sich bis zu vier Leute eine Kasse, arbeiteten aber nebeneinander her. Team-Aufträge sind die
+  ersten Aufgaben, die alleine gar nicht gehen.
+- **Drei Arten, jede verlangt etwas anderes.** «Schwertransport»: zu zweit einen Block durch die Türen in den hintersten
+  Raum tragen, er rutscht bei mehr als 2,9 m Abstand. «Alle zugleich»: vier Runden lang drei Sekunden gleichzeitig auf den
+  leuchtenden Feldern stehen, ein Feld pro Person. «Server-Staffel»: ein Server geht von Hand zu Hand (bauen, einbauen,
+  Strom stecken, nie zweimal hintereinander dieselbe Person).
+- **Nur Bewegung und bekannte Handgriffe.** Es braucht keinen Chat und keine neuen Tasten und geht am Handy gleich gut:
+  Gehen und die Aktionstaste reichen.
+- **Freiwillig und ohne Strafe.** Etwa alle acht Minuten kommt ein Angebot, höchstens eins gleichzeitig. Ablehnen,
+  Aufgeben und Scheitern kosten nichts. Wer mehr will, startet im Tablet unter «Firma → Mitspieler» selbst einen, mit
+  drei Minuten Pause dazwischen, damit es keine Geldmaschine wird.
+- **Verbindungsabbruch ist kein Scheitern.** Ist nur noch eine Person da, steht die Uhr still; nach 40 Sekunden endet der
+  Auftrag ohne Wertung.
+- **Belohnung für beide Seiten:** eine Stunde Einnahmen (in weniger als der halben Zeit das Anderthalbfache), etwas Ruf und
+  eine Teamstufe. Jede der fünf Stufen bringt 2 % mehr von allen Kunden, aber nur, solange zwei oder mehr spielen: Allein
+  gespielte Stände werden dadurch weder besser noch schlechter.
+- **Die Kiste gleitet mit den Figuren.** Der Server rechnet ihre Lage viermal pro Sekunde, gezeichnet wird sie in der Mitte
+  der beiden Figuren, wie man sie gerade sieht; so ruckelt nichts.
+- **Nicht in Tutorial, Szenarien, Rätseln und Sandbox.** Dort würde die Prämie das Ergebnis verfälschen.
 
 ## 2. Bedienung und Aussehen
 

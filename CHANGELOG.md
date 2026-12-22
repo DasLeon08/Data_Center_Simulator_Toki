@@ -3,11 +3,15 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 35, Koop-Protokoll 79. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 36, Koop-Protokoll 80. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 12
 
+- **12.3:** Team-Aufträge im Koop: Aufgaben, die nur zusammen gehen – einen schweren Block zu zweit durch die
+  Türen tragen, gleichzeitig auf leuchtenden Feldern stehen, einen Server von Hand zu Hand weitergeben; mit
+  Prämie, fünf Teamstufen (bis 10 % mehr Einnahmen im Koop) und vier neuen Abzeichen. Spielstand-Format 36,
+  Koop-Protokoll 80.
 - **12.2:** Aufgeräumtes Tablet: höchstens zehn Knöpfe mit Namen und Zifferntasten statt bis zu 18, Verwandtes
   als Unterseiten; Räume, Energie, Roboter und Dekoration zeigen einen Standort nach dem anderen, neue
   Standorte liegen hinter einem Knopf; ab zehn Kunden eine Tabelle; weniger Meldungen für Dinge, die von

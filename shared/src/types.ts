@@ -314,6 +314,25 @@ export interface Incident {
   hurt: boolean;
 }
 
+export type TeamKind = 'heavy' | 'sync' | 'relay';
+/** A team job: offered until `until`, and once taken (`on`) running until then. `n`: how many people it is for. */
+export interface TeamJob {
+  kind: TeamKind;
+  on: boolean;
+  at: number;
+  until: number;
+  n: number;
+  /** Seconds in which fewer than two people were there. */
+  alone: number;
+  /** heavy: where the load lies, where it has to go, and who holds it. */
+  x?: number; z?: number; gx?: number; gz?: number; hold?: string[];
+  /** sync: the spots of this round, the round (from 0), and how long all of them have been covered. */
+  spots?: { x: number; z: number }[]; round?: number; held?: number;
+  /** relay: who built, racked and cabled each server that was started since. */
+  by?: Record<string, { b?: string; r?: string; c?: string }>;
+}
+/** `n`: finished jobs; `next`: when the next offer comes; `asked`: when somebody may ask for one again. */
+export interface TeamState { n: number; next: number; asked: number; cur: TeamJob | null; done: Record<TeamKind, number> }
 export type StormPrep = 'gen' | 'filter' | 'crew';
 /** One disaster night: when it starts, whether the player takes it on, what is hired, the wave that comes next, the
  *  customers of the evening (id and end of the contract), and the share online summed per wave. */
@@ -369,7 +388,8 @@ export interface Player {
   yaw: number;
   pitch: number;
   on: boolean;
-  hold: { k: 'server' | 'item' | 'cable'; id: string } | null;
+  /** `load`: one end of the heavy load of a team job. */
+  hold: { k: 'server' | 'item' | 'cable' | 'load'; id: string } | null;
   /** Game time until which a coffee makes this player walk faster. */
   coffee?: number;
   /** The role this person took in co-op (counts with two or more online). */
@@ -726,6 +746,8 @@ export interface SimState {
   moon: MoonState;
   /** The disaster nights (see storm.ts). */
   storm: StormState;
+  /** The team jobs of co-op rooms (see team.ts). */
+  team: TeamState;
   /** Automatic restocking: keep at least `min` of each spare part in store; deliveries go straight into the store. */
   restock: { on: boolean; min: Record<string, number> };
   /** The open decision card, when the next one comes, and the effects decisions left for a while. */
@@ -799,6 +821,7 @@ export type Cmd =
   | { c: 'moonShip'; parts: Record<string, number>; express?: boolean }
   | { c: 'restock'; on?: boolean; part?: string; min?: number }
   | { c: 'decide'; id: string; opt: number }
+  | { c: 'team'; a: 'yes' | 'no' | 'ask' | 'hold' | 'stop'; kind?: TeamKind }
   | { c: 'storm'; a: 'yes' | 'no' | 'ask'; on?: boolean }
   | { c: 'storm'; a: 'prep'; what: StormPrep }
   | { c: 'mega'; id: string }
@@ -872,6 +895,7 @@ export type SimEvent =
   | { e: 'puzzle'; id: string; stars: number; val: number }
   | { e: 'mega'; id: string; stage: number }
   | { e: 'takeover'; name: string; pay: number }
+  | { e: 'team'; kind: TeamKind; ok: boolean; reward: number; fast: boolean; time: number; level: number; up: boolean }
   | { e: 'storm'; stars: number; share: number; reward: number; waves: (number | null)[]; prep: number; lvl: number }
   | { e: 'award'; k: 'season' | 'year'; medal: number; score: number; prize: number; parts?: { up: number; pue: number; green: number; tidy: number } }
   | { e: 'save' };
