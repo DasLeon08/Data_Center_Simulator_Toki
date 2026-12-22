@@ -5,6 +5,7 @@
 import { calmOpen } from './calm';
 import { C, UPS_LEVELS } from './catalog';
 import { atSea } from './ship';
+import { watchStorm } from './watch';
 import type { SimState, SiteId, StormNight, StormPrep, StormState } from './types';
 import { SITE_IDS } from './world';
 
@@ -40,7 +41,7 @@ export const newNight = (at: number): StormNight => ({ at, yes: false, prep: [],
 export const stormOpen = (s: SimState) => !s.sandbox && !s.scenario && s.diff > 0 && s.mode !== 'tutorial' && !(s.puzzle && !s.puzzle.done)
   && (s.mode === 'career' ? s.stage >= STORM_STAGE : calmOpen(s, 'late'));
 /** The storm is raging right now. */
-export const stormNow = (s: SimState) => { const c = s.storm?.cur; return !!c?.yes && s.time >= c.at && s.time < c.at + STORM_LEN; };
+export const stormNow = (s: SimState) => { if (watchStorm(s)) return true; const c = s.storm?.cur; return !!c?.yes && s.time >= c.at && s.time < c.at + STORM_LEN; };
 /** What one measure costs: less than an hour of income. */
 export const stormPrice = (s: SimState) => Math.max(1500, Math.round((s.rate * 0.75) / 100) * 100);
 export const stormReward = (rate: number, stars: number, lvl = 1) => (stars ? Math.round((Math.max(STORM_MIN[stars], rate * STORM_HOURS[stars]) * (1 + STORM_LVL_PAY * (lvl - 1))) / 100) * 100 : 0);

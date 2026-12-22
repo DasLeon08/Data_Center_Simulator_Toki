@@ -5,7 +5,7 @@ gemeinsam ein Rechenzentrum. Server werden aus Einzelteilen zusammengebaut, ins 
 verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop rechnet ein kleiner Node-Server.
 
 - **Spielen:** https://data-center-simualtor.playtoki.app
-- **Spielarten:** Tutorial, Karriere (16 Stufen), Endlos (mit ruhigem Start), Sandkasten, 52 Szenarien mit Ziel und Frist, 8 Bau-Rätsel mit Sternen, Tages-Rätsel, Zufallsrätsel und eine Werkstatt für eigene Rätsel (teilbar als Code oder auf Toki), Tages-Challenge (jeden Tag dieselbe Aufgabe für alle)
+- **Spielarten:** Tutorial, Karriere (16 Stufen), Endlos (mit ruhigem Start), Sandkasten, 52 Szenarien mit Ziel und Frist, 8 Bau-Rätsel mit Sternen, Tages-Rätsel, Zufallsrätsel und eine Werkstatt für eigene Rätsel (teilbar als Code oder auf Toki), Tages-Challenge (jeden Tag dieselbe Aufgabe für alle) und Sturmwache (10 bis 20 Minuten, Sturm auf Sturm)
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
 - **Geräte:** PC (Tastatur und Maus) und Handy im Querformat (Joystick, Antippen, grosse Knöpfe)
 - **Versionen:** [CHANGELOG.md](CHANGELOG.md) · **Entscheide,** die der Auftrag offen liess: [DECISIONS.md](DECISIONS.md)
@@ -21,7 +21,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit Team, 30 Megaprojekte, Mondbasis, Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 96 Entscheidungskarten |
-| Belohnungen | 30 Toki-Erfolge, 150 Herausforderungen, 163 Abzeichen, fünf Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Belohnungen | 30 Toki-Erfolge, 150 Herausforderungen, 167 Abzeichen, sechs Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Koop | 1 bis 4 Spieler in einem Raum mit Code, vier Rollen, Team-Aufträge, die nur zusammen gehen |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 
@@ -228,6 +228,7 @@ Das Spiel meldet Punkte über `window.toki.score` an Toki (`client/src/scores.ts
 | Endlos: bester Tagesgewinn | dasselbe, in Endlos-Spielen | am Ende jedes Spieltags |
 | Schnellste Karriere | Spieltage bis alle 16 Stufen geschafft sind, weniger ist besser | beim Abschluss der letzten Stufe |
 | Tages-Challenge (mit «Heute») | Einnahmen minus Vertragsstrafen in einem Spieltag, alle mit derselben Aufgabe | am Ende der Challenge, nur am selben UTC-Tag und nur solo |
+| Sturmwache | Punkte einer Runde: jeder Kunde, der im Sturm online bleibt | am Ende der Runde, nur solo |
 
 Toki behält je Person das beste Ergebnis. Der Finanz-Tab im Tablet zeigt den Betriebsgewinn und die eigenen
 Rekorde. Im Tutorial und ausserhalb von Toki wird nichts gemeldet.

@@ -19,6 +19,7 @@ import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from '.
 import { ACHIEVEMENTS, CLEAN_WINDOW, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LEVELS, SHIELD_PRICE, isMoonSvc, moonBatteryW, moonCool, moonCustomers, moonDay, moonLacks, moonLeft, moonLink, moonProgress, moonServers, moonSun, moonSupply, newMoon, nightNeed, reactorW, sitePrice } from './moon';
+import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { PILOT_STAY, PORT, SHIP, atSea, bestPort, newShip, portFee, sailTime, seaLink, shipPay, wishOf } from './ship';
 import { HEAVY_APART, HEAVY_GOAL, HEAVY_REACH, HEAVY_START, SYNC_HOLD, SYNC_NEAR, SYNC_ROUNDS, TEAM_ALONE, TEAM_FAST, TEAM_FIRST, TEAM_GAP, TEAM_REP, TEAM_REST, JOB_TIME, TEAM_WAIT, heavyGoal, newTeam, relayOk, syncSpots, teamKinds, teamLevel, teamOnline, teamOpen, teamPay, teamReward } from './team';
 import { STORM_CUST, STORM_CUT_GEN, STORM_DDOS, STORM_FIRST, STORM_GAP, STORM_LEN, STORM_LEVELS, STORM_NOON, STORM_PREPS, STORM_REP, STORM_SLA, STORM_START, STORM_WAVES, newNight, newStorm, stormCut, stormGen, stormUnits, stormVictims, stormNow, stormOpen, stormPrice, stormResult, stormReward, stormShare, stormStars } from './storm';
@@ -110,6 +111,7 @@ export function newGame(o: NewGameOpts): SimState {
     storm: newStorm(),
     team: newTeam(),
     ship: newShip(),
+    watch: null,
     rival: null,
     subs: [],
     reviews: [],
@@ -138,6 +140,7 @@ export function newGame(o: NewGameOpts): SimState {
   }
   if (o.mode === 'endless' && (o.scenario || o.sandbox)) applyStart(s, o.scenario, o.sandbox);
   else if (o.mode === 'endless' && o.today) applyToday(s, o.today);
+  else if (o.mode === 'endless' && o.watch) applyWatch(s, (id, cs, rack, u) => newServer(id, cs, { t: 'rack', rack, u }));
   else if (o.mode === 'endless' && (o.puzzleDef || o.puzzle)) applyPuzzle(s, o.puzzleDef ?? o.puzzle!);
   // A normal endless game starts calm unless the player asked for everything at once.
   else if (o.mode === 'endless' && o.calm !== false) { s.calm = true; s.calmLvl = 0; }
@@ -159,7 +162,7 @@ export const LOSS_RUN = 60;
 /** Sentences per number of stars, and how many reviews the state keeps. */
 export const REVIEW_LINES = 12, REVIEWS_KEPT = 20;
 export const availability = (c: Contract) => 1 - c.D / C.SLA_WINDOW;
-export const upsRuntime = (s: SimState, site: SiteId = 'hq') => { const p = s.power[site]; return p.itLoad > 0 ? p.upsWm / p.itLoad : Infinity; };
+export const upsRuntime = (s: SimState, site: SiteId = 'hq') => { const p = s.power[site]; return p.itLoad > 0 ? p.upsWm / p.itLoad : p.upsWm > 0 ? Infinity : 0; };
 /** Total electrical load of all sites. */
 /** Bandwidth of the fiber to the second site right now: a cut halves it with a second route, else cuts it off. */
 export function fiberMbps(s: SimState): number {
@@ -209,7 +212,8 @@ export class Sim {
   }
   private ach(id: (typeof ACHIEVEMENTS)[number]) {
     // The sandbox starts with everything: achievements would be a gift there.
-    if (this.s.sandbox || this.s.ach.includes(id)) return;
+    // So does the storm watch, with twelve customers from the first second.
+    if (this.s.sandbox || this.s.watch || this.s.ach.includes(id)) return;
     this.s.ach.push(id);
     this.emit({ e: 'ach', id });
   }
@@ -692,6 +696,14 @@ export class Sim {
         if (cmd.on && !s.rooms.office?.owned) return 'need_office';
         s.staff[role.id] = !!cmd.on;
         if (cmd.on) { this.toast('t.hired', 'good', { r: role.id }); this.sfx('good'); }
+        return;
+      }
+      case 'watch': {
+        const w = s.watch;
+        if (!w || w.phase !== 'prep') return 'bad_choice';
+        if (cmd.a === 'pick') { if (!w.offer.includes(cmd.id)) return 'bad_choice'; this.watchPick(cmd.id); return; }
+        if (cmd.a !== 'go' || w.offer.length) return 'bad_choice';
+        w.until = Math.min(w.until, s.time + 1);
         return;
       }
       case 'ship': {
@@ -1447,13 +1459,7 @@ export class Sim {
         if (mine.length >= C.ROBOTS_PER_SITE) return 'max_level';
         if (C.ROBOT_PRICE > s.money) return 'no_money';
         this.spend(C.ROBOT_PRICE, 'buy');
-        const used = new Set(mine.map((r) => r.bay));
-        let bay = 0;
-        while (used.has(bay)) bay++;
-        const at = SITES[site].bays[bay];
-        const id = this.nid('r');
-        const n = Object.keys(s.robots).length + 1;
-        s.robots[id] = { id, name: 'R-' + n, site, bay, x: at.x, z: at.z, f: 0, on: true, task: null, part: null, path: [] };
+        this.addRobot(site);
         this.sfx('cash');
         this.emit({ e: 'save' });
         return;
@@ -1730,6 +1736,7 @@ export class Sim {
     this.stepCosts(dt);
     this.stepMoon();
     this.stepShip();
+    this.stepWatch(dt);
     this.stepIncidents();
     this.stepRobots(dt);
     this.stepIntruder(dt);
@@ -3165,6 +3172,80 @@ export class Sim {
     }
   }
 
+  // ---------------------------------------------------------------- the storm watch
+
+  /** Puts a robot into its bay. */
+  private addRobot(site: SiteId) {
+    const s = this.s, used = new Set(Object.values(s.robots).filter((r) => r.site === site).map((r) => r.bay));
+    let bay = 0;
+    while (used.has(bay)) bay++;
+    const at = SITES[site].bays[bay], id = this.nid('r');
+    s.robots[id] = { id, name: 'R-' + (Object.keys(s.robots).length + 1), site, bay, x: at.x, z: at.z, f: 0, on: true, task: null, part: null, path: [] };
+  }
+  private watchPick(id: string) {
+    const s = this.s, w = s.watch!;
+    w.boons[id] = (w.boons[id] ?? 0) + 1;
+    w.offer = [];
+    w.until = s.time + WATCH_PREP;
+    if (id === 'robot') { if (!s.research.done.includes('robots')) s.research.done.push('robots'); this.addRobot('hq'); }
+    else if (id === 'spare') for (const [p, n] of [['hdd2', 6], ['psu300', 3], ['fan', 4]] as const) s.inv[p] = (s.inv[p] ?? 0) + n;
+    else if (id === 'trust') w.trust = Math.min(100, w.trust + WATCH_TRUST);
+    else if (id === 'cust') for (let i = 0; i < 3; i++) watchCustomer(s);
+    else if (id === 'filter') s.infra.ddosSub = true;
+    else if (id === 'cool') { s.staff.tech = true; for (const r of ['closet', 'roomA'] as const) { s.rooms[r].cool++; s.rooms[r].coolBad = 0; } }
+    else if (id === 'access') s.security.access.hq = true;
+    else if (id === 'virus') s.security.sub = true;
+    this.sfx('good');
+  }
+  private stepWatch(dt: number) {
+    const s = this.s, w = s.watch;
+    if (!w || w.phase === 'over') return;
+    // The battery of this small data center bridges seconds, not hours; a server that lost power needs no long check.
+    const pw = s.power.hq;
+    pw.upsWm = Math.min(pw.upsWm, watchUpsCap(s));
+    for (const v of Object.values(s.servers)) {
+      v.dirty = false;
+      if (w.boons.auto && v.pw === 'off' && v.loc.t === 'rack' && pw.grid && this.powered(v.id) && !v.psuBad) { v.pw = 'boot'; v.t = C.BOOT; v.post = []; v.warn = []; }
+    }
+    if (w.phase === 'prep') {
+      if (w.offer.length) { if (s.time - w.at > WATCH_PICK) this.watchPick(w.offer[0]); return; }
+      if (s.time < w.until) return;
+      w.phase = 'storm'; w.at = s.time; w.until = s.time + watchLen(w.n); w.next = s.time + 4; w.sum = 0; w.cnt = 0; w.cuts = 0;
+      this.toast('t.watchStart', 'warn', { n: w.n });
+      this.sfx('thunder');
+      return;
+    }
+    const { n, of } = watchServed(s), share = of ? n / of : 1;
+    w.sum += share * dt; w.cnt += dt;
+    w.score += n * watchPoints(w.n) * dt;
+    w.trust = Math.max(0, w.trust - (1 - share) * watchDrain(w.n) * dt);
+    if (w.trust <= 0) {
+      w.phase = 'over'; w.score = Math.round(w.score); s.scenario!.done = true;
+      this.emit({ e: 'watchEnd', n: w.n, score: w.score });
+      this.sfx('alarm');
+      this.emit({ e: 'save' });
+      return;
+    }
+    if (s.time >= w.until) { this.watchCalm(w.sum / Math.max(0.01, w.cnt)); return; }
+    if (s.time < w.next || w.until - s.time < 12) return;
+    // Every storm opens with lightning; after that chance decides.
+    const first = w.next === w.at + 4, kinds = watchKinds(s).filter(([k]) => this.targetsFor(k).length > 0);
+    const k: IncidentKind | undefined = first ? 'outage' : kinds.length ? this.pickWeighted(kinds, (x) => x[1])[0] : undefined;
+    const inc = k && this.targetsFor(k).length ? this.spawnIncident(k, undefined, WATCH_LEAD) : null;
+    if (inc?.k === 'outage') { w.cuts++; inc.until = inc.at + Math.round(watchCut(w.n) * (1 - WATCH_DIESEL * (w.boons.diesel ?? 0))); this.sfx('thunder'); }
+    if (inc?.k === 'ddos') inc.until = inc.at + 45;
+    w.next = s.time + watchGap(w.n) * (0.75 + rnd(s) * 0.5);
+  }
+  /** The storm has passed: the power is back, the attack over, points, money and a choice for the next one. */
+  private watchCalm(share: number) {
+    const s = this.s, w = s.watch!, bonus = Math.round(WATCH_BONUS * w.n * share);
+    for (const inc of Object.values(s.incidents)) if (inc.k === 'outage' || inc.k === 'ddos') { if (inc.ph === 1) inc.until = s.time; else delete s.incidents[inc.id]; }
+    w.score += bonus; w.trust = Math.min(100, w.trust + WATCH_HEAL); s.money += WATCH_MONEY;
+    w.n++; w.phase = 'prep'; w.at = s.time; w.until = s.time + WATCH_PREP; w.offer = watchOffer(s);
+    this.emit({ e: 'watchStorm', n: w.n - 1, share, bonus });
+    this.emit({ e: 'save' });
+  }
+
   // ---------------------------------------------------------------- the ship
 
   private setSail(port: string) {
@@ -3707,7 +3788,7 @@ export class Sim {
   private stepOffers() {
     const s = this.s;
     for (const o of Object.values(s.offers)) if (s.time >= o.exp) delete s.offers[o.id];
-    if (s.mode === 'tutorial' || puzzleOn(s) || s.time < s.nextOffer) return;
+    if (s.mode === 'tutorial' || puzzleOn(s) || s.watch || s.time < s.nextOffer) return;
     const open = Object.values(s.offers).filter((o) => !o.renew).length;
     const max = Math.min(7, 3 + Math.floor(s.rep / 25)) + (s.staff.sales ? 1 : 0);
     if (open < max) { const id = this.nid('o'); s.offers[id] = makeOffer(s, id); if (open === 0) this.sfx('offer'); }

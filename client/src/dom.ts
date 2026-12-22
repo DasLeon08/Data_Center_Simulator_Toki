@@ -142,6 +142,7 @@ export function fmtGameDur(min: number): string {
   return hr > 0 ? hr + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : (m % 60) + ' min';
 }
 export function fmtDur(sec: number): string {
+  if (sec === Infinity) return '∞';
   const s = Math.max(0, Math.round(sec));
   const mins = Math.floor((s % 3600) / 60);
   return s >= 3600 ? Math.floor(s / 3600) + ' h' + (mins ? ' ' + mins + ' min' : '') : s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : s + ' s';

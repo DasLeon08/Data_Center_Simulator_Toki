@@ -126,7 +126,15 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
         // Seen in the hall: the rack opens large, and everything in it is done there.
         title = t('o.rack', { n: rackLabel(rack.id) });
         sub = (rack.trip ? t('o.tripped') + ' · ' : '') + t('o.rackUse', { a: used, b: RACK.units }) + ' · ' + Math.round(rack.load) + ' / ' + PDU_LEVELS[rack.pdu].cap + ' W';
-        actions.push({ slot: 'E', label: t('a.openRack'), run: () => game.openRack(rack.id) });
+        const here = Object.values(s.servers).filter((v) => v.loc.t === 'rack' && v.loc.rack === rack.id);
+        // The right spare part in the hand: straight into the server that needs it.
+        const kind = heldPart?.kind, sick = kind === 'psu' ? here.find((v) => v.psuBad) ?? here.find((v) => v.psuWarn) : kind === 'fan' ? here.find((v) => v.fanBad) ?? here.find((v) => v.fanWarn)
+          : kind === 'disk' ? here.find((v) => v.disks.some((d) => d.h === 2)) ?? here.find((v) => v.disks.some((d) => d.h === 1)) : undefined;
+        if (sick && heldPart) actions.push({ slot: 'E', label: t('a.swapIn', { p: t('a.swap.' + kind), s: sick.name }), run: () => send({ c: 'swap', server: sick.id }) });
+        else actions.push({ slot: 'E', label: t('a.openRack'), run: () => game.openRack(rack.id) });
+        // After a power cut: everything in this rack that could run, at once.
+        const off = hold ? [] : here.filter((v) => v.pw === 'off' && v.hasPw && !v.nap && v.mb && v.psu && v.psuBad === 0);
+        if (off.length) actions.push({ slot: 'F', label: t('a.rackOn', { n: off.length }), run: () => { for (const v of off) send({ c: 'power', server: v.id, on: true }); } });
       } else {
         title = t('o.unit', { u: tg.u });
         sub = t('o.unitFree');

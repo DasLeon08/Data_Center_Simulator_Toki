@@ -1,6 +1,6 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
-  SHIP, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  upsShare, SHIP, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
@@ -764,7 +764,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   function upsCard(s: SimState, site: SiteId, send: (c: Cmd) => void): HTMLElement {
     const pw = s.power[site], ups = UPS_LEVELS[pw.ups], upsN = UPS_LEVELS[pw.ups + 1];
-    return h('div', { class: 'card stacked', 'data-id': 'ups-' + site }, h('div', { class: 'row spread' }, h('h4', null, t('o.ups')), h('span', null, pw.ups ? fmtWatts(ups.cap) + ' · ' + Math.round((pw.upsWm / ups.wm) * 100) + ' %' : t('o.noUps'))),
+    return h('div', { class: 'card stacked', 'data-id': 'ups-' + site }, h('div', { class: 'row spread' }, h('h4', null, t('o.ups')), h('span', null, pw.ups ? fmtWatts(ups.cap) + ' · ' + Math.round(upsShare(s, site) * 100) + ' %' : t('o.noUps'))),
       upsN ? upgradeButton(s, send, 'ups', site, pw.ups + 1, upsN.price, t(pw.ups === 0 ? 'dev.upsBuy' : 'dev.upsNext', { w: fmtWatts(upsN.cap), m: Math.round(upsN.wm / upsN.cap) })) : h('span', { class: 'dim small' }, t('r.max_level')));
   }
 

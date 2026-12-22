@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -448,6 +448,30 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Geprüft:**
   - Tests für Generator, Tages-Rätsel (gleich für alle, jeden Tag neu, immer Franken), Codes (Hin und Zurück, auch mitten im Text) und das Abweisen kaputter, zu grosser und nicht baubarer Rätsel.
   - Im Browser mit nachgestelltem Toki, am PC und am Handy: Tages-Rätsel im Reiter, Werkstatt mit Live-Prüfung (auch der gesperrte Fall), Code, Teilen auf Toki, Code eingeben und lösen, Herausforderungstext, Tagesliste, Zufallsrätsel, und das geteilte Rätsel aus der Galerie gespielt.
+
+### Sturmwache (12.5)
+
+- **Ein kurzer Modus für zwischendurch.** Alle anderen Spielarten fangen mit einem leeren Raum an und dauern Stunden. Die
+  Sturmwache stellt neun Server und zwölf Kunden fertig hin und ist nach 10 bis 20 Minuten vorbei.
+- **Handarbeit statt Planung:** In jedem Sturm kommen alle paar Sekunden Störungen, die es im Spiel schon gibt (Strom,
+  Netzteil, Lüfter, Disk, später Angriff, Klima, Einbrecher, Erpressung). Neu ist nur das Tempo; wer sie hier übt, kann es
+  auch im normalen Spiel.
+- **Vertrauen statt Verträge.** SLA, Strafen und Kündigungen sind aus. Offline-Kunden kosten Vertrauen, nach jedem Sturm
+  kommt etwas zurück, bei null ist Schluss. Eine einzige Zahl, die man im Blick hat.
+- **Eine von drei Verbesserungen nach jedem Sturm.** So verläuft jede Runde anders, und es gibt etwas zu überlegen, während
+  man verschnauft. Die Auswahl hält die Pause an; wählt niemand, entscheidet nach einer Minute der Zufall.
+- **Jeder Sturm beginnt mit einem Blitz, danach sind höchstens drei weitere Stromausfälle möglich.** In der ersten Fassung
+  entschied der Zufall alles: Ein Sturm mit vier Ausfällen war verloren, egal wie gut man spielte.
+- **Mit einem Test-Bot eingestellt:** Er braucht pro Handgriff 3 bis 7 Sekunden. Langsam kommt er bis Sturm 4 bis 6, normal
+  und schnell bis 5 bis 7, das sind 11 bis 21 Minuten. Wer gar nichts tut, scheitert meist im dritten Sturm.
+- **Die Batterie überbrückt hier Sekunden statt Stunden.** Mit den Werten des normalen Spiels hätte schon die kleinste USV
+  jeden Stromausfall bedeutungslos gemacht.
+- **Eigene Bestenliste «storm» auf Toki** (die sechste von höchstens zehn), nur für Solo-Runden. Erfolge und die übrigen
+  Abzeichen sind in der Sturmwache aus, weil das fertige Rechenzentrum sie verschenken würde; dafür gibt es vier eigene.
+- **Ein Fenster «Schnelle Runden» im Hauptmenü** für Tages-Challenge und Sturmwache, statt eines elften Knopfs.
+- **Zwei Abkürzungen am Rack, auch im normalen Spiel:** «Einschalten (3)» schaltet alle ausgefallenen Server eines Racks auf
+  einmal ein, und mit dem passenden Ersatzteil in der Hand tauscht man direkt, ohne das Rack zu öffnen. Vorher waren das
+  nach einem Stromausfall sechs Tastendrücke pro Server.
 
 ## 4. Hardware
 

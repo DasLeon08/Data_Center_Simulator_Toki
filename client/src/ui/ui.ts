@@ -10,6 +10,7 @@ import { PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PuzzleDef } f
 import { openShelf } from './shelf';
 import { openMoon } from './moon';
 import { openShip } from './ship';
+import { openWatchEnd, openWatchPick } from './watch';
 import { openStorm, openStormEnd } from './storm';
 import { openTravel } from './travel';
 import { openOffline } from './offline';
@@ -162,6 +163,8 @@ export class UI {
   openTravel() { openTravel(this); }
   openMoon(back?: () => void) { openMoon(this, back); }
   openShip(back?: () => void) { openShip(this, back); }
+  openWatchPick(e?: Parameters<typeof openWatchPick>[1]) { openWatchPick(this, e); }
+  openWatchEnd(n: number, score: number, sent: boolean, best: boolean) { openWatchEnd(this, n, score, sent, best); }
   openStorm() { openStorm(this); }
   openStormEnd(e: Parameters<typeof openStormEnd>[1]) { openStormEnd(this, e); }
   /** A rival bought: what it brings, and who comes next. */

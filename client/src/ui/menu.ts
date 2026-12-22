@@ -1,4 +1,5 @@
 // Title screen, save slots, co-op, new game, pause menu and settings.
+import { watchPage } from './watch';
 import { MONEY_GOAL, PUZZLES, SCENARIOS, SaveError, puzzleCapital, puzzleMarks, TODAY_DAYS, todayDef, todayKey, todayLeftMs, todayOpts, type NewGameOpts, type PuzzleDef } from '@dcs/shared';
 import { scores } from '../scores';
 import { audio } from '../audio';
@@ -50,7 +51,7 @@ export function openMainMenu(ui: UI) {
         mbtn('career', t('menu.newCareer'), t('menu.newCareerSub'), () => start('career'), 'career', last < 0),
         mbtn('build', t('menu.newEndless'), t('menu.newEndlessSub'), () => start('endless'), 'endless'),
         mbtn('medal', t('menu.scenarios'), t('menu.scenariosSub'), () => openScenarios(ui), 'scenarios'),
-        mbtn('flag', t('menu.today'), todaySub(), () => openToday(ui), 'today'),
+        mbtn('flag', t('menu.quick'), scores.todayBest() != null ? todaySub() + ' · ' + t('sw.title') : t('menu.quickSub'), () => openToday(ui), 'today'),
         mbtn('ping', t('sh.gallery'), t('sh.gallerySub'), () => openGallery(ui, () => openMainMenu(ui)), 'gallery'),
         mbtn('badge', t('bd.title'), t('bd.sub', { n: BADGES.filter((b) => badgesEarned()[b.id]).length, m: BADGES.length }), () => openBadges(ui, () => openMainMenu(ui)), 'badges'),
         mbtn('folder', t('menu.slots'), slots.some((x) => x) ? t('menu.slotsUsed', { n: slots.filter((x) => x).length, m: SLOTS }) : t('menu.slotsSub'), () => openSlots(ui), 'slots'),
@@ -161,14 +162,23 @@ function todaySub(): string {
 }
 const focusName = (f: string | string[]) => (Array.isArray(f) ? f : [f]).map((x) => t('svc.' + x)).join(' + ');
 
-/** The daily challenge: today's task, the own best, when the next one comes, and the start. */
+/** The quick rounds: the daily challenge or the storm watch. Kept while the game runs. */
+let quickTab: 'td' | 'sw' = 'td';
+/** The daily challenge: today's task, the own best, when the next one comes, and the start; beside it the storm watch. */
 function openToday(ui: UI) {
   const back = () => openMainMenu(ui);
   const date = todayKey(Date.now()), d = todayDef(date), best = scores.todayBest();
   const shown = date.split('-').reverse().join('.');
   ui.show({
-    id: 'today', title: t('td.title', { d: shown }), icon: 'flag', sticky: true, cls: 'menu', back,
+    id: 'today', title: t('menu.quick'), icon: 'flag', sticky: true, cls: 'menu', back,
     render: (body) => {
+      body.appendChild(h('div', { class: 'row', 'data-id': 'quick-tabs' }, seg(quickTab, [['td', t('menu.today')], ['sw', t('sw.title')]], (v) => { quickTab = v; openToday(ui); })));
+      if (quickTab === 'sw') {
+        const start = watchPage(ui, body, () => openSlots(ui, t('menu.noFreeSlot')));
+        body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }), start));
+        return;
+      }
+      body.appendChild(h('h3', null, t('td.title', { d: shown }) + ' · ' + todaySub()));
       body.appendChild(h('p', null, t('td.intro', { n: TODAY_DAYS })));
       body.appendChild(h('div', { class: 'list' },
         h('div', { class: 'item' }, h('span', { class: 'grow' }, t('td.focus')), h('b', null, focusName(d.focus))),

@@ -17,6 +17,8 @@ const BIG = 8;
  *  automatic restock keeps in store, a danger that the own protection catches, the daily rhythm of the moon base. */
 export function routine(key: string, s?: SimState): boolean {
   if (!s) return false;
+  // In a storm watch the fault itself comes seconds after its warning.
+  if (s.watch && (HW_WARN.has(key) || ['i.outageOver', 'i.outageOverHurt', 'i.upsSmall', 'i.upsNone', 't.upsEmpty'].includes(key))) return true;
   const big = () => Object.values(s.contracts).filter((c) => c.up).length >= BIG;
   switch (key) {
     case 't.completed': case 't.autoAssigned': case 't.robotSwapped': return big();

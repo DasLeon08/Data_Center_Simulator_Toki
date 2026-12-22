@@ -3,11 +3,15 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 37, Koop-Protokoll 81. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 38, Koop-Protokoll 82. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 12
 
+- **12.5:** Sturmwache: ein kurzer Modus mit fertigem Rechenzentrum; Sturm folgt auf Sturm, dazwischen wählt
+  man eine von drei Verbesserungen, und am Ende zählen die Punkte für eine eigene Bestenliste auf Toki. Dazu
+  vier Abzeichen, und am Rack schaltet ein Druck alle ausgefallenen Server ein, ein Ersatzteil in der Hand
+  geht direkt in den richtigen Server. Spielstand-Format 38, Koop-Protokoll 82.
 - **12.4:** Rechenzentrums-Schiff: ein Standort, der zwischen elf Häfen fährt; jeder Hafen hat eigenen
   Strompreis und eigenes Wetter und sucht alle drei Tage eine andere Art von Kunden, die dort 30 bis 60 % mehr
   zahlen; mit Seekarte, Steuerrad, Bullaugen, Autopilot und drei neuen Abzeichen. Spielstand-Format 37,

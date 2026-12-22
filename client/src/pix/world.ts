@@ -5,6 +5,7 @@ import { R, dashRect, line, makeCanvas, tag, type G, type Rect } from './draw';
 import { BENCH, BENCH_LIFT, RACK_H, RACK_W, ROUTER, fiberRect, crateRect, partRect, rackLabel, rackRect, serverRect, slotRect, wx, wy } from './geo';
 import { JACKETS, LED, PAL, PLAYER_COLORS, blinkOn, cableColor, calmNow, idHash } from './pal';
 import type { Prop } from './scene';
+import { watchMarks } from './watchmarks';
 import { loadAt, loadBox, loadTag, teamFloor, teamMarks } from './team';
 import { Life } from './life';
 import { settings } from '../settings';
@@ -227,7 +228,7 @@ export class WorldView {
     // Marks of a team job, and where everybody is as they are seen.
     const at = (id: string) => (id === meId && me ? { x: me.x, z: me.z } : this.avatars.get(id) ?? null);
     teamFloor(g, s, now, at);
-    this.marks = teamMarks(s, meId, at);
+    this.marks = s.watch ? watchMarks(s) : teamMarks(s, meId, at);
     // Footprints on the moon: nothing blows them away, only the oldest ones go.
     for (const p of this.prints) { R(g, 'rgba(40,42,48,0.55)', p.x, p.y, 2, 3); R(g, 'rgba(160,162,168,0.45)', p.x, p.y + 3, 2, 1); }
     // Everything that stands up, from the back of the picture to the front.

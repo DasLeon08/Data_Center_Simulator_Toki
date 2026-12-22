@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
@@ -153,7 +153,7 @@ export class Game {
   /** The time-lapse of solo games: off in co-op (the server keeps the time) and in the tutorial. */
   canSpeed(): boolean {
     const ses = this.session;
-    return !!ses && ses.status === 'local' && ses.state.mode !== 'tutorial';
+    return !!ses && ses.status === 'local' && ses.state.mode !== 'tutorial' && !ses.state.watch;
   }
   /** 1× → 2× → 3× → 1×. */
   cycleSpeed() {
@@ -536,6 +536,22 @@ export class Game {
         audio.play('good', 0.8);
         break;
       }
+      case 'watchStorm': {
+        const st = this.session?.state;
+        if (ev.n >= 3) earn(this.ui, 'watch3', st);
+        if (ev.n >= 6) earn(this.ui, 'watch6', st);
+        if (ev.n >= 9) earn(this.ui, 'watch9', st);
+        if (ev.share >= 0.999 && ev.n >= 2) earn(this.ui, 'watch-clean', st);
+        this.ui.openWatchPick(ev);
+        audio.play('good', 0.7);
+        break;
+      }
+      case 'watchEnd': {
+        // Only a solo game reports: in a co-op room the points belong to everybody.
+        const r = this.session instanceof LocalSession ? scores.watchDone(ev.score, ev.n) : { sent: false, best: false };
+        this.ui.openWatchEnd(ev.n, ev.score, r.sent, r.best);
+        break;
+      }
       case 'puzzle': {
         const d = ses ? puzzleDefOf(ses.state) : null;
         if (!d) break;
@@ -583,7 +599,7 @@ export class Game {
       const role = roleOf(s, ses.me) === 'logi' ? ROLE_WALK : 1;
       // One end of the heavy load in the hands: slowly together, hardly at all alone.
       const load = s.players[ses.me]?.hold?.k === 'load' ? ((s.team.cur?.hold?.length ?? 0) >= 2 ? HEAVY_WALK : HEAVY_ALONE) : 1;
-      this.player.update(dt, this.input, this.colliders, coffee * role * load);
+      this.player.update(dt, this.input, this.colliders, coffee * role * load * (1 + WATCH_SHOES * (s.watch?.boons.shoes ?? 0)));
       // Solo: time stands still while the pause menu or the settings are open.
       const paused = ses.status === 'local' && PAUSING.has(this.ui.open ?? '');
       if (!paused) ses.update(dt);

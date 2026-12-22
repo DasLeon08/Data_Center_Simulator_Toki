@@ -6,11 +6,11 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "12.4",
-  "update_title": "Rechenzentrums-Schiff",
+  "version": "12.5",
+  "update_title": "Sturmwache",
   "notes": [
-    "Neu: ein Rechenzentrum, das fährt! Elf Häfen, jeder sucht andere Kunden und zahlt für sie bis zu 60 % mehr.",
-    "Mit Seekarte, Steuerrad und Autopilot."
+    "Neu: die Sturmwache! Ein fertiges Rechenzentrum, ein Sturm nach dem anderen, mit eigener Bestenliste.",
+    "Am Rack schaltest du jetzt alle ausgefallenen Server mit einem Druck wieder ein."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
@@ -31,7 +31,8 @@
     { "id": "endless", "name": "Endless: best daily profit (CHF)", "name_de": "Endlos: bester Tagesgewinn (CHF)", "score_order": "high", "score_format": "points" },
     { "id": "career-days", "name": "Fastest career (in-game days)", "name_de": "Schnellste Karriere (Spieltage)", "score_order": "low", "score_format": "points" },
     { "id": "today", "name": "Daily challenge", "name_de": "Tages-Challenge", "score_order": "high", "score_format": "points", "day_list": true },
-    { "id": "puzzle-day", "name": "Daily build puzzle (CHF spent)", "name_de": "Tages-Rätsel (CHF ausgegeben)", "score_order": "low", "score_format": "points", "day_list": true }
+    { "id": "puzzle-day", "name": "Daily build puzzle (CHF spent)", "name_de": "Tages-Rätsel (CHF ausgegeben)", "score_order": "low", "score_format": "points", "day_list": true },
+    { "id": "storm", "name": "Storm watch (points)", "name_de": "Sturmwache (Punkte)", "score_order": "high", "score_format": "points" }
   ],
   "achievements": [
     {"id": "first-server", "name": "It boots!", "name_de": "Er läuft!", "description": "Build a server that passes its self-test.", "description_de": "Baue einen Server, der den Selbsttest besteht.", "icon": "🖥️"},

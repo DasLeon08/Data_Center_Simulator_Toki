@@ -1,7 +1,7 @@
 // The part of the world that stands still: floors, walls, doors, signs and the furniture of the first room.
 // It is painted into a picture of the site the player is at, and only painted again when a room is bought, the language
 // changes or the player travels: one small picture per site instead of one huge one keeps phones fast.
-import { HELM, SHIP, stormNow, COOL_LEVELS, DOORS, FIX, MOON, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId, siteKind } from '@dcs/shared';
+import { upsShare, HELM, SHIP, stormNow, COOL_LEVELS, DOORS, FIX, MOON, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId, siteKind } from '@dcs/shared';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { R, frame, logoMark, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
@@ -357,7 +357,7 @@ export class Scene {
         R(g2, '#3a424b', u.x, u.y, u.w, 20); R(g2, '#4b545e', u.x, u.y, u.w, 1);
         for (let i = 0; i < 4; i++) R(g2, '#262c33', u.x + 4, u.y + 4 + i * 4, u.w - 8, 2);
         R(g2, '#2a3037', u.x, u.y + 20, u.w, u.h - 20); R(g2, '#1d2228', u.x, u.y + u.h - 2, u.w, 2);
-        const cap = UPS_LEVELS[pw.ups]?.wm ?? 1, lvl = Math.max(0, Math.min(1, pw.upsWm / Math.max(1, cap)));
+        const lvl = upsShare(st, site);
         // Charge gauge and the state light: mains, on battery, tripped.
         R(g2, PAL.hole, u.x + 4, u.y + 25, u.w - 8, 6);
         const bars = Math.round(lvl * 5);

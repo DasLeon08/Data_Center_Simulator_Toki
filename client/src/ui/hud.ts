@@ -1,5 +1,5 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { HEAVY_START, SYNC_HOLD, SYNC_ROUNDS, relayBest, teamReward, STORM_LEN, stormResult, stormReward, C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, lossIn, todayScore, TODAY_DAYS, puzzleDefOf, puzzleMarks, puzzleServed, puzzleValue, type SimState, type SiteId } from '@dcs/shared';
+import { upsShare, HEAVY_START, SYNC_HOLD, SYNC_ROUNDS, relayBest, teamReward, STORM_LEN, stormResult, stormReward, C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, lossIn, todayScore, TODAY_DAYS, puzzleDefOf, puzzleMarks, puzzleServed, puzzleValue, type SimState, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { btn, clear, fmtClock, fmtDur, fmtGameDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
 import { puzzleTitle, starRow } from '../puzzlebest';
@@ -7,6 +7,7 @@ import type { Game } from '../game';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { icon } from './icons';
+import { watchBox } from './watch';
 import { openTopics, setHelpFocus } from './help';
 import { TAB_ICON, goalText, groupBadge, groupName, mgmtGroups, type MgmtTab } from './mgmt';
 
@@ -378,6 +379,12 @@ export class Hud {
       left = sc.done ? t('sc.reached') : sc.failed ? t('sc.over') : t('sc.left', { t: fmtGameDur(sc.until - s.time) });
       sig = settings.lang + sc.id + JSON.stringify(rows) + left;
     }
+    // A storm watch: trust, customers and points instead of goals.
+    if (s.watch) {
+      const box = watchBox(this.game.ui, s), wsig = settings.lang + box.sig;
+      if (wsig !== this.goalSig) { this.goalSig = wsig; clear(this.careerEl); this.careerEl.appendChild(box.draw()); }
+      return;
+    }
     // A build puzzle: customers served, and what the stars count with their marks.
     const pz = s.puzzle, pd = puzzleDefOf(s);
     if (pz && pd) {
@@ -462,7 +469,7 @@ export class Hud {
         const site = inc.target as SiteId, pw = s.power[site];
         if (!pw) continue;
         const run = pw.ups > 0 && !pw.upsTrip ? fmtDur(upsRuntime(s, site)) : '0 s';
-        list.push({ text: (two ? t('site.' + site) + ': ' : '') + t('al.outage', { t: left, r: run, p: Math.round((pw.upsWm / Math.max(1, UPS_LEVELS[pw.ups].wm)) * 100) }), lvl: 'bad' });
+        list.push({ text: (two ? t('site.' + site) + ': ' : '') + t('al.outage', { t: left, r: run, p: Math.round(upsShare(s, site) * 100) }), lvl: 'bad' });
       } else if (inc.k === 'flare') {
         list.push({ text: t('al.flare', { t: left }), lvl: s.moon.shield ? 'info' : 'bad' });
       } else if (inc.k === 'heat') {

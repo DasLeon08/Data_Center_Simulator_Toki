@@ -12,10 +12,13 @@ export const BOARD_TODAY = 'today';
 /** The daily build puzzle: CHF spent, lower is better (a day list on Toki). */
 export const BOARD_PUZZLE = 'puzzle-day';
 
+/** The storm watch: points of one round. */
+export const BOARD_WATCH = 'storm';
+
 /** A best daily profit and the in-game day (as the clock shows it) that brought it. */
 export interface Best { n: number; day: number }
 /** The player's own records: best day in a career and in an endless game, fewest days for a whole career. */
-export interface Records { career?: Best; endless?: Best; days?: number; /** The best points of the daily challenge, for its date. */ today?: { date: string; n: number }; /** The lowest spending of the daily puzzle, for its date. */ pday?: { date: string; n: number } }
+export interface Records { career?: Best; endless?: Best; days?: number; /** The best points of the daily challenge, for its date. */ today?: { date: string; n: number }; /** The lowest spending of the daily puzzle, for its date. */ pday?: { date: string; n: number }; /** The best storm watch: points and the storm it ended in. */ watch?: { n: number; storm: number } }
 /** Something worth telling the player: a new personal record. */
 export type ScoreNews = { k: 'profit'; n: number; day: number } | { k: 'career'; days: number; best: boolean };
 
@@ -65,6 +68,17 @@ export class Scores {
     const rec = this.store.load();
     const best = !rec.today || rec.today.date !== date || n > rec.today.n;
     if (best) { rec.today = { date, n }; this.store.save(rec); }
+    return { sent: true, best };
+  }
+
+  /** The best storm watch on this device. */
+  watchBest(): { n: number; storm: number } | null { return this.store.load().watch ?? null; }
+  /** A storm watch ended with `n` points in storm `storm`: sent to Toki, kept when it beats the best. */
+  watchDone(n: number, storm: number): { sent: boolean; best: boolean } {
+    if (!(n > 0)) return { sent: false, best: false };
+    this.submit(n, BOARD_WATCH);
+    const rec = this.store.load(), best = n > (rec.watch?.n ?? 0);
+    if (best) { rec.watch = { n, storm }; this.store.save(rec); }
     return { sent: true, best };
   }
 

@@ -1,5 +1,5 @@
 // Detail panels of the infrastructure: switch, PDU, uplink router, cooling unit and UPS.
-import { SHIP, atSea, seaLink, MOON, moonCool, moonLink, rackSite, sitePrice, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LIQUID_LEVELS, PDU_LEVELS, REMOTE, ROOM, SITE_IDS, fiberDev, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId, siteKind } from '@dcs/shared';
+import { upsShare, SHIP, atSea, seaLink, MOON, moonCool, moonLink, rackSite, sitePrice, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LIQUID_LEVELS, PDU_LEVELS, REMOTE, ROOM, SITE_IDS, fiberDev, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId, siteKind } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMbps, fmtMoney, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
@@ -147,7 +147,7 @@ export function openDevice(ui: UI, d: DeviceRef) {
         if (pw.ups === 0) body.append(h('p', null, t('dev.noUps')));
         else body.append(
           h('div', { class: 'row' }, h('span', null, t('dev.upsLoad')), h('span', { class: 'grow' }, meter(pw.itLoad, lvl.cap)), h('b', { class: pw.itLoad > lvl.cap ? 'bad' : '' }, fmtWatts(pw.itLoad) + ' / ' + fmtWatts(lvl.cap))),
-          h('div', { class: 'row', style: 'margin-top:.4rem' }, h('span', null, t('dev.battery')), h('span', { class: 'grow' }, h('div', { class: 'meter good' }, h('i', { style: `width:${Math.round((pw.upsWm / lvl.wm) * 100)}%` }))), h('b', null, Math.round((pw.upsWm / lvl.wm) * 100) + ' %')),
+          h('div', { class: 'row', style: 'margin-top:.4rem' }, h('span', null, t('dev.battery')), h('span', { class: 'grow' }, h('div', { class: 'meter good' }, h('i', { style: `width:${Math.round(upsShare(s, site) * 100)}%` }))), h('b', null, Math.round(upsShare(s, site) * 100) + ' %')),
           h('div', { class: 'kv', style: 'margin:.5rem 0' },
             h('span', null, t('dev.runtime')), h('span', null, pw.itLoad > 0 ? fmtDur(upsRuntime(s, site)) : '∞'),
             h('span', null, t('dev.grid')), h('span', { class: pw.grid ? 'good' : 'bad' }, pw.grid ? t('dev.gridOk') : t('dev.gridDown')),

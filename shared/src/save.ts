@@ -2,12 +2,13 @@
 import { C } from './catalog';
 import { newMoon } from './moon';
 import { PORT, newShip } from './ship';
+import { watchValid } from './watch';
 import { newStorm } from './storm';
 import { newTeam } from './team';
 import type { Mode, SimState } from './types';
 import { FIX, ROOMS, SITE_IDS } from './world';
 
-export const SAVE_VERSION = 37;
+export const SAVE_VERSION = 38;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -214,6 +215,8 @@ const migrations: Record<number, Migration> = {
     if (save.state && typeof save.state === 'object') save.state.calm ??= false;
   },
   // Version 33 adds seven sites at second places on the earth (a second desert, harbour, city …).
+  // Version 38 adds the storm watch (older games are none).
+  37: (save) => { if (save.state && typeof save.state === 'object') save.state.watch ??= null; },
   // Version 37 adds the data center ship.
   36: (save) => { addSites(save, ['schiff']); if (save.state && typeof save.state === 'object') save.state.ship ??= newShip(); },
   // Version 36 adds the team jobs of co-op rooms.
@@ -263,6 +266,7 @@ export function migrate(raw: unknown): SaveGame {
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
   if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.company || !s.stories || !s.plant) throw new SaveError('broken');
   if (!s.moon || typeof s.moon !== 'object' || !s.moon.stock || typeof s.moon.stock !== 'object') throw new SaveError('broken');
+  if (!watchValid(s.watch)) throw new SaveError('broken');
   if (!s.ship || typeof s.ship !== 'object' || !PORT[s.ship.port] || (s.ship.from !== null && !PORT[s.ship.from]) || !Array.isArray(s.ship.seen)) throw new SaveError('broken');
   if (!s.storm || typeof s.storm !== 'object' || !s.team || typeof s.team !== 'object' || !s.team.done) throw new SaveError('broken');
   if (!s.energy || typeof s.energy !== 'object' || (s.energy.tariff !== 'fix' && s.energy.tariff !== 'dyn')) throw new SaveError('broken');

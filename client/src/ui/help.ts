@@ -61,6 +61,7 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'quantum', open: (s) => research(s, 'quantum') },
   { id: 'water', open: (s) => lateOk(s) && roomUnlocked(s, 'see') },
   { id: 'campus', open: (s) => lateOk(s) && roomUnlocked(s, 'campus') },
+  { id: 'watch', open: (s) => !!s.watch },
   { id: 'ship', open: (s) => lateOk(s) && shipOpen(s) },
   { id: 'teamjobs', open: (s) => teamOnline(s).length >= 2 || s.team.n > 0 },
   { id: 'storm', open: (s) => stormOpen(s) },

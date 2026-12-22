@@ -314,6 +314,9 @@ export interface Incident {
   hurt: boolean;
 }
 
+/** The storm watch: the storm it is at, the phase and when it ends, trust (0 to 100), points, when the next fault comes,
+ *  the improvements picked and those on offer, and the share of customers online in this storm (sum and time). */
+export interface WatchState { n: number; phase: 'prep' | 'storm' | 'over'; at: number; until: number; trust: number; score: number; next: number; boons: Record<string, number>; offer: string[]; sum: number; cnt: number; /** Power cuts so far in this storm. */ cuts: number }
 /** The ship: the port it lies in or sails to, where it comes from while it is under way, when it left and arrives,
  *  whether it looks for the best port by itself, the ports it has seen and its crossings. */
 export interface ShipState { port: string; from: string | null; at: number; eta: number; auto: boolean; seen: string[]; trips: number }
@@ -753,6 +756,8 @@ export interface SimState {
   team: TeamState;
   /** The data center ship (see ship.ts). */
   ship: ShipState;
+  /** The storm watch, in a game of that kind only (see watch.ts). */
+  watch: WatchState | null;
   /** Automatic restocking: keep at least `min` of each spare part in store; deliveries go straight into the store. */
   restock: { on: boolean; min: Record<string, number> };
   /** The open decision card, when the next one comes, and the effects decisions left for a while. */
@@ -826,6 +831,8 @@ export type Cmd =
   | { c: 'moonShip'; parts: Record<string, number>; express?: boolean }
   | { c: 'restock'; on?: boolean; part?: string; min?: number }
   | { c: 'decide'; id: string; opt: number }
+  | { c: 'watch'; a: 'pick'; id: string }
+  | { c: 'watch'; a: 'go' }
   | { c: 'ship'; a: 'sail'; port: string }
   | { c: 'ship'; a: 'auto'; on: boolean }
   | { c: 'team'; a: 'yes' | 'no' | 'ask' | 'hold' | 'stop'; kind?: TeamKind }
@@ -899,6 +906,10 @@ export type SimEvent =
   | { e: 'scenario'; id: string; done: boolean; time: number }
   /** The daily challenge of a date ended with these points. */
   | { e: 'today'; date: string; score: number }
+  /** A storm of the storm watch is over: how many customers stayed online and what it brought. */
+  | { e: 'watchStorm'; n: number; share: number; bonus: number }
+  /** The trust is gone: points and the storm it ended in. */
+  | { e: 'watchEnd'; n: number; score: number }
   | { e: 'puzzle'; id: string; stars: number; val: number }
   | { e: 'mega'; id: string; stage: number }
   | { e: 'takeover'; name: string; pay: number }
@@ -908,4 +919,4 @@ export type SimEvent =
   | { e: 'save' };
 
 /** `scenario`: start one of the scenarios; `sandbox`: everything unlocked, plenty of money, no faults. */
-export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string; /** A build puzzle (puzzles.ts): one of the fixed ones by id, or any other one. */ puzzle?: string; puzzleDef?: import('./puzzles').PuzzleDef }
+export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string; /** A storm watch (watch.ts). */ watch?: boolean; /** A build puzzle (puzzles.ts): one of the fixed ones by id, or any other one. */ puzzle?: string; puzzleDef?: import('./puzzles').PuzzleDef }
