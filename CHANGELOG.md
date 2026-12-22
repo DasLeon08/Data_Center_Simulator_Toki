@@ -8,6 +8,11 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 12
 
+- **12.2:** Aufgeräumtes Tablet: höchstens zehn Knöpfe mit Namen und Zifferntasten statt bis zu 18, Verwandtes
+  als Unterseiten; Räume, Energie, Roboter und Dekoration zeigen einen Standort nach dem anderen, neue
+  Standorte liegen hinter einem Knopf; ab zehn Kunden eine Tabelle; weniger Meldungen für Dinge, die von
+  selbst laufen; Mondbasis: Strom ist jetzt wirklich knapp, dafür sind grössere Reaktoren halb so teuer, und
+  die Radiatoren stehen im Mond-Fenster.
 - **12.1:** Katastrophennacht: etwa einmal pro Woche ein Sturm, den man annehmen kann, mit vier Wellen von 20
   bis 4 Uhr (Blitzschlag, DDoS, Kühlung, noch ein Einschlag); vorher Generator, Filter und Techniker mieten,
   am Morgen Sterne und eine Prämie nach dem Anteil der Kunden, die online blieben; Sturmstärke 1 bis 5, Blitz,

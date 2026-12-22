@@ -5,7 +5,7 @@ steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas 
 dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop
-2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit
+2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis
@@ -284,6 +284,31 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
   - Jetzt rückt es unter rund 440 Pixeln Höhe (in Pixeln der Oberfläche) zusammen wie am Handy: kleineres Logo, ohne Untertitel, engere Knöpfe. Gemessen passt es so bei 1280 × 650, 1280 × 720, 1366 × 768, 1440 × 820, 1536 × 730 und 1920 × 960 ganz, mit und ohne «Weiterspielen». Reicht der Platz trotzdem nicht, scrollt es.
 - **Geprüft** mit `test/access.test.ts` (Farbabstand bei Rot-Grün-Schwäche, Zurückschalten, ruhige Lampen, drei verschiedene Zeichen) und im Browser auf PC, Handy und Tablet: alle grünen Statuspixel der Welt werden blau, ohne Neustart, und beim Ausschalten wieder grün. Grössere Schrift wird am PC und am Tablet grösser, am Handy kommt der Hinweis. Kein Knopf des Titelmenüs ist unerreichbar, Warnungen und Defekte zeigen ihr Zeichen, nichts blinkt. Eine zweite Prüfung misst das Titelmenü auf sechs Fenstergrössen.
 
+### Aufgeräumtes Tablet (12.2)
+
+- **Warum:** Mit allem, was seit 1.0 dazukam, hatte das Tablet 16 bis 18 Knöpfe und sehr lange Seiten. Gemessen im grossen
+  Beispielstand mit allen Standorten (PC, 1280 × 720): Ausbau 19,5 Bildschirme, Energie 12, Firma und Aufträge je 9, die
+  Übersicht 7. Jetzt sind es 2,5, 2,4, 2, 3 und 1,6.
+- **Höchstens zehn Knöpfe, jeder mit Namen und Zifferntaste.** Verwandtes liegt als Unterseite dahinter: Übersicht (Server,
+  Meldungen), Aufträge (Angebote, Kunden, Kalender), Ausbau (Räume, Energie, Roboter), KI (Quantenrechner), Ziele
+  (Karriere, Herausforderungen), Firma (Megaprojekte, Dekoration, Angestellte, Mitspieler), Finanzen (Statistik). Ein
+  Knopf führt zur Unterseite, auf der etwas wartet, sonst zur zuletzt gesehenen. Dieselben Gruppen stehen in der Leiste
+  im Spielbild.
+- **Ein Standort nach dem anderen.** Räume, Energie, Roboter und Dekoration zeigen eine Reihe mit den eigenen Standorten
+  und darunter nur den gewählten; vorgewählt ist der, an dem man steht. Zu kaufende Standorte liegen hinter «Neue
+  Standorte» (mit Zahl, wenn einer offen ist). Verlangt ein Karriereziel einen Standort, führt die Seite gleich dorthin.
+- **Was sofort Arbeit macht, steht vorne.** Angenommene Aufträge ohne Server stehen zuoberst bei den Angeboten. Ab zehn
+  Kunden zeigt «Kunden» eine Tabelle mit einer Zeile pro Kunde; ein Klick öffnet die Karte darunter.
+- **Meldungen nach einer Regel** (`client/src/messages.ts`): Eine Meldung springt nur auf, wenn sie etwas verlangt oder
+  Freude macht. Neu nur noch im Protokoll: Warnungen vor Angriffen, die der eigene Schutz abfängt, automatische
+  Zuweisungen und Robotertausch in grossen Betrieben, der tägliche Rhythmus der Mondbasis. Im Spätspiel bleiben rund 16
+  Meldungen pro Spieltag, die nicht vom eigenen Handeln kommen.
+- **Mond-Balance:** 47 Speicherserver brauchen nur 9 kW; mit dem 10-kW-Reaktor war die Mondnacht nie ein Problem. Der
+  Grundreaktor hat jetzt 3 kW (Ausbau auf 20 und 80 kW, dafür halb so teuer). Ohne Solar schläft im Test gut die Hälfte
+  der Server, mit der zweiten Batteriestufe keiner. Die Radiatoren stehen neu auch im Mond-Fenster.
+- **Sturm-Balance geprüft, nicht geändert:** Mit gutem Betrieb und ohne Miete gab es im Test auf den Stufen 1 und 3
+  drei Sterne, auf Stufe 5 noch zwei; mit gemietetem Schutz auch dort drei.
+
 ## 3. Spielarten und Balancing
 
 ### Modi und Balancing
@@ -531,7 +556,7 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   «Satelliten-Rechenzentrum» und die Wartungsroboter. Vorher zeigt die Karte den Mond, sobald Megaprojekte offen sind,
   damit man weiss, worauf man spart. In Szenarien und Rätseln kommt er nicht vor, in der Sandbox ist er sofort offen.
 - **Kein Stromnetz, aber auch kein Stromausfall.** Strom kommt von Solarpanels (ein Spieltag Sonne, ein Spieltag dunkel),
-  einer Batterie und einem Reaktor, der ab dem ersten Tag 10 kW liefert. Reicht es nicht, fährt der Basiscomputer Server
+  einer Batterie und einem Reaktor, der ab dem ersten Tag 3 kW liefert (rund ein Dutzend Server; seit 12.2, vorher 10 kW). Reicht es nicht, fährt der Basiscomputer Server
   sauber herunter und weckt sie wieder: zuerst die ohne Kunden, Kundenserver erst, wenn gar nichts mehr geht. Eine zu
   dunkle Nacht ist so eine Pause und kein Absturz. Zwei Spielstunden vor Sonnenuntergang kommt eine Meldung, aber nur,
   wenn in der Nacht wirklich etwas schlafen wird.

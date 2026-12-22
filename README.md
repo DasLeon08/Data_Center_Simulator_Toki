@@ -183,7 +183,7 @@ Für eine neue Version: `version`, `update_title` und `notes` in `toki.json` anp
 | Tablet (Aufträge, Übersicht, Forschung, Ausbau) | Tab | Knopf mit Tablet |
 | Karte aller Standorte (Schnellreise) | M | Knopf mit Karte |
 | Zeitraffer 2× / 3× (nur solo) | T | Knopf unten rechts |
-| Eine Tablet-Seite direkt öffnen | 1 – 9 für die ersten neun Seiten (oder die Werkzeugknöpfe oben rechts) | im Tablet antippen |
+| Einen Knopf des Tablets direkt öffnen | 1 bis 9 und 0 (oder die Werkzeugknöpfe oben rechts) | im Tablet antippen |
 | Zurück, Pause, Einstellungen, Koop | Esc | Pause-Knopf |
 
 ## Grafik

@@ -1,6 +1,6 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
-  STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
@@ -23,14 +23,19 @@ import { reqTags } from './server';
 import type { UI } from './ui';
 import { saveSettings, settings } from '../settings';
 
-export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'quantum' | 'staff' | 'money' | 'stats' | 'career' | 'chal' | 'company' | 'log' | 'help' | 'team';
+export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'quantum' | 'staff' | 'money' | 'stats' | 'career' | 'chal' | 'company' | 'log' | 'help' | 'team'
+  | 'srv' | 'cust' | 'cal' | 'mega' | 'deco';
 /** Colours of the finance chart: checked as a pair for colour-blind readers and for contrast on the dark display. */
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
 /** Shop and challenge filters: kept while the game runs, so the tablet opens where it was left. */
 let shopKind: PartKind | '' = '', shopHideLocked = false, restockOpen = false, chalView: 'open' | 'done' | 'all' = 'open', storyAll = false;
+/** The site whose rooms, power, robots and decorations are shown ('new': the ones still to buy); '' follows the player. */
+let siteSel: SiteId | 'new' | '' = '';
 /** Challenges shown at first, and how many more each «show more» adds. */
 const CH_PAGE = 12;
+/** Up to this many customers are shown as cards, more as a table. */
+const CT_CARDS = 9;
 /** A row of filter buttons (the selected one lit). */
 function chips<T extends string>(id: string, value: T, opts: [T, string][], set: (v: T) => void): HTMLElement {
   return h('div', { class: 'seg', 'data-id': id }, opts.map(([v, label]) => h('button', { class: value === v ? 'on' : '', 'data-id': id + '-' + (v || 'all'), onclick: () => set(v) }, label)));
@@ -43,26 +48,57 @@ export function goalText(g: Goal): string {
   return t('goal.' + g.k);
 }
 /** Icon of each page of the tablet. */
-export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', quantum: 'atom', staff: 'badge', money: 'chart', stats: 'stats', career: 'career', chal: 'medal', company: 'flag', log: 'bell', help: 'info', team: 'team' };
+export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', quantum: 'atom', staff: 'badge', money: 'chart', stats: 'stats', career: 'career', chal: 'medal', company: 'flag', log: 'bell', help: 'info', team: 'team',
+  srv: 'server', cust: 'team', cal: 'time', mega: 'build', deco: 'rep' };
 
-/** The pages this game has, in the order of their number keys. */
-export function mgmtTabs(s: SimState, coop: boolean): MgmtTab[] {
-  const tabs: MgmtTab[] = ['over', 'jobs', 'shop', 'research', 'build'];
-  // Electricity and weather matter once the data center has grown out of the closet.
-  if (s.mode === 'endless' || (s.mode === 'career' && s.stage >= 4)) tabs.push('energy');
-  if (s.research.done.includes('robots') || Object.keys(s.robots).length) tabs.push('robots');
-  if (s.research.done.includes('gpu') || s.ai.ver > 0) tabs.push('ai');
-  if (s.research.done.includes('quantum') || Object.keys(s.qpus).length) tabs.push('quantum');
-  if (s.rooms.office?.owned) tabs.push('staff');
-  tabs.push('money');
-  if (s.mode !== 'tutorial') tabs.push('stats');
-  if (s.mode === 'career') tabs.push('career');
-  if (challengesOpen(s)) tabs.push('chal');
-  if (s.mode !== 'tutorial') tabs.push('company');
-  tabs.push('log', 'help');
-  if (coop) tabs.push('team');
-  return tabs;
+/** The buttons of the tablet, in the order of their number keys, and the pages behind each: never more than ten buttons,
+ *  however much of the game is open. */
+export const GROUPS: MgmtTab[][] = [['over', 'srv', 'log'], ['jobs', 'cust', 'cal'], ['shop'], ['research'], ['build', 'energy', 'robots'], ['ai', 'quantum'],
+  ['career', 'chal'], ['company', 'mega', 'deco', 'staff', 'team'], ['money', 'stats'], ['help']];
+
+/** A group with a name of its own; the others are called like their first page. */
+const GROUP_NAME: Partial<Record<MgmtTab, string>> = { career: 'mg.grp.goals' };
+const groupOf = (id: MgmtTab) => GROUPS.find((g) => g.includes(id))![0];
+export const groupName = (id: MgmtTab) => t(GROUP_NAME[groupOf(id)] ?? 'mg.tab.' + id);
+
+/** Is this page there in this game yet? */
+function pageOpen(s: SimState, id: MgmtTab, coop: boolean): boolean {
+  switch (id) {
+    case 'srv': return Object.values(s.servers).some((v) => v.loc.t === 'rack');
+    case 'cust': return Object.keys(s.contracts).length > 0;
+    case 'cal': return s.mode !== 'tutorial' && (!s.sandbox || s.events.length > 0);
+    // Electricity and weather matter once the data center has grown out of the closet.
+    case 'energy': return s.mode === 'endless' || (s.mode === 'career' && s.stage >= 4);
+    case 'robots': return s.research.done.includes('robots') || Object.keys(s.robots).length > 0;
+    case 'ai': return s.research.done.includes('gpu') || s.ai.ver > 0;
+    case 'quantum': return s.research.done.includes('quantum') || Object.keys(s.qpus).length > 0;
+    case 'staff': return !!s.rooms.office?.owned;
+    case 'stats': case 'company': case 'deco': return s.mode !== 'tutorial';
+    case 'career': return s.mode === 'career';
+    case 'chal': return challengesOpen(s);
+    case 'mega': return megaOpen(s);
+    case 'team': return coop;
+    default: return true;
+  }
 }
+/** The groups this game has, each with its open pages; the first page names the button. */
+export const mgmtGroups = (s: SimState, coop: boolean): MgmtTab[][] => GROUPS.map((g) => g.filter((id) => pageOpen(s, id, coop))).filter((g) => g.length > 0);
+/** The page last seen in each group: its button leads back there. */
+const lastPage = new Map<MgmtTab, MgmtTab>();
+/** Where a group's button leads: to the page with a number on it, else to the one seen last, else to the first. */
+export function groupPage(s: SimState, pages: MgmtTab[]): MgmtTab {
+  const last = lastPage.get(groupOf(pages[0]));
+  const seen = last && pages.includes(last) ? last : pages[0];
+  return tabBadge(s, seen).n ? seen : pages.find((id) => tabBadge(s, id).n > 0) ?? seen;
+}
+/** The number on a group's button: everything that waits on its pages. */
+export function groupBadge(s: SimState, pages: MgmtTab[]): { n: number; bad: boolean } {
+  const all = pages.map((id) => tabBadge(s, id));
+  return { n: all.reduce((a, b) => a + b.n, 0), bad: all.some((b) => b.n > 0 && b.bad) };
+}
+
+/** Pages that have a shorter or clearer name inside their group than on the button. */
+const SUB_NAME: Partial<Record<MgmtTab, string>> = { jobs: 'mg.sub.jobs', build: 'mg.sub.build' };
 
 /** The number on a page's button: what waits for the player there. */
 export function tabBadge(s: SimState, id: MgmtTab): { n: number; bad: boolean } {
@@ -71,7 +107,6 @@ export function tabBadge(s: SimState, id: MgmtTab): { n: number; bad: boolean } 
   if (id === 'shop') return { n: Object.keys(s.orders).length, bad: false };
   if (id === 'quantum') return { n: s.quantum.offers.length, bad: false };
   if (id === 'ai') return { n: s.ai.offers.length, bad: false };
-  if (id === 'team') return { n: Object.values(s.players).filter((p) => p.on).length, bad: false };
   return { n: 0, bad: false };
 }
 
@@ -104,7 +139,9 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   const helpOpen = new Set<string>();
   let logBad = false;
   // Long lists show a page at a time: building hundreds of rows several times a second would make the game stutter.
-  let srvLimit = 40, ctLimit = 30, chLimit = CH_PAGE;
+  let srvLimit = 40, ctLimit = 40, chLimit = CH_PAGE;
+  /** The customer whose card is open in the table. */
+  let ctOpen = '';
   const chip = (label: string, on: boolean, run: () => void, id?: string) => h('button', { class: 'chip' + (on ? ' on' : ''), 'data-id': id, onclick: () => { run(); ui.renderNow(); } }, label);
 
   ui.show({
@@ -114,16 +151,22 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       if (!ses) return;
       const s = ses.state;
       const send = (c: Cmd) => { ses.send(c); ui.renderNow(); };
-      const tabBtn = (id: MgmtTab) => {
-        const b = tabBadge(s, id);
-        return h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'data-id': 'tab-' + id, title: t('mg.tab.' + id), onclick: () => { tab = id; ui.renderNow(); } }, icon(TAB_ICON[id]), h('span', { class: 'lbl' }, t('mg.tab.' + id)), b.n ? h('span', { class: 'badge' + (b.bad ? ' bad' : '') }, b.n) : null);
-      };
-      const tabs = mgmtTabs(s, !!ses.code).map(tabBtn);
+      const groups = mgmtGroups(s, !!ses.code), group = groups.find((g) => g.includes(tab)) ?? groups[0];
+      if (!group.includes(tab)) tab = group[0];
+      lastPage.set(groupOf(tab), tab);
+      const badge = (b: { n: number; bad: boolean }) => (b.n ? h('span', { class: 'badge' + (b.bad ? ' bad' : '') }, b.n) : null);
       body.classList.toggle('fill', tab === 'shop');
-      // With many pages the inactive ones show only their icon (the name is the tooltip), so the row never wraps.
-      body.appendChild(h('div', { class: 'tabs' + (tabs.length > 8 ? ' icons' : '') }, tabs));
+      body.appendChild(h('div', { class: 'tabs main' }, groups.map((g) => h('button', { class: 'tab' + (g === group ? ' on' : ''), 'data-id': 'tab-' + g[0], onclick: () => { if (g !== group) tab = groupPage(s, g); ui.renderNow(); } },
+        icon(TAB_ICON[g[0]]), h('span', { class: 'lbl' }, groupName(g[0])), badge(groupBadge(s, g))))));
+      if (group.length > 1) body.appendChild(h('div', { class: 'seg subtabs', 'data-id': 'subtabs' }, group.map((id) => h('button', { class: id === tab ? 'on' : '', 'data-id': 'sub-' + id, onclick: () => { tab = id; ui.renderNow(); } },
+        t(SUB_NAME[id] ?? 'mg.tab.' + id), badge(tabBadge(s, id))))));
       if (tab === 'over') overview(body, s, send);
+      else if (tab === 'srv') serversPage(body, s, send);
       else if (tab === 'jobs') jobs(body, s, send);
+      else if (tab === 'cust') customers(body, s, send);
+      else if (tab === 'cal') { calendar(body, s); stories(body, s); }
+      else if (tab === 'mega') body.appendChild(megaCards(s, send));
+      else if (tab === 'deco') decoTab(body, s, send);
       else if (tab === 'shop') shop(body, s, send);
       else if (tab === 'research') research(body, s, send);
       else if (tab === 'build') build(body, s, send);
@@ -153,9 +196,9 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       // Every tile has the slot of the bar, so the displays stand in one line whether or not a label wraps.
       h('div', { class: 'bar ' + (cls === 'bad' ? 'bad' : 'acc'), style: fill >= 0 ? '' : 'visibility:hidden' }, h('i', { style: `width:${Math.round(Math.max(0, Math.min(1, fill)) * 100)}%` })));
     body.appendChild(h('div', { class: 'gauges' },
-      gauge('money', t('hud.money'), fmtMoney(s.money), s.money < 0 ? 'bad' : 'good'), gauge('chart', t('hud.rate'), '+' + fmtNum(s.rate) + '/h', 'good'), gauge('rep', t('hud.rep'), Math.floor(s.rep) + ' %', '', s.rep / 100),
-      gauge('server', t('mg.serversOn'), on + ' / ' + servers.length, '', servers.length ? on / servers.length : 0), gauge('power', t('hud.power'), fmtWatts(totalLoad(s))),
-      gauge('net', t('hud.net'), fmtMbps(s.infra.wan), s.infra.wan > uplinkMbps(s) ? 'bad' : '', s.infra.wan / uplinkMbps(s)),
+      gauge('money', t('hud.money'), fmtMoney(s.money), s.money < 0 ? 'bad' : 'good'), gauge('chart', t('mg.perHour'), '+' + fmtNum(s.rate) + '/h', 'good'), gauge('rep', t('hud.rep'), Math.floor(s.rep) + ' %', '', s.rep / 100),
+      gauge('server', t('mg.serversOn'), on + ' / ' + servers.length, '', servers.length ? on / servers.length : 0), gauge('power', t('hud.s.power'), fmtWatts(totalLoad(s))),
+      gauge('net', t('hud.s.net'), fmtMbps(s.infra.wan), s.infra.wan > uplinkMbps(s) ? 'bad' : '', s.infra.wan / uplinkMbps(s)),
     ));
     const daily = dailyCard(s);
     if (daily) body.append(daily);
@@ -163,17 +206,25 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     if (faults) body.append(h('h3', null, t('mg.faults')), faults);
     body.appendChild(h('h3', null, t('mg.rooms')));
     const rt = h('table', { class: 't' }, h('tr', null, h('th', null, t('mg.room')), h('th', { class: 'num' }, t('hud.temp')), h('th', { class: 'num' }, t('dev.heat')), h('th', { class: 'num' }, t('mg.cooling')), h('th', { class: 'num' }, 'Racks')));
-    for (const r of ROOMS) {
+    // With many sites only the rooms where something stands or something is wrong; the rest are counted.
+    const mine = ROOMS.filter((r) => s.rooms[r.id].owned), used = new Set(Object.values(s.racks).map((k) => k.room));
+    const busy = mine.length > 6 ? mine.filter((r) => used.has(r.id) || s.rooms[r.id].coolBad > 0 || s.rooms[r.id].temp >= 30) : mine;
+    for (const r of busy) {
       const rs = s.rooms[r.id];
-      if (!rs.owned) continue;
       const cap = COOL_LEVELS[rs.cool].cap * (s.research.done.includes('contain') ? 1.3 : 1);
       rt.appendChild(h('tr', null, h('td', null, t('room.' + r.id)), h('td', { class: 'num ' + (rs.temp >= C.T_THROTTLE ? 'bad' : rs.temp >= 30 ? 'warn' : '') }, rs.temp.toFixed(1) + ' °C'),
         h('td', { class: 'num ' + (rs.heat > cap ? 'bad' : '') }, fmtWatts(rs.heat)), h('td', { class: 'num ' + (rs.coolBad >= 2 ? 'bad' : rs.coolBad === 1 ? 'warn' : '') }, rs.coolBad === 2 ? t('o.failed') : rs.coolBad === 3 ? t('o.repairing') : fmtWatts(cap)),
         h('td', { class: 'num' }, Object.values(s.racks).filter((k) => k.room === r.id).length + ' / ' + r.slots.length)));
     }
     body.appendChild(rt);
-    body.appendChild(h('h3', null, t('mg.servers')));
-    if (!servers.length) { body.appendChild(h('p', { class: 'dim' }, t('mg.noServers'))); return; }
+    if (busy.length < mine.length) body.appendChild(h('p', { class: 'dim small' }, t('mg.emptyRooms', { n: mine.length - busy.length })));
+    if (!servers.length) body.appendChild(h('p', { class: 'dim' }, t('mg.noServers')));
+  }
+
+  // ------------------------------------------------------------------ servers
+
+  function serversPage(body: HTMLElement, s: SimState, sendCmd: (c: Cmd) => void) {
+    const servers = Object.values(s.servers).filter((v) => v.loc.t === 'rack');
     const ipmi = s.research.done.includes('ipmi');
     const isBad = (v: Server) => { const rs = raidState(v); return v.pw === 'fail' || v.lost || rs === 'degraded' || !!v.fanBad || v.psuBad > 0 || !!v.enc || (v.contracts.length > 0 && v.q < 0.9); };
     // Filter and sort; services only as they occur.
@@ -238,27 +289,17 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   }
 
   function jobs(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
-    calendar(body, s);
-    stories(body, s);
     tenders(body, s, send);
+    // What was accepted and has no server yet comes first: it costs money until somebody deals with it.
+    const waiting = Object.values(s.contracts).filter(needsServer);
+    if (waiting.length) body.append(h('h3', null, t('mg.waiting') + ' (' + waiting.length + ')'), h('div', { class: 'cards' }, waiting.slice(0, 30).map((c) => contractCard(s, c, send))));
     // Automatic assignment: one switch, explained right there.
     body.appendChild(h('div', { class: 'card' + (s.autoAssign ? ' sel' : ''), 'data-id': 'auto-assign', style: 'margin-bottom:.5rem' },
       h('div', { class: 'row spread' }, h('h4', null, t('aa.title')), btn(s.autoAssign ? t('ui.on') : t('ui.off'), () => send({ c: 'autoAssign', on: !s.autoAssign }), { cls: 'small ' + (s.autoAssign ? 'on' : ''), id: 'auto-assign-toggle' })),
-      h('span', { class: 'small dim' }, t('aa.help'))));
-    // Filter by service and sort: only the services that occur are offered.
-    const svcs = [...new Set([...Object.values(s.offers), ...Object.values(s.contracts)].map((x) => x.req.svc))];
-    if (svcs.length > 1 || Object.keys(s.offers).length > 3) {
-      body.appendChild(h('div', { class: 'row chips', 'data-id': 'job-filter' },
-        h('span', { class: 'small dim' }, t('flt.show')), chip(t('flt.all'), jobSvc === 'all', () => { jobSvc = 'all'; }, 'flt-all'),
-        svcs.map((v) => chip(t('svc.' + v), jobSvc === v, () => { jobSvc = v; }, 'flt-' + v)),
-        h('span', { class: 'small dim', style: 'margin-left:.6rem' }, t('flt.sort')),
-        chip(t('flt.exp'), offerSort === 'exp', () => { offerSort = 'exp'; }), chip(t('flt.pay'), offerSort === 'pay', () => { offerSort = 'pay'; }, 'sort-pay'), chip(t('flt.svc'), offerSort === 'svc', () => { offerSort = 'svc'; })));
-    }
-    const match = (x: { req: { svc: string } }) => jobSvc === 'all' || x.req.svc === jobSvc;
-    const order = (a: { exp: number; pay: number; req: { svc: string } }, b: { exp: number; pay: number; req: { svc: string } }) =>
-      offerSort === 'pay' ? b.pay - a.pay : offerSort === 'svc' ? a.req.svc.localeCompare(b.req.svc) || b.pay - a.pay : a.exp - b.exp;
+      s.autoAssign ? null : h('span', { class: 'small dim' }, t('aa.help'))));
+    jobFilter(body, s, Object.values(s.offers));
     // Story chapters first: they are the regular customers.
-    const offers = Object.values(s.offers).filter(match).sort((a, b) => Number(!!b.story) - Number(!!a.story) || order(a, b));
+    const offers = Object.values(s.offers).filter(jobMatch).sort((a, b) => Number(!!b.story) - Number(!!a.story) || byOrder(a, b));
     body.appendChild(h('h3', null, t('mg.offers') + ' (' + offers.length + ')'));
     if (!offers.length) body.appendChild(h('p', { class: 'dim' }, t('mg.noOffers')));
     const oc = h('div', { class: 'cards' });
@@ -274,18 +315,51 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         h('div', { class: 'row right' }, btn(t('mg.decline'), () => send({ c: 'decline', offer: o.id }), { cls: 'small ghost' }), btn(t('mg.accept'), () => send({ c: 'accept', offer: o.id }), { cls: 'small good', id: 'accept-' + o.id }))));
     }
     body.appendChild(oc);
+  }
 
+  /** The filter and the order of offers and customers: only the services that occur are offered. */
+  function jobFilter(body: HTMLElement, s: SimState, list: { req: { svc: string } }[]) {
+    const svcs = [...new Set(list.map((x) => x.req.svc))];
+    if (jobSvc !== 'all' && !svcs.includes(jobSvc)) jobSvc = 'all';
+    if (svcs.length < 2 && list.length <= 3) return;
+    body.appendChild(h('div', { class: 'row chips', 'data-id': 'job-filter' },
+      h('span', { class: 'small dim' }, t('flt.show')), chip(t('flt.all'), jobSvc === 'all', () => { jobSvc = 'all'; }, 'flt-all'),
+      svcs.map((v) => chip(t('svc.' + v), jobSvc === v, () => { jobSvc = v; }, 'flt-' + v)),
+      h('span', { class: 'small dim', style: 'margin-left:.6rem' }, t('flt.sort')),
+      chip(t('flt.exp'), offerSort === 'exp', () => { offerSort = 'exp'; }), chip(t('flt.pay'), offerSort === 'pay', () => { offerSort = 'pay'; }, 'sort-pay'), chip(t('flt.svc'), offerSort === 'svc', () => { offerSort = 'svc'; })));
+  }
+  function jobMatch(x: { req: { svc: string } }) { return jobSvc === 'all' || x.req.svc === jobSvc; }
+  function byOrder(a: { exp: number; pay: number; req: { svc: string } }, b: { exp: number; pay: number; req: { svc: string } }) {
+    return offerSort === 'pay' ? b.pay - a.pay : offerSort === 'svc' ? a.req.svc.localeCompare(b.req.svc) || b.pay - a.pay : a.exp - b.exp;
+  }
+
+  /** The customers served now. */
+  function customers(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    jobFilter(body, s, Object.values(s.contracts));
     const problem = (c: Contract) => needsServer(c) || c.breach || !c.up;
-    const cs = Object.values(s.contracts).filter(match).filter((c) => !ctProblems || problem(c))
+    const cs = Object.values(s.contracts).filter(jobMatch).filter((c) => !ctProblems || problem(c))
       // Contracts still waiting for a server first: with many contracts only the first 30 are shown.
       .sort((a, b) => Number(needsServer(b)) - Number(needsServer(a)) || (offerSort === 'pay' ? b.pay - a.pay : offerSort === 'svc' ? a.req.svc.localeCompare(b.req.svc) : a.end - b.end));
     body.appendChild(h('div', { class: 'row spread' }, h('h3', null, t('mg.contracts') + ' (' + cs.length + ')'),
       chip(t('flt.problems', { n: Object.values(s.contracts).filter(problem).length }), ctProblems, () => { ctProblems = !ctProblems; }, 'flt-problems')));
     if (!cs.length) body.appendChild(h('p', { class: 'dim' }, t('mg.noContracts')));
-    const cc = h('div', { class: 'cards' });
-    for (const c of cs.slice(0, ctLimit)) cc.appendChild(contractCard(s, c, send));
-    body.appendChild(cc);
-    if (cs.length > ctLimit) body.appendChild(h('div', { class: 'row center' }, btn(t('mg.showMore', { n: cs.length - ctLimit }), () => { ctLimit += 30; ui.renderNow(); }, { cls: 'small', id: 'ct-more' })));
+    const page = cs.slice(0, ctLimit);
+    // A handful as cards; more of them as a table with one line each, and a click opens the card below its line.
+    if (cs.length <= CT_CARDS) body.appendChild(h('div', { class: 'cards' }, page.map((c) => contractCard(s, c, send))));
+    else {
+      const tbl = h('table', { class: 't lines' }, h('tr', null, h('th', null, t('ct.cust')), h('th', null, t('flt.svc')), h('th', null, 'Server'), h('th', { class: 'num' }, t('ct.avail')), h('th', { class: 'num' }, t('ct.left')), h('th', { class: 'num' }, t('mg.perHour'))));
+      for (const c of page) {
+        const open = ctOpen === c.id, names = [c.server, c.server2].filter(Boolean).map((id) => s.servers[id!]?.name).filter(Boolean).join(' + ');
+        tbl.appendChild(h('tr', { class: open ? 'picked' : '', 'data-id': 'ct-' + c.id, onclick: () => { ctOpen = open ? '' : c.id; ui.renderNow(); } },
+          h('td', null, (open ? '▾ ' : '▸ '), h('b', null, (c.story ? '★ ' : '') + c.cust)), h('td', { class: 'dim' }, t('svc.' + c.req.svc)),
+          h('td', { class: names ? (c.up ? '' : 'bad') : 'bad' }, names ? names + (c.up ? '' : ' ✗') : t('mg.noServerShort')),
+          h('td', { class: 'num ' + (c.breach ? 'bad' : c.D > slaBudget(c.sla) * 0.6 ? 'warn' : '') }, (availability(c) * 100).toFixed(2) + ' %'),
+          h('td', { class: 'num' }, fmtDur(c.end - s.time)), h('td', { class: 'num good' }, fmtMoney(c.pay))));
+        if (open) tbl.appendChild(h('tr', null, h('td', { colSpan: 6 }, contractCard(s, c, send))));
+      }
+      body.appendChild(tbl);
+    }
+    if (cs.length > ctLimit) body.appendChild(h('div', { class: 'row center' }, btn(t('mg.showMore', { n: cs.length - ctLimit }), () => { ctLimit += 40; ui.renderNow(); }, { cls: 'small', id: 'ct-more' })));
   }
 
   /** Customer rushes ahead and running: when, for whom, and whether the network is ready for them. */
@@ -600,58 +674,43 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(tree);
   }
 
+  /** One site at a time: a row of buttons for the own ones (`tag` adds a word to each), and on request one for those still
+   *  to buy. Returns the site to show. With only one site and nothing to choose the row stays away. */
+  function pickSite(body: HTMLElement, s: SimState, tag?: (site: SiteId) => string, fresh?: { n: number; first: boolean }): SiteId | 'new' {
+    const own = SITE_IDS.filter((id) => siteOwned(s, id)), here = siteAt(game.player.x, game.player.z);
+    const at: SiteId | 'new' = siteSel === 'new' ? (fresh ? 'new' : own.includes(here) ? here : 'hq') : siteSel && own.includes(siteSel) ? siteSel : fresh?.first ? 'new' : own.includes(here) ? here : 'hq';
+    if (own.length > 1 || fresh) body.appendChild(h('div', { class: 'row chips sites', 'data-id': 'site-pick' },
+      own.map((id) => chip(t(id === 'hq' ? 'site.hq' : 'map.short.' + id) + (tag ? ' ' + tag(id) : ''), at === id, () => { siteSel = id; }, 'site-' + id)),
+      fresh ? h('button', { class: 'chip new' + (at === 'new' ? ' on' : ''), 'data-id': 'site-new', onclick: () => { siteSel = 'new'; ui.renderNow(); } }, '+ ' + t('mg.newSites'), fresh.n ? h('span', { class: 'badge' }, fresh.n) : null) : null));
+    return at;
+  }
+
   // ------------------------------------------------------------------ expansion
 
+  /** Which sites could be bought: the moon only shows once it is within sight. */
+  function forSale(s: SimState) { return SITE_IDS.filter((id) => !siteOwned(s, id) && (id !== MOON || moonShown(s))); }
+
   function build(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
-    body.appendChild(h('h3', null, t('mg.rooms')));
-    let cards = h('div', { class: 'cards' });
-    // The rooms site by site; every remote site comes under a heading of its own with what makes it special.
-    const ordered = SITE_IDS.filter((site) => site !== MOON || moonShown(s)).flatMap((site) => ROOMS.filter((r) => r.site === site));
-    for (const def of ordered) {
-      if (def.id === def.site) {
-        body.appendChild(cards);
-        const owned = s.rooms[def.id].owned;
-        if (def.moon) body.append(h('h3', null, t('site.mond')), h('p', { class: 'dim small' }, t('mo.short')));
-        else body.append(h('h3', null, t('site.' + def.site)), h('p', { class: 'dim small' }, (def.site === 'dc2' ? t(owned ? 'mg.site2Have' : 'mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.siteInfo', { f: fmtMoney(FIBER_LEVELS[1].fee) })) + (def.site !== 'dc2' ? ' ' + t('mg.climate.' + siteKind(def.site)) : '')));
-        cards = h('div', { class: 'cards' });
-      }
-      const rs = s.rooms[def.id];
-      const racks = Object.values(s.racks).filter((k) => k.room === def.id).length;
-      const free = def.slots.findIndex((_, i) => slotFree(s, rackId(def.id, i)));
-      const card = h('div', { class: 'card' + (rs.owned ? '' : ' off') }, h('div', { class: 'row spread' }, h('h4', null, t('room.' + def.id)), h('span', { class: 'small dim' }, t('mg.rent', { n: fmtMoney(def.rent) }))));
-      if (rs.owned && def.office) {
-        const team = STAFF.filter((r) => s.staff[r.id]).length;
-        card.append(h('div', { class: 'kv' }, h('span', null, t('mg.tab.staff')), h('span', null, team + ' / ' + STAFF.length)),
-          h('div', { class: 'row right' }, btn(t('mg.tab.staff') + ' …', () => { tab = 'staff'; ui.renderNow(); }, { cls: 'small', id: 'office-team' })));
-      } else if (rs.owned) {
-        card.append(
-          h('div', { class: 'kv' }, h('span', null, 'Racks'), h('span', null, racks + ' / ' + def.slots.length), h('span', null, t('mg.cooling')), h('span', null, t('dev.level') + ' ' + rs.cool + ' / ' + def.maxCool + ' · ' + fmtWatts(COOL_LEVELS[rs.cool].cap))),
-          h('div', { class: 'row right' },
-            def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small primary', id: 'open-moon' }) : null,
-            btn(t('mg.buyRack', { n: fmtMoney(sitePrice(def.site, C.RACK_PRICE)) }), () => send({ c: 'buyRack', room: def.id, slot: free }), { cls: 'small', disabled: free < 0 || sitePrice(def.site, C.RACK_PRICE) > s.money, id: 'rack-' + def.id }),
-            btn(t('mg.coolBtn'), () => ui.openDevice({ k: 'cooler', id: def.id }), { cls: 'small' })));
-      } else {
-        const site2 = !def.campus || !!s.rooms.dc2?.owned, ok = roomUnlocked(s, def.id) && site2;
-        if (def.campus) card.append(h('span', { class: 'small' }, t('mg.campusInfo')));
-        card.append(h('span', { class: 'small dim' }, def.office ? t('mg.officeInfo') : t('mg.roomInfo', { n: def.slots.length })),
-          h('div', { class: 'row right' }, ok ? null : h('span', { class: 'small warn grow' }, t(def.moon ? 'mo.need' : site2 ? 'r.need_stage' : 'r.need_site2')), def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small', id: 'open-moon' }) : btn(t('mg.buyRoom', { n: fmtMoney(def.price) }), () => send({ c: 'buyRoom', room: def.id }), { cls: 'small primary', disabled: !ok || def.price > s.money, id: 'room-' + def.id })));
-      }
-      cards.appendChild(card);
-    }
+    const left = forSale(s), open = left.filter((id) => roomUnlocked(s, id as RoomId));
+    // A career goal that asks for a room at a site not owned yet leads straight there.
+    const goal = s.mode === 'career' && s.stage <= LAST_STAGE && STAGES[s.stage - 1].goals.some((g) => g.k === 'room' && (left as string[]).includes(String(g.id)));
+    const at = pickSite(body, s, undefined, left.length ? { n: open.length, first: goal } : undefined);
+    if (at === 'new') { newSites(body, s, send, left); return; }
+    const cards = h('div', { class: 'cards' });
+    if (at === MOON) body.appendChild(h('p', { class: 'dim small' }, t('mo.short')));
+    else if (at !== 'hq' && at !== 'dc2') body.appendChild(h('p', { class: 'dim small' }, t('mg.climate.' + siteKind(at))));
+    for (const def of ROOMS.filter((r) => r.site === at)) cards.appendChild(roomCard(s, def, send));
+    // What protects this site: its battery against power cuts, and who may come in.
+    if (at !== MOON) cards.append(upsCard(s, at, send), accessCard(s, at, send));
     body.appendChild(cards);
-    body.appendChild(h('h3', null, t('mg.infra')));
+
+    body.appendChild(h('h3', null, t('mg.infraAll')));
+    const away = SITE_IDS.some((id) => id !== 'hq' && siteOwned(s, id));
     const up = UPLINK_LEVELS[s.infra.uplink], upN = UPLINK_LEVELS[s.infra.uplink + 1];
-    const sites = SITE_IDS.filter((id) => siteOwned(s, id)), two = sites.length > 1, away = sites.some((id) => id !== 'hq');
-    const upsCard = (site: SiteId) => {
-      const pw = s.power[site], ups = UPS_LEVELS[pw.ups], upsN = UPS_LEVELS[pw.ups + 1];
-      return h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('o.ups') + (two ? ' · ' + t('site.' + site) : '')), h('span', null, pw.ups ? fmtWatts(ups.cap) + ' · ' + Math.round((pw.upsWm / ups.wm) * 100) + ' %' : t('o.noUps'))),
-        upsN ? upgradeButton(s, send, 'ups', site, pw.ups + 1, upsN.price, t(pw.ups === 0 ? 'dev.upsBuy' : 'dev.upsNext', { w: fmtWatts(upsN.cap), m: Math.round(upsN.wm / upsN.cap) })) : h('span', { class: 'dim small' }, t('r.max_level')));
-    };
     const fb = FIBER_LEVELS[s.infra.fiber], fbN = FIBER_LEVELS[s.infra.fiber + 1];
     body.appendChild(h('div', { class: 'col' },
       h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('o.router')), h('span', null, fmtMbps(uplinkMbps(s)) + ' · ' + up.ports + ' Ports')),
         upN ? upgradeButton(s, send, 'uplink', undefined, s.infra.uplink + 1, upN.price, t('dev.uplinkNext', { s: fmtMbps(upN.mbps), p: upN.ports, f: fmtMoney(upN.fee) })) : h('span', { class: 'dim small' }, t('r.max_level'))),
-      ...sites.filter((site) => site !== MOON).map((site) => upsCard(site)),
       away ? h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('o.fiber')), h('span', null, fmtMbps(fb.mbps) + ' · ' + fb.ports + ' Ports' + (s.infra.fiber2 ? ' · ' + t('dev.fiber2Short') : ''))),
         fbN ? upgradeButton(s, send, 'fiber', undefined, s.infra.fiber + 1, fbN.price, t('dev.fiberNext', { s: fmtMbps(fbN.mbps), p: fbN.ports, f: fmtMoney(fbN.fee) })) : null,
         s.infra.fiber2 || !s.rooms.dc2?.owned ? null : upgradeButton(s, send, 'fiber2', undefined, 1, FIBER2.price, t('dev.fiber2', { f: fmtMoney(FIBER2.fee) }))) : null,
@@ -661,19 +720,67 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     ));
   }
 
-  /** Protection that works by itself: the subscription against ransomware and access control against burglars. */
+  /** The sites still to buy: what each is like and what it costs, those that are open first. */
+  function newSites(body: HTMLElement, s: SimState, send: (c: Cmd) => void, left: SiteId[]) {
+    body.appendChild(h('p', { class: 'dim small' }, t('mg.siteInfo', { f: fmtMoney(FIBER_LEVELS[1].fee) })));
+    const cards = h('div', { class: 'cards' });
+    for (const site of [...left].sort((a, b) => Number(roomUnlocked(s, b as RoomId)) - Number(roomUnlocked(s, a as RoomId)))) {
+      const def = ROOM[site], ok = roomUnlocked(s, def.id);
+      cards.appendChild(h('div', { class: 'card' + (ok ? '' : ' off'), 'data-id': 'new-' + site }, h('div', { class: 'row spread' }, h('h4', null, t('site.' + site)), h('span', { class: 'small dim nowrap' }, t('mg.rent', { n: fmtMoney(def.rent) }))),
+        h('span', { class: 'small' }, def.moon ? t('mo.short') : site === 'dc2' ? t('mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.climate.' + siteKind(site))),
+        h('div', { class: 'row right' }, ok ? null : h('span', { class: 'small warn grow' }, t(def.moon ? 'mo.need' : 'r.need_stage')),
+          def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small', id: 'open-moon' })
+            : btn(t('mg.buyRoom', { n: fmtMoney(def.price) }), () => { siteSel = site; send({ c: 'buyRoom', room: def.id }); }, { cls: 'small primary', disabled: !ok || def.price > s.money, id: 'room-' + def.id }))));
+    }
+    body.appendChild(cards);
+  }
+
+  function roomCard(s: SimState, def: (typeof ROOMS)[number], send: (c: Cmd) => void): HTMLElement {
+    const rs = s.rooms[def.id];
+    const racks = Object.values(s.racks).filter((k) => k.room === def.id).length;
+    const free = def.slots.findIndex((_, i) => slotFree(s, rackId(def.id, i)));
+    const card = h('div', { class: 'card' + (rs.owned ? '' : ' off') }, h('div', { class: 'row spread' }, h('h4', null, t('room.' + def.id)), h('span', { class: 'small dim' }, t('mg.rent', { n: fmtMoney(def.rent) }))));
+    if (rs.owned && def.office) {
+      const team = STAFF.filter((r) => s.staff[r.id]).length;
+      card.append(h('div', { class: 'kv' }, h('span', null, t('mg.tab.staff')), h('span', null, team + ' / ' + STAFF.length)),
+        h('div', { class: 'row right' }, btn(t('mg.tab.staff') + ' …', () => { tab = 'staff'; ui.renderNow(); }, { cls: 'small', id: 'office-team' })));
+    } else if (rs.owned) {
+      card.append(
+        h('div', { class: 'kv' }, h('span', null, 'Racks'), h('span', null, racks + ' / ' + def.slots.length), h('span', null, t('mg.cooling')), h('span', null, t('dev.level') + ' ' + rs.cool + ' / ' + def.maxCool + ' · ' + fmtWatts(COOL_LEVELS[rs.cool].cap))),
+        h('div', { class: 'row right' },
+          def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small primary', id: 'open-moon' }) : null,
+          btn(t('mg.buyRack', { n: fmtMoney(sitePrice(def.site, C.RACK_PRICE)) }), () => send({ c: 'buyRack', room: def.id, slot: free }), { cls: 'small', disabled: free < 0 || sitePrice(def.site, C.RACK_PRICE) > s.money, id: 'rack-' + def.id }),
+          def.water ? null : btn(t('mg.coolBtn'), () => ui.openDevice({ k: 'cooler', id: def.id }), { cls: 'small' })));
+    } else {
+      const site2 = !def.campus || !!s.rooms.dc2?.owned, ok = roomUnlocked(s, def.id) && site2;
+      if (def.campus) card.append(h('span', { class: 'small' }, t('mg.campusInfo')));
+      card.append(h('span', { class: 'small dim' }, def.office ? t('mg.officeInfo') : t('mg.roomInfo', { n: def.slots.length })),
+        h('div', { class: 'row right' }, ok ? null : h('span', { class: 'small warn grow' }, t(site2 ? 'r.need_stage' : 'r.need_site2')),
+          btn(t('mg.buyRoom', { n: fmtMoney(def.price) }), () => send({ c: 'buyRoom', room: def.id }), { cls: 'small primary', disabled: !ok || def.price > s.money, id: 'room-' + def.id })));
+    }
+    return card;
+  }
+
+  function upsCard(s: SimState, site: SiteId, send: (c: Cmd) => void): HTMLElement {
+    const pw = s.power[site], ups = UPS_LEVELS[pw.ups], upsN = UPS_LEVELS[pw.ups + 1];
+    return h('div', { class: 'card stacked', 'data-id': 'ups-' + site }, h('div', { class: 'row spread' }, h('h4', null, t('o.ups')), h('span', null, pw.ups ? fmtWatts(ups.cap) + ' · ' + Math.round((pw.upsWm / ups.wm) * 100) + ' %' : t('o.noUps'))),
+      upsN ? upgradeButton(s, send, 'ups', site, pw.ups + 1, upsN.price, t(pw.ups === 0 ? 'dev.upsBuy' : 'dev.upsNext', { w: fmtWatts(upsN.cap), m: Math.round(upsN.wm / upsN.cap) })) : h('span', { class: 'dim small' }, t('r.max_level')));
+  }
+
+  /** Access control at a site: it keeps burglars out. */
+  function accessCard(s: SimState, site: SiteId, send: (c: Cmd) => void): HTMLElement {
+    const has = s.research.done.includes('security');
+    return h('div', { class: 'card' }, h('h4', null, t('sec.access')), s.security.access[site] ? h('p', { class: 'good small' }, t('sec.accessOn'))
+      : [h('span', { class: 'small ' + (has ? 'dim' : 'warn') }, has ? t('sec.accessHelp') : t('r.need_research')),
+        h('div', { class: 'row right' }, btn(t('mg.buyRoom', { n: fmtMoney(C.ACCESS_PRICE) }), () => send({ c: 'security', what: 'access', site }), { cls: 'small primary', disabled: !has || C.ACCESS_PRICE > s.money, id: 'sec-access-' + site }))]);
+  }
+
+  /** Protection that works by itself: the subscription against ransomware. */
   function securityCard(s: SimState, send: (c: Cmd) => void): HTMLElement {
     const has = s.research.done.includes('security'), sec = s.security;
     const card = h('div', { class: 'card' }, h('h4', null, t('sec.title')),
       h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, t('sec.sub')), h('div', { class: 'small ' + (has ? 'dim' : 'warn') }, has ? t('sec.subHelp', { n: fmtMoney(C.SEC_FEE) }) : t('r.need_research'))),
         btn(sec.sub ? t('ui.on') : t('ui.off'), () => send({ c: 'security', what: sec.sub ? 'unsub' : 'sub' }), { cls: sec.sub ? 'on' : '', disabled: !has && !sec.sub, id: 'sec-sub' })));
-    // No burglar gets to the moon.
-    const sites = SITE_IDS.filter((id) => siteOwned(s, id) && id !== MOON), many = sites.length > 1;
-    for (const site of sites) {
-      card.appendChild(sec.access[site] ? h('p', { class: 'good small' }, t('sec.accessOn') + (many ? ' · ' + t('site.' + site) : ''))
-        : h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, t('sec.access') + (many ? ' · ' + t('site.' + site) : '')), h('div', { class: 'small ' + (has ? 'dim' : 'warn') }, has ? t('sec.accessHelp') : t('r.need_research'))),
-          btn(t('mg.buyRoom', { n: fmtMoney(C.ACCESS_PRICE) }), () => send({ c: 'security', what: 'access', site }), { cls: 'small primary', disabled: !has || C.ACCESS_PRICE > s.money, id: 'sec-access-' + site })));
-    }
     return card;
   }
 
@@ -753,13 +860,14 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     body.appendChild(h('h3', null, t('en.plant')));
     body.appendChild(plant);
 
-    // Per site: solar roof, battery and waste heat.
-    if (siteOwned(s, MOON)) body.appendChild(h('div', { class: 'card' }, h('h4', null, t('en.site') + ' · ' + t('site.mond')), h('span', { class: 'small dim' }, t('mo.short')),
+    // Per site: solar roof, battery and waste heat, one site at a time.
+    body.appendChild(h('h3', null, t('en.sites')));
+    const site = pickSite(body, s, (id) => (s.power[id].solar || s.power[id].battery ? '☀' : ''));
+    if (site === MOON) body.appendChild(h('div', { class: 'card' }, h('h4', null, t('site.mond')), h('span', { class: 'small dim' }, t('mo.short')),
       h('div', { class: 'row right' }, btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'energy')), { cls: 'small primary', id: 'energy-moon' }))));
-    for (const site of sites) {
-      if (site === MOON) continue;
+    else if (site !== 'new') {
       const p = s.power[site], sol = SOLAR_LEVELS[p.solar], solN = SOLAR_LEVELS[p.solar + 1], bat = BATTERY_LEVELS[p.battery], batN = BATTERY_LEVELS[p.battery + 1];
-      const card = h('div', { class: 'card' }, h('h4', null, t('en.site') + (two ? ' · ' + t('site.' + site) : '')),
+      const card = h('div', { class: 'card' }, h('h4', null, t('site.' + site)),
         h('div', { class: 'kv' },
           h('span', null, t('en.solar')), h('span', null, sol.kw ? sol.kw + ' kWp · ' + t('en.now', { n: (p.sun / 1000).toFixed(1) + ' kW' }) : t('en.none')),
           h('span', null, t('en.battery')), h('span', null, bat.kwh ? bat.kwh + ' kWh · ' + Math.round((p.bat / bat.kwh) * 100) + ' %' : t('en.none')),
@@ -779,11 +887,11 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const has = s.research.done.includes('robots');
     body.appendChild(h('p', { class: 'dim small' }, t('rb.help')));
     if (!has) body.appendChild(h('p', { class: 'warn' }, t('r.need_research')));
-    const many = SITE_IDS.filter((id) => siteOwned(s, id)).length > 1;
-    for (const site of SITE_IDS) {
-      if (!siteOwned(s, site)) continue;
+    const count = (id: SiteId) => Object.values(s.robots).filter((r) => r.site === id).length;
+    const site = pickSite(body, s, (id) => count(id) + '/' + C.ROBOTS_PER_SITE);
+    if (site !== 'new') {
       const mine = Object.values(s.robots).filter((r) => r.site === site).sort((a, b) => a.bay - b.bay);
-      body.appendChild(h('h3', null, t('rb.dock') + (many ? ' · ' + t('site.' + site) : '') + ' (' + mine.length + ' / ' + C.ROBOTS_PER_SITE + ')'));
+      body.appendChild(h('h3', null, t('rb.dock') + ' · ' + t('site.' + site) + ' (' + mine.length + ' / ' + C.ROBOTS_PER_SITE + ')'));
       const list = h('div', { class: 'cards' });
       for (const r of mine) {
         const tk = r.task, sv = tk?.server ? s.servers[tk.server] : null;
@@ -949,19 +1057,22 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const rc = rivalCard(s, send);
     if (rc) body.appendChild(rc);
     if (awardsOpen(s)) body.appendChild(awardCard(s));
-    if (megaOpen(s)) body.appendChild(megaCards(s, send));
-    body.appendChild(h('h3', null, t('co.deco')));
+    body.appendChild(h('h3', null, t('co.titles')));
+    body.appendChild(h('div', { class: 'col' }, TITLES.map((n, i) => h('div', { class: 'goal' + (s.rep >= n ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, t('title.' + i)), h('span', { class: 'n' }, n + ' %')))));
+  }
+
+  /** Decorations, room by room at the chosen site. */
+  function decoTab(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    const co = s.company, site = pickSite(body, s);
     body.appendChild(h('p', { class: 'small dim' }, t('co.decoHelp')));
     const kinds = ['sign', 'plants', 'logo', 'lights'] as const;
     for (const r of ROOMS) {
-      if (!s.rooms[r.id]?.owned) continue;
+      if (!s.rooms[r.id]?.owned || r.site !== site) continue;
       const have = co.deco[r.id] ?? [];
       body.appendChild(h('div', { class: 'item', 'data-id': 'deco-' + r.id }, h('b', { class: 'grow' }, t('room.' + r.id)),
         kinds.map((k) => have.includes(k) ? h('span', { class: 'tag good' }, '✓ ' + t('deco.' + k))
           : btn(t('deco.' + k) + ' · ' + fmtMoney(C.DECO_PRICE[k]), () => send({ c: 'deco', room: r.id, k }), { cls: 'small', disabled: C.DECO_PRICE[k] > s.money, id: 'deco-' + r.id + '-' + k }))));
     }
-    body.appendChild(h('h3', null, t('co.titles')));
-    body.appendChild(h('div', { class: 'col' }, TITLES.map((n, i) => h('div', { class: 'goal' + (s.rep >= n ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, t('title.' + i)), h('span', { class: 'n' }, n + ' %')))));
   }
 
   /** The team in the office: who works there, what they do, what they cost. */

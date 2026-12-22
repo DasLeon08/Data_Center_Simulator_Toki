@@ -78,7 +78,7 @@ export class Input {
         else if (c === 'KeyQ') this.onAction('Q');
         else if (c === 'KeyR') this.onAction('R');
         else if (c === 'KeyG') this.onAction('G');
-        else if (/^Digit[1-9]$/.test(c)) this.onDigit(Number(c.slice(5)));
+        else if (/^Digit[0-9]$/.test(c)) this.onDigit(Number(c.slice(5)) || 10);
       }
     }
     if (down) this.keys.add(c); else this.keys.delete(c);

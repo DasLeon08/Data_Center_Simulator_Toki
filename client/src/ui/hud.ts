@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { settings } from '../settings';
 import { icon } from './icons';
 import { openTopics, setHelpFocus } from './help';
-import { TAB_ICON, goalText, mgmtTabs, tabBadge, type MgmtTab } from './mgmt';
+import { TAB_ICON, goalText, groupBadge, groupName, mgmtGroups, type MgmtTab } from './mgmt';
 
 /** Game minutes before a customer leaves at which its warning moves to the top of the list. */
 const URGENT_LEAVE = 30;
@@ -222,8 +222,8 @@ export class Hud {
     }
     tabs.forEach((id, i) => {
       const badge = h('span', { class: 'badge', style: 'display:none' });
-      const el = h('button', { class: 'tool', 'data-id': 'tool-' + id, title: t('mg.tab.' + id) + ' (' + (i + 1) + ')', onclick: () => this.game.openTab(i + 1) },
-        h('span', { class: 'hot' }, i + 1), icon(TAB_ICON[id]), badge);
+      const el = h('button', { class: 'tool', 'data-id': 'tool-' + id, title: groupName(id) + ' (' + ((i + 1) % 10) + ')', onclick: () => this.game.openTab(i + 1) },
+        h('span', { class: 'hot' }, (i + 1) % 10), icon(TAB_ICON[id]), badge);
       this.tools[id] = { el, badge, sig: '' };
       this.toolsEl.appendChild(el);
     });
@@ -251,7 +251,7 @@ export class Hud {
     const s = ses.state;
     const statIds = ['money', 'time', 'rep', 'temp', 'power', 'net'];
     if (ses.code) statIds.push('room');
-    const tabs = mgmtTabs(s, !!ses.code);
+    const groups = mgmtGroups(s, !!ses.code), tabs = groups.map((g) => g[0]);
     const topSig = settings.lang + statIds.length + tabs.join();
     if (topSig !== this.topSig) { this.topSig = topSig; this.buildTop(statIds, tabs); }
     // Layout is read before anything below writes to the page, so the browser does not have to lay it out twice.
@@ -277,10 +277,10 @@ export class Hud {
     if (ses.code) this.setStat('room', ses.code + ' · ' + Object.values(s.players).filter((p) => p.on).length + '/4', ses.status === 'online' ? '' : 'warn');
     // The overview's badge builds the whole fault list: once a second is enough for a number.
     const slow = (this.badgeTick = (this.badgeTick + 1) % 4) === 0;
-    for (const id of tabs) {
-      const tool = this.tools[id]!;
+    for (const g of groups) {
+      const id = g[0], tool = this.tools[id]!;
       if (id === 'over' && !slow && tool.sig) continue;
-      const b = tabBadge(s, id);
+      const b = groupBadge(s, g);
       const sig = b.n + '|' + b.bad;
       if (sig === tool.sig) continue;
       tool.sig = sig;

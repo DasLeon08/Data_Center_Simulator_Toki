@@ -318,6 +318,7 @@ function megaMarks(g: CanvasRenderingContext2D, s: SimState) {
 
 export function openTravel(ui: UI) {
   const game = ui.game;
+  let allSites = false;
   ui.show({
     id: 'travel', title: t('map.title'), icon: 'map', wide: true,
     render: (body) => {
@@ -335,7 +336,9 @@ export function openTravel(ui: UI) {
       body.appendChild(cv);
       body.appendChild(h('p', { class: 'small dim' }, t('map.help')));
       const list = h('div', { class: 'cards' });
-      for (const site of shown(s)) {
+      // The own sites; those still to buy only on request (their markers are on the map anyway).
+      const all = shown(s), left = all.filter((id) => !siteOwned(s, id));
+      for (const site of allSites ? all : all.filter((id) => siteOwned(s, id))) {
         const own = siteOwned(s, site), main = ROOM[site === 'hq' ? 'closet' : site];
         const servers = Object.values(s.servers).filter((v) => v.loc.t === 'rack' && siteOf(s, v.id) === site);
         const on = servers.filter((v) => v.pw === 'on').length;
@@ -354,6 +357,7 @@ export function openTravel(ui: UI) {
         list.appendChild(card);
       }
       body.appendChild(list);
+      if (left.length) body.appendChild(h('div', { class: 'row center' }, btn(allSites ? t('map.ownOnly') : t('map.showAll', { n: left.length }), () => { allSites = !allSites; ui.renderNow(); }, { cls: 'small ghost', id: 'map-all' })));
     },
   });
 }

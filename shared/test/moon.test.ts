@@ -93,7 +93,7 @@ describe('moon base', () => {
     const t = base();
     const idle = moonServer(t), work = moonServer(t);
     t.s.racks['mond:0'].pdu = 5; t.s.rooms.mond.cool = 5;
-    heavy(t, idle, 9000); heavy(t, work, 8000);
+    heavy(t, idle, 2600); heavy(t, work, 2000);
     t.s.contracts.k9 = { id: 'k9', cust: 'Test', req: { svc: 'backup' }, server: work, server2: null, pay: 1, sla: 0.9, end: 1e9, days: 9, traffic: 1, ddos: 1, up: true, breach: false, D: 0, grace: 1e9, earned: 0 } as never;
     t.s.servers[work].contracts = ['k9'];
     expect(moonDay(t.s.time)).toBe(true);
@@ -103,7 +103,7 @@ describe('moon base', () => {
     expect(t.s.servers[idle].pw).toBe('on');
     dusk(t);
     expect(moonDay(t.s.time)).toBe(false);
-    // 17 kW against a reactor of 10 and no battery: the server without a customer sleeps, the other one stays on.
+    // 4.6 kW against a reactor of 3 and no battery: the server without a customer sleeps, the other one stays on.
     t.run(5);
     expect(t.s.servers[idle].pw).toBe('off');
     expect(t.s.servers[idle].nap).toBeGreaterThan(0);
@@ -118,7 +118,7 @@ describe('moon base', () => {
 
   it('a battery charged by day carries the load through the night', () => {
     const t = base(), id = moonServer(t);
-    heavy(t, id, 20000);
+    heavy(t, id, 13000);
     t.s.power.mond.solar = 3; t.s.power.mond.battery = 3; t.s.racks['mond:0'].pdu = 5; t.s.rooms.mond.cool = 5;
     t.run(C.DAY, 1);
     const full = t.s.power.mond.bat;

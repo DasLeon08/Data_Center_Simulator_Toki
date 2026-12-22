@@ -2570,8 +2570,9 @@ export class Sim {
       }
       case 'ddos':
         if (!s.contracts[inc.target]) return end();
-        this.toast('i.ddos', 'bad', { c: s.contracts[inc.target].cust });
-        this.sfx('alarm');
+        // Filtered traffic is no emergency.
+        this.toast('i.ddos', s.infra.ddosSub || inc.scrub ? 'info' : 'bad', { c: s.contracts[inc.target].cust });
+        this.sfx(s.infra.ddosSub || inc.scrub ? 'warn' : 'alarm');
         return;
     }
   }

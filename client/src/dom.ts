@@ -139,9 +139,10 @@ export function fmtClock(min: number): { day: number; hm: string } {
 export function fmtGameDur(min: number): string {
   const m = Math.max(0, Math.round(min)), d = Math.floor(m / 1440), hr = Math.floor((m % 1440) / 60);
   if (d > 0) return t(d === 1 ? 'gd.day' : 'gd.days', { n: d }) + (hr ? ' ' + hr + ' h' : '');
-  return hr > 0 ? hr + ' h ' + (m % 60) + ' min' : (m % 60) + ' min';
+  return hr > 0 ? hr + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : (m % 60) + ' min';
 }
 export function fmtDur(sec: number): string {
   const s = Math.max(0, Math.round(sec));
-  return s >= 3600 ? Math.floor(s / 3600) + ' h ' + Math.floor((s % 3600) / 60) + ' min' : s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : s + ' s';
+  const mins = Math.floor((s % 3600) / 60);
+  return s >= 3600 ? Math.floor(s / 3600) + ' h' + (mins ? ' ' + mins + ' min' : '') : s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : s + ' s';
 }

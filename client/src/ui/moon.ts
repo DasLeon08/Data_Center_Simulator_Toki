@@ -1,9 +1,10 @@
 // The moon base in one window: its picture, the build-up plan, power through the night, the shield, and the rocket with
 // supplies. Everything about the moon is here, so the other pages stay as they are.
-import { BATTERY_LEVELS, CARGO, CARGO_KINDS, MOON, MOON_STEPS, PARTS, PART_LIST, REACTOR_LEVELS, SHIELD_PRICE, SOLAR_LEVELS, moonCustomers, moonDay, moonLeft, moonOpen, moonProgress, moonServers, moonSun, moonSupply, nightNeed, reactorW, sitePrice, type Cmd, type SimState } from '@dcs/shared';
-import { btn, fmtGameDur, fmtMoney, fmtWatts, h } from '../dom';
+import { BATTERY_LEVELS, C, COOL_LEVELS, ROOM, moonCool, CARGO, CARGO_KINDS, MOON, MOON_STEPS, PARTS, PART_LIST, REACTOR_LEVELS, SHIELD_PRICE, SOLAR_LEVELS, moonCustomers, moonDay, moonLeft, moonOpen, moonProgress, moonServers, moonSun, moonSupply, nightNeed, reactorW, sitePrice, type Cmd, type SimState } from '@dcs/shared';
+import { btn, fmtDur, fmtGameDur, fmtMoney, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
 import { BANNER_H, BANNER_W, moonBanner } from '../pix/moon';
+import { upgradeButton } from './device';
 import { partInfo, partName } from './parts';
 import type { UI } from './ui';
 
@@ -28,6 +29,7 @@ export function openMoon(ui: UI, back?: () => void) {
       if (s.moon.flare) body.appendChild(h('p', { class: s.moon.shield ? 'warn' : 'bad' }, t(s.moon.shield ? 'mo.flare2' : 'mo.flare')));
       plan(body, s);
       power(body, s, send);
+      cooling(body, s, send);
       shield(body, s, send);
       cargo(body, s, send);
     },
@@ -77,6 +79,17 @@ export function openMoon(ui: UI, back?: () => void) {
     if (bn) card.appendChild(buyRow(s, t('en.batteryNext', { n: bn.kwh, k: bn.kw }), t('mo.batterySub'), sitePrice(MOON, bn.price), 'moon-battery', () => send({ c: 'energy', what: 'battery', site: MOON }), en));
     if (rn) card.appendChild(buyRow(s, t('mo.reactorNext', { n: rn.kw }), t('mo.reactorSub'), rn.price, 'moon-reactor', () => send({ c: 'moon', what: 'reactor' })));
     body.appendChild(card);
+  }
+
+  /** The radiators: how much heat they have to get rid of, and how much they can right now. */
+  function cooling(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    const r = s.rooms.mond, factor = s.research.done.includes('contain') ? 1.3 : 1, cap = COOL_LEVELS[r.cool].cap * factor * moonCool(s.time), next = COOL_LEVELS[r.cool + 1];
+    body.appendChild(h('div', { class: 'card', 'data-id': 'moon-cool' }, h('h4', null, t('mo.cool')),
+      h('div', { class: 'kv' }, h('span', null, t('dev.heat')), h('span', { class: r.heat > cap ? 'bad' : '' }, fmtWatts(r.heat) + ' / ' + fmtWatts(cap)),
+        h('span', null, t('hud.temp')), h('span', { class: r.temp >= C.T_THROTTLE ? 'bad' : r.temp >= 30 ? 'warn' : 'good' }, r.temp.toFixed(1) + ' °C')),
+      r.coolBad === 2 ? h('div', { class: 'row' }, h('span', { class: 'bad grow' }, t('mo.coolBad')), btn(t('a.repair', { n: fmtMoney(C.REPAIR_COST) }), () => send({ c: 'repair', room: MOON as never }), { cls: 'small danger', id: 'moon-repair' }))
+        : r.coolBad === 3 ? h('span', { class: 'warn small' }, t('al.coolRepair', { room: t('room.mond'), t: fmtDur(r.fix) })) : h('p', { class: 'small dim' }, t('mo.coolHelp')),
+      next && r.cool < ROOM.mond.maxCool ? upgradeButton(s, send, 'cool', MOON, r.cool + 1, sitePrice(MOON, next.price), t('mo.coolNext', { w: fmtWatts(next.cap * factor * 0.8), n: fmtWatts(next.cap * factor * 1.15) })) : null));
   }
 
   function shield(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {

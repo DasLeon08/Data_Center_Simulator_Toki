@@ -8,8 +8,9 @@ import type { MoonState, SimState, SiteId } from './types';
 import { siteOf } from './world';
 
 export const MOON: SiteId = 'mond';
-/** The small reactor: one is there from the start and keeps the first servers running through any night. */
-export const REACTOR_LEVELS = [{ kw: 10, price: 0 }, { kw: 40, price: 300_000 }, { kw: 120, price: 900_000 }];
+/** The small reactor: one is there from the start and keeps the first dozen servers running through any night. More of
+ *  them need sun and a battery (47 storage servers draw 9 kW); the bigger reactors are for racks full of graphics cards. */
+export const REACTOR_LEVELS = [{ kw: 3, price: 0 }, { kw: 20, price: 150_000 }, { kw: 80, price: 500_000 }];
 /** The shield against solar storms and micrometeorites. */
 export const SHIELD_PRICE = 250_000;
 /** Everything built up there comes by rocket: racks, radiators, panels and batteries cost this much more. */

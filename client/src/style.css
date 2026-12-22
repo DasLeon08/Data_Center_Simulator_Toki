@@ -210,7 +210,6 @@ b, strong { color: #fff; }
 .tab { pointer-events: auto; display: inline-flex; align-items: center; gap: 0.4rem; background: #2a2f36; border: 0; padding: 0.5rem 0.6rem 0.3rem; cursor: pointer; color: var(--dim); text-transform: uppercase; box-shadow: inset 0.1rem 0.1rem 0 #3d444d; }
 .tab:hover { color: var(--text); }
 .tab.on { background: #14171a; color: var(--acc); box-shadow: inset 0 0.2rem 0 var(--acc); }
-.tabs.icons .tab:not(.on) .lbl { display: none; }
 .badge { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; padding: 0.1rem 0.2rem 0 0.3rem; line-height: 1rem; background: var(--acc); color: #16181b; }
 .badge.bad { background: var(--bad); color: #fff; }
 
@@ -258,7 +257,7 @@ ul { margin: 0.4rem 0; padding-left: 1.4rem; list-style: square; }
 .tag.geo { box-shadow: 0 0 0 0.1rem #22d3ee; color: #22d3ee; margin-left: 0.4rem; font-size: 0.8em; vertical-align: middle; }
 
 /* Read-outs of the overview: a label above a display. */
-.gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.7rem; }
+.gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.4rem, 1fr)); gap: 0.6rem; }
 .gauge { background: #2d323a; padding: 0.5rem 0.6rem 0.6rem; display: flex; flex-direction: column; gap: 0.3rem; box-shadow: inset 0.1rem 0.1rem 0 #414953, var(--out); }
 .gauge .lbl { display: flex; align-items: center; gap: 0.4rem; text-transform: uppercase; color: var(--dim); }
 .gauge .lbl .ico { color: var(--acc); }
@@ -552,3 +551,22 @@ table.log td { padding: 0.15rem 0.4rem; vertical-align: top; }
 .flight canvas { width: min(100vw, 160vh); height: auto; max-height: 88vh; image-rendering: pixelated; }
 .flight b { position: absolute; bottom: 6%; color: #fff; }
 .flight.out { opacity: 0; }
+
+/* The pages inside a group of the tablet, and the row of sites: one look at a time instead of one long page. */
+.subtabs { display: flex; margin: -0.3rem 0 0.7rem; width: fit-content; }
+.subtabs .badge, .chip.new .badge { margin-left: 0.4rem; }
+.sites { margin-bottom: 0.6rem; }
+.chip.new { border-style: dashed; }
+.chip.new:not(.on) { color: var(--acc); }
+.chip.new.on .badge { background: #16181b; color: var(--acc); }
+/* In a narrow card the label stands above its button instead of beside it. */
+.stacked .row { flex-wrap: wrap; justify-content: flex-end; }
+.stacked .row > .grow { flex: 1 1 100%; }
+.stacked .row.spread { flex-wrap: nowrap; justify-content: space-between; }
+/* The buttons of the tablet: a sign and its name below, so all of them stand in one row with their names. */
+.tabs.main { flex-wrap: nowrap; }
+.tabs.main .tab { position: relative; flex: 1 1 0; min-width: 0; flex-direction: column; gap: 0.2rem; padding: 0.5rem 0.2rem 0.3rem; justify-content: center; }
+.tabs.main .tab .lbl { font-size: 0.85em; white-space: nowrap; }
+.tabs.main .tab .badge { position: absolute; top: 0.15rem; left: 52%; margin: 0; }
+table.t.lines tr[data-id] { cursor: pointer; }
+table.t.lines tr[data-id]:hover td { background: #333a43; }

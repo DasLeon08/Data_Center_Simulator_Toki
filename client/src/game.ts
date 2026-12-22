@@ -1,5 +1,6 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
 import { ACHIEVEMENT_INFO, MOON, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
 import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
@@ -27,7 +28,7 @@ import { settings } from './settings';
 import { firstFreeSlot } from './storage';
 import { toki, tokiError } from './toki';
 import { btn, fmtNum, h } from './dom';
-import { mgmtTabs } from './ui/mgmt';
+import { groupPage, mgmtGroups } from './ui/mgmt';
 import { UI } from './ui/ui';
 import type { App } from './app';
 
@@ -38,20 +39,6 @@ export interface TutorialApi { offer(): void; skip(): void; readonly active: boo
 
 /** Incidents that make the music tense while they run; a single worn part does not. */
 const BIG_INCIDENTS = new Set(['outage', 'cooling', 'ddos', 'fiber', 'heat', 'ransom', 'thief']);
-/** Warnings that do not stop the time-lapse: the robots swap worn parts by themselves, and some are only news. */
-const HW_WARN = new Set(['i.diskWarn', 'i.psuWarn', 'i.fanWarn', 'i.gpuWarn']);
-const NEWS_WARN = new Set(['t.greenOff', 't.restockMoney', 't.cancelled', 't.tenderLate', 't.rival.price']);
-/** Messages that tell nothing new or ask for nothing: they go to the log and do not pop up. The decision card shows
- *  itself, a card that runs out unanswered costs nothing, a part swapped in time needs no applause, and so on. */
-const LOG_ONLY = new Set(['t.decNew', 't.decGone', 'i.avoided', 't.revAvg', 't.mailRenewed', 't.rival.expand', 't.rival.ad', 't.restocked', 't.arrived', 't.stormPassed', 't.coolServiced', 't.jobNew', 't.qOffer', 't.rival.priceNo']);
-/** Routine once the data center is big enough to look after itself: a finished contract among many, and a worn part
- *  that robots will swap with spares the automatic restock keeps in store. */
-const routine = (key: string, s?: SimState) => !!s && ((key === 't.completed' && Object.values(s.contracts).filter((c) => c.up).length >= 8)
-  || (HW_WARN.has(key) && Object.keys(s.robots ?? {}).length > 0 && !!s.restock?.on));
-/** Confirmations of what one just did in the tablet: with the tablet open, the list shows it already. */
-const TABLET_DONE = new Set(['t.accepted', 't.assigned', 't.ordered']);
-const calmWarn = (key: string, s?: SimState) => NEWS_WARN.has(key) || (HW_WARN.has(key) && !!s && Object.keys(s.robots ?? {}).length > 0);
-
 export class Game {
   gfx: Gfx;
   input: Input;
@@ -285,8 +272,8 @@ export class Game {
   openTab(n: number) {
     audio.unlock();
     if (!this.session || this.ui.blocking) return;
-    const tab = mgmtTabs(this.session.state, !!this.session.code)[n - 1];
-    if (tab) this.ui.openMgmt(tab);
+    const pages = mgmtGroups(this.session.state, !!this.session.code)[n - 1];
+    if (pages) this.ui.openMgmt(groupPage(this.session.state, pages));
   }
 
   /** Runs the context action bound to a slot, if there is one. */
@@ -483,7 +470,7 @@ export class Game {
     switch (ev.e) {
       case 'toast':
         // With «only important messages», plain information goes to the log without popping up.
-        this.ui.toast(this.formatToast(ev.key, ev.p), ev.lvl, !LOG_ONLY.has(ev.key) && !routine(ev.key, this.session?.state) && !(TABLET_DONE.has(ev.key) && !!this.ui.open) && !(settings.quiet && ev.lvl === 'info'), ev.key);
+        this.ui.toast(this.formatToast(ev.key, ev.p), ev.lvl, popsUp(ev.key, this.session?.state, !!this.ui.open) && !(settings.quiet && ev.lvl === 'info'), ev.key);
         // Something needs attention: the time-lapse stops, so nothing runs away while the player looks.
         if (ev.lvl === 'bad' || (ev.lvl === 'warn' && !calmWarn(ev.key, this.session?.state))) this.slowDown();
         if (ev.key === 't.rival.passed') earn(this.ui, 'overtake', this.session?.state);
