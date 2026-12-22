@@ -130,6 +130,7 @@ export function roomUnlocked(s: SimState, room0: RoomId): boolean {
   // The moon has conditions of its own in every kind of game.
   if (room0 === 'mond') return moonOpen(s);
   if (s.mode !== 'career') return s.mode === 'endless';
+  if (room0 === 'schiff') return s.stage >= C.SHIP_STAGE;
   // A twin opens with the first site of its kind.
   const room = (ROOM[room0]?.site && ROOM[room0].id === ROOM[room0].site ? siteKind(ROOM[room0].site) : room0) as RoomId;
   // The AI campus comes at the very end of the career.

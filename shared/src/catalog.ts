@@ -360,6 +360,8 @@ export const C = {
   BANK_STAGE: 9,
   BUNKER_PAY: 1.2,
   ISLAND_FIBER: 0.5,
+  /** The ship can be bought from this career stage. */
+  SHIP_STAGE: 16,
   /** The moon base: its laser link, what customers pay more for data kept there, and how soon a solar storm or a
    *  meteorite is seen coming. */
   MOON_MBPS: 10000,

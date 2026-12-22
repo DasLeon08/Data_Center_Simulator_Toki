@@ -1,59 +1,29 @@
 // The map of all sites: the earth as pixels, a marker per site at its real place and the fiber lines to the headquarters.
 // A click on an owned site (or its button below) takes the player there at once, from anywhere.
-import { MEGA_STAGES, MOON, moonShown, ROOMS, ROOM, SITE_GEO, SITE_IDS, roomUnlocked, siteAt, siteOwned, siteOf, type RoomId, type SimState, type SiteId } from '@dcs/shared';
-import { MAP_BOTTOM, MAP_H, MAP_TOP, MAP_W, isLand, toMap } from '../pix/worldmap';
+import { MEGA_STAGES, MOON, SHIP, atSea, moonShown, seaRoute, shipAt, ROOMS, ROOM, SITE_GEO, SITE_IDS, roomUnlocked, siteAt, siteOwned, siteOf, type RoomId, type SimState, type SiteId } from '@dcs/shared';
+import { earth } from '../pix/earth';
+import { MAP_H, MAP_W, toMap } from '../pix/worldmap';
 import { btn, h } from '../dom';
 import { t } from '../i18n';
 import { R, tiny, tinyW } from '../pix/draw';
 import { moonDisc, stars } from '../pix/moon';
 import { roomColor } from '../pix/pal';
+import { seaLine, shipIcon, westward } from '../pix/ship';
 import type { UI } from './ui';
 
 /** Where each site lies on the map: its place on the earth (shared SITE_GEO) as map pixels. */
 const SPOTS = Object.fromEntries(SITE_IDS.map((id) => [id, toMap(...SITE_GEO[id])])) as Record<SiteId, [number, number]>;
+/** Where a site is right now: only the ship moves. */
+const spot = (s: SimState, id: SiteId): [number, number] => (id === SHIP ? toMap(...shipAt(s)) : SPOTS[id]);
 const W = MAP_W, H = MAP_H;
-
-/** Deserts, so the map is not one green: Sahara, Arabia, Iran to the Thar, Gobi, Australia, the south-west of North
- *  America, Atacama and Kalahari (latitude and longitude boxes, enough for a map this size). */
-const DESERTS: [number, number, number, number][] = [[15, 32, -17, 35], [13, 32, 35, 60], [24, 36, 55, 75], [38, 47, 90, 115], [-32, -18, 117, 142], [25, 38, -118, -103], [-27, -17, -72, -68], [-27, -18, 15, 25]];
-/** The colour of a land pixel: ice and tundra up north (and on Greenland), deserts, the green tropics, the rest. */
-function landColour(x: number, y: number): string {
-  const lat = MAP_TOP - ((y + 0.5) / MAP_H) * (MAP_TOP - MAP_BOTTOM), lon = ((x + 0.5) / MAP_W) * 360 - 180;
-  if (lat > 66 || (lat > 59 && lon > -73 && lon < -12)) return lat > 74 || lon < -12 ? '#d7dee6' : '#b9c4cc';
-  if (lat > 56) return '#4b5a45';
-  if (DESERTS.some(([a, b, c, d]) => lat >= a && lat <= b && lon >= c && lon <= d)) return (x + y) % 5 ? '#b08d57' : '#a17f4c';
-  if (Math.abs(lat) < 12) return (x * 3 + y) % 7 ? '#2d4a2a' : '#284326';
-  return (x + y * 2) % 6 ? '#3a4a32' : '#35442e';
-}
-// The sea and the land are the same in every picture: painted once, then copied.
-let base: HTMLCanvasElement | null = null;
-function earth(): HTMLCanvasElement {
-  if (base) return base;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const g = c.getContext('2d')!;
-  R(g, '#0f2a3d', 0, 0, W, H);
-  // Lines of latitude and longitude every 30°, faint.
-  for (let lon = -150; lon < 180; lon += 30) R(g, '#12324a', toMap(0, lon)[0], 0, 1, H);
-  for (let lat = 60; lat > MAP_BOTTOM; lat -= 30) R(g, '#12324a', 0, toMap(lat, 0)[1], W, 1);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (!isLand(x, y)) continue;
-    // A light rim along the coast.
-    const coast = !isLand(x - 1, y) || !isLand(x + 1, y) || !isLand(x, y - 1) || !isLand(x, y + 1);
-    R(g, coast ? '#5b6b4e' : landColour(x, y), x, y, 1, 1);
-    if (coast && landColour(x, y) === '#d7dee6') R(g, '#eef2f6', x, y, 1, 1);
-  }
-  base = c;
-  return c;
-}
 
 /** Where the labels of owned sites go: below, above, right or left of the marker, wherever they do not cover another. */
 function labels(g: CanvasRenderingContext2D, s: SimState) {
-  const taken: [number, number, number, number][] = SITE_IDS.map((id) => { const [x, y] = SPOTS[id]; return [x - 4, y - 4, 9, 9]; });
+  const taken: [number, number, number, number][] = SITE_IDS.map((id) => { const [x, y] = spot(s, id); return [x - 4, y - 4, 9, 9]; });
   const free = (r: [number, number, number, number]) => r[0] >= 0 && r[1] >= 0 && r[0] + r[2] <= W && r[1] + r[3] <= H && !taken.some((o) => r[0] < o[0] + o[2] && o[0] < r[0] + r[2] && r[1] < o[1] + o[3] && o[1] < r[1] + r[3]);
   for (const site of SITE_IDS) {
     if (!siteOwned(s, site)) continue;
-    const [x, y] = SPOTS[site], name = t('map.short.' + site), w = tinyW(name);
+    const [x, y] = spot(s, site), name = t('map.short.' + site), w = tinyW(name);
     const tries: [number, number][] = [[x - Math.round(w / 2), y + 6], [x - Math.round(w / 2), y - 11], [x + 6, y - 3], [x - w - 5, y - 3]];
     for (const [lx, ly] of tries) {
       const r: [number, number, number, number] = [lx - 1, ly - 1, w + 2, 7];
@@ -83,8 +53,9 @@ function paint(g: CanvasRenderingContext2D, s: SimState, here: SiteId) {
   const [hx, hy] = SPOTS.hq;
   g.strokeStyle = '#a78bfa'; g.lineWidth = 1; g.setLineDash([2, 2]);
   for (const site of SITE_IDS) {
-    if (site === 'hq' || !siteOwned(s, site)) continue;
-    const [x, y] = SPOTS[site];
+    // The ship is on the line only in port; at sea it hangs on a satellite.
+    if (site === 'hq' || !siteOwned(s, site) || (site === SHIP && atSea(s))) continue;
+    const [x, y] = spot(s, site);
     g.beginPath(); g.moveTo(hx + 0.5, hy + 0.5); g.lineTo(x + 0.5, y + 0.5); g.stroke();
   }
   g.setLineDash([]);
@@ -92,7 +63,13 @@ function paint(g: CanvasRenderingContext2D, s: SimState, here: SiteId) {
   if (moonShown(s)) moonCorner(g);
   // Markers: owned sites in their colour, the others as grey rings; a white ring where the player is.
   for (const site of shown(s)) {
-    const [x, y] = SPOTS[site], own = siteOwned(s, site), col = roomColor(site === 'hq' ? 'closet' : site);
+    const [x, y] = spot(s, site), own = siteOwned(s, site), col = roomColor(site === 'hq' ? 'closet' : site);
+    if (site === SHIP) {
+      if (own && atSea(s)) seaLine(g, seaRoute(s.ship.from!, s.ship.port).path, 'rgba(56,189,248,0.55)', [1, 2]);
+      if (site === here) R(g, '#ffffff', x - 8, y - 6, 17, 11);
+      shipIcon(g, x, y, own ? col : '#4b5563', westward(s));
+      continue;
+    }
     if (site === here) { R(g, '#ffffff', x - 4, y - 4, 9, 9); }
     R(g, '#0b0d0f', x - 3, y - 3, 7, 7);
     R(g, own ? col : '#4b5563', x - 2, y - 2, 5, 5);
@@ -330,7 +307,7 @@ export function openTravel(ui: UI) {
       paint(cv.getContext('2d')!, s, here);
       cv.addEventListener('click', (e) => {
         const b = cv.getBoundingClientRect(), px = ((e.clientX - b.left) / b.width) * W, py = ((e.clientY - b.top) / b.height) * H;
-        const hit = shown(s).map((id) => ({ id, d: Math.hypot(SPOTS[id][0] - px, SPOTS[id][1] - py) })).sort((a, b2) => a.d - b2.d)[0];
+        const hit = shown(s).map((id) => { const [x, y] = spot(s, id); return { id, d: Math.hypot(x - px, y - py) }; }).sort((a, b2) => a.d - b2.d)[0];
         if (hit && hit.d < 10 && hit.id !== here && siteOwned(s, hit.id)) go(hit.id);
       });
       body.appendChild(cv);
@@ -348,11 +325,12 @@ export function openTravel(ui: UI) {
           h('div', { class: 'row spread' }, h('h4', null, t('site.' + site)), site === here ? h('span', { class: 'tag' }, t('tv.here')) : null));
         if (own) {
           card.append(h('span', { class: 'small' }, t('tv.servers', { n: on, m: servers.length }) + (hot ? ' · ' + t('tv.hot') : '') + (dark ? ' · ' + t('tv.dark') : '')),
-            h('div', { class: 'row right' }, site === MOON ? btn(t('mo.open'), () => ui.openMoon(() => openTravel(ui)), { cls: 'small', id: 'map-moon' }) : null, btn(site === MOON ? t('mo.go') : t('a.travel', { n: t('site.' + site) }), () => go(site), { cls: 'small primary', disabled: site === here, id: 'go-' + site })));
+            h('div', { class: 'row right' }, site === MOON ? btn(t('mo.open'), () => ui.openMoon(() => openTravel(ui)), { cls: 'small', id: 'map-moon' }) : site === SHIP ? btn(t('ship.open'), () => ui.openShip(() => openTravel(ui)), { cls: 'small', id: 'map-ship' }) : null, btn(site === MOON ? t('mo.go') : t('a.travel', { n: t('site.' + site) }), () => go(site), { cls: 'small primary', disabled: site === here, id: 'go-' + site })));
         } else {
           const open = main && roomUnlocked(s, main.id as RoomId);
           card.append(h('span', { class: 'small dim' }, open ? t('map.forSale') : t(site === MOON ? 'mo.need' : 'map.later')));
           if (site === MOON) card.append(h('div', { class: 'row right' }, btn(t('mo.open'), () => ui.openMoon(() => openTravel(ui)), { cls: 'small', id: 'map-moon' })));
+          if (site === SHIP) card.append(h('div', { class: 'row right' }, btn(t('ship.open'), () => ui.openShip(() => openTravel(ui)), { cls: 'small', id: 'map-ship' })));
         }
         list.appendChild(card);
       }

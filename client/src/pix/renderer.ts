@@ -1,12 +1,13 @@
 // The canvas of the world: a small picture enlarged by a whole number, so every pixel stays a sharp square.
 // It holds the camera, paints the standing and the moving parts, and darkens the hall during a power outage.
-import { MOON, ROOMS, moonDay, siteAt, stormNow, type SimState, type SiteId } from '@dcs/shared';
+import { MOON, SHIP, ROOMS, moonDay, siteAt, stormNow, type SimState, type SiteId } from '@dcs/shared';
 import { settings } from '../settings';
 import { makeCanvas, type G } from './draw';
 import { S, wx, wy } from './geo';
 import { PAL } from './pal';
 import { Scene } from './scene';
 import { arrow } from './sprites';
+import { heave } from './ship';
 import { lightning } from './storm';
 import { WorldView, type Me } from './world';
 
@@ -103,7 +104,9 @@ export class Gfx {
   }
 
   render(s: SimState, meId: string, me: Me | null, now: number) {
-    const g = this.g, cx = Math.round(this.camX), cy = Math.round(this.camY);
+    // On board the picture heaves a little while the ship is at sea.
+    const swell = me && siteAt(me.x, me.z) === SHIP ? Math.round(heave(s, now)) : 0;
+    const g = this.g, cx = Math.round(this.camX), cy = Math.round(this.camY) + swell;
     g.fillStyle = PAL.void;
     g.fillRect(0, 0, this.W, this.H);
     // Only the site where the player stands is drawn: the others are in other cities, even where the plan has them close.

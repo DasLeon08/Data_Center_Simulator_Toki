@@ -19,9 +19,10 @@ import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from '.
 import { ACHIEVEMENTS, CLEAN_WINDOW, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
 import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LEVELS, SHIELD_PRICE, isMoonSvc, moonBatteryW, moonCool, moonCustomers, moonDay, moonLacks, moonLeft, moonLink, moonProgress, moonServers, moonSun, moonSupply, newMoon, nightNeed, reactorW, sitePrice } from './moon';
+import { PILOT_STAY, PORT, SHIP, atSea, bestPort, newShip, portFee, sailTime, seaLink, shipPay, wishOf } from './ship';
 import { HEAVY_APART, HEAVY_GOAL, HEAVY_REACH, HEAVY_START, SYNC_HOLD, SYNC_NEAR, SYNC_ROUNDS, TEAM_ALONE, TEAM_FAST, TEAM_FIRST, TEAM_GAP, TEAM_REP, TEAM_REST, JOB_TIME, TEAM_WAIT, heavyGoal, newTeam, relayOk, syncSpots, teamKinds, teamLevel, teamOnline, teamOpen, teamPay, teamReward } from './team';
 import { STORM_CUST, STORM_CUT_GEN, STORM_DDOS, STORM_FIRST, STORM_GAP, STORM_LEN, STORM_LEVELS, STORM_NOON, STORM_PREPS, STORM_REP, STORM_SLA, STORM_START, STORM_WAVES, newNight, newStorm, stormCut, stormGen, stormUnits, stormVictims, stormNow, stormOpen, stormPrice, stormResult, stormReward, stormShare, stormStars } from './storm';
-import { SITE_CLIMATE, plantPower, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor } from './energy';
+import { climateOf, plantPower, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor } from './energy';
 import { SLA_MULT, makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
 import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, StormNight, TeamJob, TeamKind, ToastLevel } from './types';
@@ -108,6 +109,7 @@ export function newGame(o: NewGameOpts): SimState {
     moon: newMoon(),
     storm: newStorm(),
     team: newTeam(),
+    ship: newShip(),
     rival: null,
     subs: [],
     reviews: [],
@@ -387,7 +389,7 @@ export class Sim {
   private sitePay(c: Contract): number {
     const site = c.server ? siteOf(this.s, c.server) : null;
     const kind = site ? siteKind(site) : null;
-    return kind === 'stadt' ? C.CITY_PAY : kind === 'bunker' && c.sla >= 0.999 ? C.BUNKER_PAY : kind === MOON ? C.MOON_PAY : 1;
+    return kind === 'stadt' ? C.CITY_PAY : kind === 'bunker' && c.sla >= 0.999 ? C.BUNKER_PAY : kind === MOON ? C.MOON_PAY : kind === SHIP ? shipPay(this.s, c.req.svc) : 1;
   }
   /** Which of its two places a geo-redundant contract would take on a server: one per site. */
   private geoSlot(sv: Server): 'server' | 'server2' {
@@ -690,6 +692,16 @@ export class Sim {
         if (cmd.on && !s.rooms.office?.owned) return 'need_office';
         s.staff[role.id] = !!cmd.on;
         if (cmd.on) { this.toast('t.hired', 'good', { r: role.id }); this.sfx('good'); }
+        return;
+      }
+      case 'ship': {
+        const sh = s.ship;
+        if (!s.rooms[SHIP].owned) return 'bad_choice';
+        if (cmd.a === 'auto') { sh.auto = !!cmd.on; return; }
+        if (cmd.a !== 'sail' || !str(cmd.port) || !Object.hasOwn(PORT, cmd.port)) return 'bad_choice';
+        if (atSea(s)) return 'ship_sea';
+        if (cmd.port === sh.port) return 'bad_choice';
+        this.setSail(cmd.port);
         return;
       }
       case 'team': {
@@ -1717,6 +1729,7 @@ export class Sim {
     this.stepMega(dt);
     this.stepCosts(dt);
     this.stepMoon();
+    this.stepShip();
     this.stepIncidents();
     this.stepRobots(dt);
     this.stepIntruder(dt);
@@ -1915,7 +1928,7 @@ export class Sim {
     const fiberCap = new Map<string, number>();
     for (const site of REMOTE) {
       if (!siteOwned(s, site)) continue;
-      const mbps = site === MOON ? moonLink(s) : (site === 'dc2' ? this.fiberMbps() : FIBER_LEVELS[s.infra.fiber]?.mbps ?? 0) * (siteKind(site) === 'island' && megaStage(s, 'cable') < MEGA_STAGES ? C.ISLAND_FIBER : 1);
+      const mbps = site === MOON ? moonLink(s) : (site === 'dc2' ? this.fiberMbps() : FIBER_LEVELS[s.infra.fiber]?.mbps ?? 0) * (siteKind(site) === 'island' && megaStage(s, 'cable') < MEGA_STAGES ? C.ISLAND_FIBER : 1) * (site === SHIP ? seaLink(s) : 1);
       if (mbps <= 0) continue;
       const dev = fiberDev(site), cable = site === 'dc2' ? 'fiber-link' : 'fiber-link:' + site;
       fiberCap.set(dev, mbps);
@@ -2051,7 +2064,7 @@ export class Sim {
     let rate = 0;
     const decay = Math.exp(-dt / C.SLA_WINDOW);
     // In a disaster night the customers are patient; a team that works well together earns a little more.
-    const storming = stormNow(s), attuned = teamPay(s);
+    const storming = stormNow(s), attuned = teamPay(s), sailing = atSea(s);
     // Quality per contract and server; a server shows the worst of its contracts.
     const quality = new Map<string, number>();
     for (const sv of Object.values(s.servers)) {
@@ -2097,7 +2110,9 @@ export class Sim {
       }
       // A throttled server under attack serves its customer slowly on purpose: that keeps the SLA, it only pays less.
       const shielded = c.ddos > 1 && [c.server, c.server2].some((id) => id && s.servers[id]?.thr);
-      const counts = s.time >= c.grace && !((rushing || shielded) && q >= 0.5);
+      // At sea the satellite link is slow, and the ship's customers know it: slow costs money there, but no SLA.
+      const crossing = sailing && !!c.server && siteOf(s, c.server) === SHIP && q > 0;
+      const counts = s.time >= c.grace && !((rushing || shielded) && q >= 0.5) && !crossing;
       c.drain = counts && q < 0.9 ? r2(1 - q) : 0;
       if (counts) c.D += (q >= 0.9 ? 0 : 1 - q) * dt * (storming ? STORM_SLA : 1);
       c.D = Math.round(c.D * decay * 1000) / 1000;
@@ -2178,6 +2193,8 @@ export class Sim {
     const power = energy * f;
     let rent = 0;
     for (const r of Object.values(s.rooms)) if (r.owned) rent += ROOM[r.id].rent;
+    // The ship pays the harbour it lies in.
+    rent += portFee(s);
     rent = (rent / C.DAY) * dt * f;
     // Every remote site leases its own fiber line; the second route exists only to the second site.
     const lines = REMOTE.filter((r) => siteOwned(s, r)).length;
@@ -2206,7 +2223,7 @@ export class Sim {
       const p = s.power[site];
       if (!siteOwned(s, site)) { p.sun = 0; p.grid2 = 0; continue; }
       if (site === MOON) { this.moonPower(dt); it += p.itLoad; cool += Math.max(0, p.load - p.itLoad); solar += p.load; continue; }
-      const clim = SITE_CLIMATE[site];
+      const clim = climateOf(s, site);
       const sun = SOLAR_LEVELS[p.solar].kw * 1000 * sunF * clim.sun;
       let net = p.load - sun;
       const b = BATTERY_LEVELS[p.battery];
@@ -2364,13 +2381,13 @@ export class Sim {
       case 'fan': return running.filter((v) => !v.fanBad && !v.fanWarn && siteOf(s, v.id) !== MOON).map((v) => v.id);
       case 'gpu': return running.filter((v) => v.gpuH.some((h) => h === 0) && !v.gpuH.some((h) => h === 1)).map((v) => v.id);
       // The bunker in the mountain has its own protected supply: no power cuts from outside.
-      case 'outage': return busy.size ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && s.power[id].grid && id !== 'bunker' && id !== MOON);
+      case 'outage': return busy.size ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && s.power[id].grid && id !== 'bunker' && id !== MOON && !(id === SHIP && atSea(s)));
       case 'fiber': return hasSite2(s) && s.infra.fiber > 0 && !s.infra.fiberCut && !busy.size ? ['fiber'] : [];
       case 'heat': return seasonOf(s.time) === 1 && !s.energy.heat && !busy.size ? ['weather'] : [];
       case 'ransom': return running.filter((v) => v.online && v.contracts.length && !v.enc).map((v) => v.id);
       case 'thief': {
         const stock = Object.values(s.inv).some((n) => n > 0);
-        return busy.size || s.intruder || !stock ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && !s.security.access[id] && id !== 'see' && id !== 'bunker' && id !== MOON);
+        return busy.size || s.intruder || !stock ? [] : SITE_IDS.filter((id) => siteOwned(s, id) && !s.security.access[id] && id !== 'see' && id !== 'bunker' && id !== MOON && !(id === SHIP && atSea(s)));
       }
       // The dangers of space only matter once something runs up there.
       case 'flare': case 'meteor': return !busy.size && s.rooms.mond.owned && moonServers(s).some((v) => v.pw === 'on') ? [MOON] : [];
@@ -3147,6 +3164,37 @@ export class Sim {
       }
     }
   }
+
+  // ---------------------------------------------------------------- the ship
+
+  private setSail(port: string) {
+    const s = this.s, sh = s.ship, t = sailTime(sh.port, port);
+    sh.from = sh.port; sh.port = port; sh.at = s.time; sh.eta = s.time + t;
+    // The engines take over: whoever sails out of a power cut has left it behind.
+    for (const inc of Object.values(s.incidents)) if (inc.k === 'outage' && inc.target === SHIP) delete s.incidents[inc.id];
+    s.power[SHIP].grid = true;
+    this.toast('t.shipOff', 'info', { port, t });
+    this.sfx('horn');
+    this.emit({ e: 'save' });
+  }
+  /** Once a game minute: arrival, a new wish of the port it lies in, and the autopilot once an hour. */
+  private stepShip() {
+    const s = this.s, sh = s.ship;
+    if (this.tick % 4 !== 0 || !s.rooms[SHIP].owned) return;
+    if (sh.from) {
+      if (s.time < sh.eta) return;
+      sh.from = null; sh.trips++;
+      if (!sh.seen.includes(sh.port)) sh.seen.push(sh.port);
+      this.wish = '';
+      this.sfx('horn');
+    }
+    const w = wishOf(s, sh.port), key = sh.port + w.until;
+    if (this.wish === null) this.wish = key;
+    if (this.wish !== key) { this.toast(this.wish === '' ? 't.shipIn' : 't.shipWish', 'info', { port: sh.port, svc: w.svc, p: Math.round(w.bonus * 100) }); this.wish = key; }
+    if (sh.auto && s.time % 60 < 1 && s.time - sh.eta >= PILOT_STAY) { const p = bestPort(s); if (p) this.setSail(p); }
+  }
+  /** The wish the player was last told about ('' after an arrival, null before anything was said). */
+  private wish: string | null = null;
 
   // ---------------------------------------------------------------- team jobs
 

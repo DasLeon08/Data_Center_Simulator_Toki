@@ -6,11 +6,11 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "12.3",
-  "update_title": "Team-Aufträge",
+  "version": "12.4",
+  "update_title": "Rechenzentrums-Schiff",
   "notes": [
-    "Neu im Koop: Aufgaben, die nur zusammen gehen. Tragt zu zweit einen schweren Block oder steht gleichzeitig auf den Feldern.",
-    "Euer Team spielt sich ein und verdient bis zu 10 % mehr."
+    "Neu: ein Rechenzentrum, das fährt! Elf Häfen, jeder sucht andere Kunden und zahlt für sie bis zu 60 % mehr.",
+    "Mit Seekarte, Steuerrad und Autopilot."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

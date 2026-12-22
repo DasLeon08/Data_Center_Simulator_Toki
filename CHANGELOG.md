@@ -3,11 +3,15 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 36, Koop-Protokoll 80. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 37, Koop-Protokoll 81. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 12
 
+- **12.4:** Rechenzentrums-Schiff: ein Standort, der zwischen elf Häfen fährt; jeder Hafen hat eigenen
+  Strompreis und eigenes Wetter und sucht alle drei Tage eine andere Art von Kunden, die dort 30 bis 60 % mehr
+  zahlen; mit Seekarte, Steuerrad, Bullaugen, Autopilot und drei neuen Abzeichen. Spielstand-Format 37,
+  Koop-Protokoll 81.
 - **12.3:** Team-Aufträge im Koop: Aufgaben, die nur zusammen gehen – einen schweren Block zu zweit durch die
   Türen tragen, gleichzeitig auf leuchtenden Feldern stehen, einen Server von Hand zu Hand weitergeben; mit
   Prämie, fünf Teamstufen (bis 10 % mehr Einnahmen im Koop) und vier neuen Abzeichen. Spielstand-Format 36,

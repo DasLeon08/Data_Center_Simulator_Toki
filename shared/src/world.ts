@@ -149,6 +149,12 @@ export const ROOMS: RoomDef[] = [
     slots: [...row(144.5, 52.6, 12, 0), ...row(144.5, 60.4, 12, 2)],
     coolers: [{ x: 159.45, y: 0.95, z: 55, hx: 0.45, hy: 0.95, hz: 0.8 }, { x: 159.45, y: 0.95, z: 58.5, hx: 0.45, hy: 0.95, hz: 0.8 }],
   },
+  // The ship: a hall in the hold, between two bulkheads.
+  {
+    id: 'schiff', site: 'schiff', x0: 166, z0: 52, x1: 181, z1: 60, price: 400000, rent: 900, cth: 1600, loss: 200, maxCool: 5,
+    slots: [...row(170.5, 52.6, 8, 0), ...row(170.5, 59.4, 8, 2)],
+    coolers: [{ x: 180.45, y: 0.95, z: 54.2, hx: 0.45, hy: 0.95, hz: 0.8 }],
+  },
   // The office: north of the hall, next to server room A. Desks for the team, a break room with a coffee machine.
   {
     id: 'office', site: 'hq', x0: 18, z0: 0, x1: 29, z1: 7, price: 25000, rent: 150, cth: 900, loss: 80, maxCool: 0, office: true,
@@ -227,6 +233,9 @@ export const FIX2 = {
   fiber: { x: 49.2, y: 1.5, z: 0.14, hx: 0.34, hy: 0.2, hz: 0.1 } as Box,
 };
 
+/** The ship's wheel on its stand: from here it is sent to another port. */
+export const HELM = { x: 179.9, y: 0.6, z: 57.4, hx: 0.4, hy: 0.6, hz: 0.35 } as Box;
+
 export interface SiteDef {
   id: SiteId;
   /** The door to the street: from here one drives to the other site. */
@@ -281,6 +290,7 @@ export const SITES: Record<SiteId, SiteDef> = {
   tropen: remote('tropen', 14, 52),
   // Where the other sites have their UPS, the moon base has its reactor.
   mond: remote('mond', 94, 52, { ups: { x: 154.4, y: 0.6, z: 52.75, hx: 0.38, hy: 0.6, hz: 0.45 } }),
+  schiff: remote('schiff', 120, 52, { ups: { x: 178.3, y: 0.6, z: 52.75, hx: 0.38, hy: 0.6, hz: 0.45 }, dock: { x: 167.0, y: 0.3, z: 59.7, hx: 0.8, hy: 0.3, hz: 0.2 }, bays: [{ x: 166.6, z: 59.12 }, { x: 167.1, z: 59.12 }, { x: 167.6, z: 59.12 }] }),
   ...twinSites(),
 } as Record<SiteId, SiteDef>;
 /** The twins' fixtures: those of their kind's site, moved along with the room. */
@@ -293,9 +303,9 @@ function twinSites(): Partial<Record<SiteId, SiteDef>> {
   }
   return out;
 }
-export const SITE_IDS: SiteId[] = ['hq', 'dc2', 'nord', 'sued', 'see', 'stadt', 'bunker', 'island', 'wueste', 'hafen', 'alpen', 'arktis', 'tropen', ...TWINS.map((t) => t.id), 'mond'];
+export const SITE_IDS: SiteId[] = ['hq', 'dc2', 'nord', 'sued', 'see', 'stadt', 'bunker', 'island', 'wueste', 'hafen', 'alpen', 'arktis', 'tropen', ...TWINS.map((t) => t.id), 'mond', 'schiff'];
 /** The sites away from the headquarters, each joined to it by a fiber line. */
-export const REMOTE: SiteId[] = ['dc2', 'nord', 'sued', 'see', 'stadt', 'bunker', 'island', 'wueste', 'hafen', 'alpen', 'arktis', 'tropen', ...TWINS.map((t) => t.id), 'mond'];
+export const REMOTE: SiteId[] = ['dc2', 'nord', 'sued', 'see', 'stadt', 'bunker', 'island', 'wueste', 'hafen', 'alpen', 'arktis', 'tropen', ...TWINS.map((t) => t.id), 'mond', 'schiff'];
 /** The kind of a site: what climate, rules and look it has (a twin is the same as the first of its kind). */
 export const siteKind = (site: SiteId): SiteId => TWINS.find((t) => t.id === site)?.kind ?? site;
 /** Where each site lies on the earth (latitude, longitude), for the map. The moon hangs in an empty corner of it, over the
@@ -305,6 +315,8 @@ export const SITE_GEO: Record<SiteId, [number, number]> = {
   bunker: [38.74, -104.85], island: [64.13, -21.9], wueste: [25.2, 55.27], hafen: [1.29, 103.85], alpen: [-16.5, -68.15], arktis: [78.22, 15.65],
   tropen: [-3.12, -60.02], nord2: [53.8, -77.0], stadt2: [35.68, 139.69], hafen2: [-33.92, 18.42], wueste2: [36.17, -115.14], island2: [-38.69, 176.07],
   tropen2: [-5.52, 13.6], alpen2: [29.65, 91.13], mond: [-43, -157],
+  // Its home port; where it is now says shipAt() in ship.ts.
+  schiff: [55.6, 7.4],
 };
 /** A record with a value for every site. */
 export const perSite = <T>(f: (site: SiteId) => T): Record<SiteId, T> => Object.fromEntries(SITE_IDS.map((id) => [id, f(id)])) as Record<SiteId, T>;
@@ -341,7 +353,7 @@ export function roomAt(x: number, z: number): RoomDef | null {
 }
 
 /** The site a point of the floor plan belongs to. */
-export const siteAt = (x: number, z = 0): SiteId => z > 50 ? (x > 137 ? 'mond' : x > 117 ? 'alpen2' : x > 97 ? 'tropen2' : x > 77 ? 'island2' : x > 57 ? 'tropen' : x > 37 ? 'arktis' : x > 17 ? 'alpen' : 'hafen') : z > 24 ? (x > 145 ? 'wueste2' : x > 125 ? 'hafen2' : x > 105 ? 'stadt2' : x > 85 ? 'nord2' : x > 57 ? 'wueste' : x > 37 ? 'island' : x > 17 ? 'bunker' : 'stadt') : (x > 164 ? 'see' : x > 122 ? 'sued' : x > 86 ? 'nord' : x > 37 ? 'dc2' : 'hq');
+export const siteAt = (x: number, z = 0): SiteId => z > 50 ? (x > 163 ? 'schiff' : x > 137 ? 'mond' : x > 117 ? 'alpen2' : x > 97 ? 'tropen2' : x > 77 ? 'island2' : x > 57 ? 'tropen' : x > 37 ? 'arktis' : x > 17 ? 'alpen' : 'hafen') : z > 24 ? (x > 145 ? 'wueste2' : x > 125 ? 'hafen2' : x > 105 ? 'stadt2' : x > 85 ? 'nord2' : x > 57 ? 'wueste' : x > 37 ? 'island' : x > 17 ? 'bunker' : 'stadt') : (x > 164 ? 'see' : x > 122 ? 'sued' : x > 86 ? 'nord' : x > 37 ? 'dc2' : 'hq');
 /** The site of a rack. */
 export const rackSite = (rack: string): SiteId => ROOM[rackDef(rack)?.room ?? '']?.site ?? 'hq';
 /** True when the second data center is bought. */

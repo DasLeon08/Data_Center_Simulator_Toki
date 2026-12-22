@@ -1,6 +1,6 @@
 // Turns "what am I looking at" and "what am I carrying" into the context actions on E, F, Q and R.
-import { MOON, REACTOR_LEVELS, sitePrice, C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, SITE_IDS, STAFF, fiberDev, siteOwned, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
-import { fmtMoney } from './dom';
+import { atSea, MOON, REACTOR_LEVELS, sitePrice, C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, SITE_IDS, STAFF, fiberDev, siteOwned, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
+import { fmtGameDur, fmtMoney } from './dom';
 import type { Game } from './game';
 import { t } from './i18n';
 import { cableOf, portsFree, type Hit } from './interact';
@@ -249,6 +249,12 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       if (hold) dropAction();
       break;
     }
+    case 'helm':
+      title = t('ship.helm');
+      sub = atSea(s) ? t('ship.under', { p: t('port.' + s.ship.port), t: fmtGameDur(s.ship.eta - s.time) }) : t('ship.in', { p: t('port.' + s.ship.port) });
+      actions.push({ slot: 'E', label: t('ship.open'), run: () => game.ui.openShip() });
+      if (hold) dropAction();
+      break;
     case 'load': {
       const j = s.team.cur, held = j?.hold ?? [], mine = held.includes(game.session!.me);
       title = t('tm.load');

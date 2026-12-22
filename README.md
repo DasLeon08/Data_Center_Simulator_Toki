@@ -17,11 +17,11 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Hardware | 86 Teile (Gehäuse, Boards, x86- und ARM-Prozessoren, RAM, Disks, Netzteile, Netzkarten, Grafikkarten, Switches), RAID, Betriebssysteme, Selbsttest, Baupläne |
 | Betrieb | Strom und USV, Raum- und Flüssigkühlung, Netzwerk mit Switches und Uplink, Störungen mit Vorwarnung, Wartungsroboter, automatischer Ersatzteil-Nachschub |
 | Kunden | 10 Dienste mit SLA (Web, Datenbank, Speicher, Backup, Spiele, Mail, Streaming, GPU, Bank, Wetter), Bewertungen, 70 Kunden-Geschichten, 81 Anstürme, Ausschreibungen, Tagesaufträge, Spotmarkt |
-| Standorte | 20 Standorte an echten Orten der Welt (13 Arten, sieben davon ein zweites Mal), je mit eigenem Klima und Glasfaser, KI-Campus, Unterwasser-Rechenzentrum, Weltkarte mit Schnellreise; zuletzt die Mondbasis mit eigenen Regeln (kein Stromnetz, Radiatoren, Rakete) |
+| Standorte | 21 Standorte an echten Orten der Welt (14 Arten, sieben davon ein zweites Mal), je mit eigenem Klima und Glasfaser, KI-Campus, Unterwasser-Rechenzentrum, Weltkarte mit Schnellreise; ein Schiff, das zwischen elf Häfen fährt; zuletzt die Mondbasis mit eigenen Regeln (kein Stromnetz, Radiatoren, Rakete) |
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit Team, 30 Megaprojekte, Mondbasis, Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 96 Entscheidungskarten |
-| Belohnungen | 30 Toki-Erfolge, 150 Herausforderungen, 160 Abzeichen, fünf Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Belohnungen | 30 Toki-Erfolge, 150 Herausforderungen, 163 Abzeichen, fünf Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Koop | 1 bis 4 Spieler in einem Raum mit Code, vier Rollen, Team-Aufträge, die nur zusammen gehen |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 
@@ -200,6 +200,8 @@ Kabel, Figuren, die grosse Rack-Ansicht und auch die Symbole der Oberfläche. Es
 - Die Weltkarte beruht auf den gemeinfreien Natural-Earth-Umrissen (1:50 Mio.) und steht als Bitmaske in
   `client/src/pix/worldmap.ts`. `scripts/worldmap.mjs` erzeugt sie neu (braucht world-atlas, topojson-client und
   d3-geo, die keine Abhängigkeiten des Spiels sind; Anleitung im Kopf des Skripts).
+- Die Seewege des Schiffs in `shared/src/searoutes.ts` rechnet `node scripts/searoutes.mjs` aus dieser Karte aus, ohne Pakete;
+  nötig nach jeder Änderung an den Häfen (`shared/src/ports.ts`) oder an der Karte.
 - Unter «Einstellungen → Barrierefreiheit» gibt es Farben bei Farbschwäche (Grün wird Blau), grössere Schrift
   (wo der Bildschirm Platz hat) und «Kein Blinken».
 - Unter «Einstellungen → Figur gestalten» kleidet man die eigene Figur ein (Jacke, Kopfbedeckung, Kleidung).

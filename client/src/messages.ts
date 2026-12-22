@@ -24,6 +24,7 @@ export function routine(key: string, s?: SimState): boolean {
     case 'i.ddosWarn': return s.infra.ddosSub;
     case 't.moonSleep': case 't.moonNight': return s.moon.step >= 4;
     case 't.moonLaunch': case 't.moonCargo': return s.moon.auto;
+    case 't.shipOff': case 't.shipIn': case 't.shipWish': return s.ship.auto;
     default: return HW_WARN.has(key) && Object.keys(s.robots ?? {}).length > 0 && !!s.restock?.on;
   }
 }

@@ -1,6 +1,6 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
-  TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  SHIP, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
@@ -730,6 +730,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         h('span', { class: 'small' }, def.moon ? t('mo.short') : site === 'dc2' ? t('mg.site2Info', { f: fmtMoney(FIBER_LEVELS[1].fee) }) : t('mg.climate.' + siteKind(site))),
         h('div', { class: 'row right' }, ok ? null : h('span', { class: 'small warn grow' }, t(def.moon ? 'mo.need' : 'r.need_stage')),
           def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small', id: 'open-moon' })
+            : site === SHIP ? btn(t('ship.open'), () => ui.openShip(() => openMgmt(ui, 'build')), { cls: 'small', id: 'open-ship' })
             : btn(t('mg.buyRoom', { n: fmtMoney(def.price) }), () => { siteSel = site; send({ c: 'buyRoom', room: def.id }); }, { cls: 'small primary', disabled: !ok || def.price > s.money, id: 'room-' + def.id }))));
     }
     body.appendChild(cards);
@@ -748,7 +749,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       card.append(
         h('div', { class: 'kv' }, h('span', null, 'Racks'), h('span', null, racks + ' / ' + def.slots.length), h('span', null, t('mg.cooling')), h('span', null, t('dev.level') + ' ' + rs.cool + ' / ' + def.maxCool + ' · ' + fmtWatts(COOL_LEVELS[rs.cool].cap))),
         h('div', { class: 'row right' },
-          def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small primary', id: 'open-moon' }) : null,
+          def.moon ? btn(t('mo.open'), () => ui.openMoon(() => openMgmt(ui, 'build')), { cls: 'small primary', id: 'open-moon' }) : def.id === SHIP ? btn(t('ship.open'), () => ui.openShip(() => openMgmt(ui, 'build')), { cls: 'small primary', id: 'open-ship' }) : null,
           btn(t('mg.buyRack', { n: fmtMoney(sitePrice(def.site, C.RACK_PRICE)) }), () => send({ c: 'buyRack', room: def.id, slot: free }), { cls: 'small', disabled: free < 0 || sitePrice(def.site, C.RACK_PRICE) > s.money, id: 'rack-' + def.id }),
           def.water ? null : btn(t('mg.coolBtn'), () => ui.openDevice({ k: 'cooler', id: def.id }), { cls: 'small' })));
     } else {
@@ -1192,7 +1193,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       h('tr', { class: 'sub' }, h('td', null, t('fin.op')), h('td', { class: 'num' }, fmtNum(dayProfit(L))), h('td', { class: 'num dim', 'data-id': 'op-prev' }, fmtNum(dayProfit(P)))),
       row(t('fin.buy'), L.buy, P.buy),
       h('tr', null, h('td', null, h('b', null, t('fin.net'))), h('td', { class: 'num ' + (net(L) < 0 ? 'bad' : 'good') }, h('b', null, fmtNum(net(L)))), h('td', { class: 'num dim' }, fmtNum(net(P))))));
-    const day = ROOMS.reduce((a, r) => a + (s.rooms[r.id].owned ? r.rent : 0), 0);
+    const day = ROOMS.reduce((a, r) => a + (s.rooms[r.id].owned ? r.rent : 0), portFee(s));
     body.appendChild(h('p', { class: 'dim small' }, t('fin.fixed', { rent: fmtMoney(day), kwh: fmtMoney(C.KWH), load: fmtWatts(totalLoad(s)), fee: fmtMoney(UPLINK_LEVELS[s.infra.uplink].fee + (s.infra.ddosSub ? C.DDOS_SUB_FEE : 0) + (REMOTE.filter((r) => siteOwned(s, r)).length * FIBER_LEVELS[s.infra.fiber].fee + (s.rooms.dc2?.owned && s.infra.fiber2 ? FIBER2.fee : 0)) + Object.keys(s.robots).length * C.ROBOT_FEE + (s.security.sub ? C.SEC_FEE : 0)) })));
     // The last bill for time away.
     if (s.offline) body.append(h('h3', null, t('off.last')), invoice(s.offline));

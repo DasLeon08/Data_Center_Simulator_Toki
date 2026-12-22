@@ -41,10 +41,10 @@ export type CustSvc = 'web' | 'db' | 'storage' | 'backup' | 'game' | 'gpu' | 'ma
 export type AiSvc = 'train' | 'infer';
 export type ServiceId = CustSvc | AiSvc;
 export type RoomId = 'closet' | 'roomA' | 'roomB' | 'hall' | 'dc2' | 'dc2hall' | 'campus' | 'office' | 'nord' | 'sued' | 'see' | 'stadt' | 'bunker' | 'island' | 'wueste' | 'hafen' | 'alpen' | 'arktis' | 'tropen'
-  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2' | 'mond';
+  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2' | 'mond' | 'schiff';
 /** The headquarters and the second data center in another city. */
 export type SiteId = 'hq' | 'dc2' | 'nord' | 'sued' | 'see' | 'stadt' | 'bunker' | 'island' | 'wueste' | 'hafen' | 'alpen' | 'arktis' | 'tropen'
-  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2' | 'mond';
+  | 'nord2' | 'stadt2' | 'hafen2' | 'wueste2' | 'island2' | 'tropen2' | 'alpen2' | 'mond' | 'schiff';
 export type Mode = 'career' | 'endless' | 'tutorial';
 
 /** Where a carryable thing is. */
@@ -314,6 +314,9 @@ export interface Incident {
   hurt: boolean;
 }
 
+/** The ship: the port it lies in or sails to, where it comes from while it is under way, when it left and arrives,
+ *  whether it looks for the best port by itself, the ports it has seen and its crossings. */
+export interface ShipState { port: string; from: string | null; at: number; eta: number; auto: boolean; seen: string[]; trips: number }
 export type TeamKind = 'heavy' | 'sync' | 'relay';
 /** A team job: offered until `until`, and once taken (`on`) running until then. `n`: how many people it is for. */
 export interface TeamJob {
@@ -748,6 +751,8 @@ export interface SimState {
   storm: StormState;
   /** The team jobs of co-op rooms (see team.ts). */
   team: TeamState;
+  /** The data center ship (see ship.ts). */
+  ship: ShipState;
   /** Automatic restocking: keep at least `min` of each spare part in store; deliveries go straight into the store. */
   restock: { on: boolean; min: Record<string, number> };
   /** The open decision card, when the next one comes, and the effects decisions left for a while. */
@@ -821,6 +826,8 @@ export type Cmd =
   | { c: 'moonShip'; parts: Record<string, number>; express?: boolean }
   | { c: 'restock'; on?: boolean; part?: string; min?: number }
   | { c: 'decide'; id: string; opt: number }
+  | { c: 'ship'; a: 'sail'; port: string }
+  | { c: 'ship'; a: 'auto'; on: boolean }
   | { c: 'team'; a: 'yes' | 'no' | 'ask' | 'hold' | 'stop'; kind?: TeamKind }
   | { c: 'storm'; a: 'yes' | 'no' | 'ask'; on?: boolean }
   | { c: 'storm'; a: 'prep'; what: StormPrep }

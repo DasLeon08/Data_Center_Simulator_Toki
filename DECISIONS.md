@@ -8,7 +8,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
-5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis
+5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
@@ -598,6 +598,29 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   Reaktor oder Teileschrank). Die Seiten im Tablet bleiben dadurch, wie sie waren.
 - **Der Flug dauert zwei Sekunden und lässt sich wegklicken.** Wer «Ruhige Bilder» eingeschaltet hat, sieht ihn gar nicht.
 - **Rack-Schilder mit zwei Buchstaben.** Alle 26 Buchstaben sind vergeben, darum heissen die Racks auf dem Mond MO1 bis MO24.
+
+### Rechenzentrums-Schiff (12.4)
+
+- **Warum ein Schiff:** Alle anderen Standorte liegen fest; ihre Vor- und Nachteile kennt man nach dem Kauf. Das Schiff
+  stellt immer wieder eine Frage: bleiben oder weiterfahren? Es ist der erste Standort, bei dem man nach dem Bauen noch
+  entscheidet.
+- **Elf Häfen, jeder mit Strompreis, Wetter, Liegegebühr und einem Wunsch.** Jeder Hafen sucht drei Tage lang eine Art von
+  Kunden, die an Bord dann 30 bis 60 % mehr zahlen. Die Wünsche folgen aus Kalendertag und Hafen: Alle im Koop sehen
+  dasselbe, nichts muss gespeichert werden, und man kann vorausplanen. Gesucht wird nur, was schon freigeschaltet ist.
+- **Die Tabelle zeigt die Ankunft, nicht die Abfahrt.** Entscheidend ist, was gesucht ist, wenn das Schiff da ist. Die
+  Spalte «Mehr pro Std.» rechnet Liegegebühr und Strompreis gleich ein, damit niemand selbst rechnen muss.
+- **Auf See ist es unbequem, aber nie gefährlich:** teurer Strom aus den Motoren, ein Zehntel der Bandbreite über Satellit
+  (mit dem Satelliten-Rechenzentrum mehr) und keine Zuschläge, dafür keine Strafen für eine langsame Verbindung, keine
+  Stromausfälle und keine Einbrecher. Sonst wäre Ablegen ein Risiko, das niemand eingeht.
+- **Autopilot für alle, die sich nicht kümmern wollen** (anfangs aus). Er fährt nur, wenn es sich über zwei Tage rechnet,
+  und seine Fahrten stehen nur im Verlauf. In einer Rechnung über 20 Tage brachten 12 gleichartige Kunden damit 26 % mehr
+  als zu Hause, gemischte 16 %, bei sieben bis acht Überfahrten und ohne verlorenen Kunden.
+- **Seewege von einem Skript statt von Hand.** Meine ersten, geschätzten Routen führten über Land. `scripts/searoutes.mjs`
+  sucht jetzt auf der Weltkarte des Spiels den kürzesten Weg übers Wasser, mit Ärmelkanal, Gibraltar, Suez, Malakka und
+  Panama als erlaubten Engstellen; ein Test prüft, dass kein Weg über Land geht.
+- **Ein Standort wie jeder andere, wo es geht:** gleiche Racks, gleiche Kühlung, gleiches Lager. Teile bekommt man auch auf
+  See aus dem Regal; eine eigene Fracht wie beim Mond hätte dasselbe noch einmal gefragt.
+- **Zahlen:** 400'000 Franken, ab Karriere-Stufe 16, im Endlos-Modus sofort.
 
 ## 6. Strom und Umwelt
 

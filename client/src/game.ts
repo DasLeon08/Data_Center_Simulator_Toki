@@ -13,7 +13,7 @@ import { puzzleBest, puzzleKey, puzzleRecord } from './puzzlebest';
 import { openPuzzleCode, puzzleFromCreation } from './ui/workshop';
 import { wearable } from './look';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
-import { fmtDur, fmtMoney } from './dom';
+import { fmtDur, fmtGameDur, fmtMoney } from './dom';
 import { hasKey, t } from './i18n';
 import { Input, type ActionKey } from './input';
 import { Interact, cableOf, type Hit, type Target } from './interact';
@@ -435,6 +435,8 @@ export class Game {
     if (typeof q.k === 'string' && key.startsWith('t.rush')) q.k = t('rush.' + q.k);
     if (typeof q.ch === 'string') q.ch = t('ch.' + q.ch);
     if (key === 't.teamStart') q.k = t('tm.k.' + q.k);
+    if (typeof q.port === 'string') q.port = t('port.' + q.port);
+    if (key.startsWith('t.ship')) { if (typeof q.svc === 'string') q.svc = t('svc.' + q.svc); if (typeof q.t === 'number') q.t = fmtGameDur(q.t); }
     if (key === 't.moonStep') { q.k = t('mo.step.' + q.k); q.n = fmtMoney(Number(q.n)); }
     if (typeof q.k === 'string' && (key === 't.scDone' || key === 't.scFail')) q.k = t('sc.name.' + q.k);
     if (typeof q.k === 'string' && /^t\.dec(New|Gone|Yes|No)$/.test(key)) q.k = t('dec.t.' + q.k);

@@ -1,7 +1,7 @@
 // The part of the world that stands still: floors, walls, doors, signs and the furniture of the first room.
 // It is painted into a picture of the site the player is at, and only painted again when a room is bought, the language
 // changes or the player travels: one small picture per site instead of one huge one keeps phones fast.
-import { stormNow, COOL_LEVELS, DOORS, FIX, MOON, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId, siteKind } from '@dcs/shared';
+import { HELM, SHIP, stormNow, COOL_LEVELS, DOORS, FIX, MOON, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, UPS_LEVELS, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId, siteKind } from '@dcs/shared';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { R, frame, logoMark, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
@@ -9,6 +9,7 @@ import { BENCH, OX, OY, ROUTER, S, TERMINAL, fiberRect, shelfRect, siteBounds, W
 import { CO_COLORS, LED, PAL, STAFF_COLORS, STAFF_VEST, blinkOn, calmNow, roomColor } from './pal';
 import { airlock, flagSort, linkLed, moonFlag, moonFloor, moonPane, moonPanes, moonReactor, radiator } from './moon';
 import { TECH_H, technician } from './sprites';
+import { helm, holes, porthole, shipFloor } from './ship';
 import { rainPane } from './storm';
 
 const PAL0: Record<keyof typeof PAL, string> = PAL;
@@ -39,6 +40,7 @@ function floor(g: G, r: RoomDef, rnd: () => number) {
   g.save();
   g.beginPath(); g.rect(X0, Y0, X1 - X0, Y1 - Y0); g.clip();
   if (r.moon) { moonFloor(g, r, rnd, (x, y) => pools.some(([lx, ly]) => Math.hypot((x - lx) / 1.6, y - ly) < 34 + rnd() * 34)); g.restore(); return; }
+  if (r.id === SHIP) { shipFloor(g, r, rnd, (x, y) => pools.some(([lx, ly]) => Math.hypot((x - lx) / 1.5, y - ly) < 50)); g.restore(); return; }
   for (let ty = 0; Y0 + ty * TILE < Y1; ty++) for (let tx = 0; X0 + tx * TILE < X1; tx++) {
     const x = X0 + tx * TILE, y = Y0 + ty * TILE, odd = (tx + ty) % 2;
     // Tiles under a ceiling lamp are a shade brighter.
@@ -57,7 +59,7 @@ function northFace(g: G, r: RoomDef, x0: number, x1: number, tall: boolean, rnd:
   if (w <= 0) return;
   if (tall) {
     // The moon base has white panels instead of concrete.
-    const PAL = r.moon ? { ...PAL0, wall: '#cfd5dd', wallHi: '#e9edf2', wallLo: '#bcc3cd', seam: '#a3abb6' } : PAL0;
+    const PAL = r.moon ? { ...PAL0, wall: '#cfd5dd', wallHi: '#e9edf2', wallLo: '#bcc3cd', seam: '#a3abb6' } : r.id === SHIP ? { ...PAL0, wall: '#dfe5ea', wallHi: '#f4f7f9', wallLo: '#c9d1d9', seam: '#aab4bf' } : PAL0;
     R(g, PAL.wall, X0, y - WALL_UP, w, WALL_UP + 4); R(g, PAL.wallHi, X0, y - WALL_UP, w, 1);
     // Panel joints with their bolts, and the weathering of bare concrete.
     for (let x = Math.ceil(X0 / 80) * 80; x < X0 + w; x += 80) {
@@ -222,7 +224,7 @@ export class Scene {
     // Windows in the tall outer walls (not in the parts closet, not under water): they show the sky of the game's hour.
     const wins: { x: number; y: number }[] = [], walls: { x0: number; x1: number; y: number }[] = [];
     for (const r of rooms) {
-      if (r.id === 'closet' || r.water || r.office || r.moon) continue;
+      if (r.id === 'closet' || r.water || r.office || r.moon || r.id === SHIP) continue;
       for (const seg of northSegs(r, owned)) {
         if (!seg.tall) continue;
         const X0 = wx(seg.x0), X1 = wx(seg.x1), y = wy(r.z0) - WALL_UP + 9;
@@ -252,6 +254,13 @@ export class Scene {
     for (const r of rooms) this.signs(g, r);
     for (const r of rooms) this.deco(g, r, s);
     for (const r of rooms) if (r.water) this.portholes(g, r);
+    // The ship: portholes onto the harbour or the sea, and the wheel.
+    if (owned(SHIP)) {
+      const r = ROOM[SHIP];
+      this.props.push({ sortY: 0, draw: (g2, st, now) => holes(r).forEach((h, i) => porthole(g2, h.x, h.y, i, st, now, skyAt(st.time))) });
+      const hr = boxRect(HELM, 20);
+      this.props.push({ sortY: hr.y + hr.h, draw: (g2, st, now) => helm(g2, st, now) });
+    }
     // The moon base: its windows change with the sun, and the company's flag stands in the dust.
     for (const r of rooms) if (r.moon) {
       this.props.push({ sortY: 0, draw: (g2, st, now) => moonPanes(r).forEach((p, i) => moonPane(g2, p, i, st, now)) });

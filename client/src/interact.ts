@@ -1,6 +1,6 @@
 // What the player can use right now. Everything usable has a footprint on the floor plan and a place on the picture;
 // the nearest one within arm's reach wins, with a preference for what the player faces or the mouse points at.
-import { C, DOORS, FIBER_LEVELS, FIX, OFFICE, RACK, fiberSite, siteOwned, ROOM, ROOMS, SITE_IDS, SITES, UPLINK_LEVELS, partOf, rackDef, rackId, slotFree, unitsOf, type SimState, type SiteId } from '@dcs/shared';
+import { HELM, C, DOORS, FIBER_LEVELS, FIX, OFFICE, RACK, fiberSite, siteOwned, ROOM, ROOMS, SITE_IDS, SITES, UPLINK_LEVELS, partOf, rackDef, rackId, slotFree, unitsOf, type SimState, type SiteId } from '@dcs/shared';
 import { blocked, type Collider } from './colliders';
 import type { Rect } from './pix/draw';
 import { LOAD_H, LOAD_W } from './pix/team';
@@ -29,6 +29,8 @@ export type Target =
   | { k: 'slot'; room: string; slot: number }
   | { k: 'qpu'; id: string }
   | { k: 'coffee' }
+  /** The wheel of the ship. */
+  | { k: 'helm' }
   /** The heavy load of a team job. */
   | { k: 'load' }
   | { k: 'desk'; i: number };
@@ -96,6 +98,7 @@ export class Interact {
       add({ k: 'rack', id: r.id, u: 0 }, d.x, d.z, RACK.w / 2, RACK.d / 2, rect);
       inRack({ k: 'pdu', rack: r.id }, r.id);
     }
+    if (s.rooms.schiff?.owned) add({ k: 'helm' }, HELM.x, HELM.z, HELM.hx, HELM.hz, boxRect(HELM, 20));
     if (s.rooms.office?.owned) {
       const c = OFFICE.coffee;
       add({ k: 'coffee' }, c.x, c.z, c.hx, c.hz, boxRect(c, 16));

@@ -3,6 +3,7 @@ import { C, HYDRO_LEVELS, WIND_LEVELS } from './catalog';
 import { modMul } from './decisions';
 import { fusionW, megaKwh } from './mega';
 import { moonTemp } from './moon';
+import { PORT, SEA_PRICE } from './ship';
 import type { Energy, SimState, SiteId } from './types';
 import { SITE_IDS, siteKind } from './world';
 
@@ -49,13 +50,23 @@ const BASE_CLIMATE: Record<string, { dt: number; sun: number; price: number; gre
   arktis: { dt: -22, sun: 0.15, price: 1.25 },
   // The tropics: hot, strong sun, cheap green power from the river.
   tropen: { dt: 9, sun: 1.8, price: 0.55, green: 0.85 },
+  // The ship's climate is that of the port it lies in (see climateOf).
+  schiff: { dt: 0, sun: 0.8, price: 1 },
   // The moon has no grid to buy from: its power is worked out in moon.ts.
   mond: { dt: 0, sun: 1.4, price: 0, green: 1 },
 };
 /** Every site's climate: a twin has the climate of its kind (a second desert is as hot as the first). */
 export const SITE_CLIMATE = Object.fromEntries(SITE_IDS.map((id) => [id, BASE_CLIMATE[siteKind(id)]])) as Record<SiteId, { dt: number; sun: number; price: number; green?: number }>;
+/** A site's climate now: only the ship's changes, with its port; at sea its engines make the power. */
+export function climateOf(s: SimState, site: SiteId): { dt: number; sun: number; price: number; green?: number } {
+  if (site !== 'schiff') return SITE_CLIMATE[site];
+  const p = PORT[s.ship.port];
+  return s.ship.from ? { dt: 0, sun: 1, price: SEA_PRICE } : { dt: p.dt, sun: 0.8, price: p.price };
+}
+/** How warm it is in a port right now. */
+export const portTemp = (s: SimState, port: string) => Math.round((outsideTemp(s) + PORT[port].dt) * 10) / 10;
 /** Outside temperature at a site. */
-export const siteTemp = (s: SimState, site: SiteId) => site === 'mond' ? moonTemp(s.time) : Math.round((outsideTemp(s) + SITE_CLIMATE[site].dt) * 10) / 10;
+export const siteTemp = (s: SimState, site: SiteId) => site === 'mond' ? moonTemp(s.time) : Math.round((outsideTemp(s) + climateOf(s, site).dt) * 10) / 10;
 
 /** Cooling needs less electricity when it is cool outside and more when it is hot (a factor on its efficiency). */
 export const copFactor = (out: number) => Math.max(0.7, Math.min(1.35, 1 + (18 - out) * 0.02));
