@@ -123,10 +123,15 @@ export function openWorkshop(ui: UI, back: () => void) {
 
 // ---- Codes, challenges and Toki ----
 
-/** Copies a text; inside some frames the clipboard is closed, then the field is selected for copying by hand. */
+/** Copies a text. Inside some frames the clipboard is closed: then the old way, from the selected field, and if that fails too it stays selected for copying by hand. */
 export function copyText(ui: UI, text: string, field: HTMLTextAreaElement | null) {
   const done = () => ui.toast(t('pz.copied'), 'good');
-  const byHand = () => { field?.focus(); field?.select(); ui.toast(t('pz.copyHand'), 'info'); };
+  const byHand = () => {
+    field?.focus(); field?.select(); field?.setSelectionRange(0, field.value.length);
+    let ok = false;
+    try { ok = !!field && document.execCommand('copy'); } catch { /* not allowed either */ }
+    if (ok) done(); else ui.toast(t('pz.copyHand'), 'info');
+  };
   try { navigator.clipboard.writeText(text).then(done, byHand); } catch { byHand(); }
 }
 
