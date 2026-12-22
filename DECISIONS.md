@@ -8,7 +8,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
-5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff
+5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
@@ -645,6 +645,22 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Ein Standort wie jeder andere, wo es geht:** gleiche Racks, gleiche Kühlung, gleiches Lager. Teile bekommt man auch auf
   See aus dem Regal; eine eigene Fracht wie beim Mond hätte dasselbe noch einmal gefragt.
 - **Zahlen:** 400'000 Franken, ab Karriere-Stufe 16, im Endlos-Modus sofort.
+
+### Auf See (12.6)
+
+- **Begegnungen statt Wartezeit:** Eine Überfahrt dauert bis zu 14 Spielstunden, und bisher passierte darin nichts. Auf
+  Fahrten ab drei Stunden kommt jetzt in drei von vier Fällen genau eine Karte: Wale, Notruf, Container im Wasser, blinder
+  Passagier, Sturmtief, Zugdrachen, Fracht, Äquatortaufe.
+- **Zeit ist die Währung.** Anhalten kostet Minuten und bringt Ruf, Teile oder Geld; Wind und Sturmtief sparen Zeit. Das
+  Schiff bleibt dabei auf der Karte, wo es ist, nur die Restzeit ändert sich.
+- **Dieselbe Karte wie bei allen Entscheidungen:** gleiche Stelle auf dem Bildschirm, gleiche Einstellung zum Ausschalten,
+  Schweigen kostet nichts. Danach wartet die nächste Karte an Land etwas länger, damit nicht zwei aufeinander folgen.
+- **Mit Autopilot kommen keine.** Wer ihn einschaltet, will sich nicht kümmern.
+- **Zuschläge werden gezählt:** Das Fenster des Schiffs zeigt, was die Häfen bisher gebracht haben. Darauf bauen zwei der
+  acht neuen Herausforderungen und das Szenario «Handelsreise» auf (12'000 Franken Zuschläge in sieben Tagen, das Schiff
+  gehört einem von Anfang an).
+- **Ein Test gegen einen Fehler aus 12.4:** Das Fenster des Schiffs stürzte ab, wenn man es öffnete, nachdem man das
+  Schiff gekauft hatte. `test/windows.test.ts` findet solche Stellen jetzt in allen Fenstern.
 
 ## 6. Strom und Umwelt
 

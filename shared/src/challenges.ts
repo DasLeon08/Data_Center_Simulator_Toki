@@ -1,4 +1,5 @@
 import { calmOpen } from './calm';
+import { shipServers } from './ship';
 import { C } from './catalog';
 import { specs } from './build';
 import { ROOM, SITE_IDS, rackDef } from './world';
@@ -160,6 +161,14 @@ export const CHALLENGES: Challenge[] = [
   { id: 'weather100', need: 100, reward: 1400000 },
   { id: 'gpu500', need: 500, reward: 1900000 },
   { id: 'quantum400', need: 400, reward: 3500000 },
+  { id: 'ship5', need: 5, reward: 40000 },
+  { id: 'ship25', need: 25, reward: 150000 },
+  { id: 'ports11', need: 11, reward: 250000 },
+  { id: 'crew20', need: 20, reward: 150000 },
+  { id: 'wish50k', need: 50000, reward: 80000 },
+  { id: 'wish500k', need: 500000, reward: 400000 },
+  { id: 'storms5', need: 5, reward: 120000 },
+  { id: 'stormtop', need: 5, reward: 300000 },
 ];
 
 /** The series a challenge belongs to: its id without the number at the end (stories3, stories8 … stories50 are one). */
@@ -219,6 +228,12 @@ export function chalProgress(s: SimState, ch: Challenge, f: ChalFacts = chalFact
   const serving = f.serving;
   let cur = 0;
   switch (ch.id) {
+    case 'ship5': case 'ship25': cur = s.ship.trips; break;
+    case 'ports11': cur = s.rooms.schiff.owned ? s.ship.seen.length : 0; break;
+    case 'crew20': { const ids = new Set(shipServers(s).map((v) => v.id)); cur = serving.filter((c) => c.server && ids.has(c.server)).length; break; }
+    case 'wish50k': case 'wish500k': cur = Math.floor(s.stats.wish ?? 0); break;
+    case 'storms5': cur = s.storm.n; break;
+    case 'stormtop': cur = s.storm.lvl; break;
     case 'airack': cur = gpusInRack(s); break;
     case 'campus128': cur = campusGpus(s); break;
     case 'ai5': cur = s.ai.ver; break;

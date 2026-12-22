@@ -12,7 +12,7 @@ import { ROLES, ROLE_JOB, ROLE_PAY, ROLE_RES, ROLE_SHIP, roleOf, roleOnline } fr
 import { RIVAL_GAP, RIVAL_NAMES, RIVAL_SPREAD, RIVAL_SWITCH, TAKEOVER_SHARE, canTakeover, growRival, newRival, nextRival, rivalFar, rivalOn, rivalOpen, takeoverPrice } from './rival';
 import { MEGA_BY_ID, MEGA_STAGES, megaOpen, megaPay, megaRes, megaStage, megaTrain, uplinkMbps } from './mega';
 import { AWARD_HOURS, AWARD_MIN, AWARD_MIN_CUST, AWARD_REP, YEAR_HOURS, YEAR_MIN, YEAR_REP, YEAR_SCORE, awardParts, awardTotal, awardsOpen, medalOf, newAward } from './awards';
-import { FIRE_JOBS, FIRE_REP, FIRE_TIME, GUEST_RES, GUEST_TIME, HELP_PAY, HELP_REP, HELP_TIME, JURY_REP, JURY_RES, JURY_TIME, MASCOT_REP, PRICETEST_PAY, PRICETEST_REP, PRICETEST_TIME, AIRCON_JOBS, AIRCON_KWH, AIRCON_TIME, AUDIT2_JOBS, AUDIT2_JOBS_TIME, AUDIT2_PAY, AUDIT2_REP, AUDIT2_TIME, ECO_KWH, ECO_RES, ECO_TIME, LEASE_PAY, LEASE_TIME, ONBOARD_FAST, ONBOARD_SLOW, ONBOARD_SLOW_TIME, ONBOARD_TIME, PRIZE_RES, PRIZE_TIME, CONSULT_JOBS, CONSULT_RES, CONSULT_TIME, FANTEST_KWH, FANTEST_REP, FANTEST_TIME, PEAK_KWH, PEAK_PAY, PEAK_TIME, SCHOLAR_REP, SCHOLAR_RES, SCHOLAR_TIME, SHOW_JOBS, SHOW_JOBS_TIME, SHOW_PAY, SHOW_REP, SHOW_TIME, SWAP_JOBS, SWAP_TIME, BACK_JOBS, BACK_TIME, BETA_RES, BETA_TIME, OPENDATA_PAY, OPENDATA_REP, OPENDATA_TIME, POOL_KWH, POOL_TIME, RECYCLE_REP, TRAINEE_JOBS, TRAINEE_REP, TRAINEE_RES, TRAINEE_TIME, COOP_PAY, COOP_RES, COOP_TIME, EXCL_PAY, EXCL_RES, EXCL_TIME, PIZZA_JOBS, PIZZA_TIME, RAIN_KWH, RAIN_TIME, REPAIR_REP, RUN_JOBS, RUN_REP, RUN_TIME, COFFEE_JOBS, COFFEE_TIME, LECTURE_REP, LECTURE_RES, LECTURE_TIME, INNOV_JOBS, INNOV_JOBS_TIME, INNOV_RES, INNOV_TIME, SOLARCLEAN_KWH, SOLARCLEAN_TIME, SUBLET_JOBS, SUBLET_TIME, GAUDIT_KWH, GAUDIT_REP, GAUDIT_TIME, MNIGHT_JOBS, MNIGHT_JOBS_TIME, MNIGHT_KWH, MNIGHT_KWH_TIME, NEWS_PAY, NEWS_TIME, PARTY_JOBS, PARTY_TIME, DONATEHW_REP, FRESHAIR_KWH, FRESHAIR_TIME, MEETUP_RES, MEETUP_TIME, OPENDAY_JOBS, OPENDAY_REP, OPENDAY_TIME, REF_PAY, REF_REP, REF_TIME, WORKSHOP_JOBS, WORKSHOP_JOBS_TIME, WORKSHOP_PAY, WORKSHOP_TIME, DONATE_JOBS, DONATE_TIME, LOYALTY_PAY, LOYALTY_TIME, PLEDGE_KWH, PLEDGE_TIME, RCONF_RES, RCONF_TIME, TOUR_JOBS, TOUR_TIME, BONUS_MUL, BONUS_TIME, CYCLING_PAY, CYCLING_TIME, MENTOR_JOBS, MENTOR_TIME, TRIP_RES, TRIP_TIME, WEATHER_KWH, WEATHER_TIME, APPRENTICE_JOBS, APPRENTICE_TIME, AUDIT_KWH, AUDIT_TIME, CERT_PAY, CERT_TIME, EXPO_PAY, EXPO_TIME, OPEN_RES, OPEN_TIME, PATENT_REP, COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
+import { DECISION_BY_ID, WHALE_WAIT, WHALE_REP, SOS_WAIT, SOS_REP, FLOTSAM_WAIT, FREIGHT_WAIT, KITE_LEFT, SQUALL_LEFT, STOW_JOBS, STOW_TIME, EQUATOR_REP, EQUATOR_RES, EQUATOR_TIME, FIRE_JOBS, FIRE_REP, FIRE_TIME, GUEST_RES, GUEST_TIME, HELP_PAY, HELP_REP, HELP_TIME, JURY_REP, JURY_RES, JURY_TIME, MASCOT_REP, PRICETEST_PAY, PRICETEST_REP, PRICETEST_TIME, AIRCON_JOBS, AIRCON_KWH, AIRCON_TIME, AUDIT2_JOBS, AUDIT2_JOBS_TIME, AUDIT2_PAY, AUDIT2_REP, AUDIT2_TIME, ECO_KWH, ECO_RES, ECO_TIME, LEASE_PAY, LEASE_TIME, ONBOARD_FAST, ONBOARD_SLOW, ONBOARD_SLOW_TIME, ONBOARD_TIME, PRIZE_RES, PRIZE_TIME, CONSULT_JOBS, CONSULT_RES, CONSULT_TIME, FANTEST_KWH, FANTEST_REP, FANTEST_TIME, PEAK_KWH, PEAK_PAY, PEAK_TIME, SCHOLAR_REP, SCHOLAR_RES, SCHOLAR_TIME, SHOW_JOBS, SHOW_JOBS_TIME, SHOW_PAY, SHOW_REP, SHOW_TIME, SWAP_JOBS, SWAP_TIME, BACK_JOBS, BACK_TIME, BETA_RES, BETA_TIME, OPENDATA_PAY, OPENDATA_REP, OPENDATA_TIME, POOL_KWH, POOL_TIME, RECYCLE_REP, TRAINEE_JOBS, TRAINEE_REP, TRAINEE_RES, TRAINEE_TIME, COOP_PAY, COOP_RES, COOP_TIME, EXCL_PAY, EXCL_RES, EXCL_TIME, PIZZA_JOBS, PIZZA_TIME, RAIN_KWH, RAIN_TIME, REPAIR_REP, RUN_JOBS, RUN_REP, RUN_TIME, COFFEE_JOBS, COFFEE_TIME, LECTURE_REP, LECTURE_RES, LECTURE_TIME, INNOV_JOBS, INNOV_JOBS_TIME, INNOV_RES, INNOV_TIME, SOLARCLEAN_KWH, SOLARCLEAN_TIME, SUBLET_JOBS, SUBLET_TIME, GAUDIT_KWH, GAUDIT_REP, GAUDIT_TIME, MNIGHT_JOBS, MNIGHT_JOBS_TIME, MNIGHT_KWH, MNIGHT_KWH_TIME, NEWS_PAY, NEWS_TIME, PARTY_JOBS, PARTY_TIME, DONATEHW_REP, FRESHAIR_KWH, FRESHAIR_TIME, MEETUP_RES, MEETUP_TIME, OPENDAY_JOBS, OPENDAY_REP, OPENDAY_TIME, REF_PAY, REF_REP, REF_TIME, WORKSHOP_JOBS, WORKSHOP_JOBS_TIME, WORKSHOP_PAY, WORKSHOP_TIME, DONATE_JOBS, DONATE_TIME, LOYALTY_PAY, LOYALTY_TIME, PLEDGE_KWH, PLEDGE_TIME, RCONF_RES, RCONF_TIME, TOUR_JOBS, TOUR_TIME, BONUS_MUL, BONUS_TIME, CYCLING_PAY, CYCLING_TIME, MENTOR_JOBS, MENTOR_TIME, TRIP_RES, TRIP_TIME, WEATHER_KWH, WEATHER_TIME, APPRENTICE_JOBS, APPRENTICE_TIME, AUDIT_KWH, AUDIT_TIME, CERT_PAY, CERT_TIME, EXPO_PAY, EXPO_TIME, OPEN_RES, OPEN_TIME, PATENT_REP, COOL_KWH, COOL_TIME, GRANT_RES, GRANT_TIME, HEAT_TIME, SPONSOR_PAY, SPONSOR_TIME, UNI_RES, CONF_PAY, CONF_TIME, CREDITS_KWH, CREDITS_TIME, NIGHT_JOBS, NIGHT_TIME, TEAM_RES, TEAM_TIME, TV_PAY, TV_TIME, ADS_PAY, ADS_TIME, BET_TIME, DECISIONS, DECISION_GAP, DECISION_SPREAD, INTERN_JOBS, INTERN_TIME, OVERTIME_RES, OVERTIME_TIME, POWER_KWH, POWER_TIME, STARTUP_TIME, STARTUP_WIN, decisionsOpen, makeDecision, modMul } from './decisions';
 import { STORIES, STORY_BY_ID, chapterReady, storyOpen } from './stories';
 import { calmAdvance, calmOpen } from './calm';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
@@ -20,7 +20,7 @@ import { ACHIEVEMENTS, CLEAN_WINDOW, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_
 import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LEVELS, SHIELD_PRICE, isMoonSvc, moonBatteryW, moonCool, moonCustomers, moonDay, moonLacks, moonLeft, moonLink, moonProgress, moonServers, moonSun, moonSupply, newMoon, nightNeed, reactorW, sitePrice } from './moon';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
-import { PILOT_STAY, PORT, SHIP, atSea, bestPort, newShip, portFee, sailTime, seaLink, shipPay, wishOf } from './ship';
+import { PILOT_STAY, PORT, SHIP, CARD_CHANCE, CARD_MIN, shipDelay, atSea, bestPort, newShip, portFee, sailTime, seaLink, shipPay, wishOf } from './ship';
 import { HEAVY_APART, HEAVY_GOAL, HEAVY_REACH, HEAVY_START, SYNC_HOLD, SYNC_NEAR, SYNC_ROUNDS, TEAM_ALONE, TEAM_FAST, TEAM_FIRST, TEAM_GAP, TEAM_REP, TEAM_REST, JOB_TIME, TEAM_WAIT, heavyGoal, newTeam, relayOk, syncSpots, teamKinds, teamLevel, teamOnline, teamOpen, teamPay, teamReward } from './team';
 import { STORM_CUST, STORM_CUT_GEN, STORM_DDOS, STORM_FIRST, STORM_GAP, STORM_LEN, STORM_LEVELS, STORM_NOON, STORM_PREPS, STORM_REP, STORM_SLA, STORM_START, STORM_WAVES, newNight, newStorm, stormCut, stormGen, stormUnits, stormVictims, stormNow, stormOpen, stormPrice, stormResult, stormReward, stormShare, stormStars } from './storm';
 import { climateOf, plantPower, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor } from './energy';
@@ -774,6 +774,16 @@ export class Sim {
         const mod = (k: 'pay' | 'res' | 'jobs' | 'kwh' | 'invest' | 'bet', v: number, time: number) => s.mods.push({ k, v, until: s.time + time, from: s.time });
         switch (d.k) {
           case 'press': s.rep = Math.min(100, s.rep + 4); break;
+          // At sea: a stop costs time, the wind saves some.
+          case 'whales': shipDelay(s, s.ship.eta - s.time + WHALE_WAIT); s.rep = Math.min(100, s.rep + WHALE_REP); break;
+          case 'sos': shipDelay(s, s.ship.eta - s.time + SOS_WAIT); s.rep = Math.min(100, s.rep + SOS_REP); break;
+          case 'flotsam': shipDelay(s, s.ship.eta - s.time + FLOTSAM_WAIT); if (d.part) s.inv[d.part] = (s.inv[d.part] ?? 0) + (d.n ?? 0); break;
+          case 'freight': shipDelay(s, s.ship.eta - s.time + FREIGHT_WAIT); s.money += d.gain ?? 0; break;
+          case 'kite': shipDelay(s, (s.ship.eta - s.time) * KITE_LEFT); break;
+          // Straight through the squall: sooner there, but a fan on board gets wet feet.
+          case 'squall': { shipDelay(s, (s.ship.eta - s.time) * SQUALL_LEFT); const v = this.targetsFor('fan').find((id) => siteOf(s, id) === SHIP); if (v) this.spawnIncident('fan', v); break; }
+          case 'stowaway': mod('jobs', STOW_JOBS, STOW_TIME); break;
+          case 'equator': mod('res', EQUATOR_RES, EQUATOR_TIME); s.rep = Math.min(100, s.rep + EQUATOR_REP); break;
           case 'school': s.rep = Math.min(100, s.rep + 3); break;
           case 'ads': mod('pay', ADS_PAY, ADS_TIME); break;
           case 'overtime': mod('res', OVERTIME_RES, OVERTIME_TIME); break;
@@ -2112,6 +2122,8 @@ export class Sim {
         const hourly = base * (rush && q >= 0.9 ? rush.bonus : 1);
         const inc = (hourly * dt) / 60;
         s.money += inc; s.ledger.inc += inc; s.stats.earned += inc; c.earned = r2(c.earned + inc);
+        // What the port's wish adds, for the ship's window, a challenge and a scenario.
+        if (c.server && s.rooms[SHIP].owned && siteOf(s, c.server) === SHIP) { const f = shipPay(s, c.req.svc); if (f > 1) s.stats.wish = r2((s.stats.wish ?? 0) + inc * (1 - 1 / f)); }
         if (rush) rush.earned = r2(rush.earned + ((hourly - base) * dt) / 60);
         rate += hourly;
       }
@@ -3254,6 +3266,9 @@ export class Sim {
     // The engines take over: whoever sails out of a power cut has left it behind.
     for (const inc of Object.values(s.incidents)) if (inc.k === 'outage' && inc.target === SHIP) delete s.incidents[inc.id];
     s.power[SHIP].grid = true;
+    // On a longer crossing something may happen; with the autopilot on nobody wants to be asked.
+    delete sh.card;
+    if (!sh.auto && t >= CARD_MIN && rnd(s) < CARD_CHANCE) sh.card = s.time + t * (0.25 + 0.35 * rnd(s));
     this.toast('t.shipOff', 'info', { port, t });
     this.sfx('horn');
     this.emit({ e: 'save' });
@@ -3263,7 +3278,10 @@ export class Sim {
     const s = this.s, sh = s.ship;
     if (this.tick % 4 !== 0 || !s.rooms[SHIP].owned) return;
     if (sh.from) {
+      if (sh.card && s.time >= sh.card) { delete sh.card; this.seaCard(); }
       if (s.time < sh.eta) return;
+      // What waited for an answer at sea stays there.
+      if (s.decision && DECISION_BY_ID[s.decision.k]?.sea) s.decision = null;
       sh.from = null; sh.trips++;
       if (!sh.seen.includes(sh.port)) sh.seen.push(sh.port);
       this.wish = '';
@@ -3273,6 +3291,19 @@ export class Sim {
     if (this.wish === null) this.wish = key;
     if (this.wish !== key) { this.toast(this.wish === '' ? 't.shipIn' : 't.shipWish', 'info', { port: sh.port, svc: w.svc, p: Math.round(w.bonus * 100) }); this.wish = key; }
     if (sh.auto && s.time % 60 < 1 && s.time - sh.eta >= PILOT_STAY) { const p = bestPort(s); if (p) this.setSail(p); }
+  }
+  /** Something on the way: one of the cards of the sea, if no other one lies on the table. */
+  private seaCard() {
+    const s = this.s, can = DECISIONS.filter((d) => d.sea && d.id !== this.lastDecision && (!d.ok || d.ok(s)));
+    if (!decisionsOpen(s) || s.decision || !can.length) return;
+    const def = can[Math.floor(rnd(s) * can.length)];
+    this.lastDecision = def.id;
+    s.decision = makeDecision(s, this.nid('d'), def.id);
+    s.decision.until = Math.min(s.decision.until, s.ship.eta - 5);
+    // The next card on land waits its turn.
+    s.nextDecision = Math.max(s.nextDecision, s.time + DECISION_GAP / 2);
+    this.toast('t.decNew', 'info', { k: def.id });
+    this.sfx('horn');
   }
   /** The wish the player was last told about ('' after an arrival, null before anything was said). */
   private wish: string | null = null;
@@ -3547,7 +3578,7 @@ export class Sim {
     if (!s.nextDecision) s.nextDecision = s.time + DECISION_GAP;
     if (s.decision || s.time < s.nextDecision) return;
     s.nextDecision = s.time + DECISION_GAP + Math.floor(rnd(s) * DECISION_SPREAD);
-    const can = DECISIONS.filter((d) => d.id !== this.lastDecision && (!d.ok || d.ok(s)));
+    const can = DECISIONS.filter((d) => !d.sea && d.id !== this.lastDecision && (!d.ok || d.ok(s)));
     if (!can.length) return;
     const def = can[Math.floor(rnd(s) * can.length)];
     this.lastDecision = def.id;

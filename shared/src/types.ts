@@ -319,7 +319,7 @@ export interface Incident {
 export interface WatchState { n: number; phase: 'prep' | 'storm' | 'over'; at: number; until: number; trust: number; score: number; next: number; boons: Record<string, number>; offer: string[]; sum: number; cnt: number; /** Power cuts so far in this storm. */ cuts: number }
 /** The ship: the port it lies in or sails to, where it comes from while it is under way, when it left and arrives,
  *  whether it looks for the best port by itself, the ports it has seen and its crossings. */
-export interface ShipState { port: string; from: string | null; at: number; eta: number; auto: boolean; seen: string[]; trips: number }
+export interface ShipState { port: string; from: string | null; at: number; eta: number; auto: boolean; seen: string[]; trips: number; /** When something happens on this crossing (a card), if anything does. */ card?: number }
 export type TeamKind = 'heavy' | 'sync' | 'relay';
 /** A team job: offered until `until`, and once taken (`on`) running until then. `n`: how many people it is for. */
 export interface TeamJob {
@@ -434,6 +434,8 @@ export interface Stats {
   weather?: number;
   /** Reviews with four or five stars (for a daily task). */
   goodRev?: number;
+  /** What the ports' bonuses have brought the ship so far. */
+  wish?: number;
   /** Reviews with five stars. */
   fiveRev?: number;
   /** Megaproject stages finished (for a daily task). */

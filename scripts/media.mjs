@@ -88,7 +88,7 @@ async function open(ctxOpts, zoom = 'normal', title = false) {
      *  game would announce every system that opened since. Those are real, but four of them at once only crowd the picture. */
     window.calm = () => {
       const s = game.session.state;
-      s.incidents = {}; s.nextInc = 1e9; s.storm.next = 1e9;
+      s.incidents = {}; s.nextInc = 1e9; s.storm.next = 1e9; s.team.next = 1e9; s.team.cur = null;
       for (const c of Object.values(s.contracts)) if (!c.server) delete s.contracts[c.id];
       for (const v of Object.values(s.servers)) if (v.contracts.length && v.online && v.nf < 0.9) for (const id of v.contracts) delete s.contracts[id];
       game.ui.hud.news = () => {};
@@ -198,15 +198,26 @@ await titlePicture('banner.jpg', STORE, { width: 1600, height: 800 }, 'near', 20
   await quiet();
   await shot(page, 'shot-3.jpg');
 
-  // 4: the map: every site, and the megaprojects around them - most of them finished, a few being built (in orange).
+  // 4: the ship under way: its picture, what waits at the next port, and the sea chart with the course.
   await page.evaluate(() => {
     const { game } = window.__dcs, s = game.session.state;
-    const ids = ['cable', 'fusion', 'satellite', 'super', 'hydrogen', 'ring', 'windpark', 'tower', 'geothermal', 'academy', 'cdn', 'techpark', 'solarpark', 'museum', 'tidal', 'observatory', 'pumped', 'station', 'radiolink', 'arena', 'techcenter', 'aipark', 'substation', 'datahub'];
-    ids.forEach((id, i) => { s.mega[id] = { stage: i % 5 === 4 ? 1 : 3, until: i % 5 === 4 ? s.time + 600 : null }; });
-    for (const r of Object.values(s.rooms)) r.owned = true;
+    s.rooms.schiff.owned = true;
+    // Eight racks with customers go on board, cables and all.
+    const full = Object.keys(s.racks).filter((r) => s.racks[r].room !== 'mond' && Object.values(s.servers).some((v) => v.loc.t === 'rack' && v.loc.rack === r && v.contracts.some((id) => s.contracts[id]))).slice(-8);
+    full.forEach((from, k) => {
+      const to = 'schiff:' + k;
+      s.racks[to] = { ...s.racks[from], id: to, room: 'schiff', slot: k }; delete s.racks[from];
+      for (const v of Object.values(s.servers)) if (v.loc.t === 'rack' && v.loc.rack === from) v.loc.rack = to;
+      for (const w of Object.values(s.switches)) if (w.rack === from) w.rack = to;
+      for (const c of Object.values(s.cables)) for (const e of [c.a, c.b]) { if (e?.d === 'pdu:' + from) e.d = 'pdu:' + to; if (e?.d === 'router' && s.switches[(e === c.a ? c.b : c.a)?.d]?.rack === to) e.d = 'fiber:schiff'; }
+    });
+    // By day, two thirds of the way from Lisbon to Perth.
+    s.time = Math.ceil(s.time / 1440) * 1440 + 11 * 60;
+    Object.assign(s.ship, { from: 'lissabon', port: 'perth', at: s.time - 460, eta: s.time + 250, trips: 14, seen: ['hamburg', 'lissabon', 'mumbai', 'perth', 'kapstadt'] });
+    s.stats.wish = 184300;
     window.stand(3.4, 3.4);
     game.session.rev++;
-    game.ui.openTravel();
+    game.ui.openShip();
   });
   await page.waitForTimeout(1200);
   await quiet();

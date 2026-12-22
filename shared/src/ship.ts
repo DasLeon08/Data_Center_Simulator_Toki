@@ -39,6 +39,14 @@ export const SEA_PRICE = 1.9, SEA_LINK = 0.1, SEA_LINK_SAT = 0.2;
 export const WISH_MIN = 0.3, WISH_MAX = 0.6, WISH_TIME = 3 * C.DAY;
 
 export const newShip = (): ShipState => ({ port: 'hamburg', from: null, at: 0, eta: 0, auto: false, seen: ['hamburg'], trips: 0 });
+/** Crossings of at least this many minutes can bring a card, so many of them do. */
+export const CARD_MIN = 180, CARD_CHANCE = 0.75;
+/** Changes how long the crossing still takes; the ship stays where it is on the map. */
+export function shipDelay(s: SimState, left: number) {
+  if (!atSea(s)) return;
+  const sh = s.ship, f = Math.max(0, Math.min(0.98, (s.time - sh.at) / Math.max(1, sh.eta - sh.at))), rest = Math.max(5, left), all = rest / (1 - f);
+  sh.at = s.time - f * all; sh.eta = s.time + rest;
+}
 /** Under way right now? */
 export const atSea = (s: SimState) => !!s.ship?.from;
 export const seaLink = (s: SimState) => (atSea(s) ? SEA_LINK + SEA_LINK_SAT * megaStage(s, 'satellite') : 1);

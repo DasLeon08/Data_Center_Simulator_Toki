@@ -2,6 +2,7 @@
 // Amounts follow the hourly income, so a decision means as much early as late in the game.
 import { C, PARTS, SOLAR_LEVELS, isSpare } from './catalog';
 import { calmOpen } from './calm';
+import { PORT } from './ship';
 import type { Decision, ModKind, SimState } from './types';
 
 export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 'bet' | 'school' | 'intern' | 'power' | 'hackathon'
@@ -17,7 +18,8 @@ export type DecisionKind = 'press' | 'ads' | 'overtime' | 'parts' | 'startup' | 
   | 'poolheat' | 'betatest' | 'trainee' | 'opendata' | 'backcourse' | 'recycling'
   | 'peakdeal' | 'spareswap' | 'streamshow' | 'consulting' | 'fantest' | 'scholarship'
   | 'leaseback' | 'ecomode' | 'onboarding' | 'researchprize' | 'aircon' | 'auditprep'
-  | 'firedrill' | 'jury' | 'pricetest' | 'helpdesk' | 'guestresearch' | 'mascot';
+  | 'firedrill' | 'jury' | 'pricetest' | 'helpdesk' | 'guestresearch' | 'mascot'
+  | 'whales' | 'stowaway' | 'squall' | 'flotsam' | 'sos' | 'kite' | 'freight' | 'equator';
 
 export interface DecisionDef {
   id: DecisionKind;
@@ -26,6 +28,8 @@ export interface DecisionDef {
   min: number;
   /** Only offered when it makes sense right now. */
   ok?: (s: SimState) => boolean;
+  /** Only on a crossing of the ship. */
+  sea?: true;
 }
 
 const serving = (s: SimState) => Object.values(s.contracts).filter((c) => c.up).length;
@@ -191,6 +195,15 @@ export const DECISIONS: DecisionDef[] = [
   { id: 'helpdesk', cost: 1, min: 300, ok: (s) => s.rep < 95 && serving(s) >= 5 },
   { id: 'guestresearch', cost: 1, min: 300, ok: (s) => !!s.research.cur && s.research.cur.left > 240 },
   { id: 'mascot', cost: 0.8, min: 200, ok: (s) => s.rep < 95 && Object.keys(s.servers).length >= 4 },
+  // At sea: these only come on a crossing of the ship, at most one on each.
+  { id: 'whales', cost: 0, min: 0, sea: true },
+  { id: 'stowaway', cost: 0.2, min: 150, sea: true },
+  { id: 'squall', cost: 0, min: 0, sea: true },
+  { id: 'flotsam', cost: 0, min: 0, sea: true, ok: (s) => !!commonSpare(s) },
+  { id: 'sos', cost: 0, min: 0, sea: true },
+  { id: 'kite', cost: 0.5, min: 600, sea: true },
+  { id: 'freight', cost: 0, min: 0, sea: true },
+  { id: 'equator', cost: 0.3, min: 300, sea: true, ok: (s) => !!s.ship.from && PORT[s.ship.from].at[0] * PORT[s.ship.port].at[0] < 0 },
 ];
 export const DECISION_BY_ID: Record<string, DecisionDef> = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
 
@@ -251,6 +264,8 @@ export function makeDecision(s: SimState, id: string, k: DecisionKind): Decision
   else if (k === 'recycling') d0.gain = round(Math.max(300, s.rate));
   else if (k === 'consulting') d0.gain = round(Math.max(800, s.rate * 3));
   else if (k === 'leaseback') d0.gain = round(Math.max(1000, s.rate * 2.5));
+  else if (k === 'flotsam') { d0.part = commonSpare(s)!; d0.n = FLOTSAM_N; }
+  else if (k === 'freight') d0.gain = round(Math.max(800, s.rate * 2));
   else if (k === 'researchprize') d0.gain = round(Math.max(500, s.rate));
   return d0;
 }
@@ -263,6 +278,9 @@ export function modMul(s: SimState, k: ModKind): number {
 }
 
 /** The effects some decisions leave for a while. */
+/** At sea: minutes a stop costs, and what the wind does to the time that is left. */
+export const WHALE_WAIT = 60, WHALE_REP = 2, FLOTSAM_WAIT = 45, FLOTSAM_N = 3, SOS_WAIT = 90, SOS_REP = 4, FREIGHT_WAIT = 40, SQUALL_LEFT = 0.6, KITE_LEFT = 0.65;
+export const STOW_JOBS = 1.1, STOW_TIME = C.DAY, EQUATOR_REP = 1, EQUATOR_RES = 1.2, EQUATOR_TIME = 720;
 export const ADS_PAY = 1.1, ADS_TIME = C.DAY;
 export const OVERTIME_RES = 2, OVERTIME_TIME = 360;
 export const INTERN_JOBS = 1.35, INTERN_TIME = C.DAY;

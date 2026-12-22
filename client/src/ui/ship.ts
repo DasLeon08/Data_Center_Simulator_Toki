@@ -29,6 +29,7 @@ export function openShip(ui: UI, back?: () => void) {
       body.appendChild(cv);
       if (!own) { offer(body, s, send); return; }
       if (atSea(s)) sailing(body, s); else inPort(body, s);
+      if (s.stats.wish) body.appendChild(h('p', { class: 'small dim', 'data-id': 'ship-wish-sum' }, t('ship.sum', { n: fmtMoney(s.stats.wish), t: s.ship.trips })));
       auto(body, s, send);
       ports(body, s, send, col);
     },

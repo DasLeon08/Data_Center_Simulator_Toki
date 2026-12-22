@@ -3,11 +3,15 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 38, Koop-Protokoll 82. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 38, Koop-Protokoll 83. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 12
 
+- **12.6:** Auf See: Auf längeren Überfahrten des Schiffs passiert etwas (acht neue Karten, von Walen bis zum
+  blinden Passagier); acht Herausforderungen zu Schiff und Sturm, das Szenario «Handelsreise» und ein neues
+  Bild für die Toki-Seite. Behoben: Das Fenster des Schiffs stürzte ab, wenn man es nach dem Kauf öffnete.
+  Koop-Protokoll 83.
 - **12.5:** Sturmwache: ein kurzer Modus mit fertigem Rechenzentrum; Sturm folgt auf Sturm, dazwischen wählt
   man eine von drei Verbesserungen, und am Ende zählen die Punkte für eine eigene Bestenliste auf Toki. Dazu
   vier Abzeichen, und am Rack schaltet ein Druck alle ausgefallenen Server ein, ein Ersatzteil in der Hand

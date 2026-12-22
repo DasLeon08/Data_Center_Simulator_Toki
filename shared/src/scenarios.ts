@@ -121,6 +121,8 @@ export const SCENARIOS: ScenarioDef[] = [
   { id: 'dense', capital: 200000, diff: 1, days: 5, research: ['cpu12', 'ram32', 'pdu2', 'cool2'], need: 3 },
   // Memory: GB of RAM in running servers, with databases that need it.
   { id: 'memory', capital: 150000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'platform2', 'dual', 'ram128'], need: 1200, focus: 'db' },
+  // The trader: the ship is there from the start, and only what the ports pay extra counts.
+  { id: 'trader', capital: 180000, diff: 1, days: 7, research: ['cpu12', 'ram32', 'raid5', 'ssd'], need: 12000 },
 ];
 /** Customers the frugal scenario needs while its green days count. */
 export const PUE_CUST = 8;
@@ -139,7 +141,7 @@ export const GREEN_CUST = 20;
 export const SCENARIO_BY_ID: Record<string, ScenarioDef> = Object.fromEntries(SCENARIOS.map((x) => [x.id, x]));
 
 /** Scenarios whose goal is an amount of money. */
-export const MONEY_GOAL = new Set(['revenue']);
+export const MONEY_GOAL = new Set(['revenue', 'trader']);
 
 /** The scenario's progress toward its goal right now. */
 export function scenarioProgress(s: SimState): { cur: number; need: number; done: boolean } | null {
@@ -190,6 +192,7 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     case 'webshop': cur = Math.min(serving.filter((c) => c.req.svc === 'web').length, serving.filter((c) => c.req.svc === 'db').length); break;
     case 'archives': cur = Math.min(serving.filter((c) => c.req.svc === 'storage').length, serving.filter((c) => c.req.svc === 'backup').length); break;
     case 'fivestar': cur = s.stats.fiveRev ?? 0; break;
+    case 'trader': cur = Math.floor(s.stats.wish ?? 0); break;
     case 'dense': {
       const per = new Map<string, number>();
       for (const v of Object.values(s.servers)) if (v.pw === 'on' && v.loc.t === 'rack') per.set(v.loc.rack, (per.get(v.loc.rack) ?? 0) + 1);
@@ -227,6 +230,7 @@ export function applyStart(s: SimState, scenario?: string, sandbox?: boolean) {
   for (const r of d.research) if (!s.research.done.includes(r)) s.research.done.push(r);
   // Banks only come with the security subscription: it runs from the start.
   if (d.id === 'bank') s.security.sub = true;
+  if (d.id === 'trader') { s.rooms.schiff.owned = true; s.infra.fiber = Math.max(1, s.infra.fiber); }
   if (d.season) s.time += d.season * C.SEASON_DAYS * C.DAY;
   // Clean days count from the start of the scenario, not from the start of the calendar.
   s.stats.cleanAt = s.time;

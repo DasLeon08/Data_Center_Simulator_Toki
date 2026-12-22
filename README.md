@@ -5,7 +5,7 @@ gemeinsam ein Rechenzentrum. Server werden aus Einzelteilen zusammengebaut, ins 
 verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop rechnet ein kleiner Node-Server.
 
 - **Spielen:** https://data-center-simualtor.playtoki.app
-- **Spielarten:** Tutorial, Karriere (16 Stufen), Endlos (mit ruhigem Start), Sandkasten, 52 Szenarien mit Ziel und Frist, 8 Bau-Rätsel mit Sternen, Tages-Rätsel, Zufallsrätsel und eine Werkstatt für eigene Rätsel (teilbar als Code oder auf Toki), Tages-Challenge (jeden Tag dieselbe Aufgabe für alle) und Sturmwache (10 bis 20 Minuten, Sturm auf Sturm)
+- **Spielarten:** Tutorial, Karriere (16 Stufen), Endlos (mit ruhigem Start), Sandkasten, 53 Szenarien mit Ziel und Frist, 8 Bau-Rätsel mit Sternen, Tages-Rätsel, Zufallsrätsel und eine Werkstatt für eigene Rätsel (teilbar als Code oder auf Toki), Tages-Challenge (jeden Tag dieselbe Aufgabe für alle) und Sturmwache (10 bis 20 Minuten, Sturm auf Sturm)
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
 - **Geräte:** PC (Tastatur und Maus) und Handy im Querformat (Joystick, Antippen, grosse Knöpfe)
 - **Versionen:** [CHANGELOG.md](CHANGELOG.md) · **Entscheide,** die der Auftrag offen liess: [DECISIONS.md](DECISIONS.md)
@@ -20,8 +20,8 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Standorte | 21 Standorte an echten Orten der Welt (14 Arten, sieben davon ein zweites Mal), je mit eigenem Klima und Glasfaser, KI-Campus, Unterwasser-Rechenzentrum, Weltkarte mit Schnellreise; ein Schiff, das zwischen elf Häfen fährt; zuletzt die Mondbasis mit eigenen Regeln (kein Stromnetz, Radiatoren, Rakete) |
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
-| Spätspiel | Büro mit Team, 30 Megaprojekte, Mondbasis, Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 96 Entscheidungskarten |
-| Belohnungen | 30 Toki-Erfolge, 150 Herausforderungen, 167 Abzeichen, sechs Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Spätspiel | Büro mit Team, 30 Megaprojekte, Mondbasis, Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 104 Entscheidungskarten (acht davon nur auf See) |
+| Belohnungen | 30 Toki-Erfolge, 158 Herausforderungen, 167 Abzeichen, sechs Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Koop | 1 bis 4 Spieler in einem Raum mit Code, vier Rollen, Team-Aufträge, die nur zusammen gehen |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 
@@ -277,7 +277,7 @@ Screenshots von Hand ersetzt werden.
 
 `scripts/media.mjs` fotografiert für Titelbild und Banner die volle Beispielhalle des Titelbildschirms (mit einem
 arbeitenden Wartungsroboter) und für die Screenshots den Spielstand `scripts/showcase-save.json`: Serverraum mit
-Roboter, das grosse Rack, die Mondbasis und die Weltkarte mit allen Standorten und Megaprojekten. Vor den
+Roboter, das grosse Rack, die Mondbasis und das Schiff auf hoher See mit der Seekarte. Vor den
 Aufnahmen räumt das Skript Störungen, wartende Kunden und Meldungen weg, damit das Bild ruhig ist. Es braucht Playwright (kein Teil
 der Abhängigkeiten):
 

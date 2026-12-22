@@ -1,7 +1,7 @@
 // The ship: it sails along the sea lanes, lies in ports with a power price, a climate and a wish of their own, and earns
 // more where somebody looks for what it has on board.
 import { describe, expect, it } from 'vitest';
-import { C, FIX, HELM, PORT, PORTS, ROOM, ROOMS, SAVE_VERSION, SEA_LINK, SEA_PRICE, SERVICES, SHIP, SHIP_KMH, SITES, SITE_IDS, WISH_MAX, WISH_MIN, WISH_TIME, atSea, bestPort, climateOf, km, migrate, portWorth, rackDef, roomAt, roomUnlocked, sailTime, seaLink, seaRoute, shipAt, shipPay, shipPays, siteAt, siteTemp, toSave, wishOf, type Contract } from '../src/index';
+import { CHALLENGES, DECISION_BY_ID, chalProgress, makeDecision, modMul, newGame, scenarioProgress, type DecisionKind, C, FIX, HELM, PORT, PORTS, ROOM, ROOMS, SAVE_VERSION, SEA_LINK, SEA_PRICE, SERVICES, SHIP, SHIP_KMH, SITES, SITE_IDS, WISH_MAX, WISH_MIN, WISH_TIME, atSea, bestPort, climateOf, km, migrate, portWorth, rackDef, roomAt, roomUnlocked, sailTime, seaLink, seaRoute, shipAt, shipPay, shipPays, siteAt, siteTemp, toSave, wishOf, type Contract } from '../src/index';
 import { setup, type Build } from './helpers';
 
 type T = ReturnType<typeof setup>;
@@ -151,5 +151,61 @@ describe('data center ship', () => {
     expect(SAVE_VERSION).toBeGreaterThanOrEqual(37);
     expect(s.rooms.schiff.owned).toBe(false);
     expect(s.ship).toMatchObject({ port: 'hamburg', from: null, trips: 0 });
+  });
+
+  it('meets something on a longer crossing: a card of the sea, never with the autopilot on, and gone on arrival', () => {
+    const met = new Set<string>(); let none = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const t = setup({ capital: 5_000_000, seed }); t.s.nextInc = 1e9; t.s.nextDecision = 1e9; t.cmd({ c: 'buyRoom', room: 'schiff' }); onBoard(t, 'web');
+      t.cmd({ c: 'ship', a: 'sail', port: 'kapstadt' });
+      if (!t.s.ship.card) { none++; continue; }
+      expect(t.s.ship.card).toBeGreaterThan(t.s.time); expect(t.s.ship.card).toBeLessThan(t.s.ship.eta);
+      t.run(t.s.ship.card - t.s.time + 2);
+      expect(t.s.decision, String(seed)).not.toBeNull();
+      expect(DECISION_BY_ID[t.s.decision!.k].sea).toBe(true);
+      expect(t.s.decision!.until).toBeLessThan(t.s.ship.eta);
+      met.add(t.s.decision!.k);
+    }
+    expect(none).toBeGreaterThan(3); expect(none).toBeLessThan(35);
+    expect(met.size).toBeGreaterThan(5);
+    const a = ship(); a.cmd({ c: 'ship', a: 'auto', on: true });
+    for (let i = 0; i < 12; i++) { a.s.ship.from = null; a.cmd({ c: 'ship', a: 'sail', port: i % 2 ? 'hamburg' : 'kapstadt' }); expect(a.s.ship.card).toBeUndefined(); }
+    // Unanswered it goes overboard on arrival.
+    const t = ship(); t.cmd({ c: 'ship', a: 'sail', port: 'kapstadt' }); t.s.decision = { ...makeDecision(t.s, 'd1', 'sos'), until: 1e9 };
+    t.s.ship.eta = t.s.time + 1; t.run(3);
+    expect(atSea(t.s)).toBe(false); expect(t.s.decision).toBeNull();
+  });
+
+  it('a stop at sea costs time, the wind saves some, and the ship stays where it is', () => {
+    const pick = (k: DecisionKind) => {
+      const t = ship(); onBoard(t, 'web'); t.cmd({ c: 'ship', a: 'sail', port: 'kapstadt' }); delete t.s.ship.card; t.run(200);
+      const left = t.s.ship.eta - t.s.time, at = shipAt(t.s), before = { rep: t.s.rep, money: t.s.money, inv: Object.values(t.s.inv).reduce((a, b) => a + b, 0) };
+      t.s.decision = makeDecision(t.s, 'd1', k);
+      expect(t.cmd({ c: 'decide', id: 'd1', opt: 0 }), k).toBe(true);
+      expect(km(at, shipAt(t.s)), k).toBeLessThan(5);
+      return { t, d: t.s.ship.eta - t.s.time - left, left, before };
+    };
+    const w = pick('whales'); expect(w.d).toBeCloseTo(60, 3); expect(w.t.s.rep).toBeGreaterThan(w.before.rep + 1.9);
+    const o = pick('sos'); expect(o.d).toBeCloseTo(90, 3); expect(o.t.s.rep).toBeGreaterThan(o.before.rep + 3.9);
+    const f = pick('flotsam'); expect(f.d).toBeCloseTo(45, 3); expect(Object.values(f.t.s.inv).reduce((a, b) => a + b, 0)).toBe(f.before.inv + 3);
+    const g = pick('freight'); expect(g.d).toBeCloseTo(40, 3); expect(g.t.s.money).toBeGreaterThan(g.before.money + 700);
+    const k = pick('kite'); expect(k.d / k.left).toBeCloseTo(-0.35, 3);
+    const q = pick('squall'); expect(q.d / q.left).toBeCloseTo(-0.4, 3); expect(Object.values(q.t.s.incidents).some((i) => i.k === 'fan')).toBe(true);
+    expect(modMul(pick('stowaway').t.s, 'jobs')).toBeCloseTo(1.1, 6);
+    expect(modMul(pick('equator').t.s, 'res')).toBeCloseTo(1.2, 6);
+  });
+
+  it('counts what the ports bring, for the challenges and the trading voyage', () => {
+    const t = ship(), w = wishOf(t.s, 'hamburg'); onBoard(t, w.svc);
+    const c = t.s.contracts.k0; t.run(1); const a = t.s.stats.wish ?? 0, e = c.earned; t.run(60);
+    const got = (t.s.stats.wish ?? 0) - a, all = c.earned - e;
+    if (all > 0) expect(got / all).toBeCloseTo(w.bonus / (1 + w.bonus), 2);
+    const ch = (id: string) => chalProgress(t.s, CHALLENGES.find((x) => x.id === id)!);
+    t.s.ship.trips = 5; t.s.stats.wish = 60000; t.s.ship.seen = PORTS.map((p) => p.id); t.s.storm.n = 5; t.s.storm.lvl = 5;
+    expect(['ship5', 'ship25', 'ports11', 'wish50k', 'wish500k', 'storms5', 'stormtop', 'crew20'].map((id) => ch(id).done)).toEqual([true, false, true, true, false, true, true, false]);
+    const v = newGame({ mode: 'endless', scenario: 'trader', seed: 3 });
+    expect(v.rooms.schiff.owned).toBe(true); expect(v.infra.fiber).toBeGreaterThan(0);
+    expect(scenarioProgress(v)).toMatchObject({ cur: 0, need: 12000, done: false });
+    v.stats.wish = 12000; expect(scenarioProgress(v)?.done).toBe(true);
   });
 });
