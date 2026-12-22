@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
 import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
@@ -635,7 +635,7 @@ export class Game {
       this.promptTimer -= dt;
       if (this.promptTimer <= 0) { this.promptTimer = 0.08; this.refreshPrompt(); }
       this.gfx.view.frame(s, ses.me, dt);
-      this.gfx.setMood(s.power[siteAt(this.player.x, this.player.z)].grid ? 1 : 0, dt);
+      this.gfx.setMood(s.power[siteAt(this.player.x, this.player.z)].grid || stormGen(s) ? 1 : 0, dt);
       // Thunder after every lightning of a disaster night.
       if (stormNow(s) && !paused) { const no = lightningNo(this.now); if (no !== this.lastBolt) { this.lastBolt = no; audio.play('thunder', 0.35); } }
       this.gfx.render(s, ses.me, { x: this.player.x, z: this.player.z, facing: this.player.facing, step: this.player.step }, this.now);
@@ -649,6 +649,7 @@ export class Game {
       if (this.slowTimer <= 0) {
         this.slowTimer = 0.25;
         this.ui.hud.update();
+        this.gfx.box = this.ui.hud.goalBox();
         this.ui.tick();
         for (const n of scores.watch(ses, s)) this.scoreNews(n);
         // Badges that follow from the state: every two seconds is enough.
@@ -658,7 +659,7 @@ export class Game {
         const heat = room ? s.rooms[room.id]?.heat ?? 0 : 0;
         audio.setFan(Math.min(1, heat / 4000) * 0.8 + (heat > 0 ? 0.2 : 0));
         // A quiet repeating alarm while something is acutely wrong.
-        const acute = SITE_IDS.some((id) => !s.power[id].grid && siteOwned(s, id)) || Object.values(s.rooms).some((r) => r.owned && r.temp >= C.T_THROTTLE) || Object.values(s.incidents).some((i) => i.k === 'ddos' && i.ph === 1 && !i.scrub && !s.infra.ddosSub);
+        const acute = (!stormGen(s) && SITE_IDS.some((id) => !s.power[id].grid && siteOwned(s, id))) || Object.values(s.rooms).some((r) => r.owned && r.temp >= C.T_THROTTLE) || Object.values(s.incidents).some((i) => i.k === 'ddos' && i.ph === 1 && !i.scrub && !s.infra.ddosSub);
         if (acute && this.now - this.lastAlarm > 6 && !paused) { this.lastAlarm = this.now; audio.play('alarm', 0.35); }
         // The own look, sent whenever it differs from what the game shows (also after joining or a reconnect).
         const want = wearable(settings.look, badgesEarned()), mine = s.players[ses.me];
@@ -714,6 +715,6 @@ export class Game {
 }
 
 /** Panels that stop the time in a solo game. */
-const PAUSING = new Set(['pause', 'settings', 'net', 'tutoffer', 'tutdone']);
+const PAUSING = new Set(['pause', 'settings', 'net', 'tutoffer', 'tutdone', 'access', 'badges', 'look', 'retro', 'share']);
 
 export const REACH = C.REACH;

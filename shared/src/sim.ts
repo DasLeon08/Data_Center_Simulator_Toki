@@ -1,5 +1,5 @@
 // The authoritative simulation. It runs unchanged in the browser (solo) and on the server (co-op).
-import { aiFit, canInstall, cardTf, liveGpus, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared } from './build';
+import { aiFit, canInstall, cardTf, liveGpus, osSupports, postCheck, raidAlive, raidInfo, rebuildTime, serverDraw, specs, trainTf, unmetShared, swapSlot } from './build';
 import { CHALLENGES, chalFacts, chalProgress, challengesOpen } from './challenges';
 import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } from './market';
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
@@ -16,7 +16,7 @@ import { DECISION_BY_ID, WHALE_WAIT, WHALE_REP, SOS_WAIT, SOS_REP, FLOTSAM_WAIT,
 import { STORIES, STORY_BY_ID, chapterReady, storyOpen } from './stories';
 import { calmAdvance, calmOpen } from './calm';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
-import { ACHIEVEMENTS, CLEAN_WINDOW, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf } from './career';
+import { ACHIEVEMENTS, CLEAN_WINDOW, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf, ownMoney } from './career';
 import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LEVELS, SHIELD_PRICE, isMoonSvc, moonBatteryW, moonCool, moonCustomers, moonDay, moonLacks, moonLeft, moonLink, moonProgress, moonServers, moonSun, moonSupply, newMoon, nightNeed, reactorW, sitePrice } from './moon';
 import { CALL_BY_ID, CALL_HOLD, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
@@ -24,7 +24,7 @@ import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_P
 import { PILOT_STAY, PORT, SHIP, CARD_CHANCE, CARD_MIN, shipDelay, atSea, bestPort, newShip, portFee, sailTime, seaLink, shipPay, wishOf } from './ship';
 import { HEAVY_APART, HEAVY_GOAL, HEAVY_REACH, HEAVY_START, SYNC_HOLD, SYNC_NEAR, SYNC_ROUNDS, TEAM_ALONE, TEAM_FAST, TEAM_FIRST, TEAM_GAP, TEAM_REP, TEAM_REST, JOB_TIME, TEAM_WAIT, heavyGoal, newTeam, relayOk, syncSpots, teamKinds, teamLevel, teamOnline, teamOpen, teamPay, teamReward } from './team';
 import { STORM_CUST, STORM_CUT_GEN, STORM_DDOS, STORM_FIRST, STORM_GAP, STORM_LEN, STORM_LEVELS, STORM_NOON, STORM_PREPS, STORM_REP, STORM_SLA, STORM_START, STORM_WAVES, newNight, newStorm, stormCut, stormGen, stormUnits, stormVictims, stormNow, stormOpen, stormPrice, stormResult, stormReward, stormShare, stormStars } from './storm';
-import { climateOf, plantPower, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor } from './energy';
+import { climateOf, plantPower, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor, upsLoad } from './energy';
 import { SLA_MULT, makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
 import type { AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, StormNight, TeamJob, TeamKind, ToastLevel } from './types';
@@ -151,8 +151,12 @@ export function newGame(o: NewGameOpts): SimState {
   return s;
 }
 
-/** Largest loan the bank grants. */
-export const maxLoan = (s: SimState) => 2000 * Math.max(1, Math.min(s.stage, LAST_STAGE)) * (s.mode === 'endless' ? 5 : 1);
+/** Largest loan the bank grants: a fixed amount to start with, later what the customers under contract pay in a day (one big penalty would otherwise ruin a big company for good). */
+export const maxLoan = (s: SimState) => {
+  let pay = 0;
+  for (const c of Object.values(s.contracts)) pay += c.pay;
+  return Math.max(2000 * Math.max(1, Math.min(s.stage, LAST_STAGE)) * (s.mode === 'endless' ? 5 : 1), Math.floor((pay * 24) / 1000) * 1000);
+};
 /** Customers forgive more on the easy difficulty: reputation losses from breaches and lost contracts are halved. */
 export const repLoss = (s: SimState) => (s.diff <= 1 ? 0.5 : 1);
 export const costFactor = (s: SimState) => (s.mode === 'tutorial' ? 0 : s.diff === 3 ? 1.25 : s.diff <= 1 ? 0.8 : 1);
@@ -163,10 +167,14 @@ export const lossLimit = (sla: number) => slaBudget(sla) * 3 + 45;
 export const lossIn = (c: Contract): number | null => (c.drain && c.drain > 0 ? Math.max(0, (lossLimit(c.sla) - c.D) / c.drain) : null);
 /** Customers leaving within this many game minutes of the one before count as one run: the n-th of a run costs 1/n of the reputation. */
 export const LOSS_RUN = 60;
+/** Minutes on the downtime account that a customer over the limit forgets at least per day of good service (or as much as the SLA allows, if that is more). */
+export const SLA_HEAL = 240;
+/** What a parts cabinet hands out. */
+const TAKE_KINDS = ['disk', 'psu', 'fan', 'gpu', 'switch'];
 /** Sentences per number of stars, and how many reviews the state keeps. */
 export const REVIEW_LINES = 12, REVIEWS_KEPT = 20;
 export const availability = (c: Contract) => 1 - c.D / C.SLA_WINDOW;
-export const upsRuntime = (s: SimState, site: SiteId = 'hq') => { const p = s.power[site]; return p.itLoad > 0 ? p.upsWm / p.itLoad : p.upsWm > 0 ? Infinity : 0; };
+export const upsRuntime = (s: SimState, site: SiteId = 'hq') => { const p = s.power[site], w = upsLoad(p); return w > 0 ? p.upsWm / w : p.upsWm > 0 ? Infinity : 0; };
 /** Total electrical load of all sites. */
 /** Bandwidth of the fiber to the second site right now: a cut halves it with a second route, else cuts it off. */
 export function fiberMbps(s: SimState): number {
@@ -199,7 +207,8 @@ export class Sim {
   /** How busy each AI server was in the last step (0..1), for its power draw. */
   private aiLoad = new Map<string, number>();
 
-  constructor(state: SimState) {
+  /** `room`: the game runs in a room on the server, for several players. */
+  constructor(state: SimState, readonly room = false) {
     this.s = state;
   }
 
@@ -473,6 +482,8 @@ export class Sim {
 
   private exec(pl: Player, cmd: Cmd): string | void {
     const s = this.s;
+    // On a service call the clock runs from the first thing done at the latest, whether the order was read or not.
+    if (s.call && s.call.start === null && !['move', 'look', 'ping', 'call', 'role'].includes(cmd.c)) s.call.start = s.time;
     switch (cmd.c) {
       case 'move': {
         if (!num(cmd.x) || !num(cmd.z) || !num(cmd.yaw) || !num(cmd.pitch)) return;
@@ -540,8 +551,12 @@ export class Sim {
         if (!h || h.k !== 'item') return 'nothing_to_unpack';
         if (!this.atStock(pl)) return 'too_far';
         const it = s.items[h.id], inv = this.stockOf(pl);
-        if (it.kind === 'crate') for (const [p, n] of Object.entries(it.parts ?? {})) inv[p] = (inv[p] ?? 0) + n;
-        else if (it.part) inv[it.part] = (inv[it.part] ?? 0) + 1;
+        if (it.kind === 'crate') {
+          // Nobody builds servers up there: what the cabinet on the moon cannot give out again flies home.
+          let back = 0;
+          for (const [p, n] of Object.entries(it.parts ?? {})) { const to = inv === s.inv || TAKE_KINDS.includes(PARTS[p]?.kind) ? inv : s.inv; to[p] = (to[p] ?? 0) + n; if (to !== inv) back += n; }
+          if (back) this.toast('t.moonBack', 'info', { n: back }, pl.id);
+        } else if (it.part) inv[it.part] = (inv[it.part] ?? 0) + 1;
         delete s.items[it.id];
         pl.hold = null;
         this.sfx('unpack', FIX.bench);
@@ -655,7 +670,8 @@ export class Sim {
       }
       case 'buyQpu': {
         const def = ROOM[cmd.room];
-        if (!def || !s.rooms[cmd.room]?.owned) return 'bad_choice';
+        // The moon base cannot feed one: its own computer could not even put it to sleep.
+        if (!def || def.moon || !s.rooms[cmd.room]?.owned) return 'bad_choice';
         if (!this.has('quantum')) return 'need_research';
         const slot = num(cmd.slot) ? Math.floor(cmd.slot) : -1;
         const id = rackId(def.id, slot);
@@ -787,7 +803,7 @@ export class Sim {
         // Everything is decided before the first lightning.
         if (!c || s.time >= c.at) return 'gone';
         if (cmd.a === 'no') { st.cur = null; return; }
-        if (cmd.a === 'yes') { if (!c.yes) { c.yes = true; this.sfx('good'); } return; }
+        if (cmd.a === 'yes') { if (!c.yes) { c.yes = true; c.had = Object.values(s.contracts).filter((x) => x.up).map((x) => x.id); this.sfx('good'); } return; }
         if (cmd.a !== 'prep' || !STORM_PREPS.includes(cmd.what)) return 'bad_choice';
         if (!c.yes || c.prep.includes(cmd.what)) return 'bad_choice';
         const price = stormPrice(s);
@@ -1067,7 +1083,7 @@ export class Sim {
       case 'take': {
         if (pl.hold) return 'hands_full';
         const p = PARTS[cmd.part];
-        if (!p || !['disk', 'psu', 'fan', 'gpu', 'switch'].includes(p.kind)) return 'no_part';
+        if (!p || !TAKE_KINDS.includes(p.kind)) return 'no_part';
         const inv = this.stockOf(pl);
         if (!(inv[cmd.part] > 0)) return 'no_part';
         if (!this.atStock(pl)) return 'too_far';
@@ -1318,6 +1334,8 @@ export class Sim {
         if (!c) return 'gone';
         // A customer who rang for help is not sent away.
         if (s.call) return 'bad_choice';
+        // Nor may anybody get out of a storm watch by having no customers left.
+        if (s.watch) return 'not_now';
         this.endContract(c);
         this.storyAgain(c);
         const pen = Math.round(c.pay * 12);
@@ -1391,6 +1409,8 @@ export class Sim {
           this.spend(price, 'buy');
           room.cool = next;
         } else if (cmd.what === 'ups') {
+          // In the storm watch the battery grows with the improvements picked, not with money.
+          if (s.watch) return 'not_now';
           const site = siteArg(s, cmd.target ?? 'hq');
           // The moon has a reactor and a battery instead.
           if (!site || site === MOON) return 'bad_choice';
@@ -1720,34 +1740,18 @@ export class Sim {
 
   /** Puts a spare part into a server in place of a broken or warning one. Used by players and robots. */
   private swapIn(sv: Server, partId: string, at?: number): string | void {
-    const s = this.s, p = PARTS[partId];
-    if (!p) return 'need_spare';
-    if (p.kind === 'fan') {
-      if (!sv.fanBad && !sv.fanWarn) return 'nothing_to_swap';
-      sv.fanBad = false; sv.fanWarn = false;
-    } else if (p.kind === 'psu') {
-      // (One that is too weak lets the self-test fail: a stronger one is the cure.)
-      if (sv.psuBad === 0 && !sv.psuWarn && sv.pw !== 'off' && sv.pw !== 'fail') return 'nothing_to_swap';
+    const s = this.s, p = PARTS[partId], i = swapSlot(sv, partId, at);
+    if (typeof i === 'string') return i;
+    if (p.kind === 'fan') { sv.fanBad = false; sv.fanWarn = false; }
+    else if (p.kind === 'psu') {
       if (sv.pw === 'fail') sv.pw = 'off';
       sv.psu = p.id; sv.psuBad = 0; sv.psuWarn = false;
     } else if (p.kind === 'disk') {
-      let i = at ?? sv.disks.findIndex((d) => d.h === 2);
-      if (i < 0) i = sv.disks.findIndex((d) => d.h === 1);
-      const old = sv.disks[i];
-      const oldP = old ? partOf(old.p, 'disk') : null;
-      if (!old || !oldP || old.h === 0 || old.h === 3) return 'nothing_to_swap';
-      if ((p.dtype === 'nvme') !== (oldP.dtype === 'nvme')) return 'swap_type';
-      if (sv.raid && !sv.lost && p.tb < oldP.tb) return 'swap_small';
       const live = !!sv.raid && !sv.lost;
       sv.disks[i] = live ? { p: p.id, h: 3, rb: rebuildTime(p.id) } : { p: p.id, h: 0 };
       if (live) this.checkArray(sv);
       if (sv.pw === 'on' && !sv.lost) { s.stats.swaps++; this.ach('hot-swap'); }
-    } else if (p.kind === 'gpu') {
-      let i = at ?? sv.gpuH.findIndex((h) => h === 2);
-      if (i < 0) i = sv.gpuH.findIndex((h) => h === 1);
-      if (i < 0 || !sv.gpus[i] || sv.gpuH[i] === 0) return 'nothing_to_swap';
-      sv.gpus[i] = p.id; sv.gpuH[i] = 0;
-    } else return 'need_spare';
+    } else { sv.gpus[i] = p.id; sv.gpuH[i] = 0; }
   }
 
   private freeBench(want: number): number {
@@ -1955,7 +1959,7 @@ export class Sim {
     const gen = stormGen(s);
     for (const site of SITE_IDS) {
       const f = s.power[site];
-      f.itLoad = Math.round(it[site]);
+      f.itLoad = Math.round(it[site]); f.upsW = Math.round(onUps[site]);
       const ups = UPS_LEVELS[f.ups];
       if (!f.grid) {
         // While the hired generator runs, the battery rests.
@@ -2178,13 +2182,18 @@ export class Sim {
       if (counts) c.D += (q >= 0.9 ? 0 : 1 - q) * dt * (storming ? STORM_SLA : 1);
       c.D = Math.round(c.D * decay * 1000) / 1000;
       const budget = slaBudget(c.sla);
+      // A customer over the limit who is served well again gets over it within half a day or so, not only when the outage leaves the seven days.
+      if (c.D > budget && c.up && !c.drain && s.time >= c.grace) c.D = Math.max(budget, Math.round((c.D - dt * (Math.max(budget, SLA_HEAL) / C.DAY)) * 1000) / 1000);
       const breach = c.D > budget;
       const used = Math.round((c.D / Math.max(0.01, budget)) * 100) / 100;
       if (used > (c.worst ?? 0)) c.worst = used;
       if (breach && !c.breach) {
         const pen = Math.round(c.pay * 6);
         this.spend(pen, 'pen');
-        s.rep = Math.max(0, s.rep - 2 * repLoss(s));
+        // One incident often hits everybody at once: like customers leaving, each further one costs less reputation.
+        const run = s.time - (s.stats.brkAt ?? -1e9) <= LOSS_RUN ? (s.stats.brkRun ?? 0) + 1 : 1;
+        s.stats.brkAt = s.time; s.stats.brkRun = run;
+        s.rep = Math.max(0, s.rep - (2 * repLoss(s)) / run);
         s.stats.cleanAt = s.time;
         s.stats.dayBreaches = (s.stats.dayBreaches ?? 0) + 1;
         s.award.breaches++;
@@ -2193,7 +2202,9 @@ export class Sim {
         this.hurtDdos(c);
       } else if (!breach && c.breach) this.toast('t.breachOver', 'good', { c: c.cust });
       c.breach = breach;
-      if (breach) s.rep = Math.max(0, s.rep - (dt / C.DAY) * 4 * repLoss(s));
+      // Word gets around only while they are served badly. Once everything runs again they pay half until the account is
+      // back within the SLA, but no longer pull the reputation down for days.
+      if (breach) { if (c.drain) s.rep = Math.max(0, s.rep - (dt / C.DAY) * 4 * repLoss(s)); }
       else if (c.up) s.rep = Math.min(100, s.rep + (dt / C.DAY) * 1.0 * (1 - s.rep / 108));
       if (c.D > lossLimit(c.sla)) {
         const pen = Math.round(c.pay * 24);
@@ -2398,7 +2409,8 @@ export class Sim {
   private stepIncidents() {
     const s = this.s;
     for (const inc of Object.values(s.incidents)) {
-      if (inc.ph === 0) { if (s.time >= inc.at) this.activate(inc); }
+      // Whoever has already dealt with what was announced is not kept waiting for it.
+      if (inc.ph === 0) { if (s.time >= inc.at || this.settled(inc)) this.activate(inc); }
       else this.runIncident(inc);
     }
     this.goalFaults();
@@ -2523,7 +2535,8 @@ export class Sim {
     const warnFor = lead ?? (s.diff === 3 ? 80 : 120) + (this.has('monitor') ? 60 : 0) + (hw && s.ai.ver >= 2 ? C.AI_WARN : 0);
     const st = faultStage(s), space = k === 'flare' || k === 'meteor';
     const inc: Incident = { id: this.nid('x'), k, target: t, n: 0, at: s.time + (space ? lead ?? C.MOON_WARN : warnFor), until: 0, ph: 0, scrub: false, hurt: false };
-    if (!s.ach.includes('seen:' + k)) s.ach.push('seen:' + k);
+    const first = !s.ach.includes('seen:' + k);
+    if (first) s.ach.push('seen:' + k);
     const sv = s.servers[t];
     if (k === 'disk') {
       const idx = sv.disks.map((d, i) => (d.h === 0 ? i : -1)).filter((i) => i >= 0);
@@ -2542,11 +2555,13 @@ export class Sim {
       // One to a little over three hours: a battery sized for the load bridges it, an overloaded one does not.
       inc.until = inc.at + 60 + Math.round(rnd(s) * (60 + st * 5));
       const pw = s.power[t as SiteId];
+      // The very first one, met without a UPS, is a lesson and not a catastrophe: it is over before most customers mind.
+      if (first && pw.ups === 0 && s.diff < 3) inc.until = inc.at + 35 + Math.round(rnd(s) * 15);
       if (stormNow(s)) this.toast('i.stormCut', 'warn', { t: warnFor, site: t });
       else this.toast(REMOTE.some((r) => siteOwned(s, r)) ? 'i.outageWarnSite' : 'i.outageWarn', 'warn', { t: warnFor, site: t });
       // Fair warning when the battery cannot carry what is running: there is still time to shut servers down.
       const ups = UPS_LEVELS[pw.ups];
-      if (pw.ups > 0 && pw.itLoad > ups.cap) this.toast('i.upsSmall', 'bad', { l: Math.round(pw.itLoad), c: ups.cap });
+      if (pw.ups > 0 && upsLoad(pw) > ups.cap) this.toast('i.upsSmall', 'bad', { l: Math.round(upsLoad(pw)), c: ups.cap });
       else if (pw.ups === 0) this.toast('i.upsNone', 'warn');
       if (pw.ups > 0) for (const room of Object.values(s.rooms)) {
         const cap = COOL_LEVELS[room.cool].cap * (this.has('contain') ? 1.3 : 1) * C.COOL_EMERGENCY;
@@ -2577,6 +2592,18 @@ export class Sim {
     return inc;
   }
 
+  /** Is the worn part swapped, the cooling unit serviced, before it failed? */
+  private settled(inc: Incident): boolean {
+    const s = this.s, sv = s.servers[inc.target];
+    switch (inc.k) {
+      case 'disk': return sv?.disks[inc.n]?.h !== 1;
+      case 'psu': return !sv?.psuWarn;
+      case 'fan': return !sv?.fanWarn;
+      case 'gpu': return sv?.gpuH[inc.n] !== 1;
+      case 'cooling': return s.rooms[inc.target]?.coolBad !== 1;
+      default: return false;
+    }
+  }
   private activate(inc: Incident) {
     const s = this.s;
     inc.ph = 1;
@@ -2641,7 +2668,7 @@ export class Sim {
       }
       case 'thief': {
         const site = inc.target as SiteId;
-        if (s.security.access[site] || s.intruder) return end();
+        if (s.security.access[site] || s.intruder || (site === SHIP && atSea(s))) return end();
         const a = SITES[site].arrive, to = this.stockSpot(site);
         s.intruder = { site, x: a.x, z: a.z, f: 3, path: findPath(s, site, a.x, a.z, to.x, to.z) ?? [to.x, to.z], ph: 'in', t: 0, inc: inc.id };
         this.toast('i.thief', 'bad', { site });
@@ -2789,7 +2816,7 @@ export class Sim {
     // Enough again: one server after the other (the next one when the last has booted and its load is known), customers first.
     else if (!here.some((v) => v.pw === 'boot')) {
       const next = here.filter((v) => v.nap && this.powered(v.id)).sort((a, b) => Number(paid(b)) - Number(paid(a)) || a.nap! - b.nap!)[0];
-      if (next && !moonLacks(s, (load + next.nap!) * 1.05)) { delete next.nap; next.pw = 'boot'; next.t = C.BOOT; next.post = []; next.warn = []; }
+      if (next && !moonLacks(s, (load + next.nap!) * 1.05, true)) { delete next.nap; next.pw = 'boot'; next.t = C.BOOT; next.post = []; next.warn = []; }
     }
 
     // Two hours before sunset: say what the night will bring, but only if it will bring something.
@@ -3244,7 +3271,8 @@ export class Sim {
   /** Once a game minute: the phone rings by day, when nothing else is going on; unanswered it stops. */
   private stepRing() {
     const s = this.s, g = s.ring;
-    if (this.tick % 4 !== 0) return;
+    // In a room nobody could take the call: leaving for a customer is for one alone.
+    if (this.tick % 4 !== 0 || this.room) return;
     if (g.cur) { if (s.time >= g.cur.until) { g.cur = null; g.next = s.time + RING_GAP + rnd(s) * RING_SPREAD; } return; }
     if (!g.ask || !ringOpen(s)) return;
     if (!g.next) { g.next = s.time + RING_FIRST; return; }
@@ -3297,7 +3325,7 @@ export class Sim {
       this.sfx('thunder');
       return;
     }
-    const { n, of } = watchServed(s), share = of ? n / of : 1;
+    const { n, of } = watchServed(s), share = of ? n / of : 0;
     w.sum += share * dt; w.cnt += dt;
     w.score += n * watchPoints(w.n) * dt;
     w.trust = Math.max(0, w.trust - (1 - share) * watchDrain(w.n) * dt);
@@ -3334,7 +3362,9 @@ export class Sim {
     const s = this.s, sh = s.ship, t = sailTime(sh.port, port);
     sh.from = sh.port; sh.port = port; sh.at = s.time; sh.eta = s.time + t;
     // The engines take over: whoever sails out of a power cut has left it behind.
-    for (const inc of Object.values(s.incidents)) if (inc.k === 'outage' && inc.target === SHIP) delete s.incidents[inc.id];
+    for (const inc of Object.values(s.incidents)) if ((inc.k === 'outage' || inc.k === 'thief') && inc.target === SHIP) delete s.incidents[inc.id];
+    // A burglar still on board jumps off empty-handed.
+    if (s.intruder?.site === SHIP) s.intruder = null;
     s.power[SHIP].grid = true;
     // On a longer crossing something may happen; with the autopilot on nobody wants to be asked.
     delete sh.card;
@@ -3348,7 +3378,7 @@ export class Sim {
     const s = this.s, sh = s.ship;
     if (this.tick % 4 !== 0 || !s.rooms[SHIP].owned) return;
     if (sh.from) {
-      if (sh.card && s.time >= sh.card) { delete sh.card; this.seaCard(); }
+      if (sh.card && s.time >= sh.card) { delete sh.card; if (!sh.auto) this.seaCard(); }
       if (s.time < sh.eta) return;
       // What waited for an answer at sea stays there.
       if (s.decision && DECISION_BY_ID[s.decision.k]?.sea) s.decision = null;
@@ -3360,7 +3390,8 @@ export class Sim {
     const w = wishOf(s, sh.port), key = sh.port + w.until;
     if (this.wish === null) this.wish = key;
     if (this.wish !== key) { this.toast(this.wish === '' ? 't.shipIn' : 't.shipWish', 'info', { port: sh.port, svc: w.svc, p: Math.round(w.bonus * 100) }); this.wish = key; }
-    if (sh.auto && s.time % 60 < 1 && s.time - sh.eta >= PILOT_STAY) { const p = bestPort(s); if (p) this.setSail(p); }
+    // With a disaster night taken on it stays in port: at sea the satellite would cost the customers on board.
+    if (sh.auto && !s.storm.cur?.yes && s.time % 60 < 1 && s.time - sh.eta >= PILOT_STAY) { const p = bestPort(s); if (p) this.setSail(p); }
   }
   /** Something on the way: one of the cards of the sea, if no other one lies on the table. */
   private seaCard() {
@@ -3432,7 +3463,7 @@ export class Sim {
     const on = teamOnline(s);
     if (!j.on) { if (s.time >= j.until || on.length < 2) { tm.cur = null; tm.next = s.time + TEAM_GAP; } return; }
     // A lost connection: wait a while for the other one, then end it without blame.
-    if (on.length < 2) { j.alone = r2(j.alone + dt); j.until += dt; if (j.alone >= TEAM_ALONE) this.teamEnd(false, true); return; }
+    if (on.length < 2) { j.alone = r2(j.alone + dt); j.until += dt; j.at += dt; if (j.alone >= TEAM_ALONE) this.teamEnd(false, true); return; }
     j.alone = 0;
     if (s.time >= j.until) { this.teamEnd(false); return; }
     if (j.kind === 'heavy') {
@@ -3493,7 +3524,9 @@ export class Sim {
     // Nobody took it on: the storm passes by without a scratch.
     if (!c.yes) { st.cur = null; this.toast('t.stormPassed', 'info'); return; }
     if (!c.base) {
-      c.base = Object.fromEntries(Object.values(s.contracts).filter((x) => x.up).map((x) => [x.id, x.end]));
+      // Everybody online now, and whoever was when the night was taken on and is still a customer (taking them off their
+      // servers for a minute, or a failure just before eight, does not make them disappear from the count).
+      c.base = Object.fromEntries(Object.values(s.contracts).filter((x) => x.up || c.had?.includes(x.id)).map((x) => [x.id, x.end]));
       c.rate = s.rate;
       this.toast('t.stormStart', 'warn');
       this.sfx('thunder');
@@ -3516,9 +3549,10 @@ export class Sim {
   private stormWave(c: StormNight, k: (typeof STORM_WAVES)[number]['id']) {
     const s = this.s, gen = c.prep.includes('gen'), lvl = s.storm.lvl;
     const cut = (min: number) => {
-      const site = this.targetsFor('outage').sort((a, b) => s.power[b as SiteId].itLoad - s.power[a as SiteId].itLoad)[0];
+      const site = this.targetsFor('outage').sort((a, b) => upsLoad(s.power[b as SiteId]) - upsLoad(s.power[a as SiteId]))[0];
       const inc = site ? this.spawnIncident('outage', site, 10) : null;
-      if (inc) inc.until = inc.at + (gen ? STORM_CUT_GEN : min);
+      // With the storm the last cut is over as well, however strong it was.
+      if (inc) inc.until = Math.min(inc.at + (gen ? STORM_CUT_GEN : min), c.at + STORM_LEN - 5);
     };
     if (k === 'power') { this.sfx('thunder'); cut(stormCut(lvl)); }
     else if (k === 'ddos') {
@@ -3527,10 +3561,11 @@ export class Sim {
         if (inc) { inc.until = inc.at + STORM_DDOS; if (c.prep.includes('filter')) inc.scrub = true; }
       }
     } else if (k === 'cool') {
-      for (const id of this.targetsFor('cooling').sort((a, b) => s.rooms[b].heat - s.rooms[a].heat).slice(0, stormUnits(lvl))) {
-        const inc = this.spawnIncident('cooling', id, 30);
-        // The crew is on site and services the unit before it fails.
-        if (inc && c.prep.includes('crew')) { s.rooms[id].coolBad = 0; this.toast('t.coolServiced', 'good'); }
+      // The storm is down here: neither the moon nor a ship out at sea notices.
+      for (const id of this.targetsFor('cooling').filter((x) => x !== MOON && !(ROOM[x as RoomId].site === SHIP && atSea(s))).sort((a, b) => s.rooms[b].heat - s.rooms[a].heat).slice(0, stormUnits(lvl))) {
+        // The hired crew is on site and has it running again before anybody notices.
+        if (c.prep.includes('crew')) this.toast('t.stormCrew', 'good', { room: id });
+        else this.spawnIncident('cooling', id, 30);
       }
     } else {
       // With a second site the line between the two goes, else the power once more.
@@ -3940,7 +3975,7 @@ export class Sim {
     }
     if (s.rep >= 50) this.ach('rep-50');
     if (s.rep >= 90) this.ach('rep-90');
-    if (s.money >= 1e6) this.ach('millionaire');
+    if (ownMoney(s) >= 1e6) this.ach('millionaire');
     const serving = Object.values(s.contracts).filter((c) => c.up);
     if (serving.length >= 10) this.ach('ten-contracts');
     if (serving.length >= 5 && s.time - s.stats.cleanAt >= 7 * C.DAY) this.ach('clean-week');

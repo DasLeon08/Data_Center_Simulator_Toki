@@ -1,6 +1,6 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
-  ringOpen, upsShare, SHIP, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
+  ringOpen, upsShare, SHIP, shipPay, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
@@ -32,6 +32,8 @@ const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic'
 let shopKind: PartKind | '' = '', shopHideLocked = false, restockOpen = false, chalView: 'open' | 'done' | 'all' = 'open', storyAll = false;
 /** The site whose rooms, power, robots and decorations are shown ('new': the ones still to buy); '' follows the player. */
 let siteSel: SiteId | 'new' | '' = '';
+/** Where that choice was made: in another place, or another game, the tablet follows the player again. */
+let siteSelAt = '';
 /** Challenges shown at first, and how many more each «show more» adds. */
 const CH_PAGE = 12;
 /** Up to this many customers are shown as cards, more as a table. */
@@ -374,7 +376,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       dl.push({ text: t('ev.dl.research', { r: t('res.' + s.research.cur.id) }), at: s.time + s.research.cur.left / Math.max(0.1, speed) });
     }
     const night = s.storm.cur;
-    if (!s.events.length && !s.fair && !dl.length && !night && !stormOpen(s)) return;
+    const phone = ringOpen(s) && !game.session?.code;
+    if (!s.events.length && !s.fair && !dl.length && !night && !stormOpen(s) && !phone) return;
     body.appendChild(h('h3', null, t('ev.title')));
     const list = h('div', { class: 'col' });
     if (dl.length) list.appendChild(h('div', { class: 'card', 'data-id': 'deadlines' }, h('h4', null, t('ev.dl.title')),
@@ -384,7 +387,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       h('div', { class: 'row right' }, btn(t('stn.look'), () => ui.openStorm(), { cls: 'small primary', id: 'ev-storm' }))));
     else if (stormOpen(s)) list.appendChild(h('div', { class: 'row spread small' }, h('span', { class: 'dim' }, t('stn.ask') + ': ' + t(s.storm.ask ? 'ui.on' : 'ui.off')), btn(t('stn.look'), () => ui.openStorm(), { cls: 'small ghost', id: 'ev-storm' })));
     // The phone: whether customers in need may ring.
-    if (ringOpen(s)) list.appendChild(h('div', { class: 'row spread small' }, h('span', { class: 'dim' }, t('call.ask') + ': ' + t(s.ring.ask ? 'ui.on' : 'ui.off')), btn(t(s.ring.ask ? 'call.askOff' : 'call.askOn'), () => { game.session?.send({ c: 'ring', a: 'ask', on: !s.ring.ask }); ui.renderNow(); }, { cls: 'small ghost', id: 'ev-ring' })));
+    if (phone) list.appendChild(h('div', { class: 'row spread small' }, h('span', { class: 'dim' }, t('call.ask') + ': ' + t(s.ring.ask ? 'ui.on' : 'ui.off')), btn(t(s.ring.ask ? 'call.askOff' : 'call.askOn'), () => { game.session?.send({ c: 'ring', a: 'ask', on: !s.ring.ask }); ui.renderNow(); }, { cls: 'small ghost', id: 'ev-ring' })));
     if (s.fair) list.appendChild(fairCard(s));
     for (const e of [...s.events].sort((a, b) => a.at - b.at)) {
       const on = s.time >= e.at;
@@ -471,6 +474,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   function sitePayTag(s: SimState, c: Contract) {
     const site = c.server ? siteOf(s, c.server) : null;
     if (site && siteKind(site) === 'stadt') return h('span', { class: 'tag eco', title: t('ct.cityHelp') }, '+' + Math.round((C.CITY_PAY - 1) * 100) + ' %');
+    if (site === MOON) return h('span', { class: 'tag eco', title: t('ct.moonHelp') }, '+' + Math.round((C.MOON_PAY - 1) * 100) + ' %');
+    if (site === SHIP && shipPay(s, c.req.svc) > 1) return h('span', { class: 'tag eco', title: t('ct.shipHelp') }, '+' + Math.round((shipPay(s, c.req.svc) - 1) * 100) + ' %');
     if (site && siteKind(site) === 'bunker' && c.sla >= 0.999) return h('span', { class: 'tag eco', title: t('ct.bunkerHelp') }, '+' + Math.round((C.BUNKER_PAY - 1) * 100) + ' %');
     return null;
   }
@@ -516,7 +521,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         btn(t('ui.no'), () => { cancelAsk = ''; ui.renderNow(); }, { cls: 'small' }), btn(t('ui.yes'), () => { cancelAsk = ''; send({ c: 'cancel', contract: c.id }); }, { cls: 'small danger' })));
     } else {
       el.appendChild(h('div', { class: 'row right' },
-        btn(t('mg.cancel'), () => { cancelAsk = c.id; ui.renderNow(); }, { cls: 'small ghost' }),
+        s.watch ? null : btn(t('mg.cancel'), () => { cancelAsk = c.id; ui.renderNow(); }, { cls: 'small ghost' }),
         sv || sv2 ? btn(t('ct.unassign'), () => send({ c: 'assign', contract: c.id, server: null }), { cls: 'small' }) : null,
         btn(assignFor === c.id ? t('ui.close') : needsServer(c) ? t('ct.assign') : t('mg.reassign'), () => { assignFor = assignFor === c.id ? '' : c.id; ui.renderNow(); }, { cls: 'small ' + (needsServer(c) ? 'primary' : ''), id: 'pick-' + c.id })));
     }
@@ -600,13 +605,13 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     const suggest = () => { for (const id of ids) send({ c: 'restock', part: id, min: Math.max(1, Math.ceil((used[id] ?? 0) / 8)) }); send({ c: 'restock', on: true }); };
     const card = h('div', { class: 'card' + (r.on ? ' sel' : ''), 'data-id': 'restock', style: 'margin-bottom:.5rem' },
       h('div', { class: 'row spread' }, h('h4', null, t('rs.title')), btn(r.on ? t('ui.on') : t('ui.off'), () => send({ c: 'restock', on: !r.on }), { cls: 'small ' + (r.on ? 'on' : ''), id: 'restock-toggle' })),
-      h('span', { class: 'small dim' }, t('rs.help', { n: fmtMoney(C.RESTOCK_RESERVE) })));
+      h('span', { class: 'small dim' }, restockOpen ? t('rs.help', { n: fmtMoney(C.RESTOCK_RESERVE) }) : t('rs.short')));
     if (!ids.length) { card.appendChild(h('span', { class: 'small dim' }, t('rs.none'))); return card; }
-    // While it is off, the list stays folded: the parts for sale come first.
-    if (!r.on && !restockOpen) {
+    // The list stays folded until asked for: the parts for sale come first.
+    if (!restockOpen) {
       // The quick way stays one click away: the suggestion sets the amounts and switches it on.
       card.appendChild(h('div', { class: 'row right' }, btn(t('rs.set'), () => { restockOpen = true; ui.renderNow(); }, { cls: 'small', id: 'restock-open' }),
-        btn(t('rs.suggest'), suggest, { cls: 'small primary', id: 'restock-suggest' })));
+        r.on ? null : btn(t('rs.suggest'), suggest, { cls: 'small primary', id: 'restock-suggest' })));
       return card;
     }
     for (const id of ids) {
@@ -617,7 +622,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
           btn('−', () => send({ c: 'restock', part: id, min: n - 1 }), { cls: 'small', disabled: !n }),
           h('b', null, n), btn('+', () => send({ c: 'restock', part: id, min: n + 1 }), { cls: 'small', disabled: n >= C.RESTOCK_MAX, id: 'restock-plus-' + id }))));
     }
-    card.appendChild(h('div', { class: 'row right' }, btn(t('rs.suggest'), suggest, { cls: 'small', id: 'restock-suggest' })));
+    card.appendChild(h('div', { class: 'row right' }, btn(t('rs.fold'), () => { restockOpen = false; ui.renderNow(); }, { cls: 'small ghost', id: 'restock-fold' }), btn(t('rs.suggest'), suggest, { cls: 'small', id: 'restock-suggest' })));
     return card;
   }
 
@@ -679,7 +684,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   /** One site at a time: a row of buttons for the own ones (`tag` adds a word to each), and on request one for those still
    *  to buy. Returns the site to show. With only one site and nothing to choose the row stays away. */
   function pickSite(body: HTMLElement, s: SimState, tag?: (site: SiteId) => string, fresh?: { n: number; first: boolean }): SiteId | 'new' {
-    const own = SITE_IDS.filter((id) => siteOwned(s, id)), here = siteAt(game.player.x, game.player.z);
+    const own = SITE_IDS.filter((id) => siteOwned(s, id)), here = siteAt(game.player.x, game.player.z), key = (game.session?.meta.gid ?? '') + here;
+    if (siteSelAt !== key) { siteSelAt = key; siteSel = ''; }
     const at: SiteId | 'new' = siteSel === 'new' ? (fresh ? 'new' : own.includes(here) ? here : 'hq') : siteSel && own.includes(siteSel) ? siteSel : fresh?.first ? 'new' : own.includes(here) ? here : 'hq';
     if (own.length > 1 || fresh) body.appendChild(h('div', { class: 'row chips sites', 'data-id': 'site-pick' },
       own.map((id) => chip(t(id === 'hq' ? 'site.hq' : 'map.short.' + id) + (tag ? ' ' + tag(id) : ''), at === id, () => { siteSel = id; }, 'site-' + id)),
@@ -1114,7 +1120,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     if (list.length) body.appendChild(cards);
     // Buying: one button per room with a free place, as long as fewer than the maximum stand.
     if (list.length < C.QPU_MAX) {
-      const rooms = ROOMS.filter((r) => s.rooms[r.id]?.owned && r.slots.some((_, i) => slotFree(s, rackId(r.id, i))));
+      const rooms = ROOMS.filter((r) => !r.moon && s.rooms[r.id]?.owned && r.slots.some((_, i) => slotFree(s, rackId(r.id, i))));
       body.appendChild(h('h3', null, t('q.buy', { n: fmtMoney(C.QPU_PRICE) })));
       body.appendChild(h('p', { class: 'small dim' }, t('q.buyHelp', { m: C.QPU_MAX, w: fmtWatts(C.QPU_W), h: fmtDur(C.QPU_COOL) })));
       body.appendChild(h('div', { class: 'row' }, rooms.map((r) => btn(t('room.' + r.id), () => send({ c: 'buyQpu', room: r.id, slot: r.slots.findIndex((_, i) => slotFree(s, rackId(r.id, i))) }),
@@ -1210,11 +1216,12 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         h('span', { class: 'small dim' }, t(s.mode === 'endless' ? 'fin.boardHelp.endless' : 'fin.boardHelp.career'))));
     }
     body.appendChild(h('h3', null, t('fin.loan')));
-    const max = maxLoan(s);
+    const max = maxLoan(s), steps = max >= 400000 ? [10000, 50000, 200000, 1000000] : max >= 60000 ? [1000, 5000, 20000, 100000] : [500, 1000, 5000, 20000];
+    if (!steps.includes(loanAmt)) loanAmt = steps[1];
     body.appendChild(h('div', { class: 'card' },
       h('div', { class: 'kv' }, h('span', null, t('fin.loanNow')), h('span', { class: s.loan > 0 ? 'warn' : '' }, fmtMoney(s.loan)), h('span', null, t('fin.loanMax')), h('span', null, fmtMoney(max))),
       h('span', { class: 'small dim' }, t('fin.loanHelp')),
-      h('div', { class: 'row' }, h('div', { class: 'seg' }, [500, 1000, 5000, 20000].map((n) => h('button', { class: loanAmt === n ? 'on' : '', onclick: () => { loanAmt = n; ui.renderNow(); } }, fmtNum(n)))), h('span', { class: 'grow' }),
+      h('div', { class: 'row' }, h('div', { class: 'seg' }, steps.map((n) => h('button', { class: loanAmt === n ? 'on' : '', onclick: () => { loanAmt = n; ui.renderNow(); } }, fmtNum(n)))), h('span', { class: 'grow' }),
         btn(t('fin.repay'), () => send({ c: 'loan', a: 'repay', n: loanAmt }), { cls: 'small', disabled: s.loan <= 0 || s.money <= 0 }),
         btn(t('fin.take'), () => send({ c: 'loan', a: 'take', n: loanAmt }), { cls: 'small primary', disabled: s.loan + loanAmt > max, id: 'loan-take' }))));
     body.appendChild(h('h3', null, t('fin.stats')));

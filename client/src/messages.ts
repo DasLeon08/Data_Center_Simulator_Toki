@@ -20,7 +20,8 @@ const BIG = 8;
 export function routine(key: string, s?: SimState): boolean {
   if (!s) return false;
   // At a customer's the room does not say what is wrong with it; only what follows from one's own work does.
-  if (s.call) return !CALL_POP.has(key);
+  // (And why something did not work.)
+  if (s.call) return !CALL_POP.has(key) && !key.startsWith('r.');
   // In a storm watch the fault itself comes seconds after its warning.
   if (s.watch && (HW_WARN.has(key) || ['i.outageOver', 'i.outageOverHurt', 'i.upsSmall', 'i.upsNone', 't.upsEmpty'].includes(key))) return true;
   const big = () => Object.values(s.contracts).filter((c) => c.up).length >= BIG;

@@ -4,6 +4,7 @@
 // online. Nobody has to: without an answer the storm passes by.
 import { calmOpen } from './calm';
 import { C, UPS_LEVELS } from './catalog';
+import { upsLoad } from './energy';
 import { atSea } from './ship';
 import { watchStorm } from './watch';
 import type { SimState, SiteId, StormNight, StormPrep, StormState } from './types';
@@ -52,9 +53,10 @@ export const stormGen = (s: SimState) => stormNow(s) && !!s.storm.cur?.prep.incl
 /** Sites whose own UPS will not carry tonight's first cut: none, overloaded, or too short. */
 export const stormWeak = (s: SimState): SiteId[] => SITE_IDS.filter((id) => {
   const p = s.power[id];
-  if (p.itLoad <= 0 || id === 'bunker' || id === 'mond' || (id === 'schiff' && atSea(s))) return false;
+  const w = upsLoad(p);
+  if (w <= 0 || id === 'bunker' || id === 'mond' || (id === 'schiff' && atSea(s))) return false;
   const u = UPS_LEVELS[p.ups];
-  return p.itLoad > u.cap || u.wm / p.itLoad < stormCut(s.storm.lvl);
+  return w > u.cap || u.wm / w < stormCut(s.storm.lvl);
 });
 
 /** Share of the customers of the evening that are online now (one that left in anger counts as offline, one whose

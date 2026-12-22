@@ -1,8 +1,8 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
-import { upsShare, HEAVY_START, SYNC_HOLD, SYNC_ROUNDS, relayBest, teamReward, STORM_LEN, stormResult, stormReward, C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, lossIn, todayScore, TODAY_DAYS, puzzleDefOf, puzzleMarks, puzzleServed, puzzleValue, type SimState, type SiteId } from '@dcs/shared';
+import { stormGen, upsShare, HEAVY_START, SYNC_HOLD, SYNC_ROUNDS, relayBest, teamReward, STORM_LEN, stormResult, stormReward, C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, lossIn, todayScore, TODAY_DAYS, puzzleDefOf, puzzleMarks, puzzleServed, puzzleValue, type SimState, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { btn, clear, fmtClock, fmtDur, fmtGameDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
-import { puzzleTitle, starRow } from '../puzzlebest';
+import { puzzleTitle } from '../puzzlebest';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { settings } from '../settings';
@@ -51,6 +51,11 @@ export class Hud {
   private tools: Partial<Record<MgmtTab, Tool>> = {};
   /** Box of the career goals; the tutorial puts its own box next to it. */
   private careerEl = h('div');
+  /** How much of the screen the goals at the top right take: the share of its width and of its height. */
+  goalBox(): { w: number; h: number } {
+    const r = this.goalsEl.getBoundingClientRect();
+    return r.height > 0 ? { w: (innerWidth - r.left) / innerWidth, h: r.bottom / innerHeight } : { w: 0, h: 0 };
+  }
 
   constructor(private game: Game, root: HTMLElement) {
     this.statsEl = h('div', { class: 'stats' });
@@ -407,18 +412,18 @@ export class Hud {
     }
     // A build puzzle: customers served, and what the stars count with their marks.
     const pz = s.puzzle, pd = puzzleDefOf(s);
-    if (pz && pd) {
-      const served = puzzleServed(s), val = pz.done ? pz.val ?? 0 : puzzleValue(s), [three, two] = puzzleMarks(pd);
+    if (pz && pd && !pz.done) {
+      const served = puzzleServed(s), val = puzzleValue(s), [three, two] = puzzleMarks(pd);
       const f = pd.metric === 'watts' ? fmtWatts : fmtMoney;
-      const psig = settings.lang + 'pz' + pz.id + served.n + '/' + served.of + '|' + val + '|' + (pz.stars ?? 0);
+      const psig = settings.lang + 'pz' + pz.id + served.n + '/' + served.of + '|' + val;
       if (psig === this.goalSig) return;
       this.goalSig = psig;
       clear(this.careerEl);
       this.careerEl.appendChild(h('div', { class: 'goal-box', 'data-id': 'puzzle-goals' }, h('h4', null, icon('build'), puzzleTitle(pd)),
-        h('div', { class: 'goal' + (pz.done ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, t('pz.served')), h('span', { class: 'n' }, served.n + ' / ' + served.of),
+        h('div', { class: 'goal' }, h('span', { class: 'led' }), h('span', null, t('pz.served')), h('span', { class: 'n' }, served.n + ' / ' + served.of),
           h('div', { class: 'bar' }, h('i', { style: `width:${Math.round((served.of ? served.n / served.of : 0) * 100)}%` }))),
-        h('div', { class: 'goal' + (pz.done ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, t(pd.metric === 'watts' ? 'pz.watts' : 'pz.spent')), h('span', { class: 'n', 'data-id': 'pz-val' }, f(val))),
-        h('div', { class: 'reward' }, pz.done ? [t('pz.doneLine') + ' ', starRow(pz.stars ?? 1)] : t('pz.marks', { a: f(three), b: f(two) }))));
+        h('div', { class: 'goal' }, h('span', { class: 'led' }), h('span', null, t(pd.metric === 'watts' ? 'pz.watts' : 'pz.spent')), h('span', { class: 'n', 'data-id': 'pz-val' }, f(val))),
+        h('div', { class: 'reward' }, t('pz.marks', { a: f(three), b: f(two) }))));
       return;
     }
     // A new endless game: three first steps until the first customer pays, then the box goes away.
@@ -491,7 +496,8 @@ export class Hud {
         const site = inc.target as SiteId, pw = s.power[site];
         if (!pw) continue;
         const run = pw.ups > 0 && !pw.upsTrip ? fmtDur(upsRuntime(s, site)) : '0 s';
-        list.push({ text: (two ? t('site.' + site) + ': ' : '') + t('al.outage', { t: left, r: run, p: Math.round(upsShare(s, site) * 100) }), lvl: 'bad' });
+        if (stormGen(s)) list.push({ text: (two ? t('site.' + site) + ': ' : '') + t('al.outageGen', { t: left }), lvl: 'warn' });
+        else list.push({ text: (two ? t('site.' + site) + ': ' : '') + t('al.outage', { t: left, r: run, p: Math.round(upsShare(s, site) * 100) }), lvl: 'bad' });
       } else if (inc.k === 'flare') {
         list.push({ text: t('al.flare', { t: left }), lvl: s.moon.shield ? 'info' : 'bad' });
       } else if (inc.k === 'heat') {

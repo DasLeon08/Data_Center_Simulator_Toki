@@ -1,5 +1,5 @@
 // Faults in words: what is wrong and what to do about it. Shown in the tablet.
-import { upsShare, C, REMOTE, UPLINK_LEVELS, fiberMbps, partOf, raidState, upsRuntime, type Cmd, type SimState, type SiteId, uplinkMbps } from '@dcs/shared';
+import { stormGen, upsShare, C, REMOTE, UPLINK_LEVELS, fiberMbps, partOf, raidState, upsRuntime, type Cmd, type SimState, type SiteId, uplinkMbps } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
@@ -39,7 +39,8 @@ export function faultRows(s: SimState, send: (c: Cmd) => void): FaultRow[] {
     } else if (inc.k === 'outage') {
       const site = inc.target as SiteId, pw = s.power[site];
       if (!pw) continue;
-      out.push({ lvl: 'bad', text: at(site) + t('al.outage', { t: left, r: pw.ups > 0 && !pw.upsTrip ? fmtDur(upsRuntime(s, site)) : '0 s', p: Math.round(upsShare(s, site) * 100) }), hint: t('fx.outage') });
+      if (stormGen(s)) out.push({ lvl: 'warn', text: at(site) + t('al.outageGen', { t: left }), hint: t('fx.outageGen') });
+      else out.push({ lvl: 'bad', text: at(site) + t('al.outage', { t: left, r: pw.ups > 0 && !pw.upsTrip ? fmtDur(upsRuntime(s, site)) : '0 s', p: Math.round(upsShare(s, site) * 100) }), hint: t('fx.outage') });
     } else if (inc.k === 'thief') {
       out.push({ lvl: 'bad', text: at(inc.target as SiteId) + t('al.thief'), hint: t('fx.thief') });
     } else if (inc.k === 'flare') {

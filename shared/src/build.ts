@@ -313,3 +313,34 @@ export function referenceBuild(req: Req, done: string[], by: 'price' | 'watts' =
   }
   return best;
 }
+
+/** Where a spare part would go in a server (the slot; 0 for a fan or power supply), or why it does not. */
+export function swapSlot(sv: Server, partId: string, at?: number): number | 'need_spare' | 'nothing_to_swap' | 'swap_type' | 'swap_small' {
+  const p = PARTS[partId];
+  if (!p) return 'need_spare';
+  if (p.kind === 'fan') return sv.fanBad || sv.fanWarn ? 0 : 'nothing_to_swap';
+  // (One that is too weak lets the self-test fail: a stronger one is the cure.)
+  if (p.kind === 'psu') return sv.psuBad === 0 && !sv.psuWarn && sv.pw !== 'off' && sv.pw !== 'fail' ? 'nothing_to_swap' : 0;
+  if (p.kind === 'disk') {
+    let i = at ?? sv.disks.findIndex((d) => d.h === 2);
+    if (i < 0) i = sv.disks.findIndex((d) => d.h === 1);
+    const old = sv.disks[i], oldP = old ? partOf(old.p, 'disk') : null;
+    if (!old || !oldP || old.h === 0 || old.h === 3) return 'nothing_to_swap';
+    if ((p.dtype === 'nvme') !== (oldP.dtype === 'nvme')) return 'swap_type';
+    return sv.raid && !sv.lost && p.tb < oldP.tb ? 'swap_small' : i;
+  }
+  if (p.kind === 'gpu') {
+    let i = at ?? sv.gpuH.findIndex((h) => h === 2);
+    if (i < 0) i = sv.gpuH.findIndex((h) => h === 1);
+    return i < 0 || !sv.gpus[i] || sv.gpuH[i] === 0 ? 'nothing_to_swap' : i;
+  }
+  return 'need_spare';
+}
+/** The server among these that a spare part in the hand helps first: a broken one before a worn one, and only where it fits (a power supply also has to be strong enough). */
+export function swapFor(list: Server[], partId: string): Server | undefined {
+  const p = PARTS[partId], k = p?.kind;
+  const fits = list.filter((v) => typeof swapSlot(v, partId) === 'number' && (p?.kind !== 'psu' || specs(v).peak <= p.cap));
+  const bad = (v: Server) => (k === 'psu' ? v.psuBad > 0 || (v.pw === 'fail' && v.post.includes('psu_weak')) : k === 'fan' ? v.fanBad : k === 'disk' ? v.disks.some((d) => d.h === 2) : v.gpuH.includes(2));
+  const worn = (v: Server) => (k === 'psu' ? v.psuWarn : k === 'fan' ? v.fanWarn : k === 'disk' ? v.disks.some((d) => d.h === 1) : v.gpuH.includes(1));
+  return fits.find(bad) ?? fits.find(worn);
+}

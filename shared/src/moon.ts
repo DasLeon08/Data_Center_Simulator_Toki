@@ -45,11 +45,12 @@ export const reactorW = (s: SimState) => REACTOR_LEVELS[s.moon.reactor].kw * 100
 export const moonSupply = (s: SimState) => moonSun(s) + reactorW(s);
 /** What the battery can add for the moment. */
 export const moonBatteryW = (s: SimState) => (s.power.mond.bat > 0.01 ? BATTERY_LEVELS[s.power.mond.battery].kw * 1000 : 0);
-/** Too much for the base: more than it can deliver now, or (by night) more than the battery lasts until sunrise. */
-export function moonLacks(s: SimState, load: number): boolean {
+/** Too much for the base: more than it can deliver now, or (by night) more than the battery lasts until sunrise. `wake`:
+ *  before a server is woken by day the battery has to last until sunset too, or it would go straight back to sleep. */
+export function moonLacks(s: SimState, load: number, wake = false): boolean {
   const have = moonSupply(s);
   if (load > have + moonBatteryW(s)) return true;
-  return !moonDay(s.time) && ((load - have) * moonLeft(s.time)) / 60000 > s.power.mond.bat;
+  return (wake || !moonDay(s.time)) && ((load - have) * moonLeft(s.time)) / 60000 > s.power.mond.bat;
 }
 /** Kilowatt-hours a load takes from the battery during a whole night. */
 export const nightNeed = (s: SimState, load: number) => (Math.max(0, load - reactorW(s)) * MOON_PHASE) / 60000;

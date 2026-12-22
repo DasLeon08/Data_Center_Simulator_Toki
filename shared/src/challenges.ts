@@ -3,7 +3,7 @@ import { shipServers } from './ship';
 import { C } from './catalog';
 import { specs } from './build';
 import { ROOM, SITE_IDS, rackDef } from './world';
-import { servedTb } from './career';
+import { ownMoney, servedTb } from './career';
 import type { Contract, SimState } from './types';
 
 /** Big extra goals for the late career and endless mode: each pays a reward once. */
@@ -253,7 +253,7 @@ export function chalProgress(s: SimState, ch: Challenge, f: ChalFacts = chalFact
     case 'stories3': cur = s.stats.stories ?? 0; break;
     case 'green90': cur = s.energy?.greenShare ?? 0; break;
     case 'rep95': cur = Math.floor(s.rep); break;
-    case 'money10m': cur = Math.floor(s.money); break;
+    case 'money10m': cur = Math.floor(ownMoney(s)); break;
     case 'servers150': cur = (f.on ??= Object.values(s.servers).filter((v) => v.pw === 'on').length); break;
     case 'contracts100': cur = serving.length; break;
     case 'stories8': cur = s.stats.stories ?? 0; break;
@@ -280,7 +280,7 @@ export function chalProgress(s: SimState, ch: Challenge, f: ChalFacts = chalFact
     case 'mail50': cur = svcN(f, 'mail'); break;
     case 'gpu100': cur = (f.gpus ??= Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).gpus : 0), 0)); break;
     case 'mega8': cur = (f.mega3 ??= Object.values(s.mega ?? {}).filter((m) => m.stage >= 3).length); break;
-    case 'money25m': cur = Math.floor(s.money); break;
+    case 'money25m': cur = Math.floor(ownMoney(s)); break;
     case 'goodrev250': cur = s.stats.goodRev ?? 0; break;
     case 'banks25': cur = svcN(f, 'bank'); break;
     case 'greenmonth': cur = s.stats.greenRun ?? 0; break;
@@ -292,7 +292,7 @@ export function chalProgress(s: SimState, ch: Challenge, f: ChalFacts = chalFact
     case 'tenders30': cur = s.stats.tenders ?? 0; break;
     case 'quantum60': cur = s.stats.qjobs ?? 0; break;
     case 'jobs100': cur = s.stats.jobs ?? 0; break;
-    case 'money100m': cur = Math.floor(s.money); break;
+    case 'money100m': cur = Math.floor(ownMoney(s)); break;
     case 'servers400': cur = (f.on ??= Object.values(s.servers).filter((v) => v.pw === 'on').length); break;
     case 'stories30': cur = s.stats.stories ?? 0; break;
     case 'sites13': cur = (f.sites ??= SITE_IDS.filter((id) => Object.values(s.rooms).some((r) => r.owned && ROOM[r.id]?.site === id)).length); break;
@@ -320,7 +320,7 @@ export function chalProgress(s: SimState, ch: Challenge, f: ChalFacts = chalFact
     case 'servers500': cur = (f.on ??= Object.values(s.servers).filter((v) => v.pw === 'on').length); break;
     case 'contracts300': cur = serving.length; break;
     case 'gpu200': cur = (f.gpus ??= Object.values(s.servers).reduce((a, v) => a + (v.pw === 'on' && v.loc.t === 'rack' ? specs(v).gpus : 0), 0)); break;
-    case 'money250m': cur = Math.floor(s.money); break;
+    case 'money250m': cur = Math.floor(ownMoney(s)); break;
     case 'goodrev2000': cur = s.stats.goodRev ?? 0; break;
     case 'storage20pb': cur = Math.floor(f.tb ??= servedTb(s, serving)); break;
     case 'quantum200': cur = s.stats.qjobs ?? 0; break;

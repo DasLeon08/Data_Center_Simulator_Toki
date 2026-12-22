@@ -44,7 +44,7 @@ export class Room {
 
   constructor(readonly code: string, save: { meta: SaveMeta; state: Sim['s'] }) {
     this.meta = save.meta;
-    this.sim = new Sim(save.state);
+    this.sim = new Sim(save.state, true);
     this.sim.emit = (ev) => {
       this.events.push(ev);
       if (ev.e === 'save' && this.saveIn === null) this.saveIn = 2;

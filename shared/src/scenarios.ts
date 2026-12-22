@@ -122,7 +122,7 @@ export const SCENARIOS: ScenarioDef[] = [
   // Memory: GB of RAM in running servers, with databases that need it.
   { id: 'memory', capital: 150000, diff: 1, days: 6, research: ['cpu12', 'ram32', 'platform2', 'dual', 'ram128'], need: 1200, focus: 'db' },
   // The trader: the ship is there from the start, and only what the ports pay extra counts.
-  { id: 'trader', capital: 180000, diff: 1, days: 7, research: ['cpu12', 'ram32', 'raid5', 'ssd'], need: 12000 },
+  { id: 'trader', capital: 180000, diff: 1, days: 7, research: ['cpu12', 'ram32', 'raid5', 'ssd'], need: 5000 },
 ];
 /** Customers the frugal scenario needs while its green days count. */
 export const PUE_CUST = 8;

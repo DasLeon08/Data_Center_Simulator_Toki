@@ -106,6 +106,8 @@ export class UI {
     if (this.body !== body) return;
     this.lastRender = performance.now();
     this.renderCost = this.lastRender - t0;
+    // The page is drawn into a new element; whether it fills the window (the shop) belongs to the one on screen.
+    body.classList.toggle('fill', next.classList.contains('fill'));
     const html = next.innerHTML;
     if (html === this.lastHtml) return;
     this.lastHtml = html;
@@ -123,8 +125,15 @@ export class UI {
     this.renderNow();
   }
 
-  /** Every message of this session, newest last (the tablet shows them as a history). */
-  log: { text: string; lvl: string; at: number | null }[] = [];
+  /** Every message, newest last (the tablet shows them as a history). Each game has its own: a service call in between does not mix with the own data center. */
+  get log(): { text: string; lvl: string; at: number | null }[] {
+    const ses = this.game.session;
+    if (!ses) return [];
+    let l = this.logs.get(ses);
+    if (!l) this.logs.set(ses, (l = []));
+    return l;
+  }
+  private logs = new WeakMap<object, { text: string; lvl: string; at: number | null }[]>();
 
   /** The last message on screen, to merge a burst of the same kind into it. */
   private lastToast: { key: string; el: HTMLElement; first: string; n: number; at: number } | null = null;
@@ -132,8 +141,9 @@ export class UI {
   /** A message: always into the log, and on screen unless `show` is false. Several of the same kind (`key`) within
    *  two seconds – challenges done at once, badges, a row of deliveries – become one message with a count. */
   toast(text: string, lvl: 'info' | 'good' | 'warn' | 'bad' = 'info', show = true, key = '') {
-    this.log.push({ text, lvl, at: this.game.session?.state.time ?? null });
-    if (this.log.length > 200) this.log.shift();
+    const log = this.log;
+    log.push({ text, lvl, at: this.game.session?.state.time ?? null });
+    if (log.length > 200) log.shift();
     if (!show) return;
     const now = performance.now(), last = this.lastToast;
     if (key && last && last.key === key && now - last.at < 2000 && last.el.isConnected) {

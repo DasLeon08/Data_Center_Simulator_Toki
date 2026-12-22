@@ -1,5 +1,5 @@
 // Detail panels of the infrastructure: switch, PDU, uplink router, cooling unit and UPS.
-import { upsShare, SHIP, atSea, seaLink, MOON, moonCool, moonLink, rackSite, sitePrice, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LIQUID_LEVELS, PDU_LEVELS, REMOTE, ROOM, SITE_IDS, fiberDev, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId, siteKind } from '@dcs/shared';
+import { upsLoad, upsShare, SHIP, atSea, seaLink, MOON, moonCool, moonLink, rackSite, sitePrice, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, LIQUID_LEVELS, PDU_LEVELS, REMOTE, ROOM, SITE_IDS, fiberDev, UPLINK_LEVELS, UPS_LEVELS, fiberMbps, partOf, stageOf, upsRuntime, type Cable, type Cmd, type SimState, type SiteId, siteKind } from '@dcs/shared';
 import { rackLabel } from '../actions';
 import { btn, fmtDur, fmtMbps, fmtMoney, fmtWatts, h } from '../dom';
 import { t } from '../i18n';
@@ -19,6 +19,7 @@ const meter = (v: number, max: number) => {
 type Upgrade = 'cool' | 'ups' | 'uplink' | 'pdu' | 'fiber' | 'fiber2' | 'liquid' | 'cluster';
 function upgradeBlock(s: SimState, what: Upgrade, next: number, price: number): string | null {
   const cap = stageOf(s);
+  if (what === 'ups' && s.watch) return t('sw.upsHow');
   if (what === 'cool' && next > cap.cool) return t('r.need_stage');
   if (what === 'ups' && next > cap.ups) return t('r.need_stage');
   if (what === 'uplink' && next > cap.uplink) return t('r.need_stage');
@@ -142,17 +143,17 @@ export function openDevice(ui: UI, d: DeviceRef) {
         if (two && !f.fiber2) body.append(upgradeButton(s, send, 'fiber2', undefined, 1, FIBER2.price, t('dev.fiber2', { f: fmtMoney(FIBER2.fee) })));
         else if (two) body.append(h('p', { class: 'good small' }, t('dev.fiber2Have')));
       } else {
-        const site: SiteId = (SITE_IDS as string[]).includes(d.id) ? (d.id as SiteId) : 'hq', pw = s.power[site];
+        const site: SiteId = (SITE_IDS as string[]).includes(d.id) ? (d.id as SiteId) : 'hq', pw = s.power[site], load = upsLoad(pw);
         const lvl = UPS_LEVELS[pw.ups];
         if (pw.ups === 0) body.append(h('p', null, t('dev.noUps')));
         else body.append(
-          h('div', { class: 'row' }, h('span', null, t('dev.upsLoad')), h('span', { class: 'grow' }, meter(pw.itLoad, lvl.cap)), h('b', { class: pw.itLoad > lvl.cap ? 'bad' : '' }, fmtWatts(pw.itLoad) + ' / ' + fmtWatts(lvl.cap))),
+          h('div', { class: 'row' }, h('span', null, t('dev.upsLoad')), h('span', { class: 'grow' }, meter(load, lvl.cap)), h('b', { class: load > lvl.cap ? 'bad' : '' }, fmtWatts(load) + ' / ' + fmtWatts(lvl.cap))),
           h('div', { class: 'row', style: 'margin-top:.4rem' }, h('span', null, t('dev.battery')), h('span', { class: 'grow' }, h('div', { class: 'meter good' }, h('i', { style: `width:${Math.round(upsShare(s, site) * 100)}%` }))), h('b', null, Math.round(upsShare(s, site) * 100) + ' %')),
           h('div', { class: 'kv', style: 'margin:.5rem 0' },
-            h('span', null, t('dev.runtime')), h('span', null, pw.itLoad > 0 ? fmtDur(upsRuntime(s, site)) : '∞'),
+            h('span', null, t('dev.runtime')), h('span', null, load > 0 ? fmtDur(upsRuntime(s, site)) : '∞'),
             h('span', null, t('dev.grid')), h('span', { class: pw.grid ? 'good' : 'bad' }, pw.grid ? t('dev.gridOk') : t('dev.gridDown')),
           ),
-          pw.upsTrip ? h('p', { class: 'bad' }, t('dev.upsTripped')) : pw.itLoad > lvl.cap ? h('p', { class: 'bad' }, t('dev.upsOver')) : h('p', { class: 'dim small' }, t('dev.upsHelp')),
+          pw.upsTrip ? h('p', { class: 'bad' }, t('dev.upsTripped')) : load > lvl.cap ? h('p', { class: 'bad' }, t('dev.upsOver')) : h('p', { class: 'dim small' }, t('dev.upsHelp')),
         );
         const next = UPS_LEVELS[pw.ups + 1];
         if (next) body.append(h('div', { class: 'gap' }), upgradeButton(s, send, 'ups', site, pw.ups + 1, next.price, t(pw.ups === 0 ? 'dev.upsBuy' : 'dev.upsNext', { w: fmtWatts(next.cap), m: Math.round(next.wm / next.cap) })));

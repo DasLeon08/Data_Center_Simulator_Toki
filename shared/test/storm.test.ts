@@ -86,12 +86,12 @@ describe('disaster night', () => {
     expect(stormWeak(t.s)).toEqual(['hq']);
     t.s.power.hq.ups = 1;
     expect(stormWeak(t.s)).toEqual([]);
-    t.s.power.hq.itLoad = 1e6;
+    t.s.power.hq.upsW = 1e6;
     expect(stormWeak(t.s)).toEqual(['hq']);
     for (let l = 2; l <= STORM_LEVELS; l++) { expect(stormCut(l)).toBeGreaterThan(stormCut(l - 1)); expect(stormReward(5000, 3, l)).toBeGreaterThan(stormReward(5000, 3, l - 1)); }
     // Even the strongest first cut is shorter than a UPS at full load lasts.
     for (const u of UPS_LEVELS.slice(1)) expect(u.wm / u.cap).toBeGreaterThan(stormCut(STORM_LEVELS));
-    t.s.storm.lvl = STORM_LEVELS; t.s.power.hq.ups = 3; t.s.power.hq.upsWm = 1e6; t.s.power.hq.itLoad = 0;
+    t.s.storm.lvl = STORM_LEVELS; t.s.power.hq.ups = 3; t.s.power.hq.upsWm = 1e6; t.s.power.hq.upsW = 0;
     t.cmd({ c: 'storm', a: 'yes' });
     through(t);
     expect(events(t)[0]).toMatchObject({ stars: 3, lvl: STORM_LEVELS });

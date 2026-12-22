@@ -3,11 +3,15 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 39, Koop-Protokoll 84. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 40, Koop-Protokoll 85. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 12
 
+- **12.8:** Qualitätsrunde: Kredit wächst mit der Firma, Ruf und Kunden erholen sich nach einer Panne
+  schneller, erster Stromausfall ist kurz, Shop mit sichtbarem Warenkorb, faire Sturmwache-Bestenliste, Uhr
+  der Kundeneinsätze läuft immer, dazu gut zwanzig weitere behobene Fehler auf Mond, Schiff, in der
+  Katastrophennacht und in der Bedienung
 - **12.7:** Kundeneinsätze: in fremden Serverräumen selbst herausfinden, was kaputt ist, und alles zum Laufen
   bringen. Zwölf Einsätze mit eigener Geschichte und eigenem Raum, beliebig viele zufällige in fünf Stufen, 19
   Arten von Fehlern, Tipps und Sterne; im normalen Spiel ruft ab und zu jemand an und zahlt dafür. Vier neue

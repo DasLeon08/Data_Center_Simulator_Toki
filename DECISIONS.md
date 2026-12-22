@@ -16,7 +16,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
-13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft
+13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance
 
 ## 1. Grundlagen
 
@@ -686,8 +686,8 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   Schweigen kostet nichts. Danach wartet die nächste Karte an Land etwas länger, damit nicht zwei aufeinander folgen.
 - **Mit Autopilot kommen keine.** Wer ihn einschaltet, will sich nicht kümmern.
 - **Zuschläge werden gezählt:** Das Fenster des Schiffs zeigt, was die Häfen bisher gebracht haben. Darauf bauen zwei der
-  acht neuen Herausforderungen und das Szenario «Handelsreise» auf (12'000 Franken Zuschläge in sieben Tagen, das Schiff
-  gehört einem von Anfang an).
+  acht neuen Herausforderungen und das Szenario «Handelsreise» auf (5'000 Franken Zuschläge in sieben Tagen, bis
+  12.7 waren es 12'000; das Schiff gehört einem von Anfang an).
 - **Ein Test gegen einen Fehler aus 12.4:** Das Fenster des Schiffs stürzte ab, wenn man es öffnete, nachdem man das
   Schiff gekauft hatte. `test/windows.test.ts` findet solche Stellen jetzt in allen Fenstern.
 
@@ -1131,3 +1131,36 @@ Gemessen im Browser mit dem grossen Vorführ-Spielstand (231 Server), einmal nor
   - Der DDoS-Fall kostet so 31 statt 49 Ruf. Mit beidem hat der Bot auf «Normal» 0 bis 2 Einbrüche in 20 Tagen, auf «Schwer» je einen.
 - **Karriere-Tempo danach** 14, 14, 15 und 16 Spieltage; «Vier Städte» schafft der Bot weiterhin.
 - **Ein Test hält beides fest** (`shared/test/losses991.test.ts`).
+
+### Qualitätsrunde: Fehler und Balance (12.8)
+
+- **Anlass:** Vor weiteren Ideen sollte alles nochmals geprüft werden. Neue Inhalte gibt es in dieser Fassung keine.
+- **Wie gesucht wurde:**
+  - Ein Zufallsspieler (`shared/test/fuzz.ts`) drückt in acht Spielarten alles, was es gibt, mit bis zu drei Figuren, auch mit unsinnigen Werten. Nach jedem Schritt wird der Zustand geprüft: Zahlen, Verweise, Kabel, Plätze, Speichern und Laden. Über 2000 Spiele liefen ohne Absturz; ein kurzer Lauf ist jetzt fester Teil der Tests.
+  - Ein «Affe» im Browser öffnete in zwölf Spielständen alle Fenster und drückte rund 25'000 Knöpfe, am PC und am Handy, in beiden Sprachen. Am bekannten Absturz von 12.4 geprüft, findet er solche Fehler.
+  - Dazu kam eine Durchsicht aller Teile seit 12.0. Sie fand 26 Fehler, die kein Absturz sind und darum vorher nicht auffielen. Jeder Fehler der Spielregeln hat einen eigenen Test (`shared/test/qa128.test.ts`).
+- **Geld:** Der Kredit im Endlos-Modus endete bei CHF 10'000. Eine einzige grosse Vertragsstrafe (bis CHF 90'000) führte so in eine Spirale: kein Geld für Ersatzteile, darum noch mehr Ausfälle.
+  - Die Bank gibt jetzt so viel, wie die Kunden an einem Tag zahlen.
+  - Geliehenes Geld zählt nicht für Ziele, Herausforderungen und Abzeichen.
+- **Ruf und Kunden nach einer Panne:**
+  - Bisher sank der Ruf noch tagelang weiter, obwohl alles wieder lief, und die Kunden zahlten so lange nur die Hälfte. Nach dem ersten Stromausfall waren das im Endlos-Modus rund zwei Spieltage mit halben Einnahmen und Ruf 0.
+  - Jetzt sinkt der Ruf nur, solange jemand wirklich schlecht bedient wird. Ein verärgerter Kunde beruhigt sich nach rund einem halben Tag. Trifft eine Panne viele Kunden, kostet jeder weitere weniger Ruf (wie bei den Kündigungen seit 9.9.1).
+  - Der allererste Stromausfall ohne USV dauert nur 35 bis 50 statt bis zu 165 Minuten (nicht auf «Schwer»).
+  - Gemessen über die ersten zwölf Tage: Die Kunden zahlten vorher 12 und 13 % der Zeit nur den halben Preis (zwei Spiele), jetzt 2 bis 3 % (vier Spiele). Die Karriere dauert unverändert 13 bis 16 Spieltage.
+- **Szenario «Handelsreise»:** Ziel CHF 5'000 statt 12'000. Ein Bot, der alle 150 bis 320 Minuten einen Server an Bord baut, kam auf 2900 bis 8300.
+- **Sturmwache:** Wer alle Kunden kündigte, konnte nicht verlieren und hätte die Bestenliste angeführt. Kündigen geht dort nicht mehr, und ohne Kunden schwindet das Vertrauen. Eine grössere USV liess sich kaufen, brachte aber nichts; sie steht nicht mehr zum Verkauf.
+- **Kundeneinsätze:** Wer das Auftragsfenster mit X schloss, startete die Uhr nie und bekam drei Sterne geschenkt oder kam nicht ans Ende. Die Uhr läuft jetzt ab dem Schliessen, spätestens ab dem ersten Handgriff. Abgelehnte Befehle sagen auch dort, warum. Im Koop klingelt das Telefon nicht mehr, weil dort niemand abnehmen kann.
+- **Katastrophennacht:** Gezählt werden alle Kunden, die beim Annehmen online waren (vorher half es, sie kurz vor acht abzuhängen). Der KI-Campus mit eigener USV verfälscht die Warnung nicht mehr. Der Mond und ein Schiff auf See bleiben verschont. Der letzte Stromausfall endet auf jeder Stufe mit dem Sturm. Mit Generator schlägt niemand mehr Alarm.
+- **Mond:** Teile, die oben niemand einbauen kann, fliegen zurück; Quantencomputer sind dort nicht erlaubt (ältere Spielstände bekommen beides zurück). Tagsüber schaltet der Bordrechner Server nur zu, wenn die Batterie bis Sonnenuntergang reicht, statt sie endlos ein- und auszuschalten.
+- **Schiff:** Mit Autopilot bleibt es im Hafen, solange eine Katastrophennacht angenommen ist, und Begegnungen gibt es dann wirklich keine. Einbrecher kommen nicht mit auf See.
+- **Koop-Aufträge:** Wartezeit, weil jemand weg ist, zählt nicht mehr zur Zeit.
+- **Bedienung:**
+  - Im Shop bleiben Warenkorb und «Bestellen» im Bild (das Layout dafür griff nie), und der automatische Nachschub ist eingeklappt.
+  - Ein Ersatzteil in der Hand geht am Rack zu dem Server, zu dem es passt; das Rack lässt sich trotzdem öffnen.
+  - Eine Warnung verschwindet, sobald man die Ursache behoben hat.
+  - Abzeichen, Figur, Rückblick, Teilen und Barrierefreiheit halten die Zeit an, wie das Pausenmenü.
+  - Das Tablet zeigt nach einer Reise wieder den Standort, an dem man steht.
+  - «Weiterspielen» führt nicht mehr in eine beendete Sturmwache, und jedes Spiel hat sein eigenes Protokoll.
+  - Kunden auf dem Mond und passende Kunden im Hafen zeigen ihren Zuschlag.
+  - Türschilder haben Umlaute, Pfeile am Bildrand liegen nicht mehr hinter den Zielen, und die Rätsel-Box geht nach dem Lösen weg.
+- **Spielstand:** Version 40. Protokoll 85.

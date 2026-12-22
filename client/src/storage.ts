@@ -6,11 +6,12 @@ const key = (i: number) => 'dcs.save.' + i;
 const INDEX = 'dcs.saves';
 
 /** What the menu shows about a slot without reading the whole save. */
-export interface SlotInfo { slot: number; gid: string; name: string; mode: Mode; stage: number; day: number; money: number; updated: number; played: number; /** Holds a daily challenge. */ today?: boolean; /** Holds a build puzzle. */ puzzle?: boolean; /** Holds a storm watch. */ watch?: boolean }
+export interface SlotInfo { slot: number; gid: string; name: string; mode: Mode; stage: number; day: number; money: number; updated: number; played: number; /** Holds a daily challenge. */ today?: boolean; /** Holds a build puzzle. */ puzzle?: boolean; /** A quick game that has ended. */ over?: boolean; /** Holds a storm watch. */ watch?: boolean }
 
 function info(slot: number, save: SaveGame): SlotInfo {
   const s = save.state;
-  return { slot, gid: save.meta.gid, name: save.meta.name, mode: s.mode, stage: s.stage, day: Math.floor(s.time / 1440) + 1, money: Math.round(s.money), updated: save.meta.updated, played: save.meta.played, today: s.scenario?.id === 'today', puzzle: !!s.puzzle, watch: !!s.watch };
+  return { slot, gid: save.meta.gid, name: save.meta.name, mode: s.mode, stage: s.stage, day: Math.floor(s.time / 1440) + 1, money: Math.round(s.money), updated: save.meta.updated, played: save.meta.played, today: s.scenario?.id === 'today', puzzle: !!s.puzzle, watch: !!s.watch,
+    over: s.watch?.phase === 'over' || (s.scenario?.id === 'today' && !!s.scenario.done) };
 }
 
 let cache: (SlotInfo | null)[] | null = null;
@@ -96,4 +97,12 @@ export function importSave(): Promise<SaveGame> {
     };
     inp.click();
   });
+}
+
+/** The game to go on with: the last one played, unless it is a quick game that is over; then the latest other one. -1: none. */
+export function resumeSlot(last: number): number {
+  const slots = listSlots(), at = slots[last];
+  if (at && !at.over) return last;
+  const open = slots.filter((x): x is SlotInfo => !!x && !x.over).sort((a, b) => b.updated - a.updated);
+  return open[0]?.slot ?? (at ? last : slots.findIndex((x) => x));
 }

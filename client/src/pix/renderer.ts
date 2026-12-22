@@ -27,6 +27,8 @@ export class Gfx {
   /** Top left corner of the view on the picture of the world. */
   private camX = 0; private camY = 0;
   private mood = 1;
+  /** The goal box at the top right, as shares of the picture: arrows at the edge stay clear of it. */
+  box = { w: 0, h: 0 };
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -155,7 +157,8 @@ export class Gfx {
     for (const gd of [...(this.view.guide ? [this.view.guide] : []), ...this.view.marks]) {
       const x = gd.x - cx, y = gd.y - cy, m = 14;
       if (x < 0 || x > this.W || y < 0 || y > this.H) {
-        const ex = Math.max(m, Math.min(this.W - m, x)), ey = Math.max(m + 30, Math.min(this.H - m, y));
+        const ex = Math.max(m, Math.min(this.W - m, x)), top = ex > this.W * (1 - this.box.w) - m ? this.H * this.box.h + m : 0;
+        const ey = Math.max(m + 30, Math.min(this.H - m, Math.max(top, y)));
         const dx = x - ex, dy = y - ey;
         arrow(g, ex, ey - 4, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
       }

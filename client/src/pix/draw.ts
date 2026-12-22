@@ -90,7 +90,8 @@ export function text(g: G, s: string, x: number, y: number, c: string, scale = 1
   return x;
 }
 
-const plain = (s: string) => s.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+/** What the tiny font can write: capitals without accents, except for the umlauts, which have letters of their own. */
+const plain = (s: string) => [...s.toUpperCase()].map((ch) => (TINY[ch] ? ch : ch.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))).join('');
 export const tinyW = (s: string) => Math.max(0, [...plain(s)].length * 4 - 1);
 
 /** Writes in the tiny font (capitals only, 5 pixels tall). */

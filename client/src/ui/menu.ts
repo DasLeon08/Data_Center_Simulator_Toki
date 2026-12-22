@@ -15,7 +15,7 @@ import { openLook } from './lookui';
 import { openAccess } from './access';
 import { t } from '../i18n';
 import { saveSettings, settings, type Zoom } from '../settings';
-import { SLOTS, deleteSlot, exportSave, importSave, listSlots, readSlot, writeSlot, type SlotInfo } from '../storage';
+import { SLOTS, deleteSlot, exportSave, importSave, listSlots, readSlot, resumeSlot, writeSlot, type SlotInfo } from '../storage';
 import { icon } from './icons';
 import type { UI } from './ui';
 
@@ -38,7 +38,7 @@ export function openMainMenu(ui: UI) {
     id: 'menu', title: 'Data Center Simulator', sticky: true, bare: true,
     render: (body) => {
       const slots = listSlots();
-      const last = slots[settings.lastSlot] ? settings.lastSlot : slots.findIndex((x) => x);
+      const last = resumeSlot(settings.lastSlot);
       const free = slots.findIndex((x) => !x);
       const start = (mode: 'career' | 'endless') => { if (free < 0) openSlots(ui, t('menu.noFreeSlot')); else openNewGame(ui, free, mode, back); };
       const setLang = (v: 'de' | 'en') => { settings.lang = v; saveSettings(); document.documentElement.lang = v; ui.renderNow(); };

@@ -1,6 +1,6 @@
 // Badges: achievements of the game itself, kept on this device across all games (Toki allows 30 achievements of
 // its own, and the game has them all). They are earned in normal games and scenarios, not in the sandbox or tutorial.
-import { PORTS, SHIP, atSea, shipServers, wishOf, C, MEGAS, MOON, MOON_STEPS, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, UPLINK_LEVELS, partOf, rackDef, siteKind, siteOf, specs, unitsOf, type SimState, type SiteId } from '@dcs/shared';
+import { PORTS, SHIP, atSea, shipServers, wishOf, C, MEGAS, MOON, MOON_STEPS, ownMoney, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, UPLINK_LEVELS, partOf, rackDef, siteKind, siteOf, specs, unitsOf, type SimState, type SiteId } from '@dcs/shared';
 import { audio } from './audio';
 import { btn, h } from './dom';
 import { t } from './i18n';
@@ -76,7 +76,7 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (Object.values(s.qpus ?? {}).some((q) => !!q.job)) earn(ui, 'quantum', s);
   if (racked.some((v) => siteKind(siteOf(s, v.id)) === 'island')) earn(ui, 'iceland', s);
   if ((s.energy?.greenShare ?? 0) >= 100 && Object.values(s.contracts).filter((c) => c.up).length >= 10) earn(ui, 'green100', s);
-  if (s.money >= 50_000_000) earn(ui, 'rich', s);
+  if (ownMoney(s) >= 50_000_000) earn(ui, 'rich', s);
   if ((s.subs ?? []).length >= 3) earn(ui, 'subs3', s);
   if ((s.revN ?? 0) >= 100) earn(ui, 'reviews100', s);
   if ((s.revN ?? 0) >= 500) earn(ui, 'reviews500', s);

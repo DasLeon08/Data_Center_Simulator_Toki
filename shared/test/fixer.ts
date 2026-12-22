@@ -2,7 +2,8 @@
 // takes `pace` seconds times its length, as walking, looking and pressing do.
 import { FIX, PARTS, ROOM, Sim, callFixed, callServices, devPos, newGame, rackDef, type Cmd, type NewGameOpts, type SimEvent } from '../src/index';
 
-export function technician(call: NonNullable<NewGameOpts['call']>, pace = 0) {
+/** `read`: the order is read first, which starts the clock. */
+export function technician(call: NonNullable<NewGameOpts['call']>, pace = 0, read = true) {
   const s = newGame({ mode: 'endless', call, seed: 5 }), events: SimEvent[] = [], sim = new Sim(s), log: string[] = [];
   sim.emit = (e) => events.push(e); sim.addPlayer('p1', 'Test');
   const pl = s.players.p1, run = (min: number) => { for (let i = 0; i < min * 4; i++) sim.step(0.25); };
@@ -37,7 +38,8 @@ export function technician(call: NonNullable<NewGameOpts['call']>, pace = 0) {
   };
   run(1);
   const before = { fixed: callFixed(s), up: callServices(s).filter((x) => x.up).length };
-  cmd({ c: 'call', a: 'go' }); step(3);
+  if (read) cmd({ c: 'call', a: 'go' });
+  step(3);
   for (let n = 0; n < 400 && !s.call!.done; n++) {
     const ok = callFixed(s), i = s.call!.faults.findIndex((f, k) => !ok[k] && !['svc', 'os', 'raid0', 'off'].includes(f.k) && !(f.k === 'enc' && (s.servers[f.t].pw !== 'on' || s.servers[f.t].job || !Object.values(s.servers).some((v) => v.svc === 'backup' && v.online))) && !(f.k === 'cooling' && s.rooms.closet.coolBad === 3) && !(f.k === 'uplink' && has(swIn(f.t), 'net') && Object.values(s.cables).some((c) => c.k === 'net' && (c.a.d === 'router' || c.b?.d === 'router') && (c.a.d === swIn(f.t) || c.b?.d === swIn(f.t)))));
     if (i >= 0) {

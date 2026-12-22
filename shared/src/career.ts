@@ -7,6 +7,9 @@ import { moonOpen } from './moon';
 import type { Contract, CustSvc, IncidentKind, RoomId, SimState } from './types';
 import { ROOM, siteKind } from './world';
 
+/** Borrowed money does not count for goals, challenges and badges. */
+export const ownMoney = (s: SimState) => s.money - Math.max(0, s.loan);
+
 export interface ResearchNode { id: string; cost: number; time: number; req: string[]; stage: number }
 
 export const RESEARCH: ResearchNode[] = [
@@ -216,7 +219,7 @@ export function goalProgress(s: SimState, g: Goal): { cur: number; need: number;
     case 'tb': cur = Math.floor(servedTb(s, serving)); break;
     // Finished days in a row with at most one SLA breach: one slip in a big data center does not undo days of work.
     case 'clean': need = g.days; cur = serving.length >= g.n ? s.stats.goodDays ?? 0 : 0; break;
-    case 'money': cur = Math.floor(s.money); break;
+    case 'money': cur = Math.floor(ownMoney(s)); break;
   }
   return { cur: Math.min(cur, need), need, done: cur >= need };
 }

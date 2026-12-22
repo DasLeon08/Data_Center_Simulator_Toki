@@ -42,6 +42,8 @@ export function callsPage(ui: UI, body: HTMLElement, again: () => void) {
 export function openCall(ui: UI) {
   ui.show({
     id: 'call', title: t('call.title'), icon: 'phone',
+    // However the order is put away, the work begins.
+    onClose: () => { const now = ui.game.session; if (now?.state.call?.start === null) now.send({ c: 'call', a: 'go' }); },
     render: (body) => {
       const ses = ui.game.session, c = ses?.state.call;
       if (!ses || !c) return;
@@ -53,7 +55,7 @@ export function openCall(ui: UI) {
         fresh ? h('p', { class: 'small dim' }, t('call.how')) : services(s));
       body.appendChild(h('div', { class: 'row right wrap' },
         c.done ? null : btn(t('call.quit'), () => { ui.close(); ui.game.app.endCall(0); }, { cls: fresh ? '' : 'danger', id: 'call-quit' }),
-        btn(fresh ? [icon('play'), t('call.go')] : t('pause.resume'), () => { if (fresh) ses.send({ c: 'call', a: 'go' }); ui.close(); }, { cls: 'primary', id: 'call-start' })));
+        btn(fresh ? [icon('play'), t('call.go')] : t('pause.resume'), () => ui.close(), { cls: 'primary', id: 'call-start' })));
     },
   });
 }

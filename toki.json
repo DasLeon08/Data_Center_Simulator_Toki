@@ -6,11 +6,11 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "12.7",
-  "update_title": "Kundeneinsätze",
+  "version": "12.8",
+  "update_title": "Qualitätsrunde",
   "notes": [
-    "Neu: Kundeneinsätze! Fahr zur Bäckerei, ins Kino oder in den Zoo und finde heraus, warum dort nichts mehr läuft.",
-    "Zwölf Einsätze mit Geschichte, dazu beliebig viele zufällige, auch zu zweit."
+    "Fairer: Nach einer Panne erholen sich Ruf und Kunden schneller, und die Bank leiht grösseren Firmen mehr.",
+    "Der Warenkorb bleibt im Shop immer im Bild, und über zwanzig Fehler sind behoben."
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

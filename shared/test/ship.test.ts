@@ -205,7 +205,7 @@ describe('data center ship', () => {
     expect(['ship5', 'ship25', 'ports11', 'wish50k', 'wish500k', 'storms5', 'stormtop', 'crew20'].map((id) => ch(id).done)).toEqual([true, false, true, true, false, true, true, false]);
     const v = newGame({ mode: 'endless', scenario: 'trader', seed: 3 });
     expect(v.rooms.schiff.owned).toBe(true); expect(v.infra.fiber).toBeGreaterThan(0);
-    expect(scenarioProgress(v)).toMatchObject({ cur: 0, need: 12000, done: false });
+    expect(scenarioProgress(v)).toMatchObject({ cur: 0, need: 5000, done: false });
     v.stats.wish = 12000; expect(scenarioProgress(v)?.done).toBe(true);
   });
 });

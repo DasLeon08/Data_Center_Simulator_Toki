@@ -351,7 +351,8 @@ export interface TeamState { n: number; next: number; asked: number; cur: TeamJo
 export type StormPrep = 'gen' | 'filter' | 'crew';
 /** One disaster night: when it starts, whether the player takes it on, what is hired, the wave that comes next, the
  *  customers of the evening (id and end of the contract), and the share online summed per wave. */
-export interface StormNight { at: number; yes: boolean; prep: StormPrep[]; wave: number; base: Record<string, number> | null; sum: number[]; cnt: number[]; rate: number }
+/** `had`: the customers online when it was taken on. */
+export interface StormNight { had?: string[]; at: number; yes: boolean; prep: StormPrep[]; wave: number; base: Record<string, number> | null; sum: number[]; cnt: number[]; rate: number }
 /** `ask`: nights are announced; `next`: when the next one may come; nights taken on, and the best stars. */
 export interface StormState { ask: boolean; next: number; cur: StormNight | null; n: number; best: number; /** Strength of the next storm, 1 to 5. */ lvl: number }
 
@@ -467,6 +468,9 @@ export interface Stats {
   upgrades?: number;
   /** The last time a customer left, and how many left one after another since (each costs less reputation). */
   lostAt?: number;
+  /** The same for customers whose SLA broke: when the last one did, and the how manieth of its run it was. */
+  brkAt?: number;
+  brkRun?: number;
   lostRun?: number;
   /** Contract penalties paid since the start (for the daily challenge's points). */
   pens?: number;
@@ -509,6 +513,8 @@ export interface Power {
   /** Total electrical load in watts (IT and cooling). */
   load: number;
   itLoad: number;
+  /** What hangs on the site's own UPS: everything but the AI campus, which has its own. */
+  upsW?: number;
   /** Solar roof and battery storage levels, the battery's charge in kWh, and whether waste heat goes to the district heating. */
   solar: number;
   battery: number;

@@ -4,11 +4,13 @@ import { modMul } from './decisions';
 import { fusionW, megaKwh } from './mega';
 import { moonTemp } from './moon';
 import { PORT, SEA_PRICE } from './ship';
-import type { Energy, SimState, SiteId } from './types';
+import type { Energy, Power, SimState, SiteId } from './types';
 import { SITE_IDS, siteKind } from './world';
 
 /** 0 spring, 1 summer, 2 autumn, 3 winter. */
 export const seasonOf = (time: number): number => Math.floor(time / C.DAY / C.SEASON_DAYS) % 4;
+/** Watts on the site's own UPS (the AI campus has one of its own). */
+export const upsLoad = (p: Power): number => p.upsW ?? p.itLoad;
 export const hourOf = (time: number) => Math.floor((time % C.DAY) / 60);
 
 /** Mean outside temperature of each season. */

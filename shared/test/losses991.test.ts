@@ -37,9 +37,9 @@ describe('customers about to leave', () => {
     t.cmd({ c: 'power', server: id, on: false });
     t.run(3);
     for (const cid of ids) expect(t.s.contracts[cid]).toBeUndefined();
-    // 5 + 5/2 + 5/3 instead of 3 × 5 (tier 1 costs 4 + 1); the breaches on the way cost 2 each.
+    // 5 + 5/2 + 5/3 instead of 3 × 5 (tier 1 costs 4 + 1); the breaches on the way 2 + 2/2 + 2/3.
     const per = 5 * repLoss(t.s);
-    expect(60 - t.s.rep).toBeCloseTo(per * (1 + 1 / 2 + 1 / 3) + 3 * 2 * repLoss(t.s), 0);
+    expect(60 - t.s.rep).toBeCloseTo((per + 2 * repLoss(t.s)) * (1 + 1 / 2 + 1 / 3), 0);
     expect(t.s.stats.lostRun).toBe(3);
     // After a quiet hour the next one counts in full again.
     const cid = t.contract(id, { sla: 0.99, pay: 50 });

@@ -4,7 +4,7 @@ import type { Game } from './game';
 import { t } from './i18n';
 import { LocalSession, type Session } from './session';
 import { saveSettings, settings } from './settings';
-import { firstFreeSlot, listSlots, readSlot, slotForCopy, writeSlot } from './storage';
+import { firstFreeSlot, readSlot, resumeSlot, slotForCopy, writeSlot } from './storage';
 
 const AUTOSAVE_SECONDS = 60;
 
@@ -133,10 +133,8 @@ export class App {
 
   /** The slot to open a room with when Toki asks for one: the last game played, else any game, else a new career. */
   slotForHosting(): number {
-    const slots = listSlots();
-    if (settings.lastSlot >= 0 && slots[settings.lastSlot]) return settings.lastSlot;
-    const any = slots.findIndex((s) => !!s);
-    if (any >= 0) return any;
+    const last = resumeSlot(settings.lastSlot);
+    if (last >= 0) return last;
     const free = firstFreeSlot();
     if (free < 0) return -1;
     const ses = LocalSession.create({ mode: 'career' }, t('menu.dcName', { n: free + 1 }), this.playerName());
