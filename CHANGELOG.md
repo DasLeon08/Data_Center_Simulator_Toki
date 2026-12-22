@@ -8,6 +8,9 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 12
 
+- **12.9:** Testbericht: Im Pausenmenü und in den Einstellungen lässt sich ein Text öffnen und kopieren, der
+  zeigt, wie weit man kam, wo die Zeit hinging, was nicht ging und wo man aufhörte, dazu drei kurze Fragen.
+  Nichts wird von selbst verschickt, Namen kommen nicht vor
 - **12.8:** Qualitätsrunde: Kredit wächst mit der Firma, Ruf und Kunden erholen sich nach einer Panne
   schneller, erster Stromausfall ist kurz, Shop mit sichtbarem Warenkorb, faire Sturmwache-Bestenliste, Uhr
   der Kundeneinsätze läuft immer, dazu gut zwanzig weitere behobene Fehler auf Mond, Schiff, in der

@@ -147,7 +147,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   const chip = (label: string, on: boolean, run: () => void, id?: string) => h('button', { class: 'chip' + (on ? ' on' : ''), 'data-id': id, onclick: () => { run(); ui.renderNow(); } }, label);
 
   ui.show({
-    id: 'mgmt', title: atTerminal ? t('o.terminal') : t('mg.title'), icon: atTerminal ? 'shop' : 'tablet', wide: true,
+    id: 'mgmt', page: () => tab, title: atTerminal ? t('o.terminal') : t('mg.title'), icon: atTerminal ? 'shop' : 'tablet', wide: true,
     render: (body) => {
       const ses = game.session;
       if (!ses) return;

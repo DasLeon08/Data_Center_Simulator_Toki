@@ -242,6 +242,17 @@ Rekorde. Im Tutorial und ausserhalb von Toki wird nichts gemeldet.
 - Im Koop schickt der Server den Stand regelmässig an alle; jeder behält eine Kopie in einem eigenen
   Speicherplatz und kann damit allein weiterspielen oder selbst wieder einen Raum öffnen.
 
+## Mit Freunden testen
+
+1. Schick den Link zum Spiel und bitte darum, 20 bis 30 Minuten ohne Hilfe zu spielen.
+2. Danach: **Pause → Testbericht** (oder im Hauptmenü **Einstellungen → Testbericht**), die drei Fragen beantworten,
+   **Bericht kopieren** und dir schicken. Klappt das Kopieren nicht von selbst, ist der Text markiert und lässt sich von
+   Hand kopieren.
+3. Spielt die nächste Person am selben Gerät, zuerst **Neu zählen** drücken.
+
+Der Bericht zeigt, wie weit jemand kam, wo lange nichts Neues passierte, wo die Zeit hinging, welche Befehle abgelehnt
+wurden und wo der letzte Besuch endete. Er enthält keine Namen, und das Spiel verschickt ihn nie von selbst.
+
 ## Tests
 
 `npm test` führt rund 360 Tests in gut 60 Dateien aus (`npm run check` dazu Typprüfung und beide Builds):

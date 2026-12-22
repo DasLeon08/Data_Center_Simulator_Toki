@@ -124,7 +124,7 @@ export function openWorkshop(ui: UI, back: () => void) {
 // ---- Codes, challenges and Toki ----
 
 /** Copies a text; inside some frames the clipboard is closed, then the field is selected for copying by hand. */
-function copy(ui: UI, text: string, field: HTMLTextAreaElement | null) {
+export function copyText(ui: UI, text: string, field: HTMLTextAreaElement | null) {
   const done = () => ui.toast(t('pz.copied'), 'good');
   const byHand = () => { field?.focus(); field?.select(); ui.toast(t('pz.copyHand'), 'info'); };
   try { navigator.clipboard.writeText(text).then(done, byHand); } catch { byHand(); }
@@ -159,7 +159,7 @@ export function openPuzzleCode(ui: UI, back: () => void, d?: PuzzleDef, result?:
       const canToki = toki.shareState === 'ready' && !opened;
       body.appendChild(h('div', { class: 'row right' },
         btn(t('ui.back'), back, { id: 'back' }),
-        btn(t('pz.copy'), () => copy(ui, text, field), { id: 'pz-copy' }),
+        btn(t('pz.copy'), () => copyText(ui, text, field), { id: 'pz-copy' }),
         canToki && !shared ? btn(busy ? t('sh.busy') : t('pz.toToki'), () => {
           busy = true; err = ''; ui.renderNow();
           toki.share({ name: puzzleTitle(d).slice(0, 40), data: JSON.stringify({ kind: 'puzzle', code }), picture: puzzleCard(d), remixOf: null })

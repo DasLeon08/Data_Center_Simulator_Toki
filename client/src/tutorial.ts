@@ -114,6 +114,7 @@ export class Tutorial implements TutorialApi {
 
   skip() {
     if (!this.active) return;
+    if (this.game.report.r.marks.tutDone === undefined) this.game.report.mark('tutSkip');
     this.end();
   }
 
@@ -151,6 +152,7 @@ export class Tutorial implements TutorialApi {
     let i = this.step;
     while (i < STEPS.length && STEPS[i].done(c)) i++;
     if (i > this.step) this.game.ui.toast('✓ ' + t('tut.' + STEPS[this.step].id + '.t'), 'good');
+    for (let k = this.step; k < i; k++) this.game.report.mark('tut:' + STEPS[k].id);
     this.step = i;
     if (i >= STEPS.length) return this.complete();
     const st = STEPS[i];
@@ -186,6 +188,7 @@ export class Tutorial implements TutorialApi {
 
   private complete() {
     this.finished = true;
+    this.game.report.mark('tutDone');
     this.game.guide = null;
     this.game.gfx.view.guide = null;
     settings.tutorialSeen = true;

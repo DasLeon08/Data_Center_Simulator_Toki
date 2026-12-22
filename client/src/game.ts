@@ -23,6 +23,7 @@ import { rackRect } from './pix/geo';
 import { RackView, cursorTarget, deviceAt, rackDevices, type RackCursor } from './pix/rackview';
 import { Gfx } from './pix/renderer';
 import { PlayerCtl } from './player';
+import { Reporter } from './report';
 import { scores, type ScoreNews } from './scores';
 import { LocalSession, type Session } from './session';
 import { settings } from './settings';
@@ -62,6 +63,11 @@ export class Game {
   /** Hooks for modules added on top (saving, tutorial). */
   onFrame: ((dt: number) => void)[] = [];
   onSimEvent: ((ev: SimEvent) => void)[] = [];
+  /** Counts for the test report, on this device only. */
+  report = new Reporter();
+  private reported = 0;
+  /** When the player last did something (game clock): longer ago means waiting. */
+  private acted = 0;
   private walls: Collider[] = [];
   private colliders: Collider[] = [];
   /** Where the player last tapped, on the picture of the world, and where they stood then. */
@@ -107,6 +113,11 @@ export class Game {
     rc.addEventListener('mousemove', (e) => { if (!this.input.touch) point(e.clientX, e.clientY); });
     rc.addEventListener('mousedown', (e) => { if (!this.input.touch && e.button === 0 && point(e.clientX, e.clientY)) this.runAction('E'); });
     rc.addEventListener('touchstart', (e) => { this.input.touch = true; e.preventDefault(); const f = e.changedTouches[0]; if (f) point(f.clientX, f.clientY); }, { passive: false });
+    for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel'] as const) addEventListener(e, () => { this.acted = this.now; }, { capture: true, passive: true });
+    addEventListener('pagehide', () => this.report.save());
+    addEventListener('visibilitychange', () => { if (document.hidden) this.report.save(); });
+    addEventListener('error', (e) => { if (e.error) this.report.error((e.error.message ?? e.message) + ' ' + (String(e.error.stack ?? '').split('\n')[1] ?? '').trim()); });
+    addEventListener('unhandledrejection', (e) => this.report.error(String(e.reason?.message ?? e.reason)));
     requestAnimationFrame((ts) => this.frame(ts));
   }
 
@@ -477,6 +488,7 @@ export class Game {
         // With «only important messages», plain information goes to the log without popping up.
         this.ui.toast(this.formatToast(ev.key, ev.p), ev.lvl, popsUp(ev.key, this.session?.state, !!this.ui.open) && !(settings.quiet && ev.lvl === 'info'), ev.key);
         // Something needs attention: the time-lapse stops, so nothing runs away while the player looks.
+        this.report.toast(ev.key, ev.lvl);
         if (ev.lvl === 'bad' || (ev.lvl === 'warn' && !calmWarn(ev.key, this.session?.state))) this.slowDown();
         if (ev.key === 't.rival.passed') earn(this.ui, 'overtake', this.session?.state);
         if (ev.key === 't.decYes') earn(this.ui, 'decider', this.session?.state);
@@ -593,6 +605,7 @@ export class Game {
   private frame(ts: number) {
     requestAnimationFrame((x) => this.frame(x));
     const dt = Math.min(0.1, (ts - this.last) / 1000);
+    if (this.session) this.report.frame(dt);
     this.last = ts;
     this.now += dt;
     const ses = this.session;
@@ -620,7 +633,7 @@ export class Game {
       if (this.moveTimer <= 0) {
         this.moveTimer = 0.1;
         const pos = `${this.player.x.toFixed(2)},${this.player.z.toFixed(2)},${this.player.yaw.toFixed(2)}`;
-        if (pos !== this.sentPos) { this.sentPos = pos; ses.send({ c: 'move', x: this.player.x, z: this.player.z, yaw: this.player.yaw, pitch: 0 }); }
+        if (pos !== this.sentPos) { this.sentPos = pos; this.acted = this.now; ses.send({ c: 'move', x: this.player.x, z: this.player.z, yaw: this.player.yaw, pitch: 0 }); }
       }
       this.gfx.scene.sync(s, siteAt(this.player.x, this.player.z));
       if (ses.rev !== this.lastRev || phase !== this.blinkPhase) {
@@ -648,6 +661,8 @@ export class Game {
       this.slowTimer -= dt;
       if (this.slowTimer <= 0) {
         this.slowTimer = 0.25;
+        this.report.tick(Math.min(1, this.now - this.reported), this.ui.place ?? (this.rack ? 'rack' : this.now - this.acted < 10 ? 'walk' : 'wait'), s, ses.meta.gid);
+        this.reported = this.now;
         this.ui.hud.update();
         this.gfx.box = this.ui.hud.goalBox();
         this.ui.tick();
@@ -715,6 +730,6 @@ export class Game {
 }
 
 /** Panels that stop the time in a solo game. */
-const PAUSING = new Set(['pause', 'settings', 'net', 'tutoffer', 'tutdone', 'access', 'badges', 'look', 'retro', 'share']);
+const PAUSING = new Set(['pause', 'settings', 'net', 'tutoffer', 'tutdone', 'access', 'badges', 'look', 'retro', 'share', 'report']);
 
 export const REACH = C.REACH;

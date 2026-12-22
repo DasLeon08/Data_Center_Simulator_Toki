@@ -30,6 +30,8 @@ export interface PanelDef {
   wide?: boolean;
   cls?: string;
   onClose?: () => void;
+  /** The page shown right now, for windows with several (the tablet). */
+  page?: () => string;
   /** Panels that cannot be closed with Escape (main menu). */
   sticky?: boolean;
   /** Icon on the header plate. */
@@ -66,6 +68,8 @@ export class UI {
   }
 
   get open(): string | null { return this.panel?.id ?? null; }
+  /** The open window with its page, for the test report. */
+  get place(): string | null { return this.panel ? this.panel.id + (this.panel.page ? '.' + this.panel.page() : '') : null; }
   /** True while a panel takes the input away from the world. */
   get blocking(): boolean { return !!this.panel; }
 

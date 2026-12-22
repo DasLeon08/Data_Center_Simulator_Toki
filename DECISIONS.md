@@ -16,7 +16,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
-13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance
+13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht
 
 ## 1. Grundlagen
 
@@ -1164,3 +1164,20 @@ Gemessen im Browser mit dem grossen Vorführ-Spielstand (231 Server), einmal nor
   - Kunden auf dem Mond und passende Kunden im Hafen zeigen ihren Zuschlag.
   - Türschilder haben Umlaute, Pfeile am Bildrand liegen nicht mehr hinter den Zielen, und die Rätsel-Box geht nach dem Lösen weg.
 - **Spielstand:** Version 40. Protokoll 85.
+
+### Testbericht (12.9)
+
+- **Anlass:** Das Spiel ist inhaltlich voll, aber fast alles wurde nur mit automatischen Spielern geprüft. Was echte Leute verstehen, wo sie hängen bleiben und wo sie aufhören, war nicht bekannt.
+- **Was er ist:** Ein Text, den man im Pausenmenü oder in den Einstellungen öffnet, kopiert und selbst weitergibt. Darin stehen:
+  - drei Fragen in eigenen Worten: Möchtest du weiterspielen (1 bis 5), was hat Spass gemacht, was war unklar oder hat genervt;
+  - was nach wie viel Spielzeit zum ersten Mal erreicht wurde, und wo am längsten nichts Neues kam;
+  - wo die Zeit hinging: unterwegs, wartend, vor dem Rack und in jedem Fenster, beim Tablet nach Seite;
+  - welche Befehle abgelehnt wurden und welche Pannen es gab, je mit Anzahl;
+  - die letzten sechs Besuche mit Spielstand und dem Ort, an dem sie endeten;
+  - Gerät, ruckelnde Bilder und Fehlermeldungen des Programms.
+- **Nichts wird verschickt.** Der Bericht wird nur auf dem Gerät gezählt und wie die Spielstände gespeichert (auf Toki folgt dieser Speicher der angemeldeten Person auf andere Geräte). Eine automatische Auswertung wäre bequemer, bräuchte aber einen Speicher auf dem Server und die Zustimmung der Spielenden.
+- **Keine Namen:** Spielername, Firmenname, Kundennamen und Raumcodes kommen nicht vor. Das Fenster zeigt den ganzen Text, bevor man ihn kopiert.
+- **Ältere Spielstände** gelten nicht als schneller Fortschritt: Was beim ersten Zählen schon erreicht war, steht als «schon vor der Zählung» da.
+- **«Neu zählen»** löscht alles, damit die nächste Person am selben Gerät von vorn beginnt.
+- **Kein Hinweis im Spiel:** Der Knopf drängt sich nicht auf. Wer Leute zum Testen einlädt, sagt ihnen, wo er ist (README, «Mit Freunden testen»).
+- Tests: `test/report.test.ts`.

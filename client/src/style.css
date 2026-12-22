@@ -552,6 +552,9 @@ table.log td { padding: 0.15rem 0.4rem; vertical-align: top; }
 .stepper { display: inline-flex; align-items: center; gap: 0.3rem; }
 .stepper .val { min-width: 4.6rem; text-align: center; color: var(--text); text-transform: none; }
 .pz-codefield { width: 100%; font: inherit; background: var(--lcd); color: var(--text); border: 0.1rem solid var(--edge); padding: 0.4rem; resize: vertical; user-select: text; -webkit-user-select: text; word-break: break-all; }
+.rp-text { white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; }
+.rp-say { word-break: normal; }
+.rp p { margin: 0; }
 .row.wrap { flex-wrap: wrap; }
 
 /* The moon base: its picture on top of its window, and the flight there. */
