@@ -1242,7 +1242,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   // ------------------------------------------------------------------ career
 
   function career(body: HTMLElement, s: SimState) {
-    const cur = Math.min(s.stage, LAST_STAGE + 1);
+    const cur = Math.min(s.stage, LAST_STAGE + 1), seen = s.tale?.done ?? [];
+    if (seen.length) body.appendChild(h('div', { class: 'card', 'data-id': 'tale-list', style: 'margin-bottom:.5rem' }, h('h4', null, t('tale.sofar')), h('div', { class: 'row chips' }, seen.map((id) => h('button', { class: 'chip', 'data-id': 'tale-again-' + id, onclick: () => ui.openTale(id, () => openMgmt(ui, 'career')) }, t('tale.t.' + id))))));
     if (cur > LAST_STAGE) body.appendChild(h('div', { class: 'card sel' }, h('h4', null, t('stage.17')), h('span', null, t('car.done'))));
     const list = h('div', { class: 'col' });
     STAGES.forEach((st, i) => {

@@ -37,11 +37,17 @@ export const HEADWEAR: Record<string, { rows?: string[]; side?: string[]; pal: R
   crown: { rows: ['...g..gg..g...', '...gggggggg...', '...gGggGggGg..', '...hhhhhhhh...'], side: ['...g..gg..g...', '...gggggggg...', '...gGggGggg...', '...hhhhhhhh...'], pal: { g: '#facc15', G: '#dc2626' } },
 };
 
+/** Heads of two people from the story of the career, hair colour included; nobody can choose these for themselves. */
+const CREW: typeof HEADWEAR = {
+  kim: { rows: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..'], side: ['....hhhhhh....', '...hhhhhhhh...', '...hhhhhhhhh..', '...hhhhhhhh...'], pal: { h: '#0ea5e9' } },
+  vale: { rows: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..'], side: ['....hhhhhh....', '...hhhhhhhh...', '...hhhhhhhh...', '...hhhhhhhh...'], pal: { h: '#8f2323' } },
+};
+
 /** Paints a technician; `x`, `y` is the top left corner. `step` is 0 standing, 1 or 2 walking. `head` and `wear`
  *  dress the figure (see look.ts): a hard hat and the safety vest unless said otherwise. */
 export function technician(g: G, x: number, y: number, facing: Facing, step: number, jacket: string, vest: string = PAL.vest, head = 'helmet', wear = 'vest', air = 0) {
   if (wear === 'suit') { astronaut(g, x, y, facing, step, jacket, air); return; }
-  const coat = wear === 'coat', hw = HEADWEAR[head] ?? HEADWEAR.helmet;
+  const coat = wear === 'coat', hw = HEADWEAR[head] ?? CREW[head] ?? HEADWEAR.helmet;
   const pal: Record<string, string> = { y: PAL.hat, Y: PAL.hatLo, h: PAL.hair, s: PAL.skin, e: PAL.boots, j: coat ? '#f1f5f9' : jacket, v: wear === 'vest' ? vest : coat ? '#cbd5e1' : jacket, p: PAL.pants, b: PAL.boots, ...hw.pal };
   const side = facing === 'left' || facing === 'right', flip = facing === 'left';
   // A soft shadow under the feet.

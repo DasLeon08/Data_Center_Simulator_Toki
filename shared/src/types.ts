@@ -365,6 +365,7 @@ export type ModuleId = 'solar' | 'rtg' | 'dish' | 'shield' | 'cpu' | 'bot' | 'ta
 export interface Mission { id: string; to: PlanetId; at: number; eta: number; mods: ModuleId[]; broke: ModuleId | null; card?: number; paid: number }
 /** Expeditions: stars of the outposts, flights, arrivals so far, and how often a robot saved a module. */
 export interface SpaceState { out: Partial<Record<PlanetId, number>>; fly: Mission[]; n: number; saved: number }
+export interface TaleState { wait: string[]; done: string[]; f: Record<string, number> }
 /** The colony on Mars: its level (0: nobody there) and the minutes everything has been running towards the next one. */
 export interface MarsState { lvl: number; prog: number }
 
@@ -786,6 +787,8 @@ export interface SimState {
   /** The data center ship (see ship.ts). */
   ship: ShipState;
   space: SpaceState;
+  /** The story of the career (null in every other game): scenes waiting to be seen, those seen, and what was decided. */
+  tale: TaleState | null;
   mars: MarsState;
   /** The storm watch, in a game of that kind only (see watch.ts). */
   watch: WatchState | null;
@@ -873,6 +876,8 @@ export type Cmd =
   | { c: 'watch'; a: 'go' }
   | { c: 'ship'; a: 'sail'; port: string }
   | { c: 'ship'; a: 'auto'; on: boolean }
+  /** A scene of the story has been seen; `opt`: what was chosen in it. */
+  | { c: 'tale'; id: string; opt?: number }
   /** An expedition: with `wait` it starts at the next window. */
   | { c: 'space'; a: 'go'; to: PlanetId; mods: ModuleId[]; wait?: boolean }
   | { c: 'space'; a: 'stop'; id: string }

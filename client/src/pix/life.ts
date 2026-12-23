@@ -61,6 +61,8 @@ export class Life {
   private cat: (Walker & { mode: Mode; col: number }) | null = null;
   private janitor: (Walker & { mop: boolean }) | null = null;
   private tour: { guide: Walker; crumbs: number[]; cols: string[]; stops: { x: number; z: number }[]; out: boolean } | null = null;
+  /** People of the story who work here now. */
+  private crew: (Walker & { who: 'kim' | 'vale' })[] = [];
   private nextTour = 240;
   private cat0 = Math.floor(rand() * CAT_COLS.length);
 
@@ -96,6 +98,16 @@ export class Life {
       if (j.wait > 0) { j.wait -= dt; j.mop = true; j.phase += dt * 4; }
       else if (j.path.length >= 2) { j.mop = false; if (walk(j, dt)) { j.wait = 3 + rand() * 4; j.step = 0; } }
       else go(s, j, spot(s));
+    }
+    // Kim and Valeria, if they were taken on in the story: they walk about and stop to look at things.
+    for (const who of ['kim', 'vale'] as const) {
+      const here = this.crew.find((x) => x.who === who);
+      if (!s.tale?.f[who]) { if (here) this.crew = this.crew.filter((x) => x !== here); continue; }
+      if (here && stray(s, here)) { this.crew = this.crew.filter((x) => x !== here); continue; }
+      if (!here) { const p = spot(s); if (p) this.crew.push({ ...p, path: [], wait: 2, facing: 'down', phase: 0, step: 0, speed: who === 'kim' ? 1.5 : 1.1, who }); continue; }
+      if (here.wait > 0) here.wait -= dt;
+      else if (here.path.length >= 2) { if (walk(here, dt)) { here.wait = 5 + rand() * 9; here.step = 0; } }
+      else go(s, here, spot(s));
     }
     // Visitors when the company has a name.
     this.nextTour -= dt;
@@ -134,6 +146,7 @@ export class Life {
         R(g, '#a16207', mx, fy + 6, 1, 14); R(g, '#d1d5db', mx - 2 + sw, fy + 19, 5, 2);
       }]);
     }
+    for (const w of this.crew) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3; out.push([fy + TECH_H, () => technician(g, fx, fy, w.facing, w.step, w.who === 'kim' ? '#27272a' : '#e5e7eb', w.who === 'kim' ? '#e11d48' : '#111827', w.who)]); }
     const tr = this.tour;
     if (tr) {
       const gd = tr.guide;

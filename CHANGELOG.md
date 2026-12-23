@@ -3,11 +3,14 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 41, Koop-Protokoll 86. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 42, Koop-Protokoll 87. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 13
 
+- **13.1:** Geschichte in der Karriere: Ruth, Toni, Kim, Valeria und Herr Kolb begleiten die 16 Stufen mit
+  kurzen Szenen, fünf Entscheidungen und drei Enden. Überspringbar, abschaltbar, im Tablet nachzulesen; Kim
+  und Valeria laufen danach im Hauptsitz herum.
 - **13.0:** Sonnensystem: Expeditionen zu neun Zielen mit wandernden Planeten, Startfenstern und selbst
   gepackter Fracht; jeder Aussenposten bringt dauerhaft etwas anderes. Dazu die Marsbasis neben einer Kolonie,
   die mit deinen Servern wächst, ein Szenario, acht Herausforderungen, acht Abzeichen und fünf Karten

@@ -5,7 +5,7 @@ gemeinsam ein Rechenzentrum. Server werden aus Einzelteilen zusammengebaut, ins 
 verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop rechnet ein kleiner Node-Server.
 
 - **Spielen:** https://data-center-simualtor.playtoki.app
-- **Spielarten:** Tutorial, Karriere (16 Stufen), Endlos (mit ruhigem Start), Sandkasten, 54 Szenarien mit Ziel und Frist, 8 Bau-Rätsel mit Sternen, Tages-Rätsel, Zufallsrätsel und eine Werkstatt für eigene Rätsel (teilbar als Code oder auf Toki), Tages-Challenge (jeden Tag dieselbe Aufgabe für alle), Kundeneinsätze (Fehlersuche in fremden Serverräumen, zwölf feste und beliebig viele zufällige) und Sturmwache (10 bis 20 Minuten, Sturm auf Sturm)
+- **Spielarten:** Tutorial, Karriere (16 Stufen mit Geschichte und drei Enden), Endlos (mit ruhigem Start), Sandkasten, 54 Szenarien mit Ziel und Frist, 8 Bau-Rätsel mit Sternen, Tages-Rätsel, Zufallsrätsel und eine Werkstatt für eigene Rätsel (teilbar als Code oder auf Toki), Tages-Challenge (jeden Tag dieselbe Aufgabe für alle), Kundeneinsätze (Fehlersuche in fremden Serverräumen, zwölf feste und beliebig viele zufällige) und Sturmwache (10 bis 20 Minuten, Sturm auf Sturm)
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
 - **Geräte:** PC (Tastatur und Maus) und Handy im Querformat (Joystick, Antippen, grosse Knöpfe)
 - **Versionen:** [CHANGELOG.md](CHANGELOG.md) · **Entscheide,** die der Auftrag offen liess: [DECISIONS.md](DECISIONS.md)
@@ -21,7 +21,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit Team, 30 Megaprojekte, Mondbasis, Expeditionen zu neun Zielen im Sonnensystem (Startfenster, Fracht packen, Aussenposten mit dauerhaftem Nutzen), Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 109 Entscheidungskarten (acht davon nur auf See, fünf nur im All) |
-| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 179 Abzeichen, sechs Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 182 Abzeichen, sechs Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Koop | 1 bis 4 Spieler in einem Raum mit Code, vier Rollen, Team-Aufträge, die nur zusammen gehen |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 

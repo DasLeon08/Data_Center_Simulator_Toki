@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -501,6 +501,31 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   Koop-Raum die Zeit für die anderen weiterläuft.
 - **Nebenbei fürs ganze Spiel:** Ein zu schwaches Netzteil kann man jetzt direkt im Rack gegen ein stärkeres tauschen, statt
   den Server auszubauen.
+
+### Geschichte in der Karriere (13.1)
+
+- **Warum:** Die 16 Stufen der Karriere waren reine Ziellisten. Eine Geschichte wirkt ab der ersten Minute und
+  braucht keine neuen Regeln, die man lernen müsste.
+- **Fünf Figuren:** Ruth (geht in Pension und übergibt den Abstellraum), Toni (erster Kunde, wächst vom Velo zum
+  Weltkonzern), Kim (Praktikum), Valeria Stahl (führt den Konkurrenten) und Herr Kolb (sein Verwaltungsrat). Die
+  Porträts entstehen im Code (`client/src/pix/faces.ts`), 40 mal 40 Pixel mit fünf Stimmungen.
+- **Kurz:** Eine Szene pro Stufe, zwei bis sechs Sätze. Dazu drei Enden und fünf Szenen für besondere Momente
+  (erster verlorener Kunde, Minus in der Kasse, Mond, Mars, Einstieg für alte Spielstände).
+- **Stört nicht:** Eine Szene kommt nur in einem ruhigen Moment (kein Fenster offen, nicht im Rack, kein grosser
+  Vorfall) und frühestens 40 Sekunden nach der letzten. Im Solo steht die Zeit still. Jede Szene lässt sich
+  überspringen, die ganze Geschichte in den Einstellungen ausschalten. Nachlesen geht im Tablet unter «Karriere».
+- **Fünf Entscheidungen** mit kleinen Folgen (Ruf, etwas Geld, zwei bis drei Tage Bonus). Sie sollen sich nach
+  Charakter anfühlen und nicht nach Rechnen: Keine macht die Karriere spürbar leichter oder schwerer. Wer eine Szene
+  ohne Antwort beendet, bekommt keine Folge.
+- **Das Ende** hängt an fünf Fragen: Kim aufgenommen, Valeria geholfen, nicht zur Zeitung gegangen, die Kundenliste
+  nicht verkauft, Valeria eingestellt. Vier oder fünf Ja ergeben «Drei Schlüssel», zwei oder drei «Ein guter Name»,
+  sonst «Der Zettel». Es gibt für jedes ein Abzeichen.
+- **Sichtbar:** Wer Kim oder Valeria einstellt, sieht sie danach im Hauptsitz herumlaufen.
+- **Koop:** Alle sehen die Szene, die erste Antwort zählt für den Raum, und die anderen lesen, was entschieden wurde.
+  Wer die Geschichte ausgeschaltet hat, nimmt sie den anderen nicht weg.
+- **Nur Karriere:** Endlos, Szenarien und Sandkasten bleiben ohne Geschichte, dort zählt das freie Bauen.
+- **Alte Spielstände:** Eine laufende Karriere bekommt zuerst eine kurze Vorstellung der Figuren und steigt dann bei
+  der nächsten Stufe ein. Verpasste Entscheidungen gelten als nicht getroffen.
 
 ## 4. Hardware
 

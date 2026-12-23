@@ -6,11 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.0",
-  "update_title": "Sonnensystem und Marskolonie",
+  "version": "13.1",
+  "update_title": "Die Karriere hat jetzt eine Geschichte",
   "notes": [
-    "Neu: Flieg von der Mondbasis zu neun Zielen, von Merkur bis Pluto. Wer das Startfenster abwartet, kommt schneller und billiger an.",
-    "Auf dem Mars wächst eine Stadt, die von deinen Servern lebt. Im Szenario «Rote Stadt» kannst du sofort anfangen."
+    "Fünf Figuren mit Porträts begleiten dich von der Abstellkammer bis zur Spitze",
+    "Fünf Entscheidungen, die später zurückkommen, und drei verschiedene Enden",
+    "Jede Szene ist kurz und überspringbar, die Geschichte lässt sich auch ausschalten"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

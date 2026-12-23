@@ -66,6 +66,9 @@ export class Game {
   /** Counts for the test report, on this device only. */
   report = new Reporter();
   private reported = 0;
+  /** How long nothing has been in the way of a scene of the story, and when the last one was shown. */
+  private taleCalm = 0;
+  private taleAt = -1e9;
   /** When the player last did something (game clock): longer ago means waiting. */
   private acted = 0;
   private walls: Collider[] = [];
@@ -615,6 +618,19 @@ export class Game {
     for (const f of this.onSimEvent) f(ev);
   }
 
+  /** A scene of the story waits: it comes when the player has a quiet moment, and never two in a row at once. */
+  private story(ses: Session) {
+    const s = ses.state, id = s.tale?.wait[0];
+    if (!id) { this.taleCalm = 0; return; }
+    // Switched off: the scene counts as skipped, but in a room it stays for the others.
+    if (!settings.tale) { if (!ses.code) ses.send({ c: 'tale', id }); return; }
+    const busy = this.ui.blocking || !!this.rack || !!this.tutorial?.active || Object.values(s.incidents).some((i) => i.ph === 1 && BIG_INCIDENTS.has(i.k)) || this.now - this.taleAt < TALE_GAP;
+    this.taleCalm = busy ? 0 : this.taleCalm + 0.25;
+    if (this.taleCalm < 1.5) return;
+    this.taleCalm = 0; this.taleAt = this.now;
+    this.ui.openTale(id);
+  }
+
   private frame(ts: number) {
     requestAnimationFrame((x) => this.frame(x));
     const dt = Math.min(0.1, (ts - this.last) / 1000);
@@ -676,6 +692,7 @@ export class Game {
         this.slowTimer = 0.25;
         this.report.tick(Math.min(1, this.now - this.reported), this.ui.place ?? (this.rack ? 'rack' : this.now - this.acted < 10 ? 'walk' : 'wait'), s, ses.meta.gid);
         this.reported = this.now;
+        this.story(ses);
         this.ui.hud.update();
         this.gfx.box = this.ui.hud.goalBox();
         this.ui.tick();
@@ -743,6 +760,8 @@ export class Game {
 }
 
 /** Panels that stop the time in a solo game. */
-const PAUSING = new Set(['pause', 'settings', 'net', 'tutoffer', 'tutdone', 'access', 'badges', 'look', 'retro', 'share', 'report']);
+/** Seconds between two scenes of the story. */
+const TALE_GAP = 40;
+const PAUSING = new Set(['tale', 'pause', 'settings', 'net', 'tutoffer', 'tutdone', 'access', 'badges', 'look', 'retro', 'share', 'report']);
 
 export const REACH = C.REACH;

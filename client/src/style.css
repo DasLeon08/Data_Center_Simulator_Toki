@@ -592,3 +592,16 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .need { display: grid; grid-template-columns: 5rem 1fr auto; gap: 0.3rem; align-items: center; }
 .row.mod { gap: 0.3rem; }
 @media (max-width: 640px) { .space-grid { grid-template-columns: 1fr; } .space-grid > :first-child { position: static; } }
+/* The story: a box at the lower edge, the portrait beside the words. */
+.panel.tale { align-self: flex-end; width: min(52rem, 100%); margin-bottom: 1rem; }
+.panel.tale .panel-head .close { display: none; }
+.tale-row { display: flex; gap: 0.9rem; align-items: flex-start; margin-bottom: 0.5rem; }
+.tale-face { width: 7.5rem; height: 7.5rem; flex: none; image-rendering: pixelated; box-shadow: var(--out); }
+.tale-say { flex: 1; min-height: 7.5rem; cursor: pointer; }
+.tale-who { color: var(--acc); text-transform: uppercase; }
+.tale-say p { margin: 0.3rem 0 0; line-height: 1.35; }
+.tale-say .rest { visibility: hidden; }
+.btn.tale-opt { flex: 1 1 14rem; text-transform: none; min-height: 2.4rem; }
+.compact .panel.tale { margin-bottom: 0; }
+.compact .tale-face { width: 5.6rem; height: 5.6rem; }
+.compact .tale-say { min-height: 5.6rem; }

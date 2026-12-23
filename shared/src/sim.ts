@@ -22,6 +22,7 @@ import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LE
 import { CALL_BY_ID, CALL_HOLD, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
+import { TALE_BY_ID, newTale, stageScene, taleMoney } from './tale';
 import { NEPTUNE_WARN, PLANET, PLUTO_REP, URANUS_SAVE, VENUS_COOL, outpost } from './planets';
 import { COLONY, COLONY_MAX, COLONY_NEEDS, MARS, MARS_MBPS, MARS_PAY, colonyContract, colonyId, colonyNeeds, colonyPay, colonyUp, marsPrice, marsSun, newMars, placeOk } from './mars';
 import { PILOT_STAY, PORT, SHIP, CARD_CHANCE, CARD_MIN, shipDelay, atSea, bestPort, newShip, portFee, sailTime, seaLink, shipPay, wishOf } from './ship';
@@ -117,6 +118,7 @@ export function newGame(o: NewGameOpts): SimState {
     ship: newShip(),
     space: newSpace(),
     mars: newMars(),
+    tale: o.mode === 'career' ? newTale() : null,
     watch: null,
     call: null,
     ring: newRing(),
@@ -145,6 +147,8 @@ export function newGame(o: NewGameOpts): SimState {
     s.offers[id] = { id, cust: 'Alpen Shop', req: { svc: 'web', cores: 4, ram: 8, tol: 1 }, sla: 0.99, pay: 24, days: 3, traffic: 15, exp: 1e9, tier: 1 };
   } else {
     for (let i = 0; i < 2; i++) { const id = 'o' + s.nid++; s.offers[id] = makeOffer(s, id, { svc: 'web', tier: 1 }); }
+    // The first customer of the story really is one.
+    if (s.tale) Object.values(s.offers)[0].cust = 'Kurier Flitz';
   }
   if (o.mode === 'endless' && (o.scenario || o.sandbox)) applyStart(s, o.scenario, o.sandbox);
   else if (o.mode === 'endless' && o.today) applyToday(s, o.today);
@@ -176,6 +180,8 @@ export const LOSS_RUN = 60;
 export const SLA_HEAL = 240;
 /** What a parts cabinet hands out. */
 const TAKE_KINDS = ['disk', 'psu', 'fan', 'gpu', 'switch'];
+/** Toni pays a little more than others. */
+export const TONI_PAY = 1.15;
 /** Sentences per number of stars, and how many reviews the state keeps. */
 export const REVIEW_LINES = 12, REVIEWS_KEPT = 20;
 export const availability = (c: Contract) => 1 - c.D / C.SLA_WINDOW;
@@ -771,6 +777,28 @@ export class Sim {
         if (atSea(s)) return 'ship_sea';
         if (cmd.port === sh.port) return 'bad_choice';
         this.setSail(cmd.port);
+        return;
+      }
+      case 'tale': {
+        const tl = s.tale, sc = TALE_BY_ID[cmd.id];
+        // In co-op both read it; the first one through it decides for the room.
+        if (!tl || !sc || !tl.wait.includes(sc.id)) return;
+        tl.wait = tl.wait.filter((x) => x !== sc.id);
+        tl.done.push(sc.id);
+        const o = cmd.opt === 0 || cmd.opt === 1 ? sc.choice?.[cmd.opt] : undefined;
+        if (o) {
+          const money = taleMoney(s, o.fx);
+          tl.f['o_' + sc.id] = cmd.opt! + 1;
+          if (o.fx.flag) tl.f[o.fx.flag] = 1;
+          if (o.fx.rep) s.rep = Math.max(0, Math.min(100, s.rep + o.fx.rep));
+          if (money) s.money += money;
+          if (o.fx.mod) s.mods.push({ k: o.fx.mod[0], v: o.fx.mod[1], until: s.time + o.fx.mod[2], from: s.time });
+        }
+        if (sc.offer) {
+          const id = this.nid('o'), of = makeOffer(s, id);
+          s.offers[id] = { ...of, cust: sc.offer, pay: Math.round(of.pay * TONI_PAY), exp: s.time + C.DAY };
+        }
+        this.emit({ e: 'save' });
         return;
       }
       case 'space': {
@@ -1418,6 +1446,8 @@ export class Sim {
         // The base lands with its first radiators already unfolded.
         if (def.moon || def.mars) room.cool = Math.max(room.cool, 1);
         if (def.id === 'hall') this.ach('the-hall');
+        if (def.moon) this.tell('moon');
+        if (def.mars) this.tell('mars');
         // The second data center comes with a first fiber line to the headquarters.
         // Every remote site comes with a first fiber line to the headquarters.
         if ((REMOTE as string[]).includes(def.id)) s.infra.fiber = Math.max(1, s.infra.fiber);
@@ -2266,6 +2296,7 @@ export class Sim {
         s.stats.lostAt = s.time; s.stats.lostRun = run;
         s.rep = Math.max(0, s.rep - ((4 + c.tier) * repLoss(s)) / run);
         s.stats.lost++;
+        this.tell('lost');
         s.award.lost++;
         this.review(c, true);
         this.endContract(c);
@@ -3410,6 +3441,12 @@ export class Sim {
     this.emit({ e: 'save' });
   }
 
+  /** Puts a scene of the story on the list, once in a career. */
+  private tell(id: string) {
+    const tl = this.s.tale;
+    if (tl && TALE_BY_ID[id] && !tl.done.includes(id) && !tl.wait.includes(id)) tl.wait.push(id);
+  }
+
   // ---------------------------------------------------------------- expeditions and Mars
 
   /** Once a game minute: launches that waited for their window, something on the way, and arrivals. */
@@ -4070,6 +4107,7 @@ export class Sim {
         if (s.stage === C.SPOT_STAGE) this.toast('t.spotOpen', 'info');
         if (s.stage === C.DAILY_STAGE) this.toast('t.dailyOpen', 'info');
         this.emit({ e: 'stage', n: s.stage });
+        if (s.tale) this.tell(stageScene(s.stage, s.tale.f));
         this.sfx('good');
         this.emit({ e: 'save' });
       }
@@ -4089,6 +4127,7 @@ export class Sim {
     if (s.rep >= 50) this.ach('rep-50');
     if (s.rep >= 90) this.ach('rep-90');
     if (ownMoney(s) >= 1e6) this.ach('millionaire');
+    if (s.money < 0) this.tell('broke');
     const serving = Object.values(s.contracts).filter((c) => c.up);
     if (serving.length >= 10) this.ach('ten-contracts');
     if (serving.length >= 5 && s.time - s.stats.cleanAt >= 7 * C.DAY) this.ach('clean-week');

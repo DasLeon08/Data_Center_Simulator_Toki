@@ -40,6 +40,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'chipfab', icon: '🏭' }, { id: 'batterypark', icon: '🔋' }, { id: 'sla25', icon: '🏰' }, { id: 'nvme20', icon: '⚙️' },
   { id: 'skiopening', icon: '⛷️' }, { id: 'chessolymp', icon: '♟️' }, { id: 'stories60', icon: '📰' }, { id: 'researchprize', icon: '🔬' }, { id: 'games50', icon: '👾' }, { id: 'backup40', icon: '🧯' },
   { id: 'space1', icon: '🛸' }, { id: 'space3', icon: '🌠' }, { id: 'space-bot', icon: '👽' }, { id: 'space-all', icon: '🌌' }, { id: 'space-stars', icon: '🪐' }, { id: 'mars', icon: '🔴' }, { id: 'mars-town', icon: '🏘️' }, { id: 'mars-city', icon: '🥔' },
+  { id: 'tale-warm', icon: '🔑' }, { id: 'tale-good', icon: '🤗' }, { id: 'tale-cold', icon: '🥶' },
 ];
 const KEY = 'dcs.badges';
 

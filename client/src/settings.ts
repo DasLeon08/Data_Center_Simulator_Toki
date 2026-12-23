@@ -17,6 +17,8 @@ export interface Settings {
   lastSlot: number;
   /** Decision cards in the HUD; when off they run out unanswered, which costs nothing. */
   decisions: boolean;
+  /** The story of the career. */
+  tale: boolean;
   /** The cat, the janitor, visitors and daylight through the windows. */
   life: boolean;
   /** Only important messages pop up; the others go to the log. */
@@ -36,7 +38,7 @@ const KEY = 'dcs.settings';
 function defaults(): Settings {
   const nav = (navigator.language || 'en').toLowerCase();
   return { lang: nav.startsWith('de') ? 'de' : 'en', zoom: 'normal', sound: true, volume: 0.7, music: true, musicVol: 0.5, look: { jacket: -1, head: 'helmet', wear: 'vest' }, name: '', fps: false, tutorialSeen: false, lastSlot: -1, decisions: true, life: true, quiet: false, pin: '',
-    cvd: false, bigText: false, calm: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches };
+    tale: true, cvd: false, bigText: false, calm: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches };
 }
 
 export const settings: Settings = load();
