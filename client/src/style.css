@@ -641,3 +641,6 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .cw-tag { align-self: flex-start; margin-right: auto; }
 .cw-bar { margin: 0.1rem 0 0.6rem; }
 .panel.crew .kv { margin-bottom: 0.5rem; }
+/* Several pieces of good news in one message, a line each. */
+.toast .line { display: block; margin-top: 0.15rem; }
+.toast .more { color: var(--dim); }

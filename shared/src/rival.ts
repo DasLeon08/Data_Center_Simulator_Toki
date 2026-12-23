@@ -19,7 +19,9 @@ export function rivalOpen(s: SimState): boolean {
 }
 export const rivalOn = (s: SimState) => !!s.rival?.on && rivalOpen(s);
 
-export const newRival = (name: string, time: number): Rival => ({ on: true, name, servers: 3, cust: 2, rep: 15, rate: 0, next: time + RIVAL_GAP, ahead: false, flip: -1e9, gen: 0 });
+/** Game minutes after which the race against a new rival is judged for the first time (not in the minute it appears). */
+export const RIVAL_WAIT = 360;
+export const newRival = (name: string, time: number): Rival => ({ on: true, born: time, name, servers: 3, cust: 2, rep: 15, rate: 0, next: time + RIVAL_GAP, ahead: false, flip: -1e9, gen: 0 });
 
 /** A takeover: possible when the player earns this many times the rival's income; it costs this many hours of the
  *  rival's income, and afterwards its customers bring this share of it every hour. */

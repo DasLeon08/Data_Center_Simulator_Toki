@@ -3772,7 +3772,7 @@ export const en: Record<string, string> = {
   'hld.mega': 'Late in the game there are big ventures, from a fiber ring to a wind farm, a radio tower and a solar park up to a supercomputer center. Each is built in three expensive stages, and every finished stage brings part of the bonus at once: more uplink, green power, fixed income or faster research. They are in the tablet under «Company → Megaprojects» (what is being built comes first); on the map you see them grow.',
   'hld.stories': 'Some customers come back: their contracts are chapters of a story (★). Each chapter pays a little more, and there is a bonus at the end. If a chapter goes wrong, it comes back later. In the tablet under «Contracts → Calendar», «Show all» also lists the stories still to come.',
   'hld.events': 'Events like Black Friday appear in the calendar a day ahead (tablet, «Contracts → Calendar»): one service gets much more traffic and pays more. Slowdowns then do not count as downtime – only real outages do. The top of the calendar also lists deadlines: tenders, megaproject stages and the current research.',
-  'hld.log': 'What needs action or brings money pops up briefly as a message. Plain information and routine only go to the log (tablet, «Overview → Messages»; the «Warnings» filter shows what matters). The same message several times in a row is merged into one. For even fewer: «Only important messages» in the settings.',
+  'hld.log': 'What needs action or brings money pops up briefly as a message. Plain information and routine only go to the log (tablet, «Overview → Messages»; the «Warnings» filter shows what matters). Several pieces of good news at once share one message. Scenes, decisions and notes keep a distance from each other, and whoever leaves decisions unanswered gets fewer of them. For even fewer: «Only important messages» in the settings.',
   'hld.robots': 'Maintenance robots swap broken disks, power supplies, fans and graphics cards on their own – as long as spare parts are in store. Every site has its own dock. You buy them in the tablet under «Expansion → Robots».',
   'map.forSale': 'For sale – in the tablet under «Expansion», button «New sites».',
   'tm.title': 'Team jobs',
@@ -4973,4 +4973,5 @@ export const en: Record<string, string> = {
   'bdd.crew-tales': 'See all 16 scenes with your team.',
   'hld.office': 'In the office you hire four people: Mara (technology), Luca (sales), Nina (purchasing) and Dr Jonas (research). All of them help automatically and cost a daily wage. They learn with every working day, and at level 3 you choose a specialisation. Walk to a desk and talk to them: one chat and one bonus a day lift the mood, and so do team outings and pizza. The coffee machine makes you faster for a while.',
   'cw.next': 'Until level {n}: another {d} of work',
+  'ui.moreNews': 'and {n} more in the log',
 };

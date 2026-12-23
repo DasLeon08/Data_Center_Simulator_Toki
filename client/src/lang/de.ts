@@ -3782,7 +3782,7 @@ export const de: Record<string, string> = {
   'hld.mega': 'Im späten Spiel gibt es grosse Vorhaben, vom Glasfaserring über Windpark, Funkturm und Solarpark bis zum Supercomputer-Zentrum. Jedes wird in drei teuren Etappen gebaut, jede fertige Etappe bringt sofort einen Teil des Bonus: mehr Uplink, Ökostrom, feste Einnahmen oder schnellere Forschung. Du findest sie im Tablet unter «Firma → Megaprojekte» (was im Bau ist, steht oben); auf der Karte siehst du sie wachsen.',
   'hld.stories': 'Manche Kunden kommen wieder: ihre Aufträge sind Kapitel einer Geschichte (★). Jedes Kapitel zahlt etwas mehr, am Ende gibt es eine Prämie. Geht ein Kapitel schief, kommt es später nochmals. Im Tablet unter «Aufträge → Kalender» zeigt «Alle zeigen» auch die Geschichten, die noch kommen.',
   'hld.events': 'Ereignisse wie Black Friday stehen einen Tag vorher im Kalender (Tablet, «Aufträge → Kalender»): ein Dienst bekommt viel mehr Verkehr und zahlt mehr. Engpässe zählen dann nicht als Ausfall – nur echte Ausfälle. Oben im Kalender stehen ausserdem die Fristen: Ausschreibungen, Megaprojekt-Etappen und die laufende Forschung.',
-  'hld.log': 'Was eine Handlung verlangt oder Geld bringt, springt kurz als Meldung auf. Reine Infos und Routine landen nur im Protokoll (Tablet, «Übersicht → Meldungen»; der Filter «Warnungen» zeigt das Wichtige). Gleiche Meldungen kurz nacheinander werden zusammengefasst. Wer noch weniger will: «Nur wichtige Meldungen» in den Einstellungen.',
+  'hld.log': 'Was eine Handlung verlangt oder Geld bringt, springt kurz als Meldung auf. Reine Infos und Routine landen nur im Protokoll (Tablet, «Übersicht → Meldungen»; der Filter «Warnungen» zeigt das Wichtige). Mehrere gute Nachrichten auf einmal teilen sich eine Meldung. Szenen, Entscheidungen und Hinweise halten Abstand voneinander, und wer Entscheidungen liegen lässt, bekommt seltener welche. Wer noch weniger will: «Nur wichtige Meldungen» in den Einstellungen.',
   'hld.robots': 'Wartungsroboter tauschen defekte Disks, Netzteile, Lüfter und Grafikkarten selbständig – wenn Ersatzteile im Lager sind. Jeder Standort hat seine eigene Ladestation. Du kaufst sie im Tablet unter «Ausbau → Roboter».',
   'map.forSale': 'Zu kaufen – im Tablet unter «Ausbau», Knopf «Neue Standorte».',
   'tm.title': 'Team-Aufträge',
@@ -4983,4 +4983,5 @@ export const de: Record<string, string> = {
   'bdd.crew-tales': 'Erlebe alle 16 Szenen mit deinem Team.',
   'hld.office': 'Im Büro stellst du vier Leute ein: Mara (Technik), Luca (Verkauf), Nina (Einkauf) und Dr. Jonas (Forschung). Alle helfen automatisch und kosten einen Tageslohn. Mit jedem Arbeitstag lernen sie dazu, auf Stufe 3 wählst du eine Spezialisierung. Geh zum Schreibtisch und rede mit ihnen: Ein Gespräch und ein Bonus pro Tag heben die Laune, Teamausflüge und Pizza auch. Die Kaffeemaschine macht dich eine Weile schneller.',
   'cw.next': 'Bis Stufe {n}: noch {d} Arbeit',
+  'ui.moreNews': 'und {n} weitere im Protokoll',
 };

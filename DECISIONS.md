@@ -16,7 +16,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
-13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht
+13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht · Ruhe-Runde
 
 ## 1. Grundlagen
 
@@ -1282,3 +1282,33 @@ Gemessen im Browser mit dem grossen Vorführ-Spielstand (231 Server), einmal nor
 - **«Neu zählen»** löscht alles, damit die nächste Person am selben Gerät von vorn beginnt.
 - **Kein Hinweis im Spiel:** Der Knopf drängt sich nicht auf. Wer Leute zum Testen einlädt, sagt ihnen, wo er ist (README, «Mit Freunden testen»).
 - Tests: `test/report.test.ts`.
+
+### Ruhe-Runde (13.4)
+
+- **Anlass:** Mit der Geschichte (13.1) und dem Team (13.3) kamen Szenen aus zwei Quellen dazu, neben Karten, Hinweisen,
+  Erfolgen und Abzeichen. Jedes für sich ist selten, zusammen war nie gemessen worden, wie dicht es wird.
+- **Gemessen im echten Spiel:** Der Test-Bot spielte sechs Partien im Browser (26 Stunden Spielzeit im Zeitraffer), jede
+  Unterbrechung wurde mit Uhrzeit notiert. Ergebnis vorher: 63 Meldungen pro Stunde auf dem Schirm, bis zu 17 Dinge
+  in einer Minute, beim Stufenaufstieg Meldung, Hinweis, Szene und Abzeichen in derselben Sekunde.
+- **Ein Taktgeber** (`client/src/pace.ts`) für alles, was Aufmerksamkeit verlangt: Szenen, Entscheidungskarten und
+  Hinweise halten mindestens 45 Sekunden Abstand, Szenen der Karriere 90 Sekunden, Szenen des Teams vier Minuten.
+  Am Rack und solange etwas beide Hände braucht (Stromausfall, Einbruch, kaputte Klimaanlage) kommt nichts Neues. Eine
+  Hitzewelle oder ein abgefangener Angriff hält dagegen nichts auf, das kann Stunden dauern. Eine fällige Szene geht
+  vor, dann die Karte, der Hinweis sammelt so lange weiter. Telefon und Sturmwarnung warten nicht, denn sie laufen ab,
+  und wer jemanden einstellt, bekommt die Vorstellung gleich danach.
+- **Gute Nachrichten teilen sich eine Meldung:** Was innerhalb von fünf Sekunden kommt, wird eine Zeile mehr statt einer
+  Meldung mehr. Warnungen bleiben immer einzeln.
+- **Nicht zweimal dasselbe:** Was eine Karte oder ein Hinweis schon sagt, steht nur noch im Protokoll (eigene
+  Entscheidung, Sturmwarnung, neue Konkurrenz, neue Tagesaufträge). Im Koop erfahren die anderen weiterhin, was
+  entschieden wurde.
+- **Gewohntes wird leiser:** Ab acht Kunden stehen Lieferungen, einzelne Tagesaufträge und fertige RAID-Verbunde nur noch im
+  Protokoll. Ein neuer Tagesrekord springt nur auf, wenn er deutlich besser ist als der letzte gezeigte.
+- **Neue Konkurrenz** wird erst sechs Spielstunden nach ihrem Auftritt gemessen. Vorher hiess es im selben Moment
+  «Neue Konkurrenz» und «überholt».
+- **Wer Karten liegen lässt, bekommt weniger:** Nach jeder unbeantworteten Karte dauert es länger bis zur nächsten, bis man
+  wieder eine beantwortet.
+- **Ergebnis** (dieselben sechs Partien noch einmal): 38 statt 63 Meldungen pro Stunde (−39 %), höchstens 7 statt 17 Dinge
+  in einer Minute, und nur noch 7 statt 45 Mal kamen zwei Fenster, Karten oder Hinweise weniger als 30 Sekunden
+  auseinander. In allen sieben Fällen war es das Telefon oder die Sturmwarnung.
+- **Gleich geblieben** ist die Zahl der Szenen, Karten und Hinweise (rund 11 pro Stunde): Sie sind Inhalt und kommen jetzt
+  verteilt. Weniger davon bekommt, wer Karten liegen lässt oder die Szenen in den Einstellungen ausschaltet.

@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.3",
-  "update_title": "Dein Büro-Team hat jetzt Charakter",
+  "version": "13.4",
+  "update_title": "Ruhiger: weniger Unterbrechungen",
   "notes": [
-    "Mara, Luca, Nina und Dr. Jonas haben Gesichter, Launen und eigene kleine Geschichten",
-    "Sie lernen mit jedem Arbeitstag dazu, und du wählst ihre Spezialisierung",
-    "Geh zum Schreibtisch und rede mit ihnen – oder zahl ihnen einen Bonus"
+    "Szenen, Karten und Hinweise halten jetzt Abstand voneinander",
+    "Erfolge, Abzeichen und Prämien teilen sich eine Meldung",
+    "Rund 40 % weniger Meldungen auf dem Schirm, alles steht weiter im Protokoll"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

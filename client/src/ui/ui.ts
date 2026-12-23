@@ -12,6 +12,7 @@ import { openMoon } from './moon';
 import { openShip } from './ship';
 import { openSpace, openSpaceEnd } from './space';
 import { openTale } from './tale';
+import { CHEER } from '../messages';
 import { openEra } from './era';
 import { openCrew } from './crew';
 import { openWatchEnd, openWatchPick } from './watch';
@@ -45,6 +46,9 @@ export interface PanelDef {
   /** No frame and no header: the title screen, where the data center shows through. */
   bare?: boolean;
 }
+
+/** Milliseconds a message with good news takes further lines. */
+const CHEER_FOR = 5000;
 
 export class UI {
   root: HTMLElement;
@@ -145,6 +149,8 @@ export class UI {
 
   /** The last message on screen, to merge a burst of the same kind into it. */
   private lastToast: { key: string; el: HTMLElement; first: string; n: number; at: number } | null = null;
+  /** The message with good news on the screen, which takes more lines for a while. */
+  private cheer: { el: HTMLElement; n: number; at: number; off: () => void } | null = null;
 
   /** A message: always into the log, and on screen unless `show` is false. Several of the same kind (`key`) within
    *  two seconds – challenges done at once, badges, a row of deliveries – become one message with a count. */
@@ -159,6 +165,15 @@ export class UI {
       last.el.lastChild!.textContent = last.first + '  (+' + (last.n - 1) + ')';
       return;
     }
+    const c = this.cheer;
+    if (CHEER.has(key) && c && now - c.at < CHEER_FOR && c.el.isConnected && !c.el.classList.contains('out')) {
+      // One more line; from the fifth on only their number (all of them are in the log).
+      c.n++; c.at = now;
+      if (c.n <= 4) c.el.append(h('span', { class: 'line' }, text));
+      else { let more = c.el.querySelector('.more'); if (!more) c.el.append((more = h('span', { class: 'line more' }))); more.textContent = t('ui.moreNews', { n: c.n - 4 }); }
+      c.off(); c.off = this.expire(c.el, 4200 + Math.min(4, c.n) * 700);
+      return;
+    }
     // Warnings and faults carry their sign, so they are not told apart by colour alone.
     const el = h('div', { class: 'toast ' + lvl }, lvl === 'warn' || lvl === 'bad' ? icon(lvl === 'bad' ? 'stop' : 'warn') : null, h('span', null, text));
     this.lastToast = key ? { key, el, first: text, n: 1, at: now } : null;
@@ -166,8 +181,13 @@ export class UI {
     // On a small screen at most three at once, so they do not cover the game.
     const max = document.documentElement.classList.contains('compact') ? 3 : 5;
     while (this.toasts.children.length > max) this.toasts.firstChild!.remove();
-    setTimeout(() => el.classList.add('out'), lvl === 'bad' || lvl === 'warn' ? 6500 : 4200);
-    setTimeout(() => el.remove(), lvl === 'bad' || lvl === 'warn' ? 7000 : 4700);
+    const off = this.expire(el, lvl === 'bad' || lvl === 'warn' ? 6500 : 4200);
+    if (CHEER.has(key)) this.cheer = { el, n: 1, at: now, off };
+  }
+  /** Takes a message off the screen after a while; the result calls that off. */
+  private expire(el: HTMLElement, ms: number): () => void {
+    const a = setTimeout(() => el.classList.add('out'), ms), b = setTimeout(() => el.remove(), ms + 500);
+    return () => { clearTimeout(a); clearTimeout(b); };
   }
 
   /** Escape, the close button and a click beside the panel: back to the menu before, or close unless the panel has to stay (title screen). */

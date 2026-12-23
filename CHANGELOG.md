@@ -8,6 +8,9 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.4:** Ruhe-Runde: Szenen, Karten und Hinweise halten Abstand und kommen nie mitten in einem grossen
+  Vorfall. Gute Nachrichten teilen sich eine Meldung, Doppeltes steht nur noch im Protokoll. Gemessen über 26
+  Stunden Spielzeit: 40 % weniger Meldungen auf dem Schirm.
 - **13.3:** Team mit Charakter: Mara, Luca, Nina und Dr. Jonas haben Porträts, Launen und Eigenarten, lernen
   mit jedem Arbeitstag dazu, spezialisieren sich auf Stufe 3 und erzählen in 16 kurzen Szenen von sich. Am
   Schreibtisch kann man mit ihnen reden, und manchmal stehen sie auf und holen Kaffee.

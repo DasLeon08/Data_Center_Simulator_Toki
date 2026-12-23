@@ -471,6 +471,8 @@ export interface Stats {
   megaDone?: number;
   /** Decision cards taken, and story chapters finished (for daily tasks and badges). */
   decided?: number;
+  /** Decision cards in a row that ran out without an answer: whoever leaves them alone gets fewer. */
+  decSkip?: number;
   chapters?: number;
   dayBreaches?: number;
   goodDays?: number;
@@ -840,7 +842,7 @@ export interface AwardTrack { breaches: number; lost: number; pue: number[]; gre
 export interface Award { t: number; k: 'season' | 'year'; medal: number; score: number }
 
 /** The rival: its size, reputation and hourly income, when the next news comes, whether the player is ahead (and since when). */
-export interface Rival { on: boolean; name: string; servers: number; cust: number; rep: number; rate: number; next: number; ahead: boolean; flip: number; /** How many rivals were bought before this one. */ gen?: number }
+export interface Rival { on: boolean; name: string; servers: number; cust: number; rep: number; rate: number; next: number; ahead: boolean; flip: number; /** When it appeared: the race is judged a few hours later. */ born?: number; /** How many rivals were bought before this one. */ gen?: number }
 
 /** A review when a contract ends: 1-5 stars and which of the sentences for that many stars (`i`). */
 export interface Review { cust: string; svc: string; stars: number; i: number; t: number }

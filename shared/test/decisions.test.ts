@@ -115,3 +115,12 @@ describe('decisions', () => {
     expect(m.state.nextDecision).toBeGreaterThan(m.state.time);
   });
 });
+
+describe('cards nobody answers (13.4)', () => {
+  it('come less and less often, and as before once one is answered', async () => {
+    const { setup } = await import('./helpers'), { DECISION_GAP, DECISION_REST } = await import('../src/index'), t = setup({ capital: 100_000 }); t.s.nextInc = 1e9;
+    const pass = () => { t.s.decision = { id: 'x', k: 'pizza', until: t.s.time + 2, cost: 10 }; t.s.nextDecision = t.s.time; t.run(4); expect(t.s.decision).toBeNull(); return t.s.nextDecision - t.s.time; };
+    const [a, b, c, d] = [pass(), pass(), pass(), pass()]; expect(a).toBeGreaterThan(DECISION_GAP * DECISION_REST - 10); expect(b).toBeGreaterThan(a + 200); expect(c).toBeGreaterThan(b + 200); expect(d).toBeCloseTo(c, -1);
+    t.s.decision = { id: 'y', k: 'pizza', until: 1e9, cost: 10 }; t.cmd({ c: 'decide', id: 'y', opt: 1 }); expect(t.s.stats.decSkip).toBe(0); expect(pass()).toBeCloseTo(a, -1);
+  });
+});

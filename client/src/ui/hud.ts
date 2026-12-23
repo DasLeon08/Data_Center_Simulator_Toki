@@ -94,6 +94,9 @@ export class Hud {
   /** The open decision card, above the notices. */
   private decEl = h('div', { class: 'news dec', 'data-id': 'decision', style: 'display:none' });
   private decSig = '';
+  /** The decision the player has got to see, and whether one of the urgent cards is on the screen. */
+  private decShown = '';
+  private urgent = false;
   /** The storm warning of the day, until somebody answers it or the night begins. */
   private stormEl = h('div', { class: 'news dec storm', 'data-id': 'storm-card', style: 'display:none' });
   private stormSig = '';
@@ -117,8 +120,10 @@ export class Hud {
     if (this.newsEl.style.display !== 'none' && now < this.newsUntil) return;
     // Everything that opened since the last note comes in one: a stage-up opens several topics at once, and one note
     // with all their names interrupts once instead of three times in a row.
+    // It keeps its distance from other things that ask for attention, and collects what opens in the meantime.
+    if (!this.newsQueue.length || !this.game.mayAsk()) { this.hideNews(); return; }
     const ids = this.newsQueue.splice(0);
-    if (!ids.length) { this.hideNews(); return; }
+    this.game.pace.touch(this.game.now);
     const id = ids[0];
     clear(this.newsEl);
     this.newsEl.append(h('b', null, '★ ' + t('news.new')), h('span', null, ids.slice(0, 4).map((x) => t('hl.' + x)).join(' · ') + (ids.length > 4 ? ' ' + t('news.more', { n: ids.length - 4 }) : '')),
@@ -181,7 +186,13 @@ export class Hud {
   private decision(s: SimState) {
     const ses = this.game.session!, d = s.decision;
     // One card at a time: the storm warning comes first.
-    const storm = [this.storm(s), this.team(s), this.ring(s)].some(Boolean), show = !!d && settings.decisions && !this.rackSig && !storm;
+    // (Those cannot wait: they come at once, and everything else keeps its distance from them. A new decision waits
+    // for a quiet moment; once it is there, it stays until it is answered.)
+    const storm = [this.storm(s), this.team(s), this.ring(s)].some(Boolean), now = this.game.now;
+    if (storm !== this.urgent) { this.urgent = storm; this.game.pace.touch(now); }
+    if (this.decShown && this.decShown !== d?.id) { this.decShown = ''; this.game.pace.touch(now); }
+    if (d && !this.decShown && settings.decisions && !this.rackSig && !storm && this.game.mayAsk()) { this.decShown = d.id; this.game.pace.touch(now); }
+    const show = !!d && d.id === this.decShown && settings.decisions && !this.rackSig && !storm;
     const sig = storm ? 'storm' : show && d ? d.id + settings.lang + Math.ceil((d.until - s.time) / 15) + (d.cost > s.money) : '';
     if (sig === this.decSig) return;
     this.decSig = sig;
@@ -198,7 +209,7 @@ export class Hud {
         btn(t('dec.b.' + d.k, p), () => ses.send({ c: 'decide', id: d.id, opt: 1 }), { cls: 'small ghost', id: 'dec-b' })));
     this.decEl.style.display = '';
   }
-  private hideNews() { this.newsEl.style.display = 'none'; this.newsUntil = 0; }
+  private hideNews() { if (this.newsEl.style.display === 'none') return; this.newsEl.style.display = 'none'; this.newsUntil = 0; this.game.pace.touch(this.game.now); }
 
   setVisible(v: boolean) {
     this.el.style.display = v ? 'block' : 'none';
@@ -308,8 +319,9 @@ export class Hud {
     if (topSig !== this.topSig) { this.topSig = topSig; this.buildTop(statIds, tabs); }
     // Layout is read before anything below writes to the page, so the browser does not have to lay it out twice.
     const fits = this.statsEl.offsetWidth + this.toolsEl.offsetWidth + this.statsEl.offsetHeight <= this.el.clientWidth;
-    this.news(s);
+    // (The decision first: it runs out, a note can wait.)
     this.decision(s);
+    this.news(s);
 
     const clock = fmtClock(s.time);
     const pl = this.game.player;

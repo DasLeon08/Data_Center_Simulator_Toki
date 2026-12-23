@@ -23,6 +23,7 @@ import { rackRect } from './pix/geo';
 import { RackView, cursorTarget, deviceAt, rackDevices, type RackCursor } from './pix/rackview';
 import { Gfx } from './pix/renderer';
 import { PlayerCtl } from './player';
+import { Pace, SELF_OPENED, handsFull } from './pace';
 import { Reporter } from './report';
 import { scores, type ScoreNews } from './scores';
 import { LocalSession, type Session } from './session';
@@ -68,9 +69,12 @@ export class Game {
   /** Something else has the screen (the time travel). */
   hold: object | null = null;
   private reported = 0;
-  /** How long nothing has been in the way of a scene of the story, and when the last one was shown. */
+  /** How long nothing has been in the way of a scene of the story. */
   private taleCalm = 0;
-  private taleAt = -1e9;
+  /** Keeps a distance between the things that ask for attention. */
+  readonly pace = new Pace();
+  /** The last record of a day's profit that popped up. */
+  private shownProfit = 0;
   /** When the player last did something (game clock): longer ago means waiting. */
   private acted = 0;
   private walls: Collider[] = [];
@@ -133,6 +137,7 @@ export class Game {
   start(session: Session, spawn = true) {
     this.stop();
     this.session = session;
+    this.pace.reset(); this.shownProfit = 0;
     this.lastRev = -1;
     this.sentPos = '';
     this.snap = true;
@@ -485,7 +490,8 @@ export class Game {
 
   /** Tells the player about a new personal record; the score itself has gone to Toki already. */
   private scoreNews(n: ScoreNews) {
-    if (n.k === 'profit') this.ui.toast('★ ' + t('score.record', { n: fmtMoney(n.n), d: n.day }), 'good');
+    // A growing company beats its record nearly every day: only a clear jump is worth a word on the screen.
+    if (n.k === 'profit') { const jump = n.n >= this.shownProfit * 1.5; if (jump) this.shownProfit = n.n; this.ui.toast('★ ' + t('score.record', { n: fmtMoney(n.n), d: n.day }), 'good', jump, 'record'); }
     else this.ui.toast('★ ' + t(n.best ? 'score.careerBest' : 'score.career', { n: n.days }), 'good');
   }
 
@@ -525,7 +531,7 @@ export class Game {
         audio.play('ping', ev.pid === ses.me ? 0.5 : 1);
         break;
       }
-      case 'stage': this.ui.toast('⬆ ' + t('hud.stageUp', { n: Math.min(ev.n, 16), name: t('stage.' + Math.min(ev.n, 17)) }), 'good'); break;
+      case 'stage': this.ui.toast('⬆ ' + t('hud.stageUp', { n: Math.min(ev.n, 16), name: t('stage.' + Math.min(ev.n, 17)) }), 'good', true, 'stage'); break;
       case 'award':
         showAward(this.ui, ev);
         if (ev.k === 'year') earn(this.ui, 'dc-year', this.session?.state); else if (ev.medal === 3) earn(this.ui, 'gold', this.session?.state);
@@ -622,16 +628,28 @@ export class Game {
     for (const f of this.onSimEvent) f(ev);
   }
 
+  /** Nothing serious is going on, and the player is not in the middle of work at a rack or in the tutorial. */
+  private quietNow(): boolean {
+    const s = this.session?.state;
+    return !!s && !this.rack && !this.tutorial?.active && !handsFull(s);
+  }
+  /** May something new ask for attention now? (A card or a note; what is on the screen already stays.) */
+  mayAsk(): boolean {
+    // A scene of the career that is due goes first: it belongs to the moment a new level is reached.
+    const scene = settings.tale && !!this.session?.state.tale?.wait.length && this.pace.freeForScene(this.now, false);
+    return this.quietNow() && !scene && this.pace.free(this.now) && !(this.ui.open && SELF_OPENED.has(this.ui.open));
+  }
+
   /** A scene of the story waits: it comes when the player has a quiet moment, and never two in a row at once. */
   private story(ses: Session) {
     const s = ses.state, id = s.tale?.wait[0] ?? s.crew.tale.wait[0];
     if (!id) { this.taleCalm = 0; return; }
     // Switched off: the scene counts as skipped, but in a room it stays for the others.
     if (!settings.tale) { if (!ses.code) ses.send({ c: 'tale', id }); return; }
-    const busy = this.ui.blocking || !!this.rack || !!this.tutorial?.active || Object.values(s.incidents).some((i) => i.ph === 1 && BIG_INCIDENTS.has(i.k)) || this.now - this.taleAt < (s.tale?.wait[0] ? TALE_GAP : CREW_GAP);
+    const busy = this.ui.blocking || !this.quietNow() || !this.pace.freeForScene(this.now, !s.tale?.wait[0], !s.tale?.wait[0] && id.endsWith('1'));
     this.taleCalm = busy ? 0 : this.taleCalm + 0.25;
     if (this.taleCalm < 1.5) return;
-    this.taleCalm = 0; this.taleAt = this.now;
+    this.taleCalm = 0; this.pace.sceneAt(this.now);
     this.ui.openTale(id);
   }
 
@@ -698,6 +716,7 @@ export class Game {
         this.slowTimer = 0.25;
         this.report.tick(Math.min(1, this.now - this.reported), this.ui.place ?? (this.rack ? 'rack' : this.now - this.acted < 10 ? 'walk' : 'wait'), s, ses.meta.gid);
         this.reported = this.now;
+        if (this.ui.open && SELF_OPENED.has(this.ui.open)) this.pace.touch(this.now);
         this.story(ses);
         this.ui.hud.update();
         this.gfx.box = this.ui.hud.goalBox();
@@ -766,8 +785,6 @@ export class Game {
 }
 
 /** Panels that stop the time in a solo game. */
-/** Seconds between two scenes of the story. */
-const TALE_GAP = 40, CREW_GAP = 150;
 const PAUSING = new Set(['tale', 'crew', 'pause', 'settings', 'net', 'tutoffer', 'tutdone', 'access', 'badges', 'look', 'retro', 'share', 'report']);
 
 export const REACH = C.REACH;

@@ -9,7 +9,12 @@ const NEWS_WARN = new Set(['t.greenOff', 't.restockMoney', 't.cancelled', 't.ten
 /** Messages that tell nothing new or ask for nothing. The decision card shows itself, a card that runs out unanswered
  *  costs nothing, a part swapped in time needs no applause, a storm the shield will catch is no news, and so on. */
 export const LOG_ONLY = new Set(['t.decNew', 't.decGone', 'i.avoided', 't.revAvg', 't.mailRenewed', 't.rival.expand', 't.rival.ad', 't.restocked', 't.arrived', 't.stormPassed', 't.coolServiced', 't.jobNew', 't.qOffer', 't.rival.priceNo',
-  'i.flareWarn2', 'i.meteorWarn2']);
+  'i.flareWarn2', 'i.meteorWarn2',
+  // The storm has a card of its own; what is new comes with a note (or is announced twice otherwise); maintenance done in time.
+  't.stormWarn', 't.rival.hello', 't.dailyOpen', 't.chalOpen', 't.spotOpen', 'i.coolAvoided']);
+/** Good news. Several within a few seconds share one message, a line each: a new level often brings a badge, a prize and
+ *  a title at the same moment. */
+export const CHEER = new Set(['ach', 'badge', 'stage', 'record', 't.dailyDone', 't.dailyAll', 't.chalDone', 't.newTitle', 't.storyDone', 't.rival.passed', 't.greenOn', 't.crewUp', 't.completed', 't.researchDone']);
 /** What pops up on a service call. */
 const CALL_POP = new Set(['t.swapped', 't.rebuilt', 't.restored', 't.wiped', 't.pduOver', 't.pduTrip', 't.coolRepair', 't.coolFixed']);
 /** From this many customers on the everyday things look after themselves. */
@@ -26,7 +31,11 @@ export function routine(key: string, s?: SimState): boolean {
   if (s.watch && (HW_WARN.has(key) || ['i.outageOver', 'i.outageOverHurt', 'i.upsSmall', 'i.upsNone', 't.upsEmpty'].includes(key))) return true;
   const big = () => Object.values(s.contracts).filter((c) => c.up).length >= BIG;
   switch (key) {
-    case 't.completed': case 't.autoAssigned': case 't.robotSwapped': return big();
+    case 't.completed': case 't.autoAssigned': case 't.robotSwapped': case 't.dailyDone': case 't.rebuilt': case 't.greenOn': return big();
+    // One waits for the first parcel; with others still on the ramp there is nothing new to do.
+    case 't.delivered': return big() || Object.values(s.items).filter((i) => i.kind === 'crate' && i.loc.t === 'ramp').length > 1;
+    // Whoever has just chosen knows it; in a room the others want to know.
+    case 't.decYes': case 't.decNo': return Object.keys(s.players).length < 2;
     case 'i.ransomWarn': return s.security.sub;
     case 'i.ddosWarn': return s.infra.ddosSub;
     case 't.moonSleep': case 't.moonNight': return s.moon.step >= 4;

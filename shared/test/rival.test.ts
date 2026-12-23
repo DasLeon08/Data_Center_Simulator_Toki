@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { C, RIVAL_GAP, RIVAL_SPREAD, SAVE_VERSION, TAKEOVER_MIN, canTakeover, growRival, migrate, newRival, takeoverPrice, toSave } from '../src/index';
+import { C, RIVAL_GAP, RIVAL_SPREAD, RIVAL_WAIT, SAVE_VERSION, TAKEOVER_MIN, canTakeover, growRival, migrate, newRival, takeoverPrice, toSave } from '../src/index';
 import { setup } from './helpers';
 
 describe('the rival', () => {
@@ -36,7 +36,9 @@ describe('the rival', () => {
     const id = t.server();
     t.contract(id, { pay: 400, days: 30 });
     const rep = t.s.rep;
-    t.run(130, 1);
+    // Not in the hour it appears: first it is introduced, then the race is judged.
+    t.run(130, 1); expect(r.ahead).toBe(false); expect(t.toasts()).not.toContain('t.rival.passed');
+    t.run(RIVAL_WAIT, 1);
     expect(r.ahead).toBe(true);
     expect(t.toasts()).toContain('t.rival.passed');
     expect(t.s.rep).toBeGreaterThan(rep);
