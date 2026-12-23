@@ -1,0 +1,423 @@
+// Time travel: three small games in one room each. 1970 a mainframe with punched cards and tapes, 1999 the last hours
+// before the year 2000, 2007 a photo site everybody suddenly wants to use. All three work the same way: walk to a thing,
+// carry one item at a time, use it. The rules here know nothing of the screen; the client paints them, bots play them.
+
+export type EraId = 'y1970' | 'y1999' | 'y2007';
+export interface EraDef { id: EraId; year: number; /** Seconds one round lasts. */ len: number; /** Points for one, two and three stars. */ stars: [number, number, number] }
+export const ERAS: EraDef[] = [
+  { id: 'y1970', year: 1970, len: 240, stars: [400, 1000, 1700] },
+  { id: 'y1999', year: 1999, len: 160, stars: [900, 1500, 2100] },
+  { id: 'y2007', year: 2007, len: 240, stars: [100, 400, 900] },
+];
+export const ERA_BY_ID = Object.fromEntries(ERAS.map((e) => [e.id, e])) as Record<EraId, EraDef>;
+/** The room in pixels, and how far one can walk in it. */
+export const ERA_W = 320, ERA_H = 170;
+const SPEED = 92, REACH = 17;
+
+export type EraItem = { k: 'deck' | 'tape' | 'paper' | 'print' | 'disc' | 'server'; n: number };
+/** Something in the room: where it is painted (and can be tapped), and where one stands to use it. */
+export interface Station { id: string; box: [number, number, number, number]; x: number; z: number }
+/** What would happen here now. Without `go` it only says why nothing does; `s`: seconds it takes. */
+export interface EraAct { k: string; p?: Record<string, string | number>; s?: number; go?: () => void }
+export interface EraNews { k: string; lvl: 'good' | 'info' | 'bad'; p?: Record<string, string | number>; at?: string }
+
+export abstract class EraGame {
+  t = 0;
+  score = 0;
+  over = false;
+  x = 160; z = 112;
+  /** Where the figure looks, and whether it walks. */
+  face: 'up' | 'down' | 'left' | 'right' = 'down';
+  walking = false;
+  hands: EraItem | null = null;
+  busy: { id: string; k: string; t: number; s: number } | null = null;
+  news: EraNews[] = [];
+  abstract stations: Station[];
+  bounds: [number, number, number, number] = [14, 74, ERA_W - 14, 158];
+  private dir: [number, number] = [0, 0];
+  private goal: { x: number; z: number; id: string | null } | null = null;
+  protected seed: number;
+  constructor(readonly def: EraDef, seed: number) { this.seed = (Math.floor(seed) % 2147483646) + 1; }
+
+  /** What using a thing does now (null: nothing at all). */
+  abstract does(id: string): EraAct | null;
+  /** One moment of the room itself. */
+  protected abstract tick(dt: number): void;
+  /** The next sensible thing to use: the hint for new players, and the brain of the test bots. */
+  abstract advise(): string | null;
+
+  protected rnd() { this.seed = (this.seed * 48271) % 2147483647; return this.seed / 2147483647; }
+  protected say(k: string, lvl: EraNews['lvl'], p?: EraNews['p'], at?: string) { this.news.push({ k, lvl, p, at }); }
+  station(id: string) { return this.stations.find((s) => s.id === id)!; }
+  get left() { return Math.max(0, this.def.len - this.t); }
+  stars(): number { return this.def.stars.filter((n) => this.score >= n).length; }
+
+  /** Keys or a stick: a direction, or 0, 0 to stop. Walking away drops what one was doing. */
+  steer(dx: number, dz: number) {
+    this.dir = [dx, dz];
+    if (dx || dz) { this.goal = null; this.busy = null; }
+  }
+  /** Walks to a thing and uses it on arrival. */
+  goto(id: string) { const s = this.stations.find((x) => x.id === id); if (s) { if (this.busy?.id === id) return; this.busy = null; this.goal = { x: s.x, z: s.z, id }; } }
+  walkTo(x: number, z: number) { this.busy = null; this.goal = { ...this.clamp(x, z), id: null }; }
+  get heading() { return this.goal; }
+  /** The thing within reach. */
+  near(): string | null {
+    let best: string | null = null, d = REACH;
+    for (const s of this.stations) { const e = Math.hypot(s.x - this.x, s.z - this.z); if (e < d) { d = e; best = s.id; } }
+    return best;
+  }
+  /** Uses the thing within reach. */
+  act(id = this.near()): boolean {
+    if (!id || this.busy || this.over || id !== this.near() && Math.hypot(this.station(id).x - this.x, this.station(id).z - this.z) > REACH) return false;
+    const a = this.does(id), b = this.station(id).box;
+    if (!a) return false;
+    this.look(b[0] + b[2] / 2 - this.x, b[1] + b[3] / 2 - this.z);
+    if (!a.go) { this.say('no.' + a.k, 'info', a.p, id); return false; }
+    if (a.s) this.busy = { id, k: a.k, t: 0, s: a.s }; else a.go();
+    return true;
+  }
+  private look(dx: number, dz: number) { this.face = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'right' : 'left') : dz > 0 ? 'down' : 'up'; }
+  private clamp(x: number, z: number) { const [a, b, c, d] = this.bounds; return { x: Math.max(a, Math.min(c, x)), z: Math.max(b, Math.min(d, z)) }; }
+
+  step(dt: number) {
+    if (this.over) return;
+    dt = Math.min(dt, 0.1);
+    let [dx, dz] = this.dir;
+    this.walking = false;
+    if (dx || dz) {
+      const n = Math.hypot(dx, dz), p = this.clamp(this.x + (dx / n) * SPEED * dt, this.z + (dz / n) * SPEED * dt);
+      this.walking = true; this.look(dx, dz); this.x = p.x; this.z = p.z;
+    } else if (this.goal && !this.busy) {
+      dx = this.goal.x - this.x; dz = this.goal.z - this.z;
+      const n = Math.hypot(dx, dz), w = SPEED * dt;
+      if (n <= w) { const id = this.goal.id; this.x = this.goal.x; this.z = this.goal.z; this.goal = null; if (id) this.act(id); }
+      else { this.walking = true; this.look(dx, dz); this.x += (dx / n) * w; this.z += (dz / n) * w; }
+    }
+    if (this.busy) {
+      const b = this.busy, a = this.does(b.id);
+      // What one was doing may have become pointless meanwhile.
+      if (!a?.go || a.k !== b.k) this.busy = null;
+      else if ((b.t += dt) >= b.s) { this.busy = null; a.go(); }
+    }
+    this.t += dt;
+    this.tick(dt);
+  }
+}
+
+// ------------------------------------------------------------------------------------------------------------- 1970
+
+export const TAPES = 6, DRIVES = 3, DESK = 4, MEMORY = 4, PAPER = 5, DIRTY = 3;
+export interface EraJob { id: number; cust: number; tape: number; run: number; need: number; since: number; at: 'desk' | 'hand' | 'read' | 'mem' | 'print' | 'out'; drive: number }
+/** Seconds a customer waits at the counter. */
+export const DESK_WAIT = 45;
+
+export class Mainframe extends EraGame {
+  jobs: EraJob[] = [];
+  /** Where each tape is: on the shelf, in the hands, or on a drive. */
+  tapes: ('shelf' | 'hand' | number)[] = Array(TAPES).fill('shelf');
+  dirt: number[] = Array(DRIVES).fill(0);
+  reader: { job: number; left: number; jam: boolean } | null = null;
+  paper = PAPER;
+  printing: { job: number; left: number } | null = null;
+  done = 0;
+  lost = 0;
+  private next = 1;
+  private no = 0;
+  bounds: [number, number, number, number] = [48, 76, 306, 138];
+  stations: Station[] = [
+    { id: 'desk', box: [2, 78, 38, 62], x: 50, z: 110 },
+    { id: 'reader', box: [44, 34, 32, 32], x: 60, z: 78 },
+    ...Array.from({ length: DRIVES }, (_, i) => ({ id: 'd' + i, box: [82 + i * 28, 10, 26, 56] as Station['box'], x: 95 + i * 28, z: 78 })),
+    { id: 'printer', box: [242, 32, 34, 34], x: 259, z: 78 },
+    { id: 'paper', box: [282, 42, 26, 24], x: 295, z: 78 },
+    ...Array.from({ length: TAPES }, (_, i) => ({ id: 't' + i, box: [82 + i * 28, 142, 26, 26] as Station['box'], x: 95 + i * 28, z: 136 })),
+  ];
+  job(at: EraJob['at']) { return this.jobs.filter((j) => j.at === at); }
+  /** The tape on a drive (−1: none), and the job that is reading it. */
+  on(d: number) { return this.tapes.indexOf(d); }
+  running(d: number) { return this.jobs.find((j) => j.at === 'mem' && j.drive === d); }
+
+  does(id: string): EraAct | null {
+    const hand = this.hands, n = Number(id.slice(1));
+    if (id === 'desk') {
+      if (hand?.k === 'print') return { k: 'give', go: () => this.deliver(hand.n) };
+      if (hand?.k === 'deck') return { k: 'back', go: () => { this.jobs.find((j) => j.id === hand.n)!.at = 'desk'; this.hands = null; } };
+      const j = this.job('desk')[0];
+      if (hand) return { k: 'hands' };
+      return j ? { k: 'deck', go: () => { j.at = 'hand'; this.hands = { k: 'deck', n: j.id }; } } : { k: 'nobody' };
+    }
+    if (id === 'reader') {
+      if (this.reader?.jam) return { k: 'unjam', s: 2.2, go: () => { this.reader!.jam = false; this.say('unjam', 'good', undefined, id); } };
+      if (hand?.k === 'deck') return this.reader ? { k: 'reading' } : this.job('mem').length >= MEMORY ? { k: 'full' } : { k: 'read', go: () => { this.jobs.find((j) => j.id === hand.n)!.at = 'read'; this.reader = { job: hand.n, left: 2.5, jam: false }; this.hands = null; } };
+      return { k: this.reader ? 'reading' : 'needDeck' };
+    }
+    if (id === 'printer') {
+      if (hand?.k === 'paper') return { k: 'refill', s: 0.8, go: () => { this.paper = PAPER; this.hands = null; } };
+      const out = this.job('out')[0];
+      if (out && !hand) return { k: 'tear', go: () => { out.at = 'hand'; this.hands = { k: 'print', n: out.id }; } };
+      return { k: out ? 'hands' : this.paper <= 0 ? 'noPaper' : this.printing ? 'printing' : 'nothing' };
+    }
+    if (id === 'paper') return hand?.k === 'paper' ? { k: 'putPaper', go: () => { this.hands = null; } } : hand ? { k: 'hands' } : { k: 'paper', go: () => { this.hands = { k: 'paper', n: 0 }; } };
+    if (id[0] === 't') {
+      if (hand?.k === 'tape') return hand.n === n ? { k: 'putTape', p: { b: n }, go: () => { this.tapes[n] = 'shelf'; this.hands = null; } } : { k: 'otherPlace', p: { b: hand.n } };
+      if (this.tapes[n] !== 'shelf') return { k: 'away', p: { b: n } };
+      return hand ? { k: 'hands' } : { k: 'tape', p: { b: n }, go: () => { this.tapes[n] = 'hand'; this.hands = { k: 'tape', n }; } };
+    }
+    const tape = this.on(n), run = this.running(n);
+    if (this.dirt[n] >= DIRTY && !hand) return { k: 'clean', s: 2.2, go: () => { this.dirt[n] = 0; } };
+    if (run && this.dirt[n] < DIRTY) return { k: 'runs' };
+    if (hand?.k === 'tape') return { k: tape >= 0 ? 'swap' : 'mount', p: { b: hand.n }, s: 0.6, go: () => { this.tapes[hand.n] = n; this.hands = tape >= 0 ? { k: 'tape', n: tape } : null; if (tape >= 0) this.tapes[tape] = 'hand'; if (run) run.drive = -1; } };
+    if (hand) return { k: 'hands' };
+    return tape >= 0 ? { k: 'unmount', p: { b: tape }, go: () => { this.tapes[tape] = 'hand'; this.hands = { k: 'tape', n: tape }; } } : { k: 'needTape' };
+  }
+
+  private deliver(id: number) {
+    const j = this.jobs.find((x) => x.id === id)!, pts = 100 + Math.max(0, Math.min(60, Math.round((85 - (this.t - j.since)) / 10) * 10));
+    this.jobs = this.jobs.filter((x) => x !== j); this.hands = null; this.done++; this.score += pts;
+    this.say('done', 'good', { n: pts, c: j.cust }, 'desk');
+  }
+
+  protected tick(dt: number) {
+    // Customers: slowly at first, then closer together; nobody new in the last seconds, that would be unfair.
+    if (this.t >= this.next && this.left > 30) {
+      this.next = this.t + (17 - 7 * (this.t / this.def.len)) * (0.85 + this.rnd() * 0.3) - (this.no === 0 ? 6 : 0);
+      if (this.job('desk').length < DESK) {
+        const used = new Set(this.jobs.map((j) => j.tape)), free = Array.from({ length: TAPES }, (_, i) => i).filter((i) => !used.has(i));
+        const tape = free.length && this.rnd() < 0.8 ? free[Math.floor(this.rnd() * free.length)] : Math.floor(this.rnd() * TAPES);
+        this.jobs.push({ id: ++this.no, cust: (this.no - 1) % 8, tape, run: 0, need: 9 + Math.floor(this.rnd() * 7), since: this.t, at: 'desk', drive: -1 });
+        this.say('customer', 'info', { c: (this.no - 1) % 8, b: tape }, 'desk');
+      }
+    }
+    for (const j of this.job('desk')) if (this.t - j.since > DESK_WAIT) { this.jobs = this.jobs.filter((x) => x !== j); this.lost++; this.score = Math.max(0, this.score - 30); this.say('left', 'bad', { c: j.cust }, 'desk'); }
+    const r = this.reader;
+    if (r && !r.jam && (r.left -= dt) <= 0) {
+      this.jobs.find((j) => j.id === r.job)!.at = 'mem'; this.reader = null;
+    } else if (r && !r.jam && r.job > 2 && r.left < 1.2 && r.left + dt >= 1.2 && this.rnd() < 0.22) { r.jam = true; this.say('jam', 'bad', undefined, 'reader'); }
+    // Every tape on a clean drive serves the oldest job that needs it; together they share the machine.
+    for (let d = 0; d < DRIVES; d++) {
+      const tape = this.on(d);
+      if (tape < 0 || this.dirt[d] >= DIRTY) { const x = this.running(d); if (x && tape !== x.tape) x.drive = -1; continue; }
+      if (!this.running(d)) { const j = this.job('mem').find((x) => x.tape === tape && x.drive < 0); if (j) j.drive = d; }
+    }
+    const run = this.job('mem').filter((j) => j.drive >= 0 && this.dirt[j.drive] < DIRTY), rate = [0, 1, 0.8, 0.68][run.length] ?? 0.6;
+    for (const j of run) if ((j.run += dt * rate) >= j.need) { this.dirt[j.drive]++; if (this.dirt[j.drive] >= DIRTY) this.say('dirt', 'bad', undefined, 'd' + j.drive); j.drive = -1; j.at = 'print'; }
+    if (!this.printing && this.paper > 0) { const j = this.job('print')[0]; if (j) this.printing = { job: j.id, left: 3.5 }; }
+    const p = this.printing;
+    if (p && (p.left -= dt) <= 0) { this.jobs.find((j) => j.id === p.job)!.at = 'out'; this.printing = null; if (--this.paper <= 0) this.say('paper', 'bad', undefined, 'printer'); }
+    if (this.t >= this.def.len) this.over = true;
+  }
+
+  advise(): string | null {
+    const h = this.hands, mem = this.job('mem'), idle = (d: number) => !this.running(d) && this.dirt[d] < DIRTY;
+    const wanted = (t: number) => mem.some((j) => j.tape === t && j.drive < 0) || this.jobs.some((j) => j.at === 'read' && j.tape === t), drives = Array.from({ length: DRIVES }, (_, i) => i);
+    const free = () => { const e = drives.find((d) => idle(d) && this.on(d) < 0) ?? drives.find((d) => idle(d) && !wanted(this.on(d))); return e === undefined ? null : 'd' + e; };
+    if (h?.k === 'print') return 'desk';
+    if (h?.k === 'paper') return 'printer';
+    if (h?.k === 'deck') return 'reader';
+    if (h?.k === 'tape') return wanted(h.n) ? free() ?? 'd1' : 't' + h.n;
+    if (this.reader?.jam) return 'reader';
+    if (this.paper <= 0) return 'paper';
+    if (this.job('out').length) return 'printer';
+    const dirty = drives.find((d) => this.dirt[d] >= DIRTY); if (dirty !== undefined) return 'd' + dirty;
+    const need = mem.find((j) => j.drive < 0 && this.tapes[j.tape] === 'shelf') ?? this.jobs.find((j) => j.at === 'read' && this.tapes[j.tape] === 'shelf');
+    if (need && free()) return 't' + need.tape;
+    if (this.job('desk').length && !this.reader && mem.length < MEMORY) return 'desk';
+    return null;
+  }
+}
+
+// ------------------------------------------------------------------------------------------------------------- 1999
+
+export const DISCS = 3;
+/** Customers of 1999: hospital, bank, railway, power plant, lift, bakery, telephone exchange, video shop, weather, coffee machine; and how much depends on them. */
+export const WEIGHTS = [3, 3, 3, 3, 2, 2, 2, 1, 1, 1];
+export interface EraBox { cust: number; w: number; /** Faults still in it, by the disc that mends them. */ bugs: number[]; /** Unknown, a fault is known, or tested and good. */ st: 'new' | 'bug' | 'ok'; /** After midnight: what became of it. */ end: 0 | 1 | -1 }
+
+export class Millennium extends EraGame {
+  boxes: EraBox[] = [];
+  dark = false;
+  /** The telephone rings until then (0: it does not). */
+  ring = 0;
+  calls = 0;
+  /** After midnight the machines switch over one by one. */
+  mid = -1;
+  mate = { x: 250, z: 100, to: -1, t: 0, walking: false, face: 'down' as EraGame['face'] };
+  private fuseAt: number;
+  private rings: number[];
+  private midT = 0;
+  bounds: [number, number, number, number] = [44, 76, 276, 156];
+  stations: Station[] = [
+    ...WEIGHTS.map((_, i) => ({ id: 'm' + i, box: [32 + i * 26, 20, 24, 46] as Station['box'], x: Math.max(46, Math.min(274, 44 + i * 26)), z: 78 })),
+    ...Array.from({ length: DISCS }, (_, i) => ({ id: 'f' + i, box: [4, 82 + i * 27, 32, 24] as Station['box'], x: 46, z: 97 + i * 25 })),
+    { id: 'phone', box: [286, 78, 30, 26], x: 274, z: 98 },
+    { id: 'fuse', box: [290, 112, 26, 34], x: 274, z: 130 },
+    { id: 'glass', box: [140, 148, 44, 20], x: 162, z: 142 },
+  ];
+  constructor(def: EraDef, seed: number) {
+    super(def, seed);
+    const mix = <T,>(l: T[]) => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+    const n = mix([0, 1, 1, 1, 1, 2, 2, 2, 2, 3]);
+    this.boxes = mix(WEIGHTS.map((w, cust) => ({ cust, w }))).map((b, i) => ({ ...b, bugs: mix([0, 1, 2]).slice(0, n[i]), st: 'new', end: 0 }));
+    this.fuseAt = 52 + this.rnd() * 25;
+    this.rings = [24 + this.rnd() * 12, 88 + this.rnd() * 12, 124 + this.rnd() * 8];
+  }
+  get allOk() { return this.boxes.every((b) => b.st === 'ok'); }
+
+  does(id: string): EraAct | null {
+    const n = Number(id.slice(1)), hand = this.hands;
+    if (this.mid >= 0) return null;
+    if (id === 'fuse') return this.dark ? { k: 'fuse', s: 2, go: () => { this.dark = false; this.say('light', 'good', undefined, id); } } : { k: 'fuseOk' };
+    if (id === 'phone') return this.ring ? { k: 'answer', s: 2.2, go: () => { this.ring = 0; this.calls++; this.score += 50; const b = this.boxes.filter((x) => x.st === 'new').sort((a, c) => c.w - a.w)[0]; if (b) this.reveal(b); this.say(b ? 'call' : 'callThanks', 'good', b ? { c: b.cust } : undefined, 'phone'); } } : { k: 'quiet' };
+    if (id === 'glass') return this.allOk ? { k: 'cheers', s: 1, go: () => { const n = Math.round(this.left) * 3; this.score += n; this.say('early', 'good', { n }, id); this.t = this.def.len; } } : { k: 'notYet', p: { n: this.boxes.filter((b) => b.st !== 'ok').length } };
+    if (id[0] === 'f') return hand?.n === n ? { k: 'putDisc', p: { d: n }, go: () => { this.hands = null; } } : { k: hand ? 'swapDisc' : 'disc', p: { d: n }, go: () => { this.hands = { k: 'disc', n }; } };
+    const b = this.boxes[n];
+    if (this.dark) return { k: 'dark' };
+    if (b.st === 'ok') return { k: 'safe', p: { c: b.cust } };
+    if (b.st === 'new') return { k: 'test', p: { c: b.cust }, s: 2.4, go: () => this.reveal(b, id) };
+    if (hand?.n !== b.bugs[0]) return { k: 'needDisc', p: { d: b.bugs[0] } };
+    return { k: 'patch', p: { d: b.bugs[0], c: b.cust }, s: 4, go: () => { b.bugs.shift(); b.st = 'new'; this.say('patched', 'good', { c: b.cust }, id); } };
+  }
+  private reveal(b: EraBox, at?: string) { b.st = b.bugs.length ? 'bug' : 'ok'; if (at) this.say(b.st === 'ok' ? 'safe' : 'found', b.st === 'ok' ? 'good' : 'info', { c: b.cust, d: b.bugs[0] ?? 0 }, at); }
+
+  protected tick(dt: number) {
+    if (this.mid >= 0) {
+      // One machine after the other finds out what year it is.
+      this.midT += dt;
+      if (this.midT < 1.15) return;
+      this.midT = 0;
+      const b = this.boxes[this.mid];
+      if (b) { b.end = b.bugs.length ? -1 : 1; if (b.end > 0) this.score += b.w * 100; this.say(b.end > 0 ? 'midOk' : 'mid' + b.cust, b.end > 0 ? 'good' : 'bad', { c: b.cust, n: b.w * 100 }, 'm' + this.mid); }
+      if (++this.mid > this.boxes.length + 1) this.over = true;
+      return;
+    }
+    if (this.fuseAt && this.t >= this.fuseAt) { this.fuseAt = 0; this.dark = true; this.say('dark', 'bad', undefined, 'fuse'); }
+    if (this.rings.length && this.t >= this.rings[0]) { this.rings.shift(); this.ring = this.t + 18; this.say('ring', 'info', undefined, 'phone'); }
+    if (this.ring && this.t > this.ring) { this.ring = 0; this.say('missed', 'bad', undefined, 'phone'); this.score = Math.max(0, this.score - 50); }
+    this.help(dt);
+    if (this.t >= this.def.len) { this.mid = 0; this.midT = -1.5; this.busy = null; this.dark = false; this.ring = 0; this.say('midnight', 'info'); }
+  }
+  /** Valeria tests, unhurried, whatever nobody is standing at. */
+  private help(dt: number) {
+    const m = this.mate, b = this.boxes[m.to];
+    m.walking = false;
+    if (this.dark) return;
+    if (!b || b.st !== 'new' || this.busy?.id === 'm' + m.to) { m.t = 0; const me = this.near(); m.to = this.boxes.map((x, i) => i).filter((i) => this.boxes[i].st === 'new' && me !== 'm' + i && this.heading?.id !== 'm' + i).sort((p, q) => this.boxes[p].w - this.boxes[q].w || Math.abs(this.station('m' + p).x - m.x) - Math.abs(this.station('m' + q).x - m.x))[0] ?? -1; return; }
+    const s = this.station('m' + m.to), dx = s.x - m.x, dz = s.z + 2 - m.z, d = Math.hypot(dx, dz), w = 40 * dt;
+    if (d > w) { m.x += (dx / d) * w; m.z += (dz / d) * w; m.walking = true; m.face = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 'right' : 'left') : dz > 0 ? 'down' : 'up'; m.t = 0; }
+    else { m.face = 'up'; if ((m.t += dt) > 7) { m.t = 0; this.reveal(b); } }
+  }
+
+  advise(): string | null {
+    if (this.mid >= 0) return null;
+    if (this.dark) return 'fuse';
+    if (this.ring) return 'phone';
+    const h = this.hands, far = (i: number) => Math.abs(this.station('m' + i).x - this.x), list = this.boxes.map((b, i) => ({ b, i }));
+    const mine = list.filter(({ b }) => b.st === 'bug' && b.bugs[0] === h?.n).sort((p, q) => q.b.w - p.b.w || far(p.i) - far(q.i))[0];
+    if (mine) return 'm' + mine.i;
+    const fresh = list.filter(({ b, i }) => b.st === 'new' && i !== this.mate.to).sort((p, q) => q.b.w - p.b.w || far(p.i) - far(q.i))[0], bugs = list.filter(({ b }) => b.st === 'bug');
+    if (bugs.length >= 2 || (bugs.length && !fresh)) { const by = [0, 1, 2].map((d) => bugs.filter(({ b }) => b.bugs[0] === d).reduce((a, { b }) => a + b.w, 0)); return 'f' + by.indexOf(Math.max(...by)); }
+    if (fresh) return 'm' + fresh.i;
+    return this.allOk ? 'glass' : null;
+  }
+}
+
+// ------------------------------------------------------------------------------------------------------------- 2007
+
+/** What the racks do: pages, pictures, the list of users. */
+export const TIERS = ['web', 'pic', 'db'] as const;
+export const SLOTS = 6, SERVER_PRICE = 3000, VIRT = [{ at: 80, cost: 12_000 }, { at: 160, cost: 30_000 }], VIRT_MORE = 1.4;
+export interface Tier { n: number; down: number; /** What is asked of it and what it can do, in servers. */ need: number; cap: number }
+export type Rush = { k: number; from: number; until: number };
+/** Cheques of the investor: when, how much. */
+const CHEQUES: [number, number][] = [[55, 8_000], [120, 20_000], [185, 40_000]];
+
+export class PhotoSite extends EraGame {
+  users = 1000;
+  peak = 1000;
+  money = 9000;
+  /** How happy the visitors are, 0 to 1. */
+  mood = 1;
+  virt = 0;
+  ads = 0;
+  tiers: Tier[] = TIERS.map(() => ({ n: 1, down: 0, need: 0, cap: 1 }));
+  /** The crowd that is coming or is here. */
+  rush: Rush | null = null;
+  /** The investor waits with a cheque until then. */
+  guest: { until: number; sum: number } | null = null;
+  private nextRush = 38;
+  private cheques = [...CHEQUES];
+  private lastKind = -1;
+  private told = 0;
+  bounds: [number, number, number, number] = [48, 76, 272, 156];
+  stations: Station[] = [
+    ...TIERS.map((_, i) => ({ id: 'r' + i, box: [46 + i * 66, 8, 58, 58] as Station['box'], x: 75 + i * 66, z: 78 })),
+    { id: 'pallet', box: [4, 92, 38, 46], x: 50, z: 116 },
+    { id: 'virt', box: [246, 26, 36, 40], x: 264, z: 78 },
+    { id: 'door', box: [284, 88, 32, 56], x: 270, z: 118 },
+  ];
+  constructor(def: EraDef, seed: number) { super(def, seed); this.load(0); }
+
+  does(id: string): EraAct | null {
+    const hand = this.hands, n = Number(id.slice(1));
+    if (id === 'pallet') return hand ? { k: 'giveBack', p: { n: SERVER_PRICE }, go: () => { this.hands = null; this.money += SERVER_PRICE; } } : this.money >= SERVER_PRICE ? { k: 'buy', p: { n: SERVER_PRICE }, go: () => { this.money -= SERVER_PRICE; this.hands = { k: 'server', n: 0 }; } } : { k: 'poor', p: { n: SERVER_PRICE } };
+    if (id === 'door') return this.guest ? { k: 'cheque', p: { n: this.guest.sum }, s: 1.2, go: () => { this.money += this.guest!.sum; this.ads++; this.say('cheque', 'good', { n: this.guest!.sum }, id); this.guest = null; } } : { k: 'noGuest' };
+    if (id === 'virt') {
+      const v = VIRT[this.virt];
+      if (!v) return { k: 'virtMax' };
+      if (this.t < v.at) return { k: 'virtLater', p: { m: Math.floor(v.at / 20) } };
+      return this.money >= v.cost ? { k: 'virt' + this.virt, p: { n: v.cost }, s: 2.5, go: () => { this.money -= v.cost; this.virt++; this.say('virt', 'good', undefined, id); } } : { k: 'poor', p: { n: v.cost } };
+    }
+    const r = this.tiers[n];
+    if (hand) return r.n < SLOTS ? { k: 'install', p: { r: n }, s: 0.9, go: () => { r.n++; this.hands = null; } } : { k: 'rackFull' };
+    if (r.down) return { k: 'restart', s: 1.6, go: () => { r.down--; } };
+    return r.n > 1 ? { k: 'pull', p: { r: n }, s: 0.5, go: () => { r.n--; this.hands = { k: 'server', n: 0 }; } } : { k: 'lastOne' };
+  }
+
+  /** The month, 0 to 11. */
+  get month() { return Math.min(11, Math.floor(this.t / 20)); }
+  private load(dt: number) {
+    const k = this.users / 1000, on = (i: number) => (this.rush && this.rush.k === i && this.t >= this.rush.from ? 1.75 : 1);
+    const need = [0.75 * k ** 0.37 * on(0), 0.5 * (this.peak / 1000) ** 0.27 + this.t * 0.012 * on(1) + (on(1) > 1 ? 0.6 : 0), 0.55 * k ** 0.35 * on(2)];
+    this.tiers.forEach((r, i) => { r.need = need[i]; r.cap = (r.n - r.down) * VIRT_MORE ** this.virt; });
+    return dt;
+  }
+  protected tick(dt: number) {
+    this.load(dt);
+    const short = Math.max(...this.tiers.map((r) => (r.need > r.cap ? 1 - r.cap / r.need : 0)));
+    this.mood += (Math.max(0, 1 - 2.4 * short) - this.mood) * Math.min(1, dt * 0.45);
+    if (short > 0.05 && this.t - this.told > 15) { this.told = this.t; const w = this.tiers.map((r) => r.need / Math.max(0.01, r.cap)); this.say('slow', 'bad', { r: w.indexOf(Math.max(...w)) }, 'r' + w.indexOf(Math.max(...w))); }
+    const grow = this.mood > 0.6 ? 0.033 * ((this.mood - 0.6) / 0.4) * (1 - 0.06 * this.ads) : -0.05 * (0.6 - this.mood);
+    this.users = Math.max(200, this.users * Math.exp(grow * dt)); this.peak = Math.max(this.peak, this.users);
+    this.money += 62 * (this.users / 1000) ** 0.36 * this.mood * (1 + 0.1 * this.ads) * dt;
+    // Servers fall over now and then, overworked ones much more often.
+    for (const [i, r] of this.tiers.entries()) if (r.n - r.down > 0 && this.t > 25 && this.rnd() < dt * ((r.n - r.down) * 0.0016 + (r.need > r.cap ? 0.03 : 0))) { r.down++; this.say('crash', 'bad', { r: i }, 'r' + i); }
+    if (this.t >= this.nextRush && this.left > 35) {
+      let k = Math.floor(this.rnd() * 3); if (k === this.lastKind) k = (k + 1) % 3;
+      this.lastKind = k; this.rush = { k, from: this.t + 11, until: this.t + 28 }; this.nextRush = this.t + 40 + this.rnd() * 8;
+      this.say('rush' + k, 'info', undefined, 'r' + k);
+    }
+    if (this.rush && this.t > this.rush.until) this.rush = null;
+    if (this.cheques.length && this.t >= this.cheques[0][0]) { const [, sum] = this.cheques.shift()!; this.guest = { until: this.t + 22, sum }; this.say('guest', 'info', { n: sum }, 'door'); }
+    if (this.guest && this.t > this.guest.until) { this.guest = null; this.say('guestGone', 'info', undefined, 'door'); }
+    this.score = Math.round(this.users / 1000);
+    if (this.t >= this.def.len) this.over = true;
+  }
+
+  advise(): string | null {
+    const load = this.tiers.map((r, i) => (r.need * (this.rush?.k === i && this.t < this.rush.from ? 1.75 : 1)) / Math.max(0.01, r.cap)), order = [0, 1, 2].sort((a, b) => load[b] - load[a]);
+    if (this.hands) { const r = order.find((i) => this.tiers[i].n < SLOTS); return r === undefined ? 'pallet' : 'r' + r; }
+    const down = order.find((i) => this.tiers[i].down); if (down !== undefined) return 'r' + down;
+    if (this.guest) return 'door';
+    const v = VIRT[this.virt]; if (v && this.t >= v.at && this.money >= v.cost) return 'virt';
+    const top = order[0], room = this.tiers[top].n < SLOTS;
+    if (load[top] > 0.8 && room && this.money >= SERVER_PRICE && !(v && this.t >= v.at - 10 && load[top] < 1 && this.money < v.cost + SERVER_PRICE)) return 'pallet';
+    const low = order[2]; if (load[top] > 1.05 && room && this.tiers[low].n > 1 && (load[low] * this.tiers[low].n) / (this.tiers[low].n - 1) < 0.9) return 'r' + low;
+    return null;
+  }
+}
+
+export function newEra(id: EraId, seed: number): EraGame {
+  const def = ERA_BY_ID[id];
+  return id === 'y1970' ? new Mainframe(def, seed) : id === 'y1999' ? new Millennium(def, seed) : new PhotoSite(def, seed);
+}

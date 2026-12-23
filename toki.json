@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.1",
-  "update_title": "Die Karriere hat jetzt eine Geschichte",
+  "version": "13.2",
+  "update_title": "Zeitreise: Rechenzentren von 1970, 1999 und 2007",
   "notes": [
-    "Fünf Figuren mit Porträts begleiten dich von der Abstellkammer bis zur Spitze",
-    "Fünf Entscheidungen, die später zurückkommen, und drei verschiedene Enden",
-    "Jede Szene ist kurz und überspringbar, die Geschichte lässt sich auch ausschalten"
+    "1970: Lochkarten einlesen, Bänder wechseln, Ausdrucke abgeben",
+    "1999: Finde die Fehler, bevor die Computer glauben, es sei 1900",
+    "2007: Eine Fotoseite wird über Nacht berühmt, und du schiebst die Server hin und her"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

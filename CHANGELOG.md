@@ -8,6 +8,9 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.2:** Zeitreise: drei kurze Kapitel unter «Schnelle Runden» – 1970 am Grossrechner mit Lochkarten und
+  Bändern, 1999 in der Nacht vor dem Jahr 2000, 2007 mit einer Fotoseite im Ansturm. Bis zu drei Sterne je
+  Kapitel, vier Abzeichen, neues Toki-Bild.
 - **13.1:** Geschichte in der Karriere: Ruth, Toni, Kim, Valeria und Herr Kolb begleiten die 16 Stufen mit
   kurzen Szenen, fünf Entscheidungen und drei Enden. Überspringbar, abschaltbar, im Tablet nachzulesen; Kim
   und Valeria laufen danach im Hauptsitz herum.

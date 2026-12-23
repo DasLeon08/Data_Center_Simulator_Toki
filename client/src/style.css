@@ -605,3 +605,26 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .compact .panel.tale { margin-bottom: 0; }
 .compact .tale-face { width: 5.6rem; height: 5.6rem; }
 .compact .tale-say { min-height: 5.6rem; }
+/* The time travel: a line on top, the room in the middle, a line below; boxes lie over the room. */
+.era { position: fixed; inset: 0; z-index: 60; background: #0b0f14; display: flex; flex-direction: column; pointer-events: auto !important; padding: calc(0.3rem + var(--safe-t)) calc(0.5rem + var(--safe-r)) calc(0.3rem + var(--safe-b)) calc(0.5rem + var(--safe-l)); gap: 0.3rem; user-select: none; }
+.era-top { display: flex; align-items: center; gap: 0.9rem; min-height: 1.9rem; }
+.era-top > b { color: var(--acc); }
+.era-stats { display: flex; gap: 0.9rem; white-space: nowrap; }
+.era-stats span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.era-time { flex: 1; height: 0.5rem; background: #1f2937; min-width: 2rem; }
+.era-time i { display: block; height: 100%; background: var(--acc); }
+.era-time i.low { background: #ef4444; }
+.era-stage { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+.era-cv { pointer-events: auto; image-rendering: pixelated; touch-action: none; cursor: pointer; }
+.era-line { min-height: 1.5rem; text-align: center; color: #cbd5e1; }
+.era-line.can { color: #fde047; }
+.era-line.good { color: #86efac; }
+.era-line.bad { color: #fca5a5; }
+.era-box { display: none; }
+.era-box.on { display: block; position: absolute; left: 50%; bottom: 0.4rem; transform: translateX(-50%); width: min(50rem, 98%); max-height: 98%; overflow-y: auto; background: var(--panel); padding: 0.7rem 0.9rem; box-shadow: var(--bevel), var(--out), 0 0 0 100vmax rgba(6, 8, 10, 0.35); touch-action: pan-y; }
+.era-box .tale-row { margin-top: 0.3rem; }
+.era-box ul { margin: 0.3rem 0; }
+.era-big { font-size: 1.6em; }
+.era-thumb { width: 9.4rem; height: 5rem; flex: none; image-rendering: pixelated; box-shadow: var(--out); }
+.compact .era-box .tale-face { width: 4.6rem; height: 4.6rem; }
+.compact .era-box .tale-say { min-height: 4.6rem; }

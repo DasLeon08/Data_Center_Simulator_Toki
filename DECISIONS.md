@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -526,6 +526,30 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Nur Karriere:** Endlos, Szenarien und Sandkasten bleiben ohne Geschichte, dort zählt das freie Bauen.
 - **Alte Spielstände:** Eine laufende Karriere bekommt zuerst eine kurze Vorstellung der Figuren und steigt dann bei
   der nächsten Stufe ein. Verpasste Entscheidungen gelten als nicht getroffen.
+
+### Zeitreise (13.2)
+
+- **Was:** Drei kurze Kapitel unter «Schnelle Runden»: 1970 ein Grossrechner mit Lochkarten und Magnetbändern, 1999 die
+  letzten Stunden vor dem Jahr 2000, 2007 eine Fotoseite, die über Nacht berühmt wird. Jedes dauert drei bis vier
+  Minuten und gibt bis zu drei Sterne.
+- **Eigener, kleiner Spielkern** (`shared/src/era.ts`) statt der grossen Simulation: Die Regeln von damals (Bänder,
+  Disketten) haben mit Racks und Aufträgen nichts gemeinsam. So bleibt das Hauptspiel unverändert, es braucht keinen
+  Spielstand und kein neues Koop-Protokoll.
+- **Dieselbe Steuerung in allen dreien:** hinlaufen, ein Ding tragen, benutzen. Antippen oder Anklicken genügt, die Figur
+  läuft selbst hin. Am PC gehen auch Pfeiltasten oder WASD und E.
+- **Ein Raum, ein Bildschirm:** kein Scrollen, alles ist mindestens 20 Bildpunkte gross und auch mit dem Finger zu treffen.
+  Bänder und Disketten haben neben der Farbe ein Zeichen.
+- **Hilfe:** Ein Pfeil zeigt in der ersten Minute der ersten Runde den nächsten Schritt, später nur noch, wenn man
+  sechs Sekunden stillsteht. Derselbe Rat steuert in den Tests die Bots.
+- **Balance mit Bots gemessen** (21 Runden je Tempo): Nichtstun gibt keinen Stern, langsames Spiel einen bis zwei,
+  normales zwei, schnelles drei. Kein Mensch hat die Grenzen bisher überprüft.
+- **Figuren aus der Karriere:** Ruths Mutter Hedi, Ruth und Valeria im Jahr 1999, Valeria und Kolb 2007. Wer die
+  Geschichte kennt, erfährt hier, wie es dazu kam; nötig ist das nicht.
+- **«Wirklich wahr»:** Am Schluss steht eine kurze Tatsache aus der Zeit.
+- **Keine neue Bestenliste:** Die drei Wertungen lassen sich nicht vergleichen. Die besten Ergebnisse bleiben auf dem
+  Gerät (und wandern mit Tokis Speicher mit), dazu kommen vier Abzeichen.
+- **Nur allein:** Die Kapitel sind für eine Person gebaut.
+- **Toki-Bild 3** zeigt neu den Raum von 1970 statt der Mondbasis, weil er sich am stärksten von den anderen abhebt.
 
 ## 4. Hardware
 

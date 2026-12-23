@@ -65,6 +65,8 @@ export class Game {
   onSimEvent: ((ev: SimEvent) => void)[] = [];
   /** Counts for the test report, on this device only. */
   report = new Reporter();
+  /** Something else has the screen (the time travel). */
+  hold: object | null = null;
   private reported = 0;
   /** How long nothing has been in the way of a scene of the story, and when the last one was shown. */
   private taleCalm = 0;
@@ -633,6 +635,8 @@ export class Game {
 
   private frame(ts: number) {
     requestAnimationFrame((x) => this.frame(x));
+    // The time travel fills the screen with a game of its own: nothing is painted behind it.
+    if (this.hold) { this.last = ts; return; }
     const dt = Math.min(0.1, (ts - this.last) / 1000);
     if (this.session) this.report.frame(dt);
     this.last = ts;
