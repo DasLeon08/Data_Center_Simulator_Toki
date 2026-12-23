@@ -628,3 +628,16 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .era-thumb { width: 9.4rem; height: 5rem; flex: none; image-rendering: pixelated; box-shadow: var(--out); }
 .compact .era-box .tale-face { width: 4.6rem; height: 4.6rem; }
 .compact .era-box .tale-say { min-height: 4.6rem; }
+/* The people in the office: a small portrait on the cards of the tablet, a big one in their own window. */
+.panel.crew { width: min(46rem, 100%); }
+.cw-row { display: flex; gap: 0.7rem; }
+.cw-face { width: 5rem; height: 5rem; flex: none; image-rendering: pixelated; box-shadow: var(--out); }
+.cw-face.off, .tale-face.off { filter: grayscale(1) brightness(0.7); }
+.cw-mood { display: grid; grid-template-columns: auto 1fr auto; gap: 0.6rem; align-items: center; }
+.cw-mood .bar.good > i { background-color: var(--good); }
+.cw-info { gap: 0.4rem; }
+.cw-say { margin: 0; line-height: 1.35; min-height: 2.7em; }
+.cw-perks { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.5rem; }
+.cw-tag { align-self: flex-start; margin-right: auto; }
+.cw-bar { margin: 0.1rem 0 0.6rem; }
+.panel.crew .kv { margin-bottom: 0.5rem; }

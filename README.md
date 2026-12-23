@@ -20,8 +20,8 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Standorte | 21 Standorte an echten Orten der Welt (14 Arten, sieben davon ein zweites Mal), je mit eigenem Klima und Glasfaser, KI-Campus, Unterwasser-Rechenzentrum, Weltkarte mit Schnellreise; ein Schiff, das zwischen elf Häfen fährt; die Mondbasis mit eigenen Regeln (kein Stromnetz, Radiatoren, Rakete); zuletzt der Mars mit einer Kolonie, die von den eigenen Servern lebt und mit ihnen wächst |
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
-| Spätspiel | Büro mit Team, 30 Megaprojekte, Mondbasis, Expeditionen zu neun Zielen im Sonnensystem (Startfenster, Fracht packen, Aussenposten mit dauerhaftem Nutzen), Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 109 Entscheidungskarten (acht davon nur auf See, fünf nur im All) |
-| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 186 Abzeichen, sechs Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Spätspiel | Büro mit vier Leuten, die lernen, Launen haben und sich spezialisieren, 30 Megaprojekte, Mondbasis, Expeditionen zu neun Zielen im Sonnensystem (Startfenster, Fracht packen, Aussenposten mit dauerhaftem Nutzen), Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 109 Entscheidungskarten (acht davon nur auf See, fünf nur im All) |
+| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 190 Abzeichen, sechs Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Koop | 1 bis 4 Spieler in einem Raum mit Code, vier Rollen, Team-Aufträge, die nur zusammen gehen |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 

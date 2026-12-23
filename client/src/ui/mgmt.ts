@@ -1,7 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import {
   ringOpen, upsShare, MARS, MARS_PAY, marsOpen, SHIP, shipPay, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
-  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
+  AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, resFast, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
 import { qpuStatus, rackLabel } from '../actions';
 import { awardCard, reviewCard, rivalCard } from './award';
@@ -17,6 +17,7 @@ import { logoMark } from '../pix/draw';
 import { helpTab } from './help';
 import { openRetro } from './retro';
 import { icon } from './icons';
+import { crewTab } from './crew';
 import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
@@ -177,7 +178,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       else if (tab === 'stats') stats(body, s);
       else if (tab === 'ai') aiTab(body, s, send);
       else if (tab === 'quantum') quantumTab(body, s, send);
-      else if (tab === 'staff') staffTab(body, s, send);
+      else if (tab === 'staff') crewTab(ui, body, s);
       else if (tab === 'money') money(body, s, send);
       else if (tab === 'career') career(body, s);
       else if (tab === 'chal') challenges(body, s);
@@ -373,7 +374,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     for (const m of s.space.fly) dl.push(s.time < m.at ? { text: t('ev.dl.launch', { p: t('sp.n.' + m.to) }), at: m.at } : { text: t('ev.dl.space', { p: t('sp.n.' + m.to) }), at: m.eta });
     if (s.research.cur) {
       // The research runs faster with the researcher, decision cards and megaprojects.
-      const speed = (s.staff?.res ? C.RES_FAST : 1) * modMul(s, 'res') * megaRes(s);
+      const speed = resFast(s) * modMul(s, 'res') * megaRes(s);
       dl.push({ text: t('ev.dl.research', { r: t('res.' + s.research.cur.id) }), at: s.time + s.research.cur.left / Math.max(0.1, speed) });
     }
     const night = s.storm.cur;
@@ -1086,24 +1087,6 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         kinds.map((k) => have.includes(k) ? h('span', { class: 'tag good' }, '✓ ' + t('deco.' + k))
           : btn(t('deco.' + k) + ' · ' + fmtMoney(C.DECO_PRICE[k]), () => send({ c: 'deco', room: r.id, k }), { cls: 'small', disabled: C.DECO_PRICE[k] > s.money, id: 'deco-' + r.id + '-' + k }))));
     }
-  }
-
-  /** The team in the office: who works there, what they do, what they cost. */
-  function staffTab(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
-    const wages = STAFF.reduce((a, r) => a + (s.staff[r.id] ? r.wage : 0), 0);
-    body.appendChild(h('p', { class: 'small dim' }, t('staff.help', { n: fmtMoney(wages) })));
-    const cards = h('div', { class: 'cards' });
-    for (const r of STAFF) {
-      const on = s.staff[r.id];
-      cards.appendChild(h('div', { class: 'card' + (on ? ' sel' : ''), 'data-id': 'staff-' + r.id },
-        h('div', { class: 'row spread' }, h('h4', null, t('staff.' + r.id)), h('span', { class: 'small ' + (on ? 'good' : 'dim') }, on ? t('staff.name.' + r.id) : t('staff.free'))),
-        h('span', { class: 'small' }, t('staffd.' + r.id)),
-        h('div', { class: 'kv' }, h('span', null, t('staff.wage')), h('span', null, t('staff.perDay', { n: fmtMoney(r.wage) }))),
-        h('div', { class: 'row right' }, on ? btn(t('staff.fire'), () => send({ c: 'hire', role: r.id, on: false }), { cls: 'small ghost', id: 'fire-' + r.id })
-          : btn(t('staff.hire'), () => send({ c: 'hire', role: r.id, on: true }), { cls: 'small primary', id: 'hire-' + r.id }))));
-    }
-    body.appendChild(cards);
-    body.appendChild(h('p', { class: 'small dim' }, t('staff.coffee', { m: Math.round((C.COFFEE_SPEED - 1) * 100), t: Math.round(C.COFFEE_TIME / 60) })));
   }
 
   /** Quantum computers: buy, watch them cool down, take on the institutes' jobs. */

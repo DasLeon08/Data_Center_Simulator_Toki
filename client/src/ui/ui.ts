@@ -6,13 +6,14 @@ import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { openBench } from './bench';
-import { PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PlanetId, type PuzzleDef, type SimEvent, type EraId } from '@dcs/shared';
+import { PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PlanetId, type PuzzleDef, type SimEvent, type EraId, type StaffRole } from '@dcs/shared';
 import { openShelf } from './shelf';
 import { openMoon } from './moon';
 import { openShip } from './ship';
 import { openSpace, openSpaceEnd } from './space';
 import { openTale } from './tale';
 import { openEra } from './era';
+import { openCrew } from './crew';
 import { openWatchEnd, openWatchPick } from './watch';
 import { openCall, openCallEnd } from './calls';
 import { openStorm, openStormEnd } from './storm';
@@ -184,6 +185,7 @@ export class UI {
   openTravel() { if (this.game.session?.state.call) this.openCall(); else openTravel(this); }
   openMoon(back?: () => void) { openMoon(this, back); }
   openShip(back?: () => void) { openShip(this, back); }
+  openCrew(role: StaffRole, back?: () => void) { openCrew(this, role, back); }
   openEra(id: EraId, back: () => void) { openEra(this, id, back); }
   openTale(id: string, again?: () => void) { openTale(this, id, again); }
   openSpace(back?: () => void, at?: PlanetId) { openSpace(this, back, at); }

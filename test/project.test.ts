@@ -125,7 +125,7 @@ describe('translations', () => {
     for (const c of CHALLENGES) need.push('ch.' + c.id, 'chd.' + c.id);
     for (const st of STORIES) { st.chapters.forEach((_, i) => need.push('story.' + st.id + '.' + i)); need.push('story.' + st.id + '.done'); }
     for (const id of SITE_IDS) { need.push('site.' + id, 'map.short.' + id); if (id !== 'hq') need.push('site.to.' + id); if (id !== 'hq' && id !== 'dc2') need.push('mg.climate.' + siteKind(id)); }
-    for (const r of STAFF) need.push('staff.' + r.id, 'staffd.' + r.id, 'staff.name.' + r.id);
+    for (const r of STAFF) need.push('staff.' + r.id, 'cw.fx.' + r.id, 'cw.like.' + r.id, 'staff.name.' + r.id);
     TITLES.forEach((_, i) => need.push('title.' + i));
     for (const v of AI_VERSIONS) if (v.v >= 2) need.push('ai.perk' + v.v);
     for (const k of ['sign', 'plants', 'logo', 'lights']) need.push('deco.' + k);

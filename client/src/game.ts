@@ -447,7 +447,9 @@ export class Game {
     const q: Record<string, string | number> = { ...p };
     if (typeof q.room === 'string') q.room = t('room.' + q.room);
     if (key === 't.researchDone' && typeof q.r === 'string') q.r = t('res.' + q.r);
-    else if (typeof q.r === 'string' && !key.startsWith('t.robot') && key !== 't.hired') q.r = rackLabel(q.r);
+    else if (typeof q.r === 'string' && !key.startsWith('t.robot') && key !== 't.hired' && key !== 't.crewUp') q.r = rackLabel(q.r);
+    if (key === 't.crewUp') q.r = t('staff.name.' + q.r);
+    if (key === 't.crewIdea') q.n = fmtMoney(Number(q.n));
     if (typeof q.p === 'string' && key.startsWith('t.robot')) q.p = t('rk.' + q.p);
     if (typeof q.n === 'number' && /^t\.(breach|lost|completed|cancelled|tenderDone|rushEnd|jobDone|jobLate|stolen|chalDone|marketSold|dailyDone|dailyAll|qDone|qLate|storyDone|decInvestWin|decHeatPaid|decInvestLoss|decBetWin|decBetLoss|rival\.bought)$/.test(key)) q.n = fmtMoney(q.n);
     if (typeof q.k === 'string' && key.startsWith('t.rush')) q.k = t('rush.' + q.k);
@@ -622,11 +624,11 @@ export class Game {
 
   /** A scene of the story waits: it comes when the player has a quiet moment, and never two in a row at once. */
   private story(ses: Session) {
-    const s = ses.state, id = s.tale?.wait[0];
+    const s = ses.state, id = s.tale?.wait[0] ?? s.crew.tale.wait[0];
     if (!id) { this.taleCalm = 0; return; }
     // Switched off: the scene counts as skipped, but in a room it stays for the others.
     if (!settings.tale) { if (!ses.code) ses.send({ c: 'tale', id }); return; }
-    const busy = this.ui.blocking || !!this.rack || !!this.tutorial?.active || Object.values(s.incidents).some((i) => i.ph === 1 && BIG_INCIDENTS.has(i.k)) || this.now - this.taleAt < TALE_GAP;
+    const busy = this.ui.blocking || !!this.rack || !!this.tutorial?.active || Object.values(s.incidents).some((i) => i.ph === 1 && BIG_INCIDENTS.has(i.k)) || this.now - this.taleAt < (s.tale?.wait[0] ? TALE_GAP : CREW_GAP);
     this.taleCalm = busy ? 0 : this.taleCalm + 0.25;
     if (this.taleCalm < 1.5) return;
     this.taleCalm = 0; this.taleAt = this.now;
@@ -765,7 +767,7 @@ export class Game {
 
 /** Panels that stop the time in a solo game. */
 /** Seconds between two scenes of the story. */
-const TALE_GAP = 40;
-const PAUSING = new Set(['tale', 'pause', 'settings', 'net', 'tutoffer', 'tutdone', 'access', 'badges', 'look', 'retro', 'share', 'report']);
+const TALE_GAP = 40, CREW_GAP = 150;
+const PAUSING = new Set(['tale', 'crew', 'pause', 'settings', 'net', 'tutoffer', 'tutdone', 'access', 'badges', 'look', 'retro', 'share', 'report']);
 
 export const REACH = C.REACH;

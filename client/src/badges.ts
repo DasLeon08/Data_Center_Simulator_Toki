@@ -1,6 +1,6 @@
 // Badges: achievements of the game itself, kept on this device across all games (Toki allows 30 achievements of
 // its own, and the game has them all). They are earned in normal games and scenarios, not in the sandbox or tutorial.
-import { COLONY_MAX, PLANETS, outposts, spaceStars, PORTS, SHIP, atSea, shipServers, wishOf, C, MEGAS, MOON, MOON_STEPS, ownMoney, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, UPLINK_LEVELS, partOf, rackDef, siteKind, siteOf, specs, unitsOf, type SimState, type SiteId } from '@dcs/shared';
+import { CREW_MAX, CREW_SCENES, COLONY_MAX, PLANETS, outposts, spaceStars, PORTS, SHIP, atSea, shipServers, wishOf, C, MEGAS, MOON, MOON_STEPS, ownMoney, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, UPLINK_LEVELS, partOf, rackDef, siteKind, siteOf, specs, unitsOf, type SimState, type SiteId } from '@dcs/shared';
 import { audio } from './audio';
 import { btn, h } from './dom';
 import { t } from './i18n';
@@ -41,6 +41,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'skiopening', icon: '⛷️' }, { id: 'chessolymp', icon: '♟️' }, { id: 'stories60', icon: '📰' }, { id: 'researchprize', icon: '🔬' }, { id: 'games50', icon: '👾' }, { id: 'backup40', icon: '🧯' },
   { id: 'space1', icon: '🛸' }, { id: 'space3', icon: '🌠' }, { id: 'space-bot', icon: '👽' }, { id: 'space-all', icon: '🌌' }, { id: 'space-stars', icon: '🪐' }, { id: 'mars', icon: '🔴' }, { id: 'mars-town', icon: '🏘️' }, { id: 'mars-city', icon: '🥔' },
   { id: 'tale-warm', icon: '🔑' }, { id: 'tale-good', icon: '🤗' }, { id: 'tale-cold', icon: '🥶' },
+  { id: 'crew-top', icon: '👷' }, { id: 'crew-all', icon: '🪑' }, { id: 'crew-happy', icon: '🎂' }, { id: 'crew-tales', icon: '🧵' },
   { id: 'era-y1970', icon: '📼' }, { id: 'era-y1999', icon: '🕰' }, { id: 'era-y2007', icon: '📻' }, { id: 'era-all', icon: '⏳' },
 ];
 const KEY = 'dcs.badges';
@@ -182,7 +183,13 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (new Set(up.map((c) => c.req.svc)).size >= 6) earn(ui, 'mixed6', s);
   // The id stays 'qpu3' so badges already earned are kept; at most two quantum computers can be set up.
   if (Object.keys(s.qpus ?? {}).length >= C.QPU_MAX) earn(ui, 'qpu3', s);
-  if (STAFF.every((r) => s.staff?.[r.id])) earn(ui, 'team', s);
+  if (STAFF.every((r) => s.staff?.[r.id])) {
+    earn(ui, 'team', s);
+    if (STAFF.every((r) => s.crew.m[r.id].lvl >= CREW_MAX)) earn(ui, 'crew-all', s);
+    if (STAFF.every((r) => s.crew.m[r.id].mood >= 85)) earn(ui, 'crew-happy', s);
+  }
+  if (STAFF.some((r) => s.staff?.[r.id] && s.crew.m[r.id].lvl >= CREW_MAX)) earn(ui, 'crew-top', s);
+  if (s.crew.tale.done.length >= CREW_SCENES.length) earn(ui, 'crew-tales', s);
   if ((s.company?.name ?? '').trim()) earn(ui, 'brand', s);
   if ((s.stats.decided ?? 0) >= 20) earn(ui, 'decider20', s);
   if ((s.stats.chapters ?? 0) >= 50) earn(ui, 'chapter50', s);

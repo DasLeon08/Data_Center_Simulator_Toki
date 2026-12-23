@@ -23,6 +23,7 @@ import { CALL_BY_ID, CALL_HOLD, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, ca
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
 import { TALE_BY_ID, newTale, stageScene, taleMoney } from './tale';
+import { CHAT_MOOD, CREW_BY_ID, EXPRESS_MOOD, FIRE_MOOD, GIFT_MOOD, MOOD_START, PERK, PERK_CHANGE, PERK_LEVEL, TEACH, TREATS, TREAT_MOOD, crewDue, crewLevel, crewWage, crewWages, crewWho, crewWish, expressFree, hasPerk, newCrew, resFast, techFast } from './crew';
 import { NEPTUNE_WARN, PLANET, PLUTO_REP, URANUS_SAVE, VENUS_COOL, outpost } from './planets';
 import { COLONY, COLONY_MAX, COLONY_NEEDS, MARS, MARS_MBPS, MARS_PAY, colonyContract, colonyId, colonyNeeds, colonyPay, colonyUp, marsPrice, marsSun, newMars, placeOk } from './mars';
 import { PILOT_STAY, PORT, SHIP, CARD_CHANCE, CARD_MIN, shipDelay, atSea, bestPort, newShip, portFee, sailTime, seaLink, shipPay, wishOf } from './ship';
@@ -31,7 +32,7 @@ import { STORM_CUST, STORM_CUT_GEN, STORM_DDOS, STORM_FIRST, STORM_GAP, STORM_LE
 import { climateOf, plantPower, capFactor, copFactor, newEnergy, outsideTemp, priceNow, seasonOf, siteTemp, sunFactor, upsLoad } from './energy';
 import { SLA_MULT, makeEvent, makeOffer, makeTender, makeTrainJob, rnd } from './gen';
 import { findPath, workSpot } from './path';
-import type { Mission, AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, StormNight, TeamJob, TeamKind, ToastLevel } from './types';
+import type { Mission, AiNode, AiState, CustEvent, Plan, WearKind, Cable, Cmd, Contract, Incident, IncidentKind, Item, Ledger, NewGameOpts, Offer, Daily, DailyTask, Player, Power, Req, Robot, RoomId, Server, SimEvent, SimState, SiteId, StormNight, TeamJob, TeamKind, ToastLevel, StaffRole } from './types';
 import { FIX, FIX2, OFFICE, RACK, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, WORLD_X, WORLD_Z, fiberDev, fiberSite, perSite, siteArg, siteOwned, devPos, hasSite2, rackDef, rackId, rackSite, roomAt, siteAt, siteKind, siteOf, unitsOf, type Vec3 } from './world';
 
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -101,6 +102,7 @@ export function newGame(o: NewGameOpts): SimState {
     qpus: {},
     quantum: { offers: [], jobs: [], next: 60 },
     staff: { tech: false, sales: false, buy: false, res: false },
+    crew: newCrew(),
     stories: {},
     company: { name: '', color: 0, logo: 0, deco: {}, title: 0 },
     plant: { wind: 0, hydro: 0 },
@@ -167,7 +169,7 @@ export const maxLoan = (s: SimState) => {
   return Math.max(2000 * Math.max(1, Math.min(s.stage, LAST_STAGE)) * (s.mode === 'endless' ? 5 : 1), Math.floor((pay * 24) / 1000) * 1000);
 };
 /** Customers forgive more on the easy difficulty: reputation losses from breaches and lost contracts are halved. */
-export const repLoss = (s: SimState) => (s.diff <= 1 ? 0.5 : 1);
+export const repLoss = (s: SimState) => (s.diff <= 1 ? 0.5 : 1) * (hasPerk(s, 'sales', 1) ? PERK.loyal : 1);
 export const costFactor = (s: SimState) => (s.mode === 'tutorial' ? 0 : s.diff === 3 ? 1.25 : s.diff <= 1 ? 0.8 : 1);
 export const slaBudget = (sla: number) => (1 - sla) * C.SLA_WINDOW;
 /** The downtime account at which a customer leaves: three times the SLA's budget and three quarters of an hour more. */
@@ -729,7 +731,14 @@ export class Sim {
         const role = STAFF.find((x) => x.id === cmd.role);
         if (!role) return 'bad_choice';
         if (cmd.on && !s.rooms.office?.owned) return 'need_office';
+        const was = s.staff[role.id], me = s.crew.m[role.id];
         s.staff[role.id] = !!cmd.on;
+        if (!cmd.on && was) {
+          // Whoever leaves is missed by the others, and takes the stories not yet told along.
+          for (const r of STAFF) if (s.staff[r.id]) this.cheer(r.id, FIRE_MOOD);
+          s.crew.tale.wait = s.crew.tale.wait.filter((x) => !x.startsWith(crewWho(role.id)));
+        }
+        if (cmd.on && !was) { me.mood = Math.max(MOOD_START, me.mood); this.tellCrew(role.id); }
         if (cmd.on) { this.toast('t.hired', 'good', { r: role.id }); this.sfx('good'); }
         return;
       }
@@ -779,8 +788,28 @@ export class Sim {
         this.setSail(cmd.port);
         return;
       }
+      case 'crew': {
+        const role = STAFF.find((x) => x.id === cmd.role)?.id, m = role && s.crew.m[role];
+        if (!role || !m || !s.staff[role]) return 'bad_choice';
+        const today = Math.floor(s.time / C.DAY);
+        if (cmd.a === 'chat') { if (m.chat !== today) { m.chat = today; this.cheer(role, CHAT_MOOD); } return; }
+        if (cmd.a === 'gift') {
+          const n = crewWage(s, role);
+          if (m.gift === today) return 'crew_gift';
+          if (s.money < n) return 'no_money';
+          m.gift = today; this.spend(n, 'wage'); this.cheer(role, GIFT_MOOD); this.sfx('cash');
+          return;
+        }
+        if (cmd.a !== 'perk' || (cmd.perk !== 1 && cmd.perk !== 2)) return 'bad_choice';
+        if (m.lvl < PERK_LEVEL) return 'crew_level';
+        if (m.perk === cmd.perk) return;
+        if (m.perk) { const n = crewWage(s, role) * PERK_CHANGE; if (s.money < n) return 'no_money'; this.spend(n, 'wage'); }
+        m.perk = cmd.perk;
+        this.sfx('good');
+        return;
+      }
       case 'tale': {
-        const tl = s.tale, sc = TALE_BY_ID[cmd.id];
+        const crew = CREW_BY_ID[cmd.id], sc = crew ?? TALE_BY_ID[cmd.id], tl = crew ? s.crew.tale : s.tale;
         // In co-op both read it; the first one through it decides for the room.
         if (!tl || !sc || !tl.wait.includes(sc.id)) return;
         tl.wait = tl.wait.filter((x) => x !== sc.id);
@@ -792,6 +821,11 @@ export class Sim {
           if (o.fx.flag) tl.f[o.fx.flag] = 1;
           if (o.fx.rep) s.rep = Math.max(0, Math.min(100, s.rep + o.fx.rep));
           if (money) s.money += money;
+          if (o.fx.cost && s.money > 0) this.spend(Math.min(o.fx.cost, Math.floor(s.money)), 'wage');
+          // (Somebody who has chosen in the tablet meanwhile keeps that.)
+          if (o.fx.perk && !s.crew.m[o.fx.perk[0]].perk) s.crew.m[o.fx.perk[0]].perk = o.fx.perk[1];
+          if (o.fx.raise) s.crew.m[o.fx.raise].raise = true;
+          for (const r of STAFF) if (s.staff[r.id]) this.cheer(r.id, (o.fx.mood?.[r.id] ?? 0) + (o.fx.all ?? 0));
           if (o.fx.mod) s.mods.push({ k: o.fx.mod[0], v: o.fx.mod[1], until: s.time + o.fx.mod[2], from: s.time });
         }
         if (sc.offer) {
@@ -883,6 +917,7 @@ export class Sim {
         s.decision = null;
         // Option A costs its price up front (an investment: it stays out of the daily profit).
         if (d.cost) this.spend(d.cost, 'buy');
+        if (TREATS.has(d.k)) for (const r of STAFF) if (s.staff[r.id]) this.cheer(r.id, TREAT_MOOD);
         const mod = (k: 'pay' | 'res' | 'jobs' | 'kwh' | 'invest' | 'bet', v: number, time: number) => s.mods.push({ k, v, until: s.time + time, from: s.time });
         switch (d.k) {
           case 'press': s.rep = Math.min(100, s.rep + 4); break;
@@ -1355,9 +1390,11 @@ export class Sim {
           parts[id] = Math.floor(n); cost += partPrice(s, id) * Math.floor(n); count += Math.floor(n);
         }
         if (!count || count > 200) return 'bad_order';
-        cost += cmd.express ? Math.max(60, Math.round(cost * 0.12)) : shipping(s);
+        cost += cmd.express && !expressFree(s) ? Math.max(60, Math.round(cost * 0.12)) : shipping(s);
         if (cost > s.money) return 'no_money';
         this.spend(cost, 'buy');
+        // Express is money that runs, says the buyer.
+        if (cmd.express && s.staff.buy && !expressFree(s)) this.cheer('buy', EXPRESS_MOOD);
         const id = this.nid('d');
         const fast = s.mode === 'tutorial' ? 8 : Math.round((cmd.express ? C.DELIVERY_EXPRESS : C.DELIVERY) * (roleOf(s, pl.id) === 'logi' ? ROLE_SHIP : 1));
         s.orders[id] = { id, parts, eta: s.time + fast };
@@ -1572,7 +1609,7 @@ export class Sim {
         if (!room || !room.owned || room.coolBad === 0 || room.coolBad === 3) return 'nothing_to_repair';
         this.spend(C.REPAIR_COST, 'fees');
         if (room.coolBad === 1) { room.coolBad = 0; this.toast('t.coolServiced', 'good'); }
-        else { const fix = Math.round(C.REPAIR_TIME / (s.staff.tech ? C.TECH_FAST : 1)); room.coolBad = 3; room.fix = fix; this.toast('t.coolRepair', 'info', { t: fix }); }
+        else { const fix = Math.round(C.REPAIR_TIME / techFast(s)); room.coolBad = 3; room.fix = fix; this.toast('t.coolRepair', 'info', { t: fix }); }
         return;
       }
       case 'breaker': {
@@ -1880,6 +1917,7 @@ export class Sim {
     this.stepEvents();
     this.stepStorm();
     this.stepTeam(dt);
+    this.stepCrew(dt * 4);
     this.stepStories();
     this.stepAutoAssign();
     this.stepRestock();
@@ -1941,11 +1979,12 @@ export class Sim {
   private stepResearch(dt: number) {
     const cur = this.s.research.cur;
     if (!cur) return;
-    cur.left -= dt * (this.s.staff.res ? C.RES_FAST : 1) * modMul(this.s, 'res') * megaRes(this.s) * (roleOnline(this.s, 'lab') ? ROLE_RES : 1);
+    cur.left -= dt * resFast(this.s) * modMul(this.s, 'res') * megaRes(this.s) * (roleOnline(this.s, 'lab') ? ROLE_RES : 1);
     if (cur.left > 0) return;
     this.s.research.done.push(cur.id);
     this.s.research.cur = null;
     this.toast('t.researchDone', 'good', { r: cur.id });
+    if (hasPerk(this.s, 'res', 2)) { const n = Math.round(Math.max(PERK.ideaMin, this.s.rate) / 100) * 100; this.s.money += n; this.s.rep = Math.min(100, this.s.rep + PERK.ideaRep); this.toast('t.crewIdea', 'good', { n }); }
     this.sfx('good');
     if (this.s.research.done.length >= RESEARCH.length) this.ach('research-all');
     this.emit({ e: 'save' });
@@ -1968,7 +2007,7 @@ export class Sim {
         if (sv.auto && !sv.job) this.autoSetup(sv);
         const job = sv.job;
         if (job) {
-          job.left = r2(job.left - dt * (this.s.staff.tech ? C.TECH_FAST : 1) * modMul(this.s, 'jobs'));
+          job.left = r2(job.left - dt * techFast(this.s) * modMul(this.s, 'jobs'));
           if (job.left <= 0) {
             sv.job = null;
             if (job.k === 'raid') { sv.raid = job.v as Server['raid']; sv.lost = false; if (job.v !== 'single' && job.v !== 'raid0') this.ach('first-raid'); }
@@ -2356,7 +2395,7 @@ export class Sim {
     const fiber = lines * (FIBER_LEVELS[s.infra.fiber]?.fee ?? 0) + (hasSite2(s) && s.infra.fiber2 ? FIBER2.fee : 0);
     const robots = Object.keys(s.robots).length * C.ROBOT_FEE;
     // The team's wages: per day, paid by the minute.
-    const wage = (STAFF.reduce((a, r) => a + (s.staff[r.id] ? r.wage : 0), 0) / C.DAY) * dt * f;
+    const wage = (crewWages(s) / C.DAY) * dt * f;
     s.ledger.wage += wage; s.money = r2(s.money - wage);
     const fees = ((UPLINK_LEVELS[s.infra.uplink].fee + (s.infra.ddosSub ? C.DDOS_SUB_FEE : 0) + (s.security.sub ? C.SEC_FEE : 0) + fiber + robots) / C.DAY) * dt * f;
     s.ledger.power += power; s.ledger.rent += rent; s.ledger.fees += fees;
@@ -2507,7 +2546,7 @@ export class Sim {
     // Normal: a fault about every 12 real minutes early on, every 5 at the end of the career.
     const base = s.diff === 1 ? 800 : s.diff === 3 ? 380 : 560;
     const stageF = 1.3 - 0.75 * Math.min(1, Math.max(0, (st - 2) / 14));
-    s.nextInc = Math.round(s.time + base * stageF * (0.7 + rnd(s) * 0.6));
+    s.nextInc = Math.round(s.time + base * stageF * (0.7 + rnd(s) * 0.6) * (hasPerk(s, 'tech', 1) ? PERK.careGap : 1));
   }
 
   /**
@@ -3441,6 +3480,38 @@ export class Sim {
     this.emit({ e: 'save' });
   }
 
+  // ---------------------------------------------------------------- the people in the office
+  private cheer(r: StaffRole, n: number) { const m = this.s.crew.m[r]; m.mood = Math.max(0, Math.min(100, m.mood + n)); }
+  /** Puts the scenes somebody has reached on the list. */
+  private tellCrew(r: StaffRole) {
+    const tl = this.s.crew.tale;
+    for (const id of crewDue(r, this.s.crew.m[r].lvl)) if (!tl.done.includes(id) && !tl.wait.includes(id)) tl.wait.push(id);
+  }
+  /** Every fourth step (once a minute): everybody at work learns, and the mood drifts to where the day takes it. */
+  private stepCrew(dt: number) {
+    const s = this.s;
+    if (this.tick % 4) return;
+    const all = s.research.done.length >= RESEARCH.length;
+    for (const { id: r } of STAFF) {
+      if (!s.staff[r]) continue;
+      const m = s.crew.m[r];
+      m.xp += dt * (all && s.staff.res && r !== 'res' ? TEACH : 1);
+      m.mood += ((crewWish(s, r, all).to - m.mood) * dt) / 600;
+      const lvl = crewLevel(m.xp);
+      if (lvl > m.lvl) { m.lvl = lvl; this.toast('t.crewUp', 'good', { r, n: lvl }); this.tellCrew(r); }
+    }
+    // The technician's second specialisation: a cooling unit in trouble is dealt with before anybody asks.
+    if (hasPerk(s, 'tech', 2) && !s.call && !puzzleOn(s)) for (const room of Object.values(s.rooms)) {
+      if (!room.owned || (room.coolBad !== 1 && room.coolBad !== 2)) { if (room.bad) delete room.bad; continue; }
+      room.bad = (room.bad ?? 0) + dt;
+      if (room.bad < PERK.fixAfter || s.money < C.REPAIR_COST) continue;
+      delete room.bad;
+      this.spend(C.REPAIR_COST, 'fees');
+      if (room.coolBad === 1) room.coolBad = 0; else { room.coolBad = 3; room.fix = Math.round(C.REPAIR_TIME / techFast(s)); }
+      this.toast('t.crewFix', 'good', { room: room.id });
+    }
+  }
+
   /** Puts a scene of the story on the list, once in a career. */
   private tell(id: string) {
     const tl = this.s.tale;
@@ -4076,9 +4147,9 @@ export class Sim {
     for (const o of Object.values(s.offers)) if (s.time >= o.exp) delete s.offers[o.id];
     if (s.mode === 'tutorial' || puzzleOn(s) || s.watch || s.call || s.time < s.nextOffer) return;
     const open = Object.values(s.offers).filter((o) => !o.renew).length;
-    const max = Math.min(7, 3 + Math.floor(s.rep / 25)) + (s.staff.sales ? 1 : 0);
+    const max = Math.min(7, 3 + Math.floor(s.rep / 25)) + (s.staff.sales ? 1 : 0) + (hasPerk(s, 'sales', 2) ? 1 : 0);
     if (open < max) { const id = this.nid('o'); s.offers[id] = makeOffer(s, id); if (open === 0) this.sfx('offer'); }
-    s.nextOffer = Math.round(s.time + (open === 0 ? 15 : 40 + rnd(s) * 50));
+    s.nextOffer = Math.round(s.time + (open === 0 ? 15 : (40 + rnd(s) * 50) * (hasPerk(s, 'sales', 2) ? PERK.hunterGap : 1)));
   }
 
   private stepProgress() {

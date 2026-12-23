@@ -1,6 +1,7 @@
 // Life in the headquarters, without any rules: a cat, a janitor and now and then a group of visitors with a guide.
 // They only exist in this browser (nothing is sent or saved) and walk the robots' paths between the racks.
-import { DOORS, ROOMS, SITES, findPath, type SimState } from '@dcs/shared';
+import { DOORS, OFFICE, ROOMS, SITES, STAFF, findPath, type SimState, type StaffRole } from '@dcs/shared';
+import { STAFF_COLORS, STAFF_VEST } from './pal';
 import { R, type G } from './draw';
 import { wx, wy } from './geo';
 import { TECH_H, technician, type Facing } from './sprites';
@@ -23,6 +24,10 @@ function spot(s: SimState): { x: number; z: number } | null {
   const r = rooms[Math.floor(rand() * rooms.length)];
   return { x: r.x0 + 1 + rand() * Math.max(0.1, r.x1 - r.x0 - 2), z: r.z0 + 1 + rand() * Math.max(0.1, r.z1 - r.z0 - 2) };
 }
+
+/** The four from the office: who is away from the desk right now, and what they look like. */
+export const away = new Set<StaffRole>();
+export const STAFF_LOOK: Record<StaffRole, { head: string; wear: string }> = { tech: { head: 'helmet', wear: 'vest' }, sales: { head: 'hair', wear: 'tie' }, buy: { head: 'nina', wear: 'plain' }, res: { head: 'jonas', wear: 'coat' } };
 
 /** Moves a walker along its path; true when it has arrived. */
 function walk(w: Walker, dt: number): boolean {
@@ -63,6 +68,9 @@ export class Life {
   private tour: { guide: Walker; crumbs: number[]; cols: string[]; stops: { x: number; z: number }[]; out: boolean } | null = null;
   /** People of the story who work here now. */
   private crew: (Walker & { who: 'kim' | 'vale' })[] = [];
+  /** From the desk to somewhere and back: `back` once they are on the way home. */
+  private staff = new Map<StaffRole, Walker & { back: boolean }>();
+  private nextBreak: Record<string, number> = {};
   private nextTour = 240;
   private cat0 = Math.floor(rand() * CAT_COLS.length);
 
@@ -109,6 +117,7 @@ export class Life {
       else if (here.path.length >= 2) { if (walk(here, dt)) { here.wait = 5 + rand() * 9; here.step = 0; } }
       else go(s, here, spot(s));
     }
+    this.breaks(s, dt);
     // Visitors when the company has a name.
     this.nextTour -= dt;
     if (this.nextTour <= 0) { this.nextTour = 300 + rand() * 240; if (s.rep >= 30 && rooms >= 2) this.visit(s); }
@@ -126,6 +135,29 @@ export class Life {
       const last = tr.crumbs.length;
       if (!last || Math.hypot(tr.crumbs[last - 2] - g.x, tr.crumbs[last - 1] - g.z) > 0.2) { tr.crumbs.push(g.x, g.z); if (tr.crumbs.length > 200) tr.crumbs.splice(0, 2); }
     }
+  }
+
+  /** Life is switched off: everybody sits at the desk. */
+  rest() { if (away.size) { away.clear(); this.staff.clear(); } }
+
+  /** Now and then somebody gets up: for a coffee, or, in the case of the technician, to look after a rack. */
+  private breaks(s: SimState, dt: number) {
+    STAFF.forEach(({ id: r }, i) => {
+      const d = OFFICE.desks[i], home = { x: d.x, z: d.z - 0.85 }, w = this.staff.get(r), gone = () => { this.staff.delete(r); away.delete(r); };
+      if (!s.staff?.[r] || !s.rooms.office?.owned) { gone(); return; }
+      if (!w) {
+        this.nextBreak[r] ??= 25 + i * 17 + rand() * 60;
+        if ((this.nextBreak[r] -= dt) > 0) return;
+        this.nextBreak[r] = 70 + rand() * 110;
+        const n: Walker & { back: boolean } = { ...home, path: [], wait: 0, facing: 'down', phase: 0, step: 0, speed: r === 'sales' ? 1.6 : r === 'res' ? 0.85 : 1.2, back: false };
+        go(s, n, r === 'tech' || rand() < 0.35 ? spot(s) : { x: OFFICE.coffee.x + rand() * 1.4 - 0.4, z: OFFICE.coffee.z - 0.8 });
+        if (n.path.length >= 2) { this.staff.set(r, n); away.add(r); }
+        return;
+      }
+      if (stray(s, w)) { gone(); return; }
+      if (w.wait > 0) { w.wait -= dt; w.step = 0; if (w.wait <= 0) { w.back = true; go(s, w, home); } }
+      else if (w.path.length < 2 || walk(w, dt)) { if (w.back) gone(); else { w.wait = 4 + rand() * 6; w.facing = 'down'; } }
+    });
   }
 
   /** What to paint, sorted in with everything else that stands. */
@@ -146,6 +178,7 @@ export class Life {
         R(g, '#a16207', mx, fy + 6, 1, 14); R(g, '#d1d5db', mx - 2 + sw, fy + 19, 5, 2);
       }]);
     }
+    for (const [r, w] of this.staff) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3, k = STAFF_LOOK[r]; out.push([fy + TECH_H, () => { technician(g, fx, fy, w.facing, w.step, STAFF_COLORS[r], STAFF_VEST[r], k.head, k.wear); if (w.back && r !== 'tech') { R(g, '#f8fafc', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 3); R(g, '#7c4a21', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 1); } }]); }
     for (const w of this.crew) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3; out.push([fy + TECH_H, () => technician(g, fx, fy, w.facing, w.step, w.who === 'kim' ? '#27272a' : '#e5e7eb', w.who === 'kim' ? '#e11d48' : '#111827', w.who)]); }
     const tr = this.tour;
     if (tr) {

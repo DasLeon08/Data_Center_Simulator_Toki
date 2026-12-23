@@ -5,6 +5,7 @@ import { RIVAL_LEAD } from './rival';
 import { FOCUS_SHARE, SCENARIO_BY_ID } from './scenarios';
 import { servicesUnlocked, stageOf } from './career';
 import { C } from './catalog';
+import { salesPay } from './crew';
 import { seasonOf } from './energy';
 import type { CustEvent, CustSvc, Offer, Req, SimState, Tender, TrainJob } from './types';
 
@@ -137,7 +138,7 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier
   // With a high share of green power, some customers come for it and pay more.
   if (!force && (s.energy?.greenShare ?? 0) >= C.ECO_SHARE && rnd(s) < 0.3) { offer.eco = true; offer.pay = Math.round(offer.pay * C.ECO_PAY); }
   // A salesperson in the office negotiates a little more.
-  if (s.staff?.sales) offer.pay = Math.round(offer.pay * C.SALES_PAY);
+  if (s.staff?.sales) offer.pay = Math.round(offer.pay * salesPay(s));
   // Ahead of the rival: the market leader gets a little more.
   if (s.rival?.on && s.rival.ahead) offer.pay = Math.round(offer.pay * RIVAL_LEAD);
   // An advertising campaign from a decision.

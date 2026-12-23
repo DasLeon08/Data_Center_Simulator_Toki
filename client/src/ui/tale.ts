@@ -1,6 +1,6 @@
 // A scene of the story: somebody's portrait, their name and what they say, a line at a time. A tap anywhere, Enter, the
 // space bar or E goes on; a choice waits for an answer. Scenes already seen can be watched again without deciding anew.
-import { TALE_BY_ID, linesOf, taleMoney, type TaleLine } from '@dcs/shared';
+import { CREW_BY_ID, TALE_BY_ID, linesOf, taleMoney, type TaleLine } from '@dcs/shared';
 import { btn, fmtMoney, h } from '../dom';
 import { earn } from '../badges';
 import { t } from '../i18n';
@@ -13,12 +13,13 @@ import type { UI } from './ui';
 const SPEED = 55;
 
 export function openTale(ui: UI, id: string, again?: () => void) {
-  const sc = TALE_BY_ID[id], ses = ui.game.session, tl = ses?.state.tale;
+  // The scenes of the people in the office are kept apart from the story of the career.
+  const crew = CREW_BY_ID[id], sc = crew ?? TALE_BY_ID[id], ses = ui.game.session, tl = crew ? ses?.state.crew.tale : ses?.state.tale;
   if (!sc || !ses || !tl) return;
   const s = ses.state, f = { ...tl.f }, told = f['o_' + id];
   // What has been decided already (before, or by somebody else in the room) is not asked again.
   let opt: number | undefined = again && told ? told - 1 : undefined, i = 0, since = performance.now(), over = false;
-  const vars = { r: s.rival?.name ?? 'NordCloud AG', n: s.company.name || t('tale.firm'), m: fmtMoney(sc.choice ? Math.max(...sc.choice.map((o) => taleMoney(s, o.fx))) : 0) };
+  const vars = { r: s.rival?.name ?? 'NordCloud AG', n: s.company.name || t('tale.firm'), m: fmtMoney(sc.choice ? Math.max(...sc.choice.map((o) => taleMoney(s, o.fx) + (o.fx.cost ?? 0))) : 0) };
   const lines = (): TaleLine[] => linesOf(sc, f, opt), line = () => lines()[i], text = () => t('tale.' + id + '.' + line().k, vars);
   const letters = () => (calmNow() ? 1e9 : Math.floor(((performance.now() - since) / 1000) * SPEED)), ready = () => letters() >= text().length;
   const asking = () => !!sc.choice && opt === undefined && i === lines().length - 1;
@@ -37,7 +38,7 @@ export function openTale(ui: UI, id: string, again?: () => void) {
     audio.play('click', 0.3);
     if (i < lines().length - 1) go(i + 1); else finish();
   };
-  const choose = (k: number) => { const now = ses.state.tale!.f['o_' + id]; opt = now && !again ? now - 1 : k; audio.play('good', 0.4); go(i + 1); };
+  const choose = (k: number) => { const now = (crew ? ses.state.crew.tale : ses.state.tale!).f['o_' + id]; opt = now && !again ? now - 1 : k; audio.play('good', 0.4); go(i + 1); };
   const skip = () => { if (sc.choice && opt === undefined) { since = -1e9; i = lines().length - 1; ui.renderNow(); } else finish(); };
   const key = (e: KeyboardEvent) => {
     if (ui.open !== 'tale') return;

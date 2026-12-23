@@ -1,7 +1,7 @@
 // The part of the world that stands still: floors, walls, doors, signs and the furniture of the first room.
 // It is painted into a picture of the site the player is at, and only painted again when a room is bought, the language
 // changes or the player travels: one small picture per site instead of one huge one keeps phones fast.
-import { upsShare, HELM, SHIP, stormNow, COOL_LEVELS, DOORS, FIX, MOON, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId, siteKind } from '@dcs/shared';
+import { upsShare, HELM, SHIP, stormNow, COOL_LEVELS, DOORS, FIX, MOON, OFFICE, REMOTE, ROOM, ROOMS, SITES, SITE_IDS, STAFF, MOOD_LOW, face, seasonOf, type Box, type DoorDef, type RoomDef, type SimState, type SiteId, siteKind } from '@dcs/shared';
 import { t } from '../i18n';
 import { settings } from '../settings';
 import { R, frame, logoMark, makeCanvas, plate, rng, tiny, tinyW, type G } from './draw';
@@ -9,6 +9,7 @@ import { BENCH, OX, OY, ROUTER, S, TERMINAL, fiberRect, shelfRect, siteBounds, W
 import { CO_COLORS, LED, PAL, STAFF_COLORS, STAFF_VEST, blinkOn, calmNow, roomColor } from './pal';
 import { airlock, flagSort, linkLed, moonFlag, moonFloor, moonPane, moonPanes, moonReactor, radiator } from './moon';
 import { marsFloor, marsPane, marsPanes } from './mars';
+import { STAFF_LOOK, away } from './life';
 import { TECH_H, technician } from './sprites';
 import { helm, holes, porthole, shipFloor } from './ship';
 import { CALL_BOX, callLook, callProp, callSign } from './callroom';
@@ -516,12 +517,20 @@ export class Scene {
       const r = boxRect(d, 12), role = STAFF[i].id;
       this.props.push({ sortY: r.y + r.h, draw: (g2, st, now) => {
         // The person stands behind the desk, facing the room.
-        if (st.staff?.[role]) technician(g2, wx(d.x) + 2, wy(d.z - 0.55) - TECH_H + 3, 'down', 0, STAFF_COLORS[role], STAFF_VEST[role]);
+        const here = !!st.staff?.[role] && !away.has(role), look = STAFF_LOOK[role];
+        if (here) {
+          const px = wx(d.x) + 2, py = wy(d.z - 0.55) - TECH_H + 3, mood = st.crew?.m[role].mood ?? 60;
+          technician(g2, px, py, 'down', 0, STAFF_COLORS[role], STAFF_VEST[role], look.head, look.wear);
+          // A note over the head of somebody in very good spirits, a small cloud over somebody who is not.
+          const up = calmNow() ? 0 : Math.floor(now * 1.2 + i) % 2;
+          if (mood >= 85) { R(g2, '#facc15', px + 15, py - 5 - up, 1, 5); R(g2, '#facc15', px + 16, py - 5 - up, 2, 1); R(g2, '#facc15', px + 13, py - 1 - up, 3, 2); }
+          else if (mood < MOOD_LOW) { R(g2, '#94a3b8', px + 12, py - 4, 7, 3); R(g2, '#94a3b8', px + 14, py - 6, 4, 2); R(g2, '#60a5fa', px + 13 + up * 2, py, 1, 2); }
+        }
         R(g2, 'rgba(0,0,0,0.28)', r.x, r.y + r.h - 1, r.w, 2);
         R(g2, '#8b5e34', r.x, r.y, r.w, r.h - 12); R(g2, '#a6743f', r.x, r.y, r.w, 1);
         R(g2, '#6b4524', r.x, r.y + r.h - 12, r.w, 10); R(g2, '#56371c', r.x + 3, r.y + r.h - 10, r.w - 6, 7);
         // Monitor and keyboard; the screen glows while someone works there.
-        const on = !!st.staff?.[role], glow = on ? (!calmNow() && Math.floor(now * 1.5 + i) % 3 === 0 ? '#60a5fa' : '#3b82f6') : '#1b2129';
+        const on = here, glow = on ? (!calmNow() && Math.floor(now * 1.5 + i) % 3 === 0 ? '#60a5fa' : '#3b82f6') : '#1b2129';
         // The monitor stands on the left half of the desk, so the person beside it stays visible.
         const mx = r.x + Math.round(r.w / 2) - 20;
         R(g2, '#14181d', mx, r.y - 9, 16, 11); R(g2, glow, mx + 1, r.y - 8, 14, 8); R(g2, '#14181d', mx + 7, r.y + 2, 2, 2);

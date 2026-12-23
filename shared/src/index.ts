@@ -35,6 +35,7 @@ export * from './planets';
 export * from './space';
 export * from './mars';
 export * from './tale';
+export * from './crew';
 export * from './watch';
 export * from './calls';
 export * from './rival';

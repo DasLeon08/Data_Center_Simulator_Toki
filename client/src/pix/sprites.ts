@@ -39,6 +39,8 @@ export const HEADWEAR: Record<string, { rows?: string[]; side?: string[]; pal: R
 
 /** Heads of two people from the story of the career, hair colour included; nobody can choose these for themselves. */
 const CREW: typeof HEADWEAR = {
+  nina: { rows: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..'], side: ['....hhhhhh....', '...hhhhhhhh...', '...hhhhhhhh...', '...hhhhhhhh...'], pal: { h: '#18181b' } },
+  jonas: { rows: ['...h.hh..h....', '..hhhhhhhhhh..', '.hhhhhhhhhhhh.', '..hhhhhhhhhh..'], side: ['...h.hh.h.....', '..hhhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhh...'], pal: { h: '#e7e5e4' } },
   kim: { rows: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..'], side: ['....hhhhhh....', '...hhhhhhhh...', '...hhhhhhhhh..', '...hhhhhhhh...'], pal: { h: '#0ea5e9' } },
   vale: { rows: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..'], side: ['....hhhhhh....', '...hhhhhhhh...', '...hhhhhhhh...', '...hhhhhhhh...'], pal: { h: '#8f2323' } },
 };

@@ -4,15 +4,16 @@ import { newMars } from './mars';
 import { newMoon } from './moon';
 import { newSpace } from './space';
 import { newTale } from './tale';
+import { crewWho, newCrew, newMember } from './crew';
 import { PORT, newShip } from './ship';
 import { watchValid } from './watch';
 import { callValid, newRing } from './calls';
 import { newStorm } from './storm';
 import { newTeam } from './team';
-import type { Mode, SimState } from './types';
+import type { Mode, SimState, StaffRole } from './types';
 import { FIX, ROOMS, SITE_IDS } from './world';
 
-export const SAVE_VERSION = 42;
+export const SAVE_VERSION = 43;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -219,6 +220,14 @@ const migrations: Record<number, Migration> = {
     if (save.state && typeof save.state === 'object') save.state.calm ??= false;
   },
   // Version 33 adds seven sites at second places on the earth (a second desert, harbour, city …).
+  // Version 43 makes people of the team. Those already hired have introduced themselves long ago; they start with a
+  // little experience, everybody a different one, so that their scenes do not come all at once.
+  42: (save) => {
+    const s = save.state; if (!s || typeof s !== 'object' || s.crew) return;
+    s.crew = newCrew();
+    const have: [StaffRole, number][] = [['tech', 0.85], ['sales', 0.55], ['buy', 0.3], ['res', 0]];
+    for (const [r, days] of have) if (s.staff?.[r]) { s.crew.m[r] = newMember(days * 1440); s.crew.tale.done.push(crewWho(r) + 1); }
+  },
   // Version 42 adds the story: a career under way meets its people first and goes on from its next stage.
   41: (save) => { const s = save.state; if (s && typeof s === 'object') s.tale ??= s.mode === 'career' ? newTale((s.stage ?? 1) > 1 ? 'back' : 'st1') : null; },
   // Version 41 adds the expeditions and the base on Mars.
@@ -281,7 +290,7 @@ export function migrate(raw: unknown): SaveGame {
   if (!s.power || !SITE_IDS.every((id) => s.power[id]) || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
   if (!s.ai || typeof s.ai !== 'object' || typeof s.ai.ver !== 'number' || !s.ai.nodes) throw new SaveError('broken');
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
-  if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.company || !s.stories || !s.plant) throw new SaveError('broken');
+  if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.crew?.m || !s.company || !s.stories || !s.plant) throw new SaveError('broken');
   if (!s.moon || typeof s.moon !== 'object' || !s.moon.stock || typeof s.moon.stock !== 'object') throw new SaveError('broken');
   if (!watchValid(s.watch) || !callValid(s.call) || !s.ring || typeof s.ring !== 'object') throw new SaveError('broken');
   if (!s.ship || typeof s.ship !== 'object' || !PORT[s.ship.port] || (s.ship.from !== null && !PORT[s.ship.from]) || !Array.isArray(s.ship.seen)) throw new SaveError('broken');

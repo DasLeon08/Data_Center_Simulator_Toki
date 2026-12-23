@@ -12,7 +12,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
-9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum
+9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
@@ -959,6 +959,30 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Fenster in den Aussenwänden** zeigen den Himmel der Spielzeit: Morgenrot, blauer Tag, Abendrot, Nacht mit Sternen; nachts wird die Halle leicht dunkler und bläulicher, die Server-Lämpchen bleiben hell.
 - **Abschaltbar** in den Einstellungen («Leben im RZ»), z. B. für sehr langsame Geräte; gemessen kostet es rund 0,2 ms pro Bild.
 - **Nur in eigenen Räumen** (seit 8.1.2): Dieselben Figuren laufen im Titelbild durch die Beispielhalle und bei einem Besuch durch fremde Rechenzentren. Steht eine danach ausserhalb der eigenen Räume oder ist dorthin unterwegs, kommt sie sofort in einen eigenen Raum; der Hausmeister geht, solange es nur einen Raum gibt. Eine Prüfung pro Bild ist billiger und sicherer, als jeden Wechsel zwischen Titelbild, Besuch und Spiel einzeln abzufangen.
+
+### Team mit Charakter (13.3)
+
+- **Warum:** Mara, Luca, Nina und Dr. Jonas waren vier Schalter im Tablet. Seit der Geschichte in der Karriere haben alle
+  anderen Figuren ein Gesicht, nur das eigene Team nicht.
+- **Niemand verliert etwas:** Am ersten Tag hilft jede Person genau so viel wie bisher. Erfahrung und gute Laune legen
+  etwas drauf (auf der höchsten Stufe rund die Hälfte mehr), schlechte Laune nimmt ein wenig weg.
+- **Fünf Stufen** nach 0, 1, 3, 6 und 10 Arbeitstagen. Der Lohn steigt je Stufe um 10 %. Wer entlassen wird, behält die
+  Erfahrung; die anderen sind danach etwas bedrückt.
+- **Eigene Launen:** Mara liebt Tage ohne Störung, Luca einen guten Ruf, Nina eine volle Kasse (und hasst Express), Jonas
+  braucht etwas zu forschen. Das Fenster sagt immer, warum die Laune gerade so ist. Ein Gespräch und ein Bonus pro Tag
+  helfen, ebenso Karten wie Ausflug oder Pizza. Vernachlässigen ist erlaubt: Es kostet wenig.
+- **Spezialisierung ab Stufe 3**, zwei je Person, eine davon jeweils Bequemlichkeit statt Prozente (Mara repariert
+  Klimaanlagen selbst, Nina bekommt Express ohne Aufpreis). Umschulen kostet drei Tageslöhne.
+- **16 kurze Szenen** im selben Fenster wie die Geschichte, in allen Spielarten mit Büro. Zwischen zwei Szenen liegen
+  mindestens zweieinhalb Minuten, damit vier Neue nicht gleichzeitig reden. Der Schalter «Geschichten und Szenen» stellt
+  beides ab; die Spezialisierung wählt man dann im Tablet.
+- **Ist alles erforscht,** hätte Dr. Jonas nichts mehr zu tun. Dann unterrichtet er, und die anderen lernen 50 % schneller.
+- **Sichtbar:** Alle haben ein eigenes Aussehen, stehen ab und zu auf (Kaffee, Rundgang) und zeigen sehr gute oder
+  schlechte Laune über dem Kopf. Wer am Schreibtisch E drückt, redet mit der Person statt ins Tablet zu springen.
+- **Balance:** Ein Bot spielte dreimal elf Tage mit lernendem und dreimal mit eingefrorenem Team. Die Einnahmen
+  schwankten von Partie zu Partie weit stärker, als das Team ausmacht.
+- **Alte Spielstände:** Wer schon angestellt ist, hat sich vorgestellt und beginnt mit etwas Erfahrung, alle
+  verschieden viel, damit die Szenen nicht auf einmal kommen.
 
 ## 10. Belohnungen
 

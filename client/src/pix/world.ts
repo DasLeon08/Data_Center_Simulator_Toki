@@ -165,7 +165,7 @@ export class WorldView {
 
   /** Per-frame work: the other players glide to where the game says they are, and walk while they do. */
   frame(s: SimState, me: string, dt: number) {
-    if (settings.life && !s.call) this.life.update(s, dt);
+    if (settings.life && !s.call) this.life.update(s, dt); else this.life.rest();
     const k = 1 - Math.exp(-dt * 12);
     for (const p of Object.values(s.players)) {
       if (p.id === me) continue;

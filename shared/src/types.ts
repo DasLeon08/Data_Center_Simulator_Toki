@@ -365,6 +365,10 @@ export type ModuleId = 'solar' | 'rtg' | 'dish' | 'shield' | 'cpu' | 'bot' | 'ta
 export interface Mission { id: string; to: PlanetId; at: number; eta: number; mods: ModuleId[]; broke: ModuleId | null; card?: number; paid: number }
 /** Expeditions: stars of the outposts, flights, arrivals so far, and how often a robot saved a module. */
 export interface SpaceState { out: Partial<Record<PlanetId, number>>; fly: Mission[]; n: number; saved: number }
+/** Somebody in the office: minutes worked and the level that makes, mood (0 to 100), specialisation (0: none yet), the
+ *  days of the last chat and bonus, and a raise that came with a promise to stay. */
+export interface CrewMember { xp: number; lvl: number; mood: number; perk: 0 | 1 | 2; chat: number; gift: number; raise?: boolean }
+export interface CrewState { m: Record<StaffRole, CrewMember>; tale: TaleState }
 export interface TaleState { wait: string[]; done: string[]; f: Record<string, number> }
 /** The colony on Mars: its level (0: nobody there) and the minutes everything has been running towards the next one. */
 export interface MarsState { lvl: number; prog: number }
@@ -401,6 +405,8 @@ export interface RoomState {
   cool: number;
   /** 0 ok, 1 warning, 2 failed, 3 being repaired. */
   coolBad: 0 | 1 | 2 | 3;
+  /** Minutes the technician has known about a cooling unit in trouble (with that specialisation). */
+  bad?: number;
   fix: number;
   heat: number;
 }
@@ -762,6 +768,8 @@ export interface SimState {
   quantum: Quantum;
   /** Who works in the office. */
   staff: Record<StaffRole, boolean>;
+  /** The people behind these jobs, and the scenes they tell. */
+  crew: CrewState;
   stories: Record<string, StoryState>;
   company: Company;
   /** Contracts without a server get one automatically, when a fitting one is free. */
@@ -876,6 +884,9 @@ export type Cmd =
   | { c: 'watch'; a: 'go' }
   | { c: 'ship'; a: 'sail'; port: string }
   | { c: 'ship'; a: 'auto'; on: boolean }
+  /** The people in the office: a chat, a bonus of a day's wage, a specialisation. */
+  | { c: 'crew'; a: 'chat' | 'gift'; role: StaffRole }
+  | { c: 'crew'; a: 'perk'; role: StaffRole; perk: 1 | 2 }
   /** A scene of the story has been seen; `opt`: what was chosen in it. */
   | { c: 'tale'; id: string; opt?: number }
   /** An expedition: with `wait` it starts at the next window. */

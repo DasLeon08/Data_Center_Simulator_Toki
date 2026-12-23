@@ -281,8 +281,8 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
     case 'desk': {
       const role = STAFF[tg.i].id;
       title = t('staff.' + role);
-      sub = s.staff[role] ? t('staff.name.' + role) + ' · ' + t('staff.working') : t('staff.free');
-      actions.push({ slot: 'E', label: t('a.details'), run: () => game.ui.openMgmt('staff') });
+      sub = s.staff[role] ? t('staff.name.' + role) + ' · ' + t('cw.level', { n: s.crew.m[role].lvl }) : t('staff.free');
+      actions.push({ slot: 'E', label: t(s.staff[role] ? 'cw.talk' : 'a.details'), run: () => game.ui.openCrew(role) });
       if (hold) dropAction();
       break;
     }

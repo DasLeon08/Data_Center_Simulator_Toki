@@ -2,16 +2,18 @@
 // moments. Five of them end with a choice; what was chosen comes back later and decides which of three endings it gets.
 // The texts live in the client (tale.<scene>.<line>); here stands who speaks, when, and what a choice does.
 import { LAST_STAGE } from './career';
-import type { SimState, TaleState } from './types';
+import type { SimState, StaffRole, TaleState } from './types';
 
-export type Who = 'ruth' | 'toni' | 'kim' | 'vale' | 'kolb' | '';
+export type Who = 'ruth' | 'toni' | 'kim' | 'vale' | 'kolb' | 'mara' | 'luca' | 'nina' | 'jonas' | '';
 /** The face: neutral, smiling, laughing, worried, angry. */
 export type Mood = 'n' | 's' | 'l' | 'w' | 'a';
 /** What was decided: Kim taken on, Valeria helped, the paper told, the list sold, Valeria hired. */
 export type TaleFlag = 'kim' | 'help' | 'pub' | 'sold' | 'vale';
 type Cond = Partial<Record<TaleFlag, 0 | 1>>;
 export interface TaleLine { who: Who; mood: Mood; k: string; /** Only said if these were decided this way. */ if?: Cond }
-export interface TaleEffect { rep?: number; /** Money in hours of income, and at least this much. */ hours?: number; min?: number; mod?: ['res' | 'pay', number, number]; flag?: TaleFlag }
+export interface TaleEffect { rep?: number; /** Money in hours of income, and at least this much. */ hours?: number; min?: number; mod?: ['res' | 'pay', number, number]; flag?: TaleFlag;
+  /** The team: what somebody specialises in, a raise, moods (of some, of all), and what it costs in CHF. */
+  perk?: [StaffRole, 1 | 2]; raise?: StaffRole; mood?: Partial<Record<StaffRole, number>>; all?: number; cost?: number }
 export interface TaleOption { k: string; fx: TaleEffect; then: TaleLine[] }
 export interface TaleScene { id: string; lines: TaleLine[]; choice?: [TaleOption, TaleOption]; after?: TaleLine[]; /** Toni leaves an offer. */ offer?: string }
 

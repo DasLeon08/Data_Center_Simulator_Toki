@@ -3,11 +3,14 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 42, Koop-Protokoll 87. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 43, Koop-Protokoll 88. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 13
 
+- **13.3:** Team mit Charakter: Mara, Luca, Nina und Dr. Jonas haben Porträts, Launen und Eigenarten, lernen
+  mit jedem Arbeitstag dazu, spezialisieren sich auf Stufe 3 und erzählen in 16 kurzen Szenen von sich. Am
+  Schreibtisch kann man mit ihnen reden, und manchmal stehen sie auf und holen Kaffee.
 - **13.2:** Zeitreise: drei kurze Kapitel unter «Schnelle Runden» – 1970 am Grossrechner mit Lochkarten und
   Bändern, 1999 in der Nacht vor dem Jahr 2000, 2007 mit einer Fotoseite im Ansturm. Bis zu drei Sterne je
   Kapitel, vier Abzeichen, neues Toki-Bild.
