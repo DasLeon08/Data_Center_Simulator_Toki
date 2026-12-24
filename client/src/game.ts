@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { catHearts, catsOn, dayCall, todayKey, FINDS, FIND_SETS, findsOf, COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
+import { BOOK_CH, catHearts, catsOn, dayCall, todayKey, FINDS, FIND_SETS, findsOf, COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
 import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
@@ -577,6 +577,16 @@ export class Game {
         break;
       }
       case 'stage': this.ui.toast('⬆ ' + t('hud.stageUp', { n: Math.min(ev.n, 16), name: t('stage.' + Math.min(ev.n, 17)) }), 'good', true, 'stage'); break;
+      case 'book': {
+        const st = ses.state, b = st.tale?.book;
+        // Whoever has switched the story off is left in peace.
+        if (!settings.tale) break;
+        if (ev.k === 'done') { this.ui.toast(t(ev.pay ? 'bk.t.donePay' : 'bk.t.done', { c: t('tale.t.b' + ev.ch), m: fmtMoney(ev.pay) }), 'good', true, 'book'); if (ev.ch === 5 && (b?.yes ?? 0) >= 75) earn(this.ui, 'bk-vote', st); if (ev.ch === BOOK_CH) earn(this.ui, 'bk-key', st); }
+        else if (ev.k === 'open') this.ui.toast(t('bk.t.open'), 'good', true, 'book');
+        else if (ev.k === 'doors') { this.ui.toast(t(ev.bad ? 'bk.t.doorsBad' : 'bk.t.doors', { n: ev.n }), 'good', true, 'book'); if (!ev.bad) earn(this.ui, 'bk-doors', st); }
+        else this.ui.toast(t('bk.t.gym'), 'good', true, 'book');
+        break;
+      }
       case 'cat': {
         const st = ses.state, name = st.cat.name || t('cat.name'), here = siteAt(this.player.x, this.player.z) === 'hq';
         if (ev.k === 'pet') { this.gfx.view.life.petted(); if (here) audio.play('purr', 0.8); if (ev.pid === ses.me) { earn(this.ui, 'cat1', st); const n = catHearts(st.cat.love); if (n > this.catHeart && this.catHeart >= 0) this.ui.toast(t('cat.heart.' + n, { n: name }), 'good', true, 'cat'); this.catHeart = n; if (n >= 5) earn(this.ui, 'cat5', st); } }

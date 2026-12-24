@@ -4,11 +4,12 @@
 import { LAST_STAGE } from './career';
 import type { SimState, StaffRole, TaleState } from './types';
 
-export type Who = 'ruth' | 'toni' | 'kim' | 'vale' | 'kolb' | 'mara' | 'luca' | 'nina' | 'jonas' | '';
+export type Who = 'ruth' | 'toni' | 'kim' | 'vale' | 'kolb' | 'mara' | 'luca' | 'nina' | 'jonas' | 'flora' | 'noa' | '';
 /** The face: neutral, smiling, laughing, worried, angry. */
 export type Mood = 'n' | 's' | 'l' | 'w' | 'a';
-/** What was decided: Kim taken on, Valeria helped, the paper told, the list sold, Valeria hired. */
-export type TaleFlag = 'kim' | 'help' | 'pub' | 'sold' | 'vale';
+/** What was decided: Kim taken on, Valeria helped, the paper told, the list sold, Valeria hired; in the second book the
+ *  town told loudly, the house bought alone or together, and Kolb asked along for soup. */
+export type TaleFlag = 'kim' | 'help' | 'pub' | 'sold' | 'vale' | 'loud' | 'own' | 'share' | 'mercy';
 type Cond = Partial<Record<TaleFlag, 0 | 1>>;
 export interface TaleLine { who: Who; mood: Mood; k: string; /** Only said if these were decided this way. */ if?: Cond }
 export interface TaleEffect { rep?: number; /** Money in hours of income, and at least this much. */ hours?: number; min?: number; mod?: ['res' | 'pay', number, number]; flag?: TaleFlag;
@@ -19,6 +20,8 @@ export interface TaleScene { id: string; lines: TaleLine[]; choice?: [TaleOption
 
 const L = (who: Who, mood: Mood, k: string, c?: Cond): TaleLine => ({ who, mood, k, ...(c ? { if: c } : {}) });
 const DAY = 1440;
+/** The old price of the house from the second book: alone, or everybody together. */
+export const HOUSE_PRICE = 84_000, HOUSE_SHARE = 30_000;
 export const TALES: TaleScene[] = [
   { id: 'st1', lines: [L('ruth', 'n', '1'), L('ruth', 's', '2'), L('ruth', 'n', '3'), L('ruth', 's', '4')] },
   { id: 'st2', lines: [L('toni', 'l', '1'), L('toni', 's', '2'), L('ruth', 's', '3')] },
@@ -55,6 +58,22 @@ export const TALES: TaleScene[] = [
   { id: 'broke', lines: [L('ruth', 'n', '1'), L('ruth', 's', '2')] },
   { id: 'moon', lines: [L('ruth', 'l', '1'), L('toni', 's', '2'), L('ruth', 's', '3')] },
   { id: 'mars', lines: [L('toni', 'l', '1'), L('ruth', 's', '2')] },
+  // The second book, after the ending (see book.ts).
+  { id: 'b1', lines: [L('ruth', 'n', '1', { sold: 0 }), L('ruth', 'w', '1s', { sold: 1 }), L('ruth', 's', '2'), L('toni', 'l', '3'), L('ruth', 'n', '4')] },
+  { id: 'b2', lines: [L('', 'n', '1'), L('toni', 'w', '2'), L('flora', 'n', '3'), L('flora', 'n', '4')], choice: [
+    { k: 'a', fx: { flag: 'loud', rep: 2 }, then: [L('kolb', 'a', 'a1')] },
+    { k: 'b', fx: {}, then: [L('flora', 'n', 'b1')] }] },
+  { id: 'b3', lines: [L('ruth', 'n', '1'), L('kim', 'l', '2k', { kim: 1 }), L('toni', 'l', '2t', { kim: 0 }), L('vale', 'n', '3', { vale: 1 }), L('flora', 'n', '4')] },
+  { id: 'b4', lines: [L('flora', 'w', '1'), L('kolb', 's', '2'), L('ruth', 'a', '3')] },
+  { id: 'b5', lines: [L('', 'n', '1'), L('toni', 'l', '2'), L('flora', 'n', '3')], choice: [
+    { k: 'a', fx: { flag: 'own', cost: HOUSE_PRICE }, then: [L('flora', 'n', 'a1')] },
+    { k: 'b', fx: { flag: 'share', cost: HOUSE_SHARE, rep: 3, all: 6 }, then: [L('toni', 's', 'b1')] }], after: [L('flora', 'l', '4')] },
+  { id: 'b6', lines: [L('', 'n', '1'), L('kolb', 'n', '2'), L('kolb', 'w', '3')], choice: [
+    { k: 'a', fx: { flag: 'mercy' }, then: [L('kolb', 'n', 'a1'), L('kolb', 'w', 'a2')] },
+    { k: 'b', fx: {}, then: [L('kolb', 'n', 'b1')] }] },
+  { id: 'b7', lines: [L('noa', 'w', '1'), L('noa', 's', '2'), L('ruth', 's', '3')], choice: [
+    { k: 'a', fx: {}, then: [L('noa', 'l', 'a1')] },
+    { k: 'b', fx: {}, then: [L('noa', 'n', 'b1')] }], after: [L('kolb', 'n', '4', { mercy: 1 }), L('ruth', 's', '5')] },
 ];
 export const TALE_BY_ID: Record<string, TaleScene> = Object.fromEntries(TALES.map((x) => [x.id, x]));
 export const ENDINGS = ['warm', 'good', 'cold'] as const;

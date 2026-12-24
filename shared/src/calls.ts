@@ -67,16 +67,16 @@ export const FAULT: Record<string, FaultDef> = Object.fromEntries(FAULTS.map((f)
 
 /** Whose room it is: how it looks, and the names of the people who ring. */
 export const CALL_THEMES = ['bakery', 'school', 'bike', 'farm', 'cinema', 'dentist', 'radio', 'ski', 'museum', 'fire', 'zoo', 'theatre'] as const;
-export type CallTheme = (typeof CALL_THEMES)[number];
+export type CallTheme = (typeof CALL_THEMES)[number] | 'gym';
 const NAMES: Record<CallTheme, string[]> = {
   bakery: ['Huber', 'Rossi', 'Blum'], school: ['Lindenhof', 'Seefeld', 'Birkenau'], bike: ['Keller', 'Novak', 'Speiche'], farm: ['Gerber', 'Moser', 'Sonnhalde'],
   cinema: ['Rex', 'Capitol', 'Scala'], dentist: ['Meier', 'Costa', 'Yilmaz'], radio: ['Welle 7', 'Kanal B', 'Nordlicht'], ski: ['Hochfluh', 'Schwarzsee', 'Gletschi'],
-  museum: ['Altstadt', 'Uhrwerk', 'Naturforum'], fire: ['Rheinau', 'Bergtal', 'Oberdorf'], zoo: ['Grünwald', 'Pinguin', 'Savanna'], theatre: ['Lumen', 'Kulisse', 'Mirabel'],
+  museum: ['Altstadt', 'Uhrwerk', 'Naturforum'], fire: ['Rheinau', 'Bergtal', 'Oberdorf'], zoo: ['Grünwald', 'Pinguin', 'Savanna'], theatre: ['Lumen', 'Kulisse', 'Mirabel'], gym: [''],
 };
 /** What a room is there for: its servers get these services, one each. */
 const SERVICES: Record<CallTheme, CustSvc[]> = {
   bakery: ['web', 'mail'], school: ['storage', 'web', 'mail'], bike: ['web', 'db', 'mail'], farm: ['db', 'web', 'storage'], cinema: ['web', 'db', 'storage', 'mail'], dentist: ['db', 'mail', 'storage', 'web'],
-  radio: ['web', 'storage', 'mail', 'db'], ski: ['web', 'db', 'mail', 'game', 'storage'], museum: ['storage', 'web', 'db', 'mail', 'game'], fire: ['mail', 'db', 'web', 'storage', 'game'], zoo: ['web', 'db', 'storage', 'mail', 'game'], theatre: ['web', 'db', 'mail', 'storage', 'game'],
+  radio: ['web', 'storage', 'mail', 'db'], ski: ['web', 'db', 'mail', 'game', 'storage'], museum: ['storage', 'web', 'db', 'mail', 'game'], fire: ['mail', 'db', 'web', 'storage', 'game'], zoo: ['web', 'db', 'storage', 'mail', 'game'], theatre: ['web', 'db', 'mail', 'storage', 'game'], gym: ['db', 'web', 'storage', 'mail'],
 };
 
 export interface CallDef { id: string; theme: CallTheme; name: string; lvl: number; /** Kinds of faults; where they strike follows from the seed. */ faults: FaultKind[]; seed: number }
@@ -95,13 +95,15 @@ export const CALLS: CallDef[] = [
   { id: 'zoo', theme: 'zoo', name: 'Grünwald', lvl: 5, faults: ['cooling', 'ramtype', 'psu', 'breaker', 'os'], seed: 21 },
   { id: 'theatre', theme: 'theatre', name: 'Lumen', lvl: 5, faults: ['enc', 'hog', 'nocpu', 'uplink', 'disk'], seed: 22 },
 ];
-export const CALL_BY_ID: Record<string, CallDef> = Object.fromEntries(CALLS.map((c) => [c.id, c]));
+/** The voting machine in the gym, on the evening that decides about the house (see book.ts): only the story sends one there. */
+export const GYM_CALL: CallDef = { id: 'gym', theme: 'gym', name: '', lvl: 3, faults: ['breaker', 'net', 'svc', 'psu'], seed: 1986 };
+export const CALL_BY_ID: Record<string, CallDef> = Object.fromEntries([...CALLS, GYM_CALL].map((c) => [c.id, c]));
 
 /** A small generator of its own, so a call is the same for everybody who gets the same number. */
 function dice(seed: number) { let x = (Math.imul(seed | 0, 2654435761) ^ 0x5bd1e995) || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
 /** A random call of a level: somebody, and as many faults as the level says, one of them new at this level. */
 export function randomCall(seed: number, lvl: number): CallDef {
-  const d = dice(seed + lvl * 7919), theme = CALL_THEMES[Math.floor(d() * CALL_THEMES.length)], name = NAMES[theme][Math.floor(d() * NAMES[theme].length)];
+  const d = dice(seed + lvl * 7919), theme: CallTheme = CALL_THEMES[Math.floor(d() * CALL_THEMES.length)], name = NAMES[theme][Math.floor(d() * NAMES[theme].length)];
   const n = Math.max(2, lvl), can = FAULTS.filter((f) => f.lvl <= lvl), fresh = can.filter((f) => f.lvl === lvl), out: FaultKind[] = [];
   const take = (list: FaultDef[]) => {
     const free = list.filter((f) => !out.includes(f.id) && !(f.on === 'rack' && out.filter((k) => FAULT[k].on === 'rack').length >= (lvl >= 3 ? 2 : 1)));
@@ -200,7 +202,7 @@ export function callTip(s: SimState): number {
 export const callOn = (s: SimState) => !!s.call;
 
 /** A saved call that makes sense. */
-export const callValid = (c: CallState | null | undefined) => c === null || (!!c && typeof c === 'object' && Array.isArray(c.faults) && c.faults.every((f) => !!FAULT[f.k]) && (CALL_THEMES as readonly string[]).includes(c.theme) && Number.isFinite(c.par) && Number.isFinite(c.lvl));
+export const callValid = (c: CallState | null | undefined) => c === null || (!!c && typeof c === 'object' && Array.isArray(c.faults) && c.faults.every((f) => !!FAULT[f.k]) && ([...CALL_THEMES, 'gym'] as string[]).includes(c.theme) && Number.isFinite(c.par) && Number.isFinite(c.lvl));
 
 // ------------------------------------------------------------------ the phone in a normal game
 

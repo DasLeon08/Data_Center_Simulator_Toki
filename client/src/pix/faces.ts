@@ -21,6 +21,8 @@ const PEOPLE: Record<Exclude<Face, ''>, Person> = {
   luca: { bg: ['#14532d', '#1b6b3a'], skin: '#d8a27c', shade: '#b47f5c', hair: '#1c1917', hairLo: '#0c0a09', coat: '#16a34a', coatLo: '#15803d' },
   nina: { bg: ['#3b0764', '#4c1183'], skin: '#f0c9a4', shade: '#cfa27c', hair: '#18181b', hairLo: '#09090b', coat: '#7c3aed', coatLo: '#5b21b6' },
   jonas: { bg: ['#164e63', '#1a6078'], skin: '#efc6a8', shade: '#cd9f80', hair: '#e7e5e4', hairLo: '#a8a29e', coat: '#f1f5f9', coatLo: '#cbd5e1' },
+  flora: { bg: ['#7c2d12', '#8f3a18'], skin: '#b9784f', shade: '#935a38', hair: '#1c1917', hairLo: '#0c0a09', coat: '#475569', coatLo: '#334155' },
+  noa: { bg: ['#0f3d3e', '#155355'], skin: '#cf9468', shade: '#a96f47', hair: '#7c4a21', hairLo: '#54300f', coat: '#facc15', coatLo: '#ca8a04' },
   kolb: { bg: ['#1f2937', '#374151'], skin: '#e9bfa3', shade: '#c4937a', hair: '#57534e', hairLo: '#3f3b37', coat: '#111827', coatLo: '#030712' },
 };
 
@@ -56,6 +58,17 @@ export function face(g: G, who: Face, mood: Mood, t = 0, talking = false) {
     R(g, '#0f172a', 13, 12, 6, 3); R(g, '#0f172a', 21, 12, 6, 3); R(g, '#bae6fd', 14, 13, 4, 1); R(g, '#bae6fd', 22, 13, 4, 1); R(g, '#0f172a', 19, 13, 2, 1);
     R(g, p.coatLo, 12, 31, 3, 9); R(g, p.coatLo, 25, 31, 3, 9); R(g, '#fde047', 13, 33); R(g, '#fde047', 26, 33); R(g, '#dc2626', 29, 31, 2, 4); R(g, '#cbd5e1', 29, 28, 1, 3);
     R(g, p.shade, 13, 22); R(g, p.shade, 26, 22);
+  } else if (who === 'flora') {
+    // Toni's sister: hair parted with a ruler, gold earrings, a grey blazer, the orange scarf of the firm and a calculator.
+    R(g, p.hair, 11, 5, 18, 5); R(g, p.hair, 13, 3, 14, 2); R(g, p.hair, 10, 8, 3, 13); R(g, p.hair, 27, 8, 3, 13); R(g, '#57534e', 16, 3, 1, 6); R(g, p.hair, 17, 9, 11, 2); R(g, p.hairLo, 10, 19, 3, 2); R(g, p.hairLo, 27, 19, 3, 2);
+    R(g, '#fbbf24', 10, 23, 2, 2); R(g, '#fbbf24', 28, 23, 2, 2); R(g, '#f97316', 14, 28, 12, 4); R(g, '#fdba74', 14, 28, 12, 1); R(g, '#c2410c', 22, 32, 4, 6);
+    R(g, p.coatLo, 13, 31, 2, 9); R(g, '#0f172a', 27, 32, 6, 8); R(g, '#a7f3d0', 28, 33, 4, 2); for (const [x, y] of [[28, 36], [30, 36], [28, 38], [30, 38]]) R(g, '#cbd5e1', x, y);
+  } else if (who === 'noa') {
+    // Noa: curls in all directions, freckles, a yellow hoodie, and a telephone cable worn as a necklace.
+    for (const [x, y, w2, h2] of [[11, 4, 18, 7], [14, 1, 6, 4], [21, 2, 7, 4], [8, 6, 5, 6], [27, 6, 5, 6], [8, 12, 4, 6], [28, 12, 4, 6], [10, 9, 4, 4], [26, 9, 4, 4]]) R(g, p.hair, x, y, w2, h2);
+    for (const [x, y] of [[13, 5], [18, 3], [24, 5], [9, 9], [30, 9], [16, 8], [22, 8], [9, 15], [30, 14]]) R(g, p.hairLo, x, y, 2, 1);
+    for (const [x, y] of [[13, 22], [15, 23], [24, 23], [26, 22]]) R(g, p.shade, x, y);
+    R(g, p.coatLo, 10, 29, 4, 3); R(g, p.coatLo, 26, 29, 4, 3); for (let i = 0; i < 7; i++) R(g, i % 2 ? '#e7e5e4' : '#a8a29e', 14 + i * 2 - (i > 3 ? 1 : 0), 31 + (i < 4 ? i : 6 - i), 2, 2); R(g, '#e7e5e4', 18, 36, 4, 3); R(g, '#78716c', 19, 37, 2, 1);
   } else if (who === 'mara') {
     // Mara: a yellow hard hat with her own name label, a brown plait, a safety vest and a pencil behind the ear.
     R(g, p.hair, 11, 11, 2, 9); R(g, p.hair, 27, 11, 2, 9); R(g, p.hair, 28, 18, 4, 4); R(g, p.hair, 29, 22, 4, 4); R(g, p.hair, 28, 26, 4, 4); R(g, '#facc15', 29, 30, 3, 2); R(g, p.hairLo, 29, 21, 4, 1); R(g, p.hairLo, 29, 25, 4, 1);

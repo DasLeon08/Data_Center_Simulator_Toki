@@ -8,6 +8,7 @@ import { t } from '../i18n';
 import { settings } from '../settings';
 import { icon } from './icons';
 import { watchBox } from './watch';
+import { bookRows } from './book';
 import { callBox, ringCard } from './calls';
 import { openTopics, setHelpFocus } from './help';
 import { TAB_ICON, goalText, groupBadge, groupName, mgmtGroups, type MgmtTab } from './mgmt';
@@ -395,6 +396,9 @@ export class Hud {
       }
       sig = settings.lang + s.stage + JSON.stringify(rows);
     }
+    // The second book, once the career is over.
+    const bk = settings.tale && !rows.length && !s.scenario ? bookRows(s) : [];
+    if (bk.length) { rows.push(...bk); sig = settings.lang + 'bk' + JSON.stringify(rows); }
     // A scenario: its one goal, with the time that is left.
     const sc = s.scenario, sp = sc ? scenarioProgress(s) : null;
     let left = '';
@@ -482,10 +486,10 @@ export class Hud {
         h('div', { class: 'reward' + (sc.failed ? ' bad' : '') }, left)));
       return;
     }
-    this.careerEl.appendChild(h('div', { class: 'goal-box' }, h('h4', null, icon('career'), t('car.stage', { n: s.stage }) + ' · ' + t('stage.' + s.stage)),
+    this.careerEl.appendChild(h('div', { class: 'goal-box', ...(bk.length ? { 'data-id': 'book-goals' } : {}) }, h('h4', null, icon('career'), bk.length ? t('tale.t.b' + s.tale!.book!.ch) : t('car.stage', { n: s.stage }) + ' · ' + t('stage.' + s.stage)),
       rows.map((r) => h('div', { class: 'goal' + (r.done ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, r.text), h('span', { class: 'n' }, r.n),
         h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(r.p * 100)}%` })))),
-      h('div', { class: 'reward' }, t('car.rewardL') + ' ', h('b', null, fmtMoney(STAGES[s.stage - 1].reward)))));
+      h('div', { class: 'reward' }, bk.length ? t('bk.more') : [t('car.rewardL') + ' ', h('b', null, fmtMoney(STAGES[s.stage - 1].reward))])));
   }
 
   private updateAlerts() {

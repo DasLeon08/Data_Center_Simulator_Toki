@@ -1,6 +1,6 @@
 // Service calls on the screen: the list in the quick rounds, the order with what the customer says, the box with the
 // services, the time and a tip, the end with its stars – and the phone that rings in a normal game.
-import { CALLS, CALL_HINT, CALL_LEVELS, CALL_TWO, FAULT, callFixed, callServices, callStars, callTime, dayCall, partOf, randomCall, ringPay, todayKey, todayLeftMs, type CallDef, type SimEvent, type SimState } from '@dcs/shared';
+import { CALL_BY_ID, CALLS, CALL_HINT, CALL_LEVELS, CALL_TWO, FAULT, callFixed, callServices, callStars, callTime, dayCall, partOf, randomCall, ringPay, todayKey, todayLeftMs, type CallDef, type SimEvent, type SimState } from '@dcs/shared';
 import { callBook, callOpen, callStarSum } from '../callbest';
 import { btn, fmtDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
@@ -15,7 +15,7 @@ import type { UI } from './ui';
 export const bizName = (c: { theme: string; name: string }) => t('call.biz.' + c.theme, { n: c.name });
 /** What the customer notices of each fault; two of a kind are said once. */
 const symptoms = (kinds: string[]) => [...new Set(kinds)].map((k) => t('call.sym.' + k));
-const isFixed = (id: string) => CALLS.some((c) => c.id === id);
+const isFixed = (id: string) => !!CALL_BY_ID[id];
 
 /** How hard the next random call is: kept while the game runs, at first what the calls done so far suggest. */
 let level = 0;

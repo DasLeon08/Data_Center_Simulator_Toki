@@ -370,7 +370,7 @@ export interface SpaceState { out: Partial<Record<PlanetId, number>>; fly: Missi
  *  days of the last chat and bonus, and a raise that came with a promise to stay. */
 export interface CrewMember { xp: number; lvl: number; mood: number; perk: 0 | 1 | 2; chat: number; gift: number; raise?: boolean }
 export interface CrewState { m: Record<StaffRole, CrewMember>; tale: TaleState }
-export interface TaleState { wait: string[]; done: string[]; f: Record<string, number> }
+export interface TaleState { wait: string[]; done: string[]; f: Record<string, number>; /** The second book, once the career is over (see book.ts). */ book?: import('./book').BookState }
 /** The colony on Mars: its level (0: nobody there) and the minutes everything has been running towards the next one. */
 export interface MarsState { lvl: number; prog: number }
 
@@ -922,6 +922,9 @@ export type Cmd =
   /** The newspaper: a story for the front page (`i`), or it has been read. */
   | { c: 'paper'; a: 'lead'; i: number }
   | { c: 'paper'; a: 'read' }
+  /** The second book: open the doors for a day, send somebody to the gym, or come back from there. */
+  | { c: 'book'; a: 'doors' | 'send' }
+  | { c: 'book'; a: 'gym'; stars: number }
   /** The cat: stroke it, or give it a name and a coat. */
   | { c: 'cat'; a: 'pet' }
   | { c: 'cat'; a: 'look'; name?: string; coat?: number }
@@ -1013,6 +1016,11 @@ export type SimEvent =
   | { e: 'storm'; stars: number; share: number; reward: number; waves: (number | null)[]; prep: number; lvl: number }
   /** A new issue of the newspaper. */
   | { e: 'paper'; no: number }
+  /** The second book: a chapter is done (with its thanks), an open day has begun or is over, the machine in the gym runs. */
+  | { e: 'book'; k: 'done'; ch: number; pay: number }
+  | { e: 'book'; k: 'open'; pid: string }
+  | { e: 'book'; k: 'doors'; n: number; bad: boolean }
+  | { e: 'book'; k: 'gym'; stars: number }
   /** The cat: petted by somebody, or it has brought something. */
   | { e: 'cat'; k: 'pet'; pid: string; n: number }
   | { e: 'cat'; k: 'gift'; id: import('./cat').CatGift; part?: string }

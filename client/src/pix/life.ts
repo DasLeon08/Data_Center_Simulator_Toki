@@ -1,6 +1,6 @@
 // Life in the headquarters, without any rules: a cat, a janitor and now and then a group of visitors with a guide.
 // They only exist in this browser (nothing is sent or saved) and walk the robots' paths between the racks.
-import { CAT_THINGS, catHearts, catPoints, rackDef, DOORS, OFFICE, ROOM, ROOMS, SITES, STAFF, findPath, type SimState, type StaffRole } from '@dcs/shared';
+import { bookDone, CAT_THINGS, catHearts, catPoints, rackDef, DOORS, OFFICE, ROOM, ROOMS, SITES, STAFF, findPath, type SimState, type StaffRole } from '@dcs/shared';
 import { STAFF_COLORS, STAFF_VEST } from './pal';
 import { R, type G } from './draw';
 import { rackRect, wx, wy } from './geo';
@@ -66,6 +66,12 @@ function go(s: SimState, w: Walker, to: { x: number; z: number } | null) {
   w.path = findPath(s, 'hq', w.x, w.z, to.x, to.z) ?? [];
 }
 
+/** People of the story who walk about here once they belong to it, and what they wear: overall and vest. */
+type Walks = 'kim' | 'vale' | 'ruth' | 'noa' | 'kolb';
+const WALK_COLS: Record<Walks, [string, string]> = { kim: ['#27272a', '#e11d48'], vale: ['#e5e7eb', '#111827'], ruth: ['#1d4ed8', '#1e3a8a'], noa: ['#facc15', '#ca8a04'], kolb: ['#111827', '#111827'] };
+/** Ruth comes back in the second book; Noa and, if he was asked, Kolb are there when it is told. */
+const worksHere = (s: SimState, who: Walks) => (who === 'ruth' ? !!s.tale?.done.includes('b1') : who === 'noa' ? bookDone(s) : who === 'kolb' ? bookDone(s) && !!s.tale?.f.mercy : !!s.tale?.f[who]);
+
 export class Life {
   /** `goal`: where it is heading and what it wants there; `seat`: where it is painted while it is up on something (`cut`:
    *  how much of it sticks out of a box). */
@@ -77,7 +83,7 @@ export class Life {
   private janitor: (Walker & { mop: boolean }) | null = null;
   private tour: { guide: Walker; crumbs: number[]; cols: string[]; stops: { x: number; z: number }[]; out: boolean } | null = null;
   /** People of the story who work here now. */
-  private crew: (Walker & { who: 'kim' | 'vale' })[] = [];
+  private crew: (Walker & { who: Walks })[] = [];
   /** From the desk to somewhere and back: `back` once they are on the way home. */
   private staff = new Map<StaffRole, Walker & { back: boolean }>();
   private nextBreak: Record<string, number> = {};
@@ -151,11 +157,11 @@ export class Life {
       else go(s, j, spot(s));
     }
     // Kim and Valeria, if they were taken on in the story: they walk about and stop to look at things.
-    for (const who of ['kim', 'vale'] as const) {
+    for (const who of ['kim', 'vale', 'ruth', 'noa', 'kolb'] as const) {
       const here = this.crew.find((x) => x.who === who);
-      if (!s.tale?.f[who]) { if (here) this.crew = this.crew.filter((x) => x !== here); continue; }
+      if (!worksHere(s, who)) { if (here) this.crew = this.crew.filter((x) => x !== here); continue; }
       if (here && stray(s, here)) { this.crew = this.crew.filter((x) => x !== here); continue; }
-      if (!here) { const p = spot(s); if (p) this.crew.push({ ...p, path: [], wait: 2, facing: 'down', phase: 0, step: 0, speed: who === 'kim' ? 1.5 : 1.1, who }); continue; }
+      if (!here) { const p = spot(s); if (p) this.crew.push({ ...p, path: [], wait: 2, facing: 'down', phase: 0, step: 0, speed: who === 'kim' || who === 'noa' ? 1.5 : who === 'ruth' ? 0.8 : 1.1, who }); continue; }
       if (here.wait > 0) here.wait -= dt;
       else if (here.path.length >= 2) { if (walk(here, dt)) { here.wait = 5 + rand() * 9; here.step = 0; } }
       else go(s, here, spot(s));
@@ -163,7 +169,7 @@ export class Life {
     this.breaks(s, dt);
     // Visitors when the company has a name.
     this.nextTour -= dt;
-    if (this.nextTour <= 0) { this.nextTour = 300 + rand() * 240; if (s.rep >= 30 && rooms >= 2) this.visit(s); }
+    if (this.nextTour <= 0) { const open = !!s.tale?.book?.open; this.nextTour = open ? 25 : 300 + rand() * 240; if (open || (s.rep >= 30 && rooms >= 2)) this.visit(s); } else if (s.tale?.book?.open && this.nextTour > 25) this.nextTour = 2;
     const tr = this.tour;
     if (tr) {
       const g = tr.guide;
@@ -229,7 +235,7 @@ export class Life {
     }
     // (For a group photo they stand in line instead.)
     for (const [r, w] of this.inLine ? [] : this.staff) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3, k = STAFF_LOOK[r]; out.push([fy + TECH_H, () => { technician(g, fx, fy, w.facing, w.step, STAFF_COLORS[r], STAFF_VEST[r], k.head, k.wear); if (w.back && r !== 'tech') { R(g, '#f8fafc', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 3); R(g, '#7c4a21', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 1); } }]); }
-    for (const w of this.crew) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3; out.push([fy + TECH_H, () => technician(g, fx, fy, w.facing, w.step, w.who === 'kim' ? '#27272a' : '#e5e7eb', w.who === 'kim' ? '#e11d48' : '#111827', w.who)]); }
+    for (const w of this.crew) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3; out.push([fy + TECH_H, () => technician(g, fx, fy, w.facing, w.step, ...WALK_COLS[w.who], w.who, w.who === 'kolb' ? 'tie' : undefined)]); }
     const tr = this.tour;
     if (tr) {
       const gd = tr.guide;

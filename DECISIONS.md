@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -621,6 +621,23 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Nur solo und nur am selben Tag:** Im Koop-Raum gehört die Zeit allen, und um Mitternacht gilt der neue Einsatz.
 - **Serie:** Tage in Folge werden gezählt und angezeigt. Abzeichen gibt es nach drei und sieben Tagen. Wer aussetzt, fängt ohne
   Verlust einfach wieder bei eins an.
+
+### Das zweite Buch und der Abspann (13.17)
+
+- **Nach dem Ende rollt ein Abspann,** der vom eigenen Spiel handelt: Fotos aus den eigenen Räumen (dieselbe Technik wie im
+  Fotomodus), Zahlen aus dem Spielstand, die Kundschaft mit Namen, und die Rollen richten sich nach den Entscheidungen. Halten
+  spult vor, Überspringen geht immer. Bei weniger Bewegung steht er still als Liste.
+- **Die Geschichte geht weiter:** Einige Stunden danach kauft Kolb das Haus mit dem Abstellraum. Sieben Kapitel, jedes mit einer Szene
+  und meistens etwas zu tun (`shared/src/book.ts`). Das Ende spiegelt den Anfang: Jetzt gibt man den Schlüssel selbst weiter.
+- **Die Stimmen kommen aus dem, was man getan hat:** Ruf, Kundschaft, Tage ohne Panne, Kundeneinsätze, Team, Freundschaften,
+  Fundstücke, Gemütlichkeit, Katze und grüner Strom. Eine Tabelle zeigt, was wie viel bringt. Nichts davon ist Pflicht: Vier
+  Bot-Karrieren hatten am Ende zwischen 37 und 43 Stimmen, mit zwei offenen Tagen reichte es für die verlangten 52.
+- **Tag der offenen Tür:** vier Stunden, höchstens dreimal. Wer in dieser Zeit sichtbare Defekte hat, gewinnt weniger Stimmen.
+- **Die Turnhalle ist ein eigener Kundeneinsatz.** Wer nicht selbst fahren will (oder im Koop spielt), schickt das Team.
+- **Die Entscheidungen wirken nach:** laut oder leise (mehr Gäste gegen mehr Plakate), Haus allein kaufen (keine Miete am Hauptsitz
+  mehr) oder mit der Stadt zusammen (neue Aufträge zahlen 4 % mehr). Am Schluss hilft Noa, und Einrichten geht 15 % schneller.
+- **Verlieren kann man nicht,** nur länger brauchen: Die Versammlung findet erst statt, wenn genug Leute dafür sind.
+- Wer die Geschichte in den Einstellungen abgeschaltet hat, sieht davon nichts.
 
 ## 4. Hardware
 

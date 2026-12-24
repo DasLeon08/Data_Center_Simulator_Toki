@@ -19,7 +19,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 9. ~~Musik für die Zeitreise~~ (erledigt, dazu Firewall, Auktion und Spielautomat)
 10. ~~Einsatz des Tages~~ (erledigt)
 11. ~~Gerät 0~~ (erledigt)
-12. **Nach dem Abspann:** Die Geschichte geht nach der Karriere weiter (Kolbs Rückkehr, Mond, Mars).
+12. ~~Nach dem Abspann~~ (erledigt)
 13. **Zeitreise 2040:** Man dirigiert nur noch Roboter.
 14. **Werkstatt für Kundeneinsätze:** Eigene Pannen bauen und als Code verschicken.
 15. **Eigene Servermarke:** Ein Modell entwerfen, benennen und verkaufen.
@@ -67,6 +67,10 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     Toki nach Zeit, dazu eine Serie für Tage in Folge.
 12. **Die Katze (13.16):** Streicheln, Name und Fell wählen, Vertrauen in fünf Stufen. Sie schläft in Korb, Karton und auf
     warmen Racks, bringt Geschenke, läuft einem nach und setzt sich vor Racks mit einem Defekt.
+13. **Das zweite Buch und ein Abspann (13.17):** Nach der Karriere rollt ein Abspann mit Fotos und Zahlen aus dem eigenen Spiel.
+    Danach kauft Kolb das Haus mit dem Abstellraum, und die Stadt stimmt ab. Sieben Kapitel, Tag der offenen Tür, ein Einsatz
+    in der Turnhalle, vier Entscheidungen, am Ende gibst du den Schlüssel weiter. Zum Ausprobieren braucht es eine
+    abgeschlossene Karriere.
 
 ## Fragen an Leon
 

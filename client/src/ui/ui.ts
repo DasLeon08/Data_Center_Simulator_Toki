@@ -18,6 +18,7 @@ import { openPhoto } from './photo';
 import { openFind } from './finds';
 import { openGate } from './gate';
 import { openCat } from './cat';
+import { openCredits } from './credits';
 import { openAuctionRoom } from './auction';
 import { openArcade } from './arcade';
 import { openDuel } from './duel';
@@ -217,6 +218,7 @@ export class UI {
   openDuel(code?: string, back?: () => void) { openDuel(this, code, back); }
   openPhoto() { openPhoto(this); }
   openCat() { openCat(this); }
+  openCredits(second: boolean, back?: () => void) { openCredits(this, second, back); }
   openAuction() { openAuctionRoom(this); }
   openGate(shift: number, back: () => void) { openGate(this, shift, back); }
   openFind(id: string, row: FindSet | null) { openFind(this, id, row); }

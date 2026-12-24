@@ -1,5 +1,5 @@
 // Starts, loads, saves and ends games. Sits between the menus and the Game.
-import { applyOffline, offlineReport, type NewGameOpts, type SaveGame, type SimState } from '@dcs/shared';
+import { GYM_CALL, applyOffline, offlineReport, type NewGameOpts, type SaveGame, type SimState } from '@dcs/shared';
 import type { Game } from './game';
 import { t } from './i18n';
 import { LocalSession, type Session } from './session';
@@ -81,12 +81,12 @@ export class App {
   }
 
   /** The own game while the player is out on a call: it waits, nothing happens there meanwhile. */
-  private home: { ses: LocalSession; slot: number } | null = null;
+  private home: { ses: LocalSession; slot: number; gym: boolean } | null = null;
   /** The own game a call came from, or null for a call from the title menu. */
   onRing(): SimState | null { return this.home?.ses.state ?? null; }
   /** Drives to a customer: a game of its own that is never saved. With `ring` the own data center waits for the return. */
   startCall(call: NonNullable<NewGameOpts['call']>, ring = false) {
-    const own = this.game.session, home = ring && own instanceof LocalSession ? { ses: own, slot: this.slot } : null;
+    const own = this.game.session, home = ring && own instanceof LocalSession ? { ses: own, slot: this.slot, gym: call === GYM_CALL.id } : null;
     if (home) this.save();
     this.begin(LocalSession.create({ mode: 'endless', call }, t('call.title'), this.playerName()), -1);
     this.home = home;
@@ -98,7 +98,8 @@ export class App {
     if (!home) { if (this.game.session?.code) this.game.net?.leave(); else this.quit(); return; }
     home.ses.status = 'local';
     this.begin(home.ses, home.slot);
-    home.ses.send({ c: 'ring', a: 'done', stars });
+    // (The gym belongs to the story, not to the phone.)
+    home.ses.send(home.gym ? { c: 'book', a: 'gym', stars } : { c: 'ring', a: 'done', stars });
     this.save();
   }
 

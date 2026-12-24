@@ -49,6 +49,7 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'furn', open: (s) => s.mode !== 'tutorial' },
   { id: 'photo', open: (s) => s.mode !== 'tutorial' },
   { id: 'auction', open: (s) => s.auction.won > 0 || !!s.auction.cur },
+  { id: 'book', open: (s) => !!s.tale?.done.includes('b2') },
   { id: 'cat', open: (s) => s.cat.all > 0 },
   { id: 'finds', open: (s) => s.finds.got.length > 0 || !!s.finds.cur },
   { id: 'paper', open: (s) => s.paper.no > 0 },

@@ -47,6 +47,9 @@ export const HEADWEAR: Record<string, { rows?: string[]; side?: string[]; pal: R
 const CREW: typeof HEADWEAR = {
   nina: { rows: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..'], side: ['....hhhhhh....', '...hhhhhhhh...', '...hhhhhhhh...', '...hhhhhhhh...'], pal: { h: '#18181b' } },
   jonas: { rows: ['...h.hh..h....', '..hhhhhhhhhh..', '.hhhhhhhhhhhh.', '..hhhhhhhhhh..'], side: ['...h.hh.h.....', '..hhhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhh...'], pal: { h: '#e7e5e4' } },
+  ruth: { rows: ['.....hhhh.....', '....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..'], side: ['...hhhh.......', '...hhhhhhh....', '...hhhhhhhh...', '...hhhhhhhh...'], pal: { h: '#d6d3d1' } },
+  noa: { rows: ['..h.hhhhh.h...', '..hhhhhhhhhh..', '.hhhhhhhhhhhh.', '.hhhhhhhhhhhh.'], side: ['...hhhhh.h....', '..hhhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhh...'], pal: { h: '#7c4a21' } },
+  kolb: { rows: ['..............', '....hhhhhh....', '...hhhhhhhh...', '...hhhhhhhh...'], pal: { h: '#57534e' } },
   kim: { rows: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..'], side: ['....hhhhhh....', '...hhhhhhhh...', '...hhhhhhhhh..', '...hhhhhhhh...'], pal: { h: '#0ea5e9' } },
   vale: { rows: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..'], side: ['....hhhhhh....', '...hhhhhhhh...', '...hhhhhhhh...', '...hhhhhhhh...'], pal: { h: '#8f2323' } },
 };

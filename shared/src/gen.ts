@@ -1,4 +1,5 @@
 // Seeded random numbers and the generator for customer offers.
+import { housePay } from './book';
 import { referenceBuild } from './build';
 import { modMul } from './decisions';
 import { RIVAL_LEAD } from './rival';
@@ -144,6 +145,8 @@ export function makeOffer(s: SimState, id: string, force?: { svc?: CustSvc; tier
   // An advertising campaign from a decision.
   const ad = modMul(s, 'pay');
   if (ad !== 1) offer.pay = Math.round(offer.pay * ad);
+  // A house that belongs to everybody: the whole town recommends it.
+  if (housePay(s) !== 1) offer.pay = Math.round(offer.pay * housePay(s));
   return offer;
 }
 

@@ -8,6 +8,9 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.17:** Das zweite Buch: Nach der Karriere rollt ein Abspann mit Fotos und Zahlen aus deinem Spiel. Dann
+  kauft Kolb das Haus mit dem Abstellraum, und die Stadt stimmt ab. Sieben neue Kapitel mit offenem Tag,
+  Turnhalle und vier Entscheidungen.
 - **13.16:** Die Katze: Streichle Gerät 0, gib ihr einen Namen und ein Fell und gewinne ihr Vertrauen. Sie
   schläft in Kartons und auf warmen Racks, bringt Geschenke und zeigt dir, wo etwas defekt ist.
 - **13.15:** Einsatz des Tages: Jeden Tag haben alle denselben Kunden mit denselben Pannen. Die schnellste

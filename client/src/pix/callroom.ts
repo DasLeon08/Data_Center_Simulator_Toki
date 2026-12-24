@@ -21,6 +21,7 @@ const LOOKS: Record<string, Look> = {
   museum: { floor: ['#57503f', '#5f5745', '#6a614e', '#746a56', '#474133'], wall: '#b3a684', sign: '#eab308' },
   fire: { floor: ['#4b3f3f', '#534646', '#5f5050', '#695959', '#3d3333'], wall: '#a35c52', sign: '#ef4444' },
   zoo: { floor: ['#3f5138', '#46593e', '#506448', '#596e50', '#33422d'], wall: '#8aa574', sign: '#4ade80' },
+  gym: { floor: ['#8a6238', '#93693d', '#a07445', '#aa7c4b', '#74512d'], wall: '#d8c9a4', sign: '#22c55e' },
   theatre: { floor: ['#43303a', '#4b3641', '#56404c', '#604855', '#36262f'], wall: '#8a5a6e', sign: '#f472b6' },
 };
 export const callLook = (s: SimState): Look | null => (s.call ? LOOKS[s.call.theme] ?? null : null);
@@ -94,6 +95,12 @@ export function callProp(g: G, s: SimState, now: number) {
       box('#94a3b8', 27, 11, 10, 11); box('#cbd5e1', 27, 11, 10, 2); box('#38bdf8', 29, 15, 3, 5); box('#7dd3fc', 33, 14, 2, 4);
       break;
     }
+    case 'gym':
+      // A vaulting box, a ball that is never quite full, and wall bars behind them.
+      for (let i = 0; i < 5; i++) box('#a16207', 0, 38 - i * 6, 37, 2); for (const dx of [0, 18, 35]) box('#78350f', dx, 40, 2, 38);
+      box('#7c2d12', 3, 21, 20, 5); box('#9a3412', 3, 21, 20, 1); box('#d6b370', 2, 16, 22, 16); for (const up of [11, 6]) box('#a9824a', 2, up, 22, 1); box('#a9824a', 11, 14, 4, 1);
+      box('#ea580c', 27, 10, 8, 8); box('#ea580c', 26, 8, 10, 5); box('#fdba74', 28, 9, 2, 2); box('#7c2d12', 30, 10, 1, 8); box('#7c2d12', 26, 6, 10, 1);
+      break;
     case 'theatre':
       // Two masks and a spotlight on a red curtain rail.
       box('#9ca3af', 0, 38, 37, 2); for (let i = 0; i < 6; i++) box(i % 2 ? '#9f1239' : '#be123c', 1 + i * 6, 36, 6, 34); box('#fbbf24', 0, 4, 37, 2);

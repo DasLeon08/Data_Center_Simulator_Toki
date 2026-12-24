@@ -19,9 +19,10 @@ import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from '.
 import { ACHIEVEMENTS, CLEAN_WINDOW, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf, ownMoney } from './career';
 import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LEVELS, SHIELD_PRICE, isMoonSvc, moonBatteryW, moonCool, moonCustomers, moonDay, moonLacks, moonLeft, moonLink, moonProgress, moonServers, moonSun, moonSupply, newMoon, nightNeed, reactorW, sitePrice } from './moon';
-import { CALL_BY_ID, CALL_HOLD, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
+import { CALL_BY_ID, CALL_HOLD, GYM_CALL, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
+import { BOOK, BOOK_CH, DOORS_LEN, GYM_SENT, VOTE_MAX, bookOf, bookProgress, bookReady, chapterOn, chapterPay, doorsBad, doorsCost, doorsMess, doorsVotes, newBook, noaFast, roomRent, votes } from './book';
 import { CAT_COATS, catGift, catName, catNight, feedCat, newCat, petCat } from './cat';
 import { AUCTION_ASKS, AUCTION_GAP, AUCTION_OPEN, JUMP, auctionsOn, bidPrice, newAuctions, ninaHint, openAuction, placeBid, startLot, stepAuction } from './auction';
 import { FIND_REACH, newFinds, stepFinds, takeFind } from './finds';
@@ -800,6 +801,21 @@ export class Sim {
         this.setSail(cmd.port);
         return;
       }
+      case 'book': {
+        const b = bookOf(s), ch = chapterOn(s);
+        if (!b || !ch) return 'bad_choice';
+        if (cmd.a === 'doors') {
+          const bad = doorsBad(s); if (bad) return bad;
+          this.spend(doorsCost(s), 'buy'); b.open = { until: s.time + DOORS_LEN, bad: 0, n: 0 }; b.days++; b.last = Math.floor(s.time / C.DAY);
+          this.emit({ e: 'book', k: 'open', pid: pl.id }); this.sfx('good'); return;
+        }
+        if (ch !== 4 || b.gym) return 'gone';
+        if (cmd.a === 'send') { if (b.sent) return 'gone'; b.sent = s.time + GYM_SENT; this.sfx('ping'); return; }
+        if (cmd.a !== 'gym') return 'bad_choice';
+        const stars = Math.max(0, Math.min(3, Math.floor(num(cmd.stars) ? cmd.stars : 0))); if (!stars) return;
+        s.money += ringPay(s, GYM_CALL.lvl, stars); s.rep = Math.min(100, s.rep + ringRep(stars)); this.gymRuns(stars); this.sfx('cash');
+        return;
+      }
       case 'cat': {
         if (s.call) return 'bad_choice';
         if (cmd.a === 'pet') { this.emit({ e: 'cat', k: 'pet', pid: pl.id, n: petCat(s) }); return; }
@@ -878,7 +894,7 @@ export class Sim {
           if (o.fx.flag) tl.f[o.fx.flag] = 1;
           if (o.fx.rep) s.rep = Math.max(0, Math.min(100, s.rep + o.fx.rep));
           if (money) s.money += money;
-          if (o.fx.cost && s.money > 0) this.spend(Math.min(o.fx.cost, Math.floor(s.money)), 'wage');
+          if (o.fx.cost && s.money > 0) this.spend(Math.min(o.fx.cost, Math.floor(s.money)), crew ? 'wage' : 'buy');
           // (Somebody who has chosen in the tablet meanwhile keeps that.)
           if (o.fx.perk && !s.crew.m[o.fx.perk[0]].perk) s.crew.m[o.fx.perk[0]].perk = o.fx.perk[1];
           if (o.fx.raise) s.crew.m[o.fx.raise].raise = true;
@@ -1246,6 +1262,7 @@ export class Sim {
           else {
             // Won at an auction: paid for already.
             const free = s.auction.free, won = (free[d.id] ?? 0) > 0;
+            if (!won && d.gift) return 'bad_choice';
             if (!won && d.price > s.money) return 'no_money';
             if (won) { if (!--free[d.id]) delete free[d.id]; } else this.spend(d.price, 'buy');
             const id = this.nid('u');
@@ -1259,7 +1276,7 @@ export class Sim {
         }
         const f = s.furn[cmd.id], d = f && FURN_BY_ID[f.k];
         if (!f || !d) return 'gone';
-        if (cmd.a === 'sell') { delete s.furn[f.id]; s.money += Math.round(d.price * FURN_BACK); this.sfx('cash'); return; }
+        if (cmd.a === 'sell') { delete s.furn[f.id]; if (d.gift) { s.auction.free[f.k] = (s.auction.free[f.k] ?? 0) + 1; return; } s.money += Math.round(d.price * FURN_BACK); this.sfx('cash'); return; }
         if (cmd.a === 'score') {
           if (d.use !== 'play' || !(ARCADE_GAMES as readonly string[]).includes(cmd.g) || !num(cmd.n) || cmd.n < 0) return 'bad_choice';
           // One franc a game, as the sign on the machine says.
@@ -2057,6 +2074,7 @@ export class Sim {
     this.stepPaper();
     stepFinds(this.s);
     this.callAuction();
+    this.stepBook();
     const gift = catGift(this.s); if (gift) this.emit({ e: 'cat', k: 'gift', ...gift });
   }
 
@@ -2119,7 +2137,7 @@ export class Sim {
         if (sv.auto && !sv.job) this.autoSetup(sv);
         const job = sv.job;
         if (job) {
-          job.left = r2(job.left - dt * techFast(this.s) * modMul(this.s, 'jobs'));
+          job.left = r2(job.left - dt * techFast(this.s) * modMul(this.s, 'jobs') * noaFast(this.s));
           if (job.left <= 0) {
             sv.job = null;
             if (job.k === 'raid') { sv.raid = job.v as Server['raid']; sv.lost = false; if (job.v !== 'single' && job.v !== 'raid0') this.ach('first-raid'); }
@@ -2498,7 +2516,7 @@ export class Sim {
     if (!f) return;
     const power = energy * f;
     let rent = 0;
-    for (const r of Object.values(s.rooms)) if (r.owned) rent += ROOM[r.id].rent;
+    for (const r of Object.values(s.rooms)) if (r.owned) rent += roomRent(s, r.id);
     // The ship pays the harbour it lies in.
     rent += portFee(s);
     rent = (rent / C.DAY) * dt * f;
@@ -3629,6 +3647,38 @@ export class Sim {
   private tell(id: string) {
     const tl = this.s.tale;
     if (tl && TALE_BY_ID[id] && !tl.done.includes(id) && !tl.wait.includes(id)) tl.wait.push(id);
+  }
+
+  // ---------------------------------------------------------------- the second book
+  private gymRuns(stars: number) { const b = this.s.tale!.book!; b.gym = stars; b.sent = 0; this.emit({ e: 'book', k: 'gym', stars }); this.emit({ e: 'save' }); }
+  /** Once a minute: the next scene when its time has come, an open day, and what a chapter asks for. */
+  private stepBook() {
+    const s = this.s, tl = s.tale;
+    if (!tl || !bookReady(s)) return;
+    const b = (tl.book ??= newBook(s.time));
+    if (b.open) {
+      b.open.n++; if (doorsMess(s)) b.open.bad++;
+      if (s.time >= b.open.until) {
+        const n = Math.min(doorsVotes(s, b.open), VOTE_MAX.doors! - b.doors), bad = b.open.bad > b.open.n * 0.15;
+        b.doors += n; b.open = null; this.emit({ e: 'book', k: 'doors', n, bad }); this.sfx('good'); this.emit({ e: 'save' });
+      }
+    }
+    if (b.sent && s.time >= b.sent) this.gymRuns(1);
+    if (b.ch > BOOK_CH) return;
+    if (!b.told) {
+      if (s.time < b.at || tl.wait.length) return;
+      b.told = true; b.from = [s.finds.got.length, s.stats.built];
+      // The machine that was repaired best counts fastest; the result is close, but it holds.
+      if (b.ch === 5) b.yes = Math.max(51, Math.min(97, votes(s) + b.gym - 1));
+      this.tell('b' + b.ch);
+      return;
+    }
+    if (chapterOn(s) !== b.ch || b.open || !BOOK[b.ch - 1].goals.every((g) => bookProgress(s, g).done)) return;
+    const pay = chapterPay(s, b.ch), ch = b.ch; s.money += pay;
+    b.ch++; b.told = false; b.at = s.time + (BOOK[b.ch - 1]?.gap ?? 0);
+    // The key to the closet, in a frame.
+    if (b.ch > BOOK_CH) s.auction.free.keyframe = 1;
+    this.emit({ e: 'book', k: 'done', ch, pay }); if (pay) this.sfx('good'); this.emit({ e: 'save' });
   }
 
   // ---------------------------------------------------------------- expeditions and Mars
