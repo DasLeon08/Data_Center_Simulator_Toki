@@ -8,6 +8,7 @@ import { audio } from './audio';
 import { music } from './music';
 import { scenarioBest, scenarioRecord } from './ui/menu';
 import { showAward } from './ui/award';
+import { freshPaper, paperHead } from './ui/paper';
 import { badgesEarned, checkBadges, earn } from './badges';
 import { puzzleBest, puzzleKey, puzzleRecord } from './puzzlebest';
 import { openPuzzleCode, puzzleFromCreation } from './ui/workshop';
@@ -573,6 +574,7 @@ export class Game {
         break;
       }
       case 'stage': this.ui.toast('⬆ ' + t('hud.stageUp', { n: Math.min(ev.n, 16), name: t('stage.' + Math.min(ev.n, 17)) }), 'good', true, 'stage'); break;
+      case 'paper': freshPaper(); if (this.session) this.ui.toast(t('np.here', { h: paperHead(this.session.state.paper.issues[0]?.st[0]) }), 'info', true, 'paper'); break;
       case 'award':
         showAward(this.ui, ev);
         if (ev.k === 'year') earn(this.ui, 'dc-year', this.session?.state); else if (ev.medal === 3) earn(this.ui, 'gold', this.session?.state);

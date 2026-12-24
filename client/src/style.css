@@ -731,3 +731,22 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .ph-thumb.on { box-shadow: 0 0 0 0.15rem var(--yellow); }
 .ph-thumb img { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
 .compact .photo { grid-template-columns: minmax(0, 1fr) 19rem; }
+/* The newspaper: black on cream, in columns where there is room. */
+.np { background: #f3ecd8; color: #1c1917; padding: 0.9rem 1.1rem 1rem; box-shadow: var(--out); display: flex; flex-direction: column; gap: 0.7rem; }
+.np header { text-align: center; border-bottom: 0.2rem solid #1c1917; padding-bottom: 0.4rem; }
+.np-name { font-size: 2.4rem; line-height: 2.6rem; text-transform: uppercase; }
+.np-sub { color: #57534e; }
+.np-line { border-top: 0.1rem solid #1c1917; margin-top: 0.3rem; padding-top: 0.3rem; font-size: 0.9em; }
+.np h4 { color: #1c1917; font-size: 1.7rem; line-height: 1.9rem; margin: 0 0 0.5rem; text-transform: none; }
+.np h4::before, .np h5::before { display: none; }
+.np h5 { color: #1c1917; font-size: 1.05em; margin: 0 0 0.25rem; }
+.np p { margin: 0; color: #292524; line-height: 1.4; }
+.np-cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.np-lead p { font-size: 1.05em; }
+.np figure { margin: 0; }
+.np figure img { width: 100%; display: block; image-rendering: pixelated; filter: sepia(0.35) contrast(1.05); box-shadow: 0 0 0 0.1rem #1c1917; }
+.np figcaption { font-size: 0.8em; color: #57534e; margin-top: 0.2rem; }
+.np-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.7rem 1.1rem; border-top: 0.1rem solid #a8a29e; padding-top: 0.6rem; }
+.np-ad + .np-ad { border-top: 0.1rem dashed #a8a29e; margin-top: 0.35rem !important; padding-top: 0.35rem; }
+.np-pick { flex-direction: column; align-items: flex-start; text-transform: none; flex: 1 1 13rem; }
+.np-fx { color: var(--acc); }

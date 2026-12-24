@@ -3,11 +3,13 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 44, Koop-Protokoll 89. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 45, Koop-Protokoll 89. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 13
 
+- **13.9:** Die Serverpost: Alle zwei Tage erscheint eine Zeitung über das eigene Rechenzentrum, mit echten
+  Neuigkeiten, Foto, Kleinanzeigen, Horoskop und Leserbriefen. Die Titelgeschichte wählst du.
 - **13.8:** Fotomodus (Taste K): Ausschnitt, Licht, Filter, Rahmen und Posen wählen, Gruppenfotos mit dem
   ganzen Büro und der Katze machen, im Album sammeln, speichern und teilen.
 - **13.7:** Duell: In der Zeitreise tritt man gegeneinander an, mit denselben Kunden und Pannen für beide –

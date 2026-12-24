@@ -22,6 +22,7 @@ import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LE
 import { CALL_BY_ID, CALL_HOLD, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
+import { PAPER_DAYS, PAPER_FX, PAPER_KINDS, PAPER_LEADS, newPaper, paperMark, paperOn, printPaper } from './paper';
 import { ARCADE_CAP, ARCADE_GAMES, ARCADE_LIST, FURN_AGAIN, FURN_BACK, FURN_BY_ID, FURN_SAYS, allHearts, furnBad, furnSpot, roomHearts } from './furn';
 import { TALE_BY_ID, newTale, stageScene, taleMoney } from './tale';
 import { CHAT_MOOD, CREW_BY_ID, EXPRESS_MOOD, FIRE_MOOD, GIFT_MOOD, MOOD_START, PERK, PERK_CHANGE, PERK_LEVEL, TEACH, TREATS, TREAT_MOOD, crewDue, crewLevel, crewWage, crewWages, crewWho, crewWish, expressFree, hasPerk, newCrew, resFast, techFast } from './crew';
@@ -113,6 +114,7 @@ export function newGame(o: NewGameOpts): SimState {
     decision: null,
     nextDecision: 0,
     mods: [],
+    paper: newPaper(o.seed ?? Math.floor(Math.random() * 1e6)),
     award: newAward(),
     awards: [],
     mega: {},
@@ -790,6 +792,19 @@ export class Sim {
         if (atSea(s)) return 'ship_sea';
         if (cmd.port === sh.port) return 'bad_choice';
         this.setSail(cmd.port);
+        return;
+      }
+      case 'paper': {
+        const p = s.paper, is = p.issues[0];
+        if (!is) return 'gone';
+        if (cmd.a === 'read') { p.read = is.no; return; }
+        if (cmd.a !== 'lead' || !num(cmd.i) || !Number.isInteger(cmd.i) || cmd.i < 0 || cmd.i >= Math.min(PAPER_LEADS, is.st.length)) return 'bad_choice';
+        if (is.lead !== null) return 'pp_printed';
+        is.lead = cmd.i; p.read = is.no;
+        const tone = PAPER_KINDS[is.st[cmd.i].k]?.tone, team = STAFF.filter((r) => s.staff[r.id]);
+        if (tone === 'mood' && team.length) for (const r of team) this.cheer(r.id, PAPER_FX.mood);
+        else if (tone === 'jobs') s.nextOffer = Math.min(s.nextOffer, s.time + PAPER_FX.jobs);
+        else s.rep = Math.min(100, s.rep + PAPER_FX.rep);
         return;
       }
       case 'crew': {
@@ -1997,6 +2012,7 @@ export class Sim {
     }
     // After the books of the day are closed: the new tasks look at yesterday, not the day before.
     this.stepDaily();
+    this.stepPaper();
   }
 
   private stepDeliveries() {
@@ -4076,6 +4092,18 @@ export class Sim {
   }
 
   // ---------------------------------------------------------------- daily tasks and the spot market
+
+  /** The newspaper comes in the morning, every other day, as soon as there is something to write about. */
+  private stepPaper() {
+    const s = this.s, p = s.paper;
+    if (!paperOn(s)) return;
+    p.mark ??= paperMark(s);
+    if (s.time < p.next) return;
+    // After a long absence (or a leap in time) one issue is enough.
+    while (p.next <= s.time) p.next += PAPER_DAYS * C.DAY;
+    if (!s.stats.accepted) return;
+    this.emit({ e: 'paper', no: printPaper(s).no });
+  }
 
   private stepDaily() {
     const s = this.s;

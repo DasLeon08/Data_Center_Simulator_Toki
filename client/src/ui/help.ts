@@ -48,6 +48,7 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'energy', open: (s) => research(s, 'energy') },
   { id: 'furn', open: (s) => s.mode !== 'tutorial' },
   { id: 'photo', open: (s) => s.mode !== 'tutorial' },
+  { id: 'paper', open: (s) => s.paper.no > 0 },
   { id: 'office', open: (s) => lateOk(s) && roomUnlocked(s, 'office') },
   { id: 'events', open: (s) => (s.mode === 'endless' ? calmOpen(s, 'events') : stageAt(s, C.EVENT_STAGE)) },
   { id: 'spot', open: (s) => spotOpen(s) },

@@ -11,7 +11,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 1. ~~Einrichten~~ (erledigt)
 2. ~~Duell~~ (erledigt)
 3. ~~Fotomodus~~ (erledigt)
-4. **Die Serverpost:** Eine kleine Zeitung am Ende jeder Saison, mit Schlagzeilen aus dem eigenen Spiel.
+4. ~~Die Serverpost~~ (erledigt)
 5. **Fundstücke:** Versteckte Dinge aus der Computergeschichte in den Räumen, mit Ruths Erinnerungen dazu.
 6. **Live-Auktion:** Mit Nina gegen andere bieten, mit Bluff, Limite und Schnäppchen.
 7. **Hacker-Abwehr:** Neue schnelle Runde: Datenpakete prüfen, durchlassen oder sperren, Regeln setzen.
@@ -41,6 +41,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
    Server, auch mit abgerissener Verbindung, Revanche und Aufgeben.
 4. **Fotomodus (13.8):** Taste K oder Pausemenü. Formate, Licht, Filter, fünf Rahmen, Posen, Sprechblasen, Gruppenfoto mit
    Team und Katze, Album mit 30 Fotos. Geprüft auf PC und Handy, auch die gespeicherte Datei.
+5. **Die Serverpost (13.9):** Zeitung alle zwei Spieltage im Tablet unter «Firma → Serverpost», mit echten Ereignissen aus
+   dem Spiel, Foto, Kleinanzeigen, Horoskop und Leserbriefen. Eine von drei Geschichten darf man auf die Titelseite setzen.
 
 ## Fragen an Leon
 
@@ -49,6 +51,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
    `shared/src/sim.ts`.
 2. **Duell online braucht den neuen Server.** Client und Server müssen zusammen veröffentlicht werden (Protokoll 89). Angenommen:
    Das passiert wie immer mit dem Merge auf main. Heute Nacht habe ich nichts veröffentlicht.
+3. **Wie oft soll die Serverpost erscheinen?** Geplant war einmal pro Saison, das wären aber 2,4 Stunden Spielzeit. Angenommen:
+   alle zwei Spieltage (48 Minuten). Ändern: `PAPER_DAYS` in `shared/src/paper.ts`.
 
 ## Probleme
 

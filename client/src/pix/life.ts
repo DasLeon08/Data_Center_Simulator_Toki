@@ -76,7 +76,7 @@ export class Life {
   private cat0 = Math.floor(rand() * CAT_COLS.length);
 
   /** Set while everybody poses for a photo: the cat and the four from the office are painted there, not here. */
-  inLine = false;
+  inLine = false; catAway = false;
   /** The colour of the cat in this game. */
   get catCol() { return this.cat?.col ?? 0; }
   /** The scratching post in the headquarters, if there is one. */
@@ -171,7 +171,7 @@ export class Life {
   /** What to paint, sorted in with everything else that stands. */
   items(g: G): [number, () => void][] {
     const out: [number, () => void][] = [];
-    const c = this.cat;
+    const c = this.catAway ? null : this.cat;
     if (c) {
       // On the post it lies on the upper board.
       const x = wx(c.x) - (c.perch ? 9 : 5), y = wy(c.z) - (c.perch ? 47 : 7);

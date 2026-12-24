@@ -12,7 +12,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
-9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat
+9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
@@ -1036,6 +1036,20 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Ein Franken pro Runde**, weil es auf dem Automaten so steht. Spürbar ist das nicht.
 - **«Gemeistert»** ist ein Spiel ab 700, 1500 oder 400 Punkten. Einfache Automaten-Spieler erreichen das in einem Teil der
   Runden, Menschen haben es noch nicht geprüft.
+
+### Die Serverpost (13.9)
+
+- **Eine Zeitung aus dem eigenen Spiel:** `shared/src/paper.ts` vergleicht einige Zahlen mit denen der letzten Ausgabe und
+  sucht die grössten Neuigkeiten heraus, vom neuen Raum bis zur Mondbasis. Es wird nichts erfunden, was als Nachricht zählt.
+- **Alle zwei Spieltage um 7 Uhr,** ab dem dritten Tag und dem ersten Auftrag. Einmal pro Saison wäre alle 2,4 Stunden, das
+  bekämen viele nie zu sehen. Mehr als eine kurze Meldung und eine Zahl am Knopf gibt es nicht.
+- **Ruhige Tage** füllen Katze, Drucker, Kaffeemaschine und andere stille Heldinnen und Helden, nie zweimal hintereinander.
+- **Die Titelseite wählt man selbst** aus den drei wichtigsten Geschichten. Je nach Art gibt es +1 Ruf, bessere Laune im Büro
+  oder bald ein Angebot. Wer nicht wählt, verpasst nichts Wichtiges.
+- **Daneben:** Wetter mit echter Aussentemperatur, zwei von 20 Kleinanzeigen, eine von 14 echten Zahlen aus der Technik,
+  Horoskop für Server und Leserbriefe. Die Reihenfolge ist so gemischt, dass sich lange nichts wiederholt.
+- **Das Titelfoto** kommt aus dem Fotomodus: schwarz-weiss, dort aufgenommen, wo die Geschichte spielt.
+- **Nicht** in Tutorial, Rätseln, Szenarien, Kundeneinsätzen und Sturmwache. Speicherversion 45.
 
 ## 10. Belohnungen
 

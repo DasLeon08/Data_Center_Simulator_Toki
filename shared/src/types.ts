@@ -779,6 +779,8 @@ export interface SimState {
   company: Company;
   /** What the player has furnished the rooms with. */
   furn: Record<string, Furn>;
+  /** The newspaper about this data center (see paper.ts). */
+  paper: import('./paper').PaperState;
   /** Contracts without a server get one automatically, when a fitting one is free. */
   autoAssign: boolean;
   /** The sandbox game: no leaderboard. */
@@ -911,6 +913,9 @@ export type Cmd =
   | { c: 'furn'; a: 'put'; k: string; x: number; z: number; col?: number }
   | { c: 'furn'; a: 'move'; id: string; x: number; z: number; col?: number }
   | { c: 'furn'; a: 'sell' | 'use'; id: string }
+  /** The newspaper: a story for the front page (`i`), or it has been read. */
+  | { c: 'paper'; a: 'lead'; i: number }
+  | { c: 'paper'; a: 'read' }
   /** A game on the arcade machine is over. */
   | { c: 'furn'; a: 'score'; id: string; g: string; n: number }
   | { c: 'take'; part: string }
@@ -992,6 +997,8 @@ export type SimEvent =
   | { e: 'colony'; lvl: number; prize: number }
   | { e: 'team'; kind: TeamKind; ok: boolean; reward: number; fast: boolean; time: number; level: number; up: boolean }
   | { e: 'storm'; stars: number; share: number; reward: number; waves: (number | null)[]; prep: number; lvl: number }
+  /** A new issue of the newspaper. */
+  | { e: 'paper'; no: number }
   | { e: 'award'; k: 'season' | 'year'; medal: number; score: number; prize: number; parts?: { up: number; pue: number; green: number; tidy: number } }
   | { e: 'save' };
 

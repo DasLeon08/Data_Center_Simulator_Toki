@@ -129,12 +129,13 @@ export class Gfx {
     return { x: x0, y: y0, w: wx(Math.max(...l.map((r) => r.x1))) + 34 - x0, h: wy(Math.max(...l.map((r) => r.z1))) + 40 - y0 };
   }
 
-  /** A photo of a part of a site: like the picture on the screen, but without names, marks and free places. `extras` pose in it. */
-  photo(s: SimState, site: SiteId, r: Rect, now: number, extras: [number, () => void][] | ((g: G) => [number, () => void][]), group: boolean): [HTMLCanvasElement, G] {
+  /** A photo of a part of a site: like the picture on the screen, but without names, marks and free places. `extras` pose
+   *  in it; with `group` the office and with `cat` the cat are among them, not where they usually are. */
+  photo(s: SimState, site: SiteId, r: Rect, now: number, extras: (g: G) => [number, () => void][], group: boolean, cat: boolean): [HTMLCanvasElement, G] {
     const [c, g] = makeCanvas(r.w, r.h), v = this.view, gone = [...away];
-    v.photo = { extras: typeof extras === 'function' ? extras(g) : extras };
+    v.photo = { extras: extras(g) }; v.life.catAway = cat;
     if (group) { v.life.inLine = true; for (const x of STAFF) away.add(x.id); }
-    try { this.world(g, s, '', null, site, Math.round(r.x), Math.round(r.y), c.width, c.height, now); } finally { v.photo = null; v.life.inLine = false; away.clear(); for (const x of gone) away.add(x); }
+    try { this.world(g, s, '', null, site, Math.round(r.x), Math.round(r.y), c.width, c.height, now); } finally { v.photo = null; v.life.inLine = v.life.catAway = false; away.clear(); for (const x of gone) away.add(x); }
     return [c, g];
   }
 

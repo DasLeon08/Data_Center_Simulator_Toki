@@ -21,7 +21,7 @@ export const BUBBLES = ['', '♥', '!', '?', '★', '♪'] as const;
 export interface PhotoSet {
   site: SiteId; shape: Shape; zoom: number; /** Middle of the picture, in pixels of the world. */ cx: number; cy: number;
   light: (typeof LIGHTS)[number]; filter: (typeof FILTERS)[number]; frame: (typeof FRAMES)[number]; title: string;
-  me: { x: number; z: number; facing: Facing; pose: (typeof POSES)[number]; bubble: (typeof BUBBLES)[number]; on: boolean }; group: boolean;
+  me: { x: number; z: number; facing: Facing; pose: (typeof POSES)[number]; bubble: (typeof BUBBLES)[number]; on: boolean }; group: boolean; /** Only the cat (a photo for the newspaper). */ cat?: boolean;
 }
 /** Only what the game's own letters can show. */
 export const writable = (s: string) => [...s].filter((c) => c === ' ' || GLYPHS[c]).join('');
@@ -52,6 +52,8 @@ function people(g: G, s: SimState, look: { col: number; look?: Look | null }, ca
   if (m.on) put(m.x, m.z, m.facing, m.pose, c && c.jacket >= 0 ? JACKETS[c.jacket] : PLAYER_COLORS[look.col % PLAYER_COLORS.length], undefined, c?.head, c?.wear, m.bubble);
   if (o.group) {
     groupOf(s).forEach((id, i) => { const [dx, dz] = LINE[i], k = STAFF_LOOK[id]; put(m.x + dx, m.z + dz, 'down', m.pose === 'stand' || m.pose === 'folded' ? CREW_POSES[i] : m.pose, STAFF_COLORS[id], STAFF_VEST[id], k.head, k.wear); });
+  }
+  if (o.group || o.cat) {
     const x = wx(m.x) + 6, y = wy(m.z) + 6; out.push([y + 9, () => cat(g, x, y, 'left', 0, 'sit', CAT_COLS[catCol])]);
   }
   return out;
@@ -120,7 +122,7 @@ function framed(p: HTMLCanvasElement, f: string, words: { title: string; greet: 
 
 /** Takes the photo, or a look through the finder. */
 export function shoot(gfx: Gfx, s: SimState, look: { col: number; look?: Look | null }, o: PhotoSet, now: number, words: { title: string; greet: string; date: string }): HTMLCanvasElement {
-  const r = photoRect(gfx, o), life = gfx.view.life, [c, g] = gfx.photo(s, o.site, r, now, (q) => people(q, s, look, life.catCol, o), o.group);
+  const r = photoRect(gfx, o), life = gfx.view.life, [c, g] = gfx.photo(s, o.site, r, now, (q) => people(q, s, look, life.catCol, o), o.group, o.group || !!o.cat);
   shine(g, c.width, c.height, o.light, s); tint(g, c.width, c.height, o.filter);
   return framed(c, o.frame, { ...words, title: writable(words.title), greet: writable(words.greet) });
 }
