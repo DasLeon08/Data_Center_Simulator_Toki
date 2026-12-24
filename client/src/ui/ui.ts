@@ -14,6 +14,7 @@ import { openSpace, openSpaceEnd } from './space';
 import { openTale } from './tale';
 import { CHEER } from '../messages';
 import { openEra } from './era';
+import { openPhoto } from './photo';
 import { openArcade } from './arcade';
 import { openDuel } from './duel';
 import { openCrew } from './crew';
@@ -210,6 +211,7 @@ export class UI {
   openCrew(role: StaffRole, back?: () => void) { openCrew(this, role, back); }
   /** The duel in the time travel; with a code it joins that one at once. */
   openDuel(code?: string, back?: () => void) { openDuel(this, code, back); }
+  openPhoto() { openPhoto(this); }
   openArcade(id: string) { openArcade(this, id); }
   openEra(id: EraId, back: () => void) { openEra(this, id, back); }
   openTale(id: string, again?: () => void) { openTale(this, id, again); }

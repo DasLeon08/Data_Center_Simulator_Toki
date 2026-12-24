@@ -10,7 +10,7 @@ interface Walker { x: number; z: number; path: number[]; wait: number; facing: F
 type Mode = 'walk' | 'sit' | 'sleep';
 
 const VISITOR_COLS = ['#ef4444', '#22c55e', '#a855f7', '#f97316', '#14b8a6', '#eab308'];
-const CAT_COLS = [['#e08a3c', '#a85f22'], ['#9ca3af', '#6b7280'], ['#3f3f46', '#18181b']];
+export const CAT_COLS = [['#e08a3c', '#a85f22'], ['#9ca3af', '#6b7280'], ['#3f3f46', '#18181b']];
 
 let seed = 1;
 const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -75,6 +75,10 @@ export class Life {
   private nextTour = 240;
   private cat0 = Math.floor(rand() * CAT_COLS.length);
 
+  /** Set while everybody poses for a photo: the cat and the four from the office are painted there, not here. */
+  inLine = false;
+  /** The colour of the cat in this game. */
+  get catCol() { return this.cat?.col ?? 0; }
   /** The scratching post in the headquarters, if there is one. */
   private post(s: SimState) { return Object.values(s.furn ?? {}).find((f) => f.k === 'cattree' && ROOM[f.room]?.site === 'hq') ?? null; }
 
@@ -183,7 +187,8 @@ export class Life {
         R(g, '#a16207', mx, fy + 6, 1, 14); R(g, '#d1d5db', mx - 2 + sw, fy + 19, 5, 2);
       }]);
     }
-    for (const [r, w] of this.staff) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3, k = STAFF_LOOK[r]; out.push([fy + TECH_H, () => { technician(g, fx, fy, w.facing, w.step, STAFF_COLORS[r], STAFF_VEST[r], k.head, k.wear); if (w.back && r !== 'tech') { R(g, '#f8fafc', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 3); R(g, '#7c4a21', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 1); } }]); }
+    // (For a group photo they stand in line instead.)
+    for (const [r, w] of this.inLine ? [] : this.staff) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3, k = STAFF_LOOK[r]; out.push([fy + TECH_H, () => { technician(g, fx, fy, w.facing, w.step, STAFF_COLORS[r], STAFF_VEST[r], k.head, k.wear); if (w.back && r !== 'tech') { R(g, '#f8fafc', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 3); R(g, '#7c4a21', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 1); } }]); }
     for (const w of this.crew) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3; out.push([fy + TECH_H, () => technician(g, fx, fy, w.facing, w.step, w.who === 'kim' ? '#27272a' : '#e5e7eb', w.who === 'kim' ? '#e11d48' : '#111827', w.who)]); }
     const tr = this.tour;
     if (tr) {
@@ -207,7 +212,7 @@ export class Life {
 }
 
 /** A cat seen from above at an angle: walking, sitting or curled up asleep. */
-function cat(g: G, x: number, y: number, f: Facing, step: number, mode: Mode, [c, d]: string[]) {
+export function cat(g: G, x: number, y: number, f: Facing, step: number, mode: Mode, [c, d]: string[]) {
   R(g, 'rgba(0,0,0,0.25)', x + 1, y + 6, 9, 2);
   if (mode === 'sleep') {
     R(g, c, x + 1, y + 2, 8, 4); R(g, d, x + 2, y + 3, 6, 1); R(g, c, x + 7, y + 1, 3, 3); R(g, d, x + 1, y + 5, 7, 1);

@@ -42,6 +42,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'space1', icon: '🛸' }, { id: 'space3', icon: '🌠' }, { id: 'space-bot', icon: '👽' }, { id: 'space-all', icon: '🌌' }, { id: 'space-stars', icon: '🪐' }, { id: 'mars', icon: '🔴' }, { id: 'mars-town', icon: '🏘️' }, { id: 'mars-city', icon: '🥔' },
   { id: 'tale-warm', icon: '🔑' }, { id: 'tale-good', icon: '🤗' }, { id: 'tale-cold', icon: '🥶' },
   { id: 'furn1', icon: '🛋️' }, { id: 'cosy5', icon: '🕯️' }, { id: 'furn20', icon: '🏮' }, { id: 'arcade', icon: '🎳' }, { id: 'arcade3', icon: '🪩' },
+  { id: 'photo1', icon: '📷' }, { id: 'photo-group', icon: '🖼️' }, { id: 'photo-jump', icon: '🦘' },
   { id: 'crew-top', icon: '👷' }, { id: 'crew-all', icon: '🪑' }, { id: 'crew-happy', icon: '🎂' }, { id: 'crew-tales', icon: '🧵' },
   { id: 'era-y1970', icon: '📼' }, { id: 'era-y1999', icon: '🕰' }, { id: 'era-y2007', icon: '📻' }, { id: 'era-all', icon: '⏳' }, { id: 'duel-friend', icon: '🆚' }, { id: 'duel-kolb', icon: '🤺' }, { id: 'duel-three', icon: '🥊' },
 ];

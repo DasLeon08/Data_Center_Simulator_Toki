@@ -286,6 +286,7 @@ export class Game {
       return;
     }
     if (k === 'FAST') { this.cycleSpeed(); return; }
+    if (k === 'PHOTO') { if (this.session && !this.ui.blocking && !this.rack && !this.placing) this.ui.openPhoto(); return; }
     if (this.ui.blocking) return;
     if (k === 'G') return this.ping();
     this.runAction(k);

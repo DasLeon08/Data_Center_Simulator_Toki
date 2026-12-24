@@ -14,7 +14,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
 9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
-11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen
+11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
 13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht · Ruhe-Runde
 
@@ -1081,6 +1081,20 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Nebenbei:** Der Sandkasten startet mit dem Titel, der zu seinem Ruf passt, statt gleich mit der Meldung «Neuer Titel».
 - **Spielstand und Protokoll** bleiben bei Version 32 und 52: das neue Feld ist optional, und die Simulation rechnet gleich.
 - **Wort «Sandkasten»** wie im Menü (bis 8.1 sagten die Texte zum Nachbauen «Spielwiese»): ein Name für eine Sache.
+
+### Fotomodus (13.8)
+
+- **Sucher statt Bildschirmfoto:** Der Fotomodus malt einen eigenen Ausschnitt der Welt in Spielpixeln, ohne Anzeigen, Namen,
+  freie Plätze und Markierungen. Das fertige Foto wird nur um eine ganze Zahl vergrössert und bleibt darum scharf.
+- **Drei Formate** (quer, quadratisch, hoch), sieben Abstände, sechs Stimmungen Licht, vier Filter («Hosentasche 1989» hat vier
+  Grüntöne) und vier Rahmen (Sofortbild, Postkarte mit Briefmarke, Filmstreifen, Holzfernseher).
+- **Posieren:** Fünf Posen, Blickrichtung, Sprechblase. Die Figur zieht man dorthin, wo sie stehen soll, auch in ein Rack: Es
+  ist nur ein Foto. Beim Gruppenfoto stellen sich alle aus dem Büro dazu, und die Katze setzt sich davor.
+- **Allein steht das Spiel still,** im Koop läuft es weiter.
+- **Album in der Browser-Datenbank** (`client/src/album.ts`), höchstens 30 Fotos. Bewusst nicht im `localStorage`: Dort liegen
+  die Spielstände, und Toki gleicht ihn zwischen Geräten ab. Fotos bleiben auf dem Gerät.
+- **Weitergeben:** Als PNG speichern, über das Teilen-Menü des Handys verschicken, oder beim Veröffentlichen auf Toki das eigene
+  Foto statt des automatischen Bilds verwenden.
 
 ## 12. Mehr Inhalt
 

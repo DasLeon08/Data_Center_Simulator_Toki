@@ -21,8 +21,9 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit vier Leuten, die lernen, Launen haben und sich spezialisieren, 30 Megaprojekte, Mondbasis, Expeditionen zu neun Zielen im Sonnensystem (Startfenster, Fracht packen, Aussenposten mit dauerhaftem Nutzen), Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 109 Entscheidungskarten (acht davon nur auf See, fünf nur im All) |
-| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 198 Abzeichen, sechs Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 201 Abzeichen, sechs Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Duell | Zeitreise gegeneinander: gegen Kim, Valeria oder Kolb, zu zweit an einer Tastatur oder online mit Code, mit denselben Kunden und Pannen für beide |
+| Fotomodus | Taste K: Ausschnitt, Licht, Filter, Rahmen, Posen und Gruppenfoto mit Team und Katze; Album, Speichern und Teilen |
 | Einrichten | 38 Möbel, Pflanzen, Lampen, Poster und Spielsachen, frei aufzustellen und zum Teil zu benutzen; gemütliche Räume heben die Laune im Büro; im Spielautomaten stecken drei kleine Spiele mit Rekordliste |
 | Koop | 1 bis 4 Spieler in einem Raum mit Code, vier Rollen, Team-Aufträge, die nur zusammen gehen |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |

@@ -10,7 +10,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 
 1. ~~Einrichten~~ (erledigt)
 2. ~~Duell~~ (erledigt)
-3. **Fotomodus:** Anzeigen ausblenden, Ausschnitt und Rahmen wählen, Bild speichern.
+3. ~~Fotomodus~~ (erledigt)
 4. **Die Serverpost:** Eine kleine Zeitung am Ende jeder Saison, mit Schlagzeilen aus dem eigenen Spiel.
 5. **Fundstücke:** Versteckte Dinge aus der Computergeschichte in den Räumen, mit Ruths Erinnerungen dazu.
 6. **Live-Auktion:** Mit Nina gegen andere bieten, mit Bluff, Limite und Schnäppchen.
@@ -39,6 +39,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 3. **Duell (13.7):** Zeitreise gegeneinander, zu finden unter «Schnelle Runden → Zeitreise → Duell». Gegen Kim, Valeria
    oder Kolb, zu zweit an einer Tastatur oder online mit Code. Geprüft mit zwei Browsern (PC und Handy) am lokalen
    Server, auch mit abgerissener Verbindung, Revanche und Aufgeben.
+4. **Fotomodus (13.8):** Taste K oder Pausemenü. Formate, Licht, Filter, fünf Rahmen, Posen, Sprechblasen, Gruppenfoto mit
+   Team und Katze, Album mit 30 Fotos. Geprüft auf PC und Handy, auch die gespeicherte Datei.
 
 ## Fragen an Leon
 

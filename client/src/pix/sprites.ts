@@ -12,6 +12,12 @@ const HEAD_SIDE = ['....yyyyyy....', '...yyyyyyyy...', '...yyyyyyyyyY.', '...YYY
 const BODY_DOWN = ['..jjjjjjjjjj..', '.jjjvjjjjvjjj.', '.jjjvjjjjvjjj.', '.sjjvvvvvvjjs.', '.sjjjjjjjjjjs.', '..jjjjjjjjjj..', '...pppppppp...', '...pppppppp...'];
 const BODY_UP = ['..jjjjjjjjjj..', '.jjjvjjjjvjjj.', '.jjjvvvvvvjjj.', '.sjjvjjjjvjjs.', '.sjjvvvvvvjjs.', '..jjjjjjjjjj..', '...pppppppp...', '...pppppppp...'];
 const BODY_SIDE = ['...jjjjjjj....', '..jjjjjjjjj...', '..jjjvvjjjj...', '..jjjvvjjjss..', '..jjjvvjjj....', '..jjjjjjjj....', '...pppppp.....', '...pppppp.....'];
+// The same with arms up, for photos: waving with one, cheering with both, and arms folded.
+const BODY_POSE: Record<string, string[]> = {
+  wave: ['..jjjjjjjjjjj.', '.jjjvjjjjvjjj.', '.jjjvjjjjvj...', '.sjjvvvvvvj...', '.sjjjjjjjjj...', '..jjjjjjjjj...', '...pppppppp...', '...pppppppp...'],
+  cheer: ['.jjjjjjjjjjjj.', '.jjjvjjjjvjjj.', '...jvjjjjvj...', '...jvvvvvvj...', '...jjjjjjjj...', '...jjjjjjjj...', '...pppppppp...', '...pppppppp...'],
+  folded: ['..jjjjjjjjjj..', '.jjjvjjjjvjjj.', '.jjjvjjjjvjjj.', '.jJJJJJJJJJJj.', '.jssJJJJJJssj.', '..jjjjjjjjjj..', '...pppppppp...', '...pppppppp...'],
+};
 // Legs: standing, and the two steps of the walk.
 const LEGS = [
   ['...ppp..ppp...', '...ppp..ppp...', '...ppp..ppp...', '..bbbb..bbbb..'],
@@ -47,20 +53,23 @@ const CREW: typeof HEADWEAR = {
 
 /** Paints a technician; `x`, `y` is the top left corner. `step` is 0 standing, 1 or 2 walking. `head` and `wear`
  *  dress the figure (see look.ts): a hard hat and the safety vest unless said otherwise. */
-export function technician(g: G, x: number, y: number, facing: Facing, step: number, jacket: string, vest: string = PAL.vest, head = 'helmet', wear = 'vest', air = 0) {
+export function technician(g: G, x: number, y: number, facing: Facing, step: number, jacket: string, vest: string = PAL.vest, head = 'helmet', wear = 'vest', air = 0, pose = '') {
   if (wear === 'suit') { astronaut(g, x, y, facing, step, jacket, air); return; }
   const coat = wear === 'coat', hw = HEADWEAR[head] ?? CREW[head] ?? HEADWEAR.helmet;
-  const pal: Record<string, string> = { y: PAL.hat, Y: PAL.hatLo, h: PAL.hair, s: PAL.skin, e: PAL.boots, j: coat ? '#f1f5f9' : jacket, v: wear === 'vest' ? vest : coat ? '#cbd5e1' : jacket, p: PAL.pants, b: PAL.boots, ...hw.pal };
+  const pal: Record<string, string> = { J: 'rgba(0,0,0,0.28)', y: PAL.hat, Y: PAL.hatLo, h: PAL.hair, s: PAL.skin, e: PAL.boots, j: coat ? '#f1f5f9' : jacket, v: wear === 'vest' ? vest : coat ? '#cbd5e1' : jacket, p: PAL.pants, b: PAL.boots, ...hw.pal };
   const side = facing === 'left' || facing === 'right', flip = facing === 'left';
   // A soft shadow under the feet.
-  R(g, 'rgba(0,0,0,0.28)', x + 2, y + TECH_H - 1, 10, 2);
-  R(g, 'rgba(0,0,0,0.28)', x + 3, y + TECH_H + 1, 8, 1);
+  R(g, 'rgba(0,0,0,0.28)', x + 2, y + TECH_H - 1 + air, 10, 2);
+  R(g, 'rgba(0,0,0,0.28)', x + 3, y + TECH_H + 1 + air, 8, 1);
   // The body bobs by a pixel on every step.
   const bob = step ? 1 : 0;
   const face = side ? HEAD_SIDE : facing === 'up' ? HEAD_UP : HEAD_DOWN;
   const top = hw.rows ? (side ? hw.side ?? hw.rows : hw.rows) : face.slice(0, 4);
   sprite(g, [...top, ...face.slice(4)], x, y + bob, pal, flip);
-  sprite(g, side ? BODY_SIDE : facing === 'up' ? BODY_UP : BODY_DOWN, x, y + 8 + bob, pal, flip);
+  const arms = facing === 'down' ? BODY_POSE[pose] : undefined;
+  if (arms && pose === 'folded') sprite(g, BODY_DOWN, x, y + 8 + bob, pal);
+  sprite(g, side ? BODY_SIDE : facing === 'up' ? BODY_UP : arms ?? BODY_DOWN, x, y + 8 + bob, pal, flip);
+  if (arms && pose !== 'folded') for (const ax of pose === 'cheer' ? [0, 12] : [12]) { R(g, pal.j, x + ax, y + 3, 2, 6); R(g, PAL.skin, x + ax, y + 1, 2, 2); }
   // A tie down the front, and the lab coat's open front, when facing forward.
   if (facing === 'down' && wear === 'tie') { R(g, '#b91c1c', x + 6, y + 9 + bob, 2, 1); R(g, '#dc2626', x + 6, y + 10 + bob, 2, 3); }
   if (facing === 'down' && coat) R(g, jacket, x + 6, y + 9 + bob, 2, 5);

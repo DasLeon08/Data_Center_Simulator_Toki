@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.8:** Fotomodus (Taste K): Ausschnitt, Licht, Filter, Rahmen und Posen wählen, Gruppenfotos mit dem
+  ganzen Büro und der Katze machen, im Album sammeln, speichern und teilen.
 - **13.7:** Duell: In der Zeitreise tritt man gegeneinander an, mit denselben Kunden und Pannen für beide –
   gegen Kim, Valeria oder Kolb, zu zweit an einer Tastatur oder online mit Code und Revanche.
 - **13.6:** Spielautomat: Drei echte kleine Spiele zum Aufstellen – Kabelsalat, Firewall und Rackturm, mit

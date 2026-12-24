@@ -12,13 +12,13 @@ const errText = (e: unknown) => t('sh.err.' + tokiError(e));
 /** Only pictures Toki serves, or pictures made here. */
 const safePic = (src: string) => (/^(https:\/\/|data:image\/(webp|jpeg|png);base64,)/.test(src) ? src : '');
 
-/** Publish the data center: a picture of the headquarters, a name, and what is shared. */
-export function openShare(ui: UI) {
+/** Publish the data center: a picture of the headquarters (or a photo somebody took), a name, and what is shared. */
+export function openShare(ui: UI, photo?: string) {
   const game = ui.game, ses = game.session;
   if (!ses) return;
   const s = ses.state;
   const data = showcaseText(s);
-  const picture = game.gfx.snapshot(s, 'hq');
+  const picture = photo ?? game.gfx.snapshot(s, 'hq');
   let name = (s.company.name || t('sh.defaultName')).slice(0, 40), busy = false, done: string | null = null, err = '';
   ui.show({
     id: 'share', title: t('sh.title'), icon: 'ping',

@@ -219,12 +219,15 @@ export class WorldView {
     this.pings.push({ name, col: PLAYER_COLORS[col % PLAYER_COLORS.length], x: wx(x), y: wy(z), until: now + 6 });
   }
 
+  /** Set while a photo is taken: no marks, names and free places, and these figures stand among the rest. */
+  photo: { extras: [number, () => void][] } | null = null;
+
   /** Paints the moving part of the world. The canvas is already shifted to the camera. */
   draw(g: G, s: SimState, meId: string, me: Me | null, props: Prop[], now: number, vis?: Rect) {
     // What lies outside the picture (or at another site) is not painted at all.
     const out = (x: number, y: number, w: number, h: number) => !!vis && (x > vis.x + vis.w || y > vis.y + vis.h || x + w < vis.x || y + h < vis.y);
     // On the floor: free rack places.
-    for (const r of this.slots) {
+    for (const r of this.photo ? [] : this.slots) {
       if (out(r.x, r.y, r.w, r.h)) continue;
       g.globalAlpha = 0.1; R(g, PAL.stripe, r.x + 1, r.y + 1, r.w - 2, r.h - 2); g.globalAlpha = 1;
       dashRect(g, PAL.line, r, 0, 3);
@@ -233,7 +236,7 @@ export class WorldView {
     // Marks of a team job, and where everybody is as they are seen.
     const at = (id: string) => (id === meId && me ? { x: me.x, z: me.z } : this.avatars.get(id) ?? null);
     teamFloor(g, s, now, at);
-    this.marks = s.watch ? watchMarks(s) : teamMarks(s, meId, at);
+    this.marks = this.photo ? [] : s.watch ? watchMarks(s) : teamMarks(s, meId, at);
     // Footprints on the moon: nothing blows them away, only the oldest ones go.
     for (const p of this.prints) { R(g, 'rgba(40,42,48,0.55)', p.x, p.y, 2, 3); R(g, 'rgba(160,162,168,0.45)', p.x, p.y + 3, 2, 1); }
     // Furniture: carpets lie on the floor, the rest stands or hangs with everything else.
@@ -285,6 +288,7 @@ export class WorldView {
         if (b.ph !== 'out' && blinkOn(now, 3)) tag(g, '!', fx + 7, fy - 12, '#f87171');
       }]);
     }
+    if (this.photo) list.push(...this.photo.extras);
     for (const p of Object.values(s.players)) {
       if (p.id === meId && me) person(p.id, me.x, me.z, me.facing, me.step, p.col, p.look);
       else if (p.on) { const av = this.avatars.get(p.id); if (av) person(p.id, av.x, av.z, av.facing, av.step, p.col, p.look); }
@@ -324,6 +328,7 @@ export class WorldView {
       g.globalAlpha = gh.ok ? 0.85 : 0.45; furnPic(g, gh.k, r.x, r.y, { c: gh.c, now, s }); g.globalAlpha = 1;
       if (d.wall) dashRect(g, col, { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 }, now * 8, 3);
     }
+    if (this.photo) return;
     if (this.highlight) {
       const r = this.highlight, o = { x: r.x - 2, y: r.y - 2, w: r.w + 4, h: r.h + 4 };
       dashRect(g, '#0b0d0f', { x: o.x + 1, y: o.y + 1, w: o.w, h: o.h }, now * 10, 3);

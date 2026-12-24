@@ -1,12 +1,13 @@
 // The canvas of the world: a small picture enlarged by a whole number, so every pixel stays a sharp square.
 // It holds the camera, paints the standing and the moving parts, and darkens the hall during a power outage.
-import { watchStorm, MOON, SHIP, ROOMS, moonDay, siteAt, stormNow, type SimState, type SiteId } from '@dcs/shared';
+import { watchStorm, MOON, SHIP, STAFF, ROOMS, moonDay, siteAt, stormNow, type SimState, type SiteId } from '@dcs/shared';
 import { settings } from '../settings';
-import { makeCanvas, type G } from './draw';
+import { makeCanvas, type G, type Rect } from './draw';
 import { S, wx, wy } from './geo';
 import { PAL } from './pal';
 import { Scene } from './scene';
 import { arrow } from './sprites';
+import { away } from './life';
 import { heave } from './ship';
 import { lightning } from './storm';
 import { WorldView, type Me } from './world';
@@ -16,6 +17,16 @@ const NO_SKY = new Set<SiteId>(['see', 'bunker', 'mond', 'mars']);
 
 /** How many pixels of the picture the screen is tall, per zoom setting. */
 const ROWS = { near: 250, normal: 330, far: 440 };
+
+/** A picture as text, small enough for Toki (300 KB): webp where the browser can, else jpeg, coarser if needed. */
+export function squeeze(out: HTMLCanvasElement): string {
+  for (const q of [0.82, 0.6, 0.4]) {
+    let url = out.toDataURL('image/webp', q);
+    if (!url.startsWith('data:image/webp')) url = out.toDataURL('image/jpeg', q);
+    if (url.length * 0.75 < 290_000) return url;
+  }
+  return out.toDataURL('image/jpeg', 0.3);
+}
 
 export class Gfx {
   canvas: HTMLCanvasElement;
@@ -76,7 +87,6 @@ export class Gfx {
     this.mood += Math.sign(target - this.mood) * Math.min(Math.abs(target - this.mood), dt * 1.5);
   }
 
-  /** A picture of a whole site, for sharing: the rooms and everything that stands in them, scaled down. */
   /** A picture of a whole site in a state, at most maxW × maxH (for sharing and the retrospective). */
   picture(s: SimState, site: SiteId, maxW = 720, maxH = 460): HTMLCanvasElement {
     this.scene.sync(s, site);
@@ -95,35 +105,46 @@ export class Gfx {
   }
 
   snapshot(s: SimState, site: SiteId, maxW = 720, maxH = 460): string {
-    const out = this.picture(s, site, maxW, maxH);
-    // Toki takes pictures up to 300 KB: webp where the browser can, else jpeg, smaller if needed.
-    for (const q of [0.82, 0.6, 0.4]) {
-      let url = out.toDataURL('image/webp', q);
-      if (!url.startsWith('data:image/webp')) url = out.toDataURL('image/jpeg', q);
-      if (url.length * 0.75 < 290_000) return url;
+    return squeeze(this.picture(s, site, maxW, maxH));
+  }
+
+  /** Paints the rooms of one site and all that is in them; `cx`, `cy` is the top left corner of the view. */
+  private world(g: G, s: SimState, meId: string, me: Me | null, site: SiteId | null, cx: number, cy: number, W: number, H: number, now: number) {
+    g.fillStyle = PAL.void;
+    g.fillRect(0, 0, W, H);
+    const rooms = site ? ROOMS.filter((r) => r.site === site) : [];
+    g.save();
+    if (rooms.length) {
+      const b = this.bounds(site!);
+      g.beginPath(); g.rect(b.x - cx, b.y - cy, b.w, b.h); g.clip();
     }
-    return out.toDataURL('image/jpeg', 0.3);
+    g.drawImage(this.scene.canvas, this.scene.x - cx, this.scene.y - cy);
+    g.translate(-cx, -cy);
+    this.view.draw(g, s, meId, me, this.scene.props, now, { x: cx, y: cy, w: W, h: H });
+    g.restore();
+  }
+  /** What there is to see of a site, on the picture of the world. */
+  bounds(site: SiteId): Rect {
+    const l = ROOMS.filter((r) => r.site === site), x0 = wx(Math.min(...l.map((r) => r.x0))) - 34, y0 = wy(Math.min(...l.map((r) => r.z0))) - 70;
+    return { x: x0, y: y0, w: wx(Math.max(...l.map((r) => r.x1))) + 34 - x0, h: wy(Math.max(...l.map((r) => r.z1))) + 40 - y0 };
+  }
+
+  /** A photo of a part of a site: like the picture on the screen, but without names, marks and free places. `extras` pose in it. */
+  photo(s: SimState, site: SiteId, r: Rect, now: number, extras: [number, () => void][] | ((g: G) => [number, () => void][]), group: boolean): [HTMLCanvasElement, G] {
+    const [c, g] = makeCanvas(r.w, r.h), v = this.view, gone = [...away];
+    v.photo = { extras: typeof extras === 'function' ? extras(g) : extras };
+    if (group) { v.life.inLine = true; for (const x of STAFF) away.add(x.id); }
+    try { this.world(g, s, '', null, site, Math.round(r.x), Math.round(r.y), c.width, c.height, now); } finally { v.photo = null; v.life.inLine = false; away.clear(); for (const x of gone) away.add(x); }
+    return [c, g];
   }
 
   render(s: SimState, meId: string, me: Me | null, now: number) {
     // On board the picture heaves a little while the ship is at sea.
     const swell = me && siteAt(me.x, me.z) === SHIP ? Math.round(heave(s, now)) : 0;
     const g = this.g, cx = Math.round(this.camX), cy = Math.round(this.camY) + swell;
-    g.fillStyle = PAL.void;
-    g.fillRect(0, 0, this.W, this.H);
     // Only the site where the player stands is drawn: the others are in other cities, even where the plan has them close.
     const site = me ? siteAt(me.x, me.z) : null;
-    const rooms = site ? ROOMS.filter((r) => r.site === site) : [];
-    g.save();
-    if (rooms.length) {
-      const x0 = wx(Math.min(...rooms.map((r) => r.x0))) - 34 - cx, x1 = wx(Math.max(...rooms.map((r) => r.x1))) + 34 - cx;
-      const y0 = wy(Math.min(...rooms.map((r) => r.z0))) - 70 - cy, y1 = wy(Math.max(...rooms.map((r) => r.z1))) + 40 - cy;
-      g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip();
-    }
-    g.drawImage(this.scene.canvas, this.scene.x - cx, this.scene.y - cy);
-    g.translate(-cx, -cy);
-    this.view.draw(g, s, meId, me, this.scene.props, now, { x: cx, y: cy, w: this.W, h: this.H });
-    g.restore();
+    this.world(g, s, meId, me, site, cx, cy, this.W, this.H, now);
     // Night: the hall gets a little darker and bluer (with the life setting); the server lights stay bright.
     if (settings.life) {
       // On the moon the sun of the moon counts, not the clock at home.
