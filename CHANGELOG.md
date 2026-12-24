@@ -8,6 +8,9 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.13:** Zeitreise 1986: Neues Kapitel, in dem die junge Ruth eine Mailbox mit vier pfeifenden Modems
+  betreibt. Triff den richtigen Moment, wechsle Disketten und gib Hedi rechtzeitig eine Leitung. Auch als
+  Duell.
 - **13.12:** Firewall-Dienst: Neue schnelle Runde, in der du Datenpakete nach echten Regeln hereinlässt oder
   sperrst. Fünf Schichten mit Sternen und ein Dauerdienst mit eigener Bestenliste.
 - **13.11:** Live-Auktion: Alle paar Tage kommen im Shop fünf Lose unter den Hammer. Biete in Echtzeit gegen

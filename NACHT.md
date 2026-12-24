@@ -15,7 +15,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 5. ~~Fundstücke~~ (erledigt)
 6. ~~Live-Auktion~~ (erledigt)
 7. ~~Hacker-Abwehr~~ (erledigt als «Firewall-Dienst»)
-8. **Zeitreise 1986:** Eine Mailbox mit piepsenden Modems.
+8. ~~Zeitreise 1986~~ (erledigt)
 9. **Musik für die Zeitreise:** Jedes Kapitel klingt nach seiner Zeit.
 10. **Einsatz des Tages:** Jeden Tag derselbe Kundeneinsatz für alle, mit Bestenliste.
 11. **Gerät 0:** Die Katze lässt sich streicheln und bekommt Lieblingsplätze, Spielzeug und eigene Ideen.
@@ -54,6 +54,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
    Sprünge als Bluff, Hinweise von Nina, Kisten ohne Etikett. Mit 350 simulierten Auktionen ausbalanciert.
 8. **Firewall-Dienst (13.12):** Neuer Reiter bei den schnellen Runden. Datenpakete nach Regeln hereinlassen oder sperren,
    fünf Schichten mit Sternen, dazu ein Dauerdienst. Mit 750 simulierten Schichten ausbalanciert.
+9. **Zeitreise 1986 (13.13):** Viertes Kapitel. Ruth betreibt mit 16 eine Mailbox: vier Modems, ein Laufwerk und Hedi, die
+   telefonieren will. Auch im Duell spielbar.
 
 ## Fragen an Leon
 

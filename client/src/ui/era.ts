@@ -18,6 +18,7 @@ import type { UI } from './ui';
 /** Who explains a chapter, and with which face; the last two speak at the end (well done, or not yet). */
 const CAST: Record<EraId, [Face, Mood][]> = {
   y1970: [['ruth', 's'], ['hedi', 'n'], ['hedi', 's'], ['hedi', 'l'], ['hedi', 'w']],
+  y1986: [['ruthk', 'l'], ['ruthk', 'n'], ['hedi', 'a'], ['ruthk', 'l'], ['hedi', 'w']],
   y1999: [['ruthy', 'w'], ['valey', 'l'], ['ruthy', 'n'], ['valey', 'l'], ['ruthy', 'w']],
   y2007: [['valey', 's'], ['valey', 'n'], ['kolb', 's'], ['vale', 's'], ['kolb', 'a']],
 };
@@ -25,7 +26,7 @@ const CAST: Record<EraId, [Face, Mood][]> = {
 /** The list of chapters in the window of the quick rounds. */
 export function erasPage(ui: UI, body: HTMLElement, back: () => void) {
   const b = eraBook();
-  body.append(h('div', { class: 'row spread' }, h('p', { class: 'dim grow' }, t('er.intro')), btn([icon('team'), t('du.title')], () => ui.openDuel(undefined, back), { cls: 'primary', id: 'era-duel' }), h('span', { class: 'tag' + (eraStars(b) === 9 ? ' good' : ''), 'data-id': 'era-stars' }, '★ ' + eraStars(b) + ' / 9')),
+  body.append(h('div', { class: 'row spread' }, h('p', { class: 'dim grow' }, t('er.intro')), btn([icon('team'), t('du.title')], () => ui.openDuel(undefined, back), { cls: 'primary', id: 'era-duel' }), h('span', { class: 'tag' + (eraStars(b) === ERAS.length * 3 ? ' good' : ''), 'data-id': 'era-stars' }, '★ ' + eraStars(b) + ' / ' + ERAS.length * 3)),
     h('div', { class: 'list', style: 'margin-bottom:.4rem' }, ERAS.map((e) => h('div', { class: 'item sc-row' + (b[e.id]?.stars ? ' won' : ''), 'data-id': 'era-' + e.id },
       eraThumb(e.id),
       h('div', { class: 'grow' }, h('b', null, e.year + ' · ' + t('er.t.' + e.id), b[e.id] ? h('span', { class: 'tag' }, starRow(b[e.id]!.stars), ' ' + eraScore(e.id, b[e.id]!.score)) : null), h('span', { class: 'small dim' }, t('er.d.' + e.id)), h('span', { class: 'small' }, t('er.len', { n: Math.round(e.len / 60) }))),

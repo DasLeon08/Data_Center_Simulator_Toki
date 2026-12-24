@@ -6,11 +6,12 @@ import { calmNow } from './pal';
 
 export const FACE = 40;
 interface Person { bg: [string, string]; skin: string; shade: string; hair: string; hairLo: string; coat: string; coatLo: string; eye?: string }
-/** Everybody with a portrait: the people of the career, and three only the time travel meets (Ruth's mother, and Ruth and Valeria when they were young). */
-export type Face = Who | 'hedi' | 'ruthy' | 'valey';
+/** Everybody with a portrait: the people of the career, and those only the time travel meets (Ruth's mother, and Ruth and Valeria when they were young). */
+export type Face = Who | 'hedi' | 'ruthy' | 'valey' | 'ruthk';
 const PEOPLE: Record<Exclude<Face, ''>, Person> = {
   hedi: { bg: ['#92400e', '#b45309'], skin: '#eec1a0', shade: '#cb9774', hair: '#2b1d16', hairLo: '#17100c', coat: '#eab308', coatLo: '#a16207' },
   ruthy: { bg: ['#1e3a5f', '#27496d'], skin: '#eec1a0', shade: '#cb9774', hair: '#8a5a33', hairLo: '#613d20', coat: '#1d4ed8', coatLo: '#1e3a8a' },
+  ruthk: { bg: ['#3b0764', '#581c87'], skin: '#eec1a0', shade: '#cb9774', hair: '#8a5a33', hairLo: '#613d20', coat: '#f59e0b', coatLo: '#b45309' },
   valey: { bg: ['#134e4a', '#115e59'], skin: '#f3d1b8', shade: '#d3a584', hair: '#b4372f', hairLo: '#7f1d1d', coat: '#0f766e', coatLo: '#134e4a', eye: '#065f46' },
   ruth: { bg: ['#334155', '#475569'], skin: '#e8b894', shade: '#c98f6b', hair: '#d6d3d1', hairLo: '#a8a29e', coat: '#1d4ed8', coatLo: '#1e3a8a' },
   toni: { bg: ['#14532d', '#166534'], skin: '#b9784f', shade: '#935a38', hair: '#1c1917', hairLo: '#0c0a09', coat: '#f97316', coatLo: '#c2410c' },
@@ -84,6 +85,11 @@ export function face(g: G, who: Face, mood: Mood, t = 0, talking = false) {
     // Ruth, thirty years younger: brown hair in the same knot, and already the overalls and the screwdriver.
     R(g, p.hair, 11, 6, 18, 7); R(g, p.hair, 10, 9, 3, 12); R(g, p.hair, 27, 9, 3, 9); R(g, p.hair, 15, 2, 10, 5); R(g, p.hairLo, 15, 6, 10, 1); R(g, p.hair, 13, 13, 5, 1);
     R(g, p.coatLo, 12, 31, 3, 9); R(g, p.coatLo, 25, 31, 3, 9); R(g, '#fde047', 13, 33); R(g, '#fde047', 26, 33); R(g, '#dc2626', 29, 31, 2, 4); R(g, '#cbd5e1', 29, 28, 1, 3); R(g, '#f8fafc', 16, 30, 8, 4);
+  } else if (who === 'ruthk') {
+    // Ruth in 1986: a cloud of permed hair with a neon band, headphones of foam, braces and a jumper with triangles.
+    R(g, p.hair, 9, 4, 22, 9); R(g, p.hair, 12, 1, 16, 4); R(g, p.hair, 6, 9, 7, 17); R(g, p.hair, 27, 9, 7, 17); R(g, p.hair, 13, 12, 14, 2); for (const [x, y] of [[8, 6], [15, 2], [24, 3], [30, 8], [6, 14], [32, 15], [7, 21], [31, 22]]) R(g, p.hairLo, x, y, 2, 1);
+    R(g, '#22d3ee', 9, 7, 22, 2); R(g, '#a5f3fc', 11, 7, 6, 1); R(g, '#1f2937', 12, 3, 16, 1); R(g, '#f97316', 9, 16, 3, 6); R(g, '#f97316', 28, 16, 3, 6); for (const x of [14, 16, 24, 26]) R(g, p.shade, x, 22);
+    if (mood === 'l') R(g, '#94a3b8', 17, 25, 6, 1); for (const [x, y, c] of [[9, 34, '#22d3ee'], [17, 35, '#ec4899'], [26, 34, '#4ade80']] as const) { R(g, c, x + 2, y); R(g, c, x + 1, y + 1, 3, 1); R(g, c, x, y + 2, 5, 1); } R(g, p.coatLo, 16, 30, 8, 1);
   } else if (who === 'valey') {
     // Valeria as an apprentice: a red ponytail, a party hat on top and a denim jacket.
     R(g, p.hair, 11, 6, 18, 6); R(g, p.hair, 10, 9, 3, 8); R(g, p.hair, 27, 9, 3, 6); R(g, p.hair, 30, 8, 5, 5); R(g, p.hair, 32, 12, 4, 10); R(g, p.hairLo, 29, 9, 1, 3); R(g, p.hair, 13, 12, 9, 1);

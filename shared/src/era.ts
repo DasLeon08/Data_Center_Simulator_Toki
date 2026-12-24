@@ -1,11 +1,12 @@
-// Time travel: three small games in one room each. 1970 a mainframe with punched cards and tapes, 1999 the last hours
-// before the year 2000, 2007 a photo site everybody suddenly wants to use. All three work the same way: walk to a thing,
+// Time travel: four small games in one room each. 1970 a mainframe with punched cards and tapes, 1986 a mailbox with four
+// whistling modems, 1999 the last hours before the year 2000, 2007 a photo site everybody suddenly wants to use. All work the same way: walk to a thing,
 // carry one item at a time, use it. The rules here know nothing of the screen; the client paints them, bots play them.
 
-export type EraId = 'y1970' | 'y1999' | 'y2007';
+export type EraId = 'y1970' | 'y1986' | 'y1999' | 'y2007';
 export interface EraDef { id: EraId; year: number; /** Seconds one round lasts. */ len: number; /** Points for one, two and three stars. */ stars: [number, number, number] }
 export const ERAS: EraDef[] = [
   { id: 'y1970', year: 1970, len: 240, stars: [400, 1000, 1700] },
+  { id: 'y1986', year: 1986, len: 210, stars: [500, 1200, 2050] },
   { id: 'y1999', year: 1999, len: 160, stars: [900, 1500, 2100] },
   { id: 'y2007', year: 2007, len: 240, stars: [100, 400, 900] },
 ];
@@ -234,6 +235,85 @@ export class Mainframe extends EraGame {
   }
 }
 
+// ------------------------------------------------------------------------------------------------------------- 1986
+
+export const LINES = 4, DISKS = 4;
+/** Seconds: how long a phone rings, how long the modem whistles before it settles for the slowest speed, how long somebody waits for their disk, how long Hedi waits for a line and how long she talks. */
+export const RINGS = 20, TONE = 7, BORED = 36, MUM_WAIT = 20, MUM_TALK = 9;
+/** What one gets done per second at 300, 1200 and 2400 bits per second. */
+export const BAUD = [300, 1200, 2400], RATE = [0.42, 0.78, 1.2];
+export interface Line { st: 'free' | 'ring' | 'tone' | 'on' | 'mum'; /** The caller, and what they want: a disk, or −1 for reading letters. */ who: number; want: number; q: number; run: number; need: number; /** Seconds in this state, and waiting for the disk. */ t: number; wait: number }
+/** A mailbox in a bedroom: four telephones, one disk drive, and a mother who needs the line now and then. */
+export class Mailbox extends EraGame {
+  lines: Line[] = Array.from({ length: LINES }, () => ({ st: 'free', who: 0, want: -1, q: 0, run: 0, need: 1, t: 0, wait: 0 }));
+  /** The disk in the drive. */
+  drive = 0;
+  done = 0; lost = 0;
+  /** Hedi stands in the door until then. */
+  mum = 0;
+  private next = 1.2; private no = 0; private mums: number[];
+  bounds: [number, number, number, number] = [16, 76, 276, 138];
+  stations: Station[] = [
+    { id: 'drive', box: [18, 20, 52, 46], x: 44, z: 78 },
+    ...Array.from({ length: LINES }, (_, i) => ({ id: 'm' + i, box: [84 + i * 46, 26, 40, 40] as Station['box'], x: 104 + i * 46, z: 78 })),
+    ...Array.from({ length: DISKS }, (_, i) => ({ id: 'k' + i, box: [74 + i * 38, 142, 30, 26] as Station['box'], x: 89 + i * 38, z: 136 })),
+    { id: 'door', box: [284, 80, 34, 62], x: 270, z: 112 },
+  ];
+  constructor(def: EraDef, seed: number) { super(def, seed); this.mums = [46, 104, 160].map((x, i) => x + this.fate(900 + i, 0) * 14); }
+  /** Where the needle of the tone stands, −1 to 1; in the middle the line is best. */
+  needle(l: Line) { return Math.sin((l.t / 2.1) * Math.PI * 2 + l.who); }
+  tuned(l: Line) { const n = Math.abs(this.needle(l)); return n < 0.3 ? 2 : n < 0.72 ? 1 : 0; }
+  loading(l: Line) { return l.st === 'on' && (l.want < 0 || l.want === this.drive); }
+
+  does(id: string): EraAct | null {
+    const hand = this.hands, n = Number(id.slice(1));
+    if (id === 'drive') return hand ? { k: 'insert', p: { d: hand.n }, s: 0.7, go: () => { this.drive = hand.n; this.hands = null; } } : { k: 'needDisk' };
+    if (id === 'door') { if (!this.mum) return { k: 'noMum' }; const f = this.lines.find((l) => l.st === 'free'); return f ? { k: 'giveLine', s: 0.8, go: () => { this.mum = 0; f.st = 'mum'; f.t = 0; this.score += 60; this.say('mumOk', 'good', { n: 60 }, 'door'); } } : { k: 'noLine' }; }
+    if (id[0] === 'k') return hand?.n === n ? { k: 'putDisc', p: { d: n }, go: () => { this.hands = null; } } : this.drive === n ? { k: 'inDrive', p: { d: n } } : { k: hand ? 'swapDisc' : 'disc', p: { d: n }, go: () => { this.hands = { k: 'disc', n }; } };
+    const l = this.lines[n];
+    if (l.st === 'ring') return { k: 'lift', p: { c: l.who }, s: 0.6, go: () => { l.st = 'tone'; l.t = 0; } };
+    if (l.st === 'tone') return { k: 'tune', go: () => this.connect(l, this.tuned(l), id) };
+    if (l.st === 'mum') return { k: 'mumTalks' };
+    if (l.st === 'free') return { k: 'lineFree' };
+    return this.mum ? { k: 'hangup', p: { c: l.who }, s: 0.4, go: () => { l.st = 'free'; l.t = 0; } } : { k: 'online', p: { c: l.who } };
+  }
+  private connect(l: Line, q: number, id: string) { l.st = 'on'; l.q = q; l.t = l.wait = l.run = 0; this.say('tone' + q, q ? 'good' : 'info', { n: BAUD[q] }, id); }
+
+  protected tick(dt: number) {
+    if (this.t >= this.next && this.left > 22) {
+      const no = ++this.no, free = this.lines.map((l, i) => i).filter((i) => this.lines[i].st === 'free');
+      this.next = this.t + (10.5 - 4.6 * (this.t / this.def.len)) * (0.8 + this.fate(no, 0) * 0.4);
+      // Everybody wants the same thing for a while, then something else is all the rage.
+      const hot = Math.floor(this.fate(700 + Math.floor(this.t / 52), 1) * DISKS), want = this.fate(no, 2) < 0.24 ? -1 : this.fate(no, 3) < 0.5 ? hot : Math.floor(this.fate(no, 4) * DISKS);
+      if (free.length) { const i = free[Math.floor(this.fate(no, 5) * free.length)], who = Math.floor(this.fate(no, 6) * 8); this.lines[i] = { st: 'ring', who, want, q: 0, run: 0, need: want < 0 ? 5 : 8 + Math.floor(this.fate(no, 7) * 5), t: 0, wait: 0 }; this.say('rings', 'info', { c: who }, 'm' + i); }
+    }
+    this.lines.forEach((l, i) => {
+      l.t += dt; const id = 'm' + i;
+      if (l.st === 'ring' && l.t > RINGS) { l.st = 'free'; this.lost++; this.score = Math.max(0, this.score - 20); this.say('gaveUp', 'bad', { c: l.who }, id); }
+      else if (l.st === 'tone' && l.t > TONE) this.connect(l, 0, id);
+      else if (l.st === 'mum' && l.t > MUM_TALK) { l.st = 'free'; l.t = 0; }
+      else if (l.st === 'on') {
+        if (this.loading(l)) { if ((l.run += RATE[l.q] * dt) >= l.need) { const n = 80 + l.q * 25; l.st = 'free'; l.t = 0; this.done++; this.score += n; this.say('done', 'good', { n, c: l.who }, id); } }
+        else if ((l.wait += dt) > BORED) { l.st = 'free'; l.t = 0; this.lost++; this.score = Math.max(0, this.score - 30); this.say('bored', 'bad', { c: l.who }, id); }
+      }
+    });
+    if (this.mums.length && this.t >= this.mums[0]) { this.mums.shift(); this.mum = this.t + MUM_WAIT; this.say('mum', 'info', undefined, 'door'); }
+    if (this.mum && this.t > this.mum) { this.mum = 0; const l = this.lines.filter((x) => x.st === 'on' || x.st === 'tone'); for (const x of l) { x.st = 'free'; x.t = 0; this.lost++; } this.score = Math.max(0, this.score - 20 * l.length - 40); this.say('mumLift', 'bad', undefined, 'door'); }
+    if (this.t >= this.def.len) this.over = true;
+  }
+
+  advise(): string | null {
+    const waits = (d: number) => this.lines.filter((l) => l.st === 'on' && l.want === d).length, at = (i: number) => Math.hypot(this.x - this.station('m' + i).x, this.z - this.station('m' + i).z), oldest = (l: number[], f: (x: Line) => number) => l.sort((a, b) => f(this.lines[b]) - f(this.lines[a]))[0];
+    if (this.hands) return waits(this.hands.n) && this.drive !== this.hands.n ? 'drive' : 'k' + this.hands.n;
+    // A tone only waits a few seconds, and it is worth waiting beside it for the needle.
+    const tone = this.lines.findIndex((l) => l.st === 'tone'); if (tone >= 0) { const l = this.lines[tone]; return at(tone) > 3 || this.tuned(l) || l.t > TONE - 1.5 ? 'm' + tone : null; }
+    if (this.mum) { if (this.lines.some((l) => l.st === 'free')) return 'door'; const on = this.lines.map((_, i) => i).filter((i) => this.lines[i].st === 'on'); if (on.length && this.mum - this.t < 12) return 'm' + oldest(on, (l) => -l.run / l.need - (this.loading(l) ? 1 : 0)); }
+    const ring = this.lines.map((_, i) => i).filter((i) => this.lines[i].st === 'ring'); if (ring.length) return 'm' + oldest(ring, (l) => l.t);
+    const want = [0, 1, 2, 3].filter((d) => d !== this.drive && waits(d)).sort((a, b) => waits(b) - waits(a) || a - b)[0];
+    return want !== undefined && !this.lines.some((l) => l.st === 'on' && l.want === this.drive) ? 'k' + want : null;
+  }
+}
+
 // ------------------------------------------------------------------------------------------------------------- 1999
 
 export const DISCS = 3;
@@ -427,5 +507,5 @@ export class PhotoSite extends EraGame {
 
 export function newEra(id: EraId, seed: number): EraGame {
   const def = ERA_BY_ID[id];
-  return id === 'y1970' ? new Mainframe(def, seed) : id === 'y1999' ? new Millennium(def, seed) : new PhotoSite(def, seed);
+  return id === 'y1970' ? new Mainframe(def, seed) : id === 'y1986' ? new Mailbox(def, seed) : id === 'y1999' ? new Millennium(def, seed) : new PhotoSite(def, seed);
 }

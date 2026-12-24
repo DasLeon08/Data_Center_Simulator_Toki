@@ -5,7 +5,7 @@ gemeinsam ein Rechenzentrum. Server werden aus Einzelteilen zusammengebaut, ins 
 verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop rechnet ein kleiner Node-Server.
 
 - **Spielen:** https://data-center-simualtor.playtoki.app
-- **Spielarten:** Tutorial, Karriere (16 Stufen mit Geschichte und drei Enden), Endlos (mit ruhigem Start), Sandkasten, 54 Szenarien mit Ziel und Frist, 8 Bau-Rätsel mit Sternen, Tages-Rätsel, Zufallsrätsel und eine Werkstatt für eigene Rätsel (teilbar als Code oder auf Toki), Tages-Challenge (jeden Tag dieselbe Aufgabe für alle), Kundeneinsätze (Fehlersuche in fremden Serverräumen, zwölf feste und beliebig viele zufällige), Sturmwache (10 bis 20 Minuten, Sturm auf Sturm) und Zeitreise (drei kurze Kapitel: 1970, 1999 und 2007, allein oder als Duell) sowie Firewall-Dienst (fünf Schichten und ein Dauerdienst)
+- **Spielarten:** Tutorial, Karriere (16 Stufen mit Geschichte und drei Enden), Endlos (mit ruhigem Start), Sandkasten, 54 Szenarien mit Ziel und Frist, 8 Bau-Rätsel mit Sternen, Tages-Rätsel, Zufallsrätsel und eine Werkstatt für eigene Rätsel (teilbar als Code oder auf Toki), Tages-Challenge (jeden Tag dieselbe Aufgabe für alle), Kundeneinsätze (Fehlersuche in fremden Serverräumen, zwölf feste und beliebig viele zufällige), Sturmwache (10 bis 20 Minuten, Sturm auf Sturm) und Zeitreise (vier kurze Kapitel: 1970, 1986, 1999 und 2007, allein oder als Duell) sowie Firewall-Dienst (fünf Schichten und ein Dauerdienst)
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
 - **Geräte:** PC (Tastatur und Maus) und Handy im Querformat (Joystick, Antippen, grosse Knöpfe)
 - **Versionen:** [CHANGELOG.md](CHANGELOG.md) · **Entscheide,** die der Auftrag offen liess: [DECISIONS.md](DECISIONS.md)
@@ -21,7 +21,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit vier Leuten, die lernen, Launen haben und sich spezialisieren, 30 Megaprojekte, Mondbasis, Expeditionen zu neun Zielen im Sonnensystem (Startfenster, Fracht packen, Aussenposten mit dauerhaftem Nutzen), Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 109 Entscheidungskarten (acht davon nur auf See, fünf nur im All) |
-| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 212 Abzeichen, sieben Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 213 Abzeichen, sieben Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Duell | Zeitreise gegeneinander: gegen Kim, Valeria oder Kolb, zu zweit an einer Tastatur oder online mit Code, mit denselben Kunden und Pannen für beide |
 | Fotomodus | Taste K: Ausschnitt, Licht, Filter, Rahmen, Posen und Gruppenfoto mit Team und Katze; Album, Speichern und Teilen |
 | Serverpost | Alle zwei Tage eine Zeitung über das, was im eigenen Rechenzentrum wirklich passiert ist, mit Foto und wählbarer Titelseite |

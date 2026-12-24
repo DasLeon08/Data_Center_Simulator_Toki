@@ -1,7 +1,7 @@
-// The three rooms of the time travel, painted in code: a mainframe hall of 1970 with wallpaper and reels, New Year's
-// Eve 1999 in front of ten beige machines, and the brick loft of a photo site in 2007. The walls and floors are painted
+// The rooms of the time travel, painted in code: a mainframe hall of 1970 with wallpaper and reels, a bedroom of 1986
+// full of telephones, New Year's Eve 1999 in front of ten beige machines, and the brick loft of a photo site in 2007. The walls and floors are painted
 // once; everything that moves is painted every frame from the state of the game.
-import { DESK_WAIT, DIRTY, DRIVES, ERA_H, ERA_W, Mainframe, Millennium, PAPER, PhotoSite, SLOTS, TAPES, type EraGame, type EraId, type EraItem } from '@dcs/shared';
+import { BORED, DESK_WAIT, DIRTY, DISKS, DRIVES, ERA_H, ERA_W, MUM_WAIT, Mailbox, Mainframe, Millennium, PAPER, PhotoSite, SLOTS, TAPES, type EraGame, type EraId, type EraItem } from '@dcs/shared';
 import { R, dashRect, frame, makeCanvas, text, textW, tiny, type G } from './draw';
 import { TECH_H, technician, type Facing } from './sprites';
 
@@ -43,6 +43,16 @@ function backdrop(id: EraId): HTMLCanvasElement {
     R(g, 'rgba(0,0,0,0.25)', 24, 138, 18, 3); R(g, '#7a4a22', 24, 78, 16, 61); R(g, '#9a6431', 24, 78, 16, 3); R(g, '#a9713a', 26, 81, 12, 55);
     R(g, '#9a3412', 303, 128, 10, 10); R(g, '#7c2d12', 303, 135, 10, 3); for (const [x, y, w, h] of [[300, 112, 6, 9], [308, 106, 7, 12], [304, 100, 5, 10], [311, 118, 6, 6], [298, 121, 6, 5]]) R(g, '#15803d', x, y, w, h); R(g, '#166534', 306, 108, 2, 20);
     R(g, 'rgba(0,0,0,0.25)', 78, 165, 176, 4); R(g, '#6b3f1d', 78, 142, 176, 25); R(g, '#8a5427', 78, 142, 176, 2); for (let i = 0; i <= TAPES; i++) R(g, '#4a2a12', 78 + i * 28 + (i ? 1 : 0), 144, 3, 22);
+  } else if (id === 'y1986') {
+    // Wallpaper with triangles and squiggles, a window with the moon, and a loud carpet.
+    R(g, '#312e55', 0, 0, ERA_W, WALL); for (let i = 0; i < 46; i++) { const x = Math.floor(hash(i) * ERA_W), y = Math.floor(hash(i + 70) * 56), c = ['#ec4899', '#22d3ee', '#fde047', '#4ade80'][i % 4]; if (i % 3 === 0) { R(g, c, x + 2, y); R(g, c, x + 1, y + 1, 3, 1); R(g, c, x, y + 2, 5, 1); } else if (i % 3 === 1) { R(g, c, x, y, 2, 1); R(g, c, x + 2, y + 1, 2, 1); R(g, c, x + 4, y, 2, 1); } else R(g, c, x, y, 2, 2); }
+    R(g, '#1e1b3a', 0, WALL - 4, ERA_W, 4); R(g, '#4c4668', 0, WALL, ERA_W, ERA_H - WALL); for (let i = 0; i < 120; i++) R(g, ['#5b5480', '#3f3a5a', '#7c3aed'][i % 3], Math.floor(hash(i + 300) * ERA_W), WALL + Math.floor(hash(i + 900) * 106), i % 3 === 2 ? 3 : 4, i % 3 === 2 ? 1 : 2);
+    // The long table for the telephones and the desk of the computer.
+    R(g, '#6b4423', 80, 54, 190, 5); R(g, '#8a5a30', 80, 54, 190, 1); R(g, '#4a2e17', 80, 59, 190, 7); R(g, '#4a2e17', 14, 56, 60, 10); R(g, '#8a5a30', 14, 54, 60, 2);
+    // A bed in the corner, a box for the disks at the front, the door.
+    R(g, 'rgba(0,0,0,0.25)', 0, 166, 58, 4); R(g, '#e5e7eb', 0, 138, 54, 29); R(g, '#be185d', 0, 146, 54, 21); for (let i = 0; i < 5; i++) R(g, '#f472b6', 4 + i * 11, 150 + (i % 2) * 7, 5, 5); R(g, '#f8fafc', 4, 139, 20, 8);
+    R(g, 'rgba(0,0,0,0.25)', 72, 166, 156, 3); R(g, '#a16207', 72, 142, 156, 25); R(g, '#ca8a04', 72, 142, 156, 2); for (let i = 0; i <= DISKS; i++) R(g, '#713f12', 72 + i * 38 + (i ? 1 : 0), 144, 3, 22);
+    R(g, '#1e1b3a', 296, 74, 24, 70); R(g, '#6b4423', 292, 72, 4, 72); R(g, '#fef3c7', 298, 76, 22, 66); R(g, '#fde68a', 298, 118, 22, 24); R(g, '#6b4423', 296, 72, 24, 3);
   } else if (id === 'y1999') {
     R(g, '#41566b', 0, 0, ERA_W, WALL); for (let x = 0; x < ERA_W; x += 40) R(g, '#3a4d60', x, 0, 1, WALL); R(g, '#2b3a49', 0, WALL - 4, ERA_W, 4);
     R(g, '#59636f', 0, WALL, ERA_W, ERA_H - WALL); for (let i = 0; i < 900; i++) R(g, i % 2 ? '#525c67' : '#606b78', Math.floor(hash(i) * ERA_W), WALL + Math.floor(hash(i + 2000) * 108), 2, 1);
@@ -108,6 +118,37 @@ function y1970(g: G, e: Mainframe, now: number, calm: boolean, list: [number, ()
   list.push([400, () => { for (let i = 0; i < TAPES; i++) { const x = 85 + i * 28; if (e.tapes[i] === 'shelf') { R(g, '#1f2937', x + 3, 145, 17, 19); R(g, '#1f2937', x + 1, 147, 21, 15); R(g, '#374151', x + 3, 147, 17, 1); badge(g, i, x + 6, 149); } else { sign(g, i, x + 8, 151, '#8a5427'); } } }]);
 }
 
+// ------------------------------------------------------------------------------------------------------------- 1986
+const PHONES = ['#dc2626', '#d6cfb8', '#15803d', '#ea580c'];
+function y1986(g: G, e: Mailbox, now: number, calm: boolean, list: [number, () => void][]) {
+  const blink = calm ? 0 : Math.floor(now * 4), busy = e.lines.some((l) => e.loading(l));
+  // The home computer with its television, and the drive with the disk that is in it.
+  R(g, '#292524', 18, 12, 38, 31); R(g, '#44403c', 18, 12, 38, 2); R(g, '#052e16', 21, 16, 28, 23); for (let i = 0; i < 6; i++) { const n = 6 + Math.floor(hash(i + (busy ? Math.floor(now * 3) : 0)) * 17); R(g, '#22c55e', 23, 18 + i * 3, n, 1); } if (blink % 2) R(g, '#4ade80', 23, 36, 3, 2); R(g, '#a8a29e', 51, 18, 3, 3); R(g, '#a8a29e', 51, 24, 3, 3);
+  R(g, '#d6c9a8', 16, 45, 40, 9); R(g, '#efe6cd', 16, 45, 40, 1); for (let i = 0; i < 3; i++) R(g, '#57483a', 19 + i, 47 + i * 2, 32 - i * 3, 1); R(g, '#d6c9a8', 58, 34, 14, 20); R(g, '#efe6cd', 58, 34, 14, 1); badge(g, e.drive, 60, 36); R(g, '#1c1917', 60, 49, 10, 2); R(g, busy ? (blink % 2 ? '#ef4444' : '#7f1d1d') : '#14532d', 68, 52, 2, 1);
+  e.lines.forEach((l, i) => {
+    const x = 84 + i * 46, c = PHONES[i], up = l.st === 'tone' || l.st === 'on' || l.st === 'mum', j = l.st === 'ring' && !calm ? blink % 2 : 0;
+    // The telephone, its receiver on the hook or in the rubber cups of the modem.
+    R(g, c, x + 1, 46 - j, 17, 9); R(g, 'rgba(255,255,255,0.25)', x + 1, 46 - j, 17, 1); R(g, '#1c1917', x + 6, 48 - j, 7, 6); R(g, '#e5e7eb', x + 8, 50 - j, 3, 2); if (!up) { R(g, c, x, 42 - j, 19, 4); R(g, 'rgba(0,0,0,0.25)', x + 4, 45 - j, 11, 1); }
+    R(g, '#1c1917', x + 20, 48, 19, 7); R(g, '#44403c', x + 20, 48, 19, 1); if (up && l.st !== 'mum') { R(g, c, x + 20, 43, 19, 4); R(g, '#0c0a09', x + 21, 46, 5, 3); R(g, '#0c0a09', x + 33, 46, 5, 3); } else { R(g, '#57534e', x + 21, 46, 5, 2); R(g, '#57534e', x + 33, 46, 5, 2); }
+    // The little screen above says how the line is doing.
+    frame(g, x, 24, 39, 15, '#0b0f14', l.st === 'free' ? '#44403c' : l.st === 'ring' ? '#facc15' : l.st === 'tone' ? '#22d3ee' : '#a8a29e');
+    if (l.st === 'ring') { R(g, blink % 2 ? '#facc15' : '#ca8a04', x + 15, 28, 8, 6); R(g, '#facc15', x + 14, 33, 10, 1); R(g, '#facc15', x + 18, 26, 2, 2); R(g, '#facc15', x + 18, 35, 2, 1); bar(g, x + 2, 36, 35, 1 - l.t / 20, '#facc15'); }
+    else if (l.st === 'tone') { const n = e.needle(l), q = e.tuned(l); R(g, '#7f1d1d', x + 3, 28, 33, 6); R(g, '#a16207', x + 8, 28, 23, 6); R(g, '#16a34a', x + 14, 28, 11, 6); const nx = Math.round(x + 19 + n * 16); R(g, '#ffffff', nx, 26, 2, 10); R(g, q === 2 ? '#4ade80' : '#f8fafc', nx - 1, 25, 4, 2); }
+    else if (l.st === 'on') { const go = e.loading(l); if (l.want >= 0) sign(g, l.want, x + 3, 27, go || blink % 4 ? undefined : '#f8fafc'); else { R(g, '#f8fafc', x + 2, 28, 9, 6); R(g, '#94a3b8', x + 3, 29, 2, 1); R(g, '#94a3b8', x + 5, 30, 3, 1); R(g, '#94a3b8', x + 8, 29, 2, 1); } for (let k = 0; k < 3; k++) R(g, k <= l.q ? '#4ade80' : '#1f2937', x + 13 + k * 4, 27, 3, 3); if (go) bar(g, x + 13, 32, 23, l.run / l.need, '#4ade80'); else bar(g, x + 13, 32, 23, 1 - l.wait / BORED, l.wait > BORED * 0.6 ? '#ef4444' : '#f59e0b'); }
+    else if (l.st === 'mum') tiny(g, 'HEDI', x + 12, 29, '#f9a8d4');
+    else R(g, '#1f2937', x + 17, 31, 5, 1);
+    // Whistling: little waves over the modem.
+    if (l.st === 'tone' && !calm) for (let k = 0; k < 3; k++) R(g, '#22d3ee', x + 24 + k * 5, 41 - ((blink + k) % 3), 2, 1);
+  });
+  // The window, the moon, and the time: it is late.
+  R(g, '#0b1026', 60, 2, 20, 20); R(g, '#e5e7eb', 59, 1, 22, 1); R(g, '#e5e7eb', 59, 22, 22, 1); R(g, '#e5e7eb', 59, 1, 1, 22); R(g, '#e5e7eb', 80, 1, 1, 22); R(g, '#e5e7eb', 70, 2, 1, 20); R(g, '#fef9c3', 73, 5, 4, 4); R(g, '#0b1026', 72, 4, 2, 3); R(g, '#f8fafc', 63, 7); R(g, '#f8fafc', 66, 14); R(g, '#f8fafc', 76, 17);
+  // The box of disks is in front of everybody.
+  list.push([400, () => { for (let i = 0; i < DISKS; i++) { const x = 82 + i * 38; if (e.drive === i || (e.hands?.k === 'disc' && e.hands.n === i)) sign(g, i, x + 3, 150, '#854d0e'); else disc(g, i, x, 147); } }]);
+  // Hedi in the door, and the telephone she would like to use.
+  const talk = e.lines.some((l) => l.st === 'mum');
+  if (e.mum || talk) { list.push([134, () => { technician(g, 299, 112, 'left', 0, '#0f766e', '#0f766e', 'nina', 'plain'); if (talk) { R(g, '#dc2626', 298, 115, 2, 6); if (blink % 3) R(g, '#f8fafc', 292 - (blink % 3), 112, 3, 1); } }]); if (e.mum) { frame(g, 281, 88, 22, 16, '#f8fafc', '#111827'); R(g, '#111827', 299, 104, 2, 3); R(g, '#dc2626', 286, 92, 12, 3); R(g, '#dc2626', 285, 94, 4, 3); R(g, '#dc2626', 295, 94, 4, 3); bar(g, 284, 99, 16, (e.mum - e.t) / MUM_WAIT, (e.mum - e.t) < 7 ? '#ef4444' : '#f59e0b'); } }
+}
+
 // ------------------------------------------------------------------------------------------------------------- 1999
 function y1999(g: G, e: Millennium, now: number, calm: boolean, list: [number, () => void][]) {
   const after = e.mid >= 0, blink = calm ? 0 : Math.floor(now * 3);
@@ -169,12 +210,12 @@ function y2007(g: G, e: PhotoSite, now: number, calm: boolean, names: string[], 
 }
 
 /** Clothes of the time: a lab coat, a work jacket with bare head, a headset. */
-const WEAR: Record<EraId, [string, string, string]> = { y1970: ['#64748b', 'hair', 'coat'], y1999: ['#2563eb', 'hair', 'vest'], y2007: ['#16a34a', 'headset', 'plain'] };
+const WEAR: Record<EraId, [string, string, string]> = { y1970: ['#64748b', 'hair', 'coat'], y1986: ['#f59e0b', 'hair', 'plain'], y1999: ['#2563eb', 'hair', 'vest'], y2007: ['#16a34a', 'headset', 'plain'] };
 export interface EraFloat { text: string; x: number; y: number; at: number; c: string }
 export function paintEra(g: G, e: EraGame, now: number, v: { near: string | null; arrow: string | null; calm: boolean; names: string[]; floats: EraFloat[]; /** Another colour for the clothes: the other one in a duel. */ col?: string }) {
   g.drawImage(backdrop(e.def.id), 0, 0);
   const list: [number, () => void][] = [];
-  if (e instanceof Mainframe) y1970(g, e, now, v.calm, list); else if (e instanceof Millennium) y1999(g, e, now, v.calm, list); else if (e instanceof PhotoSite) y2007(g, e, now, v.calm, v.names, list);
+  if (e instanceof Mainframe) y1970(g, e, now, v.calm, list); else if (e instanceof Mailbox) y1986(g, e, now, v.calm, list); else if (e instanceof Millennium) y1999(g, e, now, v.calm, list); else if (e instanceof PhotoSite) y2007(g, e, now, v.calm, v.names, list);
   const x = Math.round(e.x), z = Math.round(e.z), [own, head, wear] = WEAR[e.def.id], col = v.col ?? own;
   list.push([z, () => technician(g, x - 7, z - TECH_H + 1, e.face, e.walking ? 1 + (Math.floor(now * 9) % 2) : 0, col, '#fde047', head, wear)]);
   for (const [, draw] of list.sort((a, b) => a[0] - b[0])) draw();

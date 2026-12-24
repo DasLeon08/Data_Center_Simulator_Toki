@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -585,6 +585,21 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Dauerdienst** ab Schicht 2: alle 24 Sekunden eine neue Regel, dann wechselnde Listen und immer mehr Tempo. Gute Augen kommen
   auf rund 3600 Punkte. Dafür gibt es die siebte Bestenliste auf Toki («firewall»).
 - **Bedienung:** Pfeiltasten oder A und D, zwei grosse Knöpfe, oder die Papiere zur Seite wischen.
+
+### Zeitreise 1986 (13.13)
+
+- **Viertes Kapitel:** Ruth ist 16 und betreibt in ihrem Zimmer eine Mailbox mit vier Telefonleitungen. Damit hat die Zeitreise
+  ein Kapitel zwischen Hedis Grossrechner und der Silvesternacht, und Ruths Weg in die Technik eine Szene mehr.
+- **Neuer Handgriff:** Nach dem Abnehmen pfeift das Modem, und ein Zeiger pendelt. Wer im Grünen drückt, bekommt 2400 Bit pro
+  Sekunde, sonst 1200 oder 300. Das ist die erste Stelle der Zeitreise, bei der es auf den Moment ankommt. Auch auf dem
+  Handy genügt ein Tipp auf das Modem.
+- **Ein Laufwerk, vier Disketten:** Alle, die dasselbe Programm wollen, laden gleichzeitig. Für jeweils 52 Sekunden ist ein Programm
+  besonders gefragt, es lohnt sich also zu warten, bis mehrere dasselbe wollen.
+- **Hedi in der Tür** kommt dreimal. Eine freie Leitung bringt 60 Punkte. Sind alle besetzt, muss man jemanden hinauswerfen.
+  Ignoriert man sie, hebt sie selbst ab, und alle Verbindungen sind weg.
+- **Sterne** bei 500, 1200 und 2050 Punkten, gemessen an 150 simulierten Runden wie bei den anderen Kapiteln.
+- **Für alle Kapitel geltende Abzeichen** (alles mit drei Sternen, Kolb überall geschlagen) verlangen jetzt vier Kapitel. Wer sie schon
+  hat, behält sie.
 
 ## 4. Hardware
 

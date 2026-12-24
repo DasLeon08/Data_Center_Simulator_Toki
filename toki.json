@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.12",
-  "update_title": "Firewall-Dienst, Auktionen, Duelle und Einrichten",
+  "version": "13.13",
+  "update_title": "Firewall-Dienst, Zeitreise 1986, Auktionen und mehr",
   "notes": [
     "Firewall-Dienst: Lass die richtigen Datenpakete herein und halte den Rest draussen",
-    "39 Dinge zum Aufstellen, Spielautomat, Fundstücke und eine eigene Zeitung",
-    "Live-Auktion gegen Kolb, Duell in der Zeitreise und Fotomodus (Taste K)"
+    "Zeitreise 1986 mit pfeifenden Modems, alle Kapitel jetzt auch als Duell",
+    "39 Dinge zum Aufstellen, Auktionen, Fundstücke, Fotomodus und eine eigene Zeitung"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

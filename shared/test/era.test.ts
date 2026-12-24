@@ -1,7 +1,7 @@
 // The time travel: three rooms with rules of their own. Bots that follow the game's advice more or less quickly show
 // that every chapter can be done, that slow players get something for it, and that doing nothing earns nothing.
 import { describe, expect, it } from 'vitest';
-import { DESK_WAIT, DIRTY, ERAS, ERA_H, ERA_W, Mainframe, Millennium, PhotoSite, SERVER_PRICE, SLOTS, WEIGHTS, newEra, type EraGame, type EraId } from '../src/index';
+import { BAUD, BORED, DESK_WAIT, MUM_TALK, MUM_WAIT, Mailbox, RINGS, TONE, DIRTY, ERAS, ERA_H, ERA_W, Mainframe, Millennium, PhotoSite, SERVER_PRICE, SLOTS, WEIGHTS, newEra, type EraGame, type EraId } from '../src/index';
 
 /** Plays a round; `think`: seconds before every move, `slip`: how often it uses something at random instead. */
 function play(id: EraId, seed: number, think: number, slip = 0): EraGame {
@@ -55,6 +55,17 @@ describe('time travel', () => {
         if (g.hands && !(g instanceof Millennium && g.mid >= 0) && !g.stations.some((s) => ['back', 'read', 'give', 'refill', 'putPaper', 'putTape', 'mount', 'swap', 'putDisc', 'giveBack', 'install'].includes(g.does(s.id)?.k ?? ''))) throw new Error('stuck with ' + g.hands.k);
       }
     }
+  });
+
+  it('1986: the needle decides the speed, one disk serves everybody who wants it, and Hedi gets a line or takes them all', () => {
+    const fresh = () => { const g = newEra('y1986', 4) as Mailbox; (g as unknown as { next: number }).next = 1e9; (g as unknown as { mums: number[] }).mums = []; return g; }, ring = (g: Mailbox, i: number, want: number, need = 6) => { g.lines[i] = { st: 'ring', who: 0, want, q: 0, run: 0, need, t: 0, wait: 0 }; };
+    const g = fresh(); g.drive = 1; ring(g, 0, 2); expect(use(g, 'm0')).toBe(true); expect(g.lines[0].st).toBe('tone'); let q = -1; for (let i = 0; i < 200 && q < 2; i++) { g.step(0.02); q = g.tuned(g.lines[0]); } expect(q).toBe(2); expect(use(g, 'm0')).toBe(true); expect(g.lines[0]).toMatchObject({ st: 'on', q: 2 }); expect(BAUD[2]).toBe(2400);
+    run(g, 3); expect(g.lines[0].run).toBe(0); expect(g.lines[0].wait).toBeGreaterThan(2.5); expect(g.advise()).toBe('k2'); use(g, 'k2'); expect(g.advise()).toBe('drive'); use(g, 'drive'); expect(g.drive).toBe(2); expect(g.hands).toBeNull(); const s = g.score; run(g, 6); expect(g.done).toBe(1); expect(g.score - s).toBe(130); expect(g.lines[0].st).toBe('free');
+    // Left alone, a line settles for the slowest speed, a caller gives up, and somebody waiting for a disk leaves.
+    const slow = fresh(); ring(slow, 1, -1, 5); use(slow, 'm1'); run(slow, TONE + 0.3); expect(slow.lines[1]).toMatchObject({ st: 'on', q: 0 }); ring(slow, 2, 0); run(slow, RINGS + 0.3); expect(slow.lines[2].st).toBe('free'); expect(slow.lost).toBe(1); slow.lines[3] = { st: 'on', who: 1, want: 3, q: 1, run: 0, need: 9, t: 0, wait: 0 }; run(slow, BORED + 0.3); expect(slow.lines[3].st).toBe('free'); expect(slow.lost).toBe(2);
+    // Hedi: a free line makes her happy; without one somebody has to go; ignored, she cuts everybody off.
+    const m = fresh(); m.mum = m.t + MUM_WAIT; expect(use(m, 'door')).toBe(true); expect(m.score).toBe(60); expect(m.mum).toBe(0); expect(m.lines.some((l) => l.st === 'mum')).toBe(true); run(m, MUM_TALK + 0.3); expect(m.lines.every((l) => l.st === 'free')).toBe(true);
+    const full = fresh(); full.score = 500; full.lines = full.lines.map((_, i) => ({ st: 'on' as const, who: i, want: 3, q: 1, run: 0, need: 9, t: 0, wait: 0 })); expect(use(full, 'm2')).toBe(false); full.mum = full.t + MUM_WAIT; expect(use(full, 'door')).toBe(false); expect(use(full, 'm2')).toBe(true); expect(full.lines[2].st).toBe('free'); run(full, MUM_WAIT + 0.5); expect(full.lines.every((l) => l.st === 'free')).toBe(true); expect(full.score).toBe(500 - 40 - 60);
   });
 
   it('1970: cards, tape, printout, counter; a dirty head and an empty printer stop the work', () => {
