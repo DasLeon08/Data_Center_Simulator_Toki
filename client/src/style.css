@@ -964,3 +964,13 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .compact .qz-main { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.6rem; }
 .compact .qz-panel { gap: 0.4rem; } .compact .qz-q { font-size: 1.1em; line-height: 1.25; } .compact .qz-a { min-height: 2.7rem; padding: 0.35rem 0.5rem; } .compact .qz-why { padding: 0.4rem 0.6rem; line-height: 1.25; } .compact .qz-pic img { width: 6rem; height: 5rem; } .compact .qz-says .tale-face { width: 3rem; height: 3rem; }
 .quiz .era-box.on { bottom: auto; top: 50%; transform: translate(-50%, -50%); }
+/* The town. */
+.panel.city { width: min(78rem, 100%); }
+.city-top { flex-wrap: nowrap; margin-bottom: 0.4rem; min-height: 2.2rem; }
+.city-pic { height: min(56vh, 34rem); background: #0b0f14; box-shadow: 0 0 0 0.15rem #000; overflow: hidden; }
+.city-cv { display: block; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: auto; touch-action: none; cursor: grab; }
+.city-card { margin-top: 0.5rem; min-height: 6.4rem; }
+.city-say { margin: 0.2rem 0; line-height: 1.35; }
+.compact .city-pic { height: 53vh; }
+.compact .city-card { min-height: 4.6rem; padding: 0.3rem 0.6rem; margin-top: 0.4rem; }
+.compact .city-top { margin-bottom: 0.3rem; }

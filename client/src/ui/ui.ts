@@ -18,6 +18,7 @@ import { openPhoto } from './photo';
 import { openRest } from './rest';
 import { openFind } from './finds';
 import { openFeast } from './feast';
+import { openCity } from './city';
 import { openGate } from './gate';
 import { openCat } from './cat';
 import { openBrand } from './brand';
@@ -229,6 +230,7 @@ export class UI {
   openGate(shift: number, back: () => void) { openGate(this, shift, back); }
   openFind(id: string, row: FindSet | null) { openFind(this, id, row); }
   openFeast(id: string, year: number) { openFeast(this, id, year); }
+  openCity(back?: () => void) { openCity(this, back ?? (() => this.openMgmt('cust'))); }
   openArcade(id: string) { openArcade(this, id); }
   openEra(id: EraId, back: () => void) { openEra(this, id, back); }
   openTale(id: string, again?: () => void) { openTale(this, id, again); }

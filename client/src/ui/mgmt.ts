@@ -18,6 +18,7 @@ import { helpTab } from './help';
 import { openRetro } from './retro';
 import { icon } from './icons';
 import { crewTab } from './crew';
+import { cityCard } from './city';
 import { furnCatalog } from './furn';
 import { paperTab } from './paper';
 import { findsTab } from './finds';
@@ -349,6 +350,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   /** The customers served now. */
   function customers(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    if (paperOn(s)) body.appendChild(cityCard(ui, s, () => openMgmt(ui, 'cust')));
     jobFilter(body, s, Object.values(s.contracts));
     const problem = (c: Contract) => needsServer(c) || c.breach || !c.up;
     const cs = Object.values(s.contracts).filter(jobMatch).filter((c) => !ctProblems || problem(c))

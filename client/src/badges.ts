@@ -1,6 +1,7 @@
 // Badges: achievements of the game itself, kept on this device across all games (Toki allows 30 achievements of
 // its own, and the game has them all). They are earned in normal games and scenarios, not in the sandbox or tutorial.
-import { FEASTS, roomHearts, CREW_MAX, CREW_SCENES, COLONY_MAX, PLANETS, outposts, spaceStars, PORTS, SHIP, atSea, shipServers, wishOf, C, MEGAS, MOON, MOON_STEPS, ownMoney, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, UPLINK_LEVELS, partOf, rackDef, siteKind, siteOf, specs, unitsOf, type SimState, type SiteId } from '@dcs/shared';
+import { houseOf, paperOn, townOf, FEASTS, roomHearts, CREW_MAX, CREW_SCENES, COLONY_MAX, PLANETS, outposts, spaceStars, PORTS, SHIP, atSea, shipServers, wishOf, C, MEGAS, MOON, MOON_STEPS, ownMoney, RACK, ROOM, servedTb, SITE_IDS, STAFF, STORIES, UPLINK_LEVELS, partOf, rackDef, siteKind, siteOf, specs, unitsOf, type SimState, type SiteId } from '@dcs/shared';
+import { nightOf } from './pix/city';
 import { audio } from './audio';
 import { btn, h } from './dom';
 import { t } from './i18n';
@@ -43,7 +44,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'tale-warm', icon: '🔑' }, { id: 'tale-good', icon: '🤗' }, { id: 'tale-cold', icon: '🥶' },
   { id: 'furn1', icon: '🛋️' }, { id: 'cosy5', icon: '🕯️' }, { id: 'furn20', icon: '🏮' }, { id: 'arcade', icon: '🎳' }, { id: 'arcade3', icon: '🪩' },
   { id: 'photo1', icon: '📷' }, { id: 'photo-group', icon: '🖼️' }, { id: 'photo-jump', icon: '🦘' },
-  { id: 'paper', icon: '🗞️' }, { id: 'au-win', icon: '🔨' }, { id: 'au-bargain', icon: '🤑' }, { id: 'au-kolb', icon: '🎩' }, { id: 'quiz1', icon: '🔔' }, { id: 'quiz-clean', icon: '🧐' }, { id: 'quiz-60', icon: '🦜' }, { id: 'feast1', icon: '🧦' }, { id: 'feast-all', icon: '🎠' }, { id: 'ghost', icon: '👻' }, { id: 'ghost-friend', icon: '🪃' }, { id: 'remote1', icon: '📟' }, { id: 'remote-all', icon: '⌨️' }, { id: 'remote-rm', icon: '🩹' }, { id: 'knot1', icon: '🪢' }, { id: 'knot-all', icon: '🪡' }, { id: 'knot-stars', icon: '🎀' }, { id: 'rest', icon: '🫖' }, { id: 'brand1', icon: '🪧' }, { id: 'brand-six', icon: '📯' }, { id: 'brand-500', icon: '🚛' }, { id: 'bk-doors', icon: '🐟' }, { id: 'bk-vote', icon: '🙋' }, { id: 'bk-key', icon: '🗝️' }, { id: 'cat1', icon: '🐈' }, { id: 'cat-gifts', icon: '🧶' }, { id: 'cat5', icon: '😻' }, { id: 'find1', icon: '🔍' }, { id: 'find-row', icon: '🏺' }, { id: 'find-all', icon: '🦕' },
+  { id: 'paper', icon: '🗞️' }, { id: 'au-win', icon: '🔨' }, { id: 'au-bargain', icon: '🤑' }, { id: 'au-kolb', icon: '🎩' }, { id: 'city1', icon: '👋' }, { id: 'city10', icon: '🥐' }, { id: 'city-lit', icon: '🌇' }, { id: 'quiz1', icon: '🔔' }, { id: 'quiz-clean', icon: '🧐' }, { id: 'quiz-60', icon: '🦜' }, { id: 'feast1', icon: '🧦' }, { id: 'feast-all', icon: '🎠' }, { id: 'ghost', icon: '👻' }, { id: 'ghost-friend', icon: '🪃' }, { id: 'remote1', icon: '📟' }, { id: 'remote-all', icon: '⌨️' }, { id: 'remote-rm', icon: '🩹' }, { id: 'knot1', icon: '🪢' }, { id: 'knot-all', icon: '🪡' }, { id: 'knot-stars', icon: '🎀' }, { id: 'rest', icon: '🫖' }, { id: 'brand1', icon: '🪧' }, { id: 'brand-six', icon: '📯' }, { id: 'brand-500', icon: '🚛' }, { id: 'bk-doors', icon: '🐟' }, { id: 'bk-vote', icon: '🙋' }, { id: 'bk-key', icon: '🗝️' }, { id: 'cat1', icon: '🐈' }, { id: 'cat-gifts', icon: '🧶' }, { id: 'cat5', icon: '😻' }, { id: 'find1', icon: '🔍' }, { id: 'find-row', icon: '🏺' }, { id: 'find-all', icon: '🦕' },
   { id: 'crew-top', icon: '👷' }, { id: 'crew-all', icon: '🪑' }, { id: 'crew-happy', icon: '🎂' }, { id: 'crew-tales', icon: '🧵' },
   { id: 'era-y1970', icon: '📼' }, { id: 'era-y1986', icon: '☎️' }, { id: 'era-y1999', icon: '🕰' }, { id: 'era-y2007', icon: '📻' }, { id: 'era-y2040', icon: '🪫' }, { id: 'era-all', icon: '⏳' }, { id: 'own-call', icon: '🪤' }, { id: 'own-beat', icon: '🐆' }, { id: 'call-row3', icon: '📆' }, { id: 'call-row7', icon: '🚐' }, { id: 'gate1', icon: '🚧' }, { id: 'gate-streak', icon: '🧿' }, { id: 'gate-all', icon: '👮' }, { id: 'gate-night', icon: '🌃' }, { id: 'duel-friend', icon: '🆚' }, { id: 'duel-kolb', icon: '🤺' }, { id: 'duel-three', icon: '🥊' },
 ];
@@ -193,6 +194,7 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   }
   const furn = Object.values(s.furn);
   if (furn.length) earn(ui, 'furn1', s);
+  const town = paperOn(s) ? townOf(s) : []; if (town.length >= 15 && town.every((c) => houseOf(s, c) === 'ok') && nightOf(s.time) === 1) earn(ui, 'city-lit', s);
   if (FEASTS.every((x) => furn.some((f) => f.k === x.gift))) earn(ui, 'feast-all', s);
   if (new Set(furn.map((f) => f.k)).size >= 20) earn(ui, 'furn20', s);
   if (furn.length >= 8 && [...new Set(furn.map((f) => f.room))].some((r) => roomHearts(s, r) >= 5)) earn(ui, 'cosy5', s);

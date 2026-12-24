@@ -32,10 +32,13 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 22. ~~Fernwartung~~ (erledigt)
 23. **Jahresrückblick:** Nach jedem Spieljahr eine Seite zum Behalten, mit Kurven, besten Tagen und einem Foto.
 24. ~~Kalendertürchen~~ (erledigt)
-25. **Nachbarschaft:** Die Leute aus der Stadt schauen vorbei, mit kleinen Bitten und Geschenken.
+25. ~~Nachbarschaft~~ (erledigt, ist Teil der Stadt)
 26. **Werkzeugkasten:** Kleine Verbesserungen, die viele Klicks sparen, gesammelt aus den Prüfrunden.
 27. **Funkgerät:** Beim Bauen und Reparieren gibt das Team kurze, trockene Kommentare zu dem, was gerade geschieht.
-28. **Stadtplan:** Die Kundschaft auf einer Karte der Stadt, mit Licht in den Fenstern, solange die Dienste laufen.
+28. ~~Stadtplan~~ (erledigt)
+29. **Fünfzig Hertz:** Neue schnelle Runde im Stromnetz. Wasser, Sonne, Wind und Batterien so führen, dass die Frequenz
+    stimmt, während die Stadt kocht, duscht und fernsieht.
+30. **Hotline:** Jemand ruft an und beschreibt ein Problem in eigenen Worten. Durch geschicktes Fragen herausfinden, was los ist.
 
 ## Erledigt
 
@@ -104,6 +107,12 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 20. **Szenen zu zweit (13.24):** Acht Szenen, in denen Mara, Luca, Nina und Jonas miteinander reden, fünf davon mit einer
     Entscheidung. Sie kommen, wenn beide angestellt sind und sich eingearbeitet haben, höchstens alle knapp zwei Spieltage.
     Im Büro stehen Leute jetzt auch zusammen an der Kaffeemaschine und plaudern.
+
+    **Vierte Runde nach zwanzig Features:** volle Regression (120 Browser-Prüfungen), alle 13 Koop-Prüfungen, 143 Zufallsspiele
+    und rund 5700 Zufallsklicks auf Marke, Feierabend, Kabelsalat und Fernwartung. Gefunden und behoben: ein Satz in der
+    Zeitreise 2040, der nach einer Reparatur einen Kunden nannte, den es dort nicht gibt. An Heiligabend ging in den Prüfungen
+    das Weihnachtspaket auf, wie es soll. Sie laufen darum jetzt mit einem gewöhnlichen Datum.
+
 21. **Geister (13.25):** Die beste Runde jedes Zeitreise-Kapitels bleibt als Geist. Man kann gegen sie antreten oder sie als
     Code verschicken (etwa 300 Zeichen), dann spielt jemand anderes gegen dich, auch wenn du schläfst. Zu finden unter
     «Zeitreise → Duell».
@@ -114,6 +123,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 23. **Ruths Quizabend (13.27):** Dritter Reiter unter «Knobeln». 110 Fragen aus der echten Technik in fünf Arten (Auswahl,
     stimmt oder nicht, Reihenfolge, Schätzen, Bilder). Jede richtige Antwort bringt einen Server ins Rack, jede falsche
     kostet eine von drei Sicherungen. Drei Joker, Erklärung nach jeder Frage, allein oder zu zweit an einem Gerät.
+24. **Die Stadt (13.28):** Im Tablet unter «Aufträge → Kunden». Jeder Vertrag ist ein Haus, die Fenster leuchten, solange der
+    Dienst läuft. Tag und Nacht, vier Jahreszeiten, Sturm, Verkehr, und unter der Strasse sieht man die Glasfaser. Etwa einmal
+    am Spieltag winkt jemand und hat Kuchen, ein Trinkgeld oder ein gutes Wort. Ein Knopf springt zur nächsten Störung.
 
 ## Fragen an Leon
 

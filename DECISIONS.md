@@ -10,7 +10,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
-7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
+7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen · Die Stadt
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
 9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze · Feste an echten Feiertagen
@@ -1036,6 +1036,20 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Jeder Kunde bewertet am Vertragsende mit 1–5 Sternen und einem kurzen Satz.** Massgebend ist, wie viel vom erlaubten Ausfall (SLA-Budget) er im schlimmsten Moment verbraucht hat: unter 20 % fünf Sterne, unter 60 % vier, bis 100 % drei, ein SLA-Verstoss zwei, ein verlorener Kunde einen.
 - **Gute Bewertungen bringen etwas Ruf** (fünf Sterne +1, vier +0,5). Schlechte kosten nichts zusätzlich – der Verstoss oder Verlust wird schon bestraft; so bleibt es eine Belohnung.
 - **Im Tablet unter «Firma»** stehen der Schnitt und die fünf neuesten Bewertungen; jede zehnte Bewertung meldet den Schnitt (seit 7.8 nur noch im Protokoll). Keine Meldung pro Bewertung, damit es im grossen Rechenzentrum nicht zu viele werden.
+
+### Die Stadt (13.28)
+
+- **Jeder Vertrag ist ein Haus:** Bäckerei, Bank, Bibliothek, Spielhalle, Fernsehturm, Wetterstation und so weiter, je nach Dienst und
+  Grösse. Die Fenster leuchten, solange der Dienst läuft, flackern, wenn er zu langsam ist, und bleiben dunkel, wenn er ausfällt.
+  So sieht man, für wen man arbeitet, statt nur eine Liste.
+- **Unter der Strasse** ist der Boden aufgeschnitten: Lichtpunkte laufen vom Rechenzentrum durch die Glasfaser zu jedem Haus.
+- **Alles kommt aus dem Spielstand:** Tageszeit, Jahreszeit, Sturm, Firmenfarbe und Logo, Grösse der Firma, Konkurrenz. Wer neu dazukommt,
+  zieht ins erste leere Haus und bleibt dort.
+- **Nützlich ist es auch:** Ein Knopf springt von einer Störung zur nächsten, und ein Tippen zeigt, wie es jemandem geht.
+- **Etwa einmal am Spieltag winkt jemand.** Wer hingeht, hört ein paar nette Worte und bekommt Kuchen fürs Team, ein Trinkgeld in Höhe von
+  vier Stunden dieses Vertrags, etwas Ruf oder ein kleines Möbelstück. Es gibt keine Meldung dazu, nur eine Zeile bei den Kunden. Wer nicht
+  hingeht, verpasst nichts, es wird einfach weiter gewinkt.
+- **Der Zufall des Spiels bleibt unberührt** (`shared/src/city.ts` rechnet mit eigenen Zahlen), damit Tages-Challenges für alle gleich sind.
 
 ## 8. KI und Quantenrechner
 

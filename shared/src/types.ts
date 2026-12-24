@@ -783,6 +783,8 @@ export interface SimState {
   paper: import('./paper').PaperState;
   /** Things from the history of computing found in the rooms (see finds.ts). */
   finds: import('./finds').FindState;
+  /** Who waves in the town (see city.ts). */
+  city?: import('./city').CityState;
   /** Real holidays whose present has been handed over, with the year (see feasts.ts). */
   feasts?: Record<string, number>;
   /** The company's own server brand, once it has been founded (see brand.ts). */
@@ -929,6 +931,8 @@ export type Cmd =
   /** The second book: open the doors for a day, send somebody to the gym, or come back from there. */
   | { c: 'book'; a: 'doors' | 'send' }
   | { c: 'book'; a: 'gym'; stars: number }
+  /** To the door of whoever waves in the town. */
+  | { c: 'city'; id: string }
   /** The present of a holiday, as the player's calendar says. */
   | { c: 'feast'; id: string; y: number }
   /** The own brand: found it, bring out a model (or a new edition of one), its price, take it off the market, build the workshop up, a large order for a model ('' to decline). */
@@ -1033,6 +1037,8 @@ export type SimEvent =
   | { e: 'book'; k: 'open'; pid: string }
   | { e: 'book'; k: 'doors'; n: number; bad: boolean }
   | { e: 'book'; k: 'gym'; stars: number }
+  /** Somebody was at the door of a customer who waved: what there was, and how much of it. */
+  | { e: 'city'; k: import('./city').Wave; id: string; svc: string; cust: string; n: number; furn?: string; visits: number; pid: string }
   /** Somebody has unwrapped the present of a holiday. */
   | { e: 'feast'; id: string; pid: string }
   /** The own brand: somebody wants a lot of servers, the order is done, too late or gone. */

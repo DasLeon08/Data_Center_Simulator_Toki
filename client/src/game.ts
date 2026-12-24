@@ -28,6 +28,7 @@ import { Gfx } from './pix/renderer';
 import { PlayerCtl } from './player';
 import { Pace, SELF_OPENED, handsFull } from './pace';
 import { feastNow, feastNowYear } from './feast';
+import { cityVisit } from './ui/city';
 import { Reporter } from './report';
 import { scores, type ScoreNews } from './scores';
 import { LocalSession, type Session } from './session';
@@ -606,6 +607,11 @@ export class Game {
         break;
       }
       case 'auction': auctionNews(this.ui, ev.ev); break;
+      case 'city': {
+        const st = this.session?.state; if (ev.pid !== ses.me) break;
+        cityVisit(ev); audio.play(ev.k === 'tip' ? 'cash' : 'good', 0.6); earn(this.ui, 'city1', st); if (ev.visits >= 10) earn(this.ui, 'city10', st);
+        break;
+      }
       case 'feast': {
         const f = FEAST_BY_ID[ev.id]; earn(this.ui, 'feast1', this.session?.state); if (!f || this.ui.open === 'feast') break;
         this.ui.toast(t('fe.toast', { f: t('fe.t.' + f.id), g: t('fu.' + f.gift) }), 'good', true, 'feast');

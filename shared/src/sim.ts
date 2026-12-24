@@ -24,6 +24,7 @@ import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_P
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
 import { checkOwn, ownDef } from './owncall';
 import { FEAST_BY_ID, feastHad } from './feasts';
+import { WAVE_GIFTS, WAVE_MOOD, WAVE_REP, cityHash, cityNext, stepCity, waveTip } from './city';
 import { BRAND_FEE, BRAND_LAUNCH, BRAND_MAX, WORKS, brandHour, brandOpen, checkDesign, fitsOrder, launch, markName, newBrand, test } from './brand';
 import { BOOK, BOOK_CH, DOORS_LEN, GYM_SENT, VOTE_MAX, bookOf, bookProgress, bookReady, chapterOn, chapterPay, doorsBad, doorsCost, doorsMess, doorsVotes, newBook, noaFast, roomRent, votes } from './book';
 import { CAT_COATS, catGift, catName, catNight, feedCat, newCat, petCat } from './cat';
@@ -803,6 +804,16 @@ export class Sim {
         if (cmd.port === sh.port) return 'bad_choice';
         this.setSail(cmd.port);
         return;
+      }
+      case 'city': {
+        const st = s.city, c = st?.who && st.who === cmd.id ? s.contracts[st.who] : null; if (!st || !c || !paperOn(s)) return 'gone';
+        let k = st.k, n = 0, furn: string | undefined; const team = STAFF.filter((r) => s.staff[r.id]);
+        if (k === 'cake' && team.length) for (const r of team) this.cheer(r.id, WAVE_MOOD);
+        else if (k === 'tip') { n = waveTip(c); s.money += n; s.stats.earned += n; s.ledger.inc += n; }
+        else if (k === 'gift') { furn = WAVE_GIFTS[cityHash(c.id + st.n) % WAVE_GIFTS.length]; s.auction.free[furn] = (s.auction.free[furn] ?? 0) + 1; }
+        else { if (k === 'cake') k = 'word'; n = WAVE_REP; s.rep = Math.min(100, s.rep + n); }
+        st.n++; st.who = null; st.next = cityNext(s, st.n);
+        this.emit({ e: 'city', k, id: c.id, svc: c.req.svc, cust: c.cust, n, ...(furn ? { furn } : {}), visits: st.n, pid: pl.id }); this.emit({ e: 'save' }); return;
       }
       case 'feast': {
         const f = str(cmd.id) && Object.hasOwn(FEAST_BY_ID, cmd.id) ? FEAST_BY_ID[cmd.id] : null; if (!f || !paperOn(s) || !num(cmd.y) || cmd.y < 2026 || cmd.y > 2080 || feastHad(s, f.id, cmd.y)) return 'gone';
@@ -2099,7 +2110,7 @@ export class Sim {
     // After the books of the day are closed: the new tasks look at yesterday, not the day before.
     this.stepDaily();
     this.stepPaper();
-    stepFinds(this.s);
+    stepFinds(this.s); stepCity(this.s);
     this.callAuction();
     this.stepBook();
     this.stepBrand();
