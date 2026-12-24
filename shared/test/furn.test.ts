@@ -1,7 +1,7 @@
 // Furnishing: things go where there is room and never in the way, make rooms cosy, can be used, and travel along when a
 // data center is shared or rebuilt.
 import { describe, expect, it } from 'vitest';
-import { CUPS, COSY_HEARTS, COSY_MOOD, FURN, FURN_BACK, FURN_BY_ID, FURN_ROOM, FURN_SAYS, OFFICE, RACK, ROOM, SAVE_VERSION, allHearts, cosyHearts, cosyPoints, crewWish, findPath, fromShowcase, furnBad, furnBox, furnSpot, migrate, remixGame, roomHearts, solidFurn, toSave, toShowcase, workSpot, type SimEvent } from '../src/index';
+import { CUPS, SIGN_MAX, COSY_HEARTS, COSY_MOOD, FURN, FURN_BACK, FURN_BY_ID, FURN_ROOM, FURN_SAYS, OFFICE, RACK, ROOM, SAVE_VERSION, allHearts, cosyHearts, cosyPoints, crewWish, findPath, fromShowcase, furnBad, furnBox, furnSpot, migrate, remixGame, roomHearts, solidFurn, toSave, toShowcase, workSpot, type SimEvent } from '../src/index';
 import { setup } from './helpers';
 
 const game = () => { const t = setup({ capital: 5_000_000 }); t.s.nextInc = t.s.nextDecision = 1e9; for (const r of ['roomA', 'office', 'hall'] as const) t.s.rooms[r].owned = true; return t; };
@@ -11,8 +11,8 @@ const put = (t: ReturnType<typeof game>, k: string, x: number, z: number, col = 
 const last = (t: ReturnType<typeof game>) => Object.values(t.s.furn).at(-1)!;
 
 describe('furnishing', () => {
-  it('the list: 66 different things in ten groups, at sensible prices, each with what it needs', () => {
-    expect(FURN).toHaveLength(66); expect(new Set(FURN.map((f) => f.id)).size).toBe(66); expect(new Set(FURN.map((f) => f.group)).size).toBe(10);
+  it('the list: 74 different things in eleven groups, at sensible prices, each with what it needs', () => {
+    expect(FURN).toHaveLength(74); expect(new Set(FURN.map((f) => f.id)).size).toBe(74); expect(new Set(FURN.map((f) => f.group)).size).toBe(11);
     for (const f of FURN) { expect(f.price, f.id).toBeGreaterThanOrEqual(f.gift ? 0 : f.group === 'cat' ? 10 : 60); expect(f.cosy).toBeGreaterThan(0); expect(!!f.wall && !!f.flat).toBe(false); expect(f.use === 'say', f.id).toBe(!!FURN_SAYS[f.id]); if (f.wall) expect(f.hz).toBe(0); }
   });
 
@@ -77,5 +77,9 @@ describe('furnishing', () => {
     const t = game(), s = t.s; expect(Object.keys(CUPS).sort()).toEqual(FURN.filter((f) => f.group === 'cup').map((f) => f.id).sort()); expect(new Set(Object.values(CUPS)).size).toBe(12); expect(t.cmd({ c: 'cup', id: 'cupknot' })).toBe(true); expect(t.cmd({ c: 'cup', id: 'cupknot' })).toBe(false); expect(s.auction.free.cupknot).toBe(1); for (const id of ['sofa', '__proto__', 'constructor', '', 7]) expect(t.cmd({ c: 'cup', id } as never)).toBe(false); expect(s.cups).toEqual(['cupknot']);
     const money = s.money; expect(put(t, 'cupknot', 12.5, 3.5)).toBe(true); expect(s.money).toBe(money); const f = last(t); expect(t.cmd({ c: 'furn', a: 'sell', id: f.id })).toBe(true); expect(s.money).toBe(money); expect(s.auction.free.cupknot).toBe(1); expect(put(t, 'cupgate', 12.5, 3.5)).toBe(false);
     const copy = () => migrate(JSON.parse(JSON.stringify({ v: SAVE_VERSION, meta: {}, state: s }))).state; expect(copy().cups).toEqual(['cupknot']); (s as { cups: unknown }).cups = 'all'; expect(copy().cups).toBeUndefined();
+  });
+  it('the sign shows what somebody writes, cleaned and not too long, and nothing else can be written on', () => {
+    const t = game(), s = t.s; expect(put(t, 'ledsign', 14, 0)).toBe(true); const f = last(t), say = (name: unknown) => t.cmd({ c: 'furn', a: 'text', id: f.id, name } as never); expect(say('  Kaffee \u0007 <b>ist</b>  fertig ')).toBe(true); expect(f.tx).toBe('Kaffee b ist /b fertig'); expect(say('x'.repeat(200))).toBe(true); expect(f.tx).toHaveLength(SIGN_MAX); expect(say('')).toBe(true); expect(f.tx).toBeUndefined(); expect(say(7)).toBe(true); expect(f.tx).toBeUndefined(); expect(t.cmd({ c: 'furn', a: 'use', id: f.id })).toBe(false);
+    put(t, 'cactus', 12, 3.5); expect(t.cmd({ c: 'furn', a: 'text', id: last(t).id, name: 'hi' })).toBe(false);
   });
 });

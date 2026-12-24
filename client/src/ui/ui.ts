@@ -17,6 +17,7 @@ import { openEra } from './era';
 import { openPhoto } from './photo';
 import { openRest } from './rest';
 import { openFind } from './finds';
+import { openSign } from './furn';
 import { openFeast } from './feast';
 import { openChron } from './chron';
 import { openCity } from './city';
@@ -235,6 +236,7 @@ export class UI {
   openFind(id: string, row: FindSet | null) { openFind(this, id, row); }
   openFeast(id: string, year: number) { openFeast(this, id, year); }
   openChron(back: () => void) { openChron(this, back); }
+  openSign(id: string) { openSign(this, id); }
   openSearch() { openSearch(this); }
   openCity(back?: () => void) { openCity(this, back ?? (() => this.openMgmt('cust'))); }
   openArcade(id: string) { openArcade(this, id); }

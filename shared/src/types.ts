@@ -957,6 +957,7 @@ export type Cmd =
   | { c: 'find' }
   /** A game on the arcade machine is over. */
   | { c: 'furn'; a: 'score'; id: string; g: string; n: number }
+  | { c: 'furn'; a: 'text'; id: string; name: string }
   | { c: 'take'; part: string }
   | { c: 'rackInsert'; rack: string; u: number }
   | { c: 'cableStart'; dev: string; k: 'pwr' | 'net' }

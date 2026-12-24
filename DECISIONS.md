@@ -13,7 +13,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen · Die Stadt
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
 9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit · Chronik
-10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze · Feste an echten Feiertagen · Pokale aus den schnellen Runden
+10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze · Feste an echten Feiertagen · Pokale aus den schnellen Runden · Lebendige Anzeigen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr · Feierabend
 13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht · Ruhe-Runde
@@ -1389,6 +1389,16 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Was noch fehlt,** steht im Katalog unter «Pokale» als Schatten, mit dem Hinweis, wofür es ihn gibt.
 - **Gemütlichkeit:** drei Punkte pro Pokal, so viel wie ein Sessel. Wer alle hat, bekommt damit ein Büro mit fünf Herzen fast geschenkt, hat
   dafür aber lange gespielt.
+
+### Lebendige Anzeigen (13.35)
+
+- **Möbel, die etwas wissen:** Acht Stücke lesen den echten Zustand der Firma. Die Leitstand-Wand zeigt jeden Server als Licht, die
+  Einnahmen der letzten Stunden und die Zahl der laufenden Dienste. Die Weltkarte leuchtet, wo ihr einen Standort habt.
+- **Mit Augenzwinkern:** In der Ameisenfarm krabbelt für jeden Kunden, dessen Dienst läuft, eine Ameise, nachts schlafen sie. Der Geldbaum trägt
+  Münzen nach dem Kassenstand und verdorrt bei Schulden. «Tage ohne Panne» beginnt nach jeder Vertragsverletzung wieder bei null.
+- **Laufschrift zum Selberschreiben:** bis zu 48 Zeichen, für alle im Raum sichtbar, leer zeigt sie den Firmennamen. Der Server säubert den
+  Text, er kommt über das einzige Feld, in dem freier Text überhaupt erlaubt ist.
+- **Kein neues Fenster nötig:** Man sieht im Vorbeigehen, wie es steht, ohne das Tablet zu öffnen.
 
 ## 11. Teilen auf Toki
 

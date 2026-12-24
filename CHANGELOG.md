@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.35:** Lebendige Anzeigen: Eine Leitstand-Wand, eine Laufschrift mit eigenem Text, eine Ameisenfarm mit
+  einer Ameise pro Kunde und fünf weitere Stücke zeigen, wie es deiner Firma geht.
 - **13.34:** Pokale: Was du in den schnellen Runden gewinnst, kannst du jetzt im Büro aufstellen, vom goldenen
   Telefon bis zu Kolbs Krawatte.
 - **13.33:** Dreikampf des Tages: Drei schnelle Runden, jeden Tag neu und für alle gleich. Hol Gold und schick

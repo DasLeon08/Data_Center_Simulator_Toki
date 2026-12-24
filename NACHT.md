@@ -45,7 +45,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     Szenen, Zeitung, Stadt und Chronik erzählen schon genug, noch mehr Post wäre eher zu viel.)
 34. **Trainingsraum:** Jede schnelle Runde einmal in Zeitlupe mit Erklärungen, für alle, die noch nie eine gespielt haben.
 35. ~~Pokale im Büro~~ (erledigt)
-36. **Leitstand-Wand:** Ein Bildschirm fürs Büro, der live zeigt, was gerade läuft (Stadt, Strom, Aufträge), zum Umschalten.
+36. ~~Leitstand-Wand~~ (erledigt, zusammen mit sieben weiteren Anzeigen)
 37. **Probezeit:** Praktikantinnen und Praktikanten mit eigenen Fragen, denen man im Vorbeigehen etwas beibringt.
 
 ## Erledigt
@@ -157,6 +157,14 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 30. **Pokale (13.34):** Zwölf Stücke, die man in den schnellen Runden gewinnt und in jedem eigenen Rechenzentrum aufstellen kann:
     ein goldenes Telefon für die Hotline, eine Sanduhr für die Zeitreise, Kolbs Krawatte für den Sieg im Duell. Im Katalog
     unter «Pokale», was noch fehlt, steht dort als Schatten mit Hinweis.
+
+    **Sechste Runde nach dreissig Features:** volle Regression, 13 Koop-Prüfungen samt Chronik und Pokalen, 223 Zufallsspiele
+    mit den neuen Befehlen und rund 5200 Zufallsklicks auf Hotline, Chronik, Suche und Dreikampf. Im Spiel war nichts zu
+    beheben, nur zwei Prüfungen mussten mitwachsen (andere Zahl von Möbeln, neuer Knopf).
+
+31. **Lebendige Anzeigen (13.35):** Acht neue Stücke fürs Büro, die den echten Zustand zeigen: Leitstand-Wand mit drei
+    Bildschirmen, Weltkarte mit euren Standorten, Laufschrift mit eigenem Text, «Tage ohne Panne», Oszilloskop,
+    Stimmungslampe, Ameisenfarm (eine Ameise pro zufriedenem Kunden) und Geldbaum. Im Katalog unter «Anzeigen».
 
 ## Fragen an Leon
 

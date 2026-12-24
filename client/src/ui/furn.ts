@@ -1,6 +1,6 @@
 // The furniture catalogue in the tablet: pictures by group, a colour to choose, what it costs and how cosy it makes a
 // room; and how cosy the rooms are already.
-import { CUPS, catHearts, COSY_HEARTS, FURN, FURN_GROUPS, ROOMS, cosyHearts, cosyPoints, type FurnDef, type FurnGroup, type SimState } from '@dcs/shared';
+import { CUPS, SIGN_MAX, catHearts, COSY_HEARTS, FURN, FURN_GROUPS, ROOMS, cosyHearts, cosyPoints, type FurnDef, type FurnGroup, type SimState } from '@dcs/shared';
 import { badgesEarned } from '../badges';
 import { btn, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
@@ -17,6 +17,14 @@ const pics = new Map<string, string>();
 const pic = (k: string, c: number) => { const key = k + c; let u = pics.get(key); if (!u) pics.set(key, (u = furnThumb(k, c).toDataURL())); return u; };
 export const hearts = (n: number) => h('span', { class: 'hearts', 'data-n': n }, h('span', { class: 'on' }, '♥'.repeat(n)), h('span', { class: 'off' }, '♥'.repeat(5 - n)));
 
+/** What runs over the sign: a field, a few ideas, and the name of the company when it is left empty. */
+export function openSign(ui: UI, id: string) {
+  const ses = ui.game.session, f = ses?.state.furn[id]; if (!ses || !f) return; let x = f.tx ?? ''; const save = () => { ses.send({ c: 'furn', a: 'text', id, name: x }); ui.close(); };
+  ui.show({ id: 'sign', title: t('fu.ledsign'), icon: 'news', cls: 'menu', render: (body) => {
+    body.append(h('p', { class: 'small dim' }, t('fu.sign.help', { n: SIGN_MAX })), h('input', { type: 'text', maxLength: SIGN_MAX, value: x, placeholder: ses.state.company.name || t('co.defaultName'), 'data-id': 'sign-text', style: 'width:100%', oninput: (e: Event) => { x = (e.target as HTMLInputElement).value; } }),
+      h('div', { class: 'row chips', style: 'margin:.5rem 0' }, [0, 1, 2, 3].map((i) => h('button', { class: 'chip', 'data-id': 'sign-' + i, onclick: () => { x = t('fu.sign.' + i); const q = document.querySelector<HTMLInputElement>('[data-id="sign-text"]'); if (q) q.value = x; ui.renderNow(); } }, t('fu.sign.' + i)))), h('div', { class: 'row right' }, btn(t('ui.cancel'), () => ui.close(), { cls: 'ghost', id: 'sign-no' }), btn(t('fu.sign.ok'), save, { cls: 'primary', id: 'sign-ok' })));
+  } });
+}
 /** A trophy: a shadow until it is won, then it can be brought into this data center, once. */
 function cupCard(ui: UI, f: FurnDef, s: SimState, have: number): HTMLElement {
   const badge = CUPS[f.id], won = !!badgesEarned()[badge], here = !!s.cups?.includes(f.id), free = s.auction.free[f.id] ?? 0, open = won || here;

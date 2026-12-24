@@ -32,7 +32,7 @@ import { CAT_COATS, catGift, catName, catNight, feedCat, newCat, petCat } from '
 import { AUCTION_ASKS, AUCTION_GAP, AUCTION_OPEN, JUMP, auctionsOn, bidPrice, newAuctions, ninaHint, openAuction, placeBid, startLot, stepAuction } from './auction';
 import { FIND_REACH, newFinds, stepFinds, takeFind } from './finds';
 import { PAPER_DAYS, PAPER_FX, PAPER_KINDS, PAPER_LEADS, newPaper, paperMark, paperOn, printPaper } from './paper';
-import { CUPS, ARCADE_CAP, ARCADE_GAMES, ARCADE_LIST, FURN_AGAIN, FURN_BACK, FURN_BY_ID, FURN_SAYS, allHearts, furnBad, furnSpot, roomHearts } from './furn';
+import { signText, CUPS, ARCADE_CAP, ARCADE_GAMES, ARCADE_LIST, FURN_AGAIN, FURN_BACK, FURN_BY_ID, FURN_SAYS, allHearts, furnBad, furnSpot, roomHearts } from './furn';
 import { TALE_BY_ID, newTale, stageScene, taleMoney } from './tale';
 import { DUO_BY_ID, DUO_FIRST, DUO_GAP, duoNext, CHAT_MOOD, CREW_BY_ID, EXPRESS_MOOD, FIRE_MOOD, GIFT_MOOD, MOOD_START, PERK, PERK_CHANGE, PERK_LEVEL, TEACH, TREATS, TREAT_MOOD, crewDue, crewLevel, crewWage, crewWages, crewWho, crewWish, expressFree, hasPerk, newCrew, resFast, techFast } from './crew';
 import { NEPTUNE_WARN, PLANET, PLUTO_REP, URANUS_SAVE, VENUS_COOL, outpost } from './planets';
@@ -1330,7 +1330,8 @@ export class Sim {
           this.emit({ e: 'furn', id: f.id, k: f.k, pid: pl.id, n, g: cmd.g, ...(best ? { best } : {}) });
           return;
         }
-        if (cmd.a !== 'use' || !d.use || d.use === 'play' || Math.hypot(Math.max(0, Math.abs(f.x - pl.x) - d.hx), Math.max(0, Math.abs(f.z - pl.z) - d.hz)) > 1.6) return 'too_far';
+        if (cmd.a === 'text') { if (d.use !== 'text') return 'bad_choice'; const x = signText(cmd.name); if (x) f.tx = x; else delete f.tx; return; }
+        if (cmd.a !== 'use' || !d.use || d.use === 'play' || d.use === 'text' || Math.hypot(Math.max(0, Math.abs(f.x - pl.x) - d.hx), Math.max(0, Math.abs(f.z - pl.z) - d.hz)) > 1.6) return 'too_far';
         if (d.use === 'toggle') { f.off = !f.off; if (!f.off) delete f.off; this.emit({ e: 'furn', id: f.id, k: f.k, pid: pl.id, n: f.off ? 0 : 1 }); return; }
         if (f.t !== undefined && s.time - f.t < FURN_AGAIN) return 'fu_again';
         f.t = s.time;

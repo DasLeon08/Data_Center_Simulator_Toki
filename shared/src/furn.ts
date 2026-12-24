@@ -4,8 +4,8 @@
 import { DOORS, FIX, HELM, OFFICE, RACK, ROOMS, SITES, roomAt, type Box, type RoomDef } from './world';
 import type { RoomId, SimState } from './types';
 
-export type FurnGroup = 'plant' | 'sit' | 'light' | 'fun' | 'wall' | 'floor' | 'old' | 'cat' | 'feast' | 'cup';
-export type FurnUse = 'toggle' | 'score' | 'say' | 'play';
+export type FurnGroup = 'plant' | 'sit' | 'light' | 'fun' | 'wall' | 'floor' | 'old' | 'cat' | 'feast' | 'cup' | 'live';
+export type FurnUse = 'toggle' | 'score' | 'say' | 'play' | 'text';
 export interface FurnDef {
   id: string; group: FurnGroup; price: number;
   /** How much it adds to the cosiness of a room. */
@@ -34,22 +34,28 @@ export const FURN: FurnDef[] = [
   F('bookshelf', 'old', 350, 3, 0.5, 0.18, { use: 'say' }), F('fridge', 'old', 560, 3, 0.28, 0.24, { use: 'say' }), F('watercooler', 'old', 240, 2, 0.18, 0.16, { use: 'say' }), F('tapedrive', 'old', 3000, 5, 0.34, 0.24, { use: 'toggle' }), F('homecomputer', 'old', 700, 3, 0.36, 0.24, { use: 'say' }), F('globe', 'old', 320, 2, 0.2, 0.17, { use: 'say' }), F('vitrine', 'old', 1800, 3, 0.62, 0.24, { cols: 4 }),
   F('cattree', 'cat', 220, 3, 0.32, 0.26), F('catbed', 'cat', 90, 2, 0.34, 0.24, { cols: 6 }), F('catbox', 'cat', 10, 1, 0.3, 0.22), F('bowl', 'cat', 45, 1, 0.17, 0.13, { use: 'say' }), F('yarn', 'cat', 25, 1, 0.14, 0.12),
   F('xmastree', 'feast', 480, 4, 0.45, 0.26, { use: 'toggle' }), F('rocket', 'feast', 260, 2, 0.26, 0.18, { use: 'toggle' }), F('pie', 'feast', 314, 2, 0.24, 0.18), F('duck', 'feast', 404, 3, 0.36, 0.26, { use: 'say' }), F('eggnest', 'feast', 70, 1, 0.3, 0.2), F('cake', 'feast', 120, 2, 0.3, 0.2), F('lampion', 'feast', 160, 2, 0.24, 0.16, { use: 'toggle' }), F('pumpkin', 'feast', 95, 2, 0.28, 0.2, { use: 'toggle' }), F('nutsack', 'feast', 80, 1, 0.25, 0.18),
+  // Things that show how the company is doing: they read the real state.
+  F('nocwall', 'live', 4500, 5, 0.95, 0, { wall: true }), F('worldwall', 'live', 1900, 4, 1.05, 0, { wall: true }), F('ledsign', 'live', 650, 3, 0.8, 0, { wall: true, use: 'text' }), F('daysign', 'live', 90, 2, 0.55, 0, { wall: true }),
+  F('scope', 'live', 780, 3, 0.36, 0.22, { use: 'toggle' }), F('moodlamp', 'live', 240, 3, 0.2, 0.16, { use: 'toggle' }), F('antfarm', 'live', 340, 3, 0.45, 0.2, { use: 'say' }), F('moneytree', 'live', 520, 3, 0.3, 0.22, { use: 'say' }),
   // Trophies: won in the quick rounds, for any data center of whoever won them (see CUPS).
   F('cupgate', 'cup', 0, 3, 0.3, 0.18, { gift: true }), F('cupgrid', 'cup', 0, 3, 0.28, 0.18, { gift: true, use: 'toggle' }), F('cuphot', 'cup', 0, 3, 0.28, 0.18, { gift: true, use: 'say' }), F('cupquiz', 'cup', 0, 3, 0.26, 0.18, { gift: true, use: 'say' }), F('cupknot', 'cup', 0, 3, 0.3, 0.2, { gift: true }), F('cupremote', 'cup', 0, 3, 0.35, 0.2, { gift: true, use: 'toggle' }),
   F('cuptime', 'cup', 0, 3, 0.24, 0.16, { gift: true }), F('cuptrio', 'cup', 0, 3, 0.42, 0, { gift: true, wall: true }), F('cupcall', 'cup', 0, 3, 0.35, 0.2, { gift: true }), F('cuparcade', 'cup', 0, 3, 0.26, 0.18, { gift: true }), F('cupduel', 'cup', 0, 3, 0.25, 0, { gift: true, wall: true }), F('cupstorm', 'cup', 0, 3, 0.28, 0.18, { gift: true }),
 ];
 export const FURN_BY_ID: Record<string, FurnDef> = Object.fromEntries(FURN.map((f) => [f.id, f]));
-export const FURN_GROUPS: FurnGroup[] = ['plant', 'sit', 'light', 'fun', 'wall', 'floor', 'old', 'cat', 'feast', 'cup'];
+export const FURN_GROUPS: FurnGroup[] = ['plant', 'sit', 'light', 'fun', 'live', 'wall', 'floor', 'old', 'cat', 'feast', 'cup'];
 /** At most this many in one room and in the whole company; what comes back when something is sold; game minutes between two uses. */
 export const FURN_ROOM = 18, FURN_MAX = 160, FURN_BACK = 0.7, FURN_AGAIN = 2;
 /** How many different things something can say when it is used. */
-export const FURN_SAYS: Record<string, number> = { aquarium: 3, gong: 2, telescope: 6, tinrobot: 4, bookshelf: 8, fridge: 4, watercooler: 3, homecomputer: 4, globe: 5, bowl: 3, duck: 6, cuphot: 3, cupquiz: 3 };
+export const FURN_SAYS: Record<string, number> = { aquarium: 3, gong: 2, telescope: 6, tinrobot: 4, bookshelf: 8, fridge: 4, watercooler: 3, homecomputer: 4, globe: 5, bowl: 3, duck: 6, cuphot: 3, cupquiz: 3, antfarm: 3, moneytree: 3 };
+/** The longest text that runs over the sign, and what is left of one somebody has typed. */
+export const SIGN_MAX = 48;
+export const signText = (v: unknown) => (typeof v === 'string' ? [...v.replace(/[<>\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim()].slice(0, SIGN_MAX).join('').trim() : '');
 /** Which badge on the player's device stands behind each trophy. */
 export const CUPS: Record<string, string> = { cupgate: 'gate-all', cupgrid: 'grid-all', cuphot: 'hot-all', cupquiz: 'quiz1', cupknot: 'knot-all', cupremote: 'remote-all', cuptime: 'era-all', cuptrio: 'trio-gold', cupcall: 'calls-all', cuparcade: 'arcade3', cupduel: 'duel-kolb', cupstorm: 'watch6' };
 /** Points a room needs for one to five hearts, and what every heart of the office does for the team's mood. */
 export const COSY_HEARTS = [3, 9, 17, 27, 40], COSY_MOOD = 2;
 
-export interface Furn { id: string; k: string; room: RoomId; x: number; z: number; c: number; /** Switched off (on by default). */ off?: boolean; /** Last used, and the best score with the name of who set it. */ t?: number; hi?: number; by?: string; /** The arcade machine: the three best of every game, points and name. */ hs?: Record<string, [number, string][]> }
+export interface Furn { id: string; k: string; room: RoomId; x: number; z: number; c: number; /** Switched off (on by default). */ off?: boolean; /** What runs over the sign. */ tx?: string; /** Last used, and the best score with the name of who set it. */ t?: number; hi?: number; by?: string; /** The arcade machine: the three best of every game, points and name. */ hs?: Record<string, [number, string][]> }
 /** The games in the arcade machine, how many names its lists keep, and the most points anybody can claim. */
 export const ARCADE_GAMES = ['cable', 'wall', 'stack'] as const, ARCADE_LIST = 3, ARCADE_CAP = 99_990;
 export type ArcadeGameId = (typeof ARCADE_GAMES)[number]

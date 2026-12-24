@@ -304,7 +304,7 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       title = t('fu.' + f.k);
       sub = f.hi !== undefined ? t('fu.hi', { n: fmtNum(f.hi), p: f.by || t('fu.nobody') }) : undefined;
       if (hold) { dropAction(); break; }
-      if (d.use) actions.push({ slot: 'E', label: t(d.use === 'toggle' ? 'fu.u.toggle' : 'fu.u.' + f.k), run: () => (d.use === 'play' ? game.ui.openArcade(f.id) : send({ c: 'furn', a: 'use', id: f.id })) });
+      if (d.use) actions.push({ slot: 'E', label: t(d.use === 'toggle' ? 'fu.u.toggle' : 'fu.u.' + f.k), run: () => (d.use === 'play' ? game.ui.openArcade(f.id) : d.use === 'text' ? game.ui.openSign(f.id) : send({ c: 'furn', a: 'use', id: f.id })) });
       actions.push({ slot: 'F', label: t('fu.move'), run: () => game.startPlacing(f.k, f.id) });
       break;
     }

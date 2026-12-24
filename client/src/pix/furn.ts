@@ -1,12 +1,14 @@
 // The furniture, drawn in code: every piece has a box of its own size, whose lower edge is the front edge of what it
 // covers on the floor (things on the wall hang in the middle of it). Some move: fish swim, a train goes round, a fire
 // burns, and the board on the wall shows the real numbers of the company.
-import { FINDS, FIND_SETS, FURN_BY_ID, findsOf, type Furn, type SimState } from '@dcs/shared';
-import { R, dashRect, logoMark, makeCanvas, tiny, tinyW, type G, type Rect } from './draw';
+import { FINDS, FIND_SETS, FURN_BY_ID, SITE_GEO, SITE_IDS, UPLINK_LEVELS, findsOf, type Furn, type SimState, type SiteId } from '@dcs/shared';
+import { t as words } from '../i18n';
+import { R, dashRect, logoMark, makeCanvas, text, textW, tiny, tinyW, type G, type Rect } from './draw';
 import { vitrine } from './finds';
 import { wx, wy } from './geo';
 import { LED, PAINT } from './brand';
 import { CO_COLORS, calmNow } from './pal';
+import { MAP_H, MAP_W, isLand, toMap } from './worldmap';
 
 /** Width and height of every picture. */
 const SIZE: Record<string, [number, number]> = {
@@ -15,6 +17,7 @@ const SIZE: Record<string, [number, number]> = {
   poster: [21, 28], clock: [29, 13], board: [50, 26], trophies: [36, 22], dart: [19, 19], keyframe: [24, 22], podium: [32, 40], hangplant: [24, 28], rug: [68, 44], roundrug: [44, 40], mat: [42, 19], bookshelf: [40, 58], fridge: [22, 58], watercooler: [14, 48], tapedrive: [27, 62], homecomputer: [29, 46], globe: [16, 36], vitrine: [50, 48], catbed: [28, 18], catbox: [25, 20], bowl: [15, 9], yarn: [12, 11],
   xmastree: [36, 62], rocket: [21, 42], pie: [20, 28], duck: [30, 32], eggnest: [24, 16], cake: [24, 40], lampion: [20, 46], pumpkin: [23, 22], nutsack: [20, 26],
   cupgate: [24, 36], cupgrid: [24, 48], cuphot: [24, 32], cupquiz: [22, 32], cupknot: [26, 32], cupremote: [30, 36], cuptime: [20, 38], cuptrio: [34, 24], cupcall: [30, 30], cuparcade: [22, 34], cupduel: [20, 30], cupstorm: [24, 50],
+  nocwall: [76, 34], worldwall: [84, 36], ledsign: [64, 13], daysign: [44, 28], scope: [29, 34], moodlamp: [16, 30], antfarm: [38, 40], moneytree: [26, 44],
 };
 /** Where a piece is on the picture of the world. */
 export function furnRect(f: { k: string; x: number; z: number }): Rect {
@@ -32,7 +35,11 @@ const plinth = (g: G, w: number, h: number, t = 10) => { shade(g, w, h); R(g, '#
 const GOLD = '#facc15', GOLD_L = '#fef08a', GOLD_D = '#a16207';
 const table = (g: G, x: number, y: number, w: number, h: number) => { R(g, WOOD_D, x + 2, y + 5, 2, h - 5); R(g, WOOD_D, x + w - 4, y + 5, 2, h - 5); R(g, WOOD, x, y, w, 6); R(g, WOOD_L, x, y, w, 2); };
 
-interface Ctx { c: number; on: boolean; now: number; s: SimState | null; /** Seconds since somebody used it (large: long ago). */ ago: number; w: number; h: number }
+/** The land of the world, small enough for a wall. */
+let small: HTMLCanvasElement | null = null;
+function worldSmall(): HTMLCanvasElement { if (small) return small; const [c, g] = makeCanvas(80, 31); for (let y = 0; y < 31; y++) for (let x = 0; x < 80; x++) if (isLand(Math.round((x + 0.5) * (MAP_W / 80)), Math.round((y + 0.5) * (MAP_H / 31)))) R(g, (x + y) % 2 ? '#1d5b52' : '#23685d', x, y); return (small = c); }
+
+interface Ctx { /** What somebody has written on it. */ tx?: string; c: number; on: boolean; now: number; s: SimState | null; /** Seconds since somebody used it (large: long ago). */ ago: number; w: number; h: number }
 type Draw = (g: G, o: Ctx) => void;
 const still = (o: Ctx) => (calmNow() ? 0 : o.now);
 
@@ -120,12 +127,39 @@ const DRAW: Record<string, Draw> = {
   cuparcade: (g, { w, h }) => { plinth(g, w, h); R(g, GOLD_D, 4, 17, 14, 7); R(g, GOLD, 4, 17, 13, 6); R(g, GOLD_L, 4, 17, 13, 1); R(g, '#a8a29e', 10, 7, 2, 11); R(g, '#e7e5e4', 10, 7, 1, 11); R(g, '#dc2626', 7, 1, 8, 7); R(g, '#ef4444', 8, 0, 6, 8); R(g, '#fecaca', 9, 2, 2, 2); R(g, '#1c1917', 14, 19, 2, 2); R(g, '#dc2626', 6, 19, 2, 2); },
   cupduel: (g, { w, h }) => { R(g, 'rgba(0,0,0,0.3)', 1, 1, w - 1, h - 1); R(g, GOLD_D, 0, 0, w - 1, h - 1); R(g, GOLD, 0, 0, w - 2, 1); R(g, '#f1ece0', 2, 2, w - 5, h - 5); R(g, '#111827', 7, 4, 5, 3); for (let i = 0; i < 14; i++) { const ww = 3 + Math.min(3, Math.floor(i / 4)); R(g, i % 4 < 2 ? '#7f1d1d' : '#b91c1c', 9.5 - ww / 2, 7 + i, ww, 1); } R(g, '#7f1d1d', 8, 21, 3, 1); R(g, '#a8a29e', 5, 24, 9, 1); },
   cupstorm: (g, o) => { const { w, h } = o, a = calmNow() ? 0.6 : Math.sin(o.now * 0.7) * 1.6 + Math.sin(o.now * 1.9) * 0.5, c = Math.cos(a), dir = c >= 0 ? 1 : -1, l = Math.max(2, Math.round(Math.abs(c) * 9)); plinth(g, w, h); R(g, '#64748b', 11, 14, 2, h - 24); R(g, '#475569', 5, 24, 14, 1); R(g, GOLD, 3, 23, 2, 3); R(g, GOLD, 19, 23, 2, 3); R(g, GOLD, 12 - l, 15, l * 2, 1); R(g, GOLD, dir > 0 ? 12 + l - 1 : 12 - l, 14, 2, 3); R(g, GOLD, 12 - Math.round(l * 0.6), 6, Math.max(3, Math.round(l * 1.2)), 8); R(g, GOLD_L, 12 - Math.round(l * 0.6), 6, Math.max(3, Math.round(l * 1.2)), 1); R(g, GOLD, dir > 0 ? 12 + Math.round(l * 0.4) : 12 - Math.round(l * 0.6) - 1, 2, 4, 5); R(g, '#dc2626', dir > 0 ? 13 + Math.round(l * 0.4) : 12 - Math.round(l * 0.6), 0, 3, 2); R(g, GOLD_D, dir > 0 ? 12 - Math.round(l * 0.6) - 2 : 12 + Math.round(l * 0.4), 3, 3, 7); },
+  // Displays that read the real state of the company; in the catalogue they show something made up.
+  nocwall: (g, o) => {
+    const { w, h, s } = o, t = still(o), v = s ? Object.values(s.servers).filter((x) => x.loc.t === 'rack') : [], c = s ? Object.values(s.contracts).filter((x) => !x.colony) : []; R(g, 'rgba(0,0,0,0.35)', 1, 1, w, h); R(g, '#1f2937', 0, 0, w, h - 1); for (let i = 0; i < 3; i++) { R(g, '#05080f', 2 + i * 25, 2, 23, h - 6); R(g, '#0b1626', 3 + i * 25, 3, 21, h - 8); }
+    // Every server a light, the income of two days, and the services with the clock.
+    const n = s ? Math.min(54, v.length) : 38; for (let i = 0; i < 54; i++) { const x = v[i], hot = !!x && x.online && x.thr; R(g, i >= n ? '#132036' : s && !x?.online ? '#7f1d1d' : hot ? '#f59e0b' : calmNow() || (Math.floor(t * 3 + i * 1.7) % 9) ? '#22c55e' : '#86efac', 4 + (i % 9) * 2.2, 4 + Math.floor(i / 9) * 4, 1, 2); }
+    const l = s ? s.hist.h.slice(-20).map((x) => x.inc) : Array.from({ length: 20 }, (_, i) => 5 + i + 3 * Math.sin(i)), top = Math.max(1, ...l); let py = -1; l.forEach((x, i) => { const y = 26 - Math.round((Math.max(0, x) / top) * 18); R(g, '#0e3a4d', 28 + i, y, 1, 27 - y); if (py >= 0) R(g, '#38bdf8', 28 + i, Math.min(y, py), 1, Math.abs(y - py) + 1); else R(g, '#38bdf8', 28 + i, y); py = y; }); if (!l.length) tiny(g, '...', 33, 14, '#38bdf8');
+    const up = s ? c.filter((x) => x.up).length : 12, all = s ? c.length : 12, m = s ? s.time % 1440 : 605, hh = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0'), a = up + '/' + all; tiny(g, a, 64 - Math.floor(tinyW(a) / 2), 6, up < all ? '#f87171' : '#4ade80'); tiny(g, 'OK', 60, 13, up < all ? '#7f1d1d' : '#166534'); tiny(g, hh, 64 - Math.floor(tinyW(hh) / 2), 21, '#94a3b8');
+  },
+  worldwall: (g, o) => {
+    const { w, h, s } = o, t = still(o); R(g, 'rgba(0,0,0,0.35)', 1, 1, w, h); R(g, '#3f2a14', 0, 0, w, h - 1); R(g, '#0a1a2f', 2, 2, w - 4, h - 5); g.imageSmoothingEnabled = false; g.drawImage(worldSmall(), 2, 2);
+    const own = SITE_IDS.filter((id) => SITE_GEO[id] && (id === 'hq' || (s ? !!s.rooms[id]?.owned : id === 'dc2' || id === 'island'))), at = (id: SiteId) => { const [x, y] = toMap(...SITE_GEO[id]); return [2 + Math.round((x / MAP_W) * (w - 4)), 2 + Math.round((y / MAP_H) * (h - 5))] as const; }, [hx, hy] = at('hq');
+    for (const [i, id] of own.entries()) { const [x, y] = at(id); if (id !== 'hq') { if (!calmNow()) { const k = (t * 0.4 + i * 0.31) % 1; R(g, '#7dd3fc', Math.round(hx + (x - hx) * k), Math.round(hy + (y - hy) * k - Math.sin(k * Math.PI) * 4)); } } R(g, 'rgba(250,204,21,0.3)', x - 1, y - 1, 3, 3); R(g, id === 'hq' ? '#fef08a' : '#facc15', x, y); }
+  },
+  ledsign: (g, o) => {
+    const { w, h, s } = o, text_ = (o.tx || (s ? s.company.name || 'DATA CENTER' : 'HELLO WORLD')) + '   ·   ', tw = [...text_].reduce((a, ch) => a + textW(ch) + 1, 0), off = calmNow() ? 0 : Math.floor((o.now * 14) % tw); R(g, 'rgba(0,0,0,0.35)', 1, 1, w, h); R(g, '#27272a', 0, 0, w, h - 1); R(g, '#160b02', 2, 2, w - 4, h - 5);
+    // Letter by letter, so that none sticks out at the edges.
+    for (let x = 3 - off; x < w;) for (const ch of text_) { const cw = textW(ch) + 1; if (x >= 3 && x + cw < w - 2) text(g, ch, x, 1, '#fb923c'); x += cw; if (x >= w) break; } R(g, '#22c55e', w - 3, h - 2);
+  },
+  daysign: (g, o) => { const { w, h, s } = o, n = s ? Math.max(0, Math.floor((s.time - s.stats.cleanAt) / 1440)) : 7, a = words('fu.x.days1'), b = words('fu.x.days2'), d = String(Math.min(999, n)); R(g, 'rgba(0,0,0,0.3)', 1, 1, w, h); R(g, '#f8fafc', 0, 0, w - 1, h - 1); R(g, '#15803d', 0, 0, w - 1, 8); tiny(g, a, Math.floor((w - 1 - tinyW(a)) / 2), 2, '#ffffff'); text(g, d, Math.floor((w - textW(d)) / 2), 8, n ? '#111827' : '#b91c1c'); tiny(g, b, Math.floor((w - 1 - tinyW(b)) / 2), 20, '#374151'); R(g, '#9ca3af', 2, 10); R(g, '#9ca3af', w - 4, 10); },
+  scope: (g, o) => { const { w, h, s, on } = o, t = still(o), k = s ? Math.min(1, s.infra.wan / Math.max(1, UPLINK_LEVELS[s.infra.uplink]?.mbps ?? 1)) : 0.5; shade(g, w, h); table(g, 0, 19, w, h - 21); R(g, '#475569', 2, 0, w - 4, 20); R(g, '#64748b', 2, 0, w - 4, 2); R(g, '#03150b', 4, 3, 15, 13); for (const x of [8, 13]) R(g, '#0b3a20', x, 3, 1, 13); R(g, '#0b3a20', 4, 9, 15, 1); if (on) for (let x = 0; x < 15; x++) { const y = 9 + Math.round(Math.sin(x * (0.5 + k * 0.7) + t * (3 + k * 6)) * (0.6 + k * 5)); R(g, '#4ade80', 4 + x, Math.max(3, Math.min(15, y)), 1, 1); } for (const y of [4, 9, 14]) R(g, ['#facc15', '#e5e7eb', '#ef4444'][(y - 4) / 5], 22, y, 3, 2); },
+  moodlamp: (g, o) => { const { w, h, s, on } = o, t = calmNow() ? 0 : o.now, bad = !!s && (Object.values(s.incidents).some((i) => i.ph === 1) || Object.values(s.contracts).some((c) => !c.up && !c.colony && s.time >= c.grace && !!c.server)), slow = !!s && Object.values(s.contracts).some((c) => !!c.drain), c = bad ? '#ef4444' : slow ? '#f59e0b' : '#22c55e', k = 0.5 + 0.5 * Math.sin(t * (bad ? 5 : 1.4)); shade(g, w, h); if (on) { g.globalAlpha = 0.12 + k * 0.14; g.fillStyle = c; g.beginPath(); g.ellipse(w / 2, 11, 15, 15, 0, 0, 7); g.fill(); g.globalAlpha = 1; } R(g, '#cbd5e1', 6, 20, 4, h - 25); R(g, '#94a3b8', 3, h - 6, 10, 4); const f = on ? c : '#64748b'; for (const [x, y, a, b] of [[4, 2, 8, 19], [2, 4, 12, 15], [1, 7, 14, 9]]) R(g, f, x, y, a, b); R(g, 'rgba(255,255,255,0.45)', 4, 5, 2, 7); },
+  antfarm: (g, o) => {
+    const { w, h, s } = o, t = still(o), n = s ? Math.min(26, Object.values(s.contracts).filter((c) => c.up).length) : 9, m = s ? (s.time % 1440) / 60 : 12, asleep = m < 6 || m > 22; shade(g, w, h); table(g, 0, 29, w, h - 31); R(g, '#3f2a14', 0, 0, w, 30); R(g, '#7dd3fc', 2, 2, w - 4, 6); R(g, '#a16207', 2, 8, w - 4, 20); for (let i = 0; i < 26; i++) R(g, i % 2 ? '#854d0e' : '#ca8a04', 3 + ((i * 11) % (w - 7)), 10 + ((i * 7) % 17), 2, 1);
+    const P: [number, number][] = [[6, 8], [6, 14], [14, 14], [14, 20], [8, 24], [20, 24], [27, 20], [27, 13], [33, 13], [33, 8]]; for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [x, y] = P[i], k = Math.max(Math.abs(x - a), Math.abs(y - b)); for (let q = 0; q <= k; q++) R(g, '#f1d9a6', Math.round(a + ((x - a) * q) / k), Math.round(b + ((y - b) * q) / k), 2, 2); } R(g, '#f1d9a6', 17, 22, 9, 5); R(g, '#f1d9a6', 4, 22, 7, 4); R(g, '#16a34a', 4, 6, 2, 2); R(g, '#22c55e', 28, 5, 1, 3);
+    for (let i = 0; i < n; i++) { if (asleep) { R(g, '#0c0a09', 18 + (i % 7), 23 + Math.floor(i / 7), 1, 1); continue; } const k = ((t * (0.05 + (i % 4) * 0.012) + i * 0.137) % 2 + 2) % 2, u = (k < 1 ? k : 2 - k) * (P.length - 1), j = Math.min(P.length - 2, Math.floor(u)), f = u - j, x = P[j][0] + (P[j + 1][0] - P[j][0]) * f, y = P[j][1] + (P[j + 1][1] - P[j][1]) * f; R(g, '#0c0a09', x, y, 2, 1); if (i % 3 === 0) R(g, '#fef3c7', x + 1, y - 1); } R(g, 'rgba(255,255,255,0.18)', 4, 3, 3, 24); R(g, 'rgba(255,255,255,0.12)', 9, 3, 1, 24);
+  },
+  moneytree: (g, o) => { const { w, h, s } = o, m = s ? s.money : 50_000, n = m <= 0 ? 0 : Math.max(0, Math.min(9, Math.floor((Math.log10(Math.max(1, m)) - 2.5) * 1.8))), sw = Math.round(Math.sin(still(o) * 0.9) * 0.7), dry = m < 0; shade(g, w, h); pot(g, 6, h - 12, 14, 11); R(g, '#78350f', 12, 18, 3, h - 30); R(g, '#78350f', 7, 20, 6, 2); R(g, '#78350f', 14, 16, 6, 2); if (dry) { for (const [x, y] of [[6, 14], [19, 11], [12, 8]]) R(g, '#a16207', x, y, 2, 3); } else { for (const [x, y, a, b] of [[3, 12, 9, 7], [13, 9, 10, 8], [7, 3, 12, 9]]) { R(g, '#15803d', x + sw, y, a, b); R(g, '#22c55e', x + 1 + sw, y, a - 3, 2); } } for (let i = 0; i < n; i++) { const [x, y] = [[9, 5], [15, 7], [5, 14], [18, 11], [12, 10], [9, 16], [20, 14], [12, 4], [15, 13]][i], tw = !calmNow() && (Math.floor(o.now * 3) + i * 3) % 13 === 0; R(g, '#a16207', x + sw, y, 3, 3); R(g, tw ? '#fffbeb' : '#facc15', x + sw, y, 2, 2); } },
 };
 
 /** Paints a piece with its top left corner at `x`, `y`. */
-export function furnPic(g: G, k: string, x: number, y: number, o: { c?: number; on?: boolean; now?: number; s?: SimState | null; ago?: number }) {
+export function furnPic(g: G, k: string, x: number, y: number, o: { c?: number; on?: boolean; now?: number; s?: SimState | null; ago?: number; tx?: string }) {
   const z = SIZE[k], d = DRAW[k]; if (!z || !d) return;
-  g.save(); g.translate(x, y); d(g, { c: o.c ?? 0, on: o.on ?? true, now: o.now ?? 0, s: o.s ?? null, ago: o.ago ?? 1e9, w: z[0], h: z[1] }); g.restore();
+  g.save(); g.translate(x, y); d(g, { tx: o.tx, c: o.c ?? 0, on: o.on ?? true, now: o.now ?? 0, s: o.s ?? null, ago: o.ago ?? 1e9, w: z[0], h: z[1] }); g.restore();
 }
 /** A picture for the tablet. */
 export function furnThumb(k: string, c = 0): HTMLCanvasElement {
@@ -134,4 +168,4 @@ export function furnThumb(k: string, c = 0): HTMLCanvasElement {
   return cv;
 }
 export const FURN_SIZES = SIZE;
-export const furnAt = (g: G, f: Furn, s: SimState, now: number, used: number) => { const r = furnRect(f); furnPic(g, f.k, r.x, r.y, { c: f.c, on: !f.off, now, s, ago: now - used }); };
+export const furnAt = (g: G, f: Furn, s: SimState, now: number, used: number) => { const r = furnRect(f); furnPic(g, f.k, r.x, r.y, { c: f.c, on: !f.off, now, s, ago: now - used, tx: f.tx }); };
