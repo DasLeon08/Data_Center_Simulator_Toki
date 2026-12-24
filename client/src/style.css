@@ -847,3 +847,16 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .cr-end { margin-top: 3rem !important; }
 .cr-late { margin-top: 1.5rem; }
 @media (prefers-reduced-motion: reduce) { .cr-wall img { transition: none; transform: translate(-50%, -50%); } }
+/* The workshop for service calls. */
+.ow-themes { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.4rem; }
+.ow-theme { background: #3a4450; border: 0; padding: 0.2rem; cursor: pointer; box-shadow: var(--out); }
+.ow-theme img { width: 3.3rem; height: 3.45rem; image-rendering: pixelated; display: block; }
+.ow-theme.on { box-shadow: 0 0 0 0.15rem var(--yellow); background: #55616e; }
+.ow-pic { width: 4.4rem; height: 4.6rem; image-rendering: pixelated; background: #3a4450; flex: none; }
+.ow-plan { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.4rem 0; align-items: flex-start; }
+.ow-rack { flex: 1; min-width: 11rem; background: #0e1217; padding: 0.3rem; display: flex; flex-direction: column; gap: 0.25rem; box-shadow: var(--in); }
+.ow-spot { font: inherit; color: inherit; text-align: left; border: 0; background: #2a313a; padding: 0.4rem 0.5rem; cursor: pointer; display: flex; justify-content: space-between; gap: 0.5rem; box-shadow: var(--out); min-height: 2.2rem; align-items: center; }
+.ow-spot.rack { background: #3a3320; }
+.ow-spot span { color: #8a939e; text-align: right; }
+.ow-spot.bad span { color: #f87171; }
+.ow-spot.sel { box-shadow: 0 0 0 0.15rem var(--yellow); }

@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.19:** Einsatz-Werkstatt: Bau eigene Kundeneinsätze, bestimme, was wo kaputt ist und was die Kundschaft
+  dazu sagt. Löse sie einmal selbst und verschick sie als Code mit deiner Zeit.
 - **13.18:** Zeitreise 2040: Du fliegst eine Drohne und dirigierst drei sehr höfliche Roboter. Dazu meldet
   eine künstliche Intelligenz Störungen, und die Hälfte davon hat sie erfunden. Auch im Duell.
 - **13.17:** Das zweite Buch: Nach der Karriere rollt ein Abspann mit Fotos und Zahlen aus deinem Spiel. Dann

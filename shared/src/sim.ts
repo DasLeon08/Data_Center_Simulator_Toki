@@ -22,6 +22,7 @@ import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LE
 import { CALL_BY_ID, CALL_HOLD, GYM_CALL, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
+import { checkOwn, ownDef } from './owncall';
 import { BOOK, BOOK_CH, DOORS_LEN, GYM_SENT, VOTE_MAX, bookOf, bookProgress, bookReady, chapterOn, chapterPay, doorsBad, doorsCost, doorsMess, doorsVotes, newBook, noaFast, roomRent, votes } from './book';
 import { CAT_COATS, catGift, catName, catNight, feedCat, newCat, petCat } from './cat';
 import { AUCTION_ASKS, AUCTION_GAP, AUCTION_OPEN, JUMP, auctionsOn, bidPrice, newAuctions, ninaHint, openAuction, placeBid, startLot, stepAuction } from './auction';
@@ -165,7 +166,7 @@ export function newGame(o: NewGameOpts): SimState {
   }
   if (o.mode === 'endless' && (o.scenario || o.sandbox)) applyStart(s, o.scenario, o.sandbox);
   else if (o.mode === 'endless' && o.today) applyToday(s, o.today);
-  else if (o.mode === 'endless' && o.call) { const def = typeof o.call === 'string' ? CALL_BY_ID[o.call] : randomCall(o.call.seed, o.call.lvl); if (def) applyCall(s, def, (id, cs, rack, u) => newServer(id, cs, { t: 'rack', rack, u })); }
+  else if (o.mode === 'endless' && o.call) { const own = typeof o.call === 'object' && 'own' in o.call ? checkOwn(o.call.own) : null, def = own ? ownDef(own) : typeof o.call === 'string' ? CALL_BY_ID[o.call] : 'own' in o.call ? null : randomCall(o.call.seed, o.call.lvl); if (def) applyCall(s, def, (id, cs, rack, u) => newServer(id, cs, { t: 'rack', rack, u })); if (own && s.call) s.call.own = own; }
   else if (o.mode === 'endless' && o.watch) applyWatch(s, (id, cs, rack, u) => newServer(id, cs, { t: 'rack', rack, u }));
   else if (o.mode === 'endless' && (o.puzzleDef || o.puzzle)) applyPuzzle(s, o.puzzleDef ?? o.puzzle!);
   // A normal endless game starts calm unless the player asked for everything at once.

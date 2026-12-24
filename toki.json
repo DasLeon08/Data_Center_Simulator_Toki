@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.18",
-  "update_title": "Das zweite Buch und die Zeitreise 2040",
+  "version": "13.19",
+  "update_title": "Das zweite Buch, die Zeitreise 2040 und die Einsatz-Werkstatt",
   "notes": [
+    "Einsatz-Werkstatt: Bau eigene Pannen und fordere andere mit deiner Zeit heraus",
     "Zeitreise 2040: Dirigiere drei höfliche Roboter und prüfe, was die künstliche Intelligenz behauptet",
-    "Nach der Karriere: ein Abspann mit deinen Fotos und sieben neue Kapitel um das Haus mit dem Abstellraum",
-    "Streichle die Katze, spiel den Einsatz des Tages, den Firewall-Dienst oder ein Duell"
+    "Nach der Karriere: ein Abspann mit deinen Fotos und sieben neue Kapitel um das Haus mit dem Abstellraum"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

@@ -79,7 +79,8 @@ const SERVICES: Record<CallTheme, CustSvc[]> = {
   radio: ['web', 'storage', 'mail', 'db'], ski: ['web', 'db', 'mail', 'game', 'storage'], museum: ['storage', 'web', 'db', 'mail', 'game'], fire: ['mail', 'db', 'web', 'storage', 'game'], zoo: ['web', 'db', 'storage', 'mail', 'game'], theatre: ['web', 'db', 'mail', 'storage', 'game'], gym: ['db', 'web', 'storage', 'mail'],
 };
 
-export interface CallDef { id: string; theme: CallTheme; name: string; lvl: number; /** Kinds of faults; where they strike follows from the seed. */ faults: FaultKind[]; seed: number }
+export interface CallDef { id: string; theme: CallTheme; name: string; lvl: number; /** Kinds of faults; where they strike follows from the seed. */ faults: FaultKind[]; seed: number;
+  /** Where each fault strikes, for calls somebody has made: the number of the server or the rack. */ at?: number[] }
 /** The fixed calls, each a little harder than the one before. */
 export const CALLS: CallDef[] = [
   { id: 'bakery', theme: 'bakery', name: 'Huber', lvl: 1, faults: ['breaker'], seed: 11 },
@@ -125,10 +126,10 @@ export function dayCall(date: string): { seed: number; lvl: number } {
 export const dayBefore = (date: string) => new Date(Date.parse(date + 'T00:00:00Z') - 86_400_000).toISOString().slice(0, 10);
 
 /** Racks and servers of a level. */
-const SIZE = [{ r: 1, s: 2 }, { r: 1, s: 3 }, { r: 2, s: 4 }, { r: 2, s: 5 }, { r: 2, s: 6 }];
+export const CALL_SIZE = [{ r: 1, s: 2 }, { r: 1, s: 3 }, { r: 2, s: 4 }, { r: 2, s: 5 }, { r: 2, s: 6 }];
 /** Sets up the room of a call: everything runs, then the faults are put in, and the spare parts lie in the store. */
 export function applyCall(s: SimState, def: CallDef, make: (id: string, caseId: string, rack: string, u: number) => Server) {
-  const d = dice(def.seed * 31 + 7), size = SIZE[Math.max(0, Math.min(SIZE.length, def.lvl) - 1)];
+  const d = dice(def.seed * 31 + 7), size = CALL_SIZE[Math.max(0, Math.min(CALL_SIZE.length, def.lvl) - 1)];
   s.diff = 0; s.calm = true; s.calmLvl = 0; s.offers = {}; s.money = 3000; s.rep = 40; s.company.title = titleOf(s.rep); s.time = 9 * 60; s.stats.cleanAt = s.time;
   s.scenario = { id: 'call', until: 1e12, done: false, failed: false };
   s.rooms.closet.cool = 1;
@@ -168,8 +169,8 @@ export function applyCall(s: SimState, def: CallDef, make: (id: string, caseId: 
   const freeSrv = [...ids], freeRack = [...racks], put: CallFault[] = [];
   const draw = (list: string[]) => list.splice(Math.floor(d() * list.length), 1)[0];
   // Rack and room first: a server that stands in a dark rack is dark in any case.
-  for (const k of [...def.faults].sort((a, b) => Number(FAULT[a].on === 'srv') - Number(FAULT[b].on === 'srv'))) {
-    const f = FAULT[k], t = f.on === 'room' ? 'closet' : f.on === 'rack' ? draw(freeRack.length ? freeRack : [...racks]) : draw(freeSrv);
+  for (const [k, at] of def.faults.map((k, i) => [k, def.at?.[i]] as const).sort((a, b) => Number(FAULT[a[0]].on === 'srv') - Number(FAULT[b[0]].on === 'srv'))) {
+    const f = FAULT[k], t = f.on === 'room' ? 'closet' : at !== undefined ? (f.on === 'rack' ? racks : ids)[at] : f.on === 'rack' ? draw(freeRack.length ? freeRack : [...racks]) : draw(freeSrv);
     if (!t) continue;
     if (k === 'hog') {
       // Somebody's private machine full of graphics cards hangs on the same power strip.

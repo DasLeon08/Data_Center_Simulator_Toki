@@ -323,7 +323,7 @@ export type FaultKind = 'off' | 'pwr' | 'net' | 'breaker' | 'psu' | 'fan' | 'dis
 export interface CallFault { k: FaultKind; t: string }
 /** A service call: which one, whose room, its faults, how many services have to run, when the work began (null: not yet),
  *  the time for three stars, tips taken and the fault the last one is about, how long everything has been running, and the result. */
-export interface CallState { id: string; seed: number; lvl: number; theme: string; name: string; faults: CallFault[]; n: number; start: number | null; par: number; hints: number; hint: number | null; held: number; done: boolean; stars: number; time: number }
+export interface CallState { id: string; seed: number; lvl: number; theme: string; name: string; faults: CallFault[]; n: number; start: number | null; par: number; hints: number; hint: number | null; held: number; done: boolean; stars: number; time: number; /** A call somebody has made: all of it, to try again and to pass on. */ own?: import('./owncall').OwnCall }
 /** The phone: does it ring at all, when next, the call waiting for an answer, calls done and stars earned. */
 export interface RingState { ask: boolean; next: number; cur: { seed: number; lvl: number; until: number } | null; n: number; stars: number }
 /** The storm watch: the storm it is at, the phase and when it ends, trust (0 to 100), points, when the next fault comes,
@@ -1032,4 +1032,4 @@ export type SimEvent =
   | { e: 'save' };
 
 /** `scenario`: start one of the scenarios; `sandbox`: everything unlocked, plenty of money, no faults. */
-export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string; /** A storm watch (watch.ts). */ watch?: boolean; /** A service call (calls.ts): one of the fixed ones by id, or a random one. */ call?: string | { seed: number; lvl: number }; /** A build puzzle (puzzles.ts): one of the fixed ones by id, or any other one. */ puzzle?: string; puzzleDef?: import('./puzzles').PuzzleDef }
+export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string; /** A storm watch (watch.ts). */ watch?: boolean; /** A service call (calls.ts): one of the fixed ones by id, or a random one. */ call?: string | { seed: number; lvl: number } | { own: import('./owncall').OwnCall }; /** A build puzzle (puzzles.ts): one of the fixed ones by id, or any other one. */ puzzle?: string; puzzleDef?: import('./puzzles').PuzzleDef }

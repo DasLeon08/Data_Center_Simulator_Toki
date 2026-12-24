@@ -8,11 +8,12 @@ import { rackLabel } from '../pix/geo';
 import { starRow } from '../puzzlebest';
 import { LocalSession } from '../session';
 import { scores } from '../scores';
+import { openOwnCode, openOwnShop, ownTools } from './owncall';
 import { icon } from './icons';
 import type { UI } from './ui';
 
 /** Whose room it is, in words: «Bäckerei Huber». */
-export const bizName = (c: { theme: string; name: string }) => t('call.biz.' + c.theme, { n: c.name });
+export const bizName = (c: { theme: string; name: string; own?: object }) => t('call.biz.' + c.theme, { n: c.name || (c.own ? t('ow.noName') : '') });
 /** What the customer notices of each fault; two of a kind are said once. */
 const symptoms = (kinds: string[]) => [...new Set(kinds)].map((k) => t('call.sym.' + k));
 const isFixed = (id: string) => !!CALL_BY_ID[id];
@@ -31,6 +32,7 @@ export function callsPage(ui: UI, body: HTMLElement, again: () => void) {
     h('div', { class: 'item sc-row', 'data-id': 'call-random' }, h('div', { class: 'grow' }, h('b', null, t('call.random')), h('span', { class: 'small dim' }, t('call.randomText') + (b.n ? ' ' + t('call.randomDone', { n: b.n }) : '')),
       h('div', { class: 'row', style: 'margin-top:.3rem' }, h('span', { class: 'small' }, t('call.level')), h('div', { class: 'seg' }, Array.from({ length: CALL_LEVELS }, (_, i) => h('button', { class: level === i + 1 ? 'on' : '', 'data-id': 'call-lvl-' + (i + 1), onclick: () => { level = i + 1; again(); } }, String(i + 1)))))),
       btn([icon('phone'), t('menu.start')], () => ui.game.app.startCall({ seed: 1 + Math.floor(Math.random() * 1e6), lvl: level }), { cls: 'good small', id: 'call-go-random' })),
+    ownTools(ui, again),
     h('div', { class: 'row spread' }, h('span', { class: 'tag' + (done === CALLS.length ? ' good' : '') }, t('call.done', { n: done, m: CALLS.length })), h('span', { class: 'tag' + (callStarSum(b) === CALLS.length * 3 ? ' good' : ''), 'data-id': 'call-stars' }, t('pz.starsAll', { n: callStarSum(b), m: CALLS.length * 3 }))));
   const list = h('div', { class: 'list' });
   CALLS.forEach((c, i) => {
@@ -54,7 +56,7 @@ export function openCall(ui: UI) {
       if (!ses || !c) return;
       const s = ses.state, fresh = c.start === null;
       body.append(h('h3', { 'data-id': 'call-who' }, bizName(c)),
-        h('p', null, isFixed(c.id) ? t('call.story.' + c.id) : t('call.open.' + (c.seed % 6))),
+        h('p', { 'data-id': 'call-text' }, isFixed(c.id) ? t('call.story.' + c.id) : c.own?.text ? '«' + c.own.text + '»' : t('call.open.' + (c.seed % 6))),
         h('ul', { 'data-id': 'call-says' }, symptoms(c.faults.map((f) => f.k)).map((x) => h('li', null, '«' + x + '»'))),
         h('p', { class: 'small dim' }, t('call.goal', { n: c.n, t: fmtDur(c.par) })),
         fresh ? h('p', { class: 'small dim' }, t('call.how')) : services(s));
@@ -104,10 +106,12 @@ export function openCallEnd(ui: UI, ev: Extract<SimEvent, { e: 'call' }>, best: 
         h('p', null, t('call.endTime', { t: fmtDur(ev.time), p: fmtDur(ev.par) }) + (ev.hints ? ' ' + t(ev.hints === 1 ? 'call.endTip' : 'call.endTips', { n: ev.hints }) : '') + (best ? ' ' + t('pz.endBest') : '')),
         h('p', { class: 'small dim' }, '«' + t('call.thanks.' + ev.stars) + '»'));
       if (row) body.appendChild(h('p', { class: 'good', 'data-id': 'call-day-end' }, t(row > 1 ? 'call.dayDoneRow' : 'call.dayDone', { n: row })));
+      // A call somebody has made: was one faster than they were?
+      const own = c.own; if (own?.best) body.appendChild(h('p', { class: ev.time < own.best ? 'good' : 'dim', 'data-id': 'call-own' }, t(ev.time < own.best ? 'ow.won' : 'ow.lost', { n: own.by || t('ow.someone'), t: fmtDur(own.best) })));
       if (ring) body.appendChild(h('p', { class: 'good', 'data-id': 'call-pay' }, t('call.pays', { n: fmtMoney(ringPay(ring, ev.lvl, ev.stars)) })));
       const quit = btn(t('sc.menu'), () => { ui.close(); if (ui.game.net && !solo) ui.game.net.leave(); else app.quit(); }, { id: 'call-menu', cls: solo ? '' : 'primary' });
       body.appendChild(h('div', { class: 'row right wrap' }, ring ? btn([icon('door'), t('call.home')], () => { ui.close(); app.endCall(ev.stars); }, { cls: 'primary', id: 'call-home' })
-        : !solo ? quit : [quit,
+        : !solo ? quit : own ? [quit, btn(t('td.again'), () => { ui.close(); app.startCall({ own }); }, { id: 'call-again' }), btn([icon('folder'), t('pz.share')], () => openOwnCode(ui, () => ui.openCallEnd(ev, best, row), own), { id: 'call-share' }), btn([icon('build'), t('ow.title')], () => { ui.close(); app.quit(); ui.openQuick('call'); openOwnShop(ui, () => ui.openQuick('call')); }, { cls: 'primary', id: 'call-shop' })] : [quit,
           i >= 0 ? btn(t('td.again'), () => { ui.close(); app.startCall(ev.id); }, { id: 'call-again' }) : row ? btn(t('td.again'), () => { ui.close(); app.startCall(dayCall(todayKey(Date.now()))); }, { id: 'call-again' }) : null,
           next ? btn(t('call.next'), () => { ui.close(); app.startCall(next.id); }, { cls: 'primary', id: 'call-next' })
             : btn(t('call.nextRandom'), () => { ui.close(); app.startCall({ seed: 1 + Math.floor(Math.random() * 1e6), lvl: ev.lvl }); }, { cls: 'primary', id: 'call-next' })]));

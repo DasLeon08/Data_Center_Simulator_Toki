@@ -50,3 +50,4 @@ export * from './auction';
 export * from './gate';
 export * from './cat';
 export * from './book';
+export * from './owncall';

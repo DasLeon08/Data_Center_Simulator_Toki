@@ -21,7 +21,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 11. ~~Gerät 0~~ (erledigt)
 12. ~~Nach dem Abspann~~ (erledigt)
 13. ~~Zeitreise 2040~~ (erledigt)
-14. **Werkstatt für Kundeneinsätze:** Eigene Pannen bauen und als Code verschicken.
+14. ~~Werkstatt für Kundeneinsätze~~ (erledigt)
 15. **Eigene Servermarke:** Ein Modell entwerfen, benennen und verkaufen.
 16. **Szenen zu zweit:** Mara und Luca, Nina und Jonas – das Team redet auch untereinander.
 17. **Technik-Quiz mit Ruth:** Kurze Fragen aus der echten Technik, mit Erklärung.
@@ -73,6 +73,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     abgeschlossene Karriere.
 14. **Zeitreise 2040 (13.18):** Fünftes Kapitel. Noa fliegt eine Drohne und schickt drei höfliche Roboter los (Bitte, Danke
     und Gern). Die künstliche Intelligenz Orakel meldet Temperaturen, und man muss nachsehen, ob sie stimmen. Auch im Duell.
+15. **Einsatz-Werkstatt (13.19):** Eigene Kundeneinsätze bauen (Haus, Name, Text, Grösse, 19 Arten von Pannen je Server, Rack
+    oder Raum), selbst lösen und als Code oder auf Toki weitergeben. Wer den Code bekommt, spielt gegen deine Zeit. Zu finden
+    unter «Schnelle Runden → Kundeneinsätze».
 
 ## Fragen an Leon
 

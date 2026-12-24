@@ -31,7 +31,7 @@ import { openOffline } from './offline';
 import { openDevice, type DeviceRef } from './device';
 import { Hud } from './hud';
 import { icon } from './icons';
-import { openMainMenu, openPause, startPuzzle, startToday } from './menu';
+import { openMainMenu, openQuick, openPause, startPuzzle, startToday } from './menu';
 import { openMgmt, type MgmtTab } from './mgmt';
 import { openServer } from './server';
 
@@ -298,4 +298,5 @@ export class UI {
   openDevice(d: DeviceRef) { openDevice(this, d); }
   openPause() { openPause(this); }
   openMainMenu() { openMainMenu(this); }
+  openQuick(tab: Parameters<typeof openQuick>[1]) { openQuick(this, tab); }
 }

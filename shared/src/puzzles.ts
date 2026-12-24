@@ -249,7 +249,7 @@ export function checkPuzzle(raw: unknown): PuzzleDef | null {
 }
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-function toB64(bytes: Uint8Array): string {
+export function toB64(bytes: Uint8Array): string {
   let out = '';
   for (let i = 0; i < bytes.length; i += 3) {
     const n = (bytes[i] << 16) | ((bytes[i + 1] ?? 0) << 8) | (bytes[i + 2] ?? 0);
@@ -257,7 +257,7 @@ function toB64(bytes: Uint8Array): string {
   }
   return out;
 }
-function fromB64(str: string): Uint8Array | null {
+export function fromB64(str: string): Uint8Array | null {
   const out: number[] = [];
   let buf = 0, bits = 0;
   for (const ch of str) {
@@ -269,7 +269,7 @@ function fromB64(str: string): Uint8Array | null {
   return new Uint8Array(out);
 }
 /** UTF-8 by hand (the shared code runs in browsers and Node alike, without the DOM's encoders). */
-function utf8(str: string): Uint8Array {
+export function utf8(str: string): Uint8Array {
   const out: number[] = [];
   for (const ch of str) {
     const c = ch.codePointAt(0)!;
@@ -280,7 +280,7 @@ function utf8(str: string): Uint8Array {
   }
   return new Uint8Array(out);
 }
-const fromUtf8 = (b: Uint8Array) => decodeURIComponent(Array.from(b, (x) => '%' + x.toString(16).padStart(2, '0')).join(''));
+export const fromUtf8 = (b: Uint8Array) => decodeURIComponent(Array.from(b, (x) => '%' + x.toString(16).padStart(2, '0')).join(''));
 const CODE_PREFIX = 'DCS-R1.';
 
 /** A short code for any puzzle: title, scoring, budget and the customers (research follows from them). */

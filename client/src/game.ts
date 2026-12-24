@@ -13,6 +13,7 @@ import { auctionNews } from './ui/auction';
 import { badgesEarned, checkBadges, earn } from './badges';
 import { puzzleBest, puzzleKey, puzzleRecord } from './puzzlebest';
 import { openPuzzleCode, puzzleFromCreation } from './ui/workshop';
+import { callFromCreation, openOwnCode, ownDone } from './ui/owncall';
 import { wearable } from './look';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
 import { fmtDur, fmtGameDur, fmtMoney } from './dom';
@@ -204,6 +205,8 @@ export class Game {
       .then((c) => {
         // A shared build puzzle opens as a puzzle to play; everything else is a data center to visit.
         const pz = puzzleFromCreation(String(c?.data ?? ''));
+        const call = callFromCreation(String(c?.data ?? ''));
+        if (call) { openOwnCode(this.ui, () => (this.session ? this.ui.close() : this.ui.openMainMenu()), call, true); return; }
         if (pz) { openPuzzleCode(this.ui, () => (this.session ? this.ui.close() : this.ui.openMainMenu()), pz, undefined, true); return; }
         this.startVisit(String(c?.data ?? ''), { id, name: String(c?.name ?? '').slice(0, 40), by: String(c?.by ?? '').slice(0, 40), mine: !!c?.mine });
       })
@@ -672,6 +675,9 @@ export class Game {
         break;
       }
       case 'call': {
+        // Calls people have made are kept apart: anybody can make an easy one.
+        const own = ses.state.call?.own;
+        if (own) { if (own.best && ev.time < own.best && own.by !== this.app.playerName()) earn(this.ui, 'own-beat', ses.state); ownDone(own, ev.time); this.ui.openCallEnd(ev, false); break; }
         const best = callRecord(ev.id, ev.lvl, ev.stars, ev.time), b = callBook();
         earn(this.ui, 'call1', ses.state);
         if (ev.lvl >= 5 && ev.stars === 3 && !ev.hints) earn(this.ui, 'call5', ses.state);

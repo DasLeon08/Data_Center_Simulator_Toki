@@ -168,6 +168,8 @@ const focusName = (f: string | string[]) => (Array.isArray(f) ? f : [f]).map((x)
 
 /** The quick rounds: the daily challenge or the storm watch. Kept while the game runs. */
 let quickTab: 'td' | 'call' | 'sw' | 'era' | 'gate' = 'td';
+/** Opens the quick rounds at a certain tab. */
+export function openQuick(ui: UI, tab: typeof quickTab) { quickTab = tab; openToday(ui); }
 /** The daily challenge: today's task, the own best, when the next one comes, and the start; beside it the storm watch. */
 function openToday(ui: UI) {
   const back = () => openMainMenu(ui);

@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -650,6 +650,19 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   Gedanke dahinter: Auch wenn vieles von allein läuft, muss jemand nachsehen.
 - Mit Bots gemessen (je 41 Runden): langsame Hände 1 Stern, normale 2, gute 3. Das Duell geht auch hier, weil alles, was passiert, aus
   der Nummer der Runde folgt.
+
+### Einsatz-Werkstatt (13.19)
+
+- **Eigene Kundeneinsätze:** Man wählt ein Haus, einen Namen, was die Kundschaft am Telefon sagt und die Grösse des Raums. Dann tippt
+  man auf Server, Racks oder den Raum und bestimmt, was dort kaputt ist (alle 19 Arten von Pannen, die das Spiel kennt).
+- **Immer lösbar:** höchstens eine Panne pro Server und pro Rack, sieben im Ganzen, und die nötigen Ersatzteile liegen automatisch im
+  Regal. Ein Test repariert 200 zufällig gebaute Einsätze mit den normalen Befehlen.
+- **Erst selbst lösen, dann weitergeben:** So steht im Code auch eine Zeit, die es zu schlagen gibt, und niemand verschickt etwas, das
+  er selbst nicht schafft.
+- **Der Code (DCS-E1) wird streng geprüft** (`shared/src/owncall.ts`): unbekannte Pannen, Plätze, die es nicht gibt, und zu lange oder
+  versteckte Zeichen fallen heraus. Texte werden nur als Text gezeigt. Auf Toki läuft das Teilen wie bei den Rätseln.
+- **Eigene Einsätze zählen nicht** für Sterne, Rekorde und die Abzeichen der normalen Einsätze, denn jede Person könnte sich einen
+  leichten bauen. Dafür gibt es zwei eigene Abzeichen.
 
 ## 4. Hardware
 
