@@ -224,3 +224,34 @@ describe('co-op server', () => {
     a.close(); b.close();
   });
 });
+
+describe('duels', () => {
+  const token = () => 'duel-' + Math.random().toString(36).slice(2, 12).padEnd(10, 'x');
+  const pair = async () => {
+    const a = new Client(token()), b = new Client(token()); await Promise.all([a.open(), b.open()]);
+    const first = a.next('duel'); a.send({ t: 'duel', v: PROTOCOL, name: 'Ada', token: a.token, id: 'y1999' }); const d = (await first).d;
+    const both = a.next('duel', (m) => m.d.on[1]), joined = b.next('duel'); b.send({ t: 'duel', v: PROTOCOL, name: '<b>Bob</b>', token: b.token, code: d.code }); await both;
+    return { a, b, d, j: (await joined).d };
+  };
+  const go = async (a: Client, b: Client) => { const l = [a.next('dgo'), b.next('dgo')]; a.send({ t: 'dready', on: true }); b.send({ t: 'dready', on: true }); return (await Promise.all(l)).map((m) => m.d); };
+
+  it('opens with a code of its own, lets one other in, and starts both with the same seed once both are ready', async () => {
+    const { a, b, d, j } = await pair(); expect(d.code).toMatch(/^DU-[A-Z0-9]{5}$/); expect(d).toMatchObject({ id: 'y1999', you: 0, names: ['Ada', ''], live: false }); expect(j).toMatchObject({ you: 1, names: ['Ada', 'bBob/b'] });
+    const c = new Client(token()); await c.open(); const no = c.next('error'); c.send({ t: 'duel', v: PROTOCOL, name: 'C', token: c.token, code: d.code }); expect((await no).code).toBe('full'); const gone = c.next('error'); c.send({ t: 'duel', v: PROTOCOL, name: 'C', token: c.token, code: 'DU-XXXXX' }); expect((await gone).code).toBe('no_room'); const old = c.next('error'); c.send({ t: 'duel', v: 1, name: 'C', token: c.token }); expect((await old).code).toBe('version'); c.close();
+    const set = b.next('duel', (m) => m.d.id === 'y2007'); a.send({ t: 'dset', id: 'y2007' }); await set; a.send({ t: 'dset', id: 'y1812' as never });
+    const [x, y] = await go(a, b); expect(x.seed).toBe(y.seed); expect(x.seed).toBeGreaterThan(0); expect(x).toMatchObject({ id: 'y2007', round: 1, live: true, you: 0 }); expect(y.you).toBe(1); a.close(); b.close();
+  });
+
+  it('passes on what the hands do, ends a round when both are done, and deals another one', async () => {
+    const { a, b } = await pair(), [s] = await go(a, b), m = { r: 1, i: 0, l: [[4, 'g', 'desk'] as [number, 'g', string]], n: 12, h: 0 };
+    const heard = b.next('dm'); a.send({ t: 'dm', m }); expect((await heard).m).toEqual(m);
+    a.send({ t: 'dset', id: 'y1970' }); a.send({ t: 'dready', on: true }); a.send({ t: 'dend', round: 7 }); a.send({ t: 'dend', round: 1 });
+    const done = a.next('duel', (x) => !x.d.live); b.send({ t: 'dend', round: 1 }); expect((await done).d.id).toBe('y1999'); const [t] = await go(a, b); expect(t.round).toBe(2); expect(t.seed === s.seed && t.seed === 1).toBe(false); a.close(); b.close();
+  });
+
+  it('keeps the place of somebody whose line broke, and tells the other when somebody leaves for good', async () => {
+    const { a, b, d } = await pair(); await go(a, b); const off = a.next('duel', (m) => !m.d.on[1]); b.close(); expect((await off).d.names[1]).toBe('bBob/b'); a.send({ t: 'dend', round: 1 });
+    const b2 = new Client(b.token); await b2.open(); const on = a.next('duel', (m) => m.d.on[1]), me = b2.next('duel'); b2.send({ t: 'duel', v: PROTOCOL, name: 'Bob', token: b.token, code: d.code }); expect((await on).d.live).toBe(true); expect((await me).d).toMatchObject({ you: 1, live: true, round: 1 });
+    const left = a.next('duel', (m) => m.d.names[1] === ''); b2.send({ t: 'leave' }); expect((await left).d.live).toBe(false); a.send({ t: 'leave' }); await new Promise((r) => setTimeout(r, 200)); expect(server.rooms.duels.get(d.code)).toBeUndefined(); a.close(); b2.close();
+  });
+});

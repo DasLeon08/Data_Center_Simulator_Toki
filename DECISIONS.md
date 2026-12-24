@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -550,6 +550,25 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   Gerät (und wandern mit Tokis Speicher mit), dazu kommen vier Abzeichen.
 - **Nur allein:** Die Kapitel sind für eine Person gebaut.
 - **Toki-Bild 3** zeigt neu den Raum von 1970 statt der Mondbasis, weil er sich am stärksten von den anderen abhebt.
+
+### Duell in der Zeitreise (13.7)
+
+- **Zwei Leute, dasselbe Kapitel, gleichzeitig,** jede Person in ihrem eigenen Raum. Wer am Schluss mehr hat, gewinnt.
+  Das eigene Bild ist gross, das andere läuft klein daneben mit.
+- **Gleiche Bedingungen:** Wer kommt, wann, mit welchem Band und welche Karte klemmt, hängt nur noch vom Startwert und der
+  Nummer ab, nicht mehr davon, was man vorher getan hat (`fate()` in `shared/src/era.ts`). Vorher hätte schon ein
+  anderer Handgriff den ganzen Abend verändert.
+- **Drei Wege zu einem Gegenüber:** Kim (leicht), Valeria (mittel) und Kolb (schwer) spielen nach den Tipps des Spiels,
+  verschieden schnell und sorgfältig. Zu zweit an einer Tastatur (WASD gegen Pfeiltasten) teilt sich der Bildschirm.
+  Online öffnet man ein Duell mit Code oder Link, die Codes beginnen mit «DU-».
+- **Übertragen werden nur Handgriffe,** nie Punkte oder Bilder. Beide Browser rechnen beide Räume aus, in festen Schritten
+  von einem Sechzigstel. Das braucht kaum Daten, und niemand kann sich Punkte einfach zuschreiben.
+- **Abgerissene Verbindung:** Jede Seite bestätigt, was sie gehört hat, alles Unbestätigte wird wiederholt. Der Platz bleibt
+  45 Sekunden frei. Wer dann nicht zurück ist oder aufgibt, verliert.
+- **Online gibt es keine Pause.** Gegen das Spiel und an einer Tastatur schon.
+- **Der Server** (`server/src/duels.ts`) kennt nur, wer da ist und wer bereit ist, verteilt den Startwert und leitet weiter.
+  Er speichert nichts.
+- **Keine Toki-Bestenliste:** Ein Duell misst sich am Gegenüber. Eigene Bestwerte der Kapitel zählen auch im Duell.
 
 ## 4. Hardware
 

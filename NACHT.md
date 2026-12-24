@@ -9,7 +9,7 @@ geändert, veröffentlicht wurde nichts. Ein Push auf diesen Branch löst weder 
 Sortiert nach Nutzen für die Spielerinnen und Spieler.
 
 1. ~~Einrichten~~ (erledigt)
-2. **Duell:** Zwei Leute spielen dasselbe Kapitel der Zeitreise gegeneinander, mit denselben Kunden und Pannen.
+2. ~~Duell~~ (erledigt)
 3. **Fotomodus:** Anzeigen ausblenden, Ausschnitt und Rahmen wählen, Bild speichern.
 4. **Die Serverpost:** Eine kleine Zeitung am Ende jeder Saison, mit Schlagzeilen aus dem eigenen Spiel.
 5. **Fundstücke:** Versteckte Dinge aus der Computergeschichte in den Räumen, mit Ruths Erinnerungen dazu.
@@ -36,12 +36,17 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
    192 Zufallspartien.
 2. **Spielautomat (13.6):** Der Automat aus «Einrichten» hat drei echte Spiele: Kabelsalat, Firewall und Rackturm, mit
    Rekordliste (auch im Koop) und zwei Abzeichen. Geprüft mit Automaten-Spielern, auf PC und Handy.
+3. **Duell (13.7):** Zeitreise gegeneinander, zu finden unter «Schnelle Runden → Zeitreise → Duell». Gegen Kim, Valeria
+   oder Kolb, zu zweit an einer Tastatur oder online mit Code. Geprüft mit zwei Browsern (PC und Handy) am lokalen
+   Server, auch mit abgerissener Verbindung, Revanche und Aufgeben.
 
 ## Fragen an Leon
 
 1. **Wie stark soll Gemütlichkeit wirken?** Angenommen: wenig (ein gemütliches Büro hebt die Ziellaune des Teams um
    höchstens 10, dazu einmalig bis zu 20 Ruf). Ändern: `COSY_MOOD` in `shared/src/furn.ts`, `COSY_REP` in
    `shared/src/sim.ts`.
+2. **Duell online braucht den neuen Server.** Client und Server müssen zusammen veröffentlicht werden (Protokoll 89). Angenommen:
+   Das passiert wie immer mit dem Merge auf main. Heute Nacht habe ich nichts veröffentlicht.
 
 ## Probleme
 

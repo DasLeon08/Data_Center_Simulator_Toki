@@ -1,6 +1,8 @@
 // Messages between client and server, and the entity-level state patches.
 import { COLLECTIONS, type Cmd, type SimEvent, type SimState } from './types';
 import type { SaveGame, SaveMeta } from './save';
+import type { DuelNews, DuelState } from './duel';
+import type { EraId } from './era';
 
 export const PROTOCOL = 89;
 
@@ -9,7 +11,13 @@ export type ClientMsg =
   | { t: 'join'; v: number; name: string; token: string; code: string }
   | { t: 'cmd'; cmd: Cmd }
   | { t: 'ping'; ts: number }
-  | { t: 'leave' };
+  | { t: 'leave' }
+  /** A duel in the time travel: opens one (without a code) or joins one; then the chapter, being ready, and news for the other. */
+  | { t: 'duel'; v: number; name: string; token: string; code?: string; id?: EraId }
+  | { t: 'dset'; id: EraId }
+  | { t: 'dready'; on: boolean }
+  | { t: 'dend'; round: number }
+  | { t: 'dm'; m: DuelNews };
 
 export type ErrorCode = 'no_room' | 'full' | 'bad_save' | 'version' | 'bad_request' | 'busy';
 
@@ -19,6 +27,10 @@ export type ServerMsg =
   | { t: 'ev'; ev: SimEvent[] }
   | { t: 'save'; save: SaveGame }
   | { t: 'error'; code: ErrorCode }
+  | { t: 'duel'; d: DuelState }
+  /** Both are ready: a round starts. */
+  | { t: 'dgo'; d: DuelState }
+  | { t: 'dm'; m: DuelNews }
   | { t: 'pong'; ts: number };
 
 export interface Patch {

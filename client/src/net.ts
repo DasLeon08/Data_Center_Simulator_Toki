@@ -1,7 +1,7 @@
 // Co-op: the connection to the server. The server runs the simulation; this side sends inputs,
 // mirrors the state from patches and keeps a copy of the game for the day the server forgets it.
 import {
-  PROTOCOL, applyPatch, cleanRoomCode, toSave,
+  PROTOCOL, applyPatch, cleanRoomCode, isDuelCode, toSave,
   type ClientMsg, type Cmd, type ErrorCode, type SaveGame, type SaveMeta, type ServerMsg, type SimEvent, type SimState,
 } from '@dcs/shared';
 import type { Game, NetApi } from './game';
@@ -12,14 +12,14 @@ import { readSlot } from './storage';
 import { toki } from './toki';
 
 /** The address comes from the build setting only. http(s) addresses are accepted and turned into ws(s). */
-function serverUrl(): string {
+export function serverUrl(): string {
   const raw = (import.meta.env.VITE_SERVER_URL ?? '').trim().replace(/\/+$/, '');
   if (!raw) return '';
   return raw.replace(/^http(s?):\/\//i, 'ws$1://');
 }
 
 /** A random id that lets the server recognise this browser after a reconnect. It is not shown to anybody. */
-function token(): string {
+export function token(): string {
   const KEY = 'dcs.token';
   try {
     const old = localStorage.getItem(KEY);
@@ -117,6 +117,8 @@ export class Net implements NetApi {
     if (!this.guard()) return;
     const c = cleanRoomCode(code);
     if (!c) return this.fail('bad_request');
+    // The same links and codes lead into duels.
+    if (isDuelCode(c)) { this.pendingCode = ''; clearInviteParam(); this.game.ui.openDuel(c); return; }
     if (this.game.session) this.game.app.quit();
     this.keepPlace = false;
     this.begin({ t: 'join', code: c });
@@ -345,7 +347,7 @@ function onlyMoves(u: Record<string, Record<string, unknown>> | undefined): bool
 }
 
 /** Removes ?room= from the address, so that a reload does not join again by itself. */
-function clearInviteParam() {
+export function clearInviteParam() {
   try {
     const u = new URL(location.href);
     if (!u.searchParams.has('room')) return;

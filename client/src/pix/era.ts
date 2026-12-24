@@ -171,11 +171,11 @@ function y2007(g: G, e: PhotoSite, now: number, calm: boolean, names: string[], 
 /** Clothes of the time: a lab coat, a work jacket with bare head, a headset. */
 const WEAR: Record<EraId, [string, string, string]> = { y1970: ['#64748b', 'hair', 'coat'], y1999: ['#2563eb', 'hair', 'vest'], y2007: ['#16a34a', 'headset', 'plain'] };
 export interface EraFloat { text: string; x: number; y: number; at: number; c: string }
-export function paintEra(g: G, e: EraGame, now: number, v: { near: string | null; arrow: string | null; calm: boolean; names: string[]; floats: EraFloat[] }) {
+export function paintEra(g: G, e: EraGame, now: number, v: { near: string | null; arrow: string | null; calm: boolean; names: string[]; floats: EraFloat[]; /** Another colour for the clothes: the other one in a duel. */ col?: string }) {
   g.drawImage(backdrop(e.def.id), 0, 0);
   const list: [number, () => void][] = [];
   if (e instanceof Mainframe) y1970(g, e, now, v.calm, list); else if (e instanceof Millennium) y1999(g, e, now, v.calm, list); else if (e instanceof PhotoSite) y2007(g, e, now, v.calm, v.names, list);
-  const x = Math.round(e.x), z = Math.round(e.z), [col, head, wear] = WEAR[e.def.id];
+  const x = Math.round(e.x), z = Math.round(e.z), [own, head, wear] = WEAR[e.def.id], col = v.col ?? own;
   list.push([z, () => technician(g, x - 7, z - TECH_H + 1, e.face, e.walking ? 1 + (Math.floor(now * 9) % 2) : 0, col, '#fde047', head, wear)]);
   for (const [, draw] of list.sort((a, b) => a[0] - b[0])) draw();
   if (e instanceof Millennium) over1999(g, e, now, v.calm);

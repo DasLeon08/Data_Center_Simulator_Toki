@@ -33,7 +33,7 @@ export function startServer(opts: ServerOptions) {
     const path = (req.url ?? '/').split('?')[0];
     if (path === '/healthz' || path === '/') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' });
-      res.end(JSON.stringify({ ok: true, protocol: PROTOCOL, rooms: rooms.count, players: rooms.players, uptime: Math.round((Date.now() - started) / 1000) }));
+      res.end(JSON.stringify({ ok: true, protocol: PROTOCOL, rooms: rooms.count, duels: rooms.duels.count, players: rooms.players, uptime: Math.round((Date.now() - started) / 1000) }));
       return;
     }
     res.writeHead(404, { 'content-type': 'text/plain' }).end('not found');

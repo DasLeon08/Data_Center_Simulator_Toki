@@ -37,7 +37,8 @@ export abstract class EraGame {
   private dir: [number, number] = [0, 0];
   private goal: { x: number; z: number; id: string | null } | null = null;
   protected seed: number;
-  constructor(readonly def: EraDef, seed: number) { this.seed = (Math.floor(seed) % 2147483646) + 1; }
+  private luck: number;
+  constructor(readonly def: EraDef, seed: number) { this.seed = this.luck = (Math.floor(seed) % 2147483646) + 1; }
 
   /** What using a thing does now (null: nothing at all). */
   abstract does(id: string): EraAct | null;
@@ -46,6 +47,9 @@ export abstract class EraGame {
   /** The next sensible thing to use: the hint for new players, and the brain of the test bots. */
   abstract advise(): string | null;
 
+  /** A draw that belongs to a thing, not to a moment: the same seed gives customer 7 the same tape and the same torn card,
+   *  whatever the player did before. Two people in a duel get the same evening that way. */
+  protected fate(n: number, k: number) { let x = Math.imul(this.luck ^ Math.imul(n + 1, 0x9e3779b1), 0x85ebca6b) ^ Math.imul(k + 1, 0xc2b2ae35); x = Math.imul(x ^ (x >>> 15), 0x2c1b3c6d); x = Math.imul(x ^ (x >>> 12), 0x297a2d39); return ((x ^ (x >>> 15)) >>> 0) / 4294967296; }
   protected rnd() { this.seed = (this.seed * 48271) % 2147483647; return this.seed / 2147483647; }
   protected say(k: string, lvl: EraNews['lvl'], p?: EraNews['p'], at?: string) { this.news.push({ k, lvl, p, at }); }
   station(id: string) { return this.stations.find((s) => s.id === id)!; }
@@ -124,6 +128,7 @@ export class Mainframe extends EraGame {
   lost = 0;
   private next = 1;
   private no = 0;
+  private lately: number[] = [];
   bounds: [number, number, number, number] = [48, 76, 306, 138];
   stations: Station[] = [
     { id: 'desk', box: [2, 78, 38, 62], x: 50, z: 110 },
@@ -181,19 +186,21 @@ export class Mainframe extends EraGame {
   protected tick(dt: number) {
     // Customers: slowly at first, then closer together; nobody new in the last seconds, that would be unfair.
     if (this.t >= this.next && this.left > 30) {
-      this.next = this.t + (17 - 7 * (this.t / this.def.len)) * (0.85 + this.rnd() * 0.3) - (this.no === 0 ? 6 : 0);
+      // Who comes, when and with which tape is settled by the number of the customer. Mostly a tape none of the last four wanted.
+      const no = ++this.no, free = Array.from({ length: TAPES }, (_, i) => i).filter((i) => !this.lately.includes(i));
+      this.next = this.t + (17 - 7 * (this.t / this.def.len)) * (0.85 + this.fate(no, 0) * 0.3) - (no === 1 ? 6 : 0);
+      const tape = this.fate(no, 1) < 0.8 ? free[Math.floor(this.fate(no, 2) * free.length)] : Math.floor(this.fate(no, 2) * TAPES);
+      this.lately = [tape, ...this.lately].slice(0, 4);
       if (this.job('desk').length < DESK) {
-        const used = new Set(this.jobs.map((j) => j.tape)), free = Array.from({ length: TAPES }, (_, i) => i).filter((i) => !used.has(i));
-        const tape = free.length && this.rnd() < 0.8 ? free[Math.floor(this.rnd() * free.length)] : Math.floor(this.rnd() * TAPES);
-        this.jobs.push({ id: ++this.no, cust: (this.no - 1) % 8, tape, run: 0, need: 9 + Math.floor(this.rnd() * 7), since: this.t, at: 'desk', drive: -1 });
-        this.say('customer', 'info', { c: (this.no - 1) % 8, b: tape }, 'desk');
+        this.jobs.push({ id: no, cust: (no - 1) % 8, tape, run: 0, need: 9 + Math.floor(this.fate(no, 3) * 7), since: this.t, at: 'desk', drive: -1 });
+        this.say('customer', 'info', { c: (no - 1) % 8, b: tape }, 'desk');
       }
     }
     for (const j of this.job('desk')) if (this.t - j.since > DESK_WAIT) { this.jobs = this.jobs.filter((x) => x !== j); this.lost++; this.score = Math.max(0, this.score - 30); this.say('left', 'bad', { c: j.cust }, 'desk'); }
     const r = this.reader;
     if (r && !r.jam && (r.left -= dt) <= 0) {
       this.jobs.find((j) => j.id === r.job)!.at = 'mem'; this.reader = null;
-    } else if (r && !r.jam && r.job > 2 && r.left < 1.2 && r.left + dt >= 1.2 && this.rnd() < 0.22) { r.jam = true; this.say('jam', 'bad', undefined, 'reader'); }
+    } else if (r && !r.jam && r.job > 2 && r.left < 1.2 && r.left + dt >= 1.2 && this.fate(r.job, 4) < 0.22) { r.jam = true; this.say('jam', 'bad', undefined, 'reader'); }
     // Every tape on a clean drive serves the oldest job that needs it; together they share the machine.
     for (let d = 0; d < DRIVES; d++) {
       const tape = this.on(d);
@@ -391,7 +398,8 @@ export class PhotoSite extends EraGame {
     this.users = Math.max(200, this.users * Math.exp(grow * dt)); this.peak = Math.max(this.peak, this.users);
     this.money += 62 * (this.users / 1000) ** 0.36 * this.mood * (1 + 0.1 * this.ads) * dt;
     // Servers fall over now and then, overworked ones much more often.
-    for (const [i, r] of this.tiers.entries()) if (r.n - r.down > 0 && this.t > 25 && this.rnd() < dt * ((r.n - r.down) * 0.0016 + (r.need > r.cap ? 0.03 : 0))) { r.down++; this.say('crash', 'bad', { r: i }, 'r' + i); }
+    // Drawn in every moment for every rack, so that the same seed brings the same bad moments whatever stands there.
+    for (const [i, r] of this.tiers.entries()) if (this.rnd() < dt * ((r.n - r.down) * 0.0016 + (r.need > r.cap ? 0.03 : 0)) && r.n - r.down > 0 && this.t > 25) { r.down++; this.say('crash', 'bad', { r: i }, 'r' + i); }
     if (this.t >= this.nextRush && this.left > 35) {
       let k = Math.floor(this.rnd() * 3); if (k === this.lastKind) k = (k + 1) % 3;
       this.lastKind = k; this.rush = { k, from: this.t + 11, until: this.t + 28 }; this.nextRush = this.t + 40 + this.rnd() * 8;

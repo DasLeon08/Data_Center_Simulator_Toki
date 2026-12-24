@@ -5,6 +5,7 @@ import {
   Differ, MAX_SAVE_BYTES, PROTOCOL, SaveError, Sim, cleanRoomCode, makeRoomCode, migrate, toSave,
   type ClientMsg, type ErrorCode, type SaveMeta, type ServerMsg, type SimEvent,
 } from '@dcs/shared';
+import { Duels } from './duels';
 
 export const MAX_PLAYERS = 4;
 /** Simulation step in seconds, the same as in the browser. */
@@ -172,6 +173,7 @@ function send(conn: Conn, msg: ServerMsg) {
 export class Rooms {
   private rooms = new Map<string, Room>();
   private where = new Map<Conn, Room>();
+  readonly duels = new Duels();
 
   get count() { return this.rooms.size; }
   get players() { let n = 0; for (const r of this.rooms.values()) n += r.size; return n; }
@@ -185,7 +187,12 @@ export class Rooms {
     switch (msg.t) {
       case 'ping': return send(conn, { t: 'pong', ts: Number(msg.ts) || 0 });
       case 'cmd': return void this.where.get(conn)?.command(conn, msg.cmd);
-      case 'leave': return this.drop(conn);
+      case 'leave': return this.drop(conn, true);
+      case 'duel': return this.duel(conn, msg);
+      case 'dset': return this.duels.of(conn)?.choose(conn, msg.id);
+      case 'dready': return this.duels.of(conn)?.ready(conn, msg.on);
+      case 'dend': return this.duels.of(conn)?.end(conn, msg.round);
+      case 'dm': return this.duels.of(conn)?.pass(conn, msg.m);
       case 'create': return this.create(conn, msg);
       case 'join': return this.join(conn, msg);
       default: return send(conn, { t: 'error', code: 'bad_request' });
@@ -230,15 +237,26 @@ export class Rooms {
     this.enter(conn, room, who, false);
   }
 
+  private duel(conn: Conn, msg: Extract<ClientMsg, { t: 'duel' }>) {
+    const who = this.hello(conn, msg);
+    if (!who) return;
+    const code = msg.code === undefined ? null : cleanRoomCode(msg.code);
+    if (msg.code !== undefined && !code) return send(conn, { t: 'error', code: 'bad_request' });
+    this.leaveRoom(conn);
+    const err = this.duels.enter(conn, who.name, who.token, code, msg.id);
+    if (err) send(conn, { t: 'error', code: err });
+  }
+
   private enter(conn: Conn, room: Room, who: { name: string; token: string }, created: boolean) {
-    this.drop(conn);
+    this.drop(conn, true);
     const err = room.join(conn, who.name, who.token, created);
     if (err) return send(conn, { t: 'error', code: err });
     this.where.set(conn, room);
   }
 
-  /** The connection is gone or the player left. */
-  drop(conn: Conn) {
+  /** The connection is gone, or the player left for good (`gone`: a place in a duel is not kept then). */
+  drop(conn: Conn, gone = false) { this.duels.drop(conn, gone); this.leaveRoom(conn); }
+  private leaveRoom(conn: Conn) {
     const room = this.where.get(conn);
     if (!room) return;
     this.where.delete(conn);
@@ -246,6 +264,7 @@ export class Rooms {
   }
 
   tick(dt: number) {
+    this.duels.tick(dt);
     for (const [code, room] of this.rooms) {
       room.tick(dt);
       if (room.size === 0 && room.emptyFor > EMPTY_TTL) this.rooms.delete(code);
@@ -253,6 +272,7 @@ export class Rooms {
   }
 
   closeAll() {
+    this.duels.closeAll();
     for (const r of this.rooms.values()) r.closeAll();
     this.rooms.clear();
     this.where.clear();
