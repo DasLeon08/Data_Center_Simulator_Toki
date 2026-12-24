@@ -773,3 +773,30 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .au-keys { margin: 0.35rem 0 0; }
 .au-b { align-items: flex-start; gap: 0.15rem; }
 .compact .au-cv { width: min(100%, calc(40vh * 300 / 118)); }
+/* Duty at the firewall: the belt, the papers and the board of rules, with two big buttons below. */
+.ga-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); gap: 0.6rem; }
+.ga-left { display: flex; flex-direction: column; min-height: 0; min-width: 0; align-items: center; justify-content: center; }
+.ga-cv { width: min(100%, calc(42vh * 320 / 92)); image-rendering: pixelated; box-shadow: 0 0 0 0.15rem #000; }
+.ga-card { width: min(34rem, 100%); background: #f3ecd8; color: #1c1917; padding: 0.6rem 1rem; font-size: 1.1em; box-shadow: var(--out); touch-action: none; user-select: none; cursor: grab; min-height: 6rem; }
+.ga-card.empty { background: #20262d; color: #94a3b8; display: flex; align-items: center; justify-content: center; cursor: default; }
+.ga-card.to-no { box-shadow: 0 0 0 0.25rem #ef4444; }
+.ga-card.to-yes { box-shadow: 0 0 0 0.25rem #22c55e; }
+.ga-row { display: grid; grid-template-columns: 6.5rem 1fr; border-bottom: 0.1rem dotted #a8a29e; padding: 0.12rem 0; }
+.ga-row:last-child { border-bottom: 0; }
+.ga-row span { color: #57534e; }
+.ga-row b { overflow-wrap: anywhere; color: #1c1917; font-size: 1.2em; }
+.ga-row b.broken { color: #b91c1c; }
+.ga-rules { background: #20262d; box-shadow: var(--bevel); padding: 0.6rem 0.8rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.35rem; min-height: 0; }
+.ga-rules > b { color: var(--yellow); text-transform: uppercase; }
+.ga-rule { border-left: 0.25rem solid #475569; padding-left: 0.5rem; line-height: 1.3; }
+.ga-rule.new { border-color: var(--yellow); color: #fde047; }
+.ga-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.ga-btn { border: 0; color: #fff; font: inherit; font-size: 1.15em; padding: 0.7rem; cursor: pointer; text-transform: uppercase; box-shadow: var(--out); display: flex; align-items: center; justify-content: center; gap: 0.8rem; touch-action: none; }
+.ga-btn span { opacity: 0.7; font-size: 0.85em; }
+.ga-btn.no { background: #b91c1c; }
+.ga-btn.yes { background: #15803d; flex-direction: row; }
+.ga-btn:active { filter: brightness(1.3); }
+.hearts .half { color: #9f3a4d; }
+.gate > .era-box.on { bottom: auto; top: 50%; transform: translate(-50%, -50%); }
+.compact .ga-cv { width: min(100%, calc(30vh * 320 / 92)); }
+.compact .ga-card { font-size: 1em; min-height: 5rem; padding: 0.3rem 0.8rem; }

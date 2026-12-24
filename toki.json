@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.11",
-  "update_title": "Einrichten, Duelle, Auktionen und Fundstücke",
+  "version": "13.12",
+  "update_title": "Firewall-Dienst, Auktionen, Duelle und Einrichten",
   "notes": [
-    "39 Dinge zum freien Aufstellen, dazu ein Spielautomat mit drei echten Spielen",
-    "Live-Auktion gegen Kolb, Duell in der Zeitreise und Fotomodus (Taste K)",
-    "24 Fundstücke aus der Computergeschichte und eine eigene Zeitung"
+    "Firewall-Dienst: Lass die richtigen Datenpakete herein und halte den Rest draussen",
+    "39 Dinge zum Aufstellen, Spielautomat, Fundstücke und eine eigene Zeitung",
+    "Live-Auktion gegen Kolb, Duell in der Zeitreise und Fotomodus (Taste K)"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
@@ -33,7 +33,8 @@
     { "id": "career-days", "name": "Fastest career (in-game days)", "name_de": "Schnellste Karriere (Spieltage)", "score_order": "low", "score_format": "points" },
     { "id": "today", "name": "Daily challenge", "name_de": "Tages-Challenge", "score_order": "high", "score_format": "points", "day_list": true },
     { "id": "puzzle-day", "name": "Daily build puzzle (CHF spent)", "name_de": "Tages-Rätsel (CHF ausgegeben)", "score_order": "low", "score_format": "points", "day_list": true },
-    { "id": "storm", "name": "Storm watch (points)", "name_de": "Sturmwache (Punkte)", "score_order": "high", "score_format": "points" }
+    { "id": "storm", "name": "Storm watch (points)", "name_de": "Sturmwache (Punkte)", "score_order": "high", "score_format": "points" },
+    { "id": "firewall", "name": "Firewall duty (points)", "name_de": "Firewall-Dienst (Punkte)", "score_order": "high", "score_format": "points" }
   ],
   "achievements": [
     {"id": "first-server", "name": "It boots!", "name_de": "Er läuft!", "description": "Build a server that passes its self-test.", "description_de": "Baue einen Server, der den Selbsttest besteht.", "icon": "🖥️"},

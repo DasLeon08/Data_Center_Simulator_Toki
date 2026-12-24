@@ -16,6 +16,7 @@ import { CHEER } from '../messages';
 import { openEra } from './era';
 import { openPhoto } from './photo';
 import { openFind } from './finds';
+import { openGate } from './gate';
 import { openAuctionRoom } from './auction';
 import { openArcade } from './arcade';
 import { openDuel } from './duel';
@@ -215,6 +216,7 @@ export class UI {
   openDuel(code?: string, back?: () => void) { openDuel(this, code, back); }
   openPhoto() { openPhoto(this); }
   openAuction() { openAuctionRoom(this); }
+  openGate(shift: number, back: () => void) { openGate(this, shift, back); }
   openFind(id: string, row: FindSet | null) { openFind(this, id, row); }
   openArcade(id: string) { openArcade(this, id); }
   openEra(id: EraId, back: () => void) { openEra(this, id, back); }

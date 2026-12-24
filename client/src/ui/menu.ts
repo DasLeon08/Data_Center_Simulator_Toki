@@ -1,6 +1,7 @@
 // Title screen, save slots, co-op, new game, pause menu and settings.
 import { watchPage } from './watch';
 import { erasPage } from './era';
+import { gatePage } from './gate';
 import { callsPage } from './calls';
 import { MONEY_GOAL, PUZZLES, SCENARIOS, SaveError, puzzleCapital, puzzleMarks, TODAY_DAYS, todayDef, todayKey, todayLeftMs, todayOpts, type NewGameOpts, type PuzzleDef } from '@dcs/shared';
 import { scores } from '../scores';
@@ -166,17 +167,18 @@ function todaySub(): string {
 const focusName = (f: string | string[]) => (Array.isArray(f) ? f : [f]).map((x) => t('svc.' + x)).join(' + ');
 
 /** The quick rounds: the daily challenge or the storm watch. Kept while the game runs. */
-let quickTab: 'td' | 'call' | 'sw' | 'era' = 'td';
+let quickTab: 'td' | 'call' | 'sw' | 'era' | 'gate' = 'td';
 /** The daily challenge: today's task, the own best, when the next one comes, and the start; beside it the storm watch. */
 function openToday(ui: UI) {
   const back = () => openMainMenu(ui);
   const date = todayKey(Date.now()), d = todayDef(date), best = scores.todayBest();
   const shown = date.split('-').reverse().join('.');
   ui.show({
-    id: 'today', title: t('menu.quick'), icon: 'flag', sticky: true, cls: quickTab === 'call' || quickTab === 'era' ? 'menu wide-list' : 'menu', back,
+    id: 'today', title: t('menu.quick'), icon: 'flag', sticky: true, cls: quickTab === 'call' || quickTab === 'era' || quickTab === 'gate' ? 'menu wide-list' : 'menu', back,
     render: (body) => {
-      body.appendChild(h('div', { class: 'row', 'data-id': 'quick-tabs' }, seg(quickTab, [['td', t('menu.today')], ['call', t('call.tab')], ['sw', t('sw.title')], ['era', t('er.tab')]], (v) => { quickTab = v; openToday(ui); })));
+      body.appendChild(h('div', { class: 'row', 'data-id': 'quick-tabs' }, seg(quickTab, [['td', t('menu.today')], ['call', t('call.tab')], ['sw', t('sw.title')], ['era', t('er.tab')], ['gate', t('ga.tab')]], (v) => { quickTab = v; openToday(ui); })));
       if (quickTab === 'era') { erasPage(ui, body, () => openToday(ui)); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
+      if (quickTab === 'gate') { gatePage(ui, body, () => openToday(ui)); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
       if (quickTab === 'call') { callsPage(ui, body, () => openToday(ui)); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
       if (quickTab === 'sw') {
         const start = watchPage(ui, body, () => openSlots(ui, t('menu.noFreeSlot')));

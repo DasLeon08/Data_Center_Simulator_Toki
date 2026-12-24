@@ -14,11 +14,13 @@ export const BOARD_PUZZLE = 'puzzle-day';
 
 /** The storm watch: points of one round. */
 export const BOARD_WATCH = 'storm';
+/** The endless duty at the firewall: points of one duty. */
+export const BOARD_GATE = 'firewall';
 
 /** A best daily profit and the in-game day (as the clock shows it) that brought it. */
 export interface Best { n: number; day: number }
 /** The player's own records: best day in a career and in an endless game, fewest days for a whole career. */
-export interface Records { career?: Best; endless?: Best; days?: number; /** The best points of the daily challenge, for its date. */ today?: { date: string; n: number }; /** The lowest spending of the daily puzzle, for its date. */ pday?: { date: string; n: number }; /** The best storm watch: points and the storm it ended in. */ watch?: { n: number; storm: number } }
+export interface Records { /** The best endless duty at the firewall. */ gate?: number; career?: Best; endless?: Best; days?: number; /** The best points of the daily challenge, for its date. */ today?: { date: string; n: number }; /** The lowest spending of the daily puzzle, for its date. */ pday?: { date: string; n: number }; /** The best storm watch: points and the storm it ended in. */ watch?: { n: number; storm: number } }
 /** Something worth telling the player: a new personal record. */
 export type ScoreNews = { k: 'profit'; n: number; day: number } | { k: 'career'; days: number; best: boolean };
 
@@ -79,6 +81,17 @@ export class Scores {
     this.submit(n, BOARD_WATCH);
     const rec = this.store.load(), best = n > (rec.watch?.n ?? 0);
     if (best) { rec.watch = { n, storm }; this.store.save(rec); }
+    return { sent: true, best };
+  }
+
+  /** The best endless duty at the firewall on this device. */
+  gateBest(): number | null { return this.store.load().gate ?? null; }
+  /** An endless duty ended with `n` points: sent to Toki, kept when it beats the best. */
+  gateDone(n: number): { sent: boolean; best: boolean } {
+    if (!(n > 0)) return { sent: false, best: false };
+    this.submit(n, BOARD_GATE);
+    const rec = this.store.load(), best = n > (rec.gate ?? 0);
+    if (best) { rec.gate = n; this.store.save(rec); }
     return { sent: true, best };
   }
 

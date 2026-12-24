@@ -14,7 +14,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 4. ~~Die Serverpost~~ (erledigt)
 5. ~~Fundstücke~~ (erledigt)
 6. ~~Live-Auktion~~ (erledigt)
-7. **Hacker-Abwehr:** Neue schnelle Runde: Datenpakete prüfen, durchlassen oder sperren, Regeln setzen.
+7. ~~Hacker-Abwehr~~ (erledigt als «Firewall-Dienst»)
 8. **Zeitreise 1986:** Eine Mailbox mit piepsenden Modems.
 9. **Musik für die Zeitreise:** Jedes Kapitel klingt nach seiner Zeit.
 10. **Einsatz des Tages:** Jeden Tag derselbe Kundeneinsatz für alle, mit Bestenliste.
@@ -52,6 +52,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
    Bild, eine wahre Geschichte und eine Erinnerung von Ruth. Sammlung unter «Ziele → Fundstücke», dazu eine Vitrine.
 7. **Live-Auktion (13.11):** Alle paar Tage im Shop. Fünf Lose, drei von sechs Mitbietenden mit eigenen Gewohnheiten,
    Sprünge als Bluff, Hinweise von Nina, Kisten ohne Etikett. Mit 350 simulierten Auktionen ausbalanciert.
+8. **Firewall-Dienst (13.12):** Neuer Reiter bei den schnellen Runden. Datenpakete nach Regeln hereinlassen oder sperren,
+   fünf Schichten mit Sternen, dazu ein Dauerdienst. Mit 750 simulierten Schichten ausbalanciert.
 
 ## Fragen an Leon
 
@@ -62,6 +64,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
    Das passiert wie immer mit dem Merge auf main. Heute Nacht habe ich nichts veröffentlicht.
 3. **Wie oft soll die Serverpost erscheinen?** Geplant war einmal pro Saison, das wären aber 2,4 Stunden Spielzeit. Angenommen:
    alle zwei Spieltage (48 Minuten). Ändern: `PAPER_DAYS` in `shared/src/paper.ts`.
+4. **Neue Toki-Bestenliste «Firewall-Dienst»?** Angenommen: ja, als siebte von höchstens zehn. Sie entsteht erst beim
+   Veröffentlichen. Wenn du sie nicht willst, nimm den Eintrag `firewall` aus `toki.json` und `BOARD_GATE` aus
+   `client/src/scores.ts` heraus.
 
 ## Probleme
 

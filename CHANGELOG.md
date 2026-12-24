@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.12:** Firewall-Dienst: Neue schnelle Runde, in der du Datenpakete nach echten Regeln hereinlässt oder
+  sperrst. Fünf Schichten mit Sternen und ein Dauerdienst mit eigener Bestenliste.
 - **13.11:** Live-Auktion: Alle paar Tage kommen im Shop fünf Lose unter den Hammer. Biete in Echtzeit gegen
   Kolb und andere, bluffe mit Sprüngen, frag Nina um Rat und riskiere eine Kiste ohne Etikett.
 - **13.10:** Fundstücke: 24 Dinge aus der Computergeschichte tauchen in den Räumen auf, jedes mit Bild, wahrer

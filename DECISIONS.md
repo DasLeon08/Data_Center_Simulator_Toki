@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -569,6 +569,22 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Der Server** (`server/src/duels.ts`) kennt nur, wer da ist und wer bereit ist, verteilt den Startwert und leitet weiter.
   Er speichert nichts.
 - **Keine Toki-Bestenliste:** Ein Duell misst sich am Gegenüber. Eigene Bestwerte der Kapitel zählen auch im Duell.
+
+### Firewall-Dienst (13.12)
+
+- **Neue schnelle Runde:** Datenpakete kommen auf einem Band an. Man liest ihre Papiere und entscheidet: hereinlassen oder
+  sperren. Das spielt sich ganz anders als Sturmwache und Zeitreise, weil Lesen und Merken zählen statt Laufen.
+- **Sechs Regeln wie in echt:** offene Türen (Ports), gebrochene Siegel (Prüfsummen), Sperrliste, Programme im Anhang, fast
+  gleiche Namen und Innenadressen von aussen. Nach jeder Runde gibt es eine wahre Tatsache zu einer der Regeln.
+- **Jedes Paket hat höchstens einen Fehler,** und der steht immer auf der Tafel. Ein Test rechnet das aus dem nach, was
+  man auf dem Bildschirm sieht.
+- **Namen und Adressen gehören niemandem:** Die Endung .example und die Netze 192.0.2, 198.51.100 und 203.0.113 sind für
+  Beispiele reserviert.
+- **Fünf Schichten** von 60 bis 90 Sekunden mit je einer neuen Regel. Drei Sterne nur ohne Fehler. Was hereinkommt und nicht
+  darf, kostet ein Herz, eine Beschwerde oder ein Stau ein halbes.
+- **Dauerdienst** ab Schicht 2: alle 24 Sekunden eine neue Regel, dann wechselnde Listen und immer mehr Tempo. Gute Augen kommen
+  auf rund 3600 Punkte. Dafür gibt es die siebte Bestenliste auf Toki («firewall»).
+- **Bedienung:** Pfeiltasten oder A und D, zwei grosse Knöpfe, oder die Papiere zur Seite wischen.
 
 ## 4. Hardware
 

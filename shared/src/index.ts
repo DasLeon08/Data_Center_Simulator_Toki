@@ -47,3 +47,4 @@ export * from './duel';
 export * from './paper';
 export * from './finds';
 export * from './auction';
+export * from './gate';

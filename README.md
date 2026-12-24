@@ -5,7 +5,7 @@ gemeinsam ein Rechenzentrum. Server werden aus Einzelteilen zusammengebaut, ins 
 verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop rechnet ein kleiner Node-Server.
 
 - **Spielen:** https://data-center-simualtor.playtoki.app
-- **Spielarten:** Tutorial, Karriere (16 Stufen mit Geschichte und drei Enden), Endlos (mit ruhigem Start), Sandkasten, 54 Szenarien mit Ziel und Frist, 8 Bau-Rätsel mit Sternen, Tages-Rätsel, Zufallsrätsel und eine Werkstatt für eigene Rätsel (teilbar als Code oder auf Toki), Tages-Challenge (jeden Tag dieselbe Aufgabe für alle), Kundeneinsätze (Fehlersuche in fremden Serverräumen, zwölf feste und beliebig viele zufällige), Sturmwache (10 bis 20 Minuten, Sturm auf Sturm) und Zeitreise (drei kurze Kapitel: 1970, 1999 und 2007, allein oder als Duell)
+- **Spielarten:** Tutorial, Karriere (16 Stufen mit Geschichte und drei Enden), Endlos (mit ruhigem Start), Sandkasten, 54 Szenarien mit Ziel und Frist, 8 Bau-Rätsel mit Sternen, Tages-Rätsel, Zufallsrätsel und eine Werkstatt für eigene Rätsel (teilbar als Code oder auf Toki), Tages-Challenge (jeden Tag dieselbe Aufgabe für alle), Kundeneinsätze (Fehlersuche in fremden Serverräumen, zwölf feste und beliebig viele zufällige), Sturmwache (10 bis 20 Minuten, Sturm auf Sturm) und Zeitreise (drei kurze Kapitel: 1970, 1999 und 2007, allein oder als Duell) sowie Firewall-Dienst (fünf Schichten und ein Dauerdienst)
 - **Sprachen:** Deutsch und Englisch (Standard nach Browsersprache, umschaltbar)
 - **Geräte:** PC (Tastatur und Maus) und Handy im Querformat (Joystick, Antippen, grosse Knöpfe)
 - **Versionen:** [CHANGELOG.md](CHANGELOG.md) · **Entscheide,** die der Auftrag offen liess: [DECISIONS.md](DECISIONS.md)
@@ -21,10 +21,11 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit vier Leuten, die lernen, Launen haben und sich spezialisieren, 30 Megaprojekte, Mondbasis, Expeditionen zu neun Zielen im Sonnensystem (Startfenster, Fracht packen, Aussenposten mit dauerhaftem Nutzen), Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 109 Entscheidungskarten (acht davon nur auf See, fünf nur im All) |
-| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 208 Abzeichen, sechs Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 212 Abzeichen, sieben Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Duell | Zeitreise gegeneinander: gegen Kim, Valeria oder Kolb, zu zweit an einer Tastatur oder online mit Code, mit denselben Kunden und Pannen für beide |
 | Fotomodus | Taste K: Ausschnitt, Licht, Filter, Rahmen, Posen und Gruppenfoto mit Team und Katze; Album, Speichern und Teilen |
 | Serverpost | Alle zwei Tage eine Zeitung über das, was im eigenen Rechenzentrum wirklich passiert ist, mit Foto und wählbarer Titelseite |
+| Firewall-Dienst | Schnelle Runde: Datenpakete nach echten Firewall-Regeln hereinlassen oder sperren, fünf Schichten und ein Dauerdienst mit Bestenliste |
 | Auktion | Alle paar Tage fünf Lose in Echtzeit ersteigern, gegen Kolb und andere mit geheimen Grenzen, mit Bluff und Ninas Menschenkenntnis |
 | Fundstücke | 24 Dinge aus der Computergeschichte tauchen in den Räumen auf, mit wahrer Geschichte und Ruths Erinnerungen, zum Ausstellen in der Vitrine |
 | Einrichten | 39 Möbel, Pflanzen, Lampen, Poster und Spielsachen, frei aufzustellen und zum Teil zu benutzen; gemütliche Räume heben die Laune im Büro; im Spielautomaten stecken drei kleine Spiele mit Rekordliste |
@@ -235,6 +236,8 @@ Das Spiel meldet Punkte über `window.toki.score` an Toki (`client/src/scores.ts
 | Schnellste Karriere | Spieltage bis alle 16 Stufen geschafft sind, weniger ist besser | beim Abschluss der letzten Stufe |
 | Tages-Challenge (mit «Heute») | Einnahmen minus Vertragsstrafen in einem Spieltag, alle mit derselben Aufgabe | am Ende der Challenge, nur am selben UTC-Tag und nur solo |
 | Sturmwache | Punkte einer Runde: jeder Kunde, der im Sturm online bleibt | am Ende der Runde, nur solo |
+| Tages-Rätsel (mit «Heute») | ausgegebene CHF für das Bau-Rätsel des Tages, weniger ist besser | beim Lösen, nur am selben UTC-Tag |
+| Firewall-Dienst | Punkte eines Dauerdiensts: jede richtige Entscheidung, mehr in einer Serie | am Ende des Diensts |
 
 Toki behält je Person das beste Ergebnis. Der Finanz-Tab im Tablet zeigt den Betriebsgewinn und die eigenen
 Rekorde. Im Tutorial und ausserhalb von Toki wird nichts gemeldet.
