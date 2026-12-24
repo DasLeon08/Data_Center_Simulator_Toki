@@ -32,7 +32,7 @@ import { CAT_COATS, catGift, catName, catNight, feedCat, newCat, petCat } from '
 import { AUCTION_ASKS, AUCTION_GAP, AUCTION_OPEN, JUMP, auctionsOn, bidPrice, newAuctions, ninaHint, openAuction, placeBid, startLot, stepAuction } from './auction';
 import { FIND_REACH, newFinds, stepFinds, takeFind } from './finds';
 import { PAPER_DAYS, PAPER_FX, PAPER_KINDS, PAPER_LEADS, newPaper, paperMark, paperOn, printPaper } from './paper';
-import { ARCADE_CAP, ARCADE_GAMES, ARCADE_LIST, FURN_AGAIN, FURN_BACK, FURN_BY_ID, FURN_SAYS, allHearts, furnBad, furnSpot, roomHearts } from './furn';
+import { CUPS, ARCADE_CAP, ARCADE_GAMES, ARCADE_LIST, FURN_AGAIN, FURN_BACK, FURN_BY_ID, FURN_SAYS, allHearts, furnBad, furnSpot, roomHearts } from './furn';
 import { TALE_BY_ID, newTale, stageScene, taleMoney } from './tale';
 import { DUO_BY_ID, DUO_FIRST, DUO_GAP, duoNext, CHAT_MOOD, CREW_BY_ID, EXPRESS_MOOD, FIRE_MOOD, GIFT_MOOD, MOOD_START, PERK, PERK_CHANGE, PERK_LEVEL, TEACH, TREATS, TREAT_MOOD, crewDue, crewLevel, crewWage, crewWages, crewWho, crewWish, expressFree, hasPerk, newCrew, resFast, techFast } from './crew';
 import { NEPTUNE_WARN, PLANET, PLUTO_REP, URANUS_SAVE, VENUS_COOL, outpost } from './planets';
@@ -805,6 +805,10 @@ export class Sim {
         if (cmd.port === sh.port) return 'bad_choice';
         this.setSail(cmd.port);
         return;
+      }
+      case 'cup': {
+        const id = str(cmd.id) && Object.hasOwn(CUPS, cmd.id) ? cmd.id : ''; if (!id || !paperOn(s) || s.cups?.includes(id)) return 'gone';
+        (s.cups ??= []).push(id); s.auction.free[id] = (s.auction.free[id] ?? 0) + 1; this.emit({ e: 'save' }); return;
       }
       case 'city': {
         const st = s.city, c = st?.who && st.who === cmd.id ? s.contracts[st.who] : null; if (!st || !c || !paperOn(s)) return 'gone';

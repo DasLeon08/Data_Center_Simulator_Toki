@@ -13,7 +13,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen · Die Stadt
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
 9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit · Chronik
-10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze · Feste an echten Feiertagen
+10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze · Feste an echten Feiertagen · Pokale aus den schnellen Runden
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr · Feierabend
 13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht · Ruhe-Runde
@@ -1379,6 +1379,16 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Fürs Auge:** Das Team trägt passende Mützen, in den Fenstern sieht man Feuerwerk, Fledermäuse, Sterne oder Ostereier. Das hängt am
   Schalter für das Leben im Rechenzentrum.
 - **Das Datum entscheidet das Gerät, die Regeln der Server:** Er nimmt jedes Fest pro Jahr nur einmal an.
+
+### Pokale aus den schnellen Runden (13.34)
+
+- **Eine Brücke zwischen den schnellen Runden und dem eigenen Rechenzentrum:** Bisher blieb von einer gewonnenen Runde nur ein Abzeichen.
+  Jetzt gibt es zu zwölf schweren Abzeichen je ein Stück zum Aufstellen, jedes mit eigener Zeichnung, viele bewegen sich.
+- **Einmal gewonnen, überall da:** Das Abzeichen gehört dem Gerät, der Pokal lässt sich in jedes eigene Rechenzentrum einmal holen, auch in
+  Koop-Räume. Kaufen und verkaufen kann man ihn nicht. Verkaufte Pokale kommen zurück in den Katalog.
+- **Was noch fehlt,** steht im Katalog unter «Pokale» als Schatten, mit dem Hinweis, wofür es ihn gibt.
+- **Gemütlichkeit:** drei Punkte pro Pokal, so viel wie ein Sessel. Wer alle hat, bekommt damit ein Büro mit fünf Herzen fast geschenkt, hat
+  dafür aber lange gespielt.
 
 ## 11. Teilen auf Toki
 

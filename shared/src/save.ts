@@ -306,6 +306,7 @@ export function migrate(raw: unknown): SaveGame {
   // A second book that makes no sense begins anew; the rest of the career is not touched.
   if (s.tale?.book !== undefined && !bookValid(s.tale.book)) delete s.tale.book;
   if (s.brand !== undefined && !brandValid(s, s.brand)) delete s.brand;
+  if (s.cups !== undefined && !(Array.isArray(s.cups) && s.cups.length < 50 && s.cups.every((x) => typeof x === 'string'))) delete s.cups;
   if (s.chron !== undefined && !chronValid(s.chron)) delete s.chron;
   if (s.city !== undefined && !cityValid(s.city)) delete s.city;
   if (s.feasts !== undefined && (!s.feasts || typeof s.feasts !== 'object' || Array.isArray(s.feasts) || Object.values(s.feasts).some((y) => !Number.isFinite(y)))) delete s.feasts;

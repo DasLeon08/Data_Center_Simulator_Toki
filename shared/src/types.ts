@@ -783,6 +783,8 @@ export interface SimState {
   paper: import('./paper').PaperState;
   /** Things from the history of computing found in the rooms (see finds.ts). */
   finds: import('./finds').FindState;
+  /** Trophies brought into this data center (see CUPS in furn.ts). */
+  cups?: string[];
   /** The company's history, written down by itself (see chron.ts). */
   chron?: import('./chron').ChronState;
   /** Who waves in the town (see city.ts). */
@@ -933,6 +935,8 @@ export type Cmd =
   /** The second book: open the doors for a day, send somebody to the gym, or come back from there. */
   | { c: 'book'; a: 'doors' | 'send' }
   | { c: 'book'; a: 'gym'; stars: number }
+  /** Brings a trophy won in a quick round into this data center. */
+  | { c: 'cup'; id: string }
   /** To the door of whoever waves in the town. */
   | { c: 'city'; id: string }
   /** The present of a holiday, as the player's calendar says. */

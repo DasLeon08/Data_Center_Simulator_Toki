@@ -4,7 +4,7 @@
 import { DOORS, FIX, HELM, OFFICE, RACK, ROOMS, SITES, roomAt, type Box, type RoomDef } from './world';
 import type { RoomId, SimState } from './types';
 
-export type FurnGroup = 'plant' | 'sit' | 'light' | 'fun' | 'wall' | 'floor' | 'old' | 'cat' | 'feast';
+export type FurnGroup = 'plant' | 'sit' | 'light' | 'fun' | 'wall' | 'floor' | 'old' | 'cat' | 'feast' | 'cup';
 export type FurnUse = 'toggle' | 'score' | 'say' | 'play';
 export interface FurnDef {
   id: string; group: FurnGroup; price: number;
@@ -34,13 +34,18 @@ export const FURN: FurnDef[] = [
   F('bookshelf', 'old', 350, 3, 0.5, 0.18, { use: 'say' }), F('fridge', 'old', 560, 3, 0.28, 0.24, { use: 'say' }), F('watercooler', 'old', 240, 2, 0.18, 0.16, { use: 'say' }), F('tapedrive', 'old', 3000, 5, 0.34, 0.24, { use: 'toggle' }), F('homecomputer', 'old', 700, 3, 0.36, 0.24, { use: 'say' }), F('globe', 'old', 320, 2, 0.2, 0.17, { use: 'say' }), F('vitrine', 'old', 1800, 3, 0.62, 0.24, { cols: 4 }),
   F('cattree', 'cat', 220, 3, 0.32, 0.26), F('catbed', 'cat', 90, 2, 0.34, 0.24, { cols: 6 }), F('catbox', 'cat', 10, 1, 0.3, 0.22), F('bowl', 'cat', 45, 1, 0.17, 0.13, { use: 'say' }), F('yarn', 'cat', 25, 1, 0.14, 0.12),
   F('xmastree', 'feast', 480, 4, 0.45, 0.26, { use: 'toggle' }), F('rocket', 'feast', 260, 2, 0.26, 0.18, { use: 'toggle' }), F('pie', 'feast', 314, 2, 0.24, 0.18), F('duck', 'feast', 404, 3, 0.36, 0.26, { use: 'say' }), F('eggnest', 'feast', 70, 1, 0.3, 0.2), F('cake', 'feast', 120, 2, 0.3, 0.2), F('lampion', 'feast', 160, 2, 0.24, 0.16, { use: 'toggle' }), F('pumpkin', 'feast', 95, 2, 0.28, 0.2, { use: 'toggle' }), F('nutsack', 'feast', 80, 1, 0.25, 0.18),
+  // Trophies: won in the quick rounds, for any data center of whoever won them (see CUPS).
+  F('cupgate', 'cup', 0, 3, 0.3, 0.18, { gift: true }), F('cupgrid', 'cup', 0, 3, 0.28, 0.18, { gift: true, use: 'toggle' }), F('cuphot', 'cup', 0, 3, 0.28, 0.18, { gift: true, use: 'say' }), F('cupquiz', 'cup', 0, 3, 0.26, 0.18, { gift: true, use: 'say' }), F('cupknot', 'cup', 0, 3, 0.3, 0.2, { gift: true }), F('cupremote', 'cup', 0, 3, 0.35, 0.2, { gift: true, use: 'toggle' }),
+  F('cuptime', 'cup', 0, 3, 0.24, 0.16, { gift: true }), F('cuptrio', 'cup', 0, 3, 0.42, 0, { gift: true, wall: true }), F('cupcall', 'cup', 0, 3, 0.35, 0.2, { gift: true }), F('cuparcade', 'cup', 0, 3, 0.26, 0.18, { gift: true }), F('cupduel', 'cup', 0, 3, 0.25, 0, { gift: true, wall: true }), F('cupstorm', 'cup', 0, 3, 0.28, 0.18, { gift: true }),
 ];
 export const FURN_BY_ID: Record<string, FurnDef> = Object.fromEntries(FURN.map((f) => [f.id, f]));
-export const FURN_GROUPS: FurnGroup[] = ['plant', 'sit', 'light', 'fun', 'wall', 'floor', 'old', 'cat', 'feast'];
+export const FURN_GROUPS: FurnGroup[] = ['plant', 'sit', 'light', 'fun', 'wall', 'floor', 'old', 'cat', 'feast', 'cup'];
 /** At most this many in one room and in the whole company; what comes back when something is sold; game minutes between two uses. */
 export const FURN_ROOM = 18, FURN_MAX = 160, FURN_BACK = 0.7, FURN_AGAIN = 2;
 /** How many different things something can say when it is used. */
-export const FURN_SAYS: Record<string, number> = { aquarium: 3, gong: 2, telescope: 6, tinrobot: 4, bookshelf: 8, fridge: 4, watercooler: 3, homecomputer: 4, globe: 5, bowl: 3, duck: 6 };
+export const FURN_SAYS: Record<string, number> = { aquarium: 3, gong: 2, telescope: 6, tinrobot: 4, bookshelf: 8, fridge: 4, watercooler: 3, homecomputer: 4, globe: 5, bowl: 3, duck: 6, cuphot: 3, cupquiz: 3 };
+/** Which badge on the player's device stands behind each trophy. */
+export const CUPS: Record<string, string> = { cupgate: 'gate-all', cupgrid: 'grid-all', cuphot: 'hot-all', cupquiz: 'quiz1', cupknot: 'knot-all', cupremote: 'remote-all', cuptime: 'era-all', cuptrio: 'trio-gold', cupcall: 'calls-all', cuparcade: 'arcade3', cupduel: 'duel-kolb', cupstorm: 'watch6' };
 /** Points a room needs for one to five hearts, and what every heart of the office does for the team's mood. */
 export const COSY_HEARTS = [3, 9, 17, 27, 40], COSY_MOOD = 2;
 

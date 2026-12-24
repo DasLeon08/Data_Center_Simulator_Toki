@@ -44,7 +44,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 33. **Briefkasten:** Post von Leuten aus der Geschichte und aus der Stadt, die auf das reagiert, was man getan hat. (Zurückgestellt:
     Szenen, Zeitung, Stadt und Chronik erzählen schon genug, noch mehr Post wäre eher zu viel.)
 34. **Trainingsraum:** Jede schnelle Runde einmal in Zeitlupe mit Erklärungen, für alle, die noch nie eine gespielt haben.
-35. **Pokale im Büro:** Medaillen aus Dreikampf, Zeitreise und schnellen Runden als Stücke, die man aufstellen kann.
+35. ~~Pokale im Büro~~ (erledigt)
+36. **Leitstand-Wand:** Ein Bildschirm fürs Büro, der live zeigt, was gerade läuft (Stadt, Strom, Aufträge), zum Umschalten.
+37. **Probezeit:** Praktikantinnen und Praktikanten mit eigenen Fragen, denen man im Vorbeigehen etwas beibringt.
 
 ## Erledigt
 
@@ -152,6 +154,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 29. **Dreikampf des Tages (13.33):** Unter «Schnelle Runden → Heute». Jeden Tag drei Runden, für alle gleich: eine für den Kopf
     (Quiz, Hotline oder Kabelsalat), eine Schicht (Firewall oder Stromnetz) und ein Automatenspiel. 300 Punkte, Medaillen,
     Tage in Folge, und das Ergebnis lässt sich als Text mit bunten Kästchen verschicken.
+30. **Pokale (13.34):** Zwölf Stücke, die man in den schnellen Runden gewinnt und in jedem eigenen Rechenzentrum aufstellen kann:
+    ein goldenes Telefon für die Hotline, eine Sanduhr für die Zeitreise, Kolbs Krawatte für den Sieg im Duell. Im Katalog
+    unter «Pokale», was noch fehlt, steht dort als Schatten mit Hinweis.
 
 ## Fragen an Leon
 

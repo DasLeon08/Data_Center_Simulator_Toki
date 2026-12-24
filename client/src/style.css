@@ -1041,3 +1041,5 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .tr-n { font-size: 1.5em; min-width: 3.4rem; text-align: right; color: #fff; }
 .tr-sum { margin: 0.6rem 0 0.3rem; min-height: 2.4rem; } .tr-total { font-size: 1.35em; color: #fff; }
 .tr-medal { font-size: 1.6em; color: #4b5563; } .tr-medal.m1 { color: #d08a4e; } .tr-medal.m2 { color: #cbd5e1; } .tr-medal.m3 { color: #facc15; }
+/* Trophies one has not won yet are only a shadow. */
+.fu-pic img.shadow { filter: brightness(0) invert(0.42); }

@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.33",
-  "update_title": "Dreikampf des Tages, Schnellsuche und die Chronik deiner Firma",
+  "version": "13.34",
+  "update_title": "Pokale fürs Büro, Dreikampf des Tages und Schnellsuche",
   "notes": [
+    "Pokale: Zwölf Trophäen aus den schnellen Runden für dein Büro",
     "Dreikampf des Tages: Drei schnelle Runden, für alle gleich, mit Medaillen",
-    "Schnellsuche: Mit L oder der Lupe alles finden und gleich dorthin springen",
-    "Chronik deiner Firma, Hotline, Fünfzig Hertz und die Stadt deiner Kunden"
+    "Schnellsuche, Chronik deiner Firma, Hotline, Fünfzig Hertz und die Stadt deiner Kunden"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [
