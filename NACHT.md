@@ -18,7 +18,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 8. ~~Zeitreise 1986~~ (erledigt)
 9. ~~Musik für die Zeitreise~~ (erledigt, dazu Firewall, Auktion und Spielautomat)
 10. ~~Einsatz des Tages~~ (erledigt)
-11. **Gerät 0:** Die Katze lässt sich streicheln und bekommt Lieblingsplätze, Spielzeug und eigene Ideen.
+11. ~~Gerät 0~~ (erledigt)
 12. **Nach dem Abspann:** Die Geschichte geht nach der Karriere weiter (Kolbs Rückkehr, Mond, Mars).
 13. **Zeitreise 2040:** Man dirigiert nur noch Roboter.
 14. **Werkstatt für Kundeneinsätze:** Eigene Pannen bauen und als Code verschicken.
@@ -65,6 +65,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     waren es 38.
 11. **Einsatz des Tages (13.15):** Jeden Tag derselbe Kundeneinsatz für alle, ganz oben bei den Kundeneinsätzen. Tagesliste auf
     Toki nach Zeit, dazu eine Serie für Tage in Folge.
+12. **Die Katze (13.16):** Streicheln, Name und Fell wählen, Vertrauen in fünf Stufen. Sie schläft in Korb, Karton und auf
+    warmen Racks, bringt Geschenke, läuft einem nach und setzt sich vor Racks mit einem Defekt.
 
 ## Fragen an Leon
 

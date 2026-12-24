@@ -108,6 +108,8 @@ class AudioSys {
       case 'horn': this.tone(98, 1.1, 'sawtooth', v(0.12)); this.tone(147, 1.1, 'triangle', v(0.12)); this.tone(98, 1.4, 'sawtooth', v(0.1), 92, 1.3); break;
       case 'thunder': this.rumble(0.5, 1800, v(0.5)); this.rumble(2.6, 320, v(0.9), 0.12); break;
       case 'launch': this.rumble(2.2, 700, v(0.5)); this.tone(70, 1.4, 'sawtooth', v(0.16), 160); this.tone(110, 1.6, 'triangle', v(0.14), 420, 0.1); break;
+      case 'purr': for (let i = 0; i < 26; i++) this.tone(i % 13 < 7 ? 62 : 54, 0.05, 'triangle', v(0.16 * Math.sin(((i % 13) + 1) / 14 * Math.PI)), 48, i * 0.055); break;
+      case 'meow': this.tone(520, 0.16, 'sawtooth', v(0.05), 880); this.tone(870, 0.34, 'sawtooth', v(0.05), 430, 0.15); break;
       case 'gong': this.tone(110, 2.4, 'sine', v(0.3), 104); this.tone(221, 1.8, 'sine', v(0.16), 215); this.tone(347, 1.1, 'triangle', v(0.07), 338); this.tone(590, 0.5, 'sine', v(0.05)); break;
       case 'offer': this.tone(990, 0.08, 'sine', v(0.1)); break;
       case 'ping': this.tone(1500, 0.12, 'sine', v(0.16), 1900); break;

@@ -1,5 +1,5 @@
 // Turns "what am I looking at" and "what am I carrying" into the context actions on E, F, Q and R.
-import { FURN_BACK, FURN_BY_ID, atSea, swapFor, MOON, REACTOR_LEVELS, sitePrice, C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, SITE_IDS, STAFF, fiberDev, siteOwned, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
+import { catHearts, FURN_BACK, FURN_BY_ID, atSea, swapFor, MOON, REACTOR_LEVELS, sitePrice, C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, SITE_IDS, STAFF, fiberDev, siteOwned, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
 import { fmtGameDur, fmtMoney, fmtNum } from './dom';
 import type { Game } from './game';
 import { t } from './i18n';
@@ -296,6 +296,7 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       if (hold) dropAction();
       break;
     }
+    case 'cat': return { title: (s.cat.name || t('cat.name')) + ' ' + '♥'.repeat(catHearts(s.cat.love)), actions: [{ slot: 'E', label: t('cat.pet'), run: () => send({ c: 'cat', a: 'pet' }) }, { slot: 'F', label: t('cat.look'), run: () => game.ui.openCat() }] };
     case 'find': return { title: t('fi.something'), actions: [{ slot: 'E', label: t('fi.take'), run: () => send({ c: 'find' }) }] };
     case 'furn': {
       const f = s.furn[tg.id], d = f && FURN_BY_ID[f.k];

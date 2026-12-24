@@ -783,6 +783,8 @@ export interface SimState {
   paper: import('./paper').PaperState;
   /** Things from the history of computing found in the rooms (see finds.ts). */
   finds: import('./finds').FindState;
+  /** The cat (see cat.ts). */
+  cat: import('./cat').CatState;
   /** The auction that is open or running, and when the next one comes (see auction.ts). */
   auction: import('./auction').AuctionState;
   /** Contracts without a server get one automatically, when a fitting one is free. */
@@ -920,6 +922,9 @@ export type Cmd =
   /** The newspaper: a story for the front page (`i`), or it has been read. */
   | { c: 'paper'; a: 'lead'; i: number }
   | { c: 'paper'; a: 'read' }
+  /** The cat: stroke it, or give it a name and a coat. */
+  | { c: 'cat'; a: 'pet' }
+  | { c: 'cat'; a: 'look'; name?: string; coat?: number }
   /** The auction: go in, bid (`steps` 1, or a leap), ask Nina, leave. */
   | { c: 'auction'; a: 'join' | 'leave' | 'ask' }
   | { c: 'auction'; a: 'bid'; jump?: boolean; /** The price one saw: a bid never costs more than that. */ at: number }
@@ -1008,6 +1013,9 @@ export type SimEvent =
   | { e: 'storm'; stars: number; share: number; reward: number; waves: (number | null)[]; prep: number; lvl: number }
   /** A new issue of the newspaper. */
   | { e: 'paper'; no: number }
+  /** The cat: petted by somebody, or it has brought something. */
+  | { e: 'cat'; k: 'pet'; pid: string; n: number }
+  | { e: 'cat'; k: 'gift'; id: import('./cat').CatGift; part?: string }
   /** What happens in the auction room. */
   | { e: 'auction'; ev: import('./auction').AuctionNews }
   /** Somebody has picked up a find; `row`: it completes a row. */

@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.16:** Die Katze: Streichle Gerät 0, gib ihr einen Namen und ein Fell und gewinne ihr Vertrauen. Sie
+  schläft in Kartons und auf warmen Racks, bringt Geschenke und zeigt dir, wo etwas defekt ist.
 - **13.15:** Einsatz des Tages: Jeden Tag haben alle denselben Kunden mit denselben Pannen. Die schnellste
   Zeit zählt für die Tagesliste auf Toki, und Tage in Folge ergeben eine Serie.
 - **13.14:** Musik mit eigenem Stil: Jedes Kapitel der Zeitreise klingt nach seiner Zeit, von der Orgel-Bossa

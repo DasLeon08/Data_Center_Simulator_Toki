@@ -4,7 +4,7 @@
 import { DOORS, FIX, HELM, OFFICE, RACK, ROOMS, SITES, roomAt, type Box, type RoomDef } from './world';
 import type { RoomId, SimState } from './types';
 
-export type FurnGroup = 'plant' | 'sit' | 'light' | 'fun' | 'wall' | 'floor' | 'old';
+export type FurnGroup = 'plant' | 'sit' | 'light' | 'fun' | 'wall' | 'floor' | 'old' | 'cat';
 export type FurnUse = 'toggle' | 'score' | 'say' | 'play';
 export interface FurnDef {
   id: string; group: FurnGroup; price: number;
@@ -26,17 +26,18 @@ export const FURN: FurnDef[] = [
   F('sofa', 'sit', 900, 4, 0.9, 0.32, { cols: 6 }), F('armchair', 'sit', 420, 3, 0.42, 0.32, { cols: 6 }), F('beanbag', 'sit', 160, 2, 0.36, 0.28, { cols: 6 }), F('table', 'sit', 240, 2, 0.42, 0.3), F('hammock', 'sit', 520, 3, 0.95, 0.24, { cols: 6 }),
   F('floorlamp', 'light', 180, 2, 0.2, 0.16, { use: 'toggle' }), F('lavalamp', 'light', 130, 2, 0.16, 0.14, { cols: 6, use: 'toggle' }), F('fireplace', 'light', 1400, 5, 0.55, 0.2, { use: 'toggle' }), F('garland', 'light', 110, 2, 0.8, 0, { wall: true, use: 'toggle' }),
   F('arcade', 'fun', 2200, 5, 0.3, 0.28, { use: 'play' }), F('football', 'fun', 1800, 5, 0.65, 0.36, { use: 'score' }), F('aquarium', 'fun', 1600, 5, 0.6, 0.22, { use: 'say' }), F('record', 'fun', 650, 3, 0.4, 0.22, { use: 'toggle' }),
-  F('train', 'fun', 950, 4, 0.8, 0.45, { use: 'toggle' }), F('gong', 'fun', 480, 2, 0.4, 0.14, { use: 'say' }), F('telescope', 'fun', 1300, 3, 0.26, 0.22, { use: 'say' }), F('cattree', 'fun', 220, 3, 0.32, 0.26), F('tinrobot', 'fun', 1100, 3, 0.24, 0.18, { use: 'say' }),
+  F('train', 'fun', 950, 4, 0.8, 0.45, { use: 'toggle' }), F('gong', 'fun', 480, 2, 0.4, 0.14, { use: 'say' }), F('telescope', 'fun', 1300, 3, 0.26, 0.22, { use: 'say' }), F('tinrobot', 'fun', 1100, 3, 0.24, 0.18, { use: 'say' }),
   F('poster', 'wall', 80, 1, 0.26, 0, { wall: true, cols: 8 }), F('clock', 'wall', 150, 1, 0.36, 0, { wall: true }), F('board', 'wall', 1200, 3, 0.62, 0, { wall: true }), F('trophies', 'wall', 400, 2, 0.45, 0, { wall: true }), F('dart', 'wall', 140, 2, 0.24, 0, { wall: true, use: 'score' }), F('hangplant', 'wall', 120, 2, 0.3, 0, { wall: true }),
   F('rug', 'floor', 320, 3, 0.85, 0.55, { flat: true, cols: 6 }), F('roundrug', 'floor', 260, 2, 0.55, 0.5, { flat: true, cols: 6 }), F('mat', 'floor', 60, 1, 0.525, 0.24, { flat: true }),
   F('bookshelf', 'old', 350, 3, 0.5, 0.18, { use: 'say' }), F('fridge', 'old', 560, 3, 0.28, 0.24, { use: 'say' }), F('watercooler', 'old', 240, 2, 0.18, 0.16, { use: 'say' }), F('tapedrive', 'old', 3000, 5, 0.34, 0.24, { use: 'toggle' }), F('homecomputer', 'old', 700, 3, 0.36, 0.24, { use: 'say' }), F('globe', 'old', 320, 2, 0.2, 0.17, { use: 'say' }), F('vitrine', 'old', 1800, 3, 0.62, 0.24, { cols: 4 }),
+  F('cattree', 'cat', 220, 3, 0.32, 0.26), F('catbed', 'cat', 90, 2, 0.34, 0.24, { cols: 6 }), F('catbox', 'cat', 10, 1, 0.3, 0.22), F('bowl', 'cat', 45, 1, 0.17, 0.13, { use: 'say' }), F('yarn', 'cat', 25, 1, 0.14, 0.12),
 ];
 export const FURN_BY_ID: Record<string, FurnDef> = Object.fromEntries(FURN.map((f) => [f.id, f]));
-export const FURN_GROUPS: FurnGroup[] = ['plant', 'sit', 'light', 'fun', 'wall', 'floor', 'old'];
+export const FURN_GROUPS: FurnGroup[] = ['plant', 'sit', 'light', 'fun', 'wall', 'floor', 'old', 'cat'];
 /** At most this many in one room and in the whole company; what comes back when something is sold; game minutes between two uses. */
 export const FURN_ROOM = 18, FURN_MAX = 160, FURN_BACK = 0.7, FURN_AGAIN = 2;
 /** How many different things something can say when it is used. */
-export const FURN_SAYS: Record<string, number> = { aquarium: 3, gong: 2, telescope: 6, tinrobot: 4, bookshelf: 8, fridge: 4, watercooler: 3, homecomputer: 4, globe: 5 };
+export const FURN_SAYS: Record<string, number> = { aquarium: 3, gong: 2, telescope: 6, tinrobot: 4, bookshelf: 8, fridge: 4, watercooler: 3, homecomputer: 4, globe: 5, bowl: 3 };
 /** Points a room needs for one to five hearts, and what every heart of the office does for the team's mood. */
 export const COSY_HEARTS = [3, 9, 17, 27, 40], COSY_MOOD = 2;
 

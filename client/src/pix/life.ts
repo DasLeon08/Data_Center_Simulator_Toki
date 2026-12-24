@@ -1,16 +1,20 @@
 // Life in the headquarters, without any rules: a cat, a janitor and now and then a group of visitors with a guide.
 // They only exist in this browser (nothing is sent or saved) and walk the robots' paths between the racks.
-import { DOORS, OFFICE, ROOM, ROOMS, SITES, STAFF, findPath, type SimState, type StaffRole } from '@dcs/shared';
+import { CAT_THINGS, catHearts, catPoints, rackDef, DOORS, OFFICE, ROOM, ROOMS, SITES, STAFF, findPath, type SimState, type StaffRole } from '@dcs/shared';
 import { STAFF_COLORS, STAFF_VEST } from './pal';
 import { R, type G } from './draw';
-import { wx, wy } from './geo';
+import { rackRect, wx, wy } from './geo';
 import { TECH_H, technician, type Facing } from './sprites';
 
+/** What the cat has in mind: a place to stand, and the thing (`fx`, `fz`) or rack it is about. */
+interface CatGoal { k: 'point' | 'cattree' | 'catbed' | 'catbox' | 'bowl' | 'yarn' | 'rack' | 'me'; x: number; z: number; fx?: number; fz?: number; id?: string }
 interface Walker { x: number; z: number; path: number[]; wait: number; facing: Facing; phase: number; step: number; speed: number }
-type Mode = 'walk' | 'sit' | 'sleep';
+export type CatMode = 'walk' | 'sit' | 'sleep' | 'play' | 'eat';
+type Mode = CatMode;
 
 const VISITOR_COLS = ['#ef4444', '#22c55e', '#a855f7', '#f97316', '#14b8a6', '#eab308'];
-export const CAT_COLS = [['#e08a3c', '#a85f22'], ['#9ca3af', '#6b7280'], ['#3f3f46', '#18181b']];
+/** The six coats: the fur, its shadow and stripes, and patches of another colour. */
+export const CAT_COLS = [['#e08a3c', '#a85f22', '#f6c48a'], ['#9ca3af', '#6b7280', '#cbd5e1'], ['#3f3f46', '#18181b'], ['#f1f5f9', '#cbd5e1', '#475569'], ['#efe0c4', '#6b4a35', '#6b4a35'], ['#f8f1e4', '#d97706', '#3f3f46']];
 
 let seed = 1;
 const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -63,8 +67,13 @@ function go(s: SimState, w: Walker, to: { x: number; z: number } | null) {
 }
 
 export class Life {
-  /** (`perch`: up on the scratching post.) */
-  private cat: (Walker & { mode: Mode; col: number; perch?: boolean; toPost?: boolean }) | null = null;
+  /** `goal`: where it is heading and what it wants there; `seat`: where it is painted while it is up on something (`cut`:
+   *  how much of it sticks out of a box). */
+  private cat: (Walker & { mode: Mode; goal: CatGoal | null; seat: { x: number; y: number; sort: number; cut?: number } | null }) | null = null;
+  /** Hearts over the cat after it was petted: seconds left. */
+  private hearts = 0;
+  /** Where the player of this screen is: a cat that trusts somebody comes along. */
+  me: { x: number; z: number } | null = null;
   private janitor: (Walker & { mop: boolean }) | null = null;
   private tour: { guide: Walker; crumbs: number[]; cols: string[]; stops: { x: number; z: number }[]; out: boolean } | null = null;
   /** People of the story who work here now. */
@@ -73,14 +82,39 @@ export class Life {
   private staff = new Map<StaffRole, Walker & { back: boolean }>();
   private nextBreak: Record<string, number> = {};
   private nextTour = 240;
-  private cat0 = Math.floor(rand() * CAT_COLS.length);
 
   /** Set while everybody poses for a photo: the cat and the four from the office are painted there, not here. */
   inLine = false; catAway = false;
-  /** The colour of the cat in this game. */
-  get catCol() { return this.cat?.col ?? 0; }
-  /** The scratching post in the headquarters, if there is one. */
-  private post(s: SimState) { return Object.values(s.furn ?? {}).find((f) => f.k === 'cattree' && ROOM[f.room]?.site === 'hq') ?? null; }
+  /** The coat of the cat in this game. */
+  catCol = 0;
+  /** Where the cat is, and what the mouse has to hit. */
+  catAt(): { x: number; z: number; rect: { x: number; y: number; w: number; h: number } } | null {
+    const c = this.cat; if (!c || this.catAway) return null;
+    const x = c.seat?.x ?? wx(c.x) - 5, y = c.seat?.y ?? wy(c.z) - 7; return { x: c.x, z: c.z, rect: { x: x - 1, y: y - 3, w: 13, h: 12 } };
+  }
+  /** Somebody strokes it: it stays, sits down and purrs. */
+  petted() { const c = this.cat; if (!c) return; if (c.mode === 'walk' || c.mode === 'play') { c.mode = 'sit'; c.path = []; c.goal = null; } c.wait = Math.max(c.wait, 5); c.step = 0; this.hearts = 1.6; }
+  /** What the cat would like to do next: point at a rack with a fault, one of its things, a warm rack, its favourite person, or just a walk. */
+  private wish(s: SimState): CatGoal | null {
+    const sick = catPoints(s), at = sick ? rackDef(sick) : null; if (at && ROOM[at.room]?.site === 'hq' && rand() < 0.75) return { k: 'point', x: at.x, z: at.z + (at.dir === 0 ? 1 : -1) * 0.95 };
+    const l: [number, CatGoal | null][] = [[5, null]], n = catHearts(s.cat?.love ?? 0);
+    for (const f of Object.values(s.furn ?? {})) if ((CAT_THINGS as readonly string[]).includes(f.k) && ROOM[f.room]?.site === 'hq') l.push([f.k === 'yarn' || f.k === 'bowl' ? 1.5 : 2.4, { k: f.k as CatGoal['k'], x: f.x, z: f.z + (f.k === 'cattree' ? 0.55 : 0.45), fx: f.x, fz: f.z }]);
+    if (n >= 2) for (const r of Object.values(s.racks)) { const d = rackDef(r.id); if (d && r.load > 150 && ROOM[d.room]?.site === 'hq' && d.dir === 0) { l.push([1.8, { k: 'rack', x: d.x, z: d.z + 0.95, id: r.id }]); break; } }
+    if (n >= 3 && this.me && inOwned(s, this.me.x, this.me.z)) l.push([2.6, { k: 'me', x: this.me.x + (rand() < 0.5 ? -0.6 : 0.6), z: this.me.z + 0.2 }]);
+    let r = rand() * l.reduce((a, x) => a + x[0], 0); for (const [w, g] of l) if ((r -= w) < 0) return g; return null;
+  }
+  /** It has arrived: up, in, or down beside it. */
+  private settle(c: NonNullable<Life['cat']>) {
+    const g = c.goal; c.seat = null; c.step = 0; c.mode = rand() < 0.25 ? 'sleep' : 'sit'; c.wait = 4 + rand() * 8; if (!g) return;
+    const fx = wx(g.fx ?? g.x), fz = wy(g.fz ?? g.z);
+    if (g.k === 'cattree') { c.seat = { x: fx - 9, y: fz - 47, sort: fz + 14 }; c.mode = rand() < 0.6 ? 'sleep' : 'sit'; c.wait = 9 + rand() * 12; }
+    else if (g.k === 'catbed') { c.seat = { x: fx - 5, y: fz - 5, sort: fz + 12 }; c.mode = 'sleep'; c.wait = 14 + rand() * 16; }
+    else if (g.k === 'catbox') { c.seat = { x: fx - 5, y: fz - 9, sort: fz + 12, cut: 7 }; c.mode = 'sit'; c.wait = 10 + rand() * 12; }
+    else if (g.k === 'rack') { const r = rackRect(g.id!); if (r) { c.seat = { x: r.x + 6, y: r.y - 5, sort: r.y + r.h + 1 }; c.mode = 'sleep'; c.wait = 14 + rand() * 14; } }
+    else if (g.k === 'bowl') { c.mode = 'eat'; c.facing = 'right'; c.x = (g.fx ?? c.x) - 0.33; c.z = (g.fz ?? c.z) + 0.05; c.wait = 5 + rand() * 3; }
+    else if (g.k === 'yarn') { c.mode = 'play'; c.x = (g.fx ?? c.x) - 0.25; c.z = (g.fz ?? c.z) + 0.06; c.wait = 6 + rand() * 5; }
+    else { c.mode = 'sit'; if (g.k === 'point') { c.facing = 'up'; c.wait = 8 + rand() * 8; } }
+  }
 
   /** A group of visitors comes now (after a press tour decision, or when the time has come). */
   visit(s: SimState) {
@@ -100,12 +134,13 @@ export class Life {
     if (this.cat && stray(s, this.cat)) this.cat = null;
     if (this.janitor && (rooms < 2 || stray(s, this.janitor))) this.janitor = null;
     if (this.tour && (stray(s, this.tour.guide) || this.tour.stops.some((p) => !inOwned(s, p.x, p.z)))) this.tour = null;
-    if (!this.cat) { const p = spot(s); if (p) this.cat = { ...p, path: [], wait: 2, facing: 'down', phase: 0, step: 0, speed: 0.9, mode: 'sit', col: this.cat0 }; }
+    if (!this.cat) { const p = spot(s); if (p) this.cat = { ...p, path: [], wait: 2, facing: 'down', phase: 0, step: 0, speed: 0.9, mode: 'sit', goal: null, seat: null }; }
+    this.catCol = s.cat?.coat ?? 0; this.hearts = Math.max(0, this.hearts - dt);
     const c = this.cat;
     if (c) {
-      if (c.wait > 0) c.wait -= dt;
-      else if (c.path.length >= 2) { c.mode = 'walk'; if (walk(c, dt)) { const post = c.toPost ? this.post(s) : null, r = post ? 0 : rand(); c.perch = !!post; if (post) { c.x = post.x; c.z = post.z; } c.mode = r < 0.25 ? 'sleep' : 'sit'; c.wait = c.mode === 'sleep' ? 15 + rand() * 20 : 3 + rand() * 7; c.step = 0; } }
-      else { const p = this.post(s); c.perch = false; c.toPost = !!p && rand() < 0.3; go(s, c, p && c.toPost ? { x: p.x, z: p.z + 0.55 } : spot(s)); }
+      if (c.wait > 0) { c.wait -= dt; c.phase += dt; }
+      else if (c.path.length >= 2) { c.mode = 'walk'; c.speed = c.goal?.k === 'me' ? 1.3 : 0.9; if (walk(c, dt)) this.settle(c); }
+      else { c.seat = null; c.goal = this.wish(s); go(s, c, c.goal ?? spot(s)); if (c.path.length < 2) { c.goal = null; c.wait = 1; } }
     }
     // A janitor once the company has grown beyond the first room.
     if (rooms >= 2 && !this.janitor) { const p = spot(s); if (p) this.janitor = { ...p, path: [], wait: 1, facing: 'down', phase: 0, step: 0, speed: 1.0, mop: false }; }
@@ -173,9 +208,14 @@ export class Life {
     const out: [number, () => void][] = [];
     const c = this.catAway ? null : this.cat;
     if (c) {
-      // On the post it lies on the upper board.
-      const x = wx(c.x) - (c.perch ? 9 : 5), y = wy(c.z) - (c.perch ? 47 : 7);
-      out.push([y + (c.perch ? 61 : 7), () => cat(g, x, y, c.facing, c.step, c.mode, CAT_COLS[c.col])]);
+      const at = c.seat, x = at?.x ?? wx(c.x) - 5, y = at?.y ?? wy(c.z) - 7, hop = c.mode === 'play' ? Math.round(Math.abs(Math.sin(c.phase * 5)) * 2) : 0;
+      out.push([at?.sort ?? y + 7, () => {
+        // In a box only the upper half is to be seen.
+        if (at?.cut) { g.save(); g.beginPath(); g.rect(x - 3, y - 6, 18, at.cut + 6); g.clip(); }
+        cat(g, x, y - hop, c.facing, c.mode === 'walk' ? c.step : c.mode === 'play' ? 1 + (Math.floor(c.phase * 6) % 2) : 0, c.mode, CAT_COLS[this.catCol] ?? CAT_COLS[0], c.phase, !at);
+        if (at?.cut) g.restore();
+        if (this.hearts > 0) for (let i = 0; i < 3; i++) { const k = 1.6 - this.hearts - i * 0.22; if (k < 0 || k > 1.1) continue; const hx = x + 1 + i * 4, hy = Math.round(y - 6 - k * 12); g.globalAlpha = Math.min(1, 2.2 - k * 2); R(g, '#f43f5e', hx, hy, 1, 2); R(g, '#f43f5e', hx + 2, hy, 1, 2); R(g, '#f43f5e', hx + 1, hy + 1, 1, 2); g.globalAlpha = 1; }
+      }]);
     }
     const j = this.janitor;
     if (j) {
@@ -211,22 +251,24 @@ export class Life {
   }
 }
 
-/** A cat seen from above at an angle: walking, sitting or curled up asleep. */
-export function cat(g: G, x: number, y: number, f: Facing, step: number, mode: Mode, [c, d]: string[]) {
-  R(g, 'rgba(0,0,0,0.25)', x + 1, y + 6, 9, 2);
+/** A cat seen from above at an angle: walking, sitting, curled up asleep, at its bowl or after a ball of yarn. */
+export function cat(g: G, x: number, y: number, f: Facing, step: number, mode: Mode, [c, d, e]: string[], t = 0, shadow = true) {
+  if (shadow) R(g, 'rgba(0,0,0,0.25)', x + 1, y + 6, 9, 2);
   if (mode === 'sleep') {
-    R(g, c, x + 1, y + 2, 8, 4); R(g, d, x + 2, y + 3, 6, 1); R(g, c, x + 7, y + 1, 3, 3); R(g, d, x + 1, y + 5, 7, 1);
+    // Breathing: the back rises by a pixel.
+    const b = Math.sin(t * 2) > 0.3 ? 1 : 0; R(g, c, x + 1, y + 2 - b, 8, 4 + b); R(g, d, x + 2, y + 3 - b, 6, 1); if (e) R(g, e, x + 3, y + 4 - b, 3, 1); R(g, c, x + 7, y + 1, 3, 3); R(g, d, x + 7, y, 1, 1); R(g, d, x + 9, y, 1, 1); R(g, d, x + 1, y + 5, 7, 1);
     return;
   }
   const left = f === 'left';
   if (mode === 'sit') {
-    R(g, c, x + 3, y + 1, 4, 6); R(g, c, x + 3, y - 1, 4, 3); R(g, d, x + 3, y - 2, 1, 1); R(g, d, x + 6, y - 2, 1, 1);
-    R(g, '#111827', x + 4, y, 1, 1); R(g, '#111827', x + 6, y, 1, 1); R(g, d, left ? x + 7 : x + 1, y + 5, 2, 1);
+    const tail = Math.sin(t * 1.7) > 0 ? 0 : 1; R(g, c, x + 3, y + 1, 4, 6); R(g, c, x + 3, y - 1, 4, 3); R(g, d, x + 3, y - 2, 1, 1); R(g, d, x + 6, y - 2, 1, 1); if (e) { R(g, e, x + 4, y + 3, 2, 3); }
+    if (f !== 'up') { R(g, e === d ? '#38bdf8' : '#111827', x + 4, y, 1, 1); R(g, e === d ? '#38bdf8' : '#111827', x + 6, y, 1, 1); } else { R(g, d, x + 4, y + 2, 2, 1); R(g, d, x + 4, y + 4, 2, 1); }
+    R(g, d, left ? x + 7 : x + 1, y + 5 - tail, 2, 1);
     return;
   }
-  // Walking: body, head in front, tail behind, legs that alternate.
-  const hx = left ? x : x + 7, tx = left ? x + 9 : x;
-  R(g, c, x + 2, y + 2, 7, 3); R(g, c, hx, y + 1, 3, 3); R(g, d, hx, y, 1, 1); R(g, d, hx + 2, y, 1, 1);
+  // Walking: body, head in front, tail behind, legs that alternate. At the bowl the head goes down.
+  const hx = left ? x : x + 7, tx = left ? x + 9 : x, low = mode === 'eat' ? 2 + (Math.sin(t * 9) > 0 ? 1 : 0) : 0;
+  R(g, c, x + 2, y + 2, 7, 3); if (e) R(g, e, x + 4, y + 3, 3, 1); R(g, c, hx, y + 1 + low, 3, 3); R(g, d, hx, y + low, 1, 1); R(g, d, hx + 2, y + low, 1, 1);
   R(g, d, tx, y + 1, 1, 2); R(g, d, x + 2, y + 2, 7, 1);
   const a = step === 1 ? 0 : 1;
   R(g, d, x + 2 + a, y + 5, 1, 1); R(g, d, x + 7 - a, y + 5, 1, 1);

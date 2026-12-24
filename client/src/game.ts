@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { dayCall, todayKey, FINDS, FIND_SETS, findsOf, COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
+import { catHearts, catsOn, dayCall, todayKey, FINDS, FIND_SETS, findsOf, COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
 import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
@@ -140,7 +140,7 @@ export class Game {
     this.stop();
     this.session = session;
     this.pace.reset(); this.shownProfit = 0;
-    this.stopPlacing(); this.gfx.view.furnUsed.clear();
+    this.stopPlacing(); this.gfx.view.furnUsed.clear(); this.catHeart = this.session?.state.cat ? catHearts(this.session.state.cat.love) : -1;
     this.lastRev = -1;
     this.sentPos = '';
     this.snap = true;
@@ -448,12 +448,14 @@ export class Game {
     const p = this.player, [fx, fz] = p.dir;
     if (this.ui.blocking) this.hit = null;
     else if (this.rack) this.hit = { t: cursorTarget(ses.state, this.rack), rect: rackRect(this.rack.id) ?? { x: 0, y: 0, w: 0, h: 0 }, dist: 0 };
-    else this.hit = this.interact.pick(p.x, p.z, fx, fz, this.aim(), this.walls);
+    else this.hit = this.interact.pick(p.x, p.z, fx, fz, this.aim(), this.walls, settings.life && !ses.state.call && catsOn(ses.state) && siteAt(p.x, p.z) === 'hq' ? this.gfx.view.life.catAt() : null);
     this.prompt = this.ui.blocking ? null : buildPrompt(this, this.hit);
     this.gfx.view.highlight = this.hit && !this.rack && this.prompt?.title ? this.hit.rect : null;
     this.ui.hud.setPrompt(this.prompt, !!this.rack);
   }
 
+  /** The cat's hearts as last seen, to tell when there is one more. */
+  private catHeart = -1;
   /** Furniture being set up: what, in which colour, and which piece when an old one is moved. */
   placing: { k: string; c: number; id?: string } | null = null;
   private spot: { sig: string; bad: string | null; x: number; z: number } = { sig: '', bad: null, x: 0, z: 0 };
@@ -575,6 +577,12 @@ export class Game {
         break;
       }
       case 'stage': this.ui.toast('⬆ ' + t('hud.stageUp', { n: Math.min(ev.n, 16), name: t('stage.' + Math.min(ev.n, 17)) }), 'good', true, 'stage'); break;
+      case 'cat': {
+        const st = ses.state, name = st.cat.name || t('cat.name'), here = siteAt(this.player.x, this.player.z) === 'hq';
+        if (ev.k === 'pet') { this.gfx.view.life.petted(); if (here) audio.play('purr', 0.8); if (ev.pid === ses.me) { earn(this.ui, 'cat1', st); const n = catHearts(st.cat.love); if (n > this.catHeart && this.catHeart >= 0) this.ui.toast(t('cat.heart.' + n, { n: name }), 'good', true, 'cat'); this.catHeart = n; if (n >= 5) earn(this.ui, 'cat5', st); } }
+        else { if (here) audio.play('meow', 0.5); this.ui.toast(t('cat.gift.' + ev.id, { n: name, p: ev.part ? partName(ev.part) : '' }), 'good', true, 'cat'); if (st.cat.gifts >= 10) earn(this.ui, 'cat-gifts', st); }
+        break;
+      }
       case 'auction': auctionNews(this.ui, ev.ev); break;
       case 'find': {
         const st = this.session?.state, mine = ev.pid === ses.me;
@@ -764,6 +772,7 @@ export class Game {
       }
       this.promptTimer -= dt;
       if (this.promptTimer <= 0) { this.promptTimer = 0.08; this.refreshPrompt(); }
+      this.gfx.view.life.me = { x: this.player.x, z: this.player.z };
       this.gfx.view.frame(s, ses.me, dt);
       this.gfx.setMood(s.power[siteAt(this.player.x, this.player.z)].grid || stormGen(s) ? 1 : 0, dt);
       // Thunder after every lightning of a disaster night.

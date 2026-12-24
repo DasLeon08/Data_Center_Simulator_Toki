@@ -1,9 +1,10 @@
 // The furniture catalogue in the tablet: pictures by group, a colour to choose, what it costs and how cosy it makes a
 // room; and how cosy the rooms are already.
-import { COSY_HEARTS, FURN, FURN_GROUPS, ROOMS, cosyHearts, cosyPoints, type FurnGroup, type SimState } from '@dcs/shared';
+import { catHearts, COSY_HEARTS, FURN, FURN_GROUPS, ROOMS, cosyHearts, cosyPoints, type FurnGroup, type SimState } from '@dcs/shared';
 import { btn, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
 import { FABRIC, furnThumb } from '../pix/furn';
+import { catPic } from './cat';
 import type { UI } from './ui';
 
 let group: FurnGroup | 'all' = 'all';
@@ -19,6 +20,7 @@ export function furnCatalog(ui: UI, body: HTMLElement, s: SimState) {
   // How cosy the rooms are: those with something in them, and the office in any case.
   const rooms = ROOMS.filter((r) => s.rooms[r.id]?.owned && (r.office || Object.values(s.furn).some((f) => f.room === r.id)));
   if (rooms.length) body.append(h('div', { class: 'row chips', 'data-id': 'cosy-rooms' }, rooms.map((r) => { const p = cosyPoints(s, r.id), n = cosyHearts(p); return h('span', { class: 'tag', title: n < 5 ? t('fu.next', { n: Math.ceil(COSY_HEARTS[n] - p) }) : '' }, t('room.' + r.id) + ' ', hearts(n)); })));
+  body.append(h('div', { class: 'item', 'data-id': 'fu-cat' }, catPic(s.cat.coat, 'cat-small'), h('div', { class: 'grow' }, h('b', null, s.cat.name || t('cat.name')), ' ', hearts(catHearts(s.cat.love))), btn(t('cat.look'), () => ui.openCat(), { cls: 'small', id: 'fu-cat-go' })));
   body.append(h('div', { class: 'row chips' }, (['all', ...FURN_GROUPS] as const).map((g) => h('button', { class: 'chip' + (group === g ? ' on' : ''), 'data-id': 'fu-g-' + g, onclick: () => { group = g; ui.renderNow(); } }, t('fu.g.' + g)))));
   const cards = h('div', { class: 'cards fu-cards' });
   for (const f of FURN) {

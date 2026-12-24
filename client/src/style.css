@@ -800,3 +800,11 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .gate > .era-box.on { bottom: auto; top: 50%; transform: translate(-50%, -50%); }
 .compact .ga-cv { width: min(100%, calc(30vh * 320 / 92)); }
 .compact .ga-card { font-size: 1em; min-height: 5rem; padding: 0.3rem 0.8rem; }
+/* The cat's page. */
+.cat-pic { display: flex; align-items: center; justify-content: center; }
+.cat-big { width: 8.4rem; height: 7.8rem; image-rendering: pixelated; }
+.cat-small { width: 2.6rem; height: 2.4rem; image-rendering: pixelated; }
+.cat-coat { background: #5b6672; border: 0; padding: 0.15rem 0.25rem; cursor: pointer; box-shadow: var(--out); }
+.cat-coat canvas { width: 2.3rem; height: 2.1rem; image-rendering: pixelated; display: block; }
+.cat-coat.on { box-shadow: 0 0 0 0.15rem var(--yellow); }
+.compact .cat-big { width: 6rem; height: 5.6rem; }

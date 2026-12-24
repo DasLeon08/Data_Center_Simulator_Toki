@@ -13,7 +13,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
 9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion
-10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke
+10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
 13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht · Ruhe-Runde
@@ -1153,6 +1153,20 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Belohnung klein halten:** ein halber Punkt Ruf pro Fund, eine volle Reihe bringt 2500 Franken und 2 Ruf. Es geht ums Finden.
 - **Vitrine** im Möbelkatalog: zeigt je nach «Farbe» eine der vier Reihen, Fehlendes nur als Schatten.
 - **Keine Marken und Firmennamen,** auch wo sie bekannt wären.
+
+### Die Katze (13.16)
+
+- **Aus der Figur im Hintergrund wird jemand:** Man geht hin und streichelt sie, gibt ihr einen Namen und eines von sechs Fellen.
+  Ohne Namen heisst sie wie in Maras Geschichte «Gerät 0».
+- **Vertrauen in fünf Herzen:** dreimal am Tag Streicheln zählt, dazu ein voller Napf und ein eigener Platz. Bis fünf Herzen dauert es
+  acht bis elf Spieltage. Es sinkt nie: Wer die Katze vergisst, wird nicht bestraft.
+- **Was sie dafür tut:** Ab zwei Herzen bringt sie alle anderthalb bis zweieinhalb Tage etwas mit (meistens Unsinn, selten ein kleines
+  Ersatzteil) und schläft auf warmen Racks. Ab drei läuft sie nach und setzt sich vor Racks, in denen ein Teil defekt ist oder bald
+  wird. Ab vier hebt sie die Laune im Büro um 4.
+- **Wo sie ist, bestimmt jeder Bildschirm selbst,** wie bisher. Im Spielstand (und im Koop für alle gleich) stehen nur Name, Fell,
+  Vertrauen und Geschenke (`shared/src/cat.ts`). Gestreichelt sieht man sie überall schnurren.
+- **Vier neue Dinge für sie** (Korb, Karton, Napf, Wollknäuel) in einer eigenen Gruppe im Möbelkatalog, der Kratzbaum zieht dorthin um.
+  Der Karton kostet zehn Franken und ist ihr Lieblingsplatz.
 
 ## 11. Teilen auf Toki
 

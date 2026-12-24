@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.15",
-  "update_title": "Firewall-Dienst, Zeitreise 1986, Auktionen und mehr",
+  "version": "13.16",
+  "update_title": "Eine Katze mit eigenem Kopf, Firewall-Dienst und mehr",
   "notes": [
-    "Firewall-Dienst und Einsatz des Tages, beide mit Bestenliste",
-    "Zeitreise 1986 mit pfeifenden Modems, alle Kapitel mit eigener Musik und als Duell",
-    "39 Dinge zum Aufstellen, Auktionen, Fundstücke, Fotomodus und eine eigene Zeitung"
+    "Streichle die Katze: Sie bringt Geschenke und setzt sich vor Racks mit einem Defekt",
+    "Firewall-Dienst und Einsatz des Tages mit Bestenlisten, dazu die Zeitreise 1986",
+    "43 Dinge zum Aufstellen, Auktionen, Duelle, Fundstücke, Fotomodus und eine Zeitung"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

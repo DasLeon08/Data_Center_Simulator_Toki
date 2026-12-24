@@ -48,3 +48,4 @@ export * from './paper';
 export * from './finds';
 export * from './auction';
 export * from './gate';
+export * from './cat';

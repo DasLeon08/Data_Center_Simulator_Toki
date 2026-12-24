@@ -22,6 +22,7 @@ import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LE
 import { CALL_BY_ID, CALL_HOLD, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
+import { CAT_COATS, catGift, catName, catNight, feedCat, newCat, petCat } from './cat';
 import { AUCTION_ASKS, AUCTION_GAP, AUCTION_OPEN, JUMP, auctionsOn, bidPrice, newAuctions, ninaHint, openAuction, placeBid, startLot, stepAuction } from './auction';
 import { FIND_REACH, newFinds, stepFinds, takeFind } from './finds';
 import { PAPER_DAYS, PAPER_FX, PAPER_KINDS, PAPER_LEADS, newPaper, paperMark, paperOn, printPaper } from './paper';
@@ -118,6 +119,7 @@ export function newGame(o: NewGameOpts): SimState {
     mods: [],
     finds: newFinds(),
     auction: newAuctions(),
+    cat: newCat(o.seed ?? Math.floor(Math.random() * 1e6)),
     paper: newPaper(o.seed ?? Math.floor(Math.random() * 1e6)),
     award: newAward(),
     awards: [],
@@ -798,6 +800,14 @@ export class Sim {
         this.setSail(cmd.port);
         return;
       }
+      case 'cat': {
+        if (s.call) return 'bad_choice';
+        if (cmd.a === 'pet') { this.emit({ e: 'cat', k: 'pet', pid: pl.id, n: petCat(s) }); return; }
+        if (cmd.a !== 'look') return 'bad_choice';
+        if (cmd.name !== undefined) s.cat.name = catName(cmd.name);
+        if (num(cmd.coat)) s.cat.coat = Math.max(0, Math.min(CAT_COATS - 1, Math.floor(cmd.coat)));
+        return;
+      }
       case 'auction': {
         const a = s.auction.cur;
         if (!a) return 'gone';
@@ -1264,6 +1274,7 @@ export class Sim {
         if (d.use === 'toggle') { f.off = !f.off; if (!f.off) delete f.off; this.emit({ e: 'furn', id: f.id, k: f.k, pid: pl.id, n: f.off ? 0 : 1 }); return; }
         if (f.t !== undefined && s.time - f.t < FURN_AGAIN) return 'fu_again';
         f.t = s.time;
+        if (f.k === 'bowl') feedCat(s);
         if (d.use === 'say') { this.emit({ e: 'furn', id: f.id, k: f.k, pid: pl.id, n: Math.floor(rnd(s) * (FURN_SAYS[f.k] ?? 1)) }); return; }
         const n = f.k === 'dart' ? 3 * (1 + Math.floor(rnd(s) * 20)) + 3 * Math.floor(rnd(s) * 40) : Math.floor(rnd(s) * 11), best = n > (f.hi ?? 0);
         if (best) { f.hi = n; f.by = pl.name || ''; }
@@ -2046,6 +2057,7 @@ export class Sim {
     this.stepPaper();
     stepFinds(this.s);
     this.callAuction();
+    const gift = catGift(this.s); if (gift) this.emit({ e: 'cat', k: 'gift', ...gift });
   }
 
   private stepDeliveries() {
@@ -2594,6 +2606,7 @@ export class Sim {
     e.co2Day = Math.round(e.co2);
     e.it = 0; e.cool = 0; e.solarKwh = 0; e.plantKwh = 0; e.co2 = 0;
     e.clouds = r2(0.3 + 0.7 * rnd(s));
+    catNight(s);
     const before = seasonOf(s.time - 1);
     if (seasonOf(s.time) !== before && s.mode !== 'tutorial') { this.toast('t.season' + seasonOf(s.time), 'info'); this.endSeason(); }
   }
