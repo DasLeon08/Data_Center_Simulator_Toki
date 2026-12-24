@@ -22,6 +22,7 @@ import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LE
 import { CALL_BY_ID, CALL_HOLD, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
+import { FURN_AGAIN, FURN_BACK, FURN_BY_ID, FURN_SAYS, allHearts, furnBad, furnSpot, roomHearts } from './furn';
 import { TALE_BY_ID, newTale, stageScene, taleMoney } from './tale';
 import { CHAT_MOOD, CREW_BY_ID, EXPRESS_MOOD, FIRE_MOOD, GIFT_MOOD, MOOD_START, PERK, PERK_CHANGE, PERK_LEVEL, TEACH, TREATS, TREAT_MOOD, crewDue, crewLevel, crewWage, crewWages, crewWho, crewWish, expressFree, hasPerk, newCrew, resFast, techFast } from './crew';
 import { NEPTUNE_WARN, PLANET, PLUTO_REP, URANUS_SAVE, VENUS_COOL, outpost } from './planets';
@@ -103,6 +104,7 @@ export function newGame(o: NewGameOpts): SimState {
     quantum: { offers: [], jobs: [], next: 60 },
     staff: { tech: false, sales: false, buy: false, res: false },
     crew: newCrew(),
+    furn: {},
     stories: {},
     company: { name: '', color: 0, logo: 0, deco: {}, title: 0 },
     plant: { wind: 0, hydro: 0 },
@@ -182,6 +184,8 @@ export const LOSS_RUN = 60;
 export const SLA_HEAL = 240;
 /** What a parts cabinet hands out. */
 const TAKE_KINDS = ['disk', 'psu', 'fan', 'gpu', 'switch'];
+/** So many hearts of cosiness bring reputation, one each. */
+export const COSY_REP = 20;
 /** Toni pays a little more than others. */
 export const TONI_PAY = 1.15;
 /** Sentences per number of stars, and how many reviews the state keeps. */
@@ -1173,6 +1177,42 @@ export class Sim {
         if (!have.length) s.rep = Math.min(100, s.rep + 1);
         have.push(cmd.k);
         this.sfx('cash');
+        return;
+      }
+      case 'furn': {
+        if (s.call || s.watch || puzzleOn(s)) return 'bad_choice';
+        if (cmd.a === 'put' || cmd.a === 'move') {
+          const old = cmd.a === 'move' ? s.furn[cmd.id] : null, k = cmd.a === 'put' ? cmd.k : old?.k, d = typeof k === 'string' && Object.hasOwn(FURN_BY_ID, k) ? FURN_BY_ID[k] : undefined;
+          if (!d || !num(cmd.x) || !num(cmd.z)) return cmd.a === 'move' ? 'gone' : 'bad_choice';
+          const at = furnSpot(d.id, cmd.x, cmd.z);
+          if (!at || at.room !== roomAt(pl.x, pl.z) || Math.hypot(at.x - pl.x, (d.wall ? pl.z : at.z) - pl.z) > 4.5) return 'too_far';
+          const bad = furnBad(s, d.id, cmd.x, cmd.z, old?.id);
+          if (bad) return bad;
+          const c = num(cmd.col) ? Math.max(0, Math.min((d.cols ?? 1) - 1, Math.floor(cmd.col))) : old?.c ?? 0;
+          if (old) Object.assign(old, { room: at.room.id, x: at.x, z: at.z, c });
+          else {
+            if (d.price > s.money) return 'no_money';
+            this.spend(d.price, 'buy');
+            const id = this.nid('u');
+            s.furn[id] = { id, k: d.id, room: at.room.id, x: at.x, z: at.z, c };
+          }
+          this.sfx('drop', { x: at.x, y: 0, z: at.z });
+          // Each heart of cosiness the company has never had before is worth a little reputation.
+          const n = allHearts(s), best = s.stats.cosy ?? 0;
+          if (n > best) { s.stats.cosy = n; if (best < COSY_REP) { s.rep = Math.min(100, s.rep + 1); this.toast('t.cosy', 'good', { room: at.room.id, n: roomHearts(s, at.room.id) }); } }
+          return;
+        }
+        const f = s.furn[cmd.id], d = f && FURN_BY_ID[f.k];
+        if (!f || !d) return 'gone';
+        if (cmd.a === 'sell') { delete s.furn[f.id]; s.money += Math.round(d.price * FURN_BACK); this.sfx('cash'); return; }
+        if (cmd.a !== 'use' || !d.use || Math.hypot(Math.max(0, Math.abs(f.x - pl.x) - d.hx), Math.max(0, Math.abs(f.z - pl.z) - d.hz)) > 1.6) return 'too_far';
+        if (d.use === 'toggle') { f.off = !f.off; if (!f.off) delete f.off; this.emit({ e: 'furn', id: f.id, k: f.k, pid: pl.id, n: f.off ? 0 : 1 }); return; }
+        if (f.t !== undefined && s.time - f.t < FURN_AGAIN) return 'fu_again';
+        f.t = s.time;
+        if (d.use === 'say') { this.emit({ e: 'furn', id: f.id, k: f.k, pid: pl.id, n: Math.floor(rnd(s) * (FURN_SAYS[f.k] ?? 1)) }); return; }
+        const n = f.k === 'dart' ? 3 * (1 + Math.floor(rnd(s) * 20)) + 3 * Math.floor(rnd(s) * 40) : f.k === 'football' ? Math.floor(rnd(s) * 11) : Math.round((800 + rnd(s) ** 2 * 60_000) / 10) * 10, best = n > (f.hi ?? 0);
+        if (best) { f.hi = n; f.by = pl.name || ''; }
+        this.emit({ e: 'furn', id: f.id, k: f.k, pid: pl.id, n, ...(best ? { best } : {}) });
         return;
       }
       case 'spot': {

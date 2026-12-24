@@ -7,7 +7,8 @@ import { RAID_LEVELS, gpuSlots, postCheck, raidInfo, specs, osSupports } from '.
 import { TITLES } from './career';
 import { RACK, ROOM, SITE_IDS, fiberSite, rackDef, unitsOf } from './world';
 import { newGame } from './sim';
-import type { DecoKind, OsId, RaidLevel, Server, ServiceId, SimState, SiteId } from './types';
+import { FURN_BY_ID, FURN_MAX } from './furn';
+import type { DecoKind, OsId, RaidLevel, RoomId, Server, ServiceId, SimState, SiteId } from './types';
 
 export const SHOWCASE_V = 1;
 /** Toki takes at most this many characters of data for one creation. */
@@ -23,6 +24,8 @@ export interface Showcase {
   awards: number[];
   mega: Record<string, number>;
   st: ShowcaseStats;
+  /** Furniture (since 13.5): what, room, place, colour, switched off (0/1). */
+  fu?: [string, string, number, number, number, number][];
   /** Racks: id, power strip level, liquid cooling level, GPU bridge (0/1). */
   racks: [string, number, number, number][];
   /** Servers: rack, unit, case, name, graphics cards, disks, disk part, running (0/1), and (since 8.1, left out when
@@ -76,6 +79,7 @@ export function toShowcase(s: SimState): Showcase {
       srv: racked.length, cust: contracts.filter((c) => c.up).length, rate: Math.round(s.rate), rep: Math.round(s.rep), day: Math.floor(s.time / C.DAY) + 1,
       mode: s.mode, stage: s.stage, rev: s.revN ? Math.round((s.revSum / s.revN) * 10) : 0,
     },
+    ...(Object.keys(s.furn).length ? { fu: Object.values(s.furn).map((f): [string, string, number, number, number, number] => [f.k, f.room, f.x, f.z, f.c, f.off ? 1 : 0]) } : {}),
     racks: Object.values(s.racks).map((r) => [r.id, r.pdu, r.liq ?? 0, r.cluster ? 1 : 0]),
     srv: racked.map((v) => [(v.loc as { rack: string }).rack, (v.loc as { u: number }).u, v.case, v.name.slice(0, 16), v.gpus.length, v.disks.length, v.disks[0]?.p ?? '', v.pw === 'on' ? 1 : 0, buildOf(v)]),
     sw: Object.values(s.switches).map((w) => [w.rack, w.u, w.model]),
@@ -172,6 +176,13 @@ export function fromShowcase(raw: unknown): { s: SimState; st: ShowcaseStats } |
   s.awards = arr(d.awards, 24).map((m, i) => { const n = int(m, 1, 4); return { t: i, k: n === 4 ? 'year' as const : 'season' as const, medal: n === 4 ? 3 : n, score: 0 }; });
   const mega = obj(d.mega);
   s.mega = Object.fromEntries(Object.entries(mega).filter(([id]) => own(MEGA_BY_ID, id)).map(([id, n]) => [id, { stage: int(n, 0, 3), until: null }]));
+  // Furniture inside owned rooms only.
+  for (const [i, raw] of arr(d.fu, FURN_MAX).entries()) {
+    const [k, room, x, z, c, off] = arr(raw, 6);
+    if (typeof k !== 'string' || !own(FURN_BY_ID, k) || typeof room !== 'string' || !own(ROOM, room) || !s.rooms[room as RoomId]?.owned || typeof x !== 'number' || typeof z !== 'number' || !Number.isFinite(x) || !Number.isFinite(z)) continue;
+    const r = ROOM[room], f = FURN_BY_ID[k];
+    s.furn['u' + i] = { id: 'u' + i, k, room: r.id, x: Math.max(r.x0 + f.hx, Math.min(r.x1 - f.hx, x)), z: f.wall ? r.z0 : Math.max(r.z0 + f.hz, Math.min(r.z1 - f.hz, z)), c: int(c, 0, (f.cols ?? 1) - 1), ...(int(off, 0, 1) ? { off: true } : {}) };
+  }
   // Racks only on free places of owned rooms.
   for (const r of arr(d.racks, 400)) {
     const [id, pdu, liq, cl] = arr(r, 4);

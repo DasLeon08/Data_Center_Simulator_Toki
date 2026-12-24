@@ -2,6 +2,7 @@
 // specialise when they know their trade, and tell a small story each. Freshly hired they help exactly as much as the
 // job says (catalog: TECH_FAST and so on); experience and a good mood add to that, a bad one takes a little away.
 import { C, STAFF } from './catalog';
+import { cosyMood } from './furn';
 import type { TaleLine, TaleScene } from './tale';
 import type { CrewMember, CrewState, SimState, StaffRole } from './types';
 
@@ -52,7 +53,8 @@ export const expressFree = (s: SimState) => hasPerk(s, 'buy', 2);
 
 /** Where somebody's mood is heading, and why (a key for the text). */
 export function crewWish(s: SimState, r: StaffRole, allResearched: boolean): { to: number; why: string } {
-  const plus = s.crew?.m[r].raise ? RAISE_MOOD : 0, at = (to: number, why: string) => ({ to: Math.max(0, Math.min(100, to + plus)), why });
+  // (A cosy office does everybody good.)
+  const plus = (s.crew?.m[r].raise ? RAISE_MOOD : 0) + cosyMood(s), at = (to: number, why: string) => ({ to: Math.max(0, Math.min(100, to + plus)), why });
   if (r === 'tech') { const n = Object.values(s.incidents).filter((i) => i.ph === 1).length; return n ? at(Math.max(30, 68 - 7 * n), 'faults') : at(82, 'calm'); }
   if (r === 'sales') return at(35 + s.rep * 0.45, s.rep >= 70 ? 'famous' : s.rep >= 30 ? 'known' : 'unknown');
   if (r === 'buy') return s.money < 0 ? at(25, 'debt') : at(50 + 30 * Math.min(1, s.money / Math.max(5000, s.rate * 8)), s.money >= Math.max(5000, s.rate * 8) ? 'till' : 'tight');

@@ -1,3 +1,4 @@
+import type { Furn } from './furn';
 // Data types shared by the simulation, the client and the server.
 // Time unit of the simulation: one game minute. One real second advances one game minute.
 
@@ -471,6 +472,8 @@ export interface Stats {
   megaDone?: number;
   /** Decision cards taken, and story chapters finished (for daily tasks and badges). */
   decided?: number;
+  /** The most hearts of cosiness all rooms together ever had: each new one is worth a little reputation. */
+  cosy?: number;
   /** Decision cards in a row that ran out without an answer: whoever leaves them alone gets fewer. */
   decSkip?: number;
   chapters?: number;
@@ -774,6 +777,8 @@ export interface SimState {
   crew: CrewState;
   stories: Record<string, StoryState>;
   company: Company;
+  /** What the player has furnished the rooms with. */
+  furn: Record<string, Furn>;
   /** Contracts without a server get one automatically, when a fitting one is free. */
   autoAssign: boolean;
   /** The sandbox game: no leaderboard. */
@@ -848,7 +853,7 @@ export interface Rival { on: boolean; name: string; servers: number; cust: numbe
 export interface Review { cust: string; svc: string; stars: number; i: number; t: number }
 
 /** Entity collections of the state (everything else is a "global"). */
-export const COLLECTIONS = ['rooms', 'racks', 'servers', 'switches', 'items', 'cables', 'offers', 'contracts', 'incidents', 'orders', 'robots', 'players'] as const;
+export const COLLECTIONS = ['rooms', 'racks', 'servers', 'switches', 'items', 'cables', 'offers', 'contracts', 'incidents', 'orders', 'robots', 'players', 'furn'] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 
 export type Cmd =
@@ -902,6 +907,10 @@ export type Cmd =
   | { c: 'takeover' }
   | { c: 'company'; name?: string; color?: number; logo?: number }
   | { c: 'deco'; room: RoomId; k: DecoKind }
+  /** Furnishing: buy and set up, move, sell, use. */
+  | { c: 'furn'; a: 'put'; k: string; x: number; z: number; col?: number }
+  | { c: 'furn'; a: 'move'; id: string; x: number; z: number; col?: number }
+  | { c: 'furn'; a: 'sell' | 'use'; id: string }
   | { c: 'take'; part: string }
   | { c: 'rackInsert'; rack: string; u: number }
   | { c: 'cableStart'; dev: string; k: 'pwr' | 'net' }
@@ -959,6 +968,8 @@ export type SimEvent =
   | { e: 'toast'; key: string; p?: Record<string, string | number>; lvl: ToastLevel; to?: string }
   | { e: 'sfx'; id: string; x?: number; z?: number }
   | { e: 'ach'; id: string }
+  /** Somebody used a thing: a score (`best`: a new one), something it says, or it went on or off. */
+  | { e: 'furn'; id: string; k: string; pid: string; n: number; best?: boolean }
   | { e: 'ping'; pid: string; x: number; y: number; z: number }
   | { e: 'stage'; n: number }
   /** A scenario ended: reached (with the game minutes it took) or not. */

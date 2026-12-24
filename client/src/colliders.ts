@@ -1,5 +1,5 @@
 // What the player cannot walk through: walls, locked doors, furniture and racks. Boxes on the floor plan, in metres.
-import { HELM, DOORS, FIX, OFFICE, RACK, ROOM, ROOMS, SITE_IDS, SITES, rackDef, siteOwned, type Box, type RoomDef, type SimState } from '@dcs/shared';
+import { HELM, DOORS, FIX, OFFICE, RACK, ROOM, ROOMS, SITE_IDS, SITES, rackDef, siteOwned, furnBox, solidFurn, type Box, type RoomDef, type SimState } from '@dcs/shared';
 import { CALL_BOX } from './pix/callroom';
 
 export interface Collider { x0: number; z0: number; x1: number; z1: number }
@@ -55,6 +55,7 @@ export function allColliders(s: SimState, walls: Collider[]): Collider[] {
     if (!s.rooms[r.id]?.owned) continue;
     for (const c of r.coolers) if (c.y - c.hy < 0.5) out.push({ x0: c.x - c.hx, x1: c.x + c.hx, z0: c.z - c.hz, z1: c.z + c.hz });
   }
+  for (const f of solidFurn(s, () => true)) box(furnBox(f));
   for (const id of [...Object.keys(s.racks), ...Object.keys(s.qpus ?? {})]) {
     const d = rackDef(id);
     if (d && ROOM[d.room]) out.push({ x0: d.x - RACK.w / 2, x1: d.x + RACK.w / 2, z0: d.z - RACK.d / 2, z1: d.z + RACK.d / 2 });

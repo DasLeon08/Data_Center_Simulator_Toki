@@ -36,6 +36,7 @@ export * from './space';
 export * from './mars';
 export * from './tale';
 export * from './crew';
+export * from './furn';
 export * from './watch';
 export * from './calls';
 export * from './rival';

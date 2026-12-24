@@ -1,6 +1,6 @@
 // Everything that changes during play: racks and their devices, loose things, cables, the players and the marks above them.
 // Racks are painted into small pictures of their own and only painted again when something in them changed.
-import { FIX, MOON, ROOMS, fiberSite, siteAt, partOf, rackDef, rackId, slotFree, unitsOf, type Look, type Server, type SimState } from '@dcs/shared';
+import { FIX, MOON, ROOMS, fiberSite, siteAt, partOf, rackDef, rackId, slotFree, unitsOf, type Look, type Server, type SimState, FURN_BY_ID, type Furn } from '@dcs/shared';
 import { R, dashRect, line, makeCanvas, tag, type G, type Rect } from './draw';
 import { BENCH, BENCH_LIFT, RACK_H, RACK_W, ROUTER, fiberRect, crateRect, partRect, rackLabel, rackRect, serverRect, slotRect, wx, wy } from './geo';
 import { JACKETS, LED, PAL, PLAYER_COLORS, blinkOn, cableColor, calmNow, idHash } from './pal';
@@ -8,6 +8,7 @@ import type { Prop } from './scene';
 import { watchMarks } from './watchmarks';
 import { loadAt, loadBox, loadTag, teamFloor, teamMarks } from './team';
 import { Life } from './life';
+import { furnAt, furnPic, furnRect } from './furn';
 import { settings } from '../settings';
 import { BOT_H, TECH_H, arrow, carried, crate, handAt, looseServer, part, qpu, rack, robot, technician, type Carry, type Facing, type RackDevice, type RackLook } from './sprites';
 
@@ -209,6 +210,10 @@ export class WorldView {
     if (this.prints.length > 160) this.prints.shift();
   }
 
+  /** Furniture: the piece being set up right now, and when each was last used (seconds of the picture's clock). */
+  ghost: { k: string; c: number; x: number; z: number; ok: boolean; id?: string } | null = null;
+  furnUsed = new Map<string, number>();
+
   /** Shows a marker where a player pointed. */
   ping(name: string, col: number, x: number, z: number, now: number) {
     this.pings.push({ name, col: PLAYER_COLORS[col % PLAYER_COLORS.length], x: wx(x), y: wy(z), until: now + 6 });
@@ -231,8 +236,13 @@ export class WorldView {
     this.marks = s.watch ? watchMarks(s) : teamMarks(s, meId, at);
     // Footprints on the moon: nothing blows them away, only the oldest ones go.
     for (const p of this.prints) { R(g, 'rgba(40,42,48,0.55)', p.x, p.y, 2, 3); R(g, 'rgba(160,162,168,0.45)', p.x, p.y + 3, 2, 1); }
+    // Furniture: carpets lie on the floor, the rest stands or hangs with everything else.
+    const furn = s.call ? [] : Object.values(s.furn ?? {});
+    const piece = (f: Furn) => furnAt(g, f, s, now, this.furnUsed.get(f.id) ?? -1e9), seen = (f: Furn) => { const r = furnRect(f); return f.id !== this.ghost?.id && !out(r.x - 24, r.y - 16, r.w + 48, r.h + 24); };
+    for (const f of furn) if (FURN_BY_ID[f.k]?.flat && seen(f)) piece(f);
     // Everything that stands up, from the back of the picture to the front.
     const list: [number, () => void][] = [];
+    for (const f of furn) { const d = FURN_BY_ID[f.k]; if (d && !d.flat && seen(f)) list.push([d.wall ? wy(f.z) : wy(f.z + d.hz), () => piece(f)]); }
     for (const p of props) list.push([p.sortY, () => p.draw(g, s, now)]);
     for (const r of this.racks.values()) if (!out(r.rect.x - 1, r.rect.y, RACK_W + 2, RACK_H + 1)) list.push([r.rect.y + r.rect.h, () => g.drawImage(r.pics[r.cur].canvas, r.rect.x - 1, r.rect.y)]);
     // Loose things are small: their foot point tells well enough whether they can be seen.
@@ -305,6 +315,14 @@ export class WorldView {
         line(g, h.col, px, py, x, y);
         px = x; py = y;
       }
+    }
+    // The piece being set up: where it would stand, green where it can and red where it cannot.
+    const gh = this.ghost;
+    if (gh) {
+      const r = furnRect(gh), d = FURN_BY_ID[gh.k], col = gh.ok ? '#4ade80' : '#f87171';
+      if (!d.wall) { const b: Rect = { x: wx(gh.x - d.hx), y: wy(gh.z - d.hz), w: Math.round(d.hx * 80), h: Math.round(d.hz * 80) }; g.globalAlpha = 0.25; R(g, col, b.x, b.y, b.w, b.h); g.globalAlpha = 1; dashRect(g, col, b, now * 8, 3); }
+      g.globalAlpha = gh.ok ? 0.85 : 0.45; furnPic(g, gh.k, r.x, r.y, { c: gh.c, now, s }); g.globalAlpha = 1;
+      if (d.wall) dashRect(g, col, { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 }, now * 8, 3);
     }
     if (this.highlight) {
       const r = this.highlight, o = { x: r.x - 2, y: r.y - 2, w: r.w + 4, h: r.h + 4 };

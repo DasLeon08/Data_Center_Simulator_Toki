@@ -13,7 +13,7 @@ import { newTeam } from './team';
 import type { Mode, SimState, StaffRole } from './types';
 import { FIX, ROOMS, SITE_IDS } from './world';
 
-export const SAVE_VERSION = 43;
+export const SAVE_VERSION = 44;
 
 export interface SaveMeta {
   /** Stable id of this game, used to match co-op copies to a slot. */
@@ -220,6 +220,8 @@ const migrations: Record<number, Migration> = {
     if (save.state && typeof save.state === 'object') save.state.calm ??= false;
   },
   // Version 33 adds seven sites at second places on the earth (a second desert, harbour, city …).
+  // Version 44 adds the furniture the player sets up.
+  43: (save) => { const s = save.state; if (s && typeof s === 'object') s.furn ??= {}; },
   // Version 43 makes people of the team. Those already hired have introduced themselves long ago; they start with a
   // little experience, everybody a different one, so that their scenes do not come all at once.
   42: (save) => {
@@ -290,7 +292,7 @@ export function migrate(raw: unknown): SaveGame {
   if (!s.power || !SITE_IDS.every((id) => s.power[id]) || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
   if (!s.ai || typeof s.ai !== 'object' || typeof s.ai.ver !== 'number' || !s.ai.nodes) throw new SaveError('broken');
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
-  if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.crew?.m || !s.company || !s.stories || !s.plant) throw new SaveError('broken');
+  if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.crew?.m || !s.furn || typeof s.furn !== 'object' || !s.company || !s.stories || !s.plant) throw new SaveError('broken');
   if (!s.moon || typeof s.moon !== 'object' || !s.moon.stock || typeof s.moon.stock !== 'object') throw new SaveError('broken');
   if (!watchValid(s.watch) || !callValid(s.call) || !s.ring || typeof s.ring !== 'object') throw new SaveError('broken');
   if (!s.ship || typeof s.ship !== 'object' || !PORT[s.ship.port] || (s.ship.from !== null && !PORT[s.ship.from]) || !Array.isArray(s.ship.seen)) throw new SaveError('broken');

@@ -12,7 +12,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
-9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter
+9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
@@ -983,6 +983,26 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   schwankten von Partie zu Partie weit stärker, als das Team ausmacht.
 - **Alte Spielstände:** Wer schon angestellt ist, hat sich vorgestellt und beginnt mit etwas Erfahrung, alle
   verschieden viel, damit die Szenen nicht auf einmal kommen.
+
+### Einrichten (13.5)
+
+- **Warum:** Bisher gab es vier Deko-Schalter pro Raum. Ein eigenes Rechenzentrum soll aber auch nach einem selbst
+  aussehen, erst recht, wenn man es auf Toki teilt.
+- **38 Dinge in sieben Gruppen**, alle im Code gezeichnet (`client/src/pix/furn.ts`), manche mit sechs Farben oder acht
+  Motiven. Einige leben: Fische schwimmen, der Zug fährt, die Anzeigetafel zeigt die echten Zahlen, die Uhr die Spielzeit.
+- **Frei aufstellen:** Raster von einem Achtelmeter. Das Stück schwebt grün oder rot vor der Figur, darunter steht der
+  Grund, wenn es nicht passt. Die Maus oder ein Fingertipp zeigt die Stelle, sonst gilt die Blickrichtung.
+- **Nichts kann den Betrieb stören:** Rackplätze mit ihrem Gang, Türen (auch zu Räumen, die man noch nicht hat), Rampe,
+  Werkbank und Schreibtische bleiben frei. Zusätzlich prüft das Spiel, ob danach noch alles erreichbar ist, sonst
+  heisst es «Das würde den Weg versperren».
+- **Gemütlichkeit:** Jede Sorte zählt einmal voll und einmal halb. So lohnt sich Vielfalt statt zwanzig Kakteen. Fünf
+  Herzen pro Raum; im Büro hebt jedes Herz die Ziellaune des Teams um 2. Jedes neue Herz bringt einmalig +1 Ruf (höchstens
+  20), Verkaufen und Neukaufen bringt nichts.
+- **Verkaufen bringt 70 %.** Umstellen ist gratis, man soll ausprobieren dürfen.
+- **Teppiche** zeigen ihren Knopf nur, wenn man auf sie zeigt. Man läuft ständig darüber.
+- **Teilen:** Möbel sind im geteilten Rechenzentrum zu sehen und kommen beim Nachbauen mit, soweit sie Platz haben. Ältere
+  Versionen des Spiels übergehen sie.
+- **Nicht dabei** in Rätseln, Kundeneinsätzen und der Sturmwache: Dort zählt jede Sekunde und jeder Franken.
 
 ## 10. Belohnungen
 

@@ -8,8 +8,7 @@ geändert, veröffentlicht wurde nichts. Ein Push auf diesen Branch löst weder 
 
 Sortiert nach Nutzen für die Spielerinnen und Spieler.
 
-1. **Einrichten:** Möbel, Pflanzen, Poster und Lampen frei in den Räumen aufstellen. Das eigene Rechenzentrum wird
-   persönlich, auch für Besuch über Toki.
+1. ~~Einrichten~~ (erledigt)
 2. **Duell:** Zwei Leute spielen dasselbe Kapitel der Zeitreise gegeneinander, mit denselben Kunden und Pannen.
 3. **Fotomodus:** Anzeigen ausblenden, Ausschnitt und Rahmen wählen, Bild speichern.
 4. **Die Serverpost:** Eine kleine Zeitung am Ende jeder Saison, mit Schlagzeilen aus dem eigenen Spiel.
@@ -28,15 +27,21 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 17. **Technik-Quiz mit Ruth:** Kurze Fragen aus der echten Technik, mit Erklärung.
 18. **Feierabend:** Ein ruhiger Modus zum Zuschauen, mit Regen, Musik und Katze.
 19. **Geister in der Zeitreise:** Gegen den eigenen besten Lauf antreten.
+21. **Spielautomat mit echten kleinen Spielen:** Der Automat aus «Einrichten» bekommt drei spielbare Klassiker mit
+    Technikthema und Rekordliste.
 20. **Handgriffe:** Kleine freiwillige Geschicklichkeitsspiele beim Bauen (Wärmeleitpaste, Kabel crimpen).
 
 ## Erledigt
 
-Noch nichts.
+1. **Einrichten (13.5):** 38 Möbel, Pflanzen, Lampen, Poster und Spielsachen, frei aufzustellen, viele zu benutzen.
+   Zu finden im Tablet unter «Firma → Einrichten». Geprüft: 651 Tests, Browser auf PC und Handy, Koop zu zweit,
+   192 Zufallspartien.
 
 ## Fragen an Leon
 
-Noch keine.
+1. **Wie stark soll Gemütlichkeit wirken?** Angenommen: wenig (ein gemütliches Büro hebt die Ziellaune des Teams um
+   höchstens 10, dazu einmalig bis zu 20 Ruf). Ändern: `COSY_MOOD` in `shared/src/furn.ts`, `COSY_REP` in
+   `shared/src/sim.ts`.
 
 ## Probleme
 

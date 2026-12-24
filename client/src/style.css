@@ -644,3 +644,11 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 /* Several pieces of good news in one message, a line each. */
 .toast .line { display: block; margin-top: 0.15rem; }
 .toast .more { color: var(--dim); }
+/* The furniture catalogue: a picture in its own pixels beside the words, and the colours to choose from. */
+.hearts .on { color: #f43f5e; }
+.hearts .off { color: #3a414b; }
+.fu-pic { width: 6rem; min-height: 5.2rem; flex: none; display: flex; align-items: flex-end; justify-content: center; background: #3a434d; box-shadow: inset 0 0 0 0.1rem var(--line); overflow: hidden; }
+.fu-pic img { image-rendering: pixelated; max-width: 100%; height: auto; }
+.fu-cols { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.fu-col { width: 1.7rem; height: 1.5rem; border: 0; background: #515a66; color: #fff; cursor: pointer; box-shadow: var(--out); }
+.fu-col.on { box-shadow: 0 0 0 0.15rem var(--acc); }

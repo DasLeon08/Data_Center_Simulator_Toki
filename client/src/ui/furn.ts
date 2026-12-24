@@ -1,0 +1,34 @@
+// The furniture catalogue in the tablet: pictures by group, a colour to choose, what it costs and how cosy it makes a
+// room; and how cosy the rooms are already.
+import { COSY_HEARTS, FURN, FURN_GROUPS, ROOMS, cosyHearts, cosyPoints, type FurnGroup, type SimState } from '@dcs/shared';
+import { btn, fmtMoney, h } from '../dom';
+import { t } from '../i18n';
+import { FABRIC, furnThumb } from '../pix/furn';
+import type { UI } from './ui';
+
+let group: FurnGroup | 'all' = 'all';
+/** The colour or motif chosen for each piece, kept while the game runs. */
+const colour: Record<string, number> = {};
+const pics = new Map<string, string>();
+const pic = (k: string, c: number) => { const key = k + c; let u = pics.get(key); if (!u) pics.set(key, (u = furnThumb(k, c).toDataURL())); return u; };
+export const hearts = (n: number) => h('span', { class: 'hearts', 'data-n': n }, h('span', { class: 'on' }, '♥'.repeat(n)), h('span', { class: 'off' }, '♥'.repeat(5 - n)));
+
+export function furnCatalog(ui: UI, body: HTMLElement, s: SimState) {
+  const have: Record<string, number> = {}; for (const f of Object.values(s.furn)) have[f.k] = (have[f.k] ?? 0) + 1;
+  body.append(h('p', { class: 'small dim' }, t('fu.help')));
+  // How cosy the rooms are: those with something in them, and the office in any case.
+  const rooms = ROOMS.filter((r) => s.rooms[r.id]?.owned && (r.office || Object.values(s.furn).some((f) => f.room === r.id)));
+  if (rooms.length) body.append(h('div', { class: 'row chips', 'data-id': 'cosy-rooms' }, rooms.map((r) => { const p = cosyPoints(s, r.id), n = cosyHearts(p); return h('span', { class: 'tag', title: n < 5 ? t('fu.next', { n: Math.ceil(COSY_HEARTS[n] - p) }) : '' }, t('room.' + r.id) + ' ', hearts(n)); })));
+  body.append(h('div', { class: 'row chips' }, (['all', ...FURN_GROUPS] as const).map((g) => h('button', { class: 'chip' + (group === g ? ' on' : ''), 'data-id': 'fu-g-' + g, onclick: () => { group = g; ui.renderNow(); } }, t('fu.g.' + g)))));
+  const cards = h('div', { class: 'cards fu-cards' });
+  for (const f of FURN) {
+    if (group !== 'all' && f.group !== group) continue;
+    const c = colour[f.id] ?? 0;
+    cards.append(h('div', { class: 'card fu-card', 'data-id': 'fu-' + f.id },
+      h('div', { class: 'cw-row' }, h('div', { class: 'fu-pic' }, h('img', { src: pic(f.id, c), alt: '' })),
+        h('div', { class: 'grow col' }, h('div', { class: 'row spread' }, h('h4', null, t('fu.' + f.id)), have[f.id] ? h('span', { class: 'small dim' }, '× ' + have[f.id]) : null), h('span', { class: 'small dim' }, t('fu.d.' + f.id)),
+          (f.cols ?? 1) > 1 ? h('div', { class: 'fu-cols' }, Array.from({ length: f.cols! }, (_, i) => h('button', { class: 'fu-col' + (i === c ? ' on' : ''), 'data-id': `fu-c-${f.id}-${i}`, title: t(f.id === 'poster' ? 'fu.motif' : 'fu.color') + ' ' + (i + 1), style: f.id === 'poster' ? '' : 'background:' + FABRIC[i][0], onclick: () => { colour[f.id] = i; ui.renderNow(); } }, f.id === 'poster' ? String(i + 1) : ''))) : null)),
+      h('div', { class: 'row spread' }, h('span', { class: 'small' }, fmtMoney(f.price) + ' · ', h('span', { class: 'hearts' }, h('span', { class: 'on' }, '♥')), ' ' + f.cosy), btn(t('fu.setup'), () => ui.game.startPlacing(f.id, undefined, colour[f.id] ?? 0), { cls: 'small primary', id: 'fu-put-' + f.id, disabled: f.price > s.money }))));
+  }
+  body.append(cards);
+}

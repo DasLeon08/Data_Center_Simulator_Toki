@@ -3,11 +3,13 @@
 Was jede Version gebracht hat, die neueste zuerst. Die Gründe für die Entscheide stehen in
 [DECISIONS.md](DECISIONS.md).
 
-Heute: Spielstand-Format 43, Koop-Protokoll 88. Ältere Spielstände werden beim Laden automatisch
+Heute: Spielstand-Format 44, Koop-Protokoll 89. Ältere Spielstände werden beim Laden automatisch
 umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen nicht im selben Raum landen.
 
 ## 13
 
+- **13.5:** Einrichten: 38 Möbel, Pflanzen, Lampen, Poster und Spielsachen zum freien Aufstellen, viele davon
+  zum Benutzen. Gemütliche Räume heben die Laune im Büro, und die Katze hat jetzt einen Kratzbaum.
 - **13.4:** Ruhe-Runde: Szenen, Karten und Hinweise halten Abstand und kommen nie mitten in einem grossen
   Vorfall. Gute Nachrichten teilen sich eine Meldung, Doppeltes steht nur noch im Protokoll. Gemessen über 26
   Stunden Spielzeit: 40 % weniger Meldungen auf dem Schirm.

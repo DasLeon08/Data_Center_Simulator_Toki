@@ -1,6 +1,6 @@
 // Turns "what am I looking at" and "what am I carrying" into the context actions on E, F, Q and R.
-import { atSea, swapFor, MOON, REACTOR_LEVELS, sitePrice, C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, SITE_IDS, STAFF, fiberDev, siteOwned, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
-import { fmtGameDur, fmtMoney } from './dom';
+import { FURN_BACK, FURN_BY_ID, atSea, swapFor, MOON, REACTOR_LEVELS, sitePrice, C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, SITE_IDS, STAFF, fiberDev, siteOwned, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
+import { fmtGameDur, fmtMoney, fmtNum } from './dom';
 import type { Game } from './game';
 import { t } from './i18n';
 import { cableOf, portsFree, type Hit } from './interact';
@@ -27,6 +27,16 @@ export const serverState = (s: SimState, id: string): string => {
   if (!sv.svc) return t('st.noSvc');
   return t('svc.' + sv.svc) + (sv.contracts.length ? (sv.q >= 0.9 ? ' ✓' : sv.q > 0 ? ' ⚠' : ' ✗') : '');
 };
+
+/** While a piece of furniture is being set up: put it down, change its colour, sell it, or leave it. */
+export function placePrompt(game: Game, bad: string | null): Prompt {
+  const p = game.placing!, s = game.session!.state, d = FURN_BY_ID[p.k], actions: Action[] = [];
+  if (!bad) actions.push({ slot: 'E', label: t(d.wall ? 'fu.hang' : 'fu.place'), run: () => game.putFurn() });
+  if ((d.cols ?? 1) > 1) actions.push({ slot: 'R', label: t(p.k === 'poster' ? 'fu.motif' : 'fu.color'), run: () => { p.c = (p.c + 1) % d.cols!; } });
+  if (p.id) actions.push({ slot: 'Q', label: t('fu.sell', { n: fmtMoney(Math.round(d.price * FURN_BACK)) }), run: () => { game.session?.send({ c: 'furn', a: 'sell', id: p.id! }); game.stopPlacing(); }, warn: true });
+  actions.push({ slot: 'F', label: t('fu.done'), run: () => game.stopPlacing() });
+  return { title: t('fu.' + p.k), sub: bad ? t('r.' + bad) : p.id ? t('fu.fits') : t('fu.fitsFor', { n: fmtMoney(d.price), m: fmtMoney(s.money) }), actions };
+}
 
 export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
   const ses = game.session!;
@@ -284,6 +294,16 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       sub = s.staff[role] ? t('staff.name.' + role) + ' · ' + t('cw.level', { n: s.crew.m[role].lvl }) : t('staff.free');
       actions.push({ slot: 'E', label: t(s.staff[role] ? 'cw.talk' : 'a.details'), run: () => game.ui.openCrew(role) });
       if (hold) dropAction();
+      break;
+    }
+    case 'furn': {
+      const f = s.furn[tg.id], d = f && FURN_BY_ID[f.k];
+      if (!f || !d) return null;
+      title = t('fu.' + f.k);
+      sub = f.hi !== undefined ? t('fu.hi', { n: fmtNum(f.hi), p: f.by || t('fu.nobody') }) : undefined;
+      if (hold) { dropAction(); break; }
+      if (d.use) actions.push({ slot: 'E', label: t(d.use === 'toggle' ? 'fu.u.toggle' : 'fu.u.' + f.k), run: () => send({ c: 'furn', a: 'use', id: f.id }) });
+      actions.push({ slot: 'F', label: t('fu.move'), run: () => game.startPlacing(f.k, f.id) });
       break;
     }
     case 'slot':

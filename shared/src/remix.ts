@@ -7,6 +7,7 @@ import { gpuSlots, postCheck, raidInfo, serverDraw, specs } from './build';
 import { fromShowcase } from './showcase';
 import { REACTOR_LEVELS } from './moon';
 import { newGame } from './sim';
+import { FURN_BY_ID, furnBad } from './furn';
 import { RACK, REMOTE, ROOM, fiberDev, fiberSite, rackSite, unitsOf } from './world';
 import type { CasePart, CpuPart, GpuPart, MbPart, NicPart, PsuPart, RaidLevel, RamPart, Server, SimState, SiteId, SwitchPart } from './types';
 
@@ -226,6 +227,8 @@ export function remixGame(raw: unknown, o: { seed?: number; from?: string | null
     const heat = heatOf();
     while (room.cool < def.maxCool && capOf(room.cool) < heat) room.cool++;
   }
+  // The furniture comes along where it can really stand.
+  for (const f of Object.values(v.furn)) if (!furnBad(s, f.k, f.x, f.z + (FURN_BY_ID[f.k].wall ? 0.5 : 0))) { const id = nid('u'); s.furn[id] = { ...f, id }; }
   return s;
 }
 

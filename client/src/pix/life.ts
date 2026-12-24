@@ -1,6 +1,6 @@
 // Life in the headquarters, without any rules: a cat, a janitor and now and then a group of visitors with a guide.
 // They only exist in this browser (nothing is sent or saved) and walk the robots' paths between the racks.
-import { DOORS, OFFICE, ROOMS, SITES, STAFF, findPath, type SimState, type StaffRole } from '@dcs/shared';
+import { DOORS, OFFICE, ROOM, ROOMS, SITES, STAFF, findPath, type SimState, type StaffRole } from '@dcs/shared';
 import { STAFF_COLORS, STAFF_VEST } from './pal';
 import { R, type G } from './draw';
 import { wx, wy } from './geo';
@@ -63,7 +63,8 @@ function go(s: SimState, w: Walker, to: { x: number; z: number } | null) {
 }
 
 export class Life {
-  private cat: (Walker & { mode: Mode; col: number }) | null = null;
+  /** (`perch`: up on the scratching post.) */
+  private cat: (Walker & { mode: Mode; col: number; perch?: boolean; toPost?: boolean }) | null = null;
   private janitor: (Walker & { mop: boolean }) | null = null;
   private tour: { guide: Walker; crumbs: number[]; cols: string[]; stops: { x: number; z: number }[]; out: boolean } | null = null;
   /** People of the story who work here now. */
@@ -73,6 +74,9 @@ export class Life {
   private nextBreak: Record<string, number> = {};
   private nextTour = 240;
   private cat0 = Math.floor(rand() * CAT_COLS.length);
+
+  /** The scratching post in the headquarters, if there is one. */
+  private post(s: SimState) { return Object.values(s.furn ?? {}).find((f) => f.k === 'cattree' && ROOM[f.room]?.site === 'hq') ?? null; }
 
   /** A group of visitors comes now (after a press tour decision, or when the time has come). */
   visit(s: SimState) {
@@ -96,8 +100,8 @@ export class Life {
     const c = this.cat;
     if (c) {
       if (c.wait > 0) c.wait -= dt;
-      else if (c.path.length >= 2) { c.mode = 'walk'; if (walk(c, dt)) { const r = rand(); c.mode = r < 0.25 ? 'sleep' : 'sit'; c.wait = c.mode === 'sleep' ? 15 + rand() * 20 : 3 + rand() * 7; c.step = 0; } }
-      else go(s, c, spot(s));
+      else if (c.path.length >= 2) { c.mode = 'walk'; if (walk(c, dt)) { const post = c.toPost ? this.post(s) : null, r = post ? 0 : rand(); c.perch = !!post; if (post) { c.x = post.x; c.z = post.z; } c.mode = r < 0.25 ? 'sleep' : 'sit'; c.wait = c.mode === 'sleep' ? 15 + rand() * 20 : 3 + rand() * 7; c.step = 0; } }
+      else { const p = this.post(s); c.perch = false; c.toPost = !!p && rand() < 0.3; go(s, c, p && c.toPost ? { x: p.x, z: p.z + 0.55 } : spot(s)); }
     }
     // A janitor once the company has grown beyond the first room.
     if (rooms >= 2 && !this.janitor) { const p = spot(s); if (p) this.janitor = { ...p, path: [], wait: 1, facing: 'down', phase: 0, step: 0, speed: 1.0, mop: false }; }
@@ -165,8 +169,9 @@ export class Life {
     const out: [number, () => void][] = [];
     const c = this.cat;
     if (c) {
-      const x = wx(c.x) - 5, y = wy(c.z) - 7;
-      out.push([y + 7, () => cat(g, x, y, c.facing, c.step, c.mode, CAT_COLS[c.col])]);
+      // On the post it lies on the upper board.
+      const x = wx(c.x) - (c.perch ? 9 : 5), y = wy(c.z) - (c.perch ? 47 : 7);
+      out.push([y + (c.perch ? 61 : 7), () => cat(g, x, y, c.facing, c.step, c.mode, CAT_COLS[c.col])]);
     }
     const j = this.janitor;
     if (j) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
+import { COLLECTIONS,
   ACHIEVEMENTS, C, COOL_LEVELS, Differ, LAST_STAGE, PARTS, RESEARCH, ROOMS, SAVE_VERSION, STAGES, Sim, UPLINK_LEVELS, UPS_LEVELS,
   applyPatch, cleanRoomCode, goalProgress, makeOffer, makeRoomCode, migrate, newGame, postCheck, referenceBuild, reqFor, toSave, unmet,
   type CustSvc, type SimState,
@@ -424,7 +424,7 @@ describe('state patches', () => {
     const differ = new Differ();
     const first = differ.diff(t.s)!;
     const client = {} as SimState;
-    Object.assign(client, { rooms: {}, racks: {}, servers: {}, switches: {}, items: {}, cables: {}, offers: {}, contracts: {}, incidents: {}, orders: {}, robots: {}, players: {} });
+    Object.assign(client, Object.fromEntries(COLLECTIONS.map((k) => [k, {}])));
     applyPatch(client, JSON.parse(JSON.stringify(first)));
     expect(client).toEqual(JSON.parse(JSON.stringify(t.s)));
     const id = t.server();

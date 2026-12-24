@@ -14,7 +14,7 @@ export const LOG_ONLY = new Set(['t.decNew', 't.decGone', 'i.avoided', 't.revAvg
   't.stormWarn', 't.rival.hello', 't.dailyOpen', 't.chalOpen', 't.spotOpen', 'i.coolAvoided']);
 /** Good news. Several within a few seconds share one message, a line each: a new level often brings a badge, a prize and
  *  a title at the same moment. */
-export const CHEER = new Set(['ach', 'badge', 'stage', 'record', 't.dailyDone', 't.dailyAll', 't.chalDone', 't.newTitle', 't.storyDone', 't.rival.passed', 't.greenOn', 't.crewUp', 't.completed', 't.researchDone']);
+export const CHEER = new Set(['ach', 'badge', 'stage', 'record', 't.dailyDone', 't.dailyAll', 't.chalDone', 't.newTitle', 't.storyDone', 't.rival.passed', 't.greenOn', 't.crewUp', 't.cosy', 't.completed', 't.researchDone']);
 /** What pops up on a service call. */
 const CALL_POP = new Set(['t.swapped', 't.rebuilt', 't.restored', 't.wiped', 't.pduOver', 't.pduTrip', 't.coolRepair', 't.coolFixed']);
 /** From this many customers on the everyday things look after themselves. */

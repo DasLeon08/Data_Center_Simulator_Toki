@@ -18,6 +18,7 @@ import { helpTab } from './help';
 import { openRetro } from './retro';
 import { icon } from './icons';
 import { crewTab } from './crew';
+import { furnCatalog } from './furn';
 import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
@@ -1077,6 +1078,8 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
 
   /** Decorations, room by room at the chosen site. */
   function decoTab(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
+    furnCatalog(ui, body, s);
+    body.appendChild(h('h3', null, t('co.deco')));
     const co = s.company, site = pickSite(body, s);
     body.appendChild(h('p', { class: 'small dim' }, t('co.decoHelp')));
     const kinds = ['sign', 'plants', 'logo', 'lights'] as const;

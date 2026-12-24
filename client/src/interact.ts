@@ -1,6 +1,7 @@
 // What the player can use right now. Everything usable has a footprint on the floor plan and a place on the picture;
 // the nearest one within arm's reach wins, with a preference for what the player faces or the mouse points at.
-import { HELM, C, DOORS, FIBER_LEVELS, FIX, OFFICE, RACK, fiberSite, siteOwned, ROOM, ROOMS, SITE_IDS, SITES, UPLINK_LEVELS, partOf, rackDef, rackId, slotFree, unitsOf, type SimState, type SiteId } from '@dcs/shared';
+import { HELM, C, DOORS, FIBER_LEVELS, FIX, OFFICE, RACK, fiberSite, siteOwned, ROOM, ROOMS, SITE_IDS, SITES, UPLINK_LEVELS, partOf, rackDef, rackId, slotFree, unitsOf, type SimState, type SiteId, FURN_BY_ID } from '@dcs/shared';
+import { furnRect } from './pix/furn';
 import { blocked, type Collider } from './colliders';
 import type { Rect } from './pix/draw';
 import { LOAD_H, LOAD_W } from './pix/team';
@@ -33,10 +34,12 @@ export type Target =
   | { k: 'helm' }
   /** The heavy load of a team job. */
   | { k: 'load' }
-  | { k: 'desk'; i: number };
+  | { k: 'desk'; i: number }
+  /** Something the player has furnished a room with. */
+  | { k: 'furn'; id: string };
 
 export interface Hit { t: Target; rect: Rect; dist: number }
-interface Entry { t: Target; x0: number; z0: number; x1: number; z1: number; rect: Rect; /** Small things win against the furniture they lie on. */ small?: boolean; /** Inside a rack: only reached through the open rack. */ inner?: boolean }
+interface Entry { t: Target; x0: number; z0: number; x1: number; z1: number; rect: Rect; /** Small things win against the furniture they lie on. */ small?: boolean; /** A carpet: only what the mouse or a finger points at. */ flat?: boolean; /** Inside a rack: only reached through the open rack. */ inner?: boolean }
 
 /** How far the player can reach, in metres from the edge of a thing. */
 const REACH = 0.9;
@@ -104,6 +107,7 @@ export class Interact {
       add({ k: 'coffee' }, c.x, c.z, c.hx, c.hz, boxRect(c, 16));
       OFFICE.desks.forEach((d, i) => add({ k: 'desk', i }, d.x, d.z, d.hx, d.hz, boxRect(d, 12)));
     }
+    if (!s.call) for (const f of Object.values(s.furn ?? {})) { const d = FURN_BY_ID[f.k]; if (d) add({ k: 'furn', id: f.id }, f.x, f.z, d.hx, Math.max(0.05, d.hz), furnRect(f), d.flat ? { flat: true } : {}); }
     for (const q of Object.values(s.qpus ?? {})) {
       const d = rackDef(q.id), rect = rackRect(q.id);
       if (d && rect) add({ k: 'qpu', id: q.id }, d.x, d.z, RACK.w / 2, RACK.d / 2, rect);
@@ -142,6 +146,8 @@ export class Interact {
         const area = r.w * r.h;
         if (area < aimedArea) { aimedArea = area; aimed = { t: e.t, rect: r, dist: d }; }
       }
+      // A carpet is only meant when somebody points at it: one walks over it all day.
+      if (e.flat) continue;
       const ahead = d > 0.01 ? (dx * fx + dz * fz) / d : 0;
       const score = d - 0.3 * ahead - (e.small ? 0.3 : 0);
       if (score < bestScore) { bestScore = score; best = { t: e.t, rect: r, dist: d }; }

@@ -1,9 +1,9 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId } from '@dcs/shared';
+import { COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
 import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
-import { buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
+import { placePrompt, buildPrompt, partName, rackLabel, serverState, type Prompt, type Slot } from './actions';
 import { audio } from './audio';
 import { music } from './music';
 import { scenarioBest, scenarioRecord } from './ui/menu';
@@ -138,6 +138,7 @@ export class Game {
     this.stop();
     this.session = session;
     this.pace.reset(); this.shownProfit = 0;
+    this.stopPlacing(); this.gfx.view.furnUsed.clear();
     this.lastRev = -1;
     this.sentPos = '';
     this.snap = true;
@@ -272,7 +273,7 @@ export class Game {
   onAction(k: ActionKey) {
     audio.unlock();
     if (k === 'ESC') {
-      if (this.ui.blocking) this.ui.escape(); else if (this.rack) this.closeRack(); else if (this.session) this.ui.openPause(); else if (this.visit) this.endVisit();
+      if (this.ui.blocking) this.ui.escape(); else if (this.placing) this.stopPlacing(); else if (this.rack) this.closeRack(); else if (this.session) this.ui.openPause(); else if (this.visit) this.endVisit();
       return;
     }
     if (!this.session) return;
@@ -315,6 +316,8 @@ export class Game {
     const at = this.gfx.pick(x, y);
     this.tap = { ...at, px: this.player.x, pz: this.player.z };
     this.refreshPrompt();
+    // Setting up furniture: a tap says where, a click of the mouse puts it there.
+    if (this.placing) { if (!_touch) this.prompt?.actions.find((v) => v.slot === 'E')?.run(); return; }
     const r = this.hit?.rect;
     if (!r || at.x < r.x - 2 || at.x > r.x + r.w + 2 || at.y < r.y - 2 || at.y > r.y + r.h + 2) return;
     // The main action follows at once; with empty hands that may also be picking the thing up.
@@ -438,6 +441,7 @@ export class Game {
   private refreshPrompt() {
     const ses = this.session;
     if (!ses) return;
+    if (this.placing) { this.placeStep(); return; }
     const p = this.player, [fx, fz] = p.dir;
     if (this.ui.blocking) this.hit = null;
     else if (this.rack) this.hit = { t: cursorTarget(ses.state, this.rack), rect: rackRect(this.rack.id) ?? { x: 0, y: 0, w: 0, h: 0 }, dist: 0 };
@@ -445,6 +449,42 @@ export class Game {
     this.prompt = this.ui.blocking ? null : buildPrompt(this, this.hit);
     this.gfx.view.highlight = this.hit && !this.rack && this.prompt?.title ? this.hit.rect : null;
     this.ui.hud.setPrompt(this.prompt, !!this.rack);
+  }
+
+  /** Furniture being set up: what, in which colour, and which piece when an old one is moved. */
+  placing: { k: string; c: number; id?: string } | null = null;
+  private spot: { sig: string; bad: string | null; x: number; z: number } = { sig: '', bad: null, x: 0, z: 0 };
+  startPlacing(k: string, id?: string, c = 0) {
+    const ses = this.session, me = ses?.state.players[ses.me];
+    if (!ses || !me) return;
+    if (me.hold) { this.ui.toast(t('fu.handsFull'), 'warn'); return; }
+    this.ui.close(); this.closeRack();
+    this.placing = { k, c: id ? ses.state.furn[id]?.c ?? 0 : c, ...(id ? { id } : {}) };
+    this.tap = null; this.spot.sig = ''; this.promptTimer = 0;
+  }
+  stopPlacing() { this.placing = null; this.gfx.view.ghost = null; this.promptTimer = 0; }
+  /** Where the piece would stand: under the mouse or the last tap, else in front of the player; and whether it may. */
+  private placeStep() {
+    const ses = this.session!, s = ses.state, pl = this.placing!, d = FURN_BY_ID[pl.k], p = this.player, room = roomAt(p.x, p.z);
+    if (this.ui.blocking) { this.ui.hud.setPrompt(null, false); return; }
+    if (pl.id && !s.furn[pl.id]) { this.stopPlacing(); return; }
+    const m = this.aim(), [fx, fz] = p.dir, w = m ? this.gfx.toWorld(m.x, m.y) : { x: p.x + fx * (d.hx + 0.45), z: p.z + fz * (d.hz + 0.45) };
+    // Pictures belong to the wall behind the point; a tall piece is held by its foot, not by its middle.
+    const inside = (v: number, a: number, b: number) => Math.max(a + 0.01, Math.min(b - 0.01, v));
+    const x = room ? inside(w.x, room.x0, room.x1) : w.x, z = room ? inside(d.wall ? room.z0 + 0.1 : w.z, room.z0, room.z1) : w.z, at = furnSpot(pl.k, x, z);
+    const far = !at || Math.hypot(at.x - p.x, d.wall ? 0 : at.z - p.z) > 4.2, sig = [at?.x, at?.z, room?.id, far, ses.rev].join();
+    if (sig !== this.spot.sig) this.spot = { sig, x, z, bad: far ? 'too_far' : furnBad(s, pl.k, x, z, pl.id) ?? (!pl.id && d.price > s.money ? 'no_money' : null) };
+    this.gfx.view.ghost = at ? { k: pl.k, c: pl.c, x: at.x, z: at.z, ok: !this.spot.bad, ...(pl.id ? { id: pl.id } : {}) } : null;
+    this.gfx.view.highlight = null; this.hit = null;
+    this.prompt = placePrompt(this, this.spot.bad);
+    this.ui.hud.setPrompt(this.prompt, false);
+  }
+  putFurn() {
+    const pl = this.placing, ses = this.session; if (!pl || !ses || this.spot.bad) return;
+    const d = FURN_BY_ID[pl.k], { x, z } = this.spot;
+    if (pl.id) ses.send({ c: 'furn', a: 'move', id: pl.id, x, z, col: pl.c }); else ses.send({ c: 'furn', a: 'put', k: pl.k, x, z, col: pl.c });
+    // Small things one often wants more than one of; a big piece is done.
+    if (pl.id || d.price >= 300) this.stopPlacing(); else this.spot.sig = '';
   }
 
   /** Text of a simulation message in the player's language. */
@@ -564,6 +604,14 @@ export class Game {
         if (!this.ui.blocking && !this.rack) this.ui.openSpaceEnd(ev, badges);
         else { badges(); this.ui.toast('★ ' + t('sp.arrived', { p: t('sp.n.' + ev.to) }) + ' ' + '★'.repeat(ev.stars), 'good'); }
         audio.play('good', 0.8);
+        break;
+      }
+      case 'furn': {
+        this.gfx.view.furnUsed.set(ev.id, this.now);
+        const f = this.session?.state.furn[ev.id], d = FURN_BY_ID[ev.k], mine = ev.pid === ses.me, near = !!f && siteAt(f.x, f.z) === siteAt(this.player.x, this.player.z);
+        if (near) audio.play(ev.k === 'gong' ? 'gong' : ev.k === 'watercooler' || ev.k === 'aquarium' ? 'drop' : d?.use === 'toggle' ? 'plug' : ev.k === 'arcade' ? 'good' : 'ui', 0.7);
+        if (mine && d?.use === 'say') this.ui.toast(t(`fu.s.${ev.k}.${ev.n}`), 'info', true, 'furn');
+        else if (d?.use === 'score' && (mine || ev.best)) this.ui.toast((mine ? '' : (ses.state.players[ev.pid]?.name ?? '') + ': ') + t('fu.s.' + ev.k, { n: fmtNum(ev.n) }) + (ev.best ? ' ' + t('fu.best') : ''), ev.best ? 'good' : 'info', true, 'furn');
         break;
       }
       case 'colony': this.ui.toast('★ ' + t('ms.up', { n: fmtNum(COLONY[ev.lvl].pop), s: COLONY_NEEDS.filter((n) => n.lvl === ev.lvl).map((n) => n.name).join(', ') }) + (ev.prize ? ' ' + t('sp.prize', { n: fmtMoney(ev.prize) }) : ''), 'good'); break;
