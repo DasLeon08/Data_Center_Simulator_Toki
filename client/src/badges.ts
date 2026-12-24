@@ -45,7 +45,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'photo1', icon: '📷' }, { id: 'photo-group', icon: '🖼️' }, { id: 'photo-jump', icon: '🦘' },
   { id: 'paper', icon: '🗞️' }, { id: 'au-win', icon: '🔨' }, { id: 'au-bargain', icon: '🤑' }, { id: 'au-kolb', icon: '🎩' }, { id: 'find1', icon: '🔍' }, { id: 'find-row', icon: '🏺' }, { id: 'find-all', icon: '🦕' },
   { id: 'crew-top', icon: '👷' }, { id: 'crew-all', icon: '🪑' }, { id: 'crew-happy', icon: '🎂' }, { id: 'crew-tales', icon: '🧵' },
-  { id: 'era-y1970', icon: '📼' }, { id: 'era-y1986', icon: '☎️' }, { id: 'era-y1999', icon: '🕰' }, { id: 'era-y2007', icon: '📻' }, { id: 'era-all', icon: '⏳' }, { id: 'gate1', icon: '🚧' }, { id: 'gate-streak', icon: '🧿' }, { id: 'gate-all', icon: '👮' }, { id: 'gate-night', icon: '🌃' }, { id: 'duel-friend', icon: '🆚' }, { id: 'duel-kolb', icon: '🤺' }, { id: 'duel-three', icon: '🥊' },
+  { id: 'era-y1970', icon: '📼' }, { id: 'era-y1986', icon: '☎️' }, { id: 'era-y1999', icon: '🕰' }, { id: 'era-y2007', icon: '📻' }, { id: 'era-all', icon: '⏳' }, { id: 'call-row3', icon: '📆' }, { id: 'call-row7', icon: '🚐' }, { id: 'gate1', icon: '🚧' }, { id: 'gate-streak', icon: '🧿' }, { id: 'gate-all', icon: '👮' }, { id: 'gate-night', icon: '🌃' }, { id: 'duel-friend', icon: '🆚' }, { id: 'duel-kolb', icon: '🤺' }, { id: 'duel-three', icon: '🥊' },
 ];
 const KEY = 'dcs.badges';
 

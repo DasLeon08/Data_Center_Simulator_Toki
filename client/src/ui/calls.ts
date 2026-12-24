@@ -1,12 +1,13 @@
 // Service calls on the screen: the list in the quick rounds, the order with what the customer says, the box with the
 // services, the time and a tip, the end with its stars – and the phone that rings in a normal game.
-import { CALLS, CALL_HINT, CALL_LEVELS, CALL_TWO, FAULT, callFixed, callServices, callStars, callTime, partOf, randomCall, ringPay, type CallDef, type SimEvent, type SimState } from '@dcs/shared';
+import { CALLS, CALL_HINT, CALL_LEVELS, CALL_TWO, FAULT, callFixed, callServices, callStars, callTime, dayCall, partOf, randomCall, ringPay, todayKey, todayLeftMs, type CallDef, type SimEvent, type SimState } from '@dcs/shared';
 import { callBook, callOpen, callStarSum } from '../callbest';
 import { btn, fmtDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
 import { rackLabel } from '../pix/geo';
 import { starRow } from '../puzzlebest';
 import { LocalSession } from '../session';
+import { scores } from '../scores';
 import { icon } from './icons';
 import type { UI } from './ui';
 
@@ -22,7 +23,11 @@ let level = 0;
 export function callsPage(ui: UI, body: HTMLElement, again: () => void) {
   const b = callBook(), done = CALLS.filter((c) => b.fixed[c.id]).length;
   level ||= Math.max(1, Math.min(CALL_LEVELS, b.lvl || CALLS[Math.max(0, done - 1)].lvl));
+  const date = todayKey(Date.now()), d = dayCall(date), def = randomCall(d.seed, d.lvl), day = scores.callDay();
   body.append(h('p', null, t('call.intro')),
+    h('div', { class: 'item sc-row' + (day.best ? ' won' : ''), 'data-id': 'call-day' }, h('div', { class: 'grow' }, h('b', null, t('call.day') + ': ' + bizName(def), day.best ? h('span', { class: 'tag' }, starRow(day.best.stars), ' ' + fmtDur(day.best.time)) : null, day.row > 1 ? h('span', { class: 'tag good', 'data-id': 'call-row' }, t('call.row', { n: day.row })) : null),
+      h('span', { class: 'small' }, '«' + t('call.sym.' + def.faults[0]) + '»'), h('span', { class: 'small dim' }, t('call.dayText', { l: d.lvl, t: fmtDur(todayLeftMs(Date.now()) / 1000) }))),
+      btn([icon('phone'), t(day.best ? 'td.again' : 'menu.start')], () => ui.game.app.startCall(d), { cls: 'good small', id: 'call-go-day' })),
     h('div', { class: 'item sc-row', 'data-id': 'call-random' }, h('div', { class: 'grow' }, h('b', null, t('call.random')), h('span', { class: 'small dim' }, t('call.randomText') + (b.n ? ' ' + t('call.randomDone', { n: b.n }) : '')),
       h('div', { class: 'row', style: 'margin-top:.3rem' }, h('span', { class: 'small' }, t('call.level')), h('div', { class: 'seg' }, Array.from({ length: CALL_LEVELS }, (_, i) => h('button', { class: level === i + 1 ? 'on' : '', 'data-id': 'call-lvl-' + (i + 1), onclick: () => { level = i + 1; again(); } }, String(i + 1)))))),
       btn([icon('phone'), t('menu.start')], () => ui.game.app.startCall({ seed: 1 + Math.floor(Math.random() * 1e6), lvl: level }), { cls: 'good small', id: 'call-go-random' })),
@@ -88,7 +93,7 @@ export function callBox(ui: UI, s: SimState): { sig: string; draw: () => HTMLEle
 }
 
 /** The end: stars and time, what the job pays when somebody rang, and what next. */
-export function openCallEnd(ui: UI, ev: Extract<SimEvent, { e: 'call' }>, best: boolean) {
+export function openCallEnd(ui: UI, ev: Extract<SimEvent, { e: 'call' }>, best: boolean, row = 0) {
   const app = ui.game.app, ring = app.onRing(), solo = ui.game.session instanceof LocalSession, i = CALLS.findIndex((c) => c.id === ev.id), next = i >= 0 ? CALLS[i + 1] : undefined;
   ui.show({
     id: 'call-end', title: t('call.endTitle'), icon: 'phone', sticky: true,
@@ -98,11 +103,12 @@ export function openCallEnd(ui: UI, ev: Extract<SimEvent, { e: 'call' }>, best: 
       body.append(h('h3', null, bizName(c)), h('div', { class: 'pz-stars', 'data-id': 'call-end-stars' }, starRow(ev.stars)),
         h('p', null, t('call.endTime', { t: fmtDur(ev.time), p: fmtDur(ev.par) }) + (ev.hints ? ' ' + t(ev.hints === 1 ? 'call.endTip' : 'call.endTips', { n: ev.hints }) : '') + (best ? ' ' + t('pz.endBest') : '')),
         h('p', { class: 'small dim' }, '«' + t('call.thanks.' + ev.stars) + '»'));
+      if (row) body.appendChild(h('p', { class: 'good', 'data-id': 'call-day-end' }, t(row > 1 ? 'call.dayDoneRow' : 'call.dayDone', { n: row })));
       if (ring) body.appendChild(h('p', { class: 'good', 'data-id': 'call-pay' }, t('call.pays', { n: fmtMoney(ringPay(ring, ev.lvl, ev.stars)) })));
       const quit = btn(t('sc.menu'), () => { ui.close(); if (ui.game.net && !solo) ui.game.net.leave(); else app.quit(); }, { id: 'call-menu', cls: solo ? '' : 'primary' });
       body.appendChild(h('div', { class: 'row right wrap' }, ring ? btn([icon('door'), t('call.home')], () => { ui.close(); app.endCall(ev.stars); }, { cls: 'primary', id: 'call-home' })
         : !solo ? quit : [quit,
-          i >= 0 ? btn(t('td.again'), () => { ui.close(); app.startCall(ev.id); }, { id: 'call-again' }) : null,
+          i >= 0 ? btn(t('td.again'), () => { ui.close(); app.startCall(ev.id); }, { id: 'call-again' }) : row ? btn(t('td.again'), () => { ui.close(); app.startCall(dayCall(todayKey(Date.now()))); }, { id: 'call-again' }) : null,
           next ? btn(t('call.next'), () => { ui.close(); app.startCall(next.id); }, { cls: 'primary', id: 'call-next' })
             : btn(t('call.nextRandom'), () => { ui.close(); app.startCall({ seed: 1 + Math.floor(Math.random() * 1e6), lvl: ev.lvl }); }, { cls: 'primary', id: 'call-next' })]));
     },

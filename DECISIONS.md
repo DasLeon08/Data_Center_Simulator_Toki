@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -611,6 +611,16 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Sterne** bei 500, 1200 und 2050 Punkten, gemessen an 150 simulierten Runden wie bei den anderen Kapiteln.
 - **Für alle Kapitel geltende Abzeichen** (alles mit drei Sternen, Kolb überall geschlagen) verlangen jetzt vier Kapitel. Wer sie schon
   hat, behält sie.
+
+### Einsatz des Tages (13.15)
+
+- **Jeden Tag ein Kundeneinsatz, für alle derselbe:** Raum, Pannen und Kundschaft folgen aus dem UTC-Datum (`dayCall()` in
+  `shared/src/calls.ts`). Die Stufe richtet sich nach dem Wochentag: sonntags leicht, samstags schwer.
+- **Es zählt die Zeit,** Tipps schlagen wie sonst eine Strafzeit drauf. Sie geht in Millisekunden an die Tagesliste «call-day» auf
+  Toki, die achte von höchstens zehn Listen. Man darf so oft, wie man will, Toki behält die beste Zeit.
+- **Nur solo und nur am selben Tag:** Im Koop-Raum gehört die Zeit allen, und um Mitternacht gilt der neue Einsatz.
+- **Serie:** Tage in Folge werden gezählt und angezeigt. Abzeichen gibt es nach drei und sieben Tagen. Wer aussetzt, fängt ohne
+  Verlust einfach wieder bei eins an.
 
 ## 4. Hardware
 

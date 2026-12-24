@@ -6,10 +6,10 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.14",
+  "version": "13.15",
   "update_title": "Firewall-Dienst, Zeitreise 1986, Auktionen und mehr",
   "notes": [
-    "Firewall-Dienst: Lass die richtigen Datenpakete herein und halte den Rest draussen",
+    "Firewall-Dienst und Einsatz des Tages, beide mit Bestenliste",
     "Zeitreise 1986 mit pfeifenden Modems, alle Kapitel mit eigener Musik und als Duell",
     "39 Dinge zum Aufstellen, Auktionen, Fundstücke, Fotomodus und eine eigene Zeitung"
   ],
@@ -34,7 +34,8 @@
     { "id": "today", "name": "Daily challenge", "name_de": "Tages-Challenge", "score_order": "high", "score_format": "points", "day_list": true },
     { "id": "puzzle-day", "name": "Daily build puzzle (CHF spent)", "name_de": "Tages-Rätsel (CHF ausgegeben)", "score_order": "low", "score_format": "points", "day_list": true },
     { "id": "storm", "name": "Storm watch (points)", "name_de": "Sturmwache (Punkte)", "score_order": "high", "score_format": "points" },
-    { "id": "firewall", "name": "Firewall duty (points)", "name_de": "Firewall-Dienst (Punkte)", "score_order": "high", "score_format": "points" }
+    { "id": "firewall", "name": "Firewall duty (points)", "name_de": "Firewall-Dienst (Punkte)", "score_order": "high", "score_format": "points" },
+    { "id": "call-day", "name": "Service call of the day (time)", "name_de": "Einsatz des Tages (Zeit)", "score_order": "low", "score_format": "time", "day_list": true }
   ],
   "achievements": [
     {"id": "first-server", "name": "It boots!", "name_de": "Er läuft!", "description": "Build a server that passes its self-test.", "description_de": "Baue einen Server, der den Selbsttest besteht.", "icon": "🖥️"},

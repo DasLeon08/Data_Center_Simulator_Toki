@@ -5855,4 +5855,13 @@ export const de: Record<string, string> = {
   'bd.duel-three': 'Zeitlos gut',
   'bdd.duel-three': 'Schlag Herrn Kolb in allen Kapiteln der Zeitreise.',
   'bdd.era-y1986': 'Hol in der Zeitreise 1986 mindestens einen Stern.',
+  'call.day': 'Einsatz des Tages',
+  'call.dayText': 'Stufe {l}. Heute für alle dieselben Pannen, die Zeit zählt für die Tagesliste auf Toki. Neuer Einsatz in {t}.',
+  'call.row': '{n} Tage in Folge',
+  'call.dayDone': 'Einsatz des Tages erledigt! Morgen wartet der nächste.',
+  'call.dayDoneRow': 'Einsatz des Tages erledigt, {n} Tage in Folge!',
+  'bd.call-row3': 'Stammgast mit Schraubenzieher',
+  'bdd.call-row3': 'Erledige den Einsatz des Tages an drei Tagen in Folge.',
+  'bd.call-row7': 'Bereitschaftsdienst',
+  'bdd.call-row7': 'Erledige den Einsatz des Tages an sieben Tagen in Folge.',
 };

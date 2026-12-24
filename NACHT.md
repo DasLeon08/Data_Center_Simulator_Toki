@@ -17,7 +17,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 7. ~~Hacker-Abwehr~~ (erledigt als «Firewall-Dienst»)
 8. ~~Zeitreise 1986~~ (erledigt)
 9. ~~Musik für die Zeitreise~~ (erledigt, dazu Firewall, Auktion und Spielautomat)
-10. **Einsatz des Tages:** Jeden Tag derselbe Kundeneinsatz für alle, mit Bestenliste.
+10. ~~Einsatz des Tages~~ (erledigt)
 11. **Gerät 0:** Die Katze lässt sich streicheln und bekommt Lieblingsplätze, Spielzeug und eigene Ideen.
 12. **Nach dem Abspann:** Die Geschichte geht nach der Karriere weiter (Kolbs Rückkehr, Mond, Mars).
 13. **Zeitreise 2040:** Man dirigiert nur noch Roboter.
@@ -60,6 +60,12 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     dazu Firewall, Auktion und Spielautomat. Auf gleiche Lautstärke gebracht. Ich konnte sie nur messen, nicht hören:
     Bitte hör einmal hinein.
 
+    **Zweite Runde nach zehn Features:** volle Regression (109 Browser-Prüfungen), alle elf Koop-Prüfungen, Zufallsklicker auf
+    neun Bildschirmen (über 14’000 Schritte, kein Fund). Unterbrechungen gemessen: 35 Meldungen pro Stunde, vor der Nacht
+    waren es 38.
+11. **Einsatz des Tages (13.15):** Jeden Tag derselbe Kundeneinsatz für alle, ganz oben bei den Kundeneinsätzen. Tagesliste auf
+    Toki nach Zeit, dazu eine Serie für Tage in Folge.
+
 ## Fragen an Leon
 
 1. **Wie stark soll Gemütlichkeit wirken?** Angenommen: wenig (ein gemütliches Büro hebt die Ziellaune des Teams um
@@ -69,9 +75,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
    Das passiert wie immer mit dem Merge auf main. Heute Nacht habe ich nichts veröffentlicht.
 3. **Wie oft soll die Serverpost erscheinen?** Geplant war einmal pro Saison, das wären aber 2,4 Stunden Spielzeit. Angenommen:
    alle zwei Spieltage (48 Minuten). Ändern: `PAPER_DAYS` in `shared/src/paper.ts`.
-4. **Neue Toki-Bestenliste «Firewall-Dienst»?** Angenommen: ja, als siebte von höchstens zehn. Sie entsteht erst beim
-   Veröffentlichen. Wenn du sie nicht willst, nimm den Eintrag `firewall` aus `toki.json` und `BOARD_GATE` aus
-   `client/src/scores.ts` heraus.
+4. **Zwei neue Toki-Bestenlisten («Firewall-Dienst» und «Einsatz des Tages»)?** Angenommen: ja, damit sind es acht von
+   höchstens zehn. Sie entstehen erst beim Veröffentlichen. Wenn du eine nicht willst, nimm ihren Eintrag aus `toki.json` und
+   die Konstante `BOARD_GATE` oder `BOARD_CALL` aus `client/src/scores.ts` heraus.
 5. **Gefallen dir die neuen Musikstücke?** Ich kann nicht hören, nur messen (Tonart, Takt, Lautstärke). Klingt eines
    schlecht, reicht es, sein `music.play(...)` im passenden Fenster zu entfernen, dann läuft die ruhige Musik weiter.
 

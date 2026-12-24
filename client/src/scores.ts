@@ -1,7 +1,7 @@
 // High-score lists on Toki. Every finished in-game day reports what the data center earned by running, and finishing
 // the career reports how many days it took. Toki keeps each player's best result itself; the game only remembers
 // the player's own records to show them.
-import { C, LAST_STAGE, todayKey, type Ledger, type SimState } from '@dcs/shared';
+import { C, LAST_STAGE, dayBefore, todayKey, type Ledger, type SimState } from '@dcs/shared';
 import { toki } from './toki';
 
 /** Ids of the lists besides the main one, as they are named in toki.json. */
@@ -16,11 +16,13 @@ export const BOARD_PUZZLE = 'puzzle-day';
 export const BOARD_WATCH = 'storm';
 /** The endless duty at the firewall: points of one duty. */
 export const BOARD_GATE = 'firewall';
+/** The service call of the day: the time it took, less is better (a day list on Toki, in milliseconds). */
+export const BOARD_CALL = 'call-day';
 
 /** A best daily profit and the in-game day (as the clock shows it) that brought it. */
 export interface Best { n: number; day: number }
 /** The player's own records: best day in a career and in an endless game, fewest days for a whole career. */
-export interface Records { /** The best endless duty at the firewall. */ gate?: number; career?: Best; endless?: Best; days?: number; /** The best points of the daily challenge, for its date. */ today?: { date: string; n: number }; /** The lowest spending of the daily puzzle, for its date. */ pday?: { date: string; n: number }; /** The best storm watch: points and the storm it ended in. */ watch?: { n: number; storm: number } }
+export interface Records { /** The service call of the day: its date, the best time in seconds, its stars, and how many days in a row. */ call?: { date: string; time: number; stars: number; row: number }; /** The best endless duty at the firewall. */ gate?: number; career?: Best; endless?: Best; days?: number; /** The best points of the daily challenge, for its date. */ today?: { date: string; n: number }; /** The lowest spending of the daily puzzle, for its date. */ pday?: { date: string; n: number }; /** The best storm watch: points and the storm it ended in. */ watch?: { n: number; storm: number } }
 /** Something worth telling the player: a new personal record. */
 export type ScoreNews = { k: 'profit'; n: number; day: number } | { k: 'career'; days: number; best: boolean };
 
@@ -82,6 +84,20 @@ export class Scores {
     const rec = this.store.load(), best = n > (rec.watch?.n ?? 0);
     if (best) { rec.watch = { n, storm }; this.store.save(rec); }
     return { sent: true, best };
+  }
+
+  /** Today's service call on this device (null: not done yet today), and how many days in a row it was done. */
+  callDay(now = Date.now()): { best: { time: number; stars: number } | null; row: number } {
+    const r = this.store.load().call, today = todayKey(now); if (!r) return { best: null, row: 0 };
+    return r.date === today ? { best: { time: r.time, stars: r.stars }, row: r.row } : { best: null, row: r.date === dayBefore(today) ? r.row : 0 };
+  }
+  /** The call of `date` done in `time` seconds: sent to Toki while it is still that day, kept when faster; each day makes the row longer. */
+  callDayDone(date: string, time: number, stars: number, now = Date.now()): { sent: boolean; best: boolean; row: number } {
+    if (date !== todayKey(now) || !(time > 0)) return { sent: false, best: false, row: 0 };
+    this.submit(Math.round(time * 1000), BOARD_CALL);
+    const rec = this.store.load(), r = rec.call, same = r?.date === date, best = !same || time < r!.time, row = same ? r!.row : r?.date === dayBefore(date) ? r.row + 1 : 1;
+    if (best) { rec.call = { date, time, stars, row }; this.store.save(rec); }
+    return { sent: true, best, row };
   }
 
   /** The best endless duty at the firewall on this device. */

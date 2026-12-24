@@ -207,7 +207,7 @@ export class UI {
   openShelf() { openShelf(this); }
   /** The order of a service call. In a customer's room it stands in for the tablet and the map. */
   openCall() { openCall(this); }
-  openCallEnd(e: Parameters<typeof openCallEnd>[1], best: boolean) { openCallEnd(this, e, best); }
+  openCallEnd(ev: Extract<SimEvent, { e: 'call' }>, best: boolean, row = 0) { openCallEnd(this, ev, best, row); }
   openTravel() { if (this.game.session?.state.call) this.openCall(); else openTravel(this); }
   openMoon(back?: () => void) { openMoon(this, back); }
   openShip(back?: () => void) { openShip(this, back); }

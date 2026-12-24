@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.15:** Einsatz des Tages: Jeden Tag haben alle denselben Kunden mit denselben Pannen. Die schnellste
+  Zeit zählt für die Tagesliste auf Toki, und Tage in Folge ergeben eine Serie.
 - **13.14:** Musik mit eigenem Stil: Jedes Kapitel der Zeitreise klingt nach seiner Zeit, von der Orgel-Bossa
   bis zum Eurodance, und auch Firewall, Auktion und Spielautomat haben eigene Stücke.
 - **13.13:** Zeitreise 1986: Neues Kapitel, in dem die junge Ruth eine Mailbox mit vier pfeifenden Modems

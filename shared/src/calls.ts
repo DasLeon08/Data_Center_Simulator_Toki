@@ -112,6 +112,16 @@ export function randomCall(seed: number, lvl: number): CallDef {
   return { id: 'r' + seed, theme, name, lvl, faults: out, seed };
 }
 
+/** The call of the day (`date`: YYYY-MM-DD, the same all over the world): the same room and faults for everybody, easier
+ *  on Sundays and hardest on Saturdays. */
+export const DAY_LEVELS = [1, 2, 3, 2, 3, 4, 5] as const;
+export function dayCall(date: string): { seed: number; lvl: number } {
+  let x = 2166136261; for (const c of 'dcs-call-' + date) x = Math.imul(x ^ c.charCodeAt(0), 16777619);
+  return { seed: 2_000_000 + ((x >>> 0) % 900_000), lvl: DAY_LEVELS[new Date(date + 'T00:00:00Z').getUTCDay()] ?? 2 };
+}
+/** The day before a date. */
+export const dayBefore = (date: string) => new Date(Date.parse(date + 'T00:00:00Z') - 86_400_000).toISOString().slice(0, 10);
+
 /** Racks and servers of a level. */
 const SIZE = [{ r: 1, s: 2 }, { r: 1, s: 3 }, { r: 2, s: 4 }, { r: 2, s: 5 }, { r: 2, s: 6 }];
 /** Sets up the room of a call: everything runs, then the faults are put in, and the spare parts lie in the store. */

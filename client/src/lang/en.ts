@@ -5845,4 +5845,13 @@ export const en: Record<string, string> = {
   'bd.duel-three': 'Timelessly good',
   'bdd.duel-three': 'Beat Mr Kolb in every chapter of the time travel.',
   'bdd.era-y1986': 'Earn at least one star in the 1986 time travel.',
+  'call.day': 'Service call of the day',
+  'call.dayText': 'Level {l}. The same faults for everybody today, and the time counts for the day list on Toki. A new call in {t}.',
+  'call.row': '{n} days in a row',
+  'call.dayDone': 'Service call of the day done! The next one is waiting tomorrow.',
+  'call.dayDoneRow': 'Service call of the day done, {n} days in a row!',
+  'bd.call-row3': 'A regular with a screwdriver',
+  'bdd.call-row3': 'Do the service call of the day on three days in a row.',
+  'bd.call-row7': 'On call',
+  'bdd.call-row7': 'Do the service call of the day on seven days in a row.',
 };

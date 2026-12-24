@@ -21,7 +21,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit vier Leuten, die lernen, Launen haben und sich spezialisieren, 30 Megaprojekte, Mondbasis, Expeditionen zu neun Zielen im Sonnensystem (Startfenster, Fracht packen, Aussenposten mit dauerhaftem Nutzen), Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 109 Entscheidungskarten (acht davon nur auf See, fünf nur im All) |
-| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 213 Abzeichen, sieben Bestenlisten (zwei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 215 Abzeichen, acht Bestenlisten (drei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Duell | Zeitreise gegeneinander: gegen Kim, Valeria oder Kolb, zu zweit an einer Tastatur oder online mit Code, mit denselben Kunden und Pannen für beide |
 | Fotomodus | Taste K: Ausschnitt, Licht, Filter, Rahmen, Posen und Gruppenfoto mit Team und Katze; Album, Speichern und Teilen |
 | Serverpost | Alle zwei Tage eine Zeitung über das, was im eigenen Rechenzentrum wirklich passiert ist, mit Foto und wählbarer Titelseite |
@@ -237,6 +237,7 @@ Das Spiel meldet Punkte über `window.toki.score` an Toki (`client/src/scores.ts
 | Tages-Challenge (mit «Heute») | Einnahmen minus Vertragsstrafen in einem Spieltag, alle mit derselben Aufgabe | am Ende der Challenge, nur am selben UTC-Tag und nur solo |
 | Sturmwache | Punkte einer Runde: jeder Kunde, der im Sturm online bleibt | am Ende der Runde, nur solo |
 | Tages-Rätsel (mit «Heute») | ausgegebene CHF für das Bau-Rätsel des Tages, weniger ist besser | beim Lösen, nur am selben UTC-Tag |
+| Einsatz des Tages (mit «Heute») | Zeit für den Kundeneinsatz des Tages, alle mit denselben Pannen, weniger ist besser | beim Erledigen, nur am selben UTC-Tag und nur solo |
 | Firewall-Dienst | Punkte eines Dauerdiensts: jede richtige Entscheidung, mehr in einer Serie | am Ende des Diensts |
 
 Toki behält je Person das beste Ergebnis. Der Finanz-Tab im Tablet zeigt den Betriebsgewinn und die eigenen

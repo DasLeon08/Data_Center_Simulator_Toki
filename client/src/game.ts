@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { FINDS, FIND_SETS, findsOf, COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
+import { dayCall, todayKey, FINDS, FIND_SETS, findsOf, COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
 import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
@@ -659,7 +659,10 @@ export class Game {
         if (ev.lvl >= 5 && ev.stars === 3 && !ev.hints) earn(this.ui, 'call5', ses.state);
         if (CALLS.every((x) => b.fixed[x.id])) earn(this.ui, 'calls-all', ses.state);
         if (callStarSum(b) >= CALLS.length * 3) earn(this.ui, 'calls-stars', ses.state);
-        this.ui.openCallEnd(ev, best);
+        // The call of the day counts alone, while it is still that day.
+        const today = todayKey(Date.now()), day = ses instanceof LocalSession && !this.app.onRing() && ev.id === 'r' + dayCall(today).seed ? scores.callDayDone(today, ev.time, ev.stars) : null;
+        if (day && day.row >= 3) earn(this.ui, 'call-row3', ses.state); if (day && day.row >= 7) earn(this.ui, 'call-row7', ses.state);
+        this.ui.openCallEnd(ev, best || !!day?.best, day?.row ?? 0);
         break;
       }
       case 'puzzle': {
