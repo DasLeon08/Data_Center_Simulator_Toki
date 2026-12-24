@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.22:** Kabelsalat: Zieh die Stecker auseinander, bis sich kein Kabel mehr kreuzt. 24 Knoten und jeden
+  Tag ein neuer für alle, ganz ohne Uhr.
 - **13.21:** Feierabend: Schau deinem Rechenzentrum durchs Fenster zu, bei Regen, Schnee, Sommerabend oder
   Kaminfeuer. Mit Geräuschen zum Mischen, Musik, einem Timer und der Katze auf dem Fensterbrett.
 - **13.20:** Eigene Servermarke: Entwirf Server am Zeichenbrett, gib ihnen eine Front, einen Namen und einen

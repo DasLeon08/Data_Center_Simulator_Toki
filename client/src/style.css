@@ -892,3 +892,10 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .rest.idle .rest-bar { opacity: 0; pointer-events: none; }
 .rest-say { position: absolute; top: 46%; left: 50%; transform: translateX(-50%); padding: 0.6rem 1.1rem; background: rgba(5, 7, 12, 0.78); color: #fde68a; opacity: 0; transition: opacity 1s; pointer-events: none; text-align: center; max-width: 80%; }
 .rest-say.on { opacity: 1; }
+/* The cable-tangle championship. */
+.kn-cv { image-rendering: pixelated; pointer-events: auto; touch-action: none; }
+.kn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 0.4rem; margin: 0.5rem 0; }
+.kn-lvl { font: inherit; color: inherit; border: 0; background: #2a313a; box-shadow: var(--out); padding: 0.45rem 0.2rem; min-height: 3.1rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; }
+.kn-lvl.won { background: #1f3a2c; }
+.kn-lvl.next { box-shadow: 0 0 0 0.15rem var(--yellow); }
+.kn-lvl:disabled { opacity: 0.45; cursor: default; }

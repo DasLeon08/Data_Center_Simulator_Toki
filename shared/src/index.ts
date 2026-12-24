@@ -52,3 +52,4 @@ export * from './cat';
 export * from './book';
 export * from './owncall';
 export * from './brand';
+export * from './knot';

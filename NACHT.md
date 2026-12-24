@@ -28,7 +28,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 18. ~~Feierabend~~ (erledigt)
 19. **Geister in der Zeitreise:** Gegen den eigenen besten Lauf antreten.
 20. **Handgriffe:** Kleine freiwillige Geschicklichkeitsspiele beim Bauen (Wärmeleitpaste, Kabel crimpen).
-21. **Kabelsalat-Meisterschaft:** Verknotete Kabel entwirren, als ruhiges Knobelspiel mit festen und täglichen Aufgaben.
+21. ~~Kabelsalat-Meisterschaft~~ (erledigt)
 22. **Fernwartung:** Eine kleine Kommandozeile, auf der man echte Befehle wie `ping` und `traceroute` kennenlernt.
 23. **Jahresrückblick:** Nach jedem Spieljahr eine Seite zum Behalten, mit Kurven, besten Tagen und einem Foto.
 24. **Kalendertürchen:** Kleine Überraschungen an echten Feiertagen, ohne dass man etwas verpassen kann.
@@ -91,6 +91,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 17. **Feierabend (13.21):** Im Pausemenü. Die Kamera wandert durchs eigene Rechenzentrum, gesehen durch ein Fenster mit Regen,
     Schnee, Sommerabend oder Kaminfeuer. Geräusche zum Mischen, Musik, ein Timer für Arbeit oder Nickerchen, und die Katze
     schläft auf dem Fensterbrett.
+18. **Kabelsalat (13.22):** Neuer Reiter bei den schnellen Runden. Stecker auseinanderziehen, bis sich kein Kabel mehr kreuzt.
+    24 Knoten von 6 bis 28 Steckern, teils mit festgeschraubten, dazu jeden Tag einer für alle. Ohne Uhr, mit Tipps, die
+    immer zum Ziel führen.
 
 ## Fragen an Leon
 

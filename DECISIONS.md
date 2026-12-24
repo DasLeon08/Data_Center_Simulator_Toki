@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -663,6 +663,20 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   versteckte Zeichen fallen heraus. Texte werden nur als Text gezeigt. Auf Toki läuft das Teilen wie bei den Rätseln.
 - **Eigene Einsätze zählen nicht** für Sterne, Rekorde und die Abzeichen der normalen Einsätze, denn jede Person könnte sich einen
   leichten bauen. Dafür gibt es zwei eigene Abzeichen.
+
+### Kabelsalat (13.22)
+
+- **Ein ruhiges Knobelspiel als sechster Reiter der schnellen Runden:** Stecker liegen auf einem Haufen, und man schiebt sie auseinander,
+  bis kein Kabel mehr ein anderes kreuzt. Es gibt keine Uhr.
+- **Immer lösbar:** Jeder Knoten entsteht aus einem aufgeräumten Plan, der danach durcheinandergebracht wird (`shared/src/knot.ts`). Ab dem
+  fünften Knoten sind einzelne Stecker festgeschraubt, und zwar dort, wo sie im Plan stehen.
+- **Sterne nach Zügen:** Drei gibt es, wenn man fast jeden Stecker nur einmal anfasst. Wer denselben Stecker mehrmals nacheinander
+  schiebt, zahlt nur einen Zug.
+- **Ein Tipp setzt einen Stecker an seinen Platz** und schraubt ihn fest. Das kostet den dritten Stern, führt aber in jedem Fall zum Ziel.
+- **Täglich ein Knoten für alle,** zum Wochenende hin grösser, mit einer Serie für Tage in Folge. Bewusst ohne Toki-Bestenliste: Hier geht
+  es um Ruhe, und acht Listen sind genug.
+- **Ohne Farbensehen spielbar:** Verhedderte Kabel sind grau gestrichelt, auf jeder Kreuzung sitzt ein Funke. Mit Tab und Pfeiltasten geht
+  es auch ohne Maus.
 
 ## 4. Hardware
 
