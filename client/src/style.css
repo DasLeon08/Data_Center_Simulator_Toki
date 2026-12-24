@@ -1013,3 +1013,17 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .ho-lamps { display: flex; gap: 0.35rem; } .ho-lamps i { width: 0.9rem; height: 0.9rem; background: #1f2937; box-shadow: var(--out); } .ho-lamps i.on { background: #facc15; } .ho-lamps i.ok { background: #22c55e; } .ho-lamps i.no { background: #ef4444; }
 .hotline .era-box.on { bottom: auto; top: 50%; transform: translate(-50%, -50%); }
 .compact .ho-main { grid-template-columns: 7rem minmax(0, 1fr) 15rem; gap: 0.5rem; } .compact .ho-q { min-height: 2.3rem; padding: 0.2rem 0.45rem; line-height: 1.15; } .compact .ho-f { min-height: 2.9rem; padding: 0.25rem 0.45rem; line-height: 1.2; } .compact .ho-chat p { padding: 0.25rem 0.5rem; line-height: 1.2; } .compact .ho-mid { gap: 0.35rem; } .compact .ho-asks, .compact .ho-fixes { gap: 0.3rem; }
+/* The chronicle: paper, not a screen. */
+.panel.chron { width: min(74rem, 100%); }
+.ck-book { display: grid; grid-template-columns: 1fr 1fr; height: min(70vh, 42rem); background: #e9dcc0; color: #2b2116; box-shadow: 0 0 0 0.25rem #5b3a1c, 0 0 0 0.45rem #2b1a0d; margin: 0.45rem 0.45rem 0.9rem; background-image: linear-gradient(90deg, transparent 47%, rgba(90, 60, 25, 0.35) 50%, transparent 53%); }
+.ck-page { padding: 0.9rem 1.2rem; min-height: 0; min-width: 0; overflow-y: auto; touch-action: pan-y; pointer-events: auto; display: flex; flex-direction: column; gap: 0.5rem; }
+.ck-page b { color: inherit; } .ck-page p { margin: 0; line-height: 1.45; }
+.ck-big { font-size: 1.35em; color: #4a2c0f; line-height: 1.3; }
+.ck-cover { margin: auto; text-align: center; display: flex; flex-direction: column; gap: 0.8rem; }
+.ck-pic { width: 100%; aspect-ratio: 320 / 124; flex: none; object-fit: cover; object-position: 0 45%; image-rendering: pixelated; box-shadow: 0 0 0 0.2rem #fffaf0, 0 0 0 0.3rem #b39868; }
+.ck-sum { display: grid; gap: 0.15rem; } .ck-row { display: flex; justify-content: space-between; border-bottom: 1px dotted #a98d5d; } .ck-row .red { color: #b91c1c; }
+.ck-e { display: flex; gap: 0.6rem; align-items: flex-start; line-height: 1.35; } .ck-e > .icon, .ck-e > svg, .ck-e > canvas { color: #8a5a1c; flex: none; margin-top: 0.15rem; }
+.ck-when { color: #7d6238; font-size: 0.88em; }
+.ck-note { color: #1d4ed8; transform: rotate(-0.6deg); transform-origin: left; } .ck-note.big { font-size: 1.1em; }
+.ck-book.next .ck-r, .ck-book.prev .ck-l { animation: ck-turn 0.28s steps(6); } @keyframes ck-turn { from { opacity: 0.1; transform: scaleX(0.6); } to { opacity: 1; transform: none; } } .ck-book.next .ck-r { transform-origin: left; } .ck-book.prev .ck-l { transform-origin: right; }
+.compact .ck-book { height: 68vh; margin: 0.35rem 0.35rem 0.6rem; } .compact .ck-page { padding: 0.5rem 0.8rem; gap: 0.3rem; } .compact .ck-pic { aspect-ratio: 320 / 92; object-position: 0 60%; } .compact .ck-row { line-height: 1.15; } .compact .ck-e { line-height: 1.2; }

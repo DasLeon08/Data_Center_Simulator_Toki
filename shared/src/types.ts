@@ -783,6 +783,8 @@ export interface SimState {
   paper: import('./paper').PaperState;
   /** Things from the history of computing found in the rooms (see finds.ts). */
   finds: import('./finds').FindState;
+  /** The company's history, written down by itself (see chron.ts). */
+  chron?: import('./chron').ChronState;
   /** Who waves in the town (see city.ts). */
   city?: import('./city').CityState;
   /** Real holidays whose present has been handed over, with the year (see feasts.ts). */

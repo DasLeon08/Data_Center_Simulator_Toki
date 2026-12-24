@@ -30,7 +30,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 20. **Handgriffe:** Kleine freiwillige Geschicklichkeitsspiele beim Bauen (Wärmeleitpaste, Kabel crimpen).
 21. ~~Kabelsalat-Meisterschaft~~ (erledigt)
 22. ~~Fernwartung~~ (erledigt)
-23. **Jahresrückblick:** Nach jedem Spieljahr eine Seite zum Behalten, mit Kurven, besten Tagen und einem Foto.
+23. ~~Jahresrückblick~~ (erledigt, als Chronik mit einer Seite pro Jahreszeit)
 24. ~~Kalendertürchen~~ (erledigt)
 25. ~~Nachbarschaft~~ (erledigt, ist Teil der Stadt)
 26. **Werkzeugkasten:** Kleine Verbesserungen, die viele Klicks sparen, gesammelt aus den Prüfrunden.
@@ -39,6 +39,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 29. ~~Fünfzig Hertz~~ (erledigt)
 30. ~~Hotline~~ (erledigt)
 31. **Rundgang:** Das eigene Rechenzentrum als kurze Führung mit Texten für Freunde, als Link oder Code zum Ansehen.
+32. **Wetterstation:** Eine Vorhersage im Tablet für die nächsten Spieltage, gebaut aus dem echten Wetter des Spiels, mit Tipps
+    für Kühlung, Solar und Sturm.
+33. **Briefkasten:** Post von Leuten aus der Geschichte und aus der Stadt, die auf das reagiert, was man getan hat.
 
 ## Erledigt
 
@@ -129,9 +132,17 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 25. **Fünfzig Hertz (13.29):** Neue schnelle Runde unter «Schichten → Stromnetz». Mit Pumpspeicherwerk und Batterie die
     Frequenz bei 50 Hertz halten. Sechs Tage vom ruhigen Dienstag bis zur langen Nacht, mit Halbzeit-Tee, Wolken, Sturm und
     gerissener Leitung, dazu eine freie Schicht, die jedes Mal anders ist.
+
+    **Fünfte Runde nach fünfundzwanzig Features:** volle Regression (122 Browser-Prüfungen) ohne einen Ausfall, 13 Koop-Prüfungen
+    samt Stadt und Festen, 254 Zufallsspiele mit den neuen Befehlen, rund 6000 Zufallsklicks auf Quiz, Stadt, Stromnetz und
+    Feste. Auf einem sechsfach gebremsten Handy bleiben alle neuen Bildschirme bei 60 Bildern pro Sekunde. Nichts zu beheben.
+
 26. **Hotline (13.30):** Dritte Schicht neben Firewall und Stromnetz. Sechs Leute rufen an und beschreiben ihr Problem in
     eigenen Worten. Fünf Fragen stehen zur Wahl, vier Ratschläge, und jede Frage kostet Geduld. 24 Fälle mit Merksatz, die
     Gesichter entstehen bei jedem Anruf neu.
+27. **Chronik (13.31):** Im Tablet unter «Firma → Firma». Ein Buch, das sich selbst schreibt: Meilensteine mit Datum,
+    Randnotizen vom Team, und zu jeder Jahreszeit eine Seite mit Bild der Stadt und Zahlen. Als Text kopierbar. Ältere
+    Spielstände bekommen eine Seite «Was davor war».
 
 ## Fragen an Leon
 

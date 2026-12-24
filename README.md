@@ -21,7 +21,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit vier Leuten, die lernen, Launen haben und sich spezialisieren, 30 Megaprojekte, Mondbasis, Expeditionen zu neun Zielen im Sonnensystem (Startfenster, Fracht packen, Aussenposten mit dauerhaftem Nutzen), Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 109 Entscheidungskarten (acht davon nur auf See, fünf nur im All) |
-| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 250 Abzeichen, acht Bestenlisten (drei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 252 Abzeichen, acht Bestenlisten (drei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Duell | Zeitreise gegeneinander: gegen Kim, Valeria oder Kolb, zu zweit an einer Tastatur oder online mit Code, mit denselben Kunden und Pannen für beide |
 | Fotomodus | Taste K: Ausschnitt, Licht, Filter, Rahmen, Posen und Gruppenfoto mit Team und Katze; Album, Speichern und Teilen |
 | Serverpost | Alle zwei Tage eine Zeitung über das, was im eigenen Rechenzentrum wirklich passiert ist, mit Foto und wählbarer Titelseite |
@@ -29,6 +29,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Auktion | Alle paar Tage fünf Lose in Echtzeit ersteigern, gegen Kolb und andere mit geheimen Grenzen, mit Bluff und Ninas Menschenkenntnis |
 | Fundstücke | 24 Dinge aus der Computergeschichte tauchen in den Räumen auf, mit wahrer Geschichte und Ruths Erinnerungen, zum Ausstellen in der Vitrine |
 | Katze | Streicheln, benennen, Fell wählen; mit wachsendem Vertrauen bringt sie Geschenke, läuft nach und zeigt auf Racks mit Defekten |
+| Chronik | Ein Buch, das die Geschichte der eigenen Firma von selbst mitschreibt, mit Randnotizen vom Team |
 | Hotline | Mit wenigen Fragen herausfinden, was bei den Anrufenden wirklich klemmt, 24 Fälle |
 | Fünfzig Hertz | Einen Tag lang das Stromnetz im Takt halten, mit Pumpspeicherwerk, Batterie und Vorhersage |
 | Die Stadt | Jeder Kunde ein Haus, die Fenster leuchten, solange der Dienst läuft, und manchmal winkt jemand |

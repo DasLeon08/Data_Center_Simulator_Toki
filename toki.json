@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.30",
-  "update_title": "Hotline, Fünfzig Hertz und die Stadt deiner Kunden",
+  "version": "13.31",
+  "update_title": "Die Chronik deiner Firma, Hotline und Fünfzig Hertz",
   "notes": [
+    "Chronik: Die Geschichte deiner Firma als Buch, das sich selbst schreibt",
     "Hotline: Finde mit wenigen Fragen heraus, was wirklich klemmt",
-    "Fünfzig Hertz: Halte das Stromnetz einen Tag lang im Takt",
-    "Die Stadt deiner Kunden, Ruths Quizabend, Feste mit Geschenken und Geister in der Zeitreise"
+    "Fünfzig Hertz, die Stadt deiner Kunden, Ruths Quizabend und Feste mit Geschenken"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

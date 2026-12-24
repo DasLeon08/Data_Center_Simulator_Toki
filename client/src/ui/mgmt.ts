@@ -18,6 +18,7 @@ import { helpTab } from './help';
 import { openRetro } from './retro';
 import { icon } from './icons';
 import { crewTab } from './crew';
+import { chronCard } from './chron';
 import { cityCard } from './city';
 import { furnCatalog } from './furn';
 import { paperTab } from './paper';
@@ -1080,6 +1081,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       CO_COLORS.map((c, i) => h('button', { class: 'swatch' + (i === co.color ? ' on' : ''), style: 'background:' + c, title: c, 'data-id': 'co-color-' + i, onclick: () => send({ c: 'company', color: i }) }))));
     body.appendChild(h('div', { class: 'row', style: 'margin-bottom:.6rem' }, h('b', null, t('co.logo')),
       [0, 1, 2, 3].map((i) => h('button', { class: 'tab' + (i === co.logo ? ' on' : ''), 'data-id': 'co-logo-' + i, onclick: () => send({ c: 'company', logo: i }) }, logo(i, col, 8)))));
+    const ck = chronCard(ui, s, () => openMgmt(ui, 'company')); if (ck) body.appendChild(ck);
     const br = brandCard(ui, s); if (br) body.appendChild(br);
     const rv = reviewCard(s);
     if (rv) body.appendChild(rv);

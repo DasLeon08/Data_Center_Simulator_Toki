@@ -24,6 +24,7 @@ import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_P
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
 import { checkOwn, ownDef } from './owncall';
 import { FEAST_BY_ID, feastHad } from './feasts';
+import { stepChron } from './chron';
 import { WAVE_GIFTS, WAVE_MOOD, WAVE_REP, cityHash, cityNext, stepCity, waveTip } from './city';
 import { BRAND_FEE, BRAND_LAUNCH, BRAND_MAX, WORKS, brandHour, brandOpen, checkDesign, fitsOrder, launch, markName, newBrand, test } from './brand';
 import { BOOK, BOOK_CH, DOORS_LEN, GYM_SENT, VOTE_MAX, bookOf, bookProgress, bookReady, chapterOn, chapterPay, doorsBad, doorsCost, doorsMess, doorsVotes, newBook, noaFast, roomRent, votes } from './book';
@@ -2110,7 +2111,7 @@ export class Sim {
     // After the books of the day are closed: the new tasks look at yesterday, not the day before.
     this.stepDaily();
     this.stepPaper();
-    stepFinds(this.s); stepCity(this.s);
+    stepFinds(this.s); stepCity(this.s); if (Math.floor(s.time) % 15 === 0) stepChron(this.s);
     this.callAuction();
     this.stepBook();
     this.stepBrand();

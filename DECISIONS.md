@@ -12,7 +12,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen · Die Stadt
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
-9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit
+9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit · Chronik
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze · Feste an echten Feiertagen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr · Feierabend
@@ -1282,6 +1282,19 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Nachlesen** kann man sie auf der Seite von jeder der beteiligten Personen unter «Zusammen».
 - **Plaudern an der Kaffeemaschine:** Wer aufsteht, nimmt oft jemanden mit. Stehen zwei zusammen, wechseln sich kleine Sprechblasen ab. Das
   ist nur fürs Auge und kostet keine Arbeitszeit.
+
+### Chronik (13.31)
+
+- **Ein Buch, das sich selbst schreibt:** Der erste Server, der erste Vertrag, neue Standorte, der erste überstandene Stromausfall,
+  Medaillen, Megaprojekte und so weiter werden mit Tag und Uhrzeit festgehalten, jedes genau einmal. Dazu gibt es keine Meldung, das Buch
+  liegt einfach da.
+- **Eine Seite pro Jahreszeit** mit Einnahmen, Gewinn, Kunden, Servern, Ruf und bestem Tag, dazu ein Bild der Stadt, wie sie damals war. Das
+  Bild wird aus den Zahlen neu gemalt und braucht keinen Platz im Spielstand.
+- **Randnotizen vom Team** stehen nur beim ersten Eintrag einer Art, ein Witz wird einmal erzählt.
+- **Ältere Spielstände** bekommen eine Seite «Was davor war» ohne Datum, denn erfundene Daten wären gelogen.
+- **Zum Mitnehmen** lässt sich alles als Text kopieren.
+- **Klein gehalten:** höchstens 260 Einträge und 80 Jahreszeiten (`shared/src/chron.ts`). Auf den Spielverlauf hat die Chronik keinen
+  Einfluss.
 
 ## 10. Belohnungen
 

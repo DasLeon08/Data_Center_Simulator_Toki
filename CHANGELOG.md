@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.31:** Chronik: Die Geschichte eurer Firma schreibt sich von selbst, mit Datum, Randnotizen vom Team und
+  einem Bild für jede Jahreszeit.
 - **13.30:** Hotline: Sechs Leute rufen an, und alle haben ein Problem. Finde mit wenigen Fragen heraus, wer
   den Stecker gezogen hat und bei wem die Katze auf dem Server liegt.
 - **13.29:** Fünfzig Hertz: Halte einen Tag lang das Stromnetz im Takt, mit Pumpspeicherwerk und Batterie. In
