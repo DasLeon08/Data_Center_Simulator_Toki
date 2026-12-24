@@ -23,6 +23,7 @@ import { CALL_BY_ID, CALL_HOLD, GYM_CALL, RING_FIRST, RING_GAP, RING_SPREAD, app
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
 import { checkOwn, ownDef } from './owncall';
+import { BRAND_FEE, BRAND_LAUNCH, BRAND_MAX, WORKS, brandHour, brandOpen, checkDesign, fitsOrder, launch, markName, newBrand, test } from './brand';
 import { BOOK, BOOK_CH, DOORS_LEN, GYM_SENT, VOTE_MAX, bookOf, bookProgress, bookReady, chapterOn, chapterPay, doorsBad, doorsCost, doorsMess, doorsVotes, newBook, noaFast, roomRent, votes } from './book';
 import { CAT_COATS, catGift, catName, catNight, feedCat, newCat, petCat } from './cat';
 import { AUCTION_ASKS, AUCTION_GAP, AUCTION_OPEN, JUMP, auctionsOn, bidPrice, newAuctions, ninaHint, openAuction, placeBid, startLot, stepAuction } from './auction';
@@ -801,6 +802,25 @@ export class Sim {
         if (cmd.port === sh.port) return 'bad_choice';
         this.setSail(cmd.port);
         return;
+      }
+      case 'brand': {
+        if (!brandOpen(s)) return 'bad_choice';
+        if (cmd.a === 'found') { if (s.brand) return 'gone'; if (s.money < BRAND_FEE) return 'no_money'; this.spend(BRAND_FEE, 'buy'); s.brand = newBrand(s.time); this.sfx('good'); return; }
+        const b = s.brand; if (!b) return 'bad_choice';
+        if (cmd.a === 'lines') { const next = WORKS[b.lines + 1]; if (!next) return 'gone'; if (s.money < next.cost) return 'no_money'; this.spend(next.cost, 'buy'); b.lines++; this.sfx('good'); return; }
+        if (cmd.a === 'launch') {
+          const old = cmd.id === undefined ? undefined : b.models.find((m) => m.id === cmd.id), d = checkDesign(s, cmd.d);
+          if (!d || (cmd.id !== undefined && !old)) return 'bad_choice'; if (!old && b.models.length >= BRAND_MAX) return 'br_full'; if (s.money < BRAND_LAUNCH) return 'no_money';
+          this.spend(BRAND_LAUNCH, 'buy'); const m = launch(s, d, this.nid('m'), old);
+          // The first model of all gets a pedestal.
+          if (!b.sold && b.models.length === 1 && !old && !Object.values(s.furn).some((f) => f.k === 'podium')) s.auction.free.podium = 1;
+          this.emit({ e: 'brand', k: 'launch', m: markName(m), pid: pl.id }); this.emit({ e: 'save' }); return;
+        }
+        if (cmd.a === 'order') { const o = b.order; if (!o || o.model) return 'gone'; if (!cmd.id) { b.order = null; return; } const m = b.models.find((x) => x.id === cmd.id); if (!m) return 'gone'; if (!fitsOrder(o, m)) return 'br_wish'; o.model = m.id; m.acc = 0; this.sfx('good'); return; }
+        if (cmd.a !== 'price' && cmd.a !== 'stop') return 'bad_choice';
+        const m = b.models.find((x) => x.id === cmd.id); if (!m) return 'gone'; if (b.order?.model === m.id) return 'br_busy';
+        if (cmd.a === 'stop') { b.models.splice(b.models.indexOf(m), 1); return; }
+        if (!num(cmd.price)) return 'bad_choice'; m.price = Math.max(100, Math.min(200_000, Math.round(cmd.price / 10) * 10)); m.grades = test(m); return;
       }
       case 'book': {
         const b = bookOf(s), ch = chapterOn(s);
@@ -2076,6 +2096,7 @@ export class Sim {
     stepFinds(this.s);
     this.callAuction();
     this.stepBook();
+    this.stepBrand();
     const gift = catGift(this.s); if (gift) this.emit({ e: 'cat', k: 'gift', ...gift });
   }
 
@@ -3648,6 +3669,15 @@ export class Sim {
   private tell(id: string) {
     const tl = this.s.tale;
     if (tl && TALE_BY_ID[id] && !tl.done.includes(id) && !tl.wait.includes(id)) tl.wait.push(id);
+  }
+
+  // ---------------------------------------------------------------- the own server brand
+  private brandAt = -1;
+  /** Once an hour of the game. */
+  private stepBrand() {
+    const h = Math.floor(this.s.time / 60); if (!this.s.brand || h === this.brandAt) return;
+    const first = this.brandAt < 0; this.brandAt = h; if (first) return;
+    for (const n of brandHour(this.s, () => this.nid('g'))) this.emit({ e: 'brand', k: n.k, ...(n.n !== undefined ? { n: n.n } : {}), ...(n.m ? { m: n.m } : {}) });
   }
 
   // ---------------------------------------------------------------- the second book

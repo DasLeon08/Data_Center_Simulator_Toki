@@ -783,6 +783,8 @@ export interface SimState {
   paper: import('./paper').PaperState;
   /** Things from the history of computing found in the rooms (see finds.ts). */
   finds: import('./finds').FindState;
+  /** The company's own server brand, once it has been founded (see brand.ts). */
+  brand?: import('./brand').BrandState;
   /** The cat (see cat.ts). */
   cat: import('./cat').CatState;
   /** The auction that is open or running, and when the next one comes (see auction.ts). */
@@ -925,6 +927,12 @@ export type Cmd =
   /** The second book: open the doors for a day, send somebody to the gym, or come back from there. */
   | { c: 'book'; a: 'doors' | 'send' }
   | { c: 'book'; a: 'gym'; stars: number }
+  /** The own brand: found it, bring out a model (or a new edition of one), its price, take it off the market, build the workshop up, a large order for a model ('' to decline). */
+  | { c: 'brand'; a: 'found' | 'lines' }
+  | { c: 'brand'; a: 'launch'; d: import('./brand').Design; id?: string }
+  | { c: 'brand'; a: 'price'; id: string; price: number }
+  | { c: 'brand'; a: 'stop'; id: string }
+  | { c: 'brand'; a: 'order'; id?: string }
   /** The cat: stroke it, or give it a name and a coat. */
   | { c: 'cat'; a: 'pet' }
   | { c: 'cat'; a: 'look'; name?: string; coat?: number }
@@ -1021,6 +1029,8 @@ export type SimEvent =
   | { e: 'book'; k: 'open'; pid: string }
   | { e: 'book'; k: 'doors'; n: number; bad: boolean }
   | { e: 'book'; k: 'gym'; stars: number }
+  /** The own brand: somebody wants a lot of servers, the order is done, too late or gone. */
+  | { e: 'brand'; k: 'order' | 'done' | 'late' | 'gone' | 'launch'; n?: number; m?: string; pid?: string }
   /** The cat: petted by somebody, or it has brought something. */
   | { e: 'cat'; k: 'pet'; pid: string; n: number }
   | { e: 'cat'; k: 'gift'; id: import('./cat').CatGift; part?: string }

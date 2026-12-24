@@ -9,6 +9,7 @@ import { newMoon } from './moon';
 import { newSpace } from './space';
 import { newTale } from './tale';
 import { bookValid } from './book';
+import { brandValid } from './brand';
 import { crewWho, newCrew, newMember } from './crew';
 import { PORT, newShip } from './ship';
 import { watchValid } from './watch';
@@ -302,6 +303,7 @@ export function migrate(raw: unknown): SaveGame {
   if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.crew?.m || !s.furn || typeof s.furn !== 'object' || !s.paper || !Array.isArray(s.paper.issues) || !s.finds || !Array.isArray(s.finds.got) || !s.auction?.free || !s.cat || typeof s.cat.love !== 'number' || !s.company || !s.stories || !s.plant) throw new SaveError('broken');
   // A second book that makes no sense begins anew; the rest of the career is not touched.
   if (s.tale?.book !== undefined && !bookValid(s.tale.book)) delete s.tale.book;
+  if (s.brand !== undefined && !brandValid(s, s.brand)) delete s.brand;
   if (!s.moon || typeof s.moon !== 'object' || !s.moon.stock || typeof s.moon.stock !== 'object') throw new SaveError('broken');
   if (!watchValid(s.watch) || !callValid(s.call) || !s.ring || typeof s.ring !== 'object') throw new SaveError('broken');
   if (!s.ship || typeof s.ship !== 'object' || !PORT[s.ship.port] || (s.ship.from !== null && !PORT[s.ship.from]) || !Array.isArray(s.ship.seen)) throw new SaveError('broken');

@@ -580,6 +580,13 @@ export class Game {
         break;
       }
       case 'stage': this.ui.toast('⬆ ' + t('hud.stageUp', { n: Math.min(ev.n, 16), name: t('stage.' + Math.min(ev.n, 17)) }), 'good', true, 'stage'); break;
+      case 'brand': {
+        const st = ses.state, b = st.brand;
+        if (ev.k === 'launch') { this.ui.toast(t('br.t.launch', { m: ev.m ?? '' }), 'good', true, 'brand'); if (ev.pid === ses.me) earn(this.ui, 'brand1', st); if (b?.models.some((m) => m.grades.filter((g) => g >= 5.5).length >= 3)) earn(this.ui, 'brand-six', st); }
+        else this.ui.toast(t('br.t.' + ev.k, { n: ev.n ?? 0, m: ev.m ?? '' }), ev.k === 'late' ? 'bad' : ev.k === 'gone' ? 'info' : 'good', true, 'brand');
+        if ((b?.sold ?? 0) >= 500) earn(this.ui, 'brand-500', st);
+        break;
+      }
       case 'book': {
         const st = ses.state, b = st.tale?.book;
         // Whoever has switched the story off is left in peace.

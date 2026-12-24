@@ -12,7 +12,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
-9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion
+9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
@@ -1161,6 +1161,21 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Ausbalanciert** mit 350 simulierten Auktionen: Mit einer Grenze von 80 Prozent gewinnt man im Schnitt gut zwei Lose und
   spart etwa sechs Stunden Einnahmen. Wer jeden Preis zahlt, verliert Geld.
 - **Ersteigerte Möbel** stellt man später gratis auf. Im Solo schaltet der Zeitraffer beim Eintreten aus.
+
+### Eigene Servermarke (13.20)
+
+- **Vom Betreiben zum Bauen:** Wer 15 Server gebaut und die neue Plattform erforscht hat (Karriere ab Stufe 12), gründet für 30'000 Franken
+  eine Marke. Bis zu drei Modelle stehen gleichzeitig im Verkauf (`shared/src/brand.ts`).
+- **Am Zeichenbrett sieht man sofort, was eine Änderung bringt:** Kosten, fünf Schulnoten (6 ist das Beste) und die geschätzten Käufe pro
+  Tag. Es stehen nur Teile zur Wahl, die erforscht sind.
+- **Vier Arten von Kundschaft wollen Verschiedenes:** Start-ups günstig, kleine Firmen zuverlässig, Grosskunden schnell und sparsam, und
+  zu Hause zählt auch, was gerade in Mode ist. Der beste Preis liegt dazwischen, weder zuunterst noch zuoberst (ein Test prüft das).
+- **Modelle altern:** Die Konkurrenz holt jeden Tag auf, nach gut einer Woche lohnt sich eine Neuauflage (Kolibri II, III …).
+- **Grossaufträge** haben zwei oder drei Wünsche und zahlen 22 % mehr. Sie melden sich mit einem einzigen Hinweis und warten drei Tage.
+- **Geld in Massen:** Drei gute, gepflegte Modelle bringen in der Simulation 25'000 bis 50'000 Franken am Tag, etwa ein Viertel dessen,
+  was ein spätes Rechenzentrum verdient. Vernachlässigt sinkt es deutlich darunter.
+- **Keine neuen Reiter und keine Pflicht:** Alles liegt hinter einer Karte auf der Firmenseite. Dafür steht das neuste Modell auf Wunsch als
+  Ausstellungsstück im Raum, und die Serverpost testet jedes neue Gerät.
 
 ## 10. Belohnungen
 

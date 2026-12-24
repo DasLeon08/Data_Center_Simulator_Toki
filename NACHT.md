@@ -22,7 +22,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 12. ~~Nach dem Abspann~~ (erledigt)
 13. ~~Zeitreise 2040~~ (erledigt)
 14. ~~Werkstatt für Kundeneinsätze~~ (erledigt)
-15. **Eigene Servermarke:** Ein Modell entwerfen, benennen und verkaufen.
+15. ~~Eigene Servermarke~~ (erledigt)
 16. **Szenen zu zweit:** Mara und Luca, Nina und Jonas – das Team redet auch untereinander.
 17. **Technik-Quiz mit Ruth:** Kurze Fragen aus der echten Technik, mit Erklärung.
 18. **Feierabend:** Ein ruhiger Modus zum Zuschauen, mit Regen, Musik und Katze.
@@ -76,6 +76,12 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 15. **Einsatz-Werkstatt (13.19):** Eigene Kundeneinsätze bauen (Haus, Name, Text, Grösse, 19 Arten von Pannen je Server, Rack
     oder Raum), selbst lösen und als Code oder auf Toki weitergeben. Wer den Code bekommt, spielt gegen deine Zeit. Zu finden
     unter «Schnelle Runden → Kundeneinsätze».
+
+    **Dritte Runde nach fünfzehn Features:** volle Regression, Zufallsklicker auf Katze, Abspann, Werkstatt, zweitem Buch und
+    Zeitreise (gut 8600 Schritte, kein Fund), das zweite Buch zu zweit auf dem lokalen Server.
+16. **Eigene Servermarke (13.20):** Im Tablet unter «Firma → Firma». Modell am Zeichenbrett entwerfen (Teile, acht Fronten,
+    Farbe, Lämpchen, Name, Preis), Noten der Serverpost, vier Arten von Kundschaft, Neuauflagen und Grossaufträge.
+    Nötig: Forschung «Apex-Plattform» und 15 gebaute Server, in der Karriere ab Stufe 12.
 
 ## Fragen an Leon
 

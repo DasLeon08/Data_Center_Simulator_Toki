@@ -26,6 +26,7 @@ import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
 import { bookCard } from './book';
+import { brandCard } from './brand';
 import type { UI } from './ui';
 import { saveSettings, settings } from '../settings';
 
@@ -1077,6 +1078,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       CO_COLORS.map((c, i) => h('button', { class: 'swatch' + (i === co.color ? ' on' : ''), style: 'background:' + c, title: c, 'data-id': 'co-color-' + i, onclick: () => send({ c: 'company', color: i }) }))));
     body.appendChild(h('div', { class: 'row', style: 'margin-bottom:.6rem' }, h('b', null, t('co.logo')),
       [0, 1, 2, 3].map((i) => h('button', { class: 'tab' + (i === co.logo ? ' on' : ''), 'data-id': 'co-logo-' + i, onclick: () => send({ c: 'company', logo: i }) }, logo(i, col, 8)))));
+    const br = brandCard(ui, s); if (br) body.appendChild(br);
     const rv = reviewCard(s);
     if (rv) body.appendChild(rv);
     const rc = rivalCard(s, send);

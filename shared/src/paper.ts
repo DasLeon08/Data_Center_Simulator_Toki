@@ -2,6 +2,7 @@
 // numbers with those of the last issue, picks the stories worth telling, and leaves the front page to the player. The
 // texts are keys with parameters, so everybody in a room reads it in their own language.
 import { allHearts } from './furn';
+import { markName } from './brand';
 import { outsideTemp, seasonOf } from './energy';
 import { MOON } from './moon';
 import { SHIP } from './ship';
@@ -23,7 +24,7 @@ export const PAPER_FX = { rep: 1, mood: 4, jobs: 20 } as const;
 export interface PaperStory { k: string; /** Which of its wordings. */ v?: number; p?: Record<string, string | number> }
 export interface PaperIssue { no: number; t: number; st: PaperStory[]; /** The story on the front page, once somebody has chosen it. */ lead: number | null; ad: [number, number]; let: number; num: number; hor: number; wx: number; temp: number }
 /** The numbers of the last issue. */
-export interface PaperMark { out: number; ddos: number; lost: number; built: number; five: number; revN: number; revSum: number; mega: number; swaps: number; stories: number; money: number; rate: number; stage: number; rooms: string[]; staff: string[]; racks: number; robots: number; qpus: number; ai: number; subs: number; awards: number; ahead: boolean; hearts: number; furn: string[] ; /** Scenes of the second book, and open days. */ book?: number; days?: number }
+export interface PaperMark { out: number; ddos: number; lost: number; built: number; five: number; revN: number; revSum: number; mega: number; swaps: number; stories: number; money: number; rate: number; stage: number; rooms: string[]; staff: string[]; racks: number; robots: number; qpus: number; ai: number; subs: number; awards: number; ahead: boolean; hearts: number; furn: string[] ; /** Scenes of the second book, and open days. */ book?: number; days?: number; /** When the newest model of the own brand came out. */ launch?: number }
 export interface PaperState { next: number; no: number; read: number; off: number; mark: PaperMark | null; issues: PaperIssue[] }
 
 export const newPaper = (seed = 0): PaperState => ({ next: PAPER_DAYS * C.DAY + PAPER_AT, no: 0, read: 0, off: Math.abs(Math.floor(seed)) % 997, mark: null, issues: [] });
@@ -34,7 +35,7 @@ const cust = (s: SimState) => Object.values(s.contracts).filter((c) => c.up).len
 export const paperMark = (s: SimState): PaperMark => ({
   out: s.stats.outOk, ddos: s.stats.ddosOk, lost: s.stats.lost, built: s.stats.built, five: s.stats.fiveRev ?? 0, revN: s.revN, revSum: s.revSum, mega: s.stats.megaDone ?? 0, swaps: s.stats.swaps + s.stats.rswaps, stories: s.stats.stories,
   money: s.money, rate: s.rate, stage: s.stage, rooms: ROOMS.filter((r) => s.rooms[r.id]?.owned).map((r) => r.id), staff: STAFF.filter((r) => s.staff[r.id]).map((r) => r.id), racks: Object.keys(s.racks).length, robots: Object.keys(s.robots).length, qpus: Object.keys(s.qpus).length,
-  ai: s.ai.ver, subs: s.subs.length, awards: s.awards.length, ahead: !!s.rival?.ahead, hearts: allHearts(s), furn: [...new Set(Object.values(s.furn).map((f) => f.k))], book: s.tale?.done.filter((x) => /^b\d$/.test(x)).length ?? 0, days: s.tale?.book?.days ?? 0,
+  ai: s.ai.ver, subs: s.subs.length, awards: s.awards.length, ahead: !!s.rival?.ahead, hearts: allHearts(s), furn: [...new Set(Object.values(s.furn).map((f) => f.k))], book: s.tale?.done.filter((x) => /^b\d$/.test(x)).length ?? 0, days: s.tale?.book?.days ?? 0, launch: Math.max(0, ...(s.brand?.models.map((x) => x.at) ?? [])),
 });
 
 /** Every kind of story: how it is taken, and how many wordings it has. Those at the end always go. */
@@ -43,6 +44,7 @@ export const PAPER_KINDS: Record<string, { tone: PaperTone; v?: number }> = {
   racks: { tone: 'jobs' }, servers: { tone: 'jobs', v: 2 }, robot: { tone: 'rep' }, staff: { tone: 'mood' }, five: { tone: 'rep', v: 2 }, poor: { tone: 'mood' }, mega: { tone: 'rep' }, award: { tone: 'rep' }, ahead: { tone: 'rep' }, behind: { tone: 'jobs' }, bought: { tone: 'jobs' },
   ai: { tone: 'rep' }, qpu: { tone: 'rep' }, cosy: { tone: 'mood' }, story: { tone: 'rep' }, rich: { tone: 'jobs' }, stage: { tone: 'rep' }, furn: { tone: 'mood' }, swaps: { tone: 'rep' },
   letter: { tone: 'rep' }, doors: { tone: 'jobs' }, vote: { tone: 'rep' }, noa: { tone: 'mood' },
+  testgood: { tone: 'jobs' }, testbad: { tone: 'mood' },
   clean: { tone: 'rep', v: 2 }, cat: { tone: 'mood', v: 4 }, coffee: { tone: 'mood', v: 2 }, nothing: { tone: 'jobs', v: 2 }, janitor: { tone: 'mood' }, printer: { tone: 'mood', v: 2 }, found: { tone: 'jobs' }, plant: { tone: 'rep' }, visit: { tone: 'jobs' },
 };
 /** What there is to tell when nothing happened. */
@@ -56,6 +58,7 @@ export function paperNews(s: SimState, m: PaperMark): PaperStory[] {
   // The second book of the career: the letter, the open day, the vote.
   const bk = n.book ?? 0, was = m.book ?? bk; if (bk >= 5 && was < 5) add(98, 'vote', { n: s.tale!.book!.yes + ' : ' + (100 - s.tale!.book!.yes) }); else if (bk >= 2 && was < 2) add(96, 'letter'); else if ((n.days ?? 0) > (m.days ?? 0)) add(90, 'doors', { n: s.tale!.book!.doors });
   if (bk >= 7 && was < 7) add(94, 'noa');
+  const model = s.brand?.models.find((x) => x.at === n.launch); if (model && (n.launch ?? 0) > (m.launch ?? 0)) { if (model.grades.reduce((a, x) => a + x, 0) / 5 >= 4.3) add(86, 'testgood', { n: markName(model) }); else add(86, 'testbad', { n: markName(model) }); }
   if (n.subs > m.subs) add(92, 'bought', { c: s.subs.at(-1)!.name });
   const medal = s.awards.slice(m.awards).reduce((a, x) => Math.max(a, x.medal), 0); if (medal) add(74 + medal * 4, 'award', { m: medal });
   if (n.mega > m.mega) add(88, 'mega', { n: n.mega - m.mega });

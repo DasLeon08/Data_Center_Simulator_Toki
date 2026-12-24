@@ -860,3 +860,27 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .ow-spot span { color: #8a939e; text-align: right; }
 .ow-spot.bad span { color: #f87171; }
 .ow-spot.sel { box-shadow: 0 0 0 0.15rem var(--yellow); }
+/* The own server brand. */
+.br-head { margin-bottom: 0.5rem; gap: 1rem; align-items: flex-end; }
+.br-pic { background: #12161b; padding: 0.4rem; box-shadow: var(--in); flex: none; display: flex; align-items: center; justify-content: center; }
+.br-pic canvas { width: 14rem; height: auto; image-rendering: pixelated; }
+.br-pic.big canvas { width: 100%; max-width: 21rem; }
+.br-pic.big { min-height: 9.4rem; }
+.br-model { display: flex; flex-direction: row; gap: 0.7rem; align-items: center; margin-bottom: 0.5rem; }
+.br-grades { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; }
+.br-grades span { display: inline-flex; gap: 0.35rem; align-items: baseline; }
+.br-grades small { color: #8a939e; }
+.br-buyers { display: grid; grid-template-columns: 1fr 1fr; gap: 0.15rem 1rem; }
+.br-buyers > div { display: grid; grid-template-columns: 7.2rem 1fr 2.2rem; gap: 0.4rem; align-items: center; }
+.br-buyers b { text-align: right; }
+.bd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); gap: 1rem; }
+.bd .col { gap: 0.45rem; min-width: 0; }
+.bd-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.bd-row .stepper .val { min-width: 8rem; }
+.bd-row > span { overflow: hidden; text-overflow: ellipsis; }
+.bd-right .br-buyers { grid-template-columns: 1fr; }
+.bd .swatch.led { border-radius: 50%; }
+.compact .bd { gap: 0.7rem; }
+.compact .br-pic canvas { width: 10rem; }
+.compact .br-pic.big { min-height: 6rem; }
+.compact .br-pic.big canvas { width: 100%; }

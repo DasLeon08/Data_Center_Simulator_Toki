@@ -2,16 +2,17 @@
 // covers on the floor (things on the wall hang in the middle of it). Some move: fish swim, a train goes round, a fire
 // burns, and the board on the wall shows the real numbers of the company.
 import { FINDS, FIND_SETS, FURN_BY_ID, findsOf, type Furn, type SimState } from '@dcs/shared';
-import { R, dashRect, makeCanvas, tiny, tinyW, type G, type Rect } from './draw';
+import { R, dashRect, logoMark, makeCanvas, tiny, tinyW, type G, type Rect } from './draw';
 import { vitrine } from './finds';
 import { wx, wy } from './geo';
-import { calmNow } from './pal';
+import { LED, PAINT } from './brand';
+import { CO_COLORS, calmNow } from './pal';
 
 /** Width and height of every picture. */
 const SIZE: Record<string, [number, number]> = {
   cactus: [14, 30], monstera: [24, 44], palm: [28, 64], bonsai: [26, 38], herbs: [34, 24], sofa: [72, 40], armchair: [34, 40], beanbag: [30, 30], table: [34, 32], hammock: [76, 46],
   floorlamp: [16, 56], lavalamp: [13, 36], fireplace: [44, 48], garland: [64, 13], arcade: [24, 62], football: [52, 42], aquarium: [48, 48], record: [32, 32], train: [64, 42], gong: [32, 46], telescope: [22, 52], cattree: [26, 60], tinrobot: [19, 46],
-  poster: [21, 28], clock: [29, 13], board: [50, 26], trophies: [36, 22], dart: [19, 19], keyframe: [24, 22], hangplant: [24, 28], rug: [68, 44], roundrug: [44, 40], mat: [42, 19], bookshelf: [40, 58], fridge: [22, 58], watercooler: [14, 48], tapedrive: [27, 62], homecomputer: [29, 46], globe: [16, 36], vitrine: [50, 48], catbed: [28, 18], catbox: [25, 20], bowl: [15, 9], yarn: [12, 11],
+  poster: [21, 28], clock: [29, 13], board: [50, 26], trophies: [36, 22], dart: [19, 19], keyframe: [24, 22], podium: [32, 40], hangplant: [24, 28], rug: [68, 44], roundrug: [44, 40], mat: [42, 19], bookshelf: [40, 58], fridge: [22, 58], watercooler: [14, 48], tapedrive: [27, 62], homecomputer: [29, 46], globe: [16, 36], vitrine: [50, 48], catbed: [28, 18], catbox: [25, 20], bowl: [15, 9], yarn: [12, 11],
 };
 /** Where a piece is on the picture of the world. */
 export function furnRect(f: { k: string; x: number; z: number }): Rect {
@@ -74,6 +75,12 @@ const DRAW: Record<string, Draw> = {
   vitrine: (g, { w, h, s, c }) => vitrine(g, w, h, findsOf(FIND_SETS[c % FIND_SETS.length]).map((f) => f.id), s?.finds?.got ?? FINDS.filter((_, i) => i % 6 < 4).map((f) => f.id)),
   trophies: (g, { w, h, s }) => { R(g, WOOD, 0, h - 5, w, 4); R(g, WOOD_L, 0, h - 5, w, 1); R(g, WOOD_D, 3, h - 1, 3, 1); R(g, WOOD_D, w - 6, h - 1, 3, 1); const l = s ? (s.awards ?? []).filter((a) => a.medal > 0).slice(-4).map((a) => a.medal) : [3, 2, 1]; for (let i = 0; i < 4; i++) { const m = l[i], x = 2 + i * 9; if (!m) { R(g, 'rgba(0,0,0,0.25)', x + 1, h - 7, 5, 2); continue; } const c = ['#d97706', '#cbd5e1', '#facc15'][m - 1]; R(g, c, x, h - 17, 7, 6); R(g, c, x + 2, h - 11, 3, 3); R(g, c, x + 1, h - 8, 5, 3); R(g, '#fffbeb', x + 1, h - 16, 1, 3); R(g, c, x - 1, h - 16, 1, 3); R(g, c, x + 7, h - 16, 1, 3); } },
   keyframe: (g, { w, h }) => { R(g, '#a16207', 0, 0, w, h); R(g, '#fbbf24', 0, 0, w, 1); R(g, '#fbbf24', 0, 0, 1, h); R(g, '#78350f', 0, h - 1, w, 1); R(g, '#7f1d1d', 3, 3, w - 6, h - 6); R(g, '#991b1b', 3, 3, w - 6, 2); R(g, '#e2e8f0', 6, 8, 6, 6); R(g, '#7f1d1d', 8, 10, 2, 2); R(g, '#e2e8f0', 12, 10, 7, 2); R(g, '#e2e8f0', 15, 12, 1, 2); R(g, '#e2e8f0', 18, 12, 1, 3); R(g, '#f8fafc', 6, 8, 5, 1); R(g, '#fde68a', 8, h - 6, w - 16, 2); },
+  podium: (g, { w, h, s }) => {
+    // A pedestal with the newest model of the own brand under a little roof of light.
+    const m = s?.brand?.models.at(-1), [a, hi] = PAINT[m?.col ?? 0], u = 5 + (m?.form ?? 1) * 4, y = h - 19 - u; shade(g, w, h);
+    R(g, 'rgba(253,224,71,0.14)', 3, 0, w - 6, h - 18); R(g, 'rgba(253,224,71,0.14)', 7, 0, w - 14, h - 18); R(g, '#e2e8f0', 3, h - 19, w - 6, 18); R(g, '#ffffff', 3, h - 19, w - 6, 2); R(g, '#a8b4c2', w - 8, h - 17, 5, 16); R(g, '#fbbf24', 10, h - 12, w - 20, 5); R(g, '#92400e', 12, h - 10, w - 24, 1);
+    R(g, '#94a3b8', 4, y, w - 8, u); R(g, a, 6, y + 1, w - 12, u - 2); R(g, hi, 6, y + 1, w - 12, 1); R(g, '#0b0f14', 14, y + 3, w - 22, Math.max(2, u - 6)); for (let i = 0; i < 4; i++) R(g, LED[m?.led ?? 0][i % LED[m?.led ?? 0].length], 16 + i * 4, y + 3 + (i % 2), 1, 1); logoMark(g, 7, y + 2, 5, s?.company.logo ?? 0, CO_COLORS[s?.company.color ?? 0]);
+  },
   dart: (g, o) => { const { w } = o; for (const [i, c] of [[0, '#111827'], [2, '#fef3c7'], [4, '#dc2626'], [6, '#fef3c7'], [8, '#15803d']] as const) { R(g, c, i, i + 1, w - i * 2, w - i * 2 - 2); R(g, c, i + 1, i, w - i * 2 - 2, w - i * 2); } R(g, '#facc15', 9, 9); if (o.ago < 40) for (const [x, y] of [[6, 5], [11, 9], [8, 12]]) { R(g, '#38bdf8', x, y - 2, 1, 3); R(g, '#e2e8f0', x, y + 1); } },
   hangplant: (g, o) => { const { w } = o; R(g, '#78716c', w / 2, 0, 1, 6); R(g, '#9a3412', 7, 6, 11, 6); R(g, '#c2410c', 7, 6, 11, 2); const sw = Math.round(Math.sin(still(o) * 0.9) * 0.8); for (const [x, l] of [[3, 14], [7, 19], [12, 16], [17, 20], [20, 12]]) for (let i = 0; i < l; i += 2) R(g, i % 4 ? '#16a34a' : '#4ade80', x + (i > 8 ? sw : 0) + ((i / 2) % 2), 5 + i, 2, 2); R(g, '#22c55e', 4, 3, 17, 4); },
   rug: (g, { w, h, c }) => { const [m, l, d] = FABRIC[c]; R(g, d, 0, 0, w, h); R(g, m, 2, 2, w - 4, h - 4); R(g, l, 5, 5, w - 10, h - 10); R(g, m, 7, 7, w - 14, h - 14); for (let i = 0; i < 5; i++) { const x = 13 + i * 10; R(g, l, x, 18, 3, 7); R(g, l, x - 2, 20, 7, 3); R(g, '#fef3c7', x, 21, 3, 1); } for (let x = 1; x < w; x += 3) { R(g, '#fef3c7', x, -1, 1, 2); R(g, '#fef3c7', x, h - 1, 1, 2); } },

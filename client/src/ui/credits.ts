@@ -44,7 +44,7 @@ export function creditRoll(s: SimState, second: boolean): HTMLElement[] {
   who('kolb', f.mercy ? 'kolb1' : 'kolb'); if (second) who('noa'); role(catFace(s), s.cat.name || t('cat.name'), 'cr.r.cat');
   head('cr.nums');
   const n = (k: string, x: string | number) => { if (x !== 0) out.push(h('div', { class: 'cr-num' }, h('span', null, t('cr.n.' + k)), h('b', null, typeof x === 'number' ? fmtNum(x) : x))); };
-  n('days', Math.floor(s.time / 1440) + 1); n('built', s.stats.built); n('done', s.stats.done); n('swaps', s.stats.swaps + s.stats.rswaps); n('out', s.stats.outOk); n('ddos', s.stats.ddosOk); n('calls', s.ring.n); n('finds', s.finds.got.length); n('pets', s.cat.all); n('earned', fmtMoney(Math.round(s.stats.earned)));
+  n('days', Math.floor(s.time / 1440) + 1); n('built', s.stats.built); n('done', s.stats.done); n('swaps', s.stats.swaps + s.stats.rswaps); n('out', s.stats.outOk); n('ddos', s.stats.ddosOk); n('calls', s.ring.n); n('finds', s.finds.got.length); n('pets', s.cat.all); if (s.brand?.sold) n('brand', s.brand.sold); n('earned', fmtMoney(Math.round(s.stats.earned)));
   if (second && s.tale?.book?.yes) n('vote', s.tale.book.yes + ' : ' + (100 - s.tale.book.yes));
   const cust = [...new Set(Object.values(s.contracts).filter((c) => c.up).map((c) => c.cust))].slice(0, 18); if (cust.length) { head('cr.thanks'); line(cust.join(' · '), 'cr-cust'); }
   line(s.stats.lost ? t('cr.lost', { n: fmtNum(s.stats.lost) }) : t('cr.lost0'), 'cr-note'); line(t('cr.cable'), 'cr-note'); line(t('cr.friday'), 'cr-note');
