@@ -99,7 +99,7 @@ class Pane {
       if (!loud && n.k.startsWith('no.')) continue;
       this.line.textContent = t('er.n.' + n.k, eraVars(g.def.id, n.p)); this.line.className = 'era-line ' + n.lvl; this.until = now + 3;
       if (loud) audio.play(ERA_SOUND[n.k] ?? (n.k.startsWith('no.') ? 'ui' : n.lvl === 'bad' ? 'error' : n.lvl === 'good' ? 'beep' : 'ui'), 0.5);
-      if (n.at && (n.k === 'done' || n.k === 'midOk' || n.k === 'early')) { const b = g.station(n.at).box; this.floats.push({ text: '+' + n.p!.n, x: b[0] + b[2] / 2, y: b[1], at: now, c: '#fde047' }); }
+      if (n.at && (n.k === 'done' || n.k === 'mended' || n.k === 'midOk' || n.k === 'early')) { const b = g.station(n.at).box; this.floats.push({ text: '+' + n.p!.n, x: b[0] + b[2] / 2, y: b[1], at: now, c: '#fde047' }); }
     }
     this.floats = this.floats.filter((f) => now - f.at < 1.6);
   }

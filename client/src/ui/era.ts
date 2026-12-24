@@ -140,7 +140,7 @@ export function openEra(ui: UI, id: EraId, back: () => void) {
     for (const n of g.news.splice(0)) {
       line.textContent = t('er.n.' + n.k, eraVars(id, n.p)); line.className = 'era-line ' + n.lvl; msgUntil = now + (n.lvl === 'info' ? 3 : 4);
       const s = ERA_SOUND[n.k] ?? (n.k.startsWith('no.') ? 'ui' : n.lvl === 'bad' ? 'error' : n.lvl === 'good' ? 'beep' : 'ui'); audio.play(s, 0.5);
-      if (n.at && (n.k === 'done' || n.k === 'midOk' || n.k === 'early')) { const b = g.station(n.at).box; floats.push({ text: '+' + n.p!.n, x: b[0] + b[2] / 2, y: b[1], at: now, c: '#fde047' }); }
+      if (n.at && (n.k === 'done' || n.k === 'mended' || n.k === 'midOk' || n.k === 'early')) { const b = g.station(n.at).box; floats.push({ text: '+' + n.p!.n, x: b[0] + b[2] / 2, y: b[1], at: now, c: '#fde047' }); }
     }
     floats = floats.filter((f) => now - f.at < 1.6);
   };

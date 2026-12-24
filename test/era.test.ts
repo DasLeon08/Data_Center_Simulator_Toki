@@ -11,7 +11,8 @@ const FILL = ['n', 'b', 'c', 'd', 'r', 'm'];
 describe('words of the time travel', () => {
   it('every action, refusal and piece of news that comes up in play has its text', () => {
     const acts = new Map<string, Set<string>>(), news = new Map<string, Set<string>>();
-    const seen = (m: Map<string, Set<string>>, k: string, p?: object) => { if (!m.has(k)) m.set(k, new Set(Object.keys(p ?? {}))); };
+    // Several chapters share some words: only what is filled in every time may stand in them.
+    const seen = (m: Map<string, Set<string>>, k: string, p?: object) => { const now = new Set(Object.keys(p ?? {})), was = m.get(k); m.set(k, was ? new Set([...was].filter((x) => now.has(x))) : now); };
     const look = (g: EraGame) => { for (const s of g.stations) { const a = g.does(s.id); if (a) seen(a.go ? acts : news, a.go ? a.k : 'no.' + a.k, a.p); } for (const n of g.news.splice(0)) seen(news, n.k, n.p); };
     for (const e of ERAS) for (let seed = 1; seed <= 12; seed++) {
       const g = newEra(e.id, seed * 31); let i = 0, r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;

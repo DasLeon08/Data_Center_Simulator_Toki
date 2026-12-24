@@ -6645,4 +6645,5 @@ export const de: Record<string, string> = {
   'bdd.ghost': 'Schlag in der Zeitreise deinen eigenen Geist.',
   'bd.ghost-friend': 'Geisterjagd',
   'bdd.ghost-friend': 'Schlag den Geist von jemand anderem, den du als Code bekommen hast.',
+  'er.n.mended': 'Modul {m} läuft wieder. +{n}',
 };

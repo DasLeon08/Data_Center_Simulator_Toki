@@ -6635,4 +6635,5 @@ export const en: Record<string, string> = {
   'bdd.ghost': 'Beat your own ghost in the time travel.',
   'bd.ghost-friend': 'Ghost hunt',
   'bdd.ghost-friend': 'Beat somebody else\'s ghost that you received as a code.',
+  'er.n.mended': 'Module {m} is running again. +{n}',
 };

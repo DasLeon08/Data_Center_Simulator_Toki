@@ -564,7 +564,7 @@ export class Swarm extends EraGame {
     return { k: p.st === 'dead' ? 'sendMod' : 'sendCool', p: { r, n: n + 1 }, s: 0.35, go: () => { const b = this.bots[r]; b.pod = n; b.leg = 'fetch'; b.t = 0; p.bot = r; } };
   }
   private gain(n: number) { this.score = Math.max(0, this.score + n); }
-  private mend(i: number, n: number) { const p = this.pods[i], sum = n + 5 * Math.round(Math.max(0, 1 - p.age / 15) * 10); p.st = 'ok'; p.t = p.age = 0; p.temp = 38; p.bot = -1; this.done++; this.gain(sum); this.say('done', 'good', { n: sum }, 'p' + i); }
+  private mend(i: number, n: number) { const p = this.pods[i], sum = n + 5 * Math.round(Math.max(0, 1 - p.age / 15) * 10); p.st = 'ok'; p.t = p.age = 0; p.temp = 38; p.bot = -1; this.done++; this.gain(sum); this.say('mended', 'good', { n: sum, m: i + 1 }, 'p' + i); }
   private answer(yes: boolean) {
     const c = this.claim!, p = this.pods[c.pod], at = 'p' + c.pod; this.claim = null; p.fever = 0;
     if (yes === c.real) { this.gain(70); this.say(yes ? 'claimYes' : 'claimNo', 'good', { n: 70 }, at); return; }
