@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.23:** Fernwartung: Zehn Aufträge an einer kleinen Kommandozeile mit echten Befehlen wie ping, ssh und
+  systemctl. Jede Antwort wird in einem Satz erklärt, und am Handy tippst du die Befehle einfach zusammen.
 - **13.22:** Kabelsalat: Zieh die Stecker auseinander, bis sich kein Kabel mehr kreuzt. 24 Knoten und jeden
   Tag ein neuer für alle, ganz ohne Uhr.
 - **13.21:** Feierabend: Schau deinem Rechenzentrum durchs Fenster zu, bei Regen, Schnee, Sommerabend oder

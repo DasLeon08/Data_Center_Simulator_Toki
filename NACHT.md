@@ -29,7 +29,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 19. **Geister in der Zeitreise:** Gegen den eigenen besten Lauf antreten.
 20. **Handgriffe:** Kleine freiwillige Geschicklichkeitsspiele beim Bauen (Wärmeleitpaste, Kabel crimpen).
 21. ~~Kabelsalat-Meisterschaft~~ (erledigt)
-22. **Fernwartung:** Eine kleine Kommandozeile, auf der man echte Befehle wie `ping` und `traceroute` kennenlernt.
+22. ~~Fernwartung~~ (erledigt)
 23. **Jahresrückblick:** Nach jedem Spieljahr eine Seite zum Behalten, mit Kurven, besten Tagen und einem Foto.
 24. **Kalendertürchen:** Kleine Überraschungen an echten Feiertagen, ohne dass man etwas verpassen kann.
 
@@ -94,6 +94,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 18. **Kabelsalat (13.22):** Neuer Reiter bei den schnellen Runden. Stecker auseinanderziehen, bis sich kein Kabel mehr kreuzt.
     24 Knoten von 6 bis 28 Steckern, teils mit festgeschraubten, dazu jeden Tag einer für alle. Ohne Uhr, mit Tipps, die
     immer zum Ziel führen.
+19. **Fernwartung (13.23):** Unter «Knobeln», neben dem Kabelsalat. Zehn Aufträge an einer kleinen Kommandozeile mit 18 echten
+    Befehlen (ping, ssh, df, rm, systemctl, top, kill, ufw …). Jede Antwort wird in einem Satz erklärt. Am Handy tippt man
+    die Befehle zusammen, am PC kann man schreiben.
 
 ## Fragen an Leon
 

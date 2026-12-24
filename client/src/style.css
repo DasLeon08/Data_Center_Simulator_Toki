@@ -899,3 +899,31 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .kn-lvl.won { background: #1f3a2c; }
 .kn-lvl.next { box-shadow: 0 0 0 0.15rem var(--yellow); }
 .kn-lvl:disabled { opacity: 0.45; cursor: default; }
+/* Remote maintenance: a screen with green letters. */
+.rw-teach { color: #4ade80; }
+.rw-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.35rem 1.2rem; margin: 0.5rem 0; }
+.rw-list > div { display: flex; flex-direction: column; padding: 0.25rem 0 0.35rem 0.6rem; box-shadow: inset 0.15rem 0 0 #166534; }
+.rw-list code { font: inherit; color: #4ade80; }
+.rw-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 14rem; gap: 0.6rem; }
+.rw-term { background: #04110a; box-shadow: inset 0 0 0 0.15rem #14532d, inset 0 0 3rem rgba(34, 197, 94, 0.08); padding: 0.6rem 0.8rem; display: flex; flex-direction: column; min-height: 0; min-width: 0; cursor: text; }
+.rw-log { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; color: #a7f3d0; user-select: text; }
+.rw-row { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.35rem; }
+.rw-row.cmd { color: #f0fdf4; margin-top: 0.35rem; }
+.rw-row.good { color: #4ade80; }
+.rw-row.bad { color: #fca5a5; }
+.rw-row.dim { color: #5f8f76; }
+.rw-row.say { color: #fde68a; }
+.rw-cell { display: inline-block; min-width: 6.4rem; }
+.rw-cell.wide { min-width: 13rem; }
+.rw-prompt { color: #38bdf8; white-space: pre; }
+.rw-line { display: flex; align-items: center; margin-top: 0.3rem; }
+.rw-in { flex: 1; min-width: 0; background: none; border: 0; outline: 0; box-shadow: none; padding: 0.2rem 0; color: #f0fdf4; font: inherit; caret-color: #4ade80; }
+.rw-goals { display: flex; flex-direction: column; gap: 0.4rem; background: var(--panel); padding: 0.6rem; box-shadow: var(--bevel); min-height: 0; overflow-y: auto; }
+.rw-map { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: auto; }
+.rw-host { background: #14532d; color: #dcfce7; padding: 0.15rem 0.45rem; box-shadow: var(--out); }
+.rw-host.down { background: #3f3f46; color: #a1a1aa; }
+.rw-host.here { background: #0369a1; color: #fff; }
+.rw-chips { padding: 0.5rem 0 0; min-height: 3rem; flex-wrap: wrap; }
+.rw-chips .chip { padding: 0.35rem 0.7rem; }
+.remote .era-box { max-width: 46rem; }
+.compact .rw-main { grid-template-columns: minmax(0, 1fr) 11.5rem; }

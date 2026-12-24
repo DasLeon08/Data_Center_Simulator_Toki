@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -677,6 +677,20 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   es um Ruhe, und acht Listen sind genug.
 - **Ohne Farbensehen spielbar:** Verhedderte Kabel sind grau gestrichelt, auf jeder Kreuzung sitzt ein Funke. Mit Tab und Pfeiltasten geht
   es auch ohne Maus.
+
+### Fernwartung (13.23)
+
+- **Eine Kommandozeile zum Lernen und Knobeln:** Zehn Aufträge führen nacheinander 18 Befehle ein, die es wirklich gibt. Am Schluss steht
+  der Freitagabend, an dem alles zusammenkommt.
+- **Die Server antworten wie echte** (knapp und auf Englisch), und darunter steht in einem Satz, was das heisst. So lernt man beides:
+  den Ton und die Bedeutung.
+- **Tippen oder antippen:** Unter dem Bildschirm steht immer, was an dieser Stelle möglich ist. Am Handy setzt man den Befehl daraus
+  zusammen, am PC ergänzt Tab und der Pfeil nach oben holt den letzten zurück. Ein Test prüft, dass Antippen immer reicht.
+- **Fehler erlaubt, fast alle:** Ein beendetes Programm lässt sich wieder starten. Nur wer Kundendaten löscht, fängt neu an. `rm -rf /`
+  wird abgelehnt und gibt ein Abzeichen.
+- **Alles ist simuliert** (`shared/src/shell.ts`): Es gibt keine Verbindung nach aussen, und nichts Getipptes wird ausgeführt oder
+  verschickt. Es geht um das Reparieren, Angriffe kommen nur als etwas vor, das man aussperrt.
+- **Der sechste Reiter heisst jetzt «Knobeln»** und enthält Kabelsalat und Fernwartung, damit die Leiste auf dem Handy passt.
 
 ## 4. Hardware
 
