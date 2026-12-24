@@ -15,6 +15,7 @@ import { openTale } from './tale';
 import { CHEER } from '../messages';
 import { openEra } from './era';
 import { openPhoto } from './photo';
+import { openRest } from './rest';
 import { openFind } from './finds';
 import { openGate } from './gate';
 import { openCat } from './cat';
@@ -218,6 +219,7 @@ export class UI {
   /** The duel in the time travel; with a code it joins that one at once. */
   openDuel(code?: string, back?: () => void) { openDuel(this, code, back); }
   openPhoto() { openPhoto(this); }
+  openRest() { openRest(this); }
   openCat() { openCat(this); }
   openBrand() { openBrand(this); }
   openCredits(second: boolean, back?: () => void) { openCredits(this, second, back); }

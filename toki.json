@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.20",
-  "update_title": "Eigene Servermarke, das zweite Buch und die Zeitreise 2040",
+  "version": "13.21",
+  "update_title": "Feierabend, eigene Servermarke und das zweite Buch",
   "notes": [
+    "Feierabend: Regen am Fenster, Musik, Timer und eine schlafende Katze",
     "Eigene Servermarke: Entwirf, benenne und verkauf deine Server, mit Testnoten und Grossaufträgen",
-    "Einsatz-Werkstatt: Bau eigene Pannen und fordere andere mit deiner Zeit heraus",
-    "Nach der Karriere: ein Abspann mit deinen Fotos und sieben neue Kapitel, dazu die Zeitreise 2040"
+    "Einsatz-Werkstatt, Zeitreise 2040 und sieben neue Kapitel nach der Karriere"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

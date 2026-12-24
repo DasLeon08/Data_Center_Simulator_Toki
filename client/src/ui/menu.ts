@@ -326,6 +326,7 @@ export function openPause(ui: UI) {
         !tut && toki.shareState === 'ready' ? btn([icon('ping'), t('sh.title')], () => openShare(ui), { cls: 'big', id: 'share' }) : null,
         btn([icon('stats'), t('rp.title')], () => openReport(ui, () => openPause(ui)), { cls: 'big', id: 'report' }),
         tut ? null : btn([icon('camera'), t('ph.name')], () => ui.openPhoto(), { cls: 'big', id: 'photo' }),
+        tut || ses.state.call ? null : btn([icon('home'), t('re.title')], () => { ui.close(); ui.openRest(); }, { cls: 'big', id: 'rest' }),
         tut ? null : btn([icon('time'), t('rt.short')], () => openRetro(ui, () => openPause(ui)), { cls: 'big', id: 'retro' }),
         btn([icon('team'), t('look.short')], () => openLook(ui, () => openPause(ui)), { cls: 'big', id: 'look' }),
         tut ? btn([icon('book'), t('tut.skip')], () => game.tutorial?.skip(), { cls: 'big', id: 'skip' }) : btn([icon('book'), t('pause.tutorial2')], () => { game.app.quit(); game.app.startTutorial(); }, { cls: 'big', id: 'to-tutorial' }),

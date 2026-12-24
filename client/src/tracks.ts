@@ -2,7 +2,7 @@
 // arcade machine. Like the background music they are written while they play, but they have hooks: a short tune that
 // comes back, changes a little, and makes way for a new one after a while. Pure, so it can be tested; music.ts plays it.
 
-export type TrackId = 'y1970' | 'y1986' | 'y1999' | 'y2007' | 'y2040' | 'gate' | 'auction' | 'arcade' | 'credits';
+export type TrackId = 'y1970' | 'y1986' | 'y1999' | 'y2007' | 'y2040' | 'gate' | 'auction' | 'arcade' | 'credits' | 'rest';
 /** The instruments music.ts knows how to build. */
 export type Tone = 'organ' | 'vibes' | 'square' | 'pulse' | 'saw' | 'pluck' | 'glock' | 'harpsi' | 'bass' | 'synthbass' | 'pizz' | 'pad' | 'kick' | 'snare' | 'clap' | 'hat' | 'brush' | 'ride';
 /** A note: its start in the bar in eighths (halves are sixteenths), MIDI pitch, length in eighths, loudness 0 to 1. */
@@ -29,6 +29,8 @@ export const TRACKS: Record<TrackId, Track> = {
   auction: { bpm: 100, root: 50, prog: [[0, 'maj'], [7, 'maj'], [9, 'min'], [4, 'min'], [5, 'maj'], [0, 'maj'], [5, 'maj'], [7, 'maj']], scale: MAJOR, hook: [0.7, 0.45], lead: 'harpsi', high: 12, loud: 1.05 },
   // The lights go on again: slow, warm, and once in eight bars a little sad.
   credits: { bpm: 84, root: 53, prog: [[0, 'maj7'], [9, 'min7'], [5, 'maj7'], [7, 'maj'], [0, 'maj7'], [4, 'min7'], [5, 'maj'], [5, 'min']], scale: PMAJ, hook: [0.55, 0.28], lead: 'vibes', high: 12, loud: 0.8 },
+  // For evenings: few notes, a brush, and time between them.
+  rest: { bpm: 72, root: 50, prog: [[0, 'maj7'], [5, 'maj7'], [2, 'min7'], [7, 'dom'], [9, 'min7'], [5, 'maj7'], [4, 'min7'], [2, 'min7']], scale: PMAJ, hook: [0.4, 0.16], lead: 'vibes', high: 12, loud: 0.75 },
   // Coins, coins, coins.
   arcade: { bpm: 150, root: 60, prog: [[0, 'maj'], [5, 'maj'], [9, 'min'], [7, 'maj']], scale: PMAJ, hook: [0.75, 0.5], lead: 'square', high: 12, loud: 0.85 },
 };
@@ -62,6 +64,7 @@ export function trackBar(id: TrackId, bar: number, heat: number, rnd: () => numb
   else if (id === 'y2007') { const s = [0, 1, 2, 1, 0, 2, 1, 2]; for (let i = 0; i < 8; i++) add('pluck', i, low + 12 + iv[s[i] % iv.length], 1.6, i % 4 === 0 ? 0.8 : 0.5); add('bass', 0, low - 12, 2.8, 0.8); add('bass', 3, low - 12, 0.9, 0.6); add('bass', 4, low - 12, 2.8, 0.75); for (const i of [2, 6]) add('clap', i, 0, 1, 0.5); add('kick', 0, 0, 1, 0.7); add('kick', 3, 0, 1, 0.5); add('kick', 4, 0, 1, 0.7); if (heat > 0.3) for (let i = 1; i < 8; i += 2) add('hat', i, 0, 1, 0.4); }
   else if (id === 'y2040') { const s = [0, 2, 1, 3, 2, 1, 3, 2]; for (let i = 0; i < 8; i++) if (i % 2 === 0 || heat > 0.2) add('vibes', i, low + 12 + iv[s[i] % iv.length], 1.4, i % 4 ? 0.36 : 0.55); for (const x of iv) add('pad', 0, low + 12 + x, 8, 0.3); add('synthbass', 0, low - 12, 1.8, 0.7); add('synthbass', 2.5, low - 12, 0.8, 0.5); add('synthbass', 4, low - 12 + 7, 1.8, 0.55); if (heat > 0.35) for (const i of [0, 4]) add('kick', i, 0, 1, 0.6); if (heat > 0.6) for (let i = 1; i < 8; i += 2) add('hat', i, 0, 1, 0.35); add('brush', 2, 0, 1, 0.3); add('brush', 6, 0, 1, 0.3); }
   else if (id === 'gate') { const w = [[0, 0], [1, 0], [2.5, 3], [3, 5], [4, 7], [5.5, 5], [6, 3], [7, -2]]; for (const [at, x] of w) if (at % 2 === 0 || heat > 0.15 || bar % 2) add('pizz', at, low - 12 + (t.scale.includes((((deg + x) % 12) + 12) % 12) ? x : 0), 0.7, at % 4 ? 0.6 : 0.9); for (const x of iv) add('pad', 0, low + 12 + x, 8, 0.4); for (let i = 0; i < 8; i += heat > 0.45 ? 1 : 2) add('ride', i, 0, 1, i % 4 === 2 ? 0.5 : 0.28); if (heat > 0.3) for (const i of [0, 4]) add('kick', i, 0, 1, 0.6); if (heat > 0.65) for (const i of [2, 6]) add('snare', i, 0, 1, 0.45); }
+  else if (id === 'rest') { for (const x of iv) { add('organ', 0.5, low + 12 + x, 2.6, 0.26); add('organ', 4.5, low + 12 + x, 2.4, 0.2); } add('bass', 0, low - 12, 3.2, 0.62); add('bass', 4, low - 12 + (bar % 2 ? 7 : 12), 2.8, 0.42); for (const i of [2, 6]) add('brush', i, 0, 1, 0.42); if (bar % 2) add('brush', 5.5, 0, 0.5, 0.24); if (bar % 8 === 7) add('glock', 5, low + 31, 2, 0.24); }
   else if (id === 'credits') { const s = [0, 1, 2, 1, 2, 1, 2, 1]; for (let i = 0; i < 8; i++) add('pluck', i, low + 12 + iv[s[i] % iv.length] + (i === 4 ? 12 : 0), 2, i % 4 ? 0.4 : 0.62); for (const x of iv) add('pad', 0, low + 12 + x, 8, 0.34); add('bass', 0, low - 12, 3.6, 0.75); add('bass', 4, low - 12 + 7, 3.2, 0.5); if (!intro) for (const i of [2, 6]) add('brush', i, 0, 1, 0.4); if (bar % 4 === 3) add('glock', 6, low + 36, 2, 0.35); }
   else if (id === 'auction') { const s = [0, 1, 2, 1, 0, 1, 2, 1]; for (let i = 0; i < 8; i++) add('harpsi', i, low + iv[s[i]] + (i > 3 ? 12 : 0), 1, 0.42); add('pizz', 0, low - 12, 1.8, 0.7); add('pizz', 4, low - 12 + 7, 1.8, 0.5); if (heat > 0.5) for (let i = 0; i < 16; i++) add('brush', i / 2, 0, 0.5, i % 4 ? 0.3 : 0.6); }
   else { for (let i = 0; i < 8; i++) add('synthbass', i, low - 12 + [0, 12, 7, 12][i % 4], 0.7, 0.75); for (let i = 0; i < 16; i += 2) add('pulse', i / 2 + 0.5, low + 12 + iv[(i / 2) % iv.length], 0.4, 0.35); for (const i of [0, 4]) add('kick', i, 0, 1, 0.8); for (const i of [2, 6]) add('snare', i, 0, 1, 0.6); }

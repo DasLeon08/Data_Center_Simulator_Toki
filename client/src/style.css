@@ -884,3 +884,11 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .compact .br-pic canvas { width: 10rem; }
 .compact .br-pic.big { min-height: 6rem; }
 .compact .br-pic.big canvas { width: 100%; }
+/* The quiet mode: only the picture; the controls come when somebody moves. */
+.rest { padding: 0; background: #05070c; align-items: center; justify-content: center; }
+.rest-cv { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; pointer-events: auto; }
+.rest-bar { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; gap: 0.4rem; padding: calc(0.7rem + var(--safe-t)) calc(0.9rem + var(--safe-r)) 1.6rem calc(0.9rem + var(--safe-l)); background: linear-gradient(rgba(5, 7, 12, 0.88) 60%, transparent); transition: opacity 0.7s; }
+.rest.idle { cursor: none; }
+.rest.idle .rest-bar { opacity: 0; pointer-events: none; }
+.rest-say { position: absolute; top: 46%; left: 50%; transform: translateX(-50%); padding: 0.6rem 1.1rem; background: rgba(5, 7, 12, 0.78); color: #fde68a; opacity: 0; transition: opacity 1s; pointer-events: none; text-align: center; max-width: 80%; }
+.rest-say.on { opacity: 1; }

@@ -27,7 +27,7 @@ class AudioSys {
       this.applyVolume();
       music.start(this.ctx, this.musicBus);
       // Nothing plays in a hidden tab; the music skips what it missed when the tab comes back.
-      document.addEventListener('visibilitychange', () => { if (!this.ctx) return; if (document.hidden) void this.ctx.suspend(); else void this.ctx.resume(); });
+      document.addEventListener('visibilitychange', () => { if (!this.ctx) return; if (document.hidden) { if (!this.keep) void this.ctx.suspend(); } else void this.ctx.resume(); });
       // Fan hum: looped noise through a low-pass filter.
       const len = this.ctx.sampleRate * 2;
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -44,6 +44,11 @@ class AudioSys {
       src.start();
     } catch { this.ctx = null; }
   }
+
+  /** While this is set, the sound goes on in a hidden tab as well (the quiet mode is there to be heard). */
+  keep = false;
+  /** Something that makes its own sounds at the game's loudspeaker; null where there is none. */
+  ambience<T>(f: (ctx: AudioContext, out: AudioNode) => T): T | null { this.unlock(); return this.ctx && this.master ? f(this.ctx, this.master) : null; }
 
   applyVolume() {
     if (this.master) this.master.gain.value = settings.sound ? settings.volume : 0;

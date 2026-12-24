@@ -28,6 +28,10 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 18. **Feierabend:** Ein ruhiger Modus zum Zuschauen, mit Regen, Musik und Katze.
 19. **Geister in der Zeitreise:** Gegen den eigenen besten Lauf antreten.
 20. **Handgriffe:** Kleine freiwillige Geschicklichkeitsspiele beim Bauen (Wärmeleitpaste, Kabel crimpen).
+21. **Kabelsalat-Meisterschaft:** Verknotete Kabel entwirren, als ruhiges Knobelspiel mit festen und täglichen Aufgaben.
+22. **Fernwartung:** Eine kleine Kommandozeile, auf der man echte Befehle wie `ping` und `traceroute` kennenlernt.
+23. **Jahresrückblick:** Nach jedem Spieljahr eine Seite zum Behalten, mit Kurven, besten Tagen und einem Foto.
+24. **Kalendertürchen:** Kleine Überraschungen an echten Feiertagen, ohne dass man etwas verpassen kann.
 
 ## Erledigt
 
@@ -77,8 +81,10 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     oder Raum), selbst lösen und als Code oder auf Toki weitergeben. Wer den Code bekommt, spielt gegen deine Zeit. Zu finden
     unter «Schnelle Runden → Kundeneinsätze».
 
-    **Dritte Runde nach fünfzehn Features:** volle Regression, Zufallsklicker auf Katze, Abspann, Werkstatt, zweitem Buch und
-    Zeitreise (gut 8600 Schritte, kein Fund), das zweite Buch zu zweit auf dem lokalen Server.
+    **Dritte Runde nach fünfzehn Features:** volle Regression (112 Browser-Prüfungen), alle zwölf Koop-Prüfungen samt zweitem
+    Buch, Zufallsklicker auf Katze, Abspann, Werkstatt, zweitem Buch und Zeitreise (gut 8600 Schritte), 135 Zufallspartien und
+    Zeiten auf einem gebremsten Handy. Kein Fehler im Spiel gefunden. Eine Prüfung (Spielautomat) fällt manchmal durch, weil ihr
+    gespielter Lauf zufällig zu wenig Punkte macht. Das liegt am Test, nicht am Automaten.
 16. **Eigene Servermarke (13.20):** Im Tablet unter «Firma → Firma». Modell am Zeichenbrett entwerfen (Teile, acht Fronten,
     Farbe, Lämpchen, Name, Preis), Noten der Serverpost, vier Arten von Kundschaft, Neuauflagen und Grossaufträge.
     Nötig: Forschung «Apex-Plattform» und 15 gebaute Server, in der Karriere ab Stufe 12.

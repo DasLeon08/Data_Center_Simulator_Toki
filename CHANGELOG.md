@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.21:** Feierabend: Schau deinem Rechenzentrum durchs Fenster zu, bei Regen, Schnee, Sommerabend oder
+  Kaminfeuer. Mit Geräuschen zum Mischen, Musik, einem Timer und der Katze auf dem Fensterbrett.
 - **13.20:** Eigene Servermarke: Entwirf Server am Zeichenbrett, gib ihnen eine Front, einen Namen und einen
   Preis und verkauf sie an vier Arten von Kundschaft. Mit Testnoten, Neuauflagen und Grossaufträgen.
 - **13.19:** Einsatz-Werkstatt: Bau eigene Kundeneinsätze, bestimme, was wo kaputt ist und was die Kundschaft

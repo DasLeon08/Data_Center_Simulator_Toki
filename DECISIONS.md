@@ -15,7 +15,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
-12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
+12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr · Feierabend
 13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht · Ruhe-Runde
 
 ## 1. Grundlagen
@@ -1373,6 +1373,19 @@ Von 5.9 bis 9.9 kam in dreissig Runden vor allem mehr vom Bestehenden dazu. Hier
   - (7.0) **Arktis** (eiskalt, Kühlung fast umsonst, teurer Strom, kaum Sonne; Eisboden) und **Tropen** (heiss, viel Sonne, sehr günstiger und meist grüner Strom vom Flusskraftwerk; grüner Steinboden). In der Karriere zuletzt, mit Nord und Süd (Stufe 16). Spielstand-Format 31. «Weltkonzern» verlangt weiter elf.
 - **Karriere-Tempo nach den neuen Inhalten:** (6.4) 14–17 Spieltage für den Bot; (6.6) auf fünf Seeds 14, 14, 14, 17 und 19. Der langsame Seed hing in einer Stufe an 600 Einnahmen pro Stunde fest – Zufall bei den Angeboten, keine neue Hürde, darum nicht geändert. (8.6) auf vier Seeds 13, 13, 14 und 15; (8.7) 13, 13, 16 und 16; (8.8) 13, 13, 14 und 14; (8.9) 13, 14, 14 und 14; (9.1) 13, 14, 15 und 17; (9.2) ebenso; (9.3) 14, 14, 15 und 15; (9.4) 13, 14, 15 und 16; (9.5) ebenso; (9.6) 13, 13, 15 und 15; (9.7) 13, 13, 14 und 17; (9.8) 13, 13, 14 und 18 (der langsame Seed brauchte nur für die letzte Stufe einen Tag länger als in 9.7: Zufall bei den Angeboten); (9.9) 13, 14, 14 und 16.
 - **Texte:** (6.1) fünf statt drei Bewertungssätze pro Sternzahl, acht Konkurrenz-Namen, neue Kundennamen-Teile und Auftraggeber; (6.2) mehr Namen für Ausschreibungen, Trainings- und Quanten-Aufträge; (6.5) acht Bewertungssätze pro Sternzahl, zwölf Konkurrenz-Namen; (8.8) zwölf Bewertungssätze pro Sternzahl, sechzehn Konkurrenz-Namen; (9.1) 60 statt 48 Namensanfänge für Kunden und zwei bis drei Namensendungen mehr pro Dienst.
+
+### Feierabend (13.21)
+
+- **Ein Modus, in dem nichts zu tun ist:** Die Kamera gleitet langsam durch die eigenen Räume, gesehen durch ein Fenster mit Regen, Schnee,
+  Sommerabend oder Kaminschein. Auf dem Fensterbrett schläft die Katze, streicheln darf man sie.
+- **Alleine steht das Spiel solange still.** Leute, Lämpchen und Katze bewegen sich weiter, Geld und Pannen nicht. Im Koop spielen die
+  anderen normal weiter.
+- **Fünf Geräusche zum Mischen** (`client/src/ambience.ts`), alle aus Rauschen und ein paar Schwingungen gerechnet, dazu ein ruhiges
+  Musikstück. Hier läuft der Ton als einziger Ort auch in einem verdeckten Tab weiter, denn dafür ist der Modus da.
+- **Ein Timer für 15, 25 oder 45 Minuten.** Er rechnet mit der echten Uhr und meldet sich mit einem Gong. Es gibt genau ein Abzeichen
+  dafür und sonst keine Belohnung: Ausruhen soll keine Pflicht werden.
+- **30 Bilder pro Sekunde** reichen und schonen den Akku. Wer weniger Bewegung eingestellt hat, sieht kein Wetter und eine langsamere
+  Kamera.
 
 ## 13. Qualität
 
