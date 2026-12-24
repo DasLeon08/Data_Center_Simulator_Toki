@@ -24,6 +24,7 @@ export const TOPICS: { id: string; open: (s: SimState) => boolean }[] = [
   { id: 'power', open: () => true },
   { id: 'network', open: () => true },
   { id: 'research', open: () => true },
+  { id: 'search', open: (s) => s.mode !== 'tutorial' },
   { id: 'speed', open: (s) => s.mode !== 'tutorial' },
   { id: 'log', open: (s) => s.mode !== 'tutorial' },
   { id: 'calm', open: (s) => s.mode === 'endless' && !!s.calm },

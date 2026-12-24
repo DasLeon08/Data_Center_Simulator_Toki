@@ -294,6 +294,7 @@ export class Game {
       return;
     }
     if (k === 'FAST') { this.cycleSpeed(); return; }
+    if (k === 'FIND') { if (this.session.state.call || this.hold || this.placing) return; if (this.ui.open === 'search') this.ui.close(); else if (!this.ui.blocking || this.ui.open === 'mgmt') this.ui.openSearch(); return; }
     if (k === 'PHOTO') { if (this.session && !this.ui.blocking && !this.rack && !this.placing) this.ui.openPhoto(); return; }
     if (this.ui.blocking) return;
     if (k === 'G') return this.ping();

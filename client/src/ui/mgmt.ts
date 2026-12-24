@@ -6,7 +6,7 @@ import { bookDone, roomRent, findsOn, paperOn,
 import { qpuStatus, rackLabel } from '../actions';
 import { awardCard, reviewCard, rivalCard } from './award';
 import { megaCards } from './mega';
-import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
+import { btn, fmtClock, fmtDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch } from '../dom';
 import { t } from '../i18n';
 import { dayProfit, scores } from '../scores';
 import { ddosBox, upgradeButton } from './device';
@@ -38,6 +38,8 @@ export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy'
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
 /** Shop and challenge filters: kept while the game runs, so the tablet opens where it was left. */
+/** The next look into the shop begins with this kind of part, those still locked included. */
+export const shopAt = (k: PartKind) => { shopKind = k; shopHideLocked = false; };
 let shopKind: PartKind | '' = '', shopHideLocked = false, restockOpen = false, chalView: 'open' | 'done' | 'all' = 'open', storyAll = false;
 /** The site whose rooms, power, robots and decorations are shown ('new': the ones still to buy); '' follows the player. */
 let siteSel: SiteId | 'new' | '' = '';
@@ -159,7 +161,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   const chip = (label: string, on: boolean, run: () => void, id?: string) => h('button', { class: 'chip' + (on ? ' on' : ''), 'data-id': id, onclick: () => { run(); ui.renderNow(); } }, label);
 
   ui.show({
-    id: 'mgmt', page: () => tab, title: atTerminal ? t('o.terminal') : t('mg.title'), icon: atTerminal ? 'shop' : 'tablet', wide: true,
+    id: 'mgmt', page: () => tab, title: atTerminal ? t('o.terminal') : t('mg.title'), icon: atTerminal ? 'shop' : 'tablet', wide: true, tool: atTerminal ? undefined : { icon: 'lens', title: t('se.title') + (isTouch() ? '' : ' (L)'), id: 'search', run: () => ui.openSearch() },
     render: (body) => {
       const ses = game.session;
       if (!ses) return;
@@ -580,7 +582,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       for (const p of parts) {
         const locked = !!p.research && !s.research.done.includes(p.research);
         const n = cart[p.id] ?? 0;
-        list.appendChild(h('div', { class: 'shop-item' + (locked ? ' locked' : '') },
+        list.appendChild(h('div', { class: 'shop-item' + (locked ? ' locked' : ''), 'data-id': 'shop-' + p.id },
           h('div', null, h('b', null, partName(p.id)), h('div', { class: 'small dim' }, locked ? t('shop.locked', { r: t('res.' + p.research) }) : partInfo(p) + (s.inv[p.id] ? ' · ' + t('shop.have', { n: s.inv[p.id] }) : ''))),
           partPrice(s, p.id) < p.price ? h('span', { class: 'nowrap' }, h('s', { class: 'dim small' }, fmtMoney(p.price)), ' ', h('b', { class: 'good' }, fmtMoney(partPrice(s, p.id)))) : h('span', { class: 'nowrap' }, fmtMoney(p.price)),
           locked ? h('span') : h('span', { class: 'qty' },
@@ -690,7 +692,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       const stageLock = s.mode === 'career' && s.stage < n.stage;
       const reqLock = n.req.filter((r) => !s.research.done.includes(r));
       const why = done || running ? '' : stageLock ? t('res.needStage', { n: n.stage }) : reqLock.length ? t('res.needs', { r: reqLock.map((r) => t('res.' + r)).join(', ') }) : cur ? t('r.research_busy') : n.cost > s.money ? t('r.no_money') : '';
-      tree.appendChild(h('div', { class: 'card' + (done ? ' done' : running ? ' sel' : stageLock || reqLock.length ? ' off' : '') },
+      tree.appendChild(h('div', { class: 'card' + (done ? ' done' : running ? ' sel' : stageLock || reqLock.length ? ' off' : ''), 'data-id': 'rn-' + n.id },
         h('div', { class: 'row spread' }, h('h4', null, t('res.' + n.id)), done ? h('span', { class: 'tag good' }, t('res.done')) : running ? h('span', { class: 'tag acc' }, t('res.busy')) : h('span', { class: 'nowrap' }, fmtMoney(n.cost))),
         h('span', { class: 'small dim' }, t('resd.' + n.id)),
         done || running ? null : h('div', { class: 'row' }, h('span', { class: 'small grow ' + (why ? 'warn' : 'dim') }, why || fmtDur(n.time)),

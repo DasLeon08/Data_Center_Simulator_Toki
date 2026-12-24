@@ -329,6 +329,7 @@ export function openPause(ui: UI) {
         tut ? null : btn([icon('check'), t('pause.save')], () => { if (game.app.save()) ui.toast(t('pause.saved'), 'good'); }, { cls: 'big', id: 'save' }),
         !co && !tut ? btn([icon('team'), t('pause.host')], () => game.net?.hostCurrent(), { cls: 'big', id: 'host', disabled: !game.net?.available, title: t('menu.hostHelp') }) : null,
         tut ? null : btn([icon('down'), t('pause.export')], () => exportSave(ses.snapshot()), { cls: 'big', id: 'export' }),
+        tut ? null : btn([icon('lens'), t('se.title')], () => ui.openSearch(), { cls: 'big', id: 'search' }),
         btn([icon('gear'), t('menu.settings')], () => openSettings(ui, () => openPause(ui)), { cls: 'big', id: 'settings' }),
         btn([icon('badge'), t('bd.title')], () => openBadges(ui, () => openPause(ui)), { cls: 'big', id: 'badges' }),
         // Publishing only shows when Toki says it works (logged in, sharing on).

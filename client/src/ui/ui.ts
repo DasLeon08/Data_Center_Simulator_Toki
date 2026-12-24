@@ -18,7 +18,9 @@ import { openPhoto } from './photo';
 import { openRest } from './rest';
 import { openFind } from './finds';
 import { openFeast } from './feast';
+import { openChron } from './chron';
 import { openCity } from './city';
+import { openSearch } from './search';
 import { openGate } from './gate';
 import { openCat } from './cat';
 import { openBrand } from './brand';
@@ -55,6 +57,8 @@ export interface PanelDef {
   icon?: string;
   /** Where the close button and Escape lead instead of closing: the menu this window was opened from. */
   back?: () => void;
+  /** A button of its own in the header, next to the one that closes. */
+  tool?: { icon: string; title: string; id: string; run: () => void };
   /** No frame and no header: the title screen, where the data center shows through. */
   bare?: boolean;
 }
@@ -98,7 +102,7 @@ export class UI {
     this.panel = def;
     clear(this.host);
     this.body = h('div', { class: 'panel-body' });
-    const head = def.bare ? null : h('div', { class: 'panel-head' }, icon(def.icon ?? 'info'), h('div', { class: 'panel-title' }, def.title), def.sticky && !def.back ? null : btn(icon('x'), () => this.escape(), { cls: 'close', title: t('ui.close'), id: 'close' }));
+    const head = def.bare ? null : h('div', { class: 'panel-head' }, icon(def.icon ?? 'info'), h('div', { class: 'panel-title' }, def.title), def.tool ? btn(icon(def.tool.icon), def.tool.run, { cls: 'tool', title: def.tool.title, id: def.tool.id }) : null, def.sticky && !def.back ? null : btn(icon('x'), () => this.escape(), { cls: 'close', title: t('ui.close'), id: 'close' }));
     this.host.appendChild(h('div', { class: 'panel ' + (def.wide ? 'wide ' : '') + (def.bare ? 'bare ' : '') + (def.cls ?? ''), 'data-panel': def.id }, head, this.body));
     this.host.classList.toggle('title-host', !!def.bare);
     this.host.style.display = 'flex';
@@ -230,6 +234,8 @@ export class UI {
   openGate(shift: number, back: () => void) { openGate(this, shift, back); }
   openFind(id: string, row: FindSet | null) { openFind(this, id, row); }
   openFeast(id: string, year: number) { openFeast(this, id, year); }
+  openChron(back: () => void) { openChron(this, back); }
+  openSearch() { openSearch(this); }
   openCity(back?: () => void) { openCity(this, back ?? (() => this.openMgmt('cust'))); }
   openArcade(id: string) { openArcade(this, id); }
   openEra(id: EraId, back: () => void) { openEra(this, id, back); }

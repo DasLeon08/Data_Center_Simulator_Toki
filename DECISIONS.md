@@ -5,7 +5,7 @@ steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas 
 dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
-2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil
+2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil · Schnellsuche
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
@@ -341,6 +341,18 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 - **Voller, wenn mehr los ist:** Gegen Ende einer Runde, bei vielen Geboten oder bei hohem Tempo kommen Stimmen dazu.
 - **Gleich laut:** Alle Stücke wurden mit einem unhörbaren Tonkanal gerechnet und auf rund −32 dB gebracht (Hintergrundmusik −34 dB).
 - **Die Einstellungen gelten wie bisher:** Musik aus heisst aus. Beim Schliessen des Fensters läuft wieder die ruhige Musik.
+
+### Schnellsuche (13.32)
+
+- **Warum:** Das Tablet hat inzwischen über zwanzig Seiten, dazu kommen eigene Fenster für Stadt, Chronik, Katze, Fotomodus und mehr. Statt
+  noch mehr Knöpfe zu bauen, gibt es eine Stelle, die alles findet.
+- **Wie man sie öffnet:** Taste L, Strg+K (auf dem Mac Befehl+K), die Lupe oben im Tablet oder das Pausemenü. Am Handy genügt die Lupe.
+- **Was sie findet:** Seiten, Fenster, Teile im Shop, Forschung, Kunden, Server, Möbel, Herausforderungen, Lexikon und Einstellungen. Angeboten
+  wird nur, was es in diesem Spiel gerade gibt. Ein Treffer öffnet die richtige Seite, blättert zur Stelle und lässt sie kurz aufleuchten.
+- **Verzeiht viel:** Umlaute darf man schreiben, wie man will, Artikel zählen nicht, und in längeren Wörtern ist ein Tippfehler erlaubt.
+  Seiten und Fenster haben zusätzliche Stichwörter, «Kredit» führt zu den Finanzen (`client/src/search.ts`).
+- **Vor dem Tippen** steht da, was man zuletzt geöffnet hat, und vier Dinge unter «Kennst du das schon?», jeden Tag andere. So findet man
+  auch, wonach man nie gesucht hätte.
 
 ## 3. Spielarten und Balancing
 

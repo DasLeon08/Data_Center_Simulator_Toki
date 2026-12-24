@@ -29,6 +29,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Auktion | Alle paar Tage fünf Lose in Echtzeit ersteigern, gegen Kolb und andere mit geheimen Grenzen, mit Bluff und Ninas Menschenkenntnis |
 | Fundstücke | 24 Dinge aus der Computergeschichte tauchen in den Räumen auf, mit wahrer Geschichte und Ruths Erinnerungen, zum Ausstellen in der Vitrine |
 | Katze | Streicheln, benennen, Fell wählen; mit wachsendem Vertrauen bringt sie Geschenke, läuft nach und zeigt auf Racks mit Defekten |
+| Schnellsuche | Mit L oder Strg+K alles im Spiel finden und gleich dorthin springen, auch mit Tippfehlern |
 | Chronik | Ein Buch, das die Geschichte der eigenen Firma von selbst mitschreibt, mit Randnotizen vom Team |
 | Hotline | Mit wenigen Fragen herausfinden, was bei den Anrufenden wirklich klemmt, 24 Fälle |
 | Fünfzig Hertz | Einen Tag lang das Stromnetz im Takt halten, mit Pumpspeicherwerk, Batterie und Vorhersage |

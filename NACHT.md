@@ -33,7 +33,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 23. ~~Jahresrückblick~~ (erledigt, als Chronik mit einer Seite pro Jahreszeit)
 24. ~~Kalendertürchen~~ (erledigt)
 25. ~~Nachbarschaft~~ (erledigt, ist Teil der Stadt)
-26. **Werkzeugkasten:** Kleine Verbesserungen, die viele Klicks sparen, gesammelt aus den Prüfrunden.
+26. ~~Werkzeugkasten~~ (erledigt, als Schnellsuche)
 27. **Funkgerät:** Beim Bauen und Reparieren gibt das Team kurze, trockene Kommentare zu dem, was gerade geschieht.
 28. ~~Stadtplan~~ (erledigt)
 29. ~~Fünfzig Hertz~~ (erledigt)
@@ -143,6 +143,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 27. **Chronik (13.31):** Im Tablet unter «Firma → Firma». Ein Buch, das sich selbst schreibt: Meilensteine mit Datum,
     Randnotizen vom Team, und zu jeder Jahreszeit eine Seite mit Bild der Stadt und Zahlen. Als Text kopierbar. Ältere
     Spielstände bekommen eine Seite «Was davor war».
+28. **Schnellsuche (13.32):** Taste L, Strg+K, die Lupe oben im Tablet oder das Pausemenü. Findet Seiten, Fenster, Teile,
+    Kunden, Server, Forschung, Möbel, Herausforderungen, Lexikon und Einstellungen und springt an die richtige Stelle, auch
+    mit Tippfehlern. Solange nichts getippt ist, zeigt sie vier Dinge, die man vielleicht noch nicht kennt.
 
 ## Fragen an Leon
 

@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.32:** Schnellsuche: Mit L oder Strg+K findest du alles, vom Kunden bis zur Hängematte, und springst
+  gleich dorthin. Tippfehler sind erlaubt.
 - **13.31:** Chronik: Die Geschichte eurer Firma schreibt sich von selbst, mit Datum, Randnotizen vom Team und
   einem Bild für jede Jahreszeit.
 - **13.30:** Hotline: Sechs Leute rufen an, und alle haben ein Problem. Finde mit wenigen Fragen heraus, wer
