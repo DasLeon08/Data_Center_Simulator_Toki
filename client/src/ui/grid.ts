@@ -11,7 +11,9 @@ import { CHART_H, GZ_H, GZ_W, chartMw, chartY, paintChart, paintGrid } from '../
 import { calmNow } from '../pix/pal';
 import { starRow } from '../puzzlebest';
 import { eraSaid } from './eraparts';
+import { goOn } from './trio';
 import { icon } from './icons';
+import type { Trial } from '../trio';
 import type { UI } from './ui';
 
 const KEY = 'dcs.grid', DAYS = GRID_DAYS.length, FACTS = 7;
@@ -27,8 +29,9 @@ export function gridPage(ui: UI, body: HTMLElement, back: () => void) {
       h('div', { class: 'item sc-row' + (b.best ? ' won' : ''), 'data-id': 'gz-free' }, h('div', { class: 'grow' }, h('b', null, t('gz.t.free'), b.best ? h('span', { class: 'tag', 'data-id': 'gz-best' }, t('gz.pct', { n: b.best.toFixed(1).replace('.', t('ci.dot')) })) : null), h('span', { class: 'small dim' }, b.s[2] ? t('gz.d.free') : t('call.locked', { name: t('gz.t.' + GRID_DAYS[2].id) }))), b.s[2] ? btn([icon('play'), t('menu.start')], () => openGrid(ui, DAYS, back), { cls: 'good small', id: 'gz-go-free' }) : null)));
 }
 
-export function openGrid(ui: UI, day: number, back: () => void) {
-  const touch = isTouch(), fresh = () => new Grid(day, 1 + Math.floor(Math.random() * 1e6)); let z = fresh(), phase: 'intro' | 'play' | 'pause' | 'end' = 'intro', clock = 0, now = 0, last = performance.now(), closed = false, W = 300, mem: [number, number, number][] = [], until = 0, drag = false; const keys = new Set<string>(), held = { up: false, down: false }, won: string[] = [];
+export function openGrid(ui: UI, day: number, back: () => void, trial?: Trial) {
+  let points: number | null = null;
+  const touch = isTouch(), fresh = () => new Grid(day, trial?.seed ?? 1 + Math.floor(Math.random() * 1e6)); let z = fresh(), phase: 'intro' | 'play' | 'pause' | 'end' = 'intro', clock = 0, now = 0, last = performance.now(), closed = false, W = 300, mem: [number, number, number][] = [], until = 0, drag = false; const keys = new Set<string>(), held = { up: false, down: false }, won: string[] = [];
   const cv = h('canvas', { width: GZ_W, height: GZ_H, class: 'gz-cv', 'data-id': 'gz-cv' }) as HTMLCanvasElement, ch = h('canvas', { width: W, height: CHART_H, class: 'gz-chart', 'data-id': 'gz-chart' }) as HTMLCanvasElement, g = cv.getContext('2d')!, line = h('div', { class: 'era-line', 'data-id': 'gz-line' }), time = h('i', null), green = h('span', { 'data-id': 'gz-green' }), lake = h('span', { 'data-id': 'gz-lake' }), box = h('div', { class: 'era-box' });
   const knob = h('div', { class: 'gz-knob' }), power = h('b', null), lever = h('div', { class: 'gz-lever', 'data-id': 'gz-lever', role: 'slider', 'aria-label': t('gz.plant') }, h('span', { class: 'gz-cap' }, t('gz.plant')), h('div', { class: 'gz-rail' }, knob));
   const hold = (id: 'up' | 'down', label: string, key: string) => { const b = h('button', { class: 'gz-b ' + id, 'data-id': 'gz-b-' + id }, h('b', null, label), touch ? null : h('span', null, key)); const off = () => { held[id] = false; b.classList.remove('on'); }; b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); held[id] = true; b.classList.add('on'); }); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); b.addEventListener('contextmenu', (e) => e.preventDefault()); return b; };
@@ -45,12 +48,12 @@ export function openGrid(ui: UI, day: number, back: () => void) {
   const intro = () => { show(eraSaid('mara', 'n', t('gz.i.' + idOf(day)), t('tale.who.mara')), rules(), h('div', { class: 'row right' }, btn(t('ui.back'), () => close(), { cls: 'ghost', id: 'gz-quit' }), btn([icon('play'), t('er.go')], () => start(), { cls: 'primary', id: 'gz-begin' }))); box.querySelector<HTMLButtonElement>('.btn.primary')?.focus(); };
   const pause = () => { if (phase === 'play') { phase = 'pause'; keys.clear(); held.up = held.down = false; show(h('h3', null, t('pause.title')), rules(), h('div', { class: 'row right wrap' }, btn(t('er.quit'), () => close(), { cls: 'ghost', id: 'gz-quit' }), btn([icon('play'), t('er.go')], () => start(), { cls: 'primary', id: 'gz-resume' }))); } else if (phase === 'pause') start(); else close(); };
   const end = () => {
-    phase = 'end'; const n = z.stars(), b = gridBook(), p = pct(z.share), record = day === DAYS && p > b.best; if (day < DAYS) b.s[day] = Math.max(b.s[day], n); else if (record) b.best = p; keep(b); audio.play(n ? 'good' : 'error', 0.6);
+    phase = 'end'; const n = z.stars(), b = gridBook(), p = pct(z.share), record = day === DAYS && p > b.best; if (day < DAYS) b.s[day] = Math.max(b.s[day], n); else if (record) b.best = p; keep(b); points = z.share * 100 - z.falls * 8; audio.play(n ? 'good' : 'error', 0.6);
     if (n) won.push('grid1'); if (sum(b) === DAYS * 3) won.push('grid-all'); if (day === DAYS && p >= 95 && !z.falls) won.push('grid-free');
     setTimeout(() => { if (closed || phase !== 'end') return; show(h('div', { class: 'row spread' }, h('span', { class: 'era-big', 'data-id': 'gz-end' }, starRow(n)), h('b', null, t('gz.inGreen', { n: p.toFixed(1).replace('.', t('ci.dot')) }), record ? [' ', h('span', { class: 'tag good' }, t('er.best'))] : null)), eraSaid('mara', n === 3 ? 'l' : n ? 's' : 'w', t(z.falls && n < 3 ? 'gz.end.dark' : 'gz.end.' + n, { n: z.falls }), t('tale.who.mara')), h('p', { class: 'small', 'data-id': 'gz-fact' }, h('b', null, t('fe.true') + ' '), t('gz.f.' + (day < DAYS ? day : Math.floor(Math.random() * FACTS)))), n < 3 ? h('p', { class: 'small dim' }, t('gz.need')) : null,
-      h('div', { class: 'row right wrap' }, btn(t('ui.back'), () => close(), { cls: 'ghost', id: 'gz-back' }), btn(t('er.again'), () => again(), { cls: n < 2 || day >= DAYS - 1 ? 'primary' : '', id: 'gz-again' }), n && day < DAYS - 1 ? btn(t('gz.next'), () => { close(true); openGrid(ui, day + 1, back); }, { cls: n > 1 ? 'primary' : '', id: 'gz-next' }) : null)); box.querySelector<HTMLButtonElement>('.btn.primary')?.focus(); }, 700);
+      trial ? goOn(() => close()) : h('div', { class: 'row right wrap' }, btn(t('ui.back'), () => close(), { cls: 'ghost', id: 'gz-back' }), btn(t('er.again'), () => again(), { cls: n < 2 || day >= DAYS - 1 ? 'primary' : '', id: 'gz-again' }), n && day < DAYS - 1 ? btn(t('gz.next'), () => { close(true); openGrid(ui, day + 1, back); }, { cls: n > 1 ? 'primary' : '', id: 'gz-next' }) : null)); box.querySelector<HTMLButtonElement>('.btn.primary')?.focus(); }, 700);
   };
-  const close = (on = false) => { if (closed) return; closed = true; ui.game.hold = null; music.play(null); removeEventListener('keydown', down, true); removeEventListener('keyup', up, true); removeEventListener('resize', size); removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); el.remove(); for (const w of new Set(won)) earn(ui, w); if (!on) back(); };
+  const close = (on = false) => { if (closed) return; closed = true; ui.game.hold = null; music.play(null); removeEventListener('keydown', down, true); removeEventListener('keyup', up, true); removeEventListener('resize', size); removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); el.remove(); for (const w of new Set(won)) earn(ui, w); if (trial) trial.done(points); else if (!on) back(); };
   const away = () => { if (phase === 'play' && (document.hidden || !document.hasFocus())) pause(); };
 
   // ------------------------------------------------------------------------------------------------ hands

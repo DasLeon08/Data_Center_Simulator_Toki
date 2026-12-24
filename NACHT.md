@@ -41,7 +41,10 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 31. **Rundgang:** Das eigene Rechenzentrum als kurze Führung mit Texten für Freunde, als Link oder Code zum Ansehen.
 32. **Wetterstation:** Eine Vorhersage im Tablet für die nächsten Spieltage, gebaut aus dem echten Wetter des Spiels, mit Tipps
     für Kühlung, Solar und Sturm.
-33. **Briefkasten:** Post von Leuten aus der Geschichte und aus der Stadt, die auf das reagiert, was man getan hat.
+33. **Briefkasten:** Post von Leuten aus der Geschichte und aus der Stadt, die auf das reagiert, was man getan hat. (Zurückgestellt:
+    Szenen, Zeitung, Stadt und Chronik erzählen schon genug, noch mehr Post wäre eher zu viel.)
+34. **Trainingsraum:** Jede schnelle Runde einmal in Zeitlupe mit Erklärungen, für alle, die noch nie eine gespielt haben.
+35. **Pokale im Büro:** Medaillen aus Dreikampf, Zeitreise und schnellen Runden als Stücke, die man aufstellen kann.
 
 ## Erledigt
 
@@ -146,6 +149,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 28. **Schnellsuche (13.32):** Taste L, Strg+K, die Lupe oben im Tablet oder das Pausemenü. Findet Seiten, Fenster, Teile,
     Kunden, Server, Forschung, Möbel, Herausforderungen, Lexikon und Einstellungen und springt an die richtige Stelle, auch
     mit Tippfehlern. Solange nichts getippt ist, zeigt sie vier Dinge, die man vielleicht noch nicht kennt.
+29. **Dreikampf des Tages (13.33):** Unter «Schnelle Runden → Heute». Jeden Tag drei Runden, für alle gleich: eine für den Kopf
+    (Quiz, Hotline oder Kabelsalat), eine Schicht (Firewall oder Stromnetz) und ein Automatenspiel. 300 Punkte, Medaillen,
+    Tage in Folge, und das Ergebnis lässt sich als Text mit bunten Kästchen verschicken.
 
 ## Fragen an Leon
 
@@ -161,6 +167,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
    die Konstante `BOARD_GATE` oder `BOARD_CALL` aus `client/src/scores.ts` heraus.
 5. **Gefallen dir die neuen Musikstücke und die Geräusche im Feierabend?** Ich kann nicht hören, nur messen (Tonart, Takt, Lautstärke). Klingt eines
    schlecht, reicht es, sein `music.play(...)` im passenden Fenster zu entfernen, dann läuft die ruhige Musik weiter.
+
+6. **Soll der Dreikampf eine Toki-Bestenliste bekommen?** Angenommen: vorerst nein. Man schickt sich das Ergebnis als Text mit
+   Kästchen, das braucht keinen Server. Es wäre die neunte von zehn erlaubten Listen, einfach nachzurüsten.
 
 ## Probleme
 

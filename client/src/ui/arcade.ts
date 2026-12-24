@@ -9,7 +9,9 @@ import { btn, fmtNum, h, isTouch } from '../dom';
 import { t } from '../i18n';
 import { R } from '../pix/draw';
 import { calmNow } from '../pix/pal';
+import { goOn } from './trio';
 import { icon } from './icons';
+import type { Trial } from '../trio';
 import type { UI } from './ui';
 
 const KEYS: Record<string, Dir> = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
@@ -18,9 +20,10 @@ const SOUND: Record<Beep, Parameters<typeof audio.play>[0]> = { eat: 'beep', goo
 const KEY = 'dcs.arcade';
 const mastered = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } };
 
-export function openArcade(ui: UI, furn: string) {
-  const ses = ui.game.session; if (!ses || ui.game.hold) return;
-  const touch = isTouch(), name = () => ses.state.players[ses.me]?.name || t('ar.you'), list = (g: ArcadeGameId) => ses.state.furn[furn]?.hs?.[g] ?? [];
+/** `trial`: one of its games as a part of the contest of the day; that works without a data center as well. */
+export function openArcade(ui: UI, furn: string, trial?: Trial & { game: ArcadeGameId }) {
+  const ses = trial ? null : ui.game.session; if ((!ses && !trial) || ui.game.hold) return; let points: number | null = null;
+  const touch = isTouch(), name = () => ses?.state.players[ses.me]?.name || t('ar.you'), list = (g: ArcadeGameId) => ses?.state.furn[furn]?.hs?.[g] ?? [];
   let g: ArcadeGame | null = null, id: ArcadeGameId = 'cable', phase: 'menu' | 'play' | 'pause' | 'over' = 'menu', last = performance.now(), wait = 0, closed = false, demo = newArcade('stack', 7), seenLog = ui.log.length;
   const cv = h('canvas', { width: AW, height: AH, class: 'ar-cv', 'data-id': 'arcade-cv' }) as HTMLCanvasElement, c2 = cv.getContext('2d')!, box = h('div', { class: 'ar-box' }), note = h('div', { class: 'ar-note', 'data-id': 'arcade-note' });
   const pad = touch ? h('div', { class: 'ar-pad' }, (['up', 'left', 'right', 'down'] as Dir[]).map((d) => h('button', { class: 'ar-key ' + d, 'data-id': 'arcade-' + d }, h('i', null)))) : null;
@@ -33,19 +36,19 @@ export function openArcade(ui: UI, furn: string) {
     show(h('div', { class: 'ar-cards' }, ARCADE_GAMES.map((x) => h('button', { class: 'ar-card', 'data-id': 'arcade-go-' + x, onclick: () => start(x) }, h('b', null, t('ar.' + x), mastered().includes(x) ? ' ★' : ''), h('span', { class: 'small' }, t('ar.d.' + x)), names(x)))),
       h('div', { class: 'row spread' }, h('span', { class: 'small dim' }, t('ar.coin')), btn(t('ui.back'), () => close(), { cls: 'small', id: 'arcade-back' })));
   };
-  const start = (x: ArcadeGameId) => { id = x; g = newArcade(x, 1 + Math.floor(Math.random() * 1e6)); phase = 'play'; show(); note.textContent = t(`ar.${touch ? 't' : 'k'}.` + x); wait = 0.6; last = performance.now(); pad?.classList.toggle('on', x === 'cable'); audio.play('cash', 0.5); };
+  const start = (x: ArcadeGameId) => { id = x; g = newArcade(x, trial?.seed ?? 1 + Math.floor(Math.random() * 1e6)); phase = 'play'; show(); note.textContent = t(`ar.${touch ? 't' : 'k'}.` + x); wait = 0.6; last = performance.now(); pad?.classList.toggle('on', x === 'cable'); audio.play('cash', 0.5); };
   const pause = () => {
     if (phase === 'play') { phase = 'pause'; g?.dir('left', false); g?.dir('right', false); show(h('h3', null, t('pause.title')), h('p', null, t('ar.d.' + id)), h('p', { class: 'small dim' }, t(`ar.${touch ? 't' : 'k'}.` + id)), h('div', { class: 'row right wrap' }, btn(t('er.quit'), () => menu(), { cls: 'ghost', id: 'arcade-quit' }), btn([icon('play'), t('er.go')], () => pause(), { cls: 'primary', id: 'arcade-resume' }))); }
     else if (phase === 'pause') { phase = 'play'; show(); wait = 0.6; last = performance.now(); }
-    else if (phase === 'over') menu(); else close();
+    else if (phase === 'over' && !trial) menu(); else close();
   };
   const over = () => {
     phase = 'over'; pad?.classList.remove('on');
     const n = g!.score, before = list(id), place = n > 0 ? before.filter(([m]) => m >= n).length : 9, best = place === 0 && n > 0;
-    ses.send({ c: 'furn', a: 'score', id: furn, g: id, n });
+    ses?.send({ c: 'furn', a: 'score', id: furn, g: id, n }); points = (n / GOLD[id]) * 100;
     if (n >= GOLD[id]) { const m = mastered(); if (!m.includes(id)) { m.push(id); try { localStorage.setItem(KEY, JSON.stringify(m)); } catch { /* not kept then */ } } won.push('arcade'); if (ARCADE_GAMES.every((x) => m.includes(x))) won.push('arcade3'); }
     const result = () => show(h('div', { class: 'row spread' }, h('h3', null, t('ar.over')), h('b', { class: 'ar-big', 'data-id': 'arcade-score' }, fmtNum(n))), best ? h('span', { class: 'tag good' }, t('fu.best')) : null, names(id, place), n < GOLD[id] ? h('p', { class: 'small dim' }, t('ar.gold', { n: fmtNum(GOLD[id]) })) : h('p', { class: 'small good' }, t('ar.master', { n: name() })),
-      h('div', { class: 'row right wrap' }, btn(t('ar.menu'), () => menu(), { cls: 'ghost', id: 'arcade-menu' }), btn(t('er.again'), () => start(id), { cls: 'primary', id: 'arcade-again' })));
+      trial ? goOn(() => close()) : h('div', { class: 'row right wrap' }, btn(t('ar.menu'), () => menu(), { cls: 'ghost', id: 'arcade-menu' }), btn(t('er.again'), () => start(id), { cls: 'primary', id: 'arcade-again' })));
     // In a co-op room the list comes back from the server a moment later.
     result(); setTimeout(() => { if (!closed && phase === 'over') result(); }, 350);
   };
@@ -54,7 +57,7 @@ export function openArcade(ui: UI, furn: string) {
     if (closed) return;
     closed = true; ui.game.hold = null; music.play(null);
     removeEventListener('keydown', down, true); removeEventListener('keyup', up, true); removeEventListener('resize', size); removeEventListener('blur', away); document.removeEventListener('visibilitychange', away);
-    el.remove(); for (const w of new Set(won)) earn(ui, w, ses.state);
+    el.remove(); for (const w of new Set(won)) earn(ui, w, ses?.state); trial?.done(points);
   };
   const away = () => { if (phase === 'play') pause(); };
   const down = (e: KeyboardEvent) => {
@@ -92,12 +95,12 @@ export function openArcade(ui: UI, furn: string) {
     if (!g) { demo.step(dt); demo.auto(); if (demo.over || demo.t > 25) demo = newArcade(ARCADE_GAMES[Math.floor(Math.random() * 3)], 1 + Math.floor(Math.random() * 1e6)); }
     shown.paint(c2, calmNow()); if (!calmNow()) for (let y = 0; y < AH; y += 3) R(c2, 'rgba(0,0,0,0.13)', 0, y, AW, 1);
     // In a room the data center goes on: trouble there is told here as well.
-    if (ses.code && ui.log.length > seenLog) { const l = ui.log.slice(seenLog).filter((x) => x.lvl === 'bad').at(-1); if (l) { note.textContent = '! ' + l.text; note.classList.add('bad'); } } seenLog = ui.log.length;
+    if (ses?.code && ui.log.length > seenLog) { const l = ui.log.slice(seenLog).filter((x) => x.lvl === 'bad').at(-1); if (l) { note.textContent = '! ' + l.text; note.classList.add('bad'); } } seenLog = ui.log.length;
     requestAnimationFrame(frame);
   };
   ui.close();
   ui.game.hold = { get g() { return g; }, get phase() { return phase; } };
   ui.root.append(el); music.play('arcade');
   addEventListener('keydown', down, true); addEventListener('keyup', up, true); addEventListener('resize', size); addEventListener('blur', away); document.addEventListener('visibilitychange', away);
-  size(); menu(); requestAnimationFrame(frame);
+  size(); if (trial) start(trial.game); else menu(); requestAnimationFrame(frame);
 }

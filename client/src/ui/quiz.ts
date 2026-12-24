@@ -14,7 +14,9 @@ import { ALL, Quiz, UNITS, quizBook, quizNote, quizOver, type Answer, type Joker
 import { BANK, type Two } from '../quizbank';
 import { settings } from '../settings';
 import { eraSaid } from './eraparts';
+import { goOn } from './trio';
 import { icon } from './icons';
+import type { Trial } from '../trio';
 import type { UI } from './ui';
 
 const say = (x: Two) => (typeof x === 'string' ? x : x[settings.lang === 'de' ? 0 : 1]);
@@ -30,8 +32,9 @@ export function quizPage(ui: UI, body: HTMLElement, back: () => void) {
     h('div', { class: 'row wrap' }, btn([icon('play'), t('qz.alone')], () => openQuiz(ui, 1, back), { cls: 'good', id: 'qz-one' }), btn([icon('team'), t('qz.two')], () => openQuiz(ui, 2, back), { id: 'qz-two' })));
 }
 
-export function openQuiz(ui: UI, players: 1 | 2, back: () => void) {
-  const fresh = () => new Quiz(players, 1 + Math.floor(Math.random() * 2e9), quizBook().seen), names = [ui.game.app.playerName(), t('qz.guest')]; let z = fresh(), closed = false, mood: QuizShow['mood'] = 'ask', at = 0, now = 0, last = performance.now(), order: number[] = [], value = 0;
+export function openQuiz(ui: UI, players: 1 | 2, back: () => void, trial?: Trial) {
+  let points: number | null = null;
+  const fresh = () => (trial ? new Quiz(1, trial.seed) : new Quiz(players, 1 + Math.floor(Math.random() * 2e9), quizBook().seen)), names = [ui.game.app.playerName(), t('qz.guest')]; let z = fresh(), closed = false, mood: QuizShow['mood'] = 'ask', at = 0, now = 0, last = performance.now(), order: number[] = [], value = 0;
   const cv = h('canvas', { width: QUIZ_W, height: QUIZ_H, class: 'qz-cv', 'data-id': 'qz-stage' }) as HTMLCanvasElement, g = cv.getContext('2d')!, panel = h('div', { class: 'qz-panel', 'data-id': 'qz-panel' }), box = h('div', { class: 'era-box' }), who = h('b', { 'data-id': 'qz-who' }), count = h('span', { class: 'small', 'data-id': 'qz-count' });
   const el = h('div', { class: 'era quiz', 'data-id': 'quiz' }, h('div', { class: 'era-top' }, who, count, h('span', { class: 'grow' }), btn(icon('x'), () => close(), { cls: 'small ghost', id: 'qz-close', title: t('ui.back') })), h('div', { class: 'qz-main' }, h('div', { class: 'qz-stage' }, cv), panel), box);
   const set = (m: QuizShow['mood']) => { mood = m; at = now; };
@@ -73,13 +76,13 @@ export function openQuiz(ui: UI, players: 1 | 2, back: () => void) {
   // ------------------------------------------------------------------------------------------------ the end
   const end = () => {
     const best = Math.max(...z.players.map((p) => p.units)), mine = players > 1 ? best : z.p.units, n = z.stars(z.players.find((p) => p.units === best)), w = z.winner(), b = quizOver(players > 1 ? z.players[0].units : mine); set(n || players > 1 ? 'end' : 'ask'); audio.play(n ? 'good' : 'ui', 0.6);
-    const full = z.players[0].units >= UNITS; if (full) { earn(ui, 'quiz1'); if (!z.players[0].wrong.length && z.players[0].jokers.length === 3) earn(ui, 'quiz-clean'); }
+    points = (z.p.units / UNITS) * 100; const full = z.players[0].units >= UNITS; if (full) { earn(ui, 'quiz1'); if (!z.players[0].wrong.length && z.players[0].jokers.length === 3) earn(ui, 'quiz-clean'); }
     const miss = [...new Set(z.players.flatMap((p) => p.wrong))].slice(0, 6), text = (id: string) => { if (id.startsWith('pic-')) return [t('qz.pic'), t('fi.' + id.slice(4))]; const q = BANK.find((x) => x.id === id)!; return [say(q.q), q.k === 'c' ? say(q.a[0]) : q.k === 'f' ? t(q.a ? 'qz.true' : 'qz.false') : q.k === 'o' ? q.a.map(say).join(' → ') : amount({ ...q, step: 1, year: !!q.year }, q.n)]; };
     box.classList.add('on'); box.replaceChildren(h('div', { class: 'row spread' }, h('span', { class: 'era-big', 'data-id': 'qz-end' }, players > 1 ? (w < 0 ? t('du.draw') : t('du.wins', { p: names[w] })) : starRow(n)), h('b', null, players > 1 ? z.players.map((p) => p.units).join(' : ') : t('qz.count', { n: mine, m: UNITS }))), eraSaid('ruth', n > 1 ? 's' : 'n', t('qz.end.' + n), t('tale.who.ruth')),
       ...(miss.length ? [h('h3', null, t('qz.learned')), h('div', { class: 'list', 'data-id': 'qz-learned' }, miss.map((id) => { const [q, a] = text(id); return h('div', { class: 'item' }, h('div', { class: 'grow' }, h('span', { class: 'small dim' }, q), h('div', { class: 'good' }, a))); }))] : []),
-      h('div', { class: 'row right wrap' }, h('span', { class: 'small dim grow' }, t('qz.known', { n: b.ok.length, m: ALL.length })), btn(t('ui.back'), () => close(), { cls: 'ghost', id: 'qz-back' }), btn(t('td.again'), () => { box.classList.remove('on'); box.replaceChildren(); z = fresh(); start(); }, { cls: 'primary', id: 'qz-again' }))); box.scrollTop = 0; box.querySelector<HTMLButtonElement>('.btn.primary')?.focus({ preventScroll: true });
+      h('div', { class: 'row right wrap' }, h('span', { class: 'small dim grow' }, t('qz.known', { n: b.ok.length, m: ALL.length })), ...(trial ? [goOn(() => close())] : [btn(t('ui.back'), () => close(), { cls: 'ghost', id: 'qz-back' }), btn(t('td.again'), () => { box.classList.remove('on'); box.replaceChildren(); z = fresh(); start(); }, { cls: 'primary', id: 'qz-again' })]))); box.scrollTop = 0; box.querySelector<HTMLButtonElement>('.btn.primary')?.focus({ preventScroll: true });
   };
-  const close = () => { if (closed) return; closed = true; ui.game.hold = null; music.play(null); removeEventListener('keydown', key, true); removeEventListener('resize', size); el.remove(); back(); };
+  const close = () => { if (closed) return; closed = true; ui.game.hold = null; music.play(null); removeEventListener('keydown', key, true); removeEventListener('resize', size); el.remove(); if (trial) trial.done(points); else back(); };
   const key = (e: KeyboardEvent) => {
     e.stopImmediatePropagation(); if (e.code === 'Escape') { e.preventDefault(); close(); return; } if (e.repeat && e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') return;
     const n = /^(Digit|Numpad)([1-4])$/.exec(e.code); if (n && !box.classList.contains('on')) { e.preventDefault(); const l = panel.querySelectorAll<HTMLButtonElement>('.qz-a'); l[Number(n[2]) - 1]?.click(); return; }

@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil · Schnellsuche
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline · Dreikampf des Tages
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -757,6 +757,17 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   löst.
 - **Gesichter aus Zahlen:** Wer anruft, wird aus Haut, Haar, Kleidung und einer eigenen Sache zusammengesetzt (`client/src/pix/stranger.ts`),
   im selben Stil wie die Figuren der Geschichte. Die Vornamen lassen offen, wer spricht.
+
+### Dreikampf des Tages (13.33)
+
+- **Ein Grund, jeden Tag kurz vorbeizuschauen:** Drei schnelle Runden, für alle genau gleich, zusammen etwa zehn Minuten. Immer eine für den
+  Kopf (Quiz, Hotline oder Kabelsalat), eine auf Schicht (Firewall oder Stromnetz) und eine am Spielautomaten.
+- **Nichts Neues zu lernen:** Er benutzt die Runden, die es schon gibt, mit einem Startwert aus dem Datum (UTC, wie alles Tägliche).
+- **Fair und ohne Druck:** Jeder Teil bringt bis zu 100 Punkte, das erste Ergebnis zählt. Wer eine Runde vorzeitig verlässt, darf neu anfangen,
+  im Ergebnis steht dann, der wievielte Anlauf es war. Bronze gibt es ab 150, Silber ab 210, Gold ab 265 Punkten.
+- **Zum Verschicken:** Das Ergebnis wird als kurzer Text mit bunten Kästchen kopiert. Es verrät nichts über Fragen und Lösungen.
+- **Keine Toki-Bestenliste:** Acht von zehn Listen sind vergeben. Ob der Dreikampf die neunte bekommt, ist offen (Frage in `NACHT.md`).
+- **Neuer Reiter «Heute»** für Tages-Challenge und Dreikampf. Die Regeln stehen in `client/src/trio.ts`.
 
 ## 4. Hardware
 

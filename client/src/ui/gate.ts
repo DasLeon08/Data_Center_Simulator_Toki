@@ -11,7 +11,9 @@ import { calmNow } from '../pix/pal';
 import { starRow } from '../puzzlebest';
 import { scores } from '../scores';
 import { eraSaid } from './eraparts';
+import { goOn } from './trio';
 import { icon } from './icons';
+import type { Trial } from '../trio';
 import type { UI } from './ui';
 
 /** Stars of each shift on this device. */
@@ -30,8 +32,10 @@ export function gatePage(ui: UI, body: HTMLElement, back: () => void) {
       h('div', { class: 'item sc-row' + (best ? ' won' : ''), 'data-id': 'ga-s0' }, h('div', { class: 'grow' }, h('b', null, t('ga.endless'), best ? h('span', { class: 'tag' }, t('ga.points', { n: fmtNum(best) })) : null), h('span', { class: 'small dim' }, t('ga.endlessd'))), btn(b[1] ? [icon('play'), t('menu.start')] : t('ga.locked2'), () => openGate(ui, GATE_ENDLESS, back), { cls: 'good small', id: 'ga-go-0', disabled: !b[1] }))));
 }
 
-export function openGate(ui: UI, shift: number, back: () => void) {
-  const touch = isTouch(); let g = new Gate(shift, 1 + Math.floor(Math.random() * 1e6)), phase: 'intro' | 'play' | 'pause' | 'end' = 'intro', last = performance.now(), now = 0, slide = 0, closed = false, shownId = -1, sig = '', wrongUntil = 0; const gone: Gone[] = [], won: string[] = [];
+/** `trial`: played as a part of the contest of the day, with its seed, and without a second try. */
+export function openGate(ui: UI, shift: number, back: () => void, trial?: Trial) {
+  let points: number | null = null;
+  const touch = isTouch(); let g = new Gate(shift, trial?.seed ?? 1 + Math.floor(Math.random() * 1e6)), phase: 'intro' | 'play' | 'pause' | 'end' = 'intro', last = performance.now(), now = 0, slide = 0, closed = false, shownId = -1, sig = '', wrongUntil = 0; const gone: Gone[] = [], won: string[] = [];
   const cv = h('canvas', { width: GA_W, height: GA_H, class: 'ga-cv', 'data-id': 'ga-cv' }) as HTMLCanvasElement, c2 = cv.getContext('2d')!, stats = h('div', { class: 'era-stats', 'data-id': 'ga-stats' }), time = h('i', null), card = h('div', { class: 'ga-card', 'data-id': 'ga-card' }), rules = h('div', { class: 'ga-rules', 'data-id': 'ga-rules' }), line = h('div', { class: 'era-line', 'data-id': 'ga-line' }), box = h('div', { class: 'era-box' });
   const no = h('button', { class: 'ga-btn no', 'data-id': 'ga-no' }, h('b', null, t('ga.block')), touch ? null : h('span', null, '← A')), yes = h('button', { class: 'ga-btn yes', 'data-id': 'ga-yes' }, h('b', null, t('ga.pass')), touch ? null : h('span', null, 'D →'));
   const el = h('div', { class: 'era gate', 'data-id': 'gate' }, h('div', { class: 'era-top' }, h('b', null, shift ? t('ga.shift', { n: shift }) : t('ga.endless')), stats, h('div', { class: 'era-time' }, time), btn(icon('pause'), () => pause(), { cls: 'small ghost', id: 'ga-pause', title: t('pause.title') })),
@@ -52,13 +56,13 @@ export function openGate(ui: UI, shift: number, back: () => void) {
   };
   const end = () => {
     phase = 'end'; const n = g.stars(), alive = g.hearts > 0, fact = g.rules[Math.floor(Math.random() * g.rules.length)]; audio.play(n || (!shift && g.score > 500) ? 'good' : 'error', 0.6);
-    let best = false; if (shift) { if (n) { keep(shift, n); won.push('gate1'); if (sum() === SHIFTS.length * 3) won.push('gate-all'); } } else { best = scores.gateDone(g.score).best; if (g.score >= 2500) won.push('gate-night'); }
-    if (g.best >= 25) won.push('gate-streak');
+    let best = false; if (shift) { if (n && !trial) { keep(shift, n); won.push('gate1'); if (sum() === SHIFTS.length * 3) won.push('gate-all'); } } else { best = scores.gateDone(g.score).best; if (g.score >= 2500) won.push('gate-night'); }
+    if (g.best >= 25) won.push('gate-streak'); points = (100 * g.right * Math.min(1, g.t / g.len)) / Math.max(1, g.right + g.wrong);
     show(h('div', { class: 'row spread' }, h('span', { class: 'era-big', 'data-id': 'ga-end' }, shift ? starRow(n) : fmtNum(g.score)), h('b', null, t('ga.points', { n: fmtNum(g.score) }), best ? [' ', h('span', { class: 'tag good' }, t('er.best'))] : null)),
       eraSaid('mara', n === 3 || (!shift && g.score >= 2500) ? 'l' : alive || !shift ? 's' : 'w', t(!shift ? 'ga.end.0' : !alive ? 'ga.end.bad' : n === 3 ? 'ga.end.3' : 'ga.end.ok'), t('tale.who.mara')), h('p', { class: 'small' }, t('ga.sum', { a: g.right, b: g.right + g.wrong, c: g.best })), h('p', { class: 'small' }, h('b', null, t('er.true') + ' '), t('ga.f.' + fact)), shift && n && n < 3 ? h('p', { class: 'small dim' }, t('ga.need')) : null,
-      h('div', { class: 'row right wrap' }, btn(t('ui.back'), () => close(), { cls: 'ghost', id: 'ga-back' }), btn(t('er.again'), () => again(), { cls: !shift || n < 2 ? 'primary' : '', id: 'ga-again' }), shift && shift < SHIFTS.length && n ? btn(t('ga.shift', { n: shift + 1 }), () => { close(true); openGate(ui, shift + 1, back); }, { cls: n >= 2 ? 'primary' : '', id: 'ga-next' }) : null));
+      trial ? goOn(() => close()) : h('div', { class: 'row right wrap' }, btn(t('ui.back'), () => close(), { cls: 'ghost', id: 'ga-back' }), btn(t('er.again'), () => again(), { cls: !shift || n < 2 ? 'primary' : '', id: 'ga-again' }), shift && shift < SHIFTS.length && n ? btn(t('ga.shift', { n: shift + 1 }), () => { close(true); openGate(ui, shift + 1, back); }, { cls: n >= 2 ? 'primary' : '', id: 'ga-next' }) : null));
   };
-  const close = (on = false) => { if (closed) return; closed = true; ui.game.hold = null; music.play(null); removeEventListener('keydown', down, true); removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); el.remove(); for (const w of new Set(won)) earn(ui, w); if (!on) back(); };
+  const close = (on = false) => { if (closed) return; closed = true; ui.game.hold = null; music.play(null); removeEventListener('keydown', down, true); removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); el.remove(); for (const w of new Set(won)) earn(ui, w); if (trial) trial.done(points); else if (!on) back(); };
   const away = () => { if (phase === 'play' && (document.hidden || !document.hasFocus())) pause(); };
   const down = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;

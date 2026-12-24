@@ -6,6 +6,7 @@ import { gridPage } from './grid';
 import { hotPage } from './hotline';
 import { knotPage } from './knot';
 import { quizPage } from './quiz';
+import { trioPage } from './trio';
 import { remotePage } from './remote';
 import { callsPage } from './calls';
 import { MONEY_GOAL, PUZZLES, SCENARIOS, SaveError, puzzleCapital, puzzleMarks, TODAY_DAYS, todayDef, todayKey, todayLeftMs, todayOpts, type NewGameOpts, type PuzzleDef } from '@dcs/shared';
@@ -174,6 +175,7 @@ const focusName = (f: string | string[]) => (Array.isArray(f) ? f : [f]).map((x)
 /** The quick rounds: the daily challenge or the storm watch. Kept while the game runs. */
 let quickTab: 'td' | 'call' | 'sw' | 'era' | 'gate' | 'knot' = 'td';
 /** Which of the puzzles is shown. */
+let dayTab: 'td' | 'trio' = 'td';
 let shiftTab: 'gate' | 'grid' | 'hot' = 'gate';
 let puzzleTab: 'knot' | 'remote' | 'quiz' = 'knot';
 /** Opens the quick rounds at a certain tab. */
@@ -184,9 +186,9 @@ function openToday(ui: UI) {
   const date = todayKey(Date.now()), d = todayDef(date), best = scores.todayBest();
   const shown = date.split('-').reverse().join('.');
   ui.show({
-    id: 'today', title: t('menu.quick'), icon: 'flag', sticky: true, cls: quickTab === 'call' || quickTab === 'era' || quickTab === 'gate' || quickTab === 'knot' ? 'menu wide-list' : 'menu', back,
+    id: 'today', title: t('menu.quick'), icon: 'flag', sticky: true, cls: (quickTab === 'td' && dayTab === 'trio') || quickTab === 'call' || quickTab === 'era' || quickTab === 'gate' || quickTab === 'knot' ? 'menu wide-list' : 'menu', back,
     render: (body) => {
-      body.appendChild(h('div', { class: 'row', 'data-id': 'quick-tabs' }, seg(quickTab, [['td', t('menu.today')], ['call', t('call.tab')], ['sw', t('sw.title')], ['era', t('er.tab')], ['gate', t('gz.group')], ['knot', t('kn.group')]], (v) => { quickTab = v; openToday(ui); })));
+      body.appendChild(h('div', { class: 'row', 'data-id': 'quick-tabs' }, seg(quickTab, [['td', t('tr.group')], ['call', t('call.tab')], ['sw', t('sw.title')], ['era', t('er.tab')], ['gate', t('gz.group')], ['knot', t('kn.group')]], (v) => { quickTab = v; openToday(ui); })));
       if (quickTab === 'era') { erasPage(ui, body, () => openToday(ui)); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
       if (quickTab === 'gate') { body.appendChild(h('div', { class: 'row', 'data-id': 'shift-tabs', style: 'margin:.2rem 0 .4rem' }, seg(shiftTab, [['gate', t('ga.tab')], ['grid', t('gz.tab')], ['hot', t('ho.tab')]], (v) => { shiftTab = v; openToday(ui); }))); (shiftTab === 'gate' ? gatePage : shiftTab === 'hot' ? hotPage : gridPage)(ui, body, () => openToday(ui)); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
       if (quickTab === 'knot') { body.appendChild(h('div', { class: 'row', 'data-id': 'puzzle-tabs', style: 'margin:.2rem 0 .4rem' }, seg(puzzleTab, [['knot', t('kn.tab')], ['remote', t('rw.tab')], ['quiz', t('qz.tab')]], (v) => { puzzleTab = v; openToday(ui); }))); (puzzleTab === 'knot' ? knotPage : puzzleTab === 'quiz' ? quizPage : remotePage)(ui, body, () => openToday(ui)); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
@@ -196,6 +198,8 @@ function openToday(ui: UI) {
         body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }), start));
         return;
       }
+      body.appendChild(h('div', { class: 'row', 'data-id': 'day-tabs', style: 'margin:.2rem 0 .4rem' }, seg(dayTab, [['td', t('menu.today')], ['trio', t('tr.tab')]], (v) => { dayTab = v; openToday(ui); })));
+      if (dayTab === 'trio') { trioPage(ui, body, () => { quickTab = 'td'; dayTab = 'trio'; openToday(ui); }); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
       body.appendChild(h('h3', null, t('td.title', { d: shown }) + ' · ' + todaySub()));
       body.appendChild(h('p', null, t('td.intro', { n: TODAY_DAYS })));
       body.appendChild(h('div', { class: 'list' },
