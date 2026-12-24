@@ -20,7 +20,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 10. ~~Einsatz des Tages~~ (erledigt)
 11. ~~Gerät 0~~ (erledigt)
 12. ~~Nach dem Abspann~~ (erledigt)
-13. **Zeitreise 2040:** Man dirigiert nur noch Roboter.
+13. ~~Zeitreise 2040~~ (erledigt)
 14. **Werkstatt für Kundeneinsätze:** Eigene Pannen bauen und als Code verschicken.
 15. **Eigene Servermarke:** Ein Modell entwerfen, benennen und verkaufen.
 16. **Szenen zu zweit:** Mara und Luca, Nina und Jonas – das Team redet auch untereinander.
@@ -71,6 +71,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     Danach kauft Kolb das Haus mit dem Abstellraum, und die Stadt stimmt ab. Sieben Kapitel, Tag der offenen Tür, ein Einsatz
     in der Turnhalle, vier Entscheidungen, am Ende gibst du den Schlüssel weiter. Zum Ausprobieren braucht es eine
     abgeschlossene Karriere.
+14. **Zeitreise 2040 (13.18):** Fünftes Kapitel. Noa fliegt eine Drohne und schickt drei höfliche Roboter los (Bitte, Danke
+    und Gern). Die künstliche Intelligenz Orakel meldet Temperaturen, und man muss nachsehen, ob sie stimmen. Auch im Duell.
 
 ## Fragen an Leon
 

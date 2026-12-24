@@ -22,6 +22,7 @@ const CAST: Record<EraId, [Face, Mood][]> = {
   y1986: [['ruthk', 'l'], ['ruthk', 'n'], ['hedi', 'a'], ['ruthk', 'l'], ['hedi', 'w']],
   y1999: [['ruthy', 'w'], ['valey', 'l'], ['ruthy', 'n'], ['valey', 'l'], ['ruthy', 'w']],
   y2007: [['valey', 's'], ['valey', 'n'], ['kolb', 's'], ['vale', 's'], ['kolb', 'a']],
+  y2040: [['noax', 'l'], ['noax', 'n'], ['orakel', 's'], ['noax', 's'], ['orakel', 'w']],
 };
 
 /** The list of chapters in the window of the quick rounds. */

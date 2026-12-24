@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.18:** Zeitreise 2040: Du fliegst eine Drohne und dirigierst drei sehr höfliche Roboter. Dazu meldet
+  eine künstliche Intelligenz Störungen, und die Hälfte davon hat sie erfunden. Auch im Duell.
 - **13.17:** Das zweite Buch: Nach der Karriere rollt ein Abspann mit Fotos und Zahlen aus deinem Spiel. Dann
   kauft Kolb das Haus mit dem Abstellraum, und die Stadt stimmt ab. Sieben neue Kapitel mit offenem Tag,
   Turnhalle und vier Entscheidungen.

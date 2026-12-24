@@ -7,11 +7,13 @@ import { calmNow } from './pal';
 export const FACE = 40;
 interface Person { bg: [string, string]; skin: string; shade: string; hair: string; hairLo: string; coat: string; coatLo: string; eye?: string }
 /** Everybody with a portrait: the people of the career, and those only the time travel meets (Ruth's mother, and Ruth and Valeria when they were young). */
-export type Face = Who | 'hedi' | 'ruthy' | 'valey' | 'ruthk';
+export type Face = Who | 'hedi' | 'ruthy' | 'valey' | 'ruthk' | 'noax' | 'orakel';
 const PEOPLE: Record<Exclude<Face, ''>, Person> = {
   hedi: { bg: ['#92400e', '#b45309'], skin: '#eec1a0', shade: '#cb9774', hair: '#2b1d16', hairLo: '#17100c', coat: '#eab308', coatLo: '#a16207' },
   ruthy: { bg: ['#1e3a5f', '#27496d'], skin: '#eec1a0', shade: '#cb9774', hair: '#8a5a33', hairLo: '#613d20', coat: '#1d4ed8', coatLo: '#1e3a8a' },
   ruthk: { bg: ['#3b0764', '#581c87'], skin: '#eec1a0', shade: '#cb9774', hair: '#8a5a33', hairLo: '#613d20', coat: '#f59e0b', coatLo: '#b45309' },
+  noax: { bg: ['#14532d', '#1c6b3c'], skin: '#cf9468', shade: '#a96f47', hair: '#7c4a21', hairLo: '#54300f', coat: '#f1f5f9', coatLo: '#cbd5e1' },
+  orakel: { bg: ['#172554', '#1e3a8a'], skin: '#0b1026', shade: '#1e293b', hair: '#38bdf8', hairLo: '#7dd3fc', coat: '#e2e8f0', coatLo: '#94a3b8', eye: '#38bdf8' },
   valey: { bg: ['#134e4a', '#115e59'], skin: '#f3d1b8', shade: '#d3a584', hair: '#b4372f', hairLo: '#7f1d1d', coat: '#0f766e', coatLo: '#134e4a', eye: '#065f46' },
   ruth: { bg: ['#334155', '#475569'], skin: '#e8b894', shade: '#c98f6b', hair: '#d6d3d1', hairLo: '#a8a29e', coat: '#1d4ed8', coatLo: '#1e3a8a' },
   toni: { bg: ['#14532d', '#166534'], skin: '#b9784f', shade: '#935a38', hair: '#1c1917', hairLo: '#0c0a09', coat: '#f97316', coatLo: '#c2410c' },
@@ -26,9 +28,20 @@ const PEOPLE: Record<Exclude<Face, ''>, Person> = {
   kolb: { bg: ['#1f2937', '#374151'], skin: '#e9bfa3', shade: '#c4937a', hair: '#57534e', hairLo: '#3f3b37', coat: '#111827', coatLo: '#030712' },
 };
 
+/** The artificial intelligence of 2040: a friendly round screen on a stalk that has seen too many adverts. */
+function oracle(g: G, mood: Mood, t: number, talking: boolean) {
+  const calm = calmNow(), blink = !calm && t % 3.1 < 0.14, c = mood === 'a' ? '#f87171' : mood === 'w' ? '#fbbf24' : '#38bdf8';
+  R(g, '#172554', 0, 0, FACE, FACE); for (let i = 0; i < FACE; i += 8) R(g, '#1e3a8a', 0, i, FACE, 4);
+  R(g, '#94a3b8', 18, 32, 4, 8); R(g, '#cbd5e1', 12, 37, 16, 3); R(g, '#e2e8f0', 6, 7, 28, 24); R(g, '#e2e8f0', 9, 4, 22, 30); R(g, '#f8fafc', 9, 4, 22, 1); R(g, '#0b1026', 9, 9, 22, 20); R(g, '#0b1026', 11, 7, 18, 24);
+  for (const x of [14, 22]) if (blink) R(g, c, x, 17, 4, 1); else if (mood === 'l' || mood === 's') { R(g, c, x, 16, 4, 1); R(g, c, x - 1, 17); R(g, c, x + 4, 17); } else R(g, c, x, 14, 4, 5);
+  const open = talking && !calm && Math.floor(t * 8) % 2; if (open) R(g, c, 17, 23, 6, 3); else if (mood === 'w' || mood === 'a') { R(g, c, 16, 24, 8, 1); R(g, c, 15, 25); R(g, c, 24, 25); } else { R(g, c, 16, 24, 8, 1); R(g, c, 15, 23); R(g, c, 24, 23); }
+  R(g, '#e2e8f0', 19, 0, 2, 4); R(g, !calm && Math.floor(t * 2) % 2 ? '#4ade80' : '#166534', 18, 0, 4, 2);
+}
+
 /** Paints somebody into a square of 40 by 40 at the top left corner. `t`: seconds, for blinking and the small nod while they talk. */
 export function face(g: G, who: Face, mood: Mood, t = 0, talking = false) {
   if (!who) { R(g, '#1f2937', 0, 0, FACE, FACE); R(g, '#e7e5e4', 9, 7, 22, 27); R(g, '#ffffff', 9, 7, 22, 2); for (let i = 0; i < 5; i++) R(g, '#78716c', 12, 13 + i * 4, i === 4 ? 9 : 16, 1); return; }
+  if (who === 'orakel') { oracle(g, mood, t, talking); return; }
   const p = PEOPLE[who], calm = calmNow(), blink = !calm && (t + who.length) % 3.7 < 0.13, y = talking && !calm && Math.floor(t * 6) % 2 ? 1 : 0;
   R(g, p.bg[0], 0, 0, FACE, FACE); for (let i = 0; i < FACE; i += 8) R(g, p.bg[1], 0, i, FACE, 4);
   g.save(); g.translate(0, y);
@@ -69,6 +82,11 @@ export function face(g: G, who: Face, mood: Mood, t = 0, talking = false) {
     for (const [x, y] of [[13, 5], [18, 3], [24, 5], [9, 9], [30, 9], [16, 8], [22, 8], [9, 15], [30, 14]]) R(g, p.hairLo, x, y, 2, 1);
     for (const [x, y] of [[13, 22], [15, 23], [24, 23], [26, 22]]) R(g, p.shade, x, y);
     R(g, p.coatLo, 10, 29, 4, 3); R(g, p.coatLo, 26, 29, 4, 3); for (let i = 0; i < 7; i++) R(g, i % 2 ? '#e7e5e4' : '#a8a29e', 14 + i * 2 - (i > 3 ? 1 : 0), 31 + (i < 4 ? i : 6 - i), 2, 2); R(g, '#e7e5e4', 18, 36, 4, 3); R(g, '#78716c', 19, 37, 2, 1);
+  } else if (who === 'noax') {
+    // Noa in 2040: the same curls with a first grey one, tied back; a white jacket with a leaf, and glasses that show things.
+    for (const [x, y, w2, h2] of [[11, 4, 18, 6], [14, 1, 6, 4], [21, 2, 7, 4], [9, 6, 4, 6], [27, 6, 4, 6], [15, 0, 9, 2], [29, 9, 5, 7], [31, 14, 4, 6]]) R(g, p.hair, x, y, w2, h2); R(g, '#d6d3d1', 13, 3, 2, 7); R(g, '#d6d3d1', 15, 8, 2, 3);
+    for (const [x, y] of [[18, 3], [24, 5], [30, 10], [20, 7]]) R(g, p.hairLo, x, y, 2, 1); for (const [x, y] of [[13, 23], [26, 23]]) R(g, p.shade, x, y);
+    R(g, 'rgba(52,211,153,0.45)', 13, 17, 14, 5); R(g, '#34d399', 13, 16, 14, 1); R(g, '#34d399', 12, 17, 1, 2); R(g, '#a7f3d0', 14, 18, 3, 1); R(g, '#16a34a', 28, 33, 3, 3); R(g, '#4ade80', 29, 32, 2, 2); R(g, p.coatLo, 19, 30, 2, 10);
   } else if (who === 'mara') {
     // Mara: a yellow hard hat with her own name label, a brown plait, a safety vest and a pencil behind the ear.
     R(g, p.hair, 11, 11, 2, 9); R(g, p.hair, 27, 11, 2, 9); R(g, p.hair, 28, 18, 4, 4); R(g, p.hair, 29, 22, 4, 4); R(g, p.hair, 28, 26, 4, 4); R(g, '#facc15', 29, 30, 3, 2); R(g, p.hairLo, 29, 21, 4, 1); R(g, p.hairLo, 29, 25, 4, 1);

@@ -1,7 +1,7 @@
 // The time travel: three rooms with rules of their own. Bots that follow the game's advice more or less quickly show
 // that every chapter can be done, that slow players get something for it, and that doing nothing earns nothing.
 import { describe, expect, it } from 'vitest';
-import { BAUD, BORED, DESK_WAIT, MUM_TALK, MUM_WAIT, Mailbox, RINGS, TONE, DIRTY, ERAS, ERA_H, ERA_W, Mainframe, Millennium, PhotoSite, SERVER_PRICE, SLOTS, WEIGHTS, newEra, type EraGame, type EraId } from '../src/index';
+import { BAUD, BORED, DESK_WAIT, MUM_TALK, MUM_WAIT, Mailbox, RINGS, TONE, DIRTY, ERAS, ERA_H, ERA_W, Mainframe, Millennium, PhotoSite, BOOST, CLAIM_WAIT, POD_WAIT, SHY_WAIT, Swarm, SERVER_PRICE, SLOTS, WEIGHTS, newEra, type EraGame, type EraId } from '../src/index';
 
 /** Plays a round; `think`: seconds before every move, `slip`: how often it uses something at random instead. */
 function play(id: EraId, seed: number, think: number, slip = 0): EraGame {
@@ -66,6 +66,20 @@ describe('time travel', () => {
     // Hedi: a free line makes her happy; without one somebody has to go; ignored, she cuts everybody off.
     const m = fresh(); m.mum = m.t + MUM_WAIT; expect(use(m, 'door')).toBe(true); expect(m.score).toBe(60); expect(m.mum).toBe(0); expect(m.lines.some((l) => l.st === 'mum')).toBe(true); run(m, MUM_TALK + 0.3); expect(m.lines.every((l) => l.st === 'free')).toBe(true);
     const full = fresh(); full.score = 500; full.lines = full.lines.map((_, i) => ({ st: 'on' as const, who: i, want: 3, q: 1, run: 0, need: 9, t: 0, wait: 0 })); expect(use(full, 'm2')).toBe(false); full.mum = full.t + MUM_WAIT; expect(use(full, 'door')).toBe(false); expect(use(full, 'm2')).toBe(true); expect(full.lines[2].st).toBe('free'); run(full, MUM_WAIT + 0.5); expect(full.lines.every((l) => l.st === 'free')).toBe(true); expect(full.score).toBe(500 - 40 - 60);
+  });
+
+  it('2040: orders go to the nearest free robot, the drone does what no robot can, and claims have to be checked', () => {
+    const fresh = () => { const g = newEra('y2040', 6) as Swarm, h = g as unknown as { next: number; nextClaim: number; nextShy: number }; h.next = h.nextClaim = h.nextShy = 1e9; return g; }, set = (g: Swarm, i: number, st: Swarm['pods'][0]['st'], temp = 60) => Object.assign(g.pods[i], { st, temp, t: 0, age: 0 });
+    // A board from the printer on the right: the robot on the right goes; coolant from the tank on the left: another one.
+    const g = fresh(); expect(use(g, 'p2')).toBe(false); set(g, 4, 'dead'); expect(use(g, 'p4')).toBe(true); expect(g.pods[4].bot).toBe(2); expect(g.does('p4')).toMatchObject({ k: 'onWay', p: { r: 2 } }); set(g, 1, 'hot'); use(g, 'p1'); expect(g.pods[1].bot).toBe(0); run(g, 14); expect(g.done).toBe(2); expect(g.pods.every((p) => p.st === 'ok')).toBe(true); expect(g.score).toBeGreaterThan(120); run(g, 20); expect(g.bots.every((b) => b.leg === 'idle' && b.bat > 0.9 && b.x === b.home[0])).toBe(true);
+    set(g, 0, 'hang'); const s = g.score; use(g, 'p0'); expect(g.pods[0].st).toBe('ok'); expect(g.score).toBeGreaterThan(s);
+    // All three away: nobody is left; an empty battery needs the drone; whoever comes too late goes home again.
+    for (const i of [0, 2, 5]) { set(g, i, 'dead'); use(g, 'p' + i); } set(g, 3, 'dead'); expect(g.does('p3')!.k).toBe('noBot'); g.bots[0].bat = 0.01; run(g, 2); expect(g.bots[0].flat).toBe(true); expect(g.advise()).toBe('b0'); expect(use(g, 'b0')).toBe(true); expect(g.bots[0].bat).toBeCloseTo(BOOST, 1); expect(g.bots[0].flat).toBe(false);
+    // Two that let each other go first: somebody decides, or it takes a while.
+    const p = fresh(); p.bots[0].shy = p.bots[1].shy = p.t + SHY_WAIT; expect(use(p, 'b1')).toBe(true); expect(p.bots[0].shy).toBe(0); expect(p.score).toBe(25);
+    // The artificial intelligence: true or made up, one sees it at the number over the pod.
+    for (const [real, answer, ok] of [[true, 'yes', true], [false, 'no', true], [false, 'yes', false], [true, 'no', false]] as const) { const c = fresh(); c.score = 100; c.claim = { pod: 3, said: 92, real, until: c.t + CLAIM_WAIT }; if (real) c.pods[3].fever = 92; expect(c.shown(3) === 92).toBe(real); expect(c.advise()).toBe(real ? 'yes' : 'no'); use(c, answer); expect(c.score).toBe(ok ? 170 : 60); expect(c.pods[3].st).toBe(ok ? 'ok' : real ? 'hot' : 'hang'); expect(c.claim).toBeNull(); expect(use(c, 'yes')).toBe(false); }
+    const w = fresh(); w.score = 100; w.claim = { pod: 3, said: 92, real: false, until: w.t + 1 }; run(w, 1.2); expect(w.score).toBe(80); expect(w.pods[3].st).toBe('hang'); set(w, 5, 'dead'); run(w, POD_WAIT + 0.3); expect(w.lost).toBe(2); set(w, 0, 'hot', 95); run(w, 4); expect(w.pods[0].st).toBe('dead');
   });
 
   it('1970: cards, tape, printout, counter; a dirty head and an empty printer stop the work', () => {

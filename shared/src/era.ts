@@ -1,14 +1,15 @@
-// Time travel: four small games in one room each. 1970 a mainframe with punched cards and tapes, 1986 a mailbox with four
-// whistling modems, 1999 the last hours before the year 2000, 2007 a photo site everybody suddenly wants to use. All work the same way: walk to a thing,
+// Time travel: five small games in one room each. 1970 a mainframe with punched cards and tapes, 1986 a mailbox with four
+// whistling modems, 1999 the last hours before the year 2000, 2007 a photo site everybody suddenly wants to use, and 2040 a hall in which robots do the carrying. All work the same way: walk to a thing,
 // carry one item at a time, use it. The rules here know nothing of the screen; the client paints them, bots play them.
 
-export type EraId = 'y1970' | 'y1986' | 'y1999' | 'y2007';
+export type EraId = 'y1970' | 'y1986' | 'y1999' | 'y2007' | 'y2040';
 export interface EraDef { id: EraId; year: number; /** Seconds one round lasts. */ len: number; /** Points for one, two and three stars. */ stars: [number, number, number] }
 export const ERAS: EraDef[] = [
   { id: 'y1970', year: 1970, len: 240, stars: [400, 1000, 1700] },
   { id: 'y1986', year: 1986, len: 210, stars: [500, 1200, 2050] },
   { id: 'y1999', year: 1999, len: 160, stars: [900, 1500, 2100] },
   { id: 'y2007', year: 2007, len: 240, stars: [100, 400, 900] },
+  { id: 'y2040', year: 2040, len: 200, stars: [600, 2100, 3900] },
 ];
 export const ERA_BY_ID = Object.fromEntries(ERAS.map((e) => [e.id, e])) as Record<EraId, EraDef>;
 /** The room in pixels, and how far one can walk in it. */
@@ -37,6 +38,8 @@ export abstract class EraGame {
   bounds: [number, number, number, number] = [14, 74, ERA_W - 14, 158];
   private dir: [number, number] = [0, 0];
   private goal: { x: number; z: number; id: string | null } | null = null;
+  /** How fast the figure is. */
+  protected speed = SPEED;
   protected seed: number;
   private luck: number;
   constructor(readonly def: EraDef, seed: number) { this.seed = this.luck = (Math.floor(seed) % 2147483646) + 1; }
@@ -91,11 +94,11 @@ export abstract class EraGame {
     let [dx, dz] = this.dir;
     this.walking = false;
     if (dx || dz) {
-      const n = Math.hypot(dx, dz), p = this.clamp(this.x + (dx / n) * SPEED * dt, this.z + (dz / n) * SPEED * dt);
+      const n = Math.hypot(dx, dz), p = this.clamp(this.x + (dx / n) * this.speed * dt, this.z + (dz / n) * this.speed * dt);
       this.walking = true; this.look(dx, dz); this.x = p.x; this.z = p.z;
     } else if (this.goal && !this.busy) {
       dx = this.goal.x - this.x; dz = this.goal.z - this.z;
-      const n = Math.hypot(dx, dz), w = SPEED * dt;
+      const n = Math.hypot(dx, dz), w = this.speed * dt;
       if (n <= w) { const id = this.goal.id; this.x = this.goal.x; this.z = this.goal.z; this.goal = null; if (id) this.act(id); }
       else { this.walking = true; this.look(dx, dz); this.x += (dx / n) * w; this.z += (dz / n) * w; }
     }
@@ -505,7 +508,127 @@ export class PhotoSite extends EraGame {
   }
 }
 
+// ------------------------------------------------------------------------------------------------------------- 2040
+
+export const PODS = 6, BOTS = 3;
+/** Seconds the house's artificial intelligence waits for an answer, and two robots for each other. */
+export const CLAIM_WAIT = 15, SHY_WAIT = 14;
+/** At this many degrees a pod burns out; seconds after which people get impatient; what a robot has left after a boost. */
+export const POD_BURN = 100, POD_WAIT = 18, BOOST = 0.45;
+const STORE = { x: 294, z: 108 }, TANK = { x: 26, z: 104 }, ROLL = 64, DRAIN = 0.0014, CHARGE = 0.05, LOW = 0.12;
+/** A module of the hall: fine, without a working board, running hot, or with software that hangs. `fever`: what the
+ *  thermometer shows while the artificial intelligence is right about it. */
+export interface Pod { st: 'ok' | 'dead' | 'hot' | 'hang'; temp: number; /** Seconds since somebody last got impatient, and since it went wrong. */ t: number; age: number; bot: number; fever: number }
+/** A robot: where it is, its battery, the pod it works for (−1: none) and which part of the way it is on. */
+export interface Robot40 { x: number; z: number; home: [number, number]; bat: number; pod: number; leg: 'idle' | 'fetch' | 'go' | 'work'; load: '' | 'mod' | 'cool'; t: number; flat: boolean; shy: number; left: boolean; roll: boolean }
+
+/** 2040: a drone gives the orders, three polite robots carry them out, and an artificial intelligence that is never wrong
+ *  has to be checked. */
+export class Swarm extends EraGame {
+  pods: Pod[] = Array.from({ length: PODS }, () => ({ st: 'ok', temp: 38, t: 0, age: 0, bot: -1, fever: 0 }));
+  bots: Robot40[] = ([[52, 130], [84, 130], [236, 130]] as [number, number][]).map((home) => ({ x: home[0], z: home[1], home, bat: 1, pod: -1, leg: 'idle', load: '', t: 0, flat: false, shy: 0, left: false, roll: false }));
+  /** What the artificial intelligence claims: this pod has so many degrees. Is it true? */
+  claim: { pod: number; said: number; real: boolean; until: number } | null = null;
+  done = 0; lost = 0;
+  private next = 1.2; private no = 0; private nextClaim = 15; private claims = 0; private nextShy = 18;
+  bounds: [number, number, number, number] = [14, 74, 306, 158];
+  stations: Station[] = [
+    ...Array.from({ length: PODS }, (_, i) => ({ id: 'p' + i, box: [23 + i * 48, 16, 34, 48] as Station['box'], x: 40 + i * 48, z: 78 })),
+    { id: 'yes', box: [118, 138, 36, 28], x: 136, z: 136 }, { id: 'no', box: [166, 138, 36, 28], x: 184, z: 136 },
+    ...Array.from({ length: BOTS }, (_, i) => ({ id: 'b' + i, box: [0, 0, 22, 24] as Station['box'], x: 0, z: 0 })),
+  ];
+  constructor(def: EraDef, seed: number) { super(def, seed); this.speed = 150; this.places(); }
+  private places() { this.bots.forEach((b, i) => { const s = this.station('b' + i); s.x = Math.max(14, Math.min(306, b.x)); s.z = Math.max(74, Math.min(158, b.z)); s.box[0] = Math.max(0, Math.min(ERA_W - 22, Math.round(b.x) - 11)); s.box[1] = Math.max(0, Math.min(ERA_H - 24, Math.round(b.z) - 19)); }); }
+  /** What the thermometer over a pod shows. */
+  shown(i: number) { const p = this.pods[i]; return Math.round(p.fever || p.temp); }
+  /** The robot that would go: free, charged, and nearest to what has to be fetched. */
+  free(pod: number): number {
+    const from = this.pods[pod].st === 'hot' ? TANK : STORE, d = (b: Robot40) => Math.hypot(b.x - from.x, b.z - from.z);
+    return this.bots.map((_, i) => i).filter((i) => { const b = this.bots[i]; return b.leg === 'idle' && !b.flat && !b.shy && b.bat >= LOW; }).sort((a, b) => d(this.bots[a]) - d(this.bots[b]))[0] ?? -1;
+  }
+
+  does(id: string): EraAct | null {
+    const n = Number(id.slice(1));
+    if (id === 'yes' || id === 'no') { const c = this.claim; return c ? { k: id, p: { n: c.pod + 1 }, go: () => this.answer(id === 'yes') } : { k: 'noClaim' }; }
+    if (id[0] === 'b') {
+      const b = this.bots[n];
+      if (b.flat) return { k: 'boost', p: { r: n }, s: 1.3, go: () => { b.flat = false; b.bat = BOOST; } };
+      if (b.shy) return { k: 'after', p: { r: n }, s: 0.6, go: () => { for (const x of this.bots) x.shy = 0; this.nextShy = this.t + 24; this.gain(25); this.say('shyOk', 'good', { n: 25 }, id); } };
+      return { k: b.leg === 'idle' ? 'botRest' : 'botBusy', p: { r: n } };
+    }
+    const p = this.pods[n];
+    if (p.st === 'ok') return { k: 'podOk', p: { n: n + 1 } };
+    if (p.st === 'hang') return { k: 'reboot', p: { n: n + 1 }, s: 1.4, go: () => this.mend(n, 20) };
+    if (p.bot >= 0) return { k: 'onWay', p: { r: p.bot } };
+    const r = this.free(n); if (r < 0) return { k: 'noBot' };
+    return { k: p.st === 'dead' ? 'sendMod' : 'sendCool', p: { r, n: n + 1 }, s: 0.35, go: () => { const b = this.bots[r]; b.pod = n; b.leg = 'fetch'; b.t = 0; p.bot = r; } };
+  }
+  private gain(n: number) { this.score = Math.max(0, this.score + n); }
+  private mend(i: number, n: number) { const p = this.pods[i], sum = n + 5 * Math.round(Math.max(0, 1 - p.age / 15) * 10); p.st = 'ok'; p.t = p.age = 0; p.temp = 38; p.bot = -1; this.done++; this.gain(sum); this.say('done', 'good', { n: sum }, 'p' + i); }
+  private answer(yes: boolean) {
+    const c = this.claim!, p = this.pods[c.pod], at = 'p' + c.pod; this.claim = null; p.fever = 0;
+    if (yes === c.real) { this.gain(70); this.say(yes ? 'claimYes' : 'claimNo', 'good', { n: 70 }, at); return; }
+    // Believed blindly, or not believed at all.
+    this.gain(-40); if (p.st === 'ok') { p.st = yes ? 'hang' : 'hot'; p.t = p.age = 0; p.temp = yes ? 38 : 84; } this.say(yes ? 'claimFool' : 'claimDeaf', 'bad', { n: c.pod + 1 }, at);
+  }
+
+  protected tick(dt: number) {
+    if (this.t >= this.next && this.left > 16) {
+      const no = ++this.no, can = this.pods.map((_, i) => i).filter((i) => this.pods[i].st === 'ok' && this.claim?.pod !== i);
+      this.next = this.t + (4.6 - 2 * (this.t / this.def.len)) * (0.8 + this.fate(no, 0) * 0.4);
+      if (can.length) {
+        const i = can[Math.floor(this.fate(no, 1) * can.length)], q = this.fate(no, 2), p = this.pods[i]; p.st = q < 0.3 ? 'dead' : q < 0.56 ? 'hot' : 'hang'; p.t = p.age = 0; p.temp = p.st === 'hot' ? 58 : p.st === 'dead' ? 21 : 38;
+        this.say(p.st === 'dead' ? 'podDead' : p.st === 'hot' ? 'podHot' : 'podHang', 'info', { n: i + 1 }, 'p' + i);
+      }
+    }
+    this.pods.forEach((p, i) => {
+      p.t += dt; p.age += dt; const at = 'p' + i;
+      if (p.st === 'ok') p.temp = 38 + Math.sin(this.t / 5 + i * 2) * 5;
+      else if (p.st === 'hot') { if ((p.temp += 2.1 * dt) >= POD_BURN) { p.st = 'dead'; p.t = 0; p.temp = 21; this.lost++; this.gain(-30); this.say('burnt', 'bad', { n: i + 1 }, at); } }
+      else if (p.t > POD_WAIT) { p.t = 4; this.lost++; this.gain(-25); this.say('angry', 'bad', { n: i + 1 }, at); }
+    });
+    if (this.t >= this.nextClaim && this.left > CLAIM_WAIT && !this.claim) {
+      const no = ++this.claims, can = this.pods.map((_, i) => i).filter((i) => this.pods[i].st === 'ok');
+      this.nextClaim = this.t + 23 + this.fate(500 + no, 0) * 7;
+      if (can.length) { const pod = can[Math.floor(this.fate(500 + no, 1) * can.length)], real = this.fate(500 + no, 2) < 0.5, said = 88 + Math.floor(this.fate(500 + no, 3) * 10); this.claim = { pod, said, real, until: this.t + CLAIM_WAIT }; if (real) this.pods[pod].fever = said; this.say('claim', 'info', { n: pod + 1, c: said }, 'yes'); }
+    }
+    if (this.claim && this.t > this.claim.until) { const c = this.claim, p = this.pods[c.pod]; this.claim = null; p.fever = 0; if (p.st === 'ok') { p.st = c.real ? 'hot' : 'hang'; p.t = p.age = 0; p.temp = c.real ? 80 : 38; } this.gain(-20); this.say('claimLate', 'bad', { n: c.pod + 1 }, 'p' + c.pod); }
+    this.bots.forEach((b, i) => this.drive(b, i, dt));
+    // Two robots meet, and both let the other one go first.
+    if (this.t >= this.nextShy) for (let i = 0; i < BOTS; i++) for (let j = i + 1; j < BOTS; j++) { const a = this.bots[i], b = this.bots[j]; if (this.t < this.nextShy || !a.roll || !b.roll || a.shy || b.shy || Math.hypot(a.x - b.x, a.z - b.z) > 15) continue; a.shy = b.shy = this.t + SHY_WAIT; this.nextShy = this.t + SHY_WAIT + 20; this.say('shy', 'info', { r: i }, 'b' + i); }
+    this.places();
+    if (this.t >= this.def.len) this.over = true;
+  }
+  private drive(b: Robot40, i: number, dt: number) {
+    b.roll = false; if (b.flat) return; if (b.shy) { if (this.t > b.shy) b.shy = 0; return; }
+    const p = b.pod >= 0 ? this.pods[b.pod] : null, hot = p?.st === 'hot' || b.load === 'cool', to = b.leg === 'fetch' ? (hot ? TANK : STORE) : b.leg === 'idle' ? { x: b.home[0], z: b.home[1] } : { x: 40 + b.pod * 48, z: 98 };
+    const dx = to.x - b.x, dz = to.z - b.z, n = Math.hypot(dx, dz), w = ROLL * dt;
+    if (n > w) {
+      b.x += (dx / n) * w; b.z += (dz / n) * w; b.roll = true; b.left = dx < 0; b.t = 0;
+      // Homeward it rolls out of habit, that costs nothing.
+      if (b.leg !== 'idle' && (b.bat -= DRAIN * w) <= 0) { b.bat = 0; b.flat = true; b.roll = false; this.say('flat', 'bad', { r: i }, 'b' + i); }
+      return;
+    }
+    b.x = to.x; b.z = to.z; b.t += dt;
+    if (b.leg === 'idle') { b.bat = Math.min(1, b.bat + CHARGE * dt); return; }
+    if (b.leg === 'fetch') { if (b.t > 0.5) { b.load = hot ? 'cool' : 'mod'; b.leg = 'go'; b.t = 0; } return; }
+    b.leg = 'work'; if (!p) return;
+    // It comes with coolant, but there is nothing left to cool.
+    if (p.st === 'ok' || (p.st === 'dead') !== (b.load === 'mod')) { p.bot = -1; b.pod = -1; b.leg = 'idle'; b.load = ''; b.t = 0; this.say('late', 'info', { r: i }, 'b' + i); return; }
+    if (b.t < (b.load === 'mod' ? 2.6 : 1.8)) return;
+    const pod = b.pod; b.pod = -1; b.leg = 'idle'; b.load = ''; b.t = 0; this.mend(pod, p.st === 'dead' ? 70 : 50);
+  }
+
+  advise(): string | null {
+    const flat = this.bots.findIndex((b) => b.flat || b.shy); if (flat >= 0) return 'b' + flat;
+    if (this.claim) return Math.abs(this.shown(this.claim.pod) - this.claim.said) < 3 ? 'yes' : 'no';
+    const l = this.pods.map((_, i) => i), open = l.filter((i) => (this.pods[i].st === 'dead' || this.pods[i].st === 'hot') && this.pods[i].bot < 0 && this.free(i) >= 0), haste = (i: number) => (this.pods[i].st === 'hot' ? this.pods[i].temp - 66 : this.pods[i].t);
+    if (open.length) return 'p' + open.sort((a, b) => haste(b) - haste(a))[0];
+    const hang = l.filter((i) => this.pods[i].st === 'hang').sort((a, b) => this.pods[b].t - this.pods[a].t)[0]; return hang === undefined ? null : 'p' + hang;
+  }
+}
+
 export function newEra(id: EraId, seed: number): EraGame {
   const def = ERA_BY_ID[id];
-  return id === 'y1970' ? new Mainframe(def, seed) : id === 'y1986' ? new Mailbox(def, seed) : id === 'y1999' ? new Millennium(def, seed) : new PhotoSite(def, seed);
+  return id === 'y1970' ? new Mainframe(def, seed) : id === 'y1986' ? new Mailbox(def, seed) : id === 'y1999' ? new Millennium(def, seed) : id === 'y2007' ? new PhotoSite(def, seed) : new Swarm(def, seed);
 }

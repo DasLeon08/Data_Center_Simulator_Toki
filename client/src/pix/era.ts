@@ -1,9 +1,10 @@
 // The rooms of the time travel, painted in code: a mainframe hall of 1970 with wallpaper and reels, a bedroom of 1986
-// full of telephones, New Year's Eve 1999 in front of ten beige machines, and the brick loft of a photo site in 2007. The walls and floors are painted
+// full of telephones, New Year's Eve 1999 in front of ten beige machines, the brick loft of a photo site in 2007, and a hall of 2040 full of plants. The walls and floors are painted
 // once; everything that moves is painted every frame from the state of the game.
-import { BORED, DESK_WAIT, DIRTY, DISKS, DRIVES, ERA_H, ERA_W, MUM_WAIT, Mailbox, Mainframe, Millennium, PAPER, PhotoSite, SLOTS, TAPES, type EraGame, type EraId, type EraItem } from '@dcs/shared';
+import { CLAIM_WAIT, POD_BURN, Swarm, BORED, DESK_WAIT, DIRTY, DISKS, DRIVES, ERA_H, ERA_W, MUM_WAIT, Mailbox, Mainframe, Millennium, PAPER, PhotoSite, SLOTS, TAPES, type EraGame, type EraId, type EraItem } from '@dcs/shared';
 import { R, dashRect, frame, makeCanvas, text, textW, tiny, type G } from './draw';
 import { TECH_H, technician, type Facing } from './sprites';
+import { CAT_COLS, cat } from './life';
 
 const WALL = 62;
 /** Tapes and discs carry a sign as well as a colour, so nobody has to tell colours apart. */
@@ -62,6 +63,16 @@ function backdrop(id: EraId): HTMLCanvasElement {
     R(g, '#6b4f30', 0, 80, 38, 82); R(g, '#8b6b46', 0, 80, 38, 2);
     R(g, 'rgba(0,0,0,0.3)', 138, 164, 48, 3); R(g, '#e5e7eb', 138, 152, 48, 13); R(g, '#cbd5e1', 138, 162, 48, 3); R(g, '#f8fafc', 138, 152, 48, 2);
     R(g, '#6b4f30', 284, 92, 36, 14); R(g, '#8b6b46', 284, 92, 36, 2);
+  } else if (id === 'y2040') {
+    // White walls with beds of plants, a long window over a green town, and a floor one could eat from.
+    R(g, '#e7eef0', 0, 0, ERA_W, WALL); R(g, '#7dd3fc', 0, 2, ERA_W, 12); R(g, '#fde68a', 0, 9, ERA_W, 5); R(g, '#fdba74', 244, 4, 8, 7);
+    for (let i = 0; i < 26; i++) { const x = i * 13 - Math.floor(hash(i) * 5), k = 3 + Math.floor(hash(i + 40) * 7); R(g, i % 3 ? '#4d7c6f' : '#5f9384', x, 14 - k, 9, k); R(g, '#86efac', x, 13 - k, 9, 2); if (i % 2) R(g, '#fef9c3', x + 2, 17 - k, 2, 1); }
+    R(g, '#cbd5d9', 0, 14, ERA_W, 2); for (let x = 0; x < ERA_W; x += 64) R(g, '#cbd5d9', x, 0, 2, 15); R(g, '#b6c5c9', 0, WALL - 3, ERA_W, 3);
+    R(g, '#dbe4e6', 0, WALL, ERA_W, ERA_H - WALL); for (let y = WALL; y < ERA_H; y += 18) R(g, '#c9d5d8', 0, y, ERA_W, 1); for (let x = 0; x < ERA_W; x += 32) R(g, '#c9d5d8', x, WALL, 1, ERA_H - WALL);
+    // The tracks on which the robots like to roll, and plants wherever there is a corner.
+    R(g, '#bfe3d3', 26, 97, 270, 3); for (const x of [52, 84, 236]) R(g, '#bfe3d3', x - 1, 97, 3, 38);
+    for (const [x, y] of [[4, 138], [302, 140], [270, 146], [98, 150], [212, 150]] as const) { R(g, 'rgba(0,0,0,0.12)', x - 1, y + 21, 17, 3); R(g, '#f8fafc', x, y + 12, 14, 10); R(g, '#d5dde0', x, y + 19, 14, 3); for (let i = 0; i < 9; i++) R(g, ['#15803d', '#22c55e', '#4ade80'][i % 3], x - 2 + Math.floor(hash(i + x) * 15), y + Math.floor(hash(i + x + 9) * 11), 4, 3); }
+    for (const x of [2, 60, 108, 156, 204, 252, 306]) for (let i = 0; i < 6; i++) R(g, i % 2 ? '#22c55e' : '#16a34a', x + (i % 3) * 3, 17 + i * 6, 4, 5);
   } else {
     R(g, '#8c4a36', 0, 0, ERA_W, WALL); for (let y = 0; y < WALL; y += 5) { R(g, '#6d3728', 0, y, ERA_W, 1); for (let x = (y / 5) % 2 ? 6 : 0; x < ERA_W; x += 12) { R(g, '#6d3728', x, y, 1, 5); if (hash(x + y * 7) > 0.8) R(g, '#9c5a44', x + 1, y + 1, 11, 4); } }
     R(g, '#3b2a22', 0, WALL - 3, ERA_W, 3);
@@ -210,14 +221,64 @@ function y2007(g: G, e: PhotoSite, now: number, calm: boolean, names: string[], 
 }
 
 /** Clothes of the time: a lab coat, a work jacket with bare head, a headset. */
-const WEAR: Record<EraId, [string, string, string]> = { y1970: ['#64748b', 'hair', 'coat'], y1986: ['#f59e0b', 'hair', 'plain'], y1999: ['#2563eb', 'hair', 'vest'], y2007: ['#16a34a', 'headset', 'plain'] };
+const WEAR: Record<EraId, [string, string, string]> = { y2040: ['#f1f5f9', 'noa', 'plain'], y1970: ['#64748b', 'hair', 'coat'], y1986: ['#f59e0b', 'hair', 'plain'], y1999: ['#2563eb', 'hair', 'vest'], y2007: ['#16a34a', 'headset', 'plain'] };
+// ------------------------------------------------------------------------------------------------------------- 2040
+const BOT_COLS = ['#0ea5e9', '#f472b6', '#facc15'];
+function y2040(g: G, e: Swarm, now: number, calm: boolean, list: [number, () => void][]) {
+  const blink = calm ? 0 : Math.floor(now * 4), sway = (n: number) => (calm ? 0 : Math.round(Math.sin(now * 1.4 + n)));
+  // Six pods: a glass cabinet with boards in light green, a thermometer and a number on top.
+  e.pods.forEach((p, i) => {
+    const x = 23 + i * 48, temp = e.shown(i), c = p.st === 'dead' ? '#ef4444' : p.st === 'hang' ? '#a78bfa' : temp >= 80 ? '#f97316' : '#34d399', asked = e.claim?.pod === i;
+    R(g, 'rgba(0,0,0,0.15)', x + 1, 63, 34, 3); R(g, '#f8fafc', x, 28, 34, 36); R(g, '#cbd5e1', x, 60, 34, 4); R(g, '#0f172a', x + 3, 31, 28, 28); for (let k = 0; k < 4; k++) { const y = 33 + k * 6, off = p.st === 'dead' && k === 1; R(g, off ? '#1f2937' : '#134e4a', x + 5, y, 24, 5); if (off) { if (blink % 2) R(g, '#ef4444', x + 15, y + 1, 3, 3); continue; } for (let q = 0; q < 6; q++) R(g, p.st === 'hang' ? (q === blink % 6 ? '#a78bfa' : '#312e81') : hash(q + k * 7 + i * 31 + (calm ? 0 : Math.floor(now * 2.5))) > 0.4 ? c : '#0f766e', x + 6 + q * 4, y + 2, 2, 1); }
+    frame(g, x, 16, 34, 12, '#0b1026', asked ? (blink % 2 ? '#38bdf8' : '#f8fafc') : c); tiny(g, String(i + 1), x + 3, 19, '#94a3b8'); tiny(g, temp + '°', x + 15, 19, temp >= 80 ? '#fb923c' : temp < 30 ? '#7dd3fc' : '#d1fae5');
+    if (p.st === 'hot') { bar(g, x + 3, 25, 28, (p.temp - 50) / (POD_BURN - 50), '#f97316'); if (!calm) for (let k = 0; k < 3; k++) R(g, 'rgba(255,255,255,0.7)', x + 8 + k * 8, 26 - ((blink + k * 2) % 7), 2, 3); }
+    if (p.st !== 'ok' && p.bot < 0) { const y = 4 + (calm ? 0 : blink % 2); R(g, '#0b1026', x + 11, y - 1, 13, 12); if (p.st === 'dead') { R(g, '#ef4444', x + 14, y + 1, 7, 7); R(g, '#0b1026', x + 16, y + 3, 3, 3); } else if (p.st === 'hot') { R(g, '#f97316', x + 16, y, 3, 8); R(g, '#f97316', x + 14, y + 3, 7, 4); R(g, '#fde047', x + 16, y + 4, 3, 3); } else { R(g, '#c4b5fd', x + 14, y + 1, 7, 1); R(g, '#c4b5fd', x + 14, y + 7, 7, 1); R(g, '#c4b5fd', x + 15, y + 2, 5, 1); R(g, '#c4b5fd', x + 17, y + 3, 1, 3); R(g, '#c4b5fd', x + 15, y + 6, 5, 1); } }
+  });
+  // The tank with coolant on the left, the printer that makes new boards on the right.
+  R(g, '#cbd5e1', 2, 84, 18, 34); R(g, '#0ea5e9', 4, 90 + sway(1), 14, 26 - sway(1)); R(g, '#7dd3fc', 4, 90 + sway(1), 14, 1); for (let k = 0; k < 3; k++) R(g, '#e0f2fe', 7 + k * 4, 112 - ((blink * 2 + k * 9) % 20), 2, 2); R(g, '#94a3b8', 2, 84, 18, 3);
+  R(g, '#f1f5f9', 300, 86, 20, 34); R(g, '#94a3b8', 300, 116, 20, 4); R(g, '#0f172a', 302, 90, 17, 18); R(g, '#34d399', 304, 105, 13, 2); R(g, '#a7f3d0', 304 + (calm ? 5 : Math.floor((Math.sin(now * 3) + 1) * 5)), 92, 3, 12); R(g, '#34d399', 303, 110, 5, 3);
+  // The table with the face of the artificial intelligence and its two buttons.
+  list.push([146, () => {
+    R(g, 'rgba(0,0,0,0.15)', 112, 166, 96, 3); R(g, '#f8fafc', 112, 142, 96, 25); R(g, '#d5dde0', 112, 160, 96, 7); const c = e.claim, on = !!c;
+    for (const [x, t2, col, lo] of [[118, 'OK', '#22c55e', '#166534'], [166, 'X', '#ef4444', '#7f1d1d']] as const) { R(g, '#94a3b8', x, 144, 36, 20); R(g, on ? col : lo, x + 2, 145, 32, 15); R(g, on ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.1)', x + 2, 145, 32, 2); text(g, t2, x + 18 - (textW(t2) >> 1), 148, on ? '#ffffff' : '#9ca3af'); }
+    R(g, '#e2e8f0', 154, 124, 12, 14); R(g, '#0b1026', 155, 126, 10, 10); const eye = on ? '#38bdf8' : '#1e40af'; R(g, eye, 157, 129, 2, blink % 9 === 4 ? 1 : 3); R(g, eye, 161, 129, 2, blink % 9 === 4 ? 1 : 3); R(g, eye, 158, 134, 4, 1); R(g, '#94a3b8', 159, 138, 2, 5);
+    if (c) { const s = c.pod + 1 + ': ' + c.said + '° ?', w = Math.max(44, textW(s) + 10); frame(g, 160 - (w >> 1), 106, w, 15, '#ffffff', '#0b1026'); text(g, s, 160 - (textW(s) >> 1), 109, '#0b1026'); R(g, '#0b1026', 158, 121, 4, 2); bar(g, 160 - (w >> 1) + 2, 102, w - 4, (c.until - e.t) / CLAIM_WAIT, '#38bdf8'); }
+  }]);
+  // Three robots, with a mat each to rest on.
+  e.bots.forEach((b, i) => {
+    R(g, '#94a3b8', b.home[0] - 9, b.home[1] + 2, 18, 3); R(g, BOT_COLS[i], b.home[0] - 9, b.home[1] + 2, 18, 1);
+    list.push([b.z, () => {
+      const x = Math.round(b.x) - 8, y = Math.round(b.z) - 17, c = BOT_COLS[i], bob = b.roll && !calm ? blink % 2 : 0;
+      R(g, 'rgba(0,0,0,0.18)', x, y + 18, 17, 3); R(g, '#334155', x + 1, y + 15, 15, 4); for (let k = 0; k < 4; k++) R(g, '#94a3b8', x + 2 + ((k * 4 + (b.roll ? blink : 0)) % 13), y + 16, 2, 2);
+      R(g, '#f8fafc', x + 2, y + 6 - bob, 13, 9); R(g, c, x + 2, y + 12 - bob, 13, 2); R(g, '#f8fafc', x + 3, y - 1 - bob, 11, 7); R(g, '#0b1026', x + 4, y - bob, 9, 5); const ex = b.left ? 0 : 1;
+      if (b.flat) { R(g, '#64748b', x + 5, y + 2 - bob, 2, 1); R(g, '#64748b', x + 10, y + 2 - bob, 2, 1); } else { R(g, c, x + 5 + ex, y + 1 - bob, 2, 2); R(g, c, x + 9 + ex, y + 1 - bob, 2, 2); }
+      if (b.load) { R(g, b.load === 'mod' ? '#134e4a' : '#0ea5e9', x - 1, y + 7 - bob, 6, 8); R(g, b.load === 'mod' ? '#34d399' : '#e0f2fe', x, y + 9 - bob, 4, 1); }
+      if (b.leg === 'work' && !calm) for (let k = 0; k < 3; k++) R(g, k % 2 ? '#fde047' : '#ffffff', x + 4 + ((blink * 5 + k * 7) % 11), y - 6 - ((blink + k) % 4), 2, 1);
+      // The battery on its back, always to be seen; red when it is nearly empty.
+      R(g, '#0b1026', x + 3, y + 7 - bob, 11, 4); R(g, b.bat > 0.45 ? '#4ade80' : b.bat > 0.18 ? '#facc15' : '#ef4444', x + 4, y + 8 - bob, Math.max(1, Math.round(9 * b.bat)), 2);
+      if (b.flat && (calm || blink % 3)) { frame(g, x + 1, y - 17, 15, 12, '#ffffff', '#0b1026'); R(g, '#ef4444', x + 4, y - 13, 8, 4); R(g, '#ef4444', x + 12, y - 12, 1, 2); R(g, '#ffffff', x + 6, y - 12, 5, 2); }
+      if (b.shy) { frame(g, x - 2, y - 17, 20, 12, '#ffffff', '#0b1026'); for (let k = 0; k < 3; k++) R(g, k <= blink % 3 ? '#0b1026' : '#cbd5e1', x + 2 + k * 5, y - 12, 3, 2); }
+    }]);
+  });
+  // The cat has found the warmest place, as cats do in every year.
+  cat(g, 285, 55, 'left', 0, 'sleep', CAT_COLS[1], calm ? 0 : now, false);
+}
+/** The drone that gives the orders. */
+function drone(g: G, x: number, z: number, now: number, calm: boolean, left: boolean, col: string) {
+  const y = z - 27 + (calm ? 0 : Math.round(Math.sin(now * 3.2) * 2)), spin = calm ? 0 : Math.floor(now * 22) % 2;
+  R(g, 'rgba(0,0,0,0.16)', x - 7, z, 15, 3); for (const dx of [-13, 6]) { R(g, spin ? 'rgba(15,23,42,0.55)' : 'rgba(15,23,42,0.25)', x + dx, y - 1, 8, 1); R(g, spin ? 'rgba(15,23,42,0.2)' : 'rgba(15,23,42,0.5)', x + dx + 2, y - 1, 4, 1); R(g, '#475569', x + dx + 3, y, 2, 3); }
+  R(g, '#475569', x - 9, y + 2, 19, 2); R(g, '#f8fafc', x - 6, y + 1, 13, 8); R(g, col, x - 6, y + 7, 13, 2); R(g, '#0b1026', x - 4, y + 3, 9, 4); R(g, '#38bdf8', x + (left ? -3 : 2), y + 4, 2, 2); R(g, '#64748b', x - 5, y + 9, 2, 3); R(g, '#64748b', x + 4, y + 9, 2, 3);
+}
+
 export interface EraFloat { text: string; x: number; y: number; at: number; c: string }
 export function paintEra(g: G, e: EraGame, now: number, v: { near: string | null; arrow: string | null; calm: boolean; names: string[]; floats: EraFloat[]; /** Another colour for the clothes: the other one in a duel. */ col?: string }) {
   g.drawImage(backdrop(e.def.id), 0, 0);
   const list: [number, () => void][] = [];
-  if (e instanceof Mainframe) y1970(g, e, now, v.calm, list); else if (e instanceof Mailbox) y1986(g, e, now, v.calm, list); else if (e instanceof Millennium) y1999(g, e, now, v.calm, list); else if (e instanceof PhotoSite) y2007(g, e, now, v.calm, v.names, list);
+  if (e instanceof Mainframe) y1970(g, e, now, v.calm, list); else if (e instanceof Mailbox) y1986(g, e, now, v.calm, list); else if (e instanceof Millennium) y1999(g, e, now, v.calm, list); else if (e instanceof PhotoSite) y2007(g, e, now, v.calm, v.names, list); else if (e instanceof Swarm) y2040(g, e, now, v.calm, list);
   const x = Math.round(e.x), z = Math.round(e.z), [own, head, wear] = WEAR[e.def.id], col = v.col ?? own;
-  list.push([z, () => technician(g, x - 7, z - TECH_H + 1, e.face, e.walking ? 1 + (Math.floor(now * 9) % 2) : 0, col, '#fde047', head, wear)]);
+  const fly = e instanceof Swarm;
+  if (fly) list.push([ERA_H + 1, () => drone(g, x, z, now, v.calm, e.face === 'left', v.col ?? '#16a34a')]);
+  else list.push([z, () => technician(g, x - 7, z - TECH_H + 1, e.face, e.walking ? 1 + (Math.floor(now * 9) % 2) : 0, col, '#fde047', head, wear)]);
   for (const [, draw] of list.sort((a, b) => a[0] - b[0])) draw();
   if (e instanceof Millennium) over1999(g, e, now, v.calm);
   // What one carries floats over the head, and the bar of what one is doing.

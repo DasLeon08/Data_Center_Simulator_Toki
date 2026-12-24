@@ -1,6 +1,6 @@
 // The words of the time travel: everything the rules can say has a text in both languages, with nothing left to fill in.
 import { describe, expect, it } from 'vitest';
-import { ERAS, Mailbox, Mainframe, Millennium, PhotoSite, TAPES, WEIGHTS, newEra, type EraGame } from '@dcs/shared';
+import { ERAS, Mailbox, Mainframe, Millennium, PhotoSite, Swarm, TAPES, WEIGHTS, newEra, type EraGame } from '@dcs/shared';
 import { readFileSync } from 'node:fs';
 import { de } from '../client/src/lang/de';
 import { en } from '../client/src/lang/en';
@@ -16,7 +16,7 @@ describe('words of the time travel', () => {
     for (const e of ERAS) for (let seed = 1; seed <= 12; seed++) {
       const g = newEra(e.id, seed * 31); let i = 0, r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
       while (!g.over) { g.step(0.1); if (i++ % 4 === 0) look(g); if (!g.busy && !g.heading && i % 6 === 0) { const a = rnd() < 0.25 * (seed % 4) ? g.stations[Math.floor(rnd() * g.stations.length)].id : g.advise(); if (a) g.goto(a); } }
-      look(g); expect(g instanceof Mainframe || g instanceof Mailbox || g instanceof Millennium || g instanceof PhotoSite).toBe(true);
+      look(g); expect(g instanceof Mainframe || g instanceof Mailbox || g instanceof Millennium || g instanceof PhotoSite || g instanceof Swarm).toBe(true);
     }
     expect(acts.size).toBeGreaterThan(28); expect(news.size).toBeGreaterThan(45);
     for (const lang of ['de', 'en']) for (const [pre, m] of [['er.do.', acts], ['er.n.', news]] as const) for (const [k, p] of m) {
@@ -26,10 +26,10 @@ describe('words of the time travel', () => {
   });
 
   it('customers, signs, months, chapters and people have names', () => {
-    const cast = [...readFileSync(new URL('../client/src/ui/era.ts', import.meta.url), 'utf8').matchAll(/\['(\w+)', '[nslwa]'\]/g)].map((m) => m[1]); expect(cast.length).toBe(20);
+    const cast = [...readFileSync(new URL('../client/src/ui/era.ts', import.meta.url), 'utf8').matchAll(/\['(\w+)', '[nslwa]'\]/g)].map((m) => m[1]); expect(cast.length).toBe(25);
     for (const lang of ['de', 'en']) {
       const has = (k: string) => expect(L[lang][k], lang + ' ' + k).toBeTruthy();
-      for (let i = 0; i < 8; i++) { has('er.c70.' + i); has('er.c86.' + i); } for (let i = 0; i < WEIGHTS.length; i++) { has('er.c99.' + i); has('er.n.mid' + i); } for (let i = 0; i < TAPES; i++) has('er.sign.' + i); for (let i = 0; i < 12; i++) has('er.month.' + i);
+      for (let i = 0; i < 8; i++) { has('er.c70.' + i); has('er.c86.' + i); } for (let i = 0; i < WEIGHTS.length; i++) { has('er.c99.' + i); has('er.n.mid' + i); } for (let i = 0; i < TAPES; i++) has('er.sign.' + i); for (let i = 0; i < 12; i++) has('er.month.' + i); for (let i = 0; i < 3; i++) has('er.bot.' + i);
       for (const e of ERAS) { has('er.t.' + e.id); has('er.d.' + e.id); for (const k of ['1', '2', '3', 'good', 'bad', 'f1', 'f2', 'r1', 'r2', 'r3', 'r4']) { has(`er.${e.id}.${k}`); expect(L[lang][`er.${e.id}.${k}`].length).toBeLessThan(200); } }
       for (const w of new Set(cast)) has('er.who.' + w);
     }

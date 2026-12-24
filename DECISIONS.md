@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -638,6 +638,18 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   mehr) oder mit der Stadt zusammen (neue Aufträge zahlen 4 % mehr). Am Schluss hilft Noa, und Einrichten geht 15 % schneller.
 - **Verlieren kann man nicht,** nur länger brauchen: Die Versammlung findet erst statt, wenn genug Leute dafür sind.
 - Wer die Geschichte in den Einstellungen abgeschaltet hat, sieht davon nichts.
+
+### Zeitreise 2040 (13.18)
+
+- **Das fünfte Kapitel spielt morgen:** Noa aus dem zweiten Buch führt das Rechenzentrum, Pflanzen wachsen an der Wand, und getragen
+  wird nichts mehr. Gesteuert wird eine Drohne. Sie gibt Befehle, laufen müssen die drei Roboter Bitte, Danke und Gern.
+- **Andere Fragen als in den übrigen Kapiteln:** nicht «Was hole ich zuerst?», sondern «Wen schicke ich, und reicht der Strom?».
+  Es fährt immer der nächste freie und geladene Roboter. Ohne Pause leeren sich die Akkus, dann muss die Drohne helfen.
+- **Zu viel Höflichkeit:** Begegnen sich zwei Roboter, lassen sie einander den Vortritt, bis jemand entscheidet.
+- **Orakel irrt sich nie, sagt es.** Etwa die Hälfte seiner Meldungen ist erfunden. Ob sie stimmt, zeigt die Zahl über dem Modul. Der
+  Gedanke dahinter: Auch wenn vieles von allein läuft, muss jemand nachsehen.
+- Mit Bots gemessen (je 41 Runden): langsame Hände 1 Stern, normale 2, gute 3. Das Duell geht auch hier, weil alles, was passiert, aus
+  der Nummer der Runde folgt.
 
 ## 4. Hardware
 
