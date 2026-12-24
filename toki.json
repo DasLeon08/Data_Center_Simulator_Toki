@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.9",
-  "update_title": "Einrichten, Duelle, Fotomodus und eine Zeitung",
+  "version": "13.10",
+  "update_title": "Einrichten, Duelle, Fotomodus und Fundstücke",
   "notes": [
-    "38 Dinge zum freien Aufstellen, dazu ein Spielautomat mit drei echten Spielen",
-    "Duell in der Zeitreise und ein Fotomodus (Taste K) mit Gruppenfoto",
-    "Die Serverpost: eine Zeitung über dein eigenes Rechenzentrum"
+    "39 Dinge zum freien Aufstellen, dazu ein Spielautomat mit drei echten Spielen",
+    "Duell in der Zeitreise, ein Fotomodus (Taste K) und eine eigene Zeitung",
+    "24 Fundstücke aus der Computergeschichte mit Ruths Erinnerungen"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

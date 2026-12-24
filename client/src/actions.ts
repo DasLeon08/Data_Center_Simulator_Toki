@@ -32,7 +32,7 @@ export const serverState = (s: SimState, id: string): string => {
 export function placePrompt(game: Game, bad: string | null): Prompt {
   const p = game.placing!, s = game.session!.state, d = FURN_BY_ID[p.k], actions: Action[] = [];
   if (!bad) actions.push({ slot: 'E', label: t(d.wall ? 'fu.hang' : 'fu.place'), run: () => game.putFurn() });
-  if ((d.cols ?? 1) > 1) actions.push({ slot: 'R', label: t(p.k === 'poster' ? 'fu.motif' : 'fu.color'), run: () => { p.c = (p.c + 1) % d.cols!; } });
+  if ((d.cols ?? 1) > 1) actions.push({ slot: 'R', label: t(p.k === 'poster' ? 'fu.motif' : p.k === 'vitrine' ? 'fu.row' : 'fu.color'), run: () => { p.c = (p.c + 1) % d.cols!; } });
   if (p.id) actions.push({ slot: 'Q', label: t('fu.sell', { n: fmtMoney(Math.round(d.price * FURN_BACK)) }), run: () => { game.session?.send({ c: 'furn', a: 'sell', id: p.id! }); game.stopPlacing(); }, warn: true });
   actions.push({ slot: 'F', label: t('fu.done'), run: () => game.stopPlacing() });
   return { title: t('fu.' + p.k), sub: bad ? t('r.' + bad) : p.id ? t('fu.fits') : t('fu.fitsFor', { n: fmtMoney(d.price), m: fmtMoney(s.money) }), actions };
@@ -296,6 +296,7 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       if (hold) dropAction();
       break;
     }
+    case 'find': return { title: t('fi.something'), actions: [{ slot: 'E', label: t('fi.take'), run: () => send({ c: 'find' }) }] };
     case 'furn': {
       const f = s.furn[tg.id], d = f && FURN_BY_ID[f.k];
       if (!f || !d) return null;

@@ -12,7 +12,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 2. ~~Duell~~ (erledigt)
 3. ~~Fotomodus~~ (erledigt)
 4. ~~Die Serverpost~~ (erledigt)
-5. **Fundstücke:** Versteckte Dinge aus der Computergeschichte in den Räumen, mit Ruths Erinnerungen dazu.
+5. ~~Fundstücke~~ (erledigt)
 6. **Live-Auktion:** Mit Nina gegen andere bieten, mit Bluff, Limite und Schnäppchen.
 7. **Hacker-Abwehr:** Neue schnelle Runde: Datenpakete prüfen, durchlassen oder sperren, Regeln setzen.
 8. **Zeitreise 1986:** Eine Mailbox mit piepsenden Modems.
@@ -43,6 +43,13 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
    Team und Katze, Album mit 30 Fotos. Geprüft auf PC und Handy, auch die gespeicherte Datei.
 5. **Die Serverpost (13.9):** Zeitung alle zwei Spieltage im Tablet unter «Firma → Serverpost», mit echten Ereignissen aus
    dem Spiel, Foto, Kleinanzeigen, Horoskop und Leserbriefen. Eine von drei Geschichten darf man auf die Titelseite setzen.
+
+   **Runde nach fünf Features:** volle Regression (105 Browser-Prüfungen), alle Koop-Prüfungen mit neuem Protokoll,
+   Zufallsklicker auf allen neuen Bildschirmen (knapp 10’000 Schritte), 283 Zufallspartien, Zeiten auf einem
+   gebremsten Handy (Bild 5 ms mit vollem Raum, Fotomodus und Duell flüssig). Gefunden und behoben: ein Foto mit
+   zwei Katzen, verlorene Nachrichten im Duell.
+6. **Fundstücke (13.10):** 24 Dinge von der Morsetaste bis zur Holzmaus glitzern nacheinander in den Räumen. Jedes hat ein
+   Bild, eine wahre Geschichte und eine Erinnerung von Ruth. Sammlung unter «Ziele → Fundstücke», dazu eine Vitrine.
 
 ## Fragen an Leon
 

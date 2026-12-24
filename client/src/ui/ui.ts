@@ -6,7 +6,7 @@ import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { openBench } from './bench';
-import { PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PlanetId, type PuzzleDef, type SimEvent, type EraId, type StaffRole } from '@dcs/shared';
+import { type FindSet, PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PlanetId, type PuzzleDef, type SimEvent, type EraId, type StaffRole } from '@dcs/shared';
 import { openShelf } from './shelf';
 import { openMoon } from './moon';
 import { openShip } from './ship';
@@ -15,6 +15,7 @@ import { openTale } from './tale';
 import { CHEER } from '../messages';
 import { openEra } from './era';
 import { openPhoto } from './photo';
+import { openFind } from './finds';
 import { openArcade } from './arcade';
 import { openDuel } from './duel';
 import { openCrew } from './crew';
@@ -212,6 +213,7 @@ export class UI {
   /** The duel in the time travel; with a code it joins that one at once. */
   openDuel(code?: string, back?: () => void) { openDuel(this, code, back); }
   openPhoto() { openPhoto(this); }
+  openFind(id: string, row: FindSet | null) { openFind(this, id, row); }
   openArcade(id: string) { openArcade(this, id); }
   openEra(id: EraId, back: () => void) { openEra(this, id, back); }
   openTale(id: string, again?: () => void) { openTale(this, id, again); }

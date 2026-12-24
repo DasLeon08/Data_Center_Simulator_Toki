@@ -36,7 +36,9 @@ export type Target =
   | { k: 'load' }
   | { k: 'desk'; i: number }
   /** Something the player has furnished a room with. */
-  | { k: 'furn'; id: string };
+  | { k: 'furn'; id: string }
+  /** Something old that lies on the floor. */
+  | { k: 'find'; id: string };
 
 export interface Hit { t: Target; rect: Rect; dist: number }
 interface Entry { t: Target; x0: number; z0: number; x1: number; z1: number; rect: Rect; /** Small things win against the furniture they lie on. */ small?: boolean; /** A carpet: only what the mouse or a finger points at. */ flat?: boolean; /** Inside a rack: only reached through the open rack. */ inner?: boolean }
@@ -107,6 +109,7 @@ export class Interact {
       add({ k: 'coffee' }, c.x, c.z, c.hx, c.hz, boxRect(c, 16));
       OFFICE.desks.forEach((d, i) => add({ k: 'desk', i }, d.x, d.z, d.hx, d.hz, boxRect(d, 12)));
     }
+    const old = s.finds?.cur; if (old && !s.call) add({ k: 'find', id: old.id }, old.x, old.z, 0.25, 0.22, { x: wx(old.x) - 9, y: wy(old.z) - 15, w: 19, h: 17 }, { small: true });
     if (!s.call) for (const f of Object.values(s.furn ?? {})) { const d = FURN_BY_ID[f.k]; if (d) add({ k: 'furn', id: f.id }, f.x, f.z, d.hx, Math.max(0.05, d.hz), furnRect(f), d.flat ? { flat: true } : {}); }
     for (const q of Object.values(s.qpus ?? {})) {
       const d = rackDef(q.id), rect = rackRect(q.id);

@@ -1,5 +1,5 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
-import { paperOn,
+import { findsOn, paperOn,
   ringOpen, upsShare, MARS, MARS_PAY, marsOpen, SHIP, shipPay, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, resFast, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
 } from '@dcs/shared';
@@ -20,6 +20,7 @@ import { icon } from './icons';
 import { crewTab } from './crew';
 import { furnCatalog } from './furn';
 import { paperTab } from './paper';
+import { findsTab } from './finds';
 import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
@@ -27,7 +28,7 @@ import type { UI } from './ui';
 import { saveSettings, settings } from '../settings';
 
 export type MgmtTab = 'over' | 'jobs' | 'shop' | 'research' | 'build' | 'energy' | 'robots' | 'ai' | 'quantum' | 'staff' | 'money' | 'stats' | 'career' | 'chal' | 'company' | 'log' | 'help' | 'team'
-  | 'srv' | 'cust' | 'cal' | 'mega' | 'deco' | 'paper';
+  | 'srv' | 'cust' | 'cal' | 'mega' | 'deco' | 'paper' | 'finds';
 /** Colours of the finance chart: checked as a pair for colour-blind readers and for contrast on the dark display. */
 const FIN_INCOME = '#338ced', FIN_COST = '#e76624';
 const SHOP_KINDS: PartKind[] = ['case', 'mb', 'cpu', 'ram', 'disk', 'psu', 'nic', 'gpu', 'switch', 'fan'];
@@ -54,12 +55,12 @@ export function goalText(g: Goal): string {
 }
 /** Icon of each page of the tablet. */
 export const TAB_ICON: Record<MgmtTab, string> = { over: 'over', jobs: 'jobs', shop: 'shop', research: 'research', build: 'build', energy: 'power', robots: 'robot', ai: 'chip', quantum: 'atom', staff: 'badge', money: 'chart', stats: 'stats', career: 'career', chal: 'medal', company: 'flag', log: 'bell', help: 'info', team: 'team',
-  srv: 'server', cust: 'team', cal: 'time', mega: 'build', deco: 'rep', paper: 'news' };
+  srv: 'server', cust: 'team', cal: 'time', mega: 'build', deco: 'rep', paper: 'news', finds: 'book' };
 
 /** The buttons of the tablet, in the order of their number keys, and the pages behind each: never more than ten buttons,
  *  however much of the game is open. */
 export const GROUPS: MgmtTab[][] = [['over', 'srv', 'log'], ['jobs', 'cust', 'cal'], ['shop'], ['research'], ['build', 'energy', 'robots'], ['ai', 'quantum'],
-  ['career', 'chal'], ['company', 'mega', 'deco', 'staff', 'paper', 'team'], ['money', 'stats'], ['help']];
+  ['career', 'chal', 'finds'], ['company', 'mega', 'deco', 'staff', 'paper', 'team'], ['money', 'stats'], ['help']];
 
 /** A group with a name of its own; the others are called like their first page. */
 const GROUP_NAME: Partial<Record<MgmtTab, string>> = { career: 'mg.grp.goals' };
@@ -82,6 +83,7 @@ function pageOpen(s: SimState, id: MgmtTab, coop: boolean): boolean {
     case 'career': return s.mode === 'career';
     case 'chal': return challengesOpen(s);
     case 'mega': return megaOpen(s);
+    case 'finds': return findsOn(s) && (s.finds.got.length > 0 || !!s.finds.cur);
     case 'paper': return paperOn(s) && (s.paper.no > 0 || s.stats.accepted > 0);
     case 'team': return coop;
     default: return true;
@@ -175,6 +177,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       else if (tab === 'mega') body.appendChild(megaCards(s, send));
       else if (tab === 'deco') decoTab(body, s, send);
       else if (tab === 'paper') paperTab(ui, body, s);
+      else if (tab === 'finds') findsTab(ui, body, s);
       else if (tab === 'shop') shop(body, s, send);
       else if (tab === 'research') research(body, s, send);
       else if (tab === 'build') build(body, s, send);

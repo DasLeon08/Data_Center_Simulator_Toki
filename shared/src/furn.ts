@@ -29,7 +29,7 @@ export const FURN: FurnDef[] = [
   F('train', 'fun', 950, 4, 0.8, 0.45, { use: 'toggle' }), F('gong', 'fun', 480, 2, 0.4, 0.14, { use: 'say' }), F('telescope', 'fun', 1300, 3, 0.26, 0.22, { use: 'say' }), F('cattree', 'fun', 220, 3, 0.32, 0.26), F('tinrobot', 'fun', 1100, 3, 0.24, 0.18, { use: 'say' }),
   F('poster', 'wall', 80, 1, 0.26, 0, { wall: true, cols: 8 }), F('clock', 'wall', 150, 1, 0.36, 0, { wall: true }), F('board', 'wall', 1200, 3, 0.62, 0, { wall: true }), F('trophies', 'wall', 400, 2, 0.45, 0, { wall: true }), F('dart', 'wall', 140, 2, 0.24, 0, { wall: true, use: 'score' }), F('hangplant', 'wall', 120, 2, 0.3, 0, { wall: true }),
   F('rug', 'floor', 320, 3, 0.85, 0.55, { flat: true, cols: 6 }), F('roundrug', 'floor', 260, 2, 0.55, 0.5, { flat: true, cols: 6 }), F('mat', 'floor', 60, 1, 0.525, 0.24, { flat: true }),
-  F('bookshelf', 'old', 350, 3, 0.5, 0.18, { use: 'say' }), F('fridge', 'old', 560, 3, 0.28, 0.24, { use: 'say' }), F('watercooler', 'old', 240, 2, 0.18, 0.16, { use: 'say' }), F('tapedrive', 'old', 3000, 5, 0.34, 0.24, { use: 'toggle' }), F('homecomputer', 'old', 700, 3, 0.36, 0.24, { use: 'say' }), F('globe', 'old', 320, 2, 0.2, 0.17, { use: 'say' }),
+  F('bookshelf', 'old', 350, 3, 0.5, 0.18, { use: 'say' }), F('fridge', 'old', 560, 3, 0.28, 0.24, { use: 'say' }), F('watercooler', 'old', 240, 2, 0.18, 0.16, { use: 'say' }), F('tapedrive', 'old', 3000, 5, 0.34, 0.24, { use: 'toggle' }), F('homecomputer', 'old', 700, 3, 0.36, 0.24, { use: 'say' }), F('globe', 'old', 320, 2, 0.2, 0.17, { use: 'say' }), F('vitrine', 'old', 1800, 3, 0.62, 0.24, { cols: 4 }),
 ];
 export const FURN_BY_ID: Record<string, FurnDef> = Object.fromEntries(FURN.map((f) => [f.id, f]));
 export const FURN_GROUPS: FurnGroup[] = ['plant', 'sit', 'light', 'fun', 'wall', 'floor', 'old'];
@@ -140,6 +140,8 @@ export function furnBad(s: SimState, k: string, x: number, z: number, skip?: str
     return fixed.some((b) => span(b.x - b.hx, b.x + b.hx)) ? 'fu_taken' : null;
   }
   if (d.flat) return others.some((f) => FURN_BY_ID[f.k]?.flat && hit(furnBox(f), me)) ? 'fu_taken' : taken(s, r).solid.some((b) => hit(b, me, -0.2)) ? 'fu_taken' : null;
+  // A find lies there: it wants to be picked up first.
+  if (s.finds?.cur && hit(B(s.finds.cur.x, s.finds.cur.z, 0.2, 0.2), me)) return 'fu_find';
   const t = taken(s, r), mine = others.filter((f) => !FURN_BY_ID[f.k]?.flat && !FURN_BY_ID[f.k]?.wall).map(furnBox);
   if (t.solid.some((b) => hit(b, me)) || mine.some((b) => hit(b, me))) return 'fu_taken';
   if (t.free.some((b) => hit(b, me))) return 'fu_free';

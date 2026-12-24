@@ -781,6 +781,8 @@ export interface SimState {
   furn: Record<string, Furn>;
   /** The newspaper about this data center (see paper.ts). */
   paper: import('./paper').PaperState;
+  /** Things from the history of computing found in the rooms (see finds.ts). */
+  finds: import('./finds').FindState;
   /** Contracts without a server get one automatically, when a fitting one is free. */
   autoAssign: boolean;
   /** The sandbox game: no leaderboard. */
@@ -916,6 +918,8 @@ export type Cmd =
   /** The newspaper: a story for the front page (`i`), or it has been read. */
   | { c: 'paper'; a: 'lead'; i: number }
   | { c: 'paper'; a: 'read' }
+  /** Picks up the thing that lies there. */
+  | { c: 'find' }
   /** A game on the arcade machine is over. */
   | { c: 'furn'; a: 'score'; id: string; g: string; n: number }
   | { c: 'take'; part: string }
@@ -999,6 +1003,8 @@ export type SimEvent =
   | { e: 'storm'; stars: number; share: number; reward: number; waves: (number | null)[]; prep: number; lvl: number }
   /** A new issue of the newspaper. */
   | { e: 'paper'; no: number }
+  /** Somebody has picked up a find; `row`: it completes a row. */
+  | { e: 'find'; id: string; pid: string; row: import('./finds').FindSet | null }
   | { e: 'award'; k: 'season' | 'year'; medal: number; score: number; prize: number; parts?: { up: number; pue: number; green: number; tidy: number } }
   | { e: 'save' };
 

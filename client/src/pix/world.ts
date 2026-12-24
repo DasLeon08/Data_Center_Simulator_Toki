@@ -8,6 +8,7 @@ import type { Prop } from './scene';
 import { watchMarks } from './watchmarks';
 import { loadAt, loadBox, loadTag, teamFloor, teamMarks } from './team';
 import { Life } from './life';
+import { findFloor } from './finds';
 import { furnAt, furnPic, furnRect } from './furn';
 import { settings } from '../settings';
 import { BOT_H, TECH_H, arrow, carried, crate, handAt, looseServer, part, qpu, rack, robot, technician, type Carry, type Facing, type RackDevice, type RackLook } from './sprites';
@@ -246,6 +247,7 @@ export class WorldView {
     // Everything that stands up, from the back of the picture to the front.
     const list: [number, () => void][] = [];
     for (const f of furn) { const d = FURN_BY_ID[f.k]; if (d && !d.flat && seen(f)) list.push([d.wall ? wy(f.z) : wy(f.z + d.hz), () => piece(f)]); }
+    const old = s.call ? null : s.finds?.cur; if (old && !out(wx(old.x) - 12, wy(old.z) - 20, 24, 24)) list.push([wy(old.z) + 1, () => findFloor(g, old, wx(old.x), wy(old.z), now, calmNow())]);
     for (const p of props) list.push([p.sortY, () => p.draw(g, s, now)]);
     for (const r of this.racks.values()) if (!out(r.rect.x - 1, r.rect.y, RACK_W + 2, RACK_H + 1)) list.push([r.rect.y + r.rect.h, () => g.drawImage(r.pics[r.cur].canvas, r.rect.x - 1, r.rect.y)]);
     // Loose things are small: their foot point tells well enough whether they can be seen.

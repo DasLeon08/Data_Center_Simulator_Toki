@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
+import { FINDS, FIND_SETS, findsOf, COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
 import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
@@ -574,6 +574,12 @@ export class Game {
         break;
       }
       case 'stage': this.ui.toast('⬆ ' + t('hud.stageUp', { n: Math.min(ev.n, 16), name: t('stage.' + Math.min(ev.n, 17)) }), 'good', true, 'stage'); break;
+      case 'find': {
+        const st = this.session?.state, mine = ev.pid === ses.me;
+        if (mine) { this.ui.openFind(ev.id, ev.row); audio.play(ev.row ? 'cash' : 'good', 0.7); } else this.ui.toast(t('fi.other', { p: st?.players[ev.pid]?.name ?? '', f: t('fi.' + ev.id) }), 'good', true, 'find');
+        earn(this.ui, 'find1', st); if (st && FIND_SETS.some((x) => findsOf(x).every((q) => st.finds.got.includes(q.id)))) earn(this.ui, 'find-row', st); if (st && st.finds.got.length >= FINDS.length) earn(this.ui, 'find-all', st);
+        break;
+      }
       case 'paper': freshPaper(); if (this.session) this.ui.toast(t('np.here', { h: paperHead(this.session.state.paper.issues[0]?.st[0]) }), 'info', true, 'paper'); break;
       case 'award':
         showAward(this.ui, ev);

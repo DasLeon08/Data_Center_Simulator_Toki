@@ -750,3 +750,14 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .np-ad + .np-ad { border-top: 0.1rem dashed #a8a29e; margin-top: 0.35rem !important; padding-top: 0.35rem; }
 .np-pick { flex-direction: column; align-items: flex-start; text-transform: none; flex: 1 1 13rem; }
 .np-fx { color: var(--acc); }
+/* The finds: a card with a big picture, and the collection in rows of six. */
+.fi-card .tag { align-self: flex-start; }
+.fi-card { display: flex; gap: 0.9rem; align-items: flex-start; margin-bottom: 0.6rem; }
+.fi-pic { width: 11rem; flex: none; background: #3a434d; box-shadow: inset 0 0 0 0.1rem var(--line); padding: 0.6rem; }
+.fi-pic img { width: 100%; image-rendering: pixelated; display: block; }
+.fi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.5rem; }
+.fi-tile { background: #2a3139; border: 0; color: #e2e8f0; padding: 0.5rem 0.3rem 0.35rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; box-shadow: var(--out); }
+.fi-tile img { width: 4.8rem; image-rendering: pixelated; }
+.fi-tile.off { cursor: default; color: #64748b; background: #1f252c; }
+.fi-tile.on { box-shadow: 0 0 0 0.15rem var(--yellow); }
+.compact .fi-pic { width: 8rem; }

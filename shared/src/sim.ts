@@ -22,6 +22,7 @@ import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LE
 import { CALL_BY_ID, CALL_HOLD, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
+import { FIND_REACH, newFinds, stepFinds, takeFind } from './finds';
 import { PAPER_DAYS, PAPER_FX, PAPER_KINDS, PAPER_LEADS, newPaper, paperMark, paperOn, printPaper } from './paper';
 import { ARCADE_CAP, ARCADE_GAMES, ARCADE_LIST, FURN_AGAIN, FURN_BACK, FURN_BY_ID, FURN_SAYS, allHearts, furnBad, furnSpot, roomHearts } from './furn';
 import { TALE_BY_ID, newTale, stageScene, taleMoney } from './tale';
@@ -114,6 +115,7 @@ export function newGame(o: NewGameOpts): SimState {
     decision: null,
     nextDecision: 0,
     mods: [],
+    finds: newFinds(),
     paper: newPaper(o.seed ?? Math.floor(Math.random() * 1e6)),
     award: newAward(),
     awards: [],
@@ -792,6 +794,14 @@ export class Sim {
         if (atSea(s)) return 'ship_sea';
         if (cmd.port === sh.port) return 'bad_choice';
         this.setSail(cmd.port);
+        return;
+      }
+      case 'find': {
+        const f = s.finds.cur;
+        if (!f) return 'gone';
+        if (Math.hypot(pl.x - f.x, pl.z - f.z) > FIND_REACH) return 'too_far';
+        const got = takeFind(s)!;
+        this.emit({ e: 'find', id: got.id, pid: pl.id, row: got.row });
         return;
       }
       case 'paper': {
@@ -2013,6 +2023,7 @@ export class Sim {
     // After the books of the day are closed: the new tasks look at yesterday, not the day before.
     this.stepDaily();
     this.stepPaper();
+    stepFinds(this.s);
   }
 
   private stepDeliveries() {

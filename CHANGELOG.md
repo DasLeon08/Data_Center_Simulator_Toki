@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.10:** Fundstücke: 24 Dinge aus der Computergeschichte tauchen in den Räumen auf, jedes mit Bild, wahrer
+  Geschichte und einer Erinnerung von Ruth. Volle Reihen lassen sich in der neuen Vitrine ausstellen.
 - **13.9:** Die Serverpost: Alle zwei Tage erscheint eine Zeitung über das eigene Rechenzentrum, mit echten
   Neuigkeiten, Foto, Kleinanzeigen, Horoskop und Leserbriefen. Die Titelgeschichte wählst du.
 - **13.8:** Fotomodus (Taste K): Ausschnitt, Licht, Filter, Rahmen und Posen wählen, Gruppenfotos mit dem

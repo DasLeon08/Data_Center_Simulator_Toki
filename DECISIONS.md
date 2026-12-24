@@ -13,7 +13,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
 9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost
-10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
+10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
 13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht · Ruhe-Runde
@@ -1071,6 +1071,19 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Toki erlaubt höchstens 30 Erfolge, und das Spiel hat alle 30 schon vergeben** (Uploads löschen alte Erfolge nie). Neue Erfolge gibt es darum als **Abzeichen im Spiel**: 15 Stück (heute 146) für die neuen Systeme – Zeitraffer, Entscheidung, Gold-Medaille, RZ des Jahres, Megaprojekte, Überholen und Übernahme des Rivalen, Bewertungen, ARM, Petabyte-Speicher, Bank, Wetter-Simulation, Weihnachtsgeschäft und alle Szenarien.
 - **Sie gelten über alle Spielstände auf dem Gerät** (localStorage, den Toki zwischen Geräten mitnimmt), melden sich mit eigener Meldung und stehen im Hauptmenü und im Pausenmenü mit Fortschritt («7 von 15»). Nicht gesammelte sind grau mit dem Hinweis, was zu tun ist.
 - **Nicht im Sandkasten und nicht im Tutorial,** wie die Toki-Erfolge. Will der Entwickler einige davon zu Toki-Erfolgen machen, muss er zuerst alte Erfolge in den Spiel-Einstellungen auf Toki entfernen.
+
+### Fundstücke (13.10)
+
+- **24 Dinge aus der Computergeschichte** in vier Reihen (Rechnen, Speichern, Verbinden, Bedienen), alle im Code gezeichnet
+  (`client/src/pix/finds.ts`). Jede Geschichte ist wahr und kurz, dazu kommt eine Erinnerung von Ruth. So lernt man etwas,
+  ohne dass es nach Schule riecht.
+- **Immer nur eines auf einmal,** in einem eigenen Raum der Zentrale, wo es niemandem im Weg liegt und nicht direkt vor der
+  Nase. Es glitzert, mehr nicht: keine Meldung, keine Frist. Im Tablet steht, in welchem Raum gerade etwas liegt.
+- **Tempo:** das erste nach sechs Spielstunden, danach alle 13 bis 22 Stunden (13 bis 22 Minuten). Alle 24 brauchen rund 17
+  Spieltage. Angefangene Reihen werden bevorzugt, damit man sie voll bekommt.
+- **Belohnung klein halten:** ein halber Punkt Ruf pro Fund, eine volle Reihe bringt 2500 Franken und 2 Ruf. Es geht ums Finden.
+- **Vitrine** im Möbelkatalog: zeigt je nach «Farbe» eine der vier Reihen, Fehlendes nur als Schatten.
+- **Keine Marken und Firmennamen,** auch wo sie bekannt wären.
 
 ## 11. Teilen auf Toki
 

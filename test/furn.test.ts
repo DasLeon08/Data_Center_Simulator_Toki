@@ -1,6 +1,6 @@
 // The furniture's words and pictures: every piece has a name, a line about it and a drawing of its own size, whatever
 // can be used says what that does, and a reason for every refusal.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { FURN, FURN_GROUPS, FURN_SAYS } from '@dcs/shared';
 import { FURN_SIZES, furnPic, furnRect } from '../client/src/pix/furn';
@@ -21,6 +21,8 @@ describe('furniture on the screen', () => {
   });
 
   it('every piece is painted, inside its own picture, in all its colours, on and off', () => {
+    // The showcase shows small pictures of its own.
+    vi.stubGlobal('document', { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => undefined, set: () => true }) }) });
     for (const f of FURN) for (let c = 0; c < (f.cols ?? 1); c++) for (const on of [true, false]) {
       const [w, h] = FURN_SIZES[f.id]; let n = 0, out = 0, dx = 0, dy = 0;
       const g = new Proxy({}, { get: (_, k) => k === 'fillRect' ? (x: number, y: number, a: number, b: number) => { n++; expect([x, y, a, b].every(Number.isFinite), f.id).toBe(true); if (x < -7 || y < -16 || x + a > w + 7 || y + b > h + 3) out++; } : k === 'translate' ? (x: number, y: number) => { dx = x; dy = y; } : k === 'ellipse' ? () => { n++; } : () => undefined, set: () => true }) as CanvasRenderingContext2D;
