@@ -1,17 +1,18 @@
 // The words of the people in the office: every scene, saying, reason and specialisation in both languages, short enough
 // for the window, and nothing written that is never said.
 import { describe, expect, it } from 'vitest';
-import { CREW_SCENES, STAFF, crewWho } from '@dcs/shared';
+import { CREW_SCENES as ONES, DUO_SCENES, STAFF, crewWho } from '@dcs/shared';
 import { de } from '../client/src/lang/de';
 import { en } from '../client/src/lang/en';
 
+const CREW_SCENES = [...ONES, ...DUO_SCENES];
 describe('words of the team', () => {
   it('scenes: both languages, short, nobody without a name, and nothing left over', () => {
     const used = new Set(CREW_SCENES.flatMap((sc) => [...sc.lines, ...(sc.choice ?? []).flatMap((o) => [...o.then, o])].map((x) => `tale.${sc.id}.${x.k}`)));
     for (const d of [de, en] as Record<string, string>[]) {
       for (const sc of CREW_SCENES) { expect(d['tale.t.' + sc.id], sc.id).toBeTruthy(); for (const o of sc.choice ?? []) { expect(d[`tale.${sc.id}.${o.k}`].length).toBeLessThan(80); if (o.fx.hours) expect(d[`tale.${sc.id}.${o.k}`]).toContain('{m}'); } }
       for (const k of used) { expect(d[k], k).toBeTruthy(); expect(d[k].length, k).toBeLessThan(150); expect(d[k].replace('{m}', '')).not.toMatch(/[{}ß]/); }
-      for (const k of Object.keys(d)) if (/^tale\.(mara|luca|nina|jonas)\d\./.test(k)) expect(used.has(k), k).toBe(true);
+      for (const k of Object.keys(d)) if (/^tale\.((mara|luca|nina|jonas)\d|duo[a-h])\./.test(k)) expect(used.has(k), k).toBe(true);
       for (const { id } of STAFF) expect(d['tale.who.' + crewWho(id)]).toBeTruthy();
     }
   });

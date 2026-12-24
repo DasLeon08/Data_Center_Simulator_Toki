@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.24:** Szenen zu zweit: Mara, Luca, Nina und Jonas reden jetzt auch miteinander, über das Wort «immer»,
+  400 Regenschirme und wassergekühlten Kaffee. Wem gibst du recht?
 - **13.23:** Fernwartung: Zehn Aufträge an einer kleinen Kommandozeile mit echten Befehlen wie ping, ssh und
   systemctl. Jede Antwort wird in einem Satz erklärt, und am Handy tippst du die Befehle einfach zusammen.
 - **13.22:** Kabelsalat: Zieh die Stecker auseinander, bis sich kein Kabel mehr kreuzt. 24 Knoten und jeden

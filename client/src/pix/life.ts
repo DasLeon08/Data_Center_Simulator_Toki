@@ -2,7 +2,7 @@
 // They only exist in this browser (nothing is sent or saved) and walk the robots' paths between the racks.
 import { bookDone, CAT_THINGS, catHearts, catPoints, rackDef, DOORS, OFFICE, ROOM, ROOMS, SITES, STAFF, findPath, type SimState, type StaffRole } from '@dcs/shared';
 import { STAFF_COLORS, STAFF_VEST } from './pal';
-import { R, type G } from './draw';
+import { frame, text, textW, R, type G } from './draw';
 import { rackRect, wx, wy } from './geo';
 import { TECH_H, technician, type Facing } from './sprites';
 
@@ -200,15 +200,22 @@ export class Life {
         this.nextBreak[r] = 70 + rand() * 110;
         const n: Walker & { back: boolean } = { ...home, path: [], wait: 0, facing: 'down', phase: 0, step: 0, speed: r === 'sales' ? 1.6 : r === 'res' ? 0.85 : 1.2, back: false };
         go(s, n, r === 'tech' || rand() < 0.35 ? spot(s) : { x: OFFICE.coffee.x + rand() * 1.4 - 0.4, z: OFFICE.coffee.z - 0.8 });
-        if (n.path.length >= 2) { this.staff.set(r, n); away.add(r); }
+        if (n.path.length >= 2) {
+          this.staff.set(r, n); away.add(r);
+          // Coffee is better in company: often somebody comes along, and they stand together for a while.
+          const j = STAFF.findIndex(({ id: q }) => q !== r && s.staff[q] && !this.staff.has(q)), end = n.path.slice(-2);
+          if (j >= 0 && r !== 'tech' && rand() < 0.5) { const q = STAFF[j].id, dq = OFFICE.desks[j], m: Walker & { back: boolean } = { x: dq.x, z: dq.z - 0.85, path: [], wait: 0, facing: 'down', phase: 0, step: 0, speed: 1.2, back: false }; go(s, m, { x: end[0] + (end[0] > OFFICE.coffee.x ? -0.8 : 0.8), z: end[1] }); if (m.path.length >= 2) { this.staff.set(q, m); away.add(q); this.nextBreak[q] = 70 + rand() * 110; } }
+        }
         return;
       }
       if (stray(s, w)) { gone(); return; }
       if (w.wait > 0) { w.wait -= dt; w.step = 0; if (w.wait <= 0) { w.back = true; go(s, w, home); } }
-      else if (w.path.length < 2 || walk(w, dt)) { if (w.back) gone(); else { w.wait = 4 + rand() * 6; w.facing = 'down'; } }
+      else if (w.path.length < 2 || walk(w, dt)) { if (w.back) gone(); else { const p = this.partner(r, w, 3.4); w.wait = 4 + rand() * 6 + (p ? 5 : 0); w.facing = p ? (p.x > w.x ? 'right' : 'left') : 'down'; } }
     });
   }
 
+  /** Somebody from the office who stands (or is about to stand) nearby. */
+  private partner(r: StaffRole, w: Walker, reach: number): Walker | null { for (const [q, o] of this.staff) if (q !== r && !o.back && Math.hypot(o.x - w.x, o.z - w.z) < reach) return o; return null; }
   /** What to paint, sorted in with everything else that stands. */
   items(g: G): [number, () => void][] {
     const out: [number, () => void][] = [];
@@ -235,6 +242,8 @@ export class Life {
     }
     // (For a group photo they stand in line instead.)
     for (const [r, w] of this.inLine ? [] : this.staff) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3, k = STAFF_LOOK[r]; out.push([fy + TECH_H, () => { technician(g, fx, fy, w.facing, w.step, STAFF_COLORS[r], STAFF_VEST[r], k.head, k.wear); if (w.back && r !== 'tech') { R(g, '#f8fafc', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 3); R(g, '#7c4a21', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 1); } }]); }
+    // Two who stand together talk: small bubbles, one after the other.
+    if (!this.inLine) for (const [r, w] of this.staff) { const p = w.wait > 0 && !w.back ? this.partner(r, w, 1.5) : null; if (!p || p.wait <= 0) continue; const k = Math.floor(w.wait * 0.75) % 2 === (w.x < p.x ? 0 : 1); if (!k) continue; const say = ['…', '!', '?', '♪', '♥'][Math.floor(w.wait * 0.75 + w.x * 3) % 5], bx = wx(w.x) - 5, by = wy(w.z) - TECH_H - 12; out.push([wy(w.z) + 40, () => { frame(g, bx, by, 13, 12, '#ffffff', '#111827'); R(g, '#111827', bx + 5, by + 12, 3, 1); R(g, '#111827', bx + 6, by + 13); text(g, say, bx + 6 - (textW(say) >> 1), by + 1, say === '♥' ? '#e11d48' : '#111827'); }]); }
     for (const w of this.crew) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3; out.push([fy + TECH_H, () => technician(g, fx, fy, w.facing, w.step, ...WALK_COLS[w.who], w.who, w.who === 'kolb' ? 'tie' : undefined)]); }
     const tr = this.tour;
     if (tr) {

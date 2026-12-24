@@ -369,7 +369,7 @@ export interface SpaceState { out: Partial<Record<PlanetId, number>>; fly: Missi
 /** Somebody in the office: minutes worked and the level that makes, mood (0 to 100), specialisation (0: none yet), the
  *  days of the last chat and bonus, and a raise that came with a promise to stay. */
 export interface CrewMember { xp: number; lvl: number; mood: number; perk: 0 | 1 | 2; chat: number; gift: number; raise?: boolean }
-export interface CrewState { m: Record<StaffRole, CrewMember>; tale: TaleState }
+export interface CrewState { m: Record<StaffRole, CrewMember>; tale: TaleState; /** When the next scene in which they talk to each other may come. */ duo?: number }
 export interface TaleState { wait: string[]; done: string[]; f: Record<string, number>; /** The second book, once the career is over (see book.ts). */ book?: import('./book').BookState }
 /** The colony on Mars: its level (0: nobody there) and the minutes everything has been running towards the next one. */
 export interface MarsState { lvl: number; prog: number }

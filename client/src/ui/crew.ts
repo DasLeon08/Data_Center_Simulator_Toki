@@ -1,6 +1,6 @@
 // The people in the office on the screen: a card for each in the tablet, and a window with their face, what they are
 // like, how they feel and why, what they have learned, and what one can do for them.
-import { C, CREW_LEVELS, CREW_MAX, GIFT_MOOD, MOOD_GOOD, MOOD_LOW, PERK_CHANGE, PERK_LEVEL, RESEARCH, STAFF, buyOff, crewProgress, crewWage, crewWages, crewWho, crewWish, hasPerk, resFast, salesPay, techFast, type Mood, type SimState, type StaffRole } from '@dcs/shared';
+import { DUO_SCENES, C, CREW_LEVELS, CREW_MAX, GIFT_MOOD, MOOD_GOOD, MOOD_LOW, PERK_CHANGE, PERK_LEVEL, RESEARCH, STAFF, buyOff, crewProgress, crewWage, crewWages, crewWho, crewWish, hasPerk, resFast, salesPay, techFast, type Mood, type SimState, type StaffRole } from '@dcs/shared';
 import { audio } from '../audio';
 import { btn, fmtGameDur, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
@@ -76,6 +76,8 @@ export function openCrew(ui: UI, r: StaffRole, back?: () => void) {
       }
       const seen = s.crew.tale.done.filter((id) => id.startsWith(who));
       if (seen.length) body.append(h('div', { class: 'row chips', 'data-id': 'crew-scenes' }, h('span', { class: 'small dim' }, t('cw.scenes')), seen.map((id) => h('button', { class: 'chip', 'data-id': 'crew-again-' + id, onclick: () => ui.openTale(id, () => openCrew(ui, r, back)) }, t('tale.t.' + id)))));
+      const both = DUO_SCENES.filter((d) => d.with.includes(r) && s.crew.tale.done.includes(d.id)).map((d) => d.id);
+      if (both.length) body.append(h('div', { class: 'row chips', 'data-id': 'crew-duos' }, h('span', { class: 'small dim' }, t('cw.together')), both.map((id) => h('button', { class: 'chip', 'data-id': 'crew-again-' + id, onclick: () => ui.openTale(id, () => openCrew(ui, r)) }, t('tale.t.' + id)))));
       const chat = () => { ses.send({ c: 'crew', a: 'chat', role: r }); words = saying(s, r); audio.play('ui', 0.5); ui.renderNow(); };
       body.append(h('div', { class: 'row right wrap' }, on ? [btn(t('staff.fire'), () => { ses.send({ c: 'hire', role: r, on: false }); words = t('cw.say.' + r + '.bye'); ui.renderNow(); }, { cls: 'small ghost', id: 'fire-' + r }), h('span', { class: 'grow' }),
         btn(m.gift === today ? t('cw.gifted') : t('cw.gift', { n: fmtMoney(wage) }), () => { ses.send({ c: 'crew', a: 'gift', role: r }); words = t('cw.say.' + r + '.gift'); ui.renderNow(); }, { cls: 'small', id: 'crew-gift', disabled: m.gift === today || s.money < wage, title: t('cw.giftTip', { n: GIFT_MOOD }) }),

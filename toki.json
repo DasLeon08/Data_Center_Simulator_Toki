@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.23",
-  "update_title": "Fernwartung, Kabelsalat und Feierabend",
+  "version": "13.24",
+  "update_title": "Das Team redet miteinander, dazu Fernwartung und Kabelsalat",
   "notes": [
+    "Acht neue Szenen im Büro: Wem gibst du recht?",
     "Fernwartung: Lerne echte Befehle und rette Server aus der Ferne",
-    "Kabelsalat: 24 Knoten zum Entwirren und jeden Tag ein neuer",
-    "Feierabend mit Regen am Fenster, eigene Servermarke und sieben neue Kapitel nach der Karriere"
+    "Kabelsalat, Feierabend mit Regen am Fenster, eigene Servermarke und sieben neue Kapitel nach der Karriere"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

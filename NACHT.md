@@ -23,7 +23,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 13. ~~Zeitreise 2040~~ (erledigt)
 14. ~~Werkstatt für Kundeneinsätze~~ (erledigt)
 15. ~~Eigene Servermarke~~ (erledigt)
-16. **Szenen zu zweit:** Mara und Luca, Nina und Jonas – das Team redet auch untereinander.
+16. ~~Szenen zu zweit~~ (erledigt)
 17. **Technik-Quiz mit Ruth:** Kurze Fragen aus der echten Technik, mit Erklärung.
 18. ~~Feierabend~~ (erledigt)
 19. **Geister in der Zeitreise:** Gegen den eigenen besten Lauf antreten.
@@ -97,6 +97,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 19. **Fernwartung (13.23):** Unter «Knobeln», neben dem Kabelsalat. Zehn Aufträge an einer kleinen Kommandozeile mit 18 echten
     Befehlen (ping, ssh, df, rm, systemctl, top, kill, ufw …). Jede Antwort wird in einem Satz erklärt. Am Handy tippt man
     die Befehle zusammen, am PC kann man schreiben.
+20. **Szenen zu zweit (13.24):** Acht Szenen, in denen Mara, Luca, Nina und Jonas miteinander reden, fünf davon mit einer
+    Entscheidung. Sie kommen, wenn beide angestellt sind und sich eingearbeitet haben, höchstens alle knapp zwei Spieltage.
+    Im Büro stehen Leute jetzt auch zusammen an der Kaffeemaschine und plaudern.
 
 ## Fragen an Leon
 

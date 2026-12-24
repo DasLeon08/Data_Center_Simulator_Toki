@@ -31,7 +31,7 @@ import { FIND_REACH, newFinds, stepFinds, takeFind } from './finds';
 import { PAPER_DAYS, PAPER_FX, PAPER_KINDS, PAPER_LEADS, newPaper, paperMark, paperOn, printPaper } from './paper';
 import { ARCADE_CAP, ARCADE_GAMES, ARCADE_LIST, FURN_AGAIN, FURN_BACK, FURN_BY_ID, FURN_SAYS, allHearts, furnBad, furnSpot, roomHearts } from './furn';
 import { TALE_BY_ID, newTale, stageScene, taleMoney } from './tale';
-import { CHAT_MOOD, CREW_BY_ID, EXPRESS_MOOD, FIRE_MOOD, GIFT_MOOD, MOOD_START, PERK, PERK_CHANGE, PERK_LEVEL, TEACH, TREATS, TREAT_MOOD, crewDue, crewLevel, crewWage, crewWages, crewWho, crewWish, expressFree, hasPerk, newCrew, resFast, techFast } from './crew';
+import { DUO_BY_ID, DUO_FIRST, DUO_GAP, duoNext, CHAT_MOOD, CREW_BY_ID, EXPRESS_MOOD, FIRE_MOOD, GIFT_MOOD, MOOD_START, PERK, PERK_CHANGE, PERK_LEVEL, TEACH, TREATS, TREAT_MOOD, crewDue, crewLevel, crewWage, crewWages, crewWho, crewWish, expressFree, hasPerk, newCrew, resFast, techFast } from './crew';
 import { NEPTUNE_WARN, PLANET, PLUTO_REP, URANUS_SAVE, VENUS_COOL, outpost } from './planets';
 import { COLONY, COLONY_MAX, COLONY_NEEDS, MARS, MARS_MBPS, MARS_PAY, colonyContract, colonyId, colonyNeeds, colonyPay, colonyUp, marsPrice, marsSun, newMars, placeOk } from './mars';
 import { PILOT_STAY, PORT, SHIP, CARD_CHANCE, CARD_MIN, shipDelay, atSea, bestPort, newShip, portFee, sailTime, seaLink, shipPay, wishOf } from './ship';
@@ -751,7 +751,7 @@ export class Sim {
         if (!cmd.on && was) {
           // Whoever leaves is missed by the others, and takes the stories not yet told along.
           for (const r of STAFF) if (s.staff[r.id]) this.cheer(r.id, FIRE_MOOD);
-          s.crew.tale.wait = s.crew.tale.wait.filter((x) => !x.startsWith(crewWho(role.id)));
+          s.crew.tale.wait = s.crew.tale.wait.filter((x) => !x.startsWith(crewWho(role.id)) && !DUO_BY_ID[x]?.with.includes(role.id));
         }
         if (cmd.on && !was) { me.mood = Math.max(MOOD_START, me.mood); this.tellCrew(role.id); }
         if (cmd.on) { this.toast('t.hired', 'good', { r: role.id }); this.sfx('good'); }
@@ -3653,6 +3653,8 @@ export class Sim {
       const lvl = crewLevel(m.xp);
       if (lvl > m.lvl) { m.lvl = lvl; this.toast('t.crewUp', 'good', { r, n: lvl }); this.tellCrew(r); }
     }
+    // Now and then they have something to say to each other.
+    const duo = duoNext(s); if (duo) { s.crew.duo ??= Math.round(s.time + DUO_FIRST); if (s.time >= s.crew.duo && !s.crew.tale.wait.length) { s.crew.tale.wait.push(duo); s.crew.duo = Math.round(s.time + DUO_GAP[0] + rnd(s) * (DUO_GAP[1] - DUO_GAP[0])); } }
     // The technician's second specialisation: a cooling unit in trouble is dealt with before anybody asks.
     if (hasPerk(s, 'tech', 2) && !s.call && !puzzleOn(s)) for (const room of Object.values(s.rooms)) {
       if (!room.owned || (room.coolBad !== 1 && room.coolBad !== 2)) { if (room.bad) delete room.bad; continue; }

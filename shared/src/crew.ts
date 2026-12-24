@@ -86,6 +86,25 @@ export const CREW_SCENES: TaleScene[] = [
   { id: 'jonas3', lines: [L('jonas', 'n', '1')], choice: [{ k: 'a', fx: { perk: ['res', 1] }, then: [L('jonas', 'n', 'a1')] }, { k: 'b', fx: { perk: ['res', 2] }, then: [L('jonas', 's', 'b1')] }] },
   { id: 'jonas5', lines: [L('jonas', 'l', '1'), L('jonas', 'n', '2')], choice: [{ k: 'a', fx: { all: 15 }, then: [L('jonas', 's', 'a1')] }, { k: 'b', fx: { rep: 4, mood: { res: 20 } }, then: [L('jonas', 'w', 'b1')] }] },
 ];
-export const CREW_BY_ID: Record<string, TaleScene> = Object.fromEntries(CREW_SCENES.map((x) => [x.id, x]));
+/** Scenes in which they talk to each other: who has to work here, and at which level at least. */
+export interface Duo extends TaleScene { with: StaffRole[]; lvl: number }
+const DAY = 1440;
+export const DUO_SCENES: Duo[] = [
+  { id: 'duoa', with: ['tech', 'sales'], lvl: 2, lines: [L('luca', 'l', '1'), L('mara', 'a', '2'), L('luca', 'w', '3')], choice: [{ k: 'a', fx: { mood: { tech: 15, sales: -5 }, rep: 1 }, then: [L('luca', 'n', 'a1')] }, { k: 'b', fx: { mood: { sales: 12, tech: -8 }, mod: ['pay', 1.06, 2 * DAY] }, then: [L('mara', 'n', 'b1')] }] },
+  { id: 'duob', with: ['buy', 'res'], lvl: 2, lines: [L('jonas', 'l', '1'), L('nina', 'n', '2'), L('jonas', 's', '3')], choice: [{ k: 'a', fx: { cost: 3000, mood: { res: 18, buy: -6 }, mod: ['res', 1.15, 3 * DAY] }, then: [L('nina', 'w', 'a1')] }, { k: 'b', fx: { mood: { buy: 15 } }, then: [L('jonas', 'n', 'b1'), L('nina', 's', 'b2')] }] },
+  { id: 'duoc', with: ['sales', 'res'], lvl: 2, lines: [L('luca', 'w', '1'), L('jonas', 's', '2'), L('luca', 'w', '3'), L('jonas', 'l', '4'), L('luca', 'l', '5')] },
+  { id: 'duod', with: ['tech', 'buy'], lvl: 3, lines: [L('nina', 'n', '1'), L('mara', 'w', '2'), L('nina', 's', '3'), L('mara', 'l', '4')] },
+  { id: 'duoe', with: ['sales', 'buy'], lvl: 3, lines: [L('nina', 'a', '1'), L('luca', 'w', '2'), L('nina', 'n', '3')], choice: [{ k: 'a', fx: { rep: 2, mood: { sales: 12 } }, then: [L('luca', 'l', 'a1')] }, { k: 'b', fx: { hours: 1, min: 800, mood: { buy: 12 } }, then: [L('nina', 's', 'b1')] }] },
+  { id: 'duof', with: ['tech', 'res'], lvl: 3, lines: [L('mara', 'a', '1'), L('jonas', 'l', '2'), L('mara', 'n', '3')], choice: [{ k: 'a', fx: { mood: { tech: 10, res: -4 } }, then: [L('jonas', 'w', 'a1')] }, { k: 'b', fx: { rep: 2, mood: { res: 15, tech: 5 } }, then: [L('jonas', 'l', 'b1'), L('mara', 's', 'b2')] }] },
+  { id: 'duog', with: ['tech', 'sales', 'buy', 'res'], lvl: 3, lines: [L('jonas', 'w', '1'), L('nina', 'n', '2'), L('luca', 'w', '3'), L('mara', 'n', '4'), L('', 'n', '5'), L('jonas', 'l', '6')] },
+  { id: 'duoh', with: ['tech', 'sales', 'buy', 'res'], lvl: 4, lines: [L('luca', 'l', '1'), L('nina', 'n', '2'), L('mara', 's', '3')], choice: [{ k: 'a', fx: { cost: 1200, all: 18 }, then: [L('jonas', 'l', 'a1'), L('mara', 's', 'a2')] }, { k: 'b', fx: { cost: 1200, all: 18 }, then: [L('mara', 'l', 'b1'), L('luca', 'w', 'b2')] }] },
+];
+export const DUO_BY_ID: Record<string, Duo> = Object.fromEntries(DUO_SCENES.map((x) => [x.id, x]));
+export const CREW_BY_ID: Record<string, TaleScene> = Object.fromEntries([...CREW_SCENES, ...DUO_SCENES].map((x) => [x.id, x]));
+/** Minutes between two of them, and until the first one once somebody is there to talk to. */
+export const DUO_GAP: [number, number] = [1.7 * DAY, 2.8 * DAY], DUO_FIRST = 0.7 * DAY;
+const duoCan = (s: SimState, d: Duo) => d.with.every((r) => s.staff[r] && s.crew.m[r].lvl >= d.lvl);
+/** The next thing they have to say to each other, if they are all here and know each other well enough. */
+export const duoNext = (s: SimState): string | null => DUO_SCENES.find((d) => !s.crew.tale.done.includes(d.id) && !s.crew.tale.wait.includes(d.id) && duoCan(s, d))?.id ?? null;
 /** The scenes somebody has reached with a level, in order. */
 export const crewDue = (r: StaffRole, lvl: number) => [1, 2, 3, 5].filter((n) => n <= lvl).map((n) => WHO[r] + n);

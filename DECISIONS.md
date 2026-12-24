@@ -12,7 +12,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
-9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke
+9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr · Feierabend
@@ -1204,6 +1204,16 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   was ein spätes Rechenzentrum verdient. Vernachlässigt sinkt es deutlich darunter.
 - **Keine neuen Reiter und keine Pflicht:** Alles liegt hinter einer Karte auf der Firmenseite. Dafür steht das neuste Modell auf Wunsch als
   Ausstellungsstück im Raum, und die Serverpost testet jedes neue Gerät.
+
+### Szenen zu zweit (13.24)
+
+- **Das Team redet miteinander:** Acht neue Szenen, sechs davon zu zweit (jede mögliche Paarung einmal) und zwei zu viert. In fünf muss man
+  sich entscheiden, wem man recht gibt. Das hebt oder senkt die Laune der beiden und bringt manchmal Ruf oder bessere Aufträge.
+- **Sie drängen sich nicht auf:** Eine Szene kommt erst, wenn alle Beteiligten angestellt sind und Stufe 2 bis 4 erreicht haben, dann
+  frühestens alle 1,7 Spieltage. Sie halten sich an dieselben Pausen wie die übrige Geschichte.
+- **Nachlesen** kann man sie auf der Seite von jeder der beteiligten Personen unter «Zusammen».
+- **Plaudern an der Kaffeemaschine:** Wer aufsteht, nimmt oft jemanden mit. Stehen zwei zusammen, wechseln sich kleine Sprechblasen ab. Das
+  ist nur fürs Auge und kostet keine Arbeitszeit.
 
 ## 10. Belohnungen
 
