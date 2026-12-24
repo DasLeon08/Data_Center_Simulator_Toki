@@ -16,7 +16,7 @@ import type { UI } from './ui';
 export const planetName = (id: string) => t('sp.n.' + id);
 /** Draws into a picture of the open window as long as that window is there: the page itself only changes a few times a second. */
 const running = new Map<string, number>();
-function animate(ui: UI, win: string, id: string, draw: (g: CanvasRenderingContext2D, now: number) => void) {
+export function animate(ui: UI, win: string, id: string, draw: (g: CanvasRenderingContext2D, now: number) => void) {
   let last = -1;
   // The same window opened anew has a painter of its own: the one before it stops.
   const no = (running.get(id) ?? 0) + 1;

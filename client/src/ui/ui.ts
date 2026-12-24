@@ -16,6 +16,7 @@ import { CHEER } from '../messages';
 import { openEra } from './era';
 import { openPhoto } from './photo';
 import { openFind } from './finds';
+import { openAuctionRoom } from './auction';
 import { openArcade } from './arcade';
 import { openDuel } from './duel';
 import { openCrew } from './crew';
@@ -213,6 +214,7 @@ export class UI {
   /** The duel in the time travel; with a code it joins that one at once. */
   openDuel(code?: string, back?: () => void) { openDuel(this, code, back); }
   openPhoto() { openPhoto(this); }
+  openAuction() { openAuctionRoom(this); }
   openFind(id: string, row: FindSet | null) { openFind(this, id, row); }
   openArcade(id: string) { openArcade(this, id); }
   openEra(id: EraId, back: () => void) { openEra(this, id, back); }

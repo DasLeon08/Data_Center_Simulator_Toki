@@ -13,7 +13,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 3. ~~Fotomodus~~ (erledigt)
 4. ~~Die Serverpost~~ (erledigt)
 5. ~~Fundstücke~~ (erledigt)
-6. **Live-Auktion:** Mit Nina gegen andere bieten, mit Bluff, Limite und Schnäppchen.
+6. ~~Live-Auktion~~ (erledigt)
 7. **Hacker-Abwehr:** Neue schnelle Runde: Datenpakete prüfen, durchlassen oder sperren, Regeln setzen.
 8. **Zeitreise 1986:** Eine Mailbox mit piepsenden Modems.
 9. **Musik für die Zeitreise:** Jedes Kapitel klingt nach seiner Zeit.
@@ -50,6 +50,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
    zwei Katzen, verlorene Nachrichten im Duell.
 6. **Fundstücke (13.10):** 24 Dinge von der Morsetaste bis zur Holzmaus glitzern nacheinander in den Räumen. Jedes hat ein
    Bild, eine wahre Geschichte und eine Erinnerung von Ruth. Sammlung unter «Ziele → Fundstücke», dazu eine Vitrine.
+7. **Live-Auktion (13.11):** Alle paar Tage im Shop. Fünf Lose, drei von sechs Mitbietenden mit eigenen Gewohnheiten,
+   Sprünge als Bluff, Hinweise von Nina, Kisten ohne Etikett. Mit 350 simulierten Auktionen ausbalanciert.
 
 ## Fragen an Leon
 

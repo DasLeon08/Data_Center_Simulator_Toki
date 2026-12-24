@@ -22,6 +22,7 @@ import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LE
 import { CALL_BY_ID, CALL_HOLD, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
+import { AUCTION_ASKS, AUCTION_GAP, AUCTION_OPEN, JUMP, auctionsOn, bidPrice, newAuctions, ninaHint, openAuction, placeBid, startLot, stepAuction } from './auction';
 import { FIND_REACH, newFinds, stepFinds, takeFind } from './finds';
 import { PAPER_DAYS, PAPER_FX, PAPER_KINDS, PAPER_LEADS, newPaper, paperMark, paperOn, printPaper } from './paper';
 import { ARCADE_CAP, ARCADE_GAMES, ARCADE_LIST, FURN_AGAIN, FURN_BACK, FURN_BY_ID, FURN_SAYS, allHearts, furnBad, furnSpot, roomHearts } from './furn';
@@ -116,6 +117,7 @@ export function newGame(o: NewGameOpts): SimState {
     nextDecision: 0,
     mods: [],
     finds: newFinds(),
+    auction: newAuctions(),
     paper: newPaper(o.seed ?? Math.floor(Math.random() * 1e6)),
     award: newAward(),
     awards: [],
@@ -796,6 +798,22 @@ export class Sim {
         this.setSail(cmd.port);
         return;
       }
+      case 'auction': {
+        const a = s.auction.cur;
+        if (!a) return 'gone';
+        if (cmd.a === 'join') { if (a.ph === 'done') return 'gone'; if (!a.in.includes(pl.id)) a.in.push(pl.id); if (a.ph === 'open') { a.ph = 'live'; a.asks = s.staff.buy ? AUCTION_ASKS + (s.crew.m.buy.lvl >= 3 ? 1 : 0) : 0; startLot(s, a); this.emit({ e: 'auction', ev: { k: 'start', n: 0 } }); } return; }
+        if (cmd.a === 'leave') { a.in = a.in.filter((x) => x !== pl.id); if (a.ph === 'live' && !a.in.length) { a.ph = 'done'; a.until = s.time; } return; }
+        if (a.ph !== 'live' || a.gap > 0 || !a.in.includes(pl.id)) return 'not_now';
+        if (cmd.a === 'ask') { if (a.asks < 1) return 'au_noasks'; a.asks--; a.hint = ninaHint(a); return; }
+        if (cmd.a !== 'bid') return 'bad_choice';
+        const steps = cmd.jump === true ? JUMP : 1, price = bidPrice(a, steps);
+        if (a.lead === pl.id) return 'au_lead';
+        // Somebody else was faster: nobody pays more than the price they saw.
+        if (!num(cmd.at) || price > cmd.at) return 'au_late';
+        if (price > s.money) return 'no_money';
+        placeBid(s, a, pl.id, steps, true); this.emit({ e: 'auction', ev: { k: 'bid', who: pl.id, n: a.price, steps } });
+        return;
+      }
       case 'find': {
         const f = s.finds.cur;
         if (!f) return 'gone';
@@ -1216,8 +1234,10 @@ export class Sim {
           const c = num(cmd.col) ? Math.max(0, Math.min((d.cols ?? 1) - 1, Math.floor(cmd.col))) : old?.c ?? 0;
           if (old) Object.assign(old, { room: at.room.id, x: at.x, z: at.z, c });
           else {
-            if (d.price > s.money) return 'no_money';
-            this.spend(d.price, 'buy');
+            // Won at an auction: paid for already.
+            const free = s.auction.free, won = (free[d.id] ?? 0) > 0;
+            if (!won && d.price > s.money) return 'no_money';
+            if (won) { if (!--free[d.id]) delete free[d.id]; } else this.spend(d.price, 'buy');
             const id = this.nid('u');
             s.furn[id] = { id, k: d.id, room: at.room.id, x: at.x, z: at.z, c };
           }
@@ -1994,6 +2014,7 @@ export class Sim {
     this.stepStorm();
     this.stepTeam(dt);
     this.stepCrew(dt * 4);
+    this.runAuction(dt);
     this.stepStories();
     this.stepAutoAssign();
     this.stepRestock();
@@ -2024,6 +2045,7 @@ export class Sim {
     this.stepDaily();
     this.stepPaper();
     stepFinds(this.s);
+    this.callAuction();
   }
 
   private stepDeliveries() {
@@ -4103,6 +4125,25 @@ export class Sim {
   }
 
   // ---------------------------------------------------------------- daily tasks and the spot market
+
+  /** Every few days an auction opens for some hours; whoever goes in starts it. */
+  private callAuction() {
+    const s = this.s, a = s.auction;
+    if (a.cur && a.cur.ph !== 'live' && s.time >= a.cur.until) a.cur = null;
+    if (a.cur || s.time < a.next || !auctionsOn(s)) return;
+    // In the late morning, and only for a company that has started working.
+    const h = (s.time % C.DAY) / 60; if (h < 10 || h > 16 || s.stats.built < 2) return;
+    a.next = Math.round(s.time + AUCTION_GAP[0] + rnd(s) * (AUCTION_GAP[1] - AUCTION_GAP[0]));
+    a.cur = openAuction(s);
+    this.toast('t.auction', 'info', { t: Math.round(AUCTION_OPEN / 60) });
+  }
+  private runAuction(dt: number) {
+    const s = this.s, a = s.auction.cur;
+    if (!a || a.ph !== 'live') return;
+    a.in = a.in.filter((id) => s.players[id]?.on);
+    if (!a.in.length) { a.ph = 'done'; a.until = s.time; return; }
+    for (const ev of stepAuction(s, dt, (id) => !!s.players[id], (n) => this.spend(n, 'buy'))) this.emit({ e: 'auction', ev });
+  }
 
   /** The newspaper comes in the morning, every other day, as soon as there is something to write about. */
   private stepPaper() {

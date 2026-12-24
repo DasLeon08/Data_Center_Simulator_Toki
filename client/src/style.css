@@ -761,3 +761,15 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .fi-tile.off { cursor: default; color: #64748b; background: #1f252c; }
 .fi-tile.on { box-shadow: 0 0 0 0.15rem var(--yellow); }
 .compact .fi-pic { width: 8rem; }
+/* The auction room. */
+.au-cv { display: block; width: min(100%, calc(47vh * 300 / 118)); margin: 0 auto; image-rendering: pixelated; box-shadow: 0 0 0 0.15rem #000; }
+.au-say { text-align: center; min-height: 1.5rem; color: var(--yellow); margin: 0.35rem 0; }
+.au-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.au-price { font-size: 1.7em; color: #fff; }
+.au-who { display: flex; flex-direction: column; gap: 0.2rem; }
+.au-act { margin-top: 0.5rem; flex-wrap: nowrap; }
+.au-act .btn { flex: 1 1 0; width: auto; }
+.au-act .btn.big { flex: 1.6 1 0; }
+.au-keys { margin: 0.35rem 0 0; }
+.au-b { align-items: flex-start; gap: 0.15rem; }
+.compact .au-cv { width: min(100%, calc(40vh * 300 / 118)); }

@@ -21,6 +21,7 @@ import { crewTab } from './crew';
 import { furnCatalog } from './furn';
 import { paperTab } from './paper';
 import { findsTab } from './finds';
+import { auctionCard } from './auction';
 import { faultList, faultRows } from './incidents';
 import { partInfo, partName, specLine } from './parts';
 import { reqTags } from './server';
@@ -113,7 +114,7 @@ export function tabBadge(s: SimState, id: MgmtTab): { n: number; bad: boolean } 
   if (id === 'over') return { n: faultRows(s, () => {}).length, bad: true };
   if (id === 'paper') return { n: paperOn(s) && s.paper.no > s.paper.read ? 1 : 0, bad: false };
   if (id === 'jobs') { const open = Object.values(s.contracts).filter((c) => needsServer(c) && !c.colony).length; return { n: Object.keys(s.offers).length + Object.values(s.tenders).filter((x) => !x.contracts).length + open, bad: open > 0 }; }
-  if (id === 'shop') return { n: Object.keys(s.orders).length, bad: false };
+  if (id === 'shop') return { n: Object.keys(s.orders).length + (s.auction.cur && s.auction.cur.ph !== 'done' ? 1 : 0), bad: false };
   if (id === 'quantum') return { n: s.quantum.offers.length, bad: false };
   if (id === 'ai') return { n: s.ai.offers.length, bad: false };
   return { n: 0, bad: false };
@@ -552,6 +553,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
   function shop(body: HTMLElement, s: SimState, send: (c: Cmd) => void) {
     const list = h('div', { class: 'shop-list', 'data-scroll': 'shop' });
     if (!atTerminal) list.appendChild(h('p', { class: 'warn' }, t('shop.onlyTerminal')));
+    const au = auctionCard(ui, s); if (au) list.appendChild(au);
     if (s.fair) list.appendChild(fairCard(s));
     if (s.mode !== 'tutorial') list.appendChild(restockCard(s, send));
     const need = Object.values(s.contracts).filter(needsServer);

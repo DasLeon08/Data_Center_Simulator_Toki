@@ -3,6 +3,7 @@ import { C, PARTS } from './catalog';
 import { newMars } from './mars';
 import { newPaper } from './paper';
 import { newFinds } from './finds';
+import { newAuctions } from './auction';
 import { newMoon } from './moon';
 import { newSpace } from './space';
 import { newTale } from './tale';
@@ -222,8 +223,8 @@ const migrations: Record<number, Migration> = {
     if (save.state && typeof save.state === 'object') save.state.calm ??= false;
   },
   // Version 33 adds seven sites at second places on the earth (a second desert, harbour, city …).
-  // Version 45 adds the newspaper (its first issue compares with the day the game was opened again) and the finds.
-  44: (save) => { const s = save.state; if (s && typeof s === 'object') { s.paper ??= newPaper(Number(s.rng) || 0); s.finds ??= newFinds(Number(s.time) || 0); } },
+  // Version 45 adds the newspaper (its first issue compares with the day the game was opened again) and the finds and the auctions.
+  44: (save) => { const s = save.state; if (s && typeof s === 'object') { s.paper ??= newPaper(Number(s.rng) || 0); s.finds ??= newFinds(Number(s.time) || 0); s.auction ??= newAuctions(Number(s.time) || 0); } },
   // Version 44 adds the furniture the player sets up.
   43: (save) => { const s = save.state; if (s && typeof s === 'object') s.furn ??= {}; },
   // Version 43 makes people of the team. Those already hired have introduced themselves long ago; they start with a
@@ -296,7 +297,7 @@ export function migrate(raw: unknown): SaveGame {
   if (!s.power || !SITE_IDS.every((id) => s.power[id]) || !s.robots || typeof s.robots !== 'object') throw new SaveError('broken');
   if (!s.ai || typeof s.ai !== 'object' || typeof s.ai.ver !== 'number' || !s.ai.nodes) throw new SaveError('broken');
   if (!s.plans || typeof s.plans !== 'object' || Array.isArray(s.plans)) throw new SaveError('broken');
-  if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.crew?.m || !s.furn || typeof s.furn !== 'object' || !s.paper || !Array.isArray(s.paper.issues) || !s.finds || !Array.isArray(s.finds.got) || !s.company || !s.stories || !s.plant) throw new SaveError('broken');
+  if (!Array.isArray(s.chal) || !Array.isArray(s.market) || !s.spot || typeof s.spot !== 'object' || !s.qpus || !s.quantum || !s.staff || !s.crew?.m || !s.furn || typeof s.furn !== 'object' || !s.paper || !Array.isArray(s.paper.issues) || !s.finds || !Array.isArray(s.finds.got) || !s.auction?.free || !s.company || !s.stories || !s.plant) throw new SaveError('broken');
   if (!s.moon || typeof s.moon !== 'object' || !s.moon.stock || typeof s.moon.stock !== 'object') throw new SaveError('broken');
   if (!watchValid(s.watch) || !callValid(s.call) || !s.ring || typeof s.ring !== 'object') throw new SaveError('broken');
   if (!s.ship || typeof s.ship !== 'object' || !PORT[s.ship.port] || (s.ship.from !== null && !PORT[s.ship.from]) || !Array.isArray(s.ship.seen)) throw new SaveError('broken');

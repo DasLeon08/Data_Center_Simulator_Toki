@@ -46,3 +46,4 @@ export * from './era';
 export * from './duel';
 export * from './paper';
 export * from './finds';
+export * from './auction';

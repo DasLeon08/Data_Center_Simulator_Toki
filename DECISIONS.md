@@ -12,7 +12,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
-9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost
+9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
@@ -1050,6 +1050,23 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   Horoskop für Server und Leserbriefe. Die Reihenfolge ist so gemischt, dass sich lange nichts wiederholt.
 - **Das Titelfoto** kommt aus dem Fotomodus: schwarz-weiss, dort aufgenommen, wo die Geschichte spielt.
 - **Nicht** in Tutorial, Rätseln, Szenarien, Kundeneinsätzen und Sturmwache. Speicherversion 45.
+
+### Live-Auktion (13.11)
+
+- **Bieten in Echtzeit:** Alle zwei bis drei Tage ist im Shop acht Stunden lang eine Auktion offen. Sie beginnt erst, wenn jemand
+  eintritt. Wer nicht will, verpasst nur eine Gelegenheit, es gibt eine einzige Meldung.
+- **Fünf Lose,** so gross wie die Firma (rund sieben Stunden Einnahmen je Los): zweimal geprüfte Teile, einmal ungeprüfte (drei
+  von zehn defekt), eine Kiste ohne Etikett (vom Fünftel bis zum Dreifachen der Schätzung) und ein Möbelstück.
+- **Drei von sechs Mitbietenden** mit geheimer Grenze und offener Gewohnheit: Rita Rost erschrickt bei Sprüngen, Familie Lüthi
+  freut sich darüber, Kolb wird mit jedem fremden Gebot sturer. Wer etwas gewonnen hat, hat danach 30 Prozent weniger Geld.
+  So lohnt es sich, andere früh gewinnen zu lassen.
+- **Nina** (Einkauf) gibt zwei Hinweise pro Auktion, ab Stufe 3 drei: wie viel Luft die stärkste Konkurrenz noch hat und wie eine
+  Kiste klingt. Damit hat die Stelle einen zweiten Nutzen.
+- **Der Simulator entscheidet,** auch im Koop. Ein Gebot nennt den gesehenen Preis, darum zahlt niemand mehr als gedacht, wenn
+  jemand schneller war.
+- **Ausbalanciert** mit 350 simulierten Auktionen: Mit einer Grenze von 80 Prozent gewinnt man im Schnitt gut zwei Lose und
+  spart etwa sechs Stunden Einnahmen. Wer jeden Preis zahlt, verliert Geld.
+- **Ersteigerte Möbel** stellt man später gratis auf. Im Solo schaltet der Zeitraffer beim Eintreten aus.
 
 ## 10. Belohnungen
 

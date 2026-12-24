@@ -9,6 +9,7 @@ import { music } from './music';
 import { scenarioBest, scenarioRecord } from './ui/menu';
 import { showAward } from './ui/award';
 import { freshPaper, paperHead } from './ui/paper';
+import { auctionNews } from './ui/auction';
 import { badgesEarned, checkBadges, earn } from './badges';
 import { puzzleBest, puzzleKey, puzzleRecord } from './puzzlebest';
 import { openPuzzleCode, puzzleFromCreation } from './ui/workshop';
@@ -475,7 +476,7 @@ export class Game {
     const inside = (v: number, a: number, b: number) => Math.max(a + 0.01, Math.min(b - 0.01, v));
     const x = room ? inside(w.x, room.x0, room.x1) : w.x, z = room ? inside(d.wall ? room.z0 + 0.1 : w.z, room.z0, room.z1) : w.z, at = furnSpot(pl.k, x, z);
     const far = !at || Math.hypot(at.x - p.x, d.wall ? 0 : at.z - p.z) > 4.2, sig = [at?.x, at?.z, room?.id, far, ses.rev].join();
-    if (sig !== this.spot.sig) this.spot = { sig, x, z, bad: far ? 'too_far' : furnBad(s, pl.k, x, z, pl.id) ?? (!pl.id && d.price > s.money ? 'no_money' : null) };
+    if (sig !== this.spot.sig) this.spot = { sig, x, z, bad: far ? 'too_far' : furnBad(s, pl.k, x, z, pl.id) ?? (!pl.id && !s.auction.free[pl.k] && d.price > s.money ? 'no_money' : null) };
     this.gfx.view.ghost = at ? { k: pl.k, c: pl.c, x: at.x, z: at.z, ok: !this.spot.bad, ...(pl.id ? { id: pl.id } : {}) } : null;
     this.gfx.view.highlight = null; this.hit = null;
     this.prompt = placePrompt(this, this.spot.bad);
@@ -574,6 +575,7 @@ export class Game {
         break;
       }
       case 'stage': this.ui.toast('⬆ ' + t('hud.stageUp', { n: Math.min(ev.n, 16), name: t('stage.' + Math.min(ev.n, 17)) }), 'good', true, 'stage'); break;
+      case 'auction': auctionNews(this.ui, ev.ev); break;
       case 'find': {
         const st = this.session?.state, mine = ev.pid === ses.me;
         if (mine) { this.ui.openFind(ev.id, ev.row); audio.play(ev.row ? 'cash' : 'good', 0.7); } else this.ui.toast(t('fi.other', { p: st?.players[ev.pid]?.name ?? '', f: t('fi.' + ev.id) }), 'good', true, 'find');
