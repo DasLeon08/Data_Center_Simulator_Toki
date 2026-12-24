@@ -56,4 +56,5 @@ export * from './knot';
 export * from './ghost';
 export * from './feasts';
 export * from './city';
+export * from './grid';
 export { COMMANDS, JOBS, Shell, visit, type Job, type Out } from './shell';

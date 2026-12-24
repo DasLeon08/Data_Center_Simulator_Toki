@@ -36,9 +36,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 26. **Werkzeugkasten:** Kleine Verbesserungen, die viele Klicks sparen, gesammelt aus den Prüfrunden.
 27. **Funkgerät:** Beim Bauen und Reparieren gibt das Team kurze, trockene Kommentare zu dem, was gerade geschieht.
 28. ~~Stadtplan~~ (erledigt)
-29. **Fünfzig Hertz:** Neue schnelle Runde im Stromnetz. Wasser, Sonne, Wind und Batterien so führen, dass die Frequenz
-    stimmt, während die Stadt kocht, duscht und fernsieht.
+29. ~~Fünfzig Hertz~~ (erledigt)
 30. **Hotline:** Jemand ruft an und beschreibt ein Problem in eigenen Worten. Durch geschicktes Fragen herausfinden, was los ist.
+31. **Rundgang:** Das eigene Rechenzentrum als kurze Führung mit Texten für Freunde, als Link oder Code zum Ansehen.
 
 ## Erledigt
 
@@ -126,6 +126,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 24. **Die Stadt (13.28):** Im Tablet unter «Aufträge → Kunden». Jeder Vertrag ist ein Haus, die Fenster leuchten, solange der
     Dienst läuft. Tag und Nacht, vier Jahreszeiten, Sturm, Verkehr, und unter der Strasse sieht man die Glasfaser. Etwa einmal
     am Spieltag winkt jemand und hat Kuchen, ein Trinkgeld oder ein gutes Wort. Ein Knopf springt zur nächsten Störung.
+25. **Fünfzig Hertz (13.29):** Neue schnelle Runde unter «Schichten → Stromnetz». Mit Pumpspeicherwerk und Batterie die
+    Frequenz bei 50 Hertz halten. Sechs Tage vom ruhigen Dienstag bis zur langen Nacht, mit Halbzeit-Tee, Wolken, Sturm und
+    gerissener Leitung, dazu eine freie Schicht, die jedes Mal anders ist.
 
 ## Fragen an Leon
 

@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.28",
-  "update_title": "Die Stadt deiner Kunden, dazu Ruths Quizabend und Feste",
+  "version": "13.29",
+  "update_title": "Fünfzig Hertz, die Stadt deiner Kunden und Ruths Quizabend",
   "notes": [
+    "Fünfzig Hertz: Halte das Stromnetz einen Tag lang im Takt",
     "Die Stadt: Jeder Kunde ein Haus, die Fenster leuchten, solange dein Dienst läuft",
-    "Ruths Quizabend: 110 Fragen aus der echten Technik, allein oder zu zweit",
-    "Feste mit Geschenken, Geister in der Zeitreise, Fernwartung und Kabelsalat"
+    "Ruths Quizabend, Feste mit Geschenken, Geister in der Zeitreise und Fernwartung"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

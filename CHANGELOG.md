@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.29:** Fünfzig Hertz: Halte einen Tag lang das Stromnetz im Takt, mit Pumpspeicherwerk und Batterie. In
+  der Halbzeit macht das ganze Land Tee.
 - **13.28:** Die Stadt: Jeder Kunde ist ein Haus, und die Fenster leuchten, solange dein Dienst läuft.
   Manchmal winkt jemand und hat Kuchen dabei.
 - **13.27:** Ruths Quizabend: 110 Fragen aus der echten Technik, mit Rack als Punktetafel, drei Jokern und

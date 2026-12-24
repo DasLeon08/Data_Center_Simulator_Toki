@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -717,6 +717,21 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Keine Wiederholungen:** Die letzten 48 Fragen kommen erst wieder, wenn es nichts anderes gibt. Was man schon gewusst hat, wird gezählt.
 - **Nur gesichertes Wissen:** Zahlen, die sich ändern, werden nur ungefähr abgefragt. Die Fragen stehen zweisprachig in
   `client/src/quizbank.ts`, die Regeln in `client/src/quiz.ts`. Ein Server ist nicht nötig.
+
+### Fünfzig Hertz (13.29)
+
+- **Eine schnelle Runde im Leitstand des Stromnetzes:** Was die Stadt braucht, muss im selben Moment eingespeist werden. Fehlt etwas, sinkt
+  die Frequenz, ist es zu viel, steigt sie. Ein Tag dauert zwei Minuten.
+- **Das Diagramm ist die Hauptsache:** Gelb ist, was gebraucht wird, gestrichelt die Vorhersage, blau, was man gibt. Der Hebel links steht auf
+  derselben Höhe wie die Linie im Diagramm, darum braucht es keine Zahlen.
+- **Zwei Werkzeuge mit verschiedenem Charakter:** Das Pumpspeicherwerk ist stark, aber träge, und pumpt unter null Wasser zurück in den See. Die
+  Batterie ist sofort da, aber nach zehn Sekunden leer. Man hält sie gedrückt, damit niemand vergisst, sie abzuschalten. Ab dem vierten Tag
+  kann das eigene Rechenzentrum kurz drosseln.
+- **Sechs Tage, die sich wirklich unterscheiden,** und eine freie Schicht. Je mehr Sonne und Wind, desto leichter sind die Turbinen im Netz und
+  desto nervöser wird die Frequenz. Das ist in Wirklichkeit auch so.
+- **Mit Bots abgestimmt:** Langsame Hände kommen auf ein bis drei Sterne, geübte überall auf drei, und hundert zufällige freie Schichten sind
+  alle zu schaffen (`shared/test/grid.test.ts`).
+- **Neuer Reiter «Schichten»** für Firewall und Stromnetz, damit die Zeile mit den schnellen Runden nicht länger wird.
 
 ## 4. Hardware
 
