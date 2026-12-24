@@ -24,7 +24,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 14. ~~Werkstatt für Kundeneinsätze~~ (erledigt)
 15. ~~Eigene Servermarke~~ (erledigt)
 16. ~~Szenen zu zweit~~ (erledigt)
-17. **Technik-Quiz mit Ruth:** Kurze Fragen aus der echten Technik, mit Erklärung.
+17. ~~Technik-Quiz mit Ruth~~ (erledigt)
 18. ~~Feierabend~~ (erledigt)
 19. ~~Geister in der Zeitreise~~ (erledigt)
 20. **Handgriffe:** Kleine freiwillige Geschicklichkeitsspiele beim Bauen (Wärmeleitpaste, Kabel crimpen).
@@ -34,6 +34,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 24. ~~Kalendertürchen~~ (erledigt)
 25. **Nachbarschaft:** Die Leute aus der Stadt schauen vorbei, mit kleinen Bitten und Geschenken.
 26. **Werkzeugkasten:** Kleine Verbesserungen, die viele Klicks sparen, gesammelt aus den Prüfrunden.
+27. **Funkgerät:** Beim Bauen und Reparieren gibt das Team kurze, trockene Kommentare zu dem, was gerade geschieht.
+28. **Stadtplan:** Die Kundschaft auf einer Karte der Stadt, mit Licht in den Fenstern, solange die Dienste laufen.
 
 ## Erledigt
 
@@ -109,6 +111,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     1. August, Halloween, Samichlaus, Weihnachten) bringt jemand ein Paket mit einem neuen Möbelstück und einer wahren
     Geschichte. Das Team trägt passende Mützen, in den Fenstern gibt es Feuerwerk, Sterne oder Ostereier. Verpassen kann
     man nichts: Alle neun Stücke stehen das ganze Jahr im Katalog.
+23. **Ruths Quizabend (13.27):** Dritter Reiter unter «Knobeln». 110 Fragen aus der echten Technik in fünf Arten (Auswahl,
+    stimmt oder nicht, Reihenfolge, Schätzen, Bilder). Jede richtige Antwort bringt einen Server ins Rack, jede falsche
+    kostet eine von drei Sicherungen. Drei Joker, Erklärung nach jeder Frage, allein oder zu zweit an einem Gerät.
 
 ## Fragen an Leon
 

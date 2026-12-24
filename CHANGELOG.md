@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.27:** Ruths Quizabend: 110 Fragen aus der echten Technik, mit Rack als Punktetafel, drei Jokern und
+  einer Erklärung nach jeder Antwort. Allein oder zu zweit an einem Gerät.
 - **13.26:** Feste: An neun echten Feiertagen bringt jemand ein Paket mit einem neuen Möbelstück, und das Team
   trägt passende Mützen. Verpassen kann man nichts, alles steht auch sonst im Katalog.
 - **13.25:** Geister: Deine beste Runde in der Zeitreise bleibt als Geist. Tritt gegen dich selbst an oder

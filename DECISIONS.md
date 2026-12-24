@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -703,6 +703,20 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Aufbewahrt wird nur, was sich nachspielen lässt:** Vor dem Speichern wird die Runde einmal durchgerechnet. Ändern sich später die
   Regeln eines Kapitels, steigt `GHOST_RULES`, und alte Geister verschwinden, statt falsch zu spielen.
 - **Kein Server nötig,** auch nicht für den Wettkampf mit anderen.
+
+### Ruths Quizabend (13.27)
+
+- **Ein Quiz zum Mitnehmen:** 110 Fragen zu Netzwerk, Hardware, Geschichte, Sicherheit, Strom und Kühlung, Zahlen, KI und Kuriosem.
+  Nach jeder Antwort steht in ein, zwei Sätzen, warum es so ist. Am Ende sieht man noch einmal, was man nicht wusste.
+- **Fünf Arten von Fragen** statt immer nur vier Antworten: auswählen, stimmt oder stimmt nicht, in eine Reihenfolge bringen, mit einem
+  Regler schätzen, und Bilder aus den Fundstücken erkennen.
+- **Das Rack ist die Punktetafel:** Zwölf Server füllen es, drei Sicherungen dürfen fliegen. Je voller das Rack, desto schwieriger die
+  Fragen. Eine Uhr gibt es absichtlich nicht.
+- **Joker mit Charakter:** Beim Anrufen meldet sich, wer sich im Thema auskennt. Wer «ganz sicher» sagt, hat immer recht. Wer nur glaubt,
+  liegt in drei von fünf Fällen richtig. Darauf zu achten, lohnt sich.
+- **Keine Wiederholungen:** Die letzten 48 Fragen kommen erst wieder, wenn es nichts anderes gibt. Was man schon gewusst hat, wird gezählt.
+- **Nur gesichertes Wissen:** Zahlen, die sich ändern, werden nur ungefähr abgefragt. Die Fragen stehen zweisprachig in
+  `client/src/quizbank.ts`, die Regeln in `client/src/quiz.ts`. Ein Server ist nicht nötig.
 
 ## 4. Hardware
 
