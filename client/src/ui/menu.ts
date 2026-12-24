@@ -5,6 +5,7 @@ import { gatePage } from './gate';
 import { gridPage } from './grid';
 import { hotPage } from './hotline';
 import { knotPage } from './knot';
+import { newsCount, openNews } from './news';
 import { quizPage } from './quiz';
 import { trioPage } from './trio';
 import { remotePage } from './remote';
@@ -70,7 +71,8 @@ export function openMainMenu(ui: UI) {
         mbtn('gear', t('menu.settings'), t('menu.settingsSub'), () => openSettings(ui, back), 'settings'));
       body.appendChild(grid);
       if (msg) body.appendChild(h('div', { class: 'foot warn' }, msg));
-      body.appendChild(h('div', { class: 'foot' }, t('menu.version', { v: __VERSION__ }), h('span', { class: 'langs' }, lang('de', 'Deutsch'), lang('en', 'English'))));
+      const fresh = newsCount(last >= 0 || Object.keys(badgesEarned()).length > 0);
+      body.appendChild(h('div', { class: 'foot' }, t('menu.version', { v: __VERSION__ }), h('button', { class: 'nw-link' + (fresh ? ' fresh' : ''), 'data-id': 'news', onclick: () => openNews(ui, back, last >= 0 || Object.keys(badgesEarned()).length > 0) }, t('nw.title'), fresh ? h('b', { 'data-id': 'nw-n' }, String(fresh)) : null), h('span', { class: 'langs' }, lang('de', 'Deutsch'), lang('en', 'English'))));
     },
   });
 }
@@ -179,7 +181,7 @@ let dayTab: 'td' | 'trio' = 'td';
 let shiftTab: 'gate' | 'grid' | 'hot' = 'gate';
 let puzzleTab: 'knot' | 'remote' | 'quiz' = 'knot';
 /** Opens the quick rounds at a certain tab. */
-export function openQuick(ui: UI, tab: typeof quickTab) { quickTab = tab; openToday(ui); }
+export function openQuick(ui: UI, tab: typeof quickTab, sub?: string) { quickTab = tab; if (sub) { if (tab === 'td') dayTab = sub as typeof dayTab; else if (tab === 'gate') shiftTab = sub as typeof shiftTab; else if (tab === 'knot') puzzleTab = sub as typeof puzzleTab; } openToday(ui); }
 /** The daily challenge: today's task, the own best, when the next one comes, and the start; beside it the storm watch. */
 function openToday(ui: UI) {
   const back = () => openMainMenu(ui);

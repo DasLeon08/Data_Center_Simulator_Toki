@@ -29,6 +29,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Auktion | Alle paar Tage fünf Lose in Echtzeit ersteigern, gegen Kolb und andere mit geheimen Grenzen, mit Bluff und Ninas Menschenkenntnis |
 | Fundstücke | 24 Dinge aus der Computergeschichte tauchen in den Räumen auf, mit wahrer Geschichte und Ruths Erinnerungen, zum Ausstellen in der Vitrine |
 | Katze | Streicheln, benennen, Fell wählen; mit wachsendem Vertrauen bringt sie Geschenke, läuft nach und zeigt auf Racks mit Defekten |
+| Was ist neu? | Alle Neuerungen mit Bild, zwei Sätzen und direktem Weg dorthin, unten im Hauptmenü |
 | Lebendige Anzeigen | Acht Stücke fürs Büro, die den echten Zustand der Firma zeigen, mit Laufschrift zum Selberschreiben |
 | Pokale | Zwölf Trophäen aus den schnellen Runden, zum Aufstellen im eigenen Rechenzentrum |
 | Dreikampf des Tages | Jeden Tag drei schnelle Runden, für alle gleich, mit Medaillen und Ergebnis zum Verschicken |

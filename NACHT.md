@@ -47,6 +47,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 35. ~~Pokale im Büro~~ (erledigt)
 36. ~~Leitstand-Wand~~ (erledigt, zusammen mit sieben weiteren Anzeigen)
 37. **Probezeit:** Praktikantinnen und Praktikanten mit eigenen Fragen, denen man im Vorbeigehen etwas beibringt.
+38. **Stromnetz zu zweit:** Fünfzig Hertz im Koop, eine Person am Pumpspeicher, die andere an Batterie und Rechenzentrum.
 
 ## Erledigt
 
@@ -165,6 +166,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 31. **Lebendige Anzeigen (13.35):** Acht neue Stücke fürs Büro, die den echten Zustand zeigen: Leitstand-Wand mit drei
     Bildschirmen, Weltkarte mit euren Standorten, Laufschrift mit eigenem Text, «Tage ohne Panne», Oszilloskop,
     Stimmungslampe, Ameisenfarm (eine Ameise pro zufriedenem Kunden) und Geldbaum. Im Katalog unter «Anzeigen».
+32. **Was ist neu? (13.36):** Unten im Hauptmenü. 24 Karten mit Bild, zwei Sätzen und einem Knopf, der gleich hinführt. Wer schon
+    gespielt hat, sieht eine Zahl, solange etwas ungelesen ist. Es springt nie etwas von selbst auf. Ein guter Ort, um am Morgen
+    durchzuschauen, was in der Nacht dazugekommen ist.
 
 ## Fragen an Leon
 

@@ -5,7 +5,7 @@ steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas 
 dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
-2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil · Schnellsuche
+2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil · Schnellsuche · Was ist neu?
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline · Dreikampf des Tages
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
@@ -353,6 +353,17 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
   Seiten und Fenster haben zusätzliche Stichwörter, «Kredit» führt zu den Finanzen (`client/src/search.ts`).
 - **Vor dem Tippen** steht da, was man zuletzt geöffnet hat, und vier Dinge unter «Kennst du das schon?», jeden Tag andere. So findet man
   auch, wonach man nie gesucht hätte.
+
+### Was ist neu? (13.36)
+
+- **Damit Neues auch gefunden wird:** Seit 13.5 kam mehr dazu, als man beim Spielen zufällig entdeckt. Eine Seite im Hauptmenü zeigt 24
+  Karten, das Neuste zuerst, jede mit Bild, zwei Sätzen und dem Ort, wo man es findet.
+- **Ein Knopf führt hin:** im Hauptmenü zu den schnellen Runden, in einem laufenden Spiel zu Fenstern und Katalog. Im Spiel findet man die
+  Seite über die Schnellsuche.
+- **Kein Aufspringen:** Wer schon gespielt hat, sieht am Knopf eine Zahl, bis die Seite einmal offen war. Wer neu ist, sieht keine, denn für
+  neue Leute ist alles einfach das Spiel.
+- **Die Bilder kommen aus dem Spiel selbst:** Sie werden mit denselben Malern gezeichnet wie die Runden (`client/src/pix/newspic.ts`), jedes
+  erst, wenn man es ansieht. Bei einer neuen Funktion kommt zuoberst in `NEWS` eine Zeile dazu, ein Test prüft Bild und Texte.
 
 ## 3. Spielarten und Balancing
 

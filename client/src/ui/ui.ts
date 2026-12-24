@@ -6,7 +6,7 @@ import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { openBench } from './bench';
-import { type Ghost, type FindSet, PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PlanetId, type PuzzleDef, type SimEvent, type EraId, type StaffRole } from '@dcs/shared';
+import { type FurnGroup, type Ghost, type FindSet, PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PlanetId, type PuzzleDef, type SimEvent, type EraId, type StaffRole } from '@dcs/shared';
 import { openShelf } from './shelf';
 import { openMoon } from './moon';
 import { openShip } from './ship';
@@ -17,7 +17,8 @@ import { openEra } from './era';
 import { openPhoto } from './photo';
 import { openRest } from './rest';
 import { openFind } from './finds';
-import { openSign } from './furn';
+import { openSign, showGroup } from './furn';
+import { openNews } from './news';
 import { openFeast } from './feast';
 import { openChron } from './chron';
 import { openCity } from './city';
@@ -237,6 +238,9 @@ export class UI {
   openFeast(id: string, year: number) { openFeast(this, id, year); }
   openChron(back: () => void) { openChron(this, back); }
   openSign(id: string) { openSign(this, id); }
+  /** The furniture catalogue at a certain group. */
+  openFurn(g: FurnGroup) { showGroup(g); this.openMgmt('deco'); }
+  openNews(back: () => void) { openNews(this, back); }
   openSearch() { openSearch(this); }
   openCity(back?: () => void) { openCity(this, back ?? (() => this.openMgmt('cust'))); }
   openArcade(id: string) { openArcade(this, id); }
