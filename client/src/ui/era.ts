@@ -3,6 +3,7 @@
 // on a thing walks there and uses it.
 import { ERAS, ERA_BY_ID, ERA_H, ERA_W, Millennium, newEra, type EraGame, type EraId, type Mood } from '@dcs/shared';
 import { audio } from '../audio';
+import { music } from '../music';
 import { earn } from '../badges';
 import { btn, h, isTouch } from '../dom';
 import { eraBook, eraRecord, eraStars } from '../erabest';
@@ -89,7 +90,7 @@ export function openEra(ui: UI, id: EraId, back: () => void) {
   };
   const close = (on = false) => {
     if (closed) return;
-    closed = true; ui.game.hold = null;
+    closed = true; ui.game.hold = null; music.play(null);
     removeEventListener('keydown', down, true); removeEventListener('keyup', up, true); removeEventListener('resize', size); removeEventListener('blur', away); document.removeEventListener('visibilitychange', away);
     el.remove();
     for (const w of won) earn(ui, w);
@@ -151,7 +152,7 @@ export function openEra(ui: UI, id: EraId, back: () => void) {
     const tip = phase === 'play' && !g.busy && ((!known() && g.t < 60) || idle > 6) ? g.advise() : null, near = phase === 'play' && !g.busy && !(g instanceof Millennium && g.mid >= 0) ? g.near() : null;
     paintEra(c2, g, now, { near, arrow: tip !== near ? tip : null, calm: calmNow(), names: eraNames(), floats });
     if (now > hud) {
-      hud = now + 0.15; drawStats();
+      hud = now + 0.15; drawStats(); music.setHeat(phase === 'play' ? 0.2 + 0.8 * (g.t / def.len) : 0);
       if (now > msgUntil && phase === 'play') {
         const act = near ? g.does(near) : null, text = eraLine(g, near, tip, touch ? '' : 'E');
         if (line.textContent !== text) line.textContent = text;
@@ -164,5 +165,5 @@ export function openEra(ui: UI, id: EraId, back: () => void) {
   ui.game.hold = { get g() { return g; }, get phase() { return phase; } };
   ui.root.append(el);
   addEventListener('keydown', down, true); addEventListener('keyup', up, true); addEventListener('resize', size); addEventListener('blur', away); document.addEventListener('visibilitychange', away);
-  size(); intro(); drawStats(); requestAnimationFrame(frame);
+  music.play(id); size(); intro(); drawStats(); requestAnimationFrame(frame);
 }

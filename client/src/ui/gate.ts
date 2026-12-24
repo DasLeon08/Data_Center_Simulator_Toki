@@ -2,6 +2,7 @@
 // packet's papers, the rules on the board, and two big buttons. Arrow keys or A and D on a PC, a swipe or a tap on a phone.
 import { DOORS_NET, GATE_ENDLESS, Gate, HEARTS, SHIFTS, type GateRule, type Packet } from '@dcs/shared';
 import { audio } from '../audio';
+import { music } from '../music';
 import { earn } from '../badges';
 import { btn, fmtNum, h, isTouch } from '../dom';
 import { t } from '../i18n';
@@ -57,7 +58,7 @@ export function openGate(ui: UI, shift: number, back: () => void) {
       eraSaid('mara', n === 3 || (!shift && g.score >= 2500) ? 'l' : alive || !shift ? 's' : 'w', t(!shift ? 'ga.end.0' : !alive ? 'ga.end.bad' : n === 3 ? 'ga.end.3' : 'ga.end.ok'), t('tale.who.mara')), h('p', { class: 'small' }, t('ga.sum', { a: g.right, b: g.right + g.wrong, c: g.best })), h('p', { class: 'small' }, h('b', null, t('er.true') + ' '), t('ga.f.' + fact)), shift && n && n < 3 ? h('p', { class: 'small dim' }, t('ga.need')) : null,
       h('div', { class: 'row right wrap' }, btn(t('ui.back'), () => close(), { cls: 'ghost', id: 'ga-back' }), btn(t('er.again'), () => again(), { cls: !shift || n < 2 ? 'primary' : '', id: 'ga-again' }), shift && shift < SHIFTS.length && n ? btn(t('ga.shift', { n: shift + 1 }), () => { close(true); openGate(ui, shift + 1, back); }, { cls: n >= 2 ? 'primary' : '', id: 'ga-next' }) : null));
   };
-  const close = (on = false) => { if (closed) return; closed = true; ui.game.hold = null; removeEventListener('keydown', down, true); removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); el.remove(); for (const w of new Set(won)) earn(ui, w); if (!on) back(); };
+  const close = (on = false) => { if (closed) return; closed = true; ui.game.hold = null; music.play(null); removeEventListener('keydown', down, true); removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); el.remove(); for (const w of new Set(won)) earn(ui, w); if (!on) back(); };
   const away = () => { if (phase === 'play' && (document.hidden || !document.hasFocus())) pause(); };
   const down = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -84,10 +85,10 @@ export function openGate(ui: UI, shift: number, back: () => void) {
   } };
   const frame = () => {
     if (closed) return; const ts = performance.now(), dt = Math.min(0.1, (ts - last) / 1000); last = ts; now += dt;
-    if (phase === 'play') { g.step(dt); slide += dt; news(); board(); papers(); time.style.width = shift ? Math.round((g.left / g.len) * 100) + '%' : '100%';
+    if (phase === 'play') { g.step(dt); slide += dt; music.setHeat(shift ? 0.1 + 0.6 * (g.t / g.len) : g.t / 160); news(); board(); papers(); time.style.width = shift ? Math.round((g.left / g.len) * 100) + '%' : '100%';
       const hearts = Math.round(g.hearts * 2) / 2, s = '♥'.repeat(Math.ceil(hearts)) + '|' + g.score + '|' + g.times; if (stats.dataset.s !== s) { stats.dataset.s = s; stats.replaceChildren(h('span', { class: 'hearts', 'data-n': hearts }, h('span', { class: 'on' }, '♥'.repeat(Math.floor(hearts))), hearts % 1 ? h('span', { class: 'half' }, '♥') : null, h('span', { class: 'off' }, '♥'.repeat(HEARTS - Math.ceil(hearts)))), h('span', null, icon('rep'), fmtNum(g.score)), g.times > 1 ? h('span', { class: 'good' }, '×' + g.times) : h('span', null)); } }
     gatePic(c2, g, now, slide, gone, calmNow()); requestAnimationFrame(frame);
   };
-  ui.game.report.mark('gate'); ui.game.hold = { get g() { return g; }, get phase() { return phase; } }; ui.root.append(el);
+  ui.game.report.mark('gate'); ui.game.hold = { get g() { return g; }, get phase() { return phase; } }; ui.root.append(el); music.play('gate');
   addEventListener('keydown', down, true); addEventListener('blur', away); document.addEventListener('visibilitychange', away); board(); papers(); intro(); requestAnimationFrame(frame);
 }

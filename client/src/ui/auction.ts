@@ -2,6 +2,7 @@
 // one takes home.
 import { BIDDER, FURN_BY_ID, JUMP, bidPrice, type Auction, type AuctionNews, type BidderId, type Cmd, type Lot, type SimState } from '@dcs/shared';
 import { audio } from '../audio';
+import { music } from '../music';
 import { earn } from '../badges';
 import { btn, fmtDur, fmtMoney, h, isTouch } from '../dom';
 import { t } from '../i18n';
@@ -22,7 +23,7 @@ export function auctionNews(ui: UI, ev: AuctionNews) {
   const s = ui.game.session?.state, a = s?.auction.cur; if (!s || !a) return;
   const open = ui.open === 'auction', me = ui.game.session!.me, now = performance.now() / 1000;
   if (ev.k === 'start') { said = t('au.start', { n: (ev.n ?? 0) + 1, l: lotName(a.lots[ev.n ?? 0]) }); since.bid = since.sold = 0; if (open) audio.play('ui', 0.5); }
-  else if (ev.k === 'bid') { said = t((ev.steps ?? 1) > 1 ? 'au.leap' : 'au.bid', { p: fmtMoney(ev.n ?? 0), w: nameOf(s, ev.who ?? null) }); since.bid = now; if (open) audio.play(ev.who === me ? 'beep' : 'click', 0.5); }
+  else if (ev.k === 'bid') { said = t((ev.steps ?? 1) > 1 ? 'au.leap' : 'au.bid', { p: fmtMoney(ev.n ?? 0), w: nameOf(s, ev.who ?? null) }); since.bid = now; music.setHeat(Math.min(1, a.bids / 10)); if (open) audio.play(ev.who === me ? 'beep' : 'click', 0.5); }
   else if (ev.k === 'out') { said = nameOf(s, ev.who ?? null) + ': ' + t('au.out.' + ev.who); }
   else if (ev.k === 'sold') {
     const r = ev.res!, mine = !!r.who && !!s.players[r.who]; said = r.who ? t('au.sold', { w: nameOf(s, r.who), p: fmtMoney(r.price) }) : t('au.none'); since.sold = now;
@@ -38,11 +39,11 @@ export function openAuctionRoom(ui: UI) {
   const bid = (jump: boolean) => { const a = live(); if (a) send({ c: 'auction', a: 'bid', jump, at: bidPrice(a, jump ? JUMP : 1) }); };
   const leave = () => { ui.close(); };
   const key = (e: KeyboardEvent) => { const a = live(); if (!a || e.repeat || e.ctrlKey || e.metaKey || !a.in.includes(ses.me)) return; if (e.code === 'Space' || e.code === 'KeyE') { e.preventDefault(); e.stopImmediatePropagation(); bid(false); } else if (e.code === 'KeyF') { e.stopImmediatePropagation(); bid(true); } else if (e.code === 'KeyQ') { e.stopImmediatePropagation(); if (a.asks > 0 && !a.hint) send({ c: 'auction', a: 'ask' }); } };
-  addEventListener('keydown', key, true);
+  addEventListener('keydown', key, true); music.play('auction');
   const paint = (g: CanvasRenderingContext2D, now: number) => { const s = game.session?.state, a = s?.auction.cur; if (!s || !a) return; const me = s.players[ses.me]; auctionPic(g, s, a, { col: me?.col ?? 0, look: me?.look, id: ses.me }, now, { bid: performance.now() / 1000 - since.bid, sold: performance.now() / 1000 - since.sold }, calmNow()); };
   ui.show({
     id: 'auction', title: t('au.title'), icon: 'medal', wide: true, sticky: false,
-    onClose: () => { removeEventListener('keydown', key, true); if (live()?.in.includes(ses.me)) ses.send({ c: 'auction', a: 'leave' }); },
+    onClose: () => { music.play(null); removeEventListener('keydown', key, true); if (live()?.in.includes(ses.me)) ses.send({ c: 'auction', a: 'leave' }); },
     render: (body) => {
       const s = ses.state, a = s.auction.cur; if (!a) { body.append(h('p', null, t('au.over')), h('div', { class: 'row right' }, btn(t('ui.ok'), leave, { cls: 'primary', id: 'au-ok' }))); return; }
       if (a.ph === 'open') { waiting(body, s, a, () => { from = s.auction.saved; if (ses.speed) ses.speed = 1; send({ c: 'auction', a: 'join' }); }); return; }

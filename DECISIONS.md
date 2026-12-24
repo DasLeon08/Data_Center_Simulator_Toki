@@ -5,7 +5,7 @@ steht die Version, seit der ein Abschnitt gilt. Hat eine spätere Version etwas 
 dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
-2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet
+2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
@@ -330,6 +330,17 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
   der Server, mit der zweiten Batteriestufe keiner. Die Radiatoren stehen neu auch im Mond-Fenster.
 - **Sturm-Balance geprüft, nicht geändert:** Mit gutem Betrieb und ohne Miete gab es im Test auf den Stufen 1 und 3
   drei Sterne, auf Stufe 5 noch zwei; mit gemietetem Schutz auch dort drei.
+
+### Musik mit eigenem Stil (13.14)
+
+- **Sieben Stücke** (`client/src/tracks.ts`), wie die Hintergrundmusik beim Spielen geschrieben, ohne eine einzige Tondatei: 1970 eine
+  Bossa mit Orgel und Vibrafon, 1986 Synthpop aus Rechtecktönen, 1999 Eurodance, 2007 gezupfte Saiten mit Glockenspiel, dazu die
+  Nachtschicht der Firewall, ein Cembalo für die Auktion und Tempo für den Spielautomaten.
+- **Eine Melodie, die wiederkommt:** Jedes Stück hat zwei kurze Themen im Ablauf A–A–B–A. Nach 16 Takten kommen neue. So bleibt etwas
+  im Ohr, ohne dass es sich endlos wiederholt.
+- **Voller, wenn mehr los ist:** Gegen Ende einer Runde, bei vielen Geboten oder bei hohem Tempo kommen Stimmen dazu.
+- **Gleich laut:** Alle Stücke wurden mit einem unhörbaren Tonkanal gerechnet und auf rund −32 dB gebracht (Hintergrundmusik −34 dB).
+- **Die Einstellungen gelten wie bisher:** Musik aus heisst aus. Beim Schliessen des Fensters läuft wieder die ruhige Musik.
 
 ## 3. Spielarten und Balancing
 

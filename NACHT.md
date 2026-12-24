@@ -16,7 +16,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 6. ~~Live-Auktion~~ (erledigt)
 7. ~~Hacker-Abwehr~~ (erledigt als «Firewall-Dienst»)
 8. ~~Zeitreise 1986~~ (erledigt)
-9. **Musik für die Zeitreise:** Jedes Kapitel klingt nach seiner Zeit.
+9. ~~Musik für die Zeitreise~~ (erledigt, dazu Firewall, Auktion und Spielautomat)
 10. **Einsatz des Tages:** Jeden Tag derselbe Kundeneinsatz für alle, mit Bestenliste.
 11. **Gerät 0:** Die Katze lässt sich streicheln und bekommt Lieblingsplätze, Spielzeug und eigene Ideen.
 12. **Nach dem Abspann:** Die Geschichte geht nach der Karriere weiter (Kolbs Rückkehr, Mond, Mars).
@@ -56,6 +56,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
    fünf Schichten mit Sternen, dazu ein Dauerdienst. Mit 750 simulierten Schichten ausbalanciert.
 9. **Zeitreise 1986 (13.13):** Viertes Kapitel. Ruth betreibt mit 16 eine Mailbox: vier Modems, ein Laufwerk und Hedi, die
    telefonieren will. Auch im Duell spielbar.
+10. **Musik mit Stil (13.14):** Sieben Stücke aus Code: Orgel-Bossa 1970, Synthpop 1986, Eurodance 1999, Indie-Pop 2007,
+    dazu Firewall, Auktion und Spielautomat. Auf gleiche Lautstärke gebracht. Ich konnte sie nur messen, nicht hören:
+    Bitte hör einmal hinein.
 
 ## Fragen an Leon
 
@@ -69,6 +72,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 4. **Neue Toki-Bestenliste «Firewall-Dienst»?** Angenommen: ja, als siebte von höchstens zehn. Sie entsteht erst beim
    Veröffentlichen. Wenn du sie nicht willst, nimm den Eintrag `firewall` aus `toki.json` und `BOARD_GATE` aus
    `client/src/scores.ts` heraus.
+5. **Gefallen dir die neuen Musikstücke?** Ich kann nicht hören, nur messen (Tonart, Takt, Lautstärke). Klingt eines
+   schlecht, reicht es, sein `music.play(...)` im passenden Fenster zu entfernen, dann läuft die ruhige Musik weiter.
 
 ## Probleme
 

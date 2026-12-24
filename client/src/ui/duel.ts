@@ -2,6 +2,7 @@
 // keyboard), the lobby, and the round itself with both rooms side by side. The rules are in shared/duel.ts.
 import { DUEL_FOES, DUEL_STEP, DuelBot, DuelRun, ERAS, ERA_BY_ID, ERA_H, ERA_W, Millennium, hearDuel, type DuelFoe, type DuelNews, type EraId, type Mood } from '@dcs/shared';
 import { audio } from '../audio';
+import { music } from '../music';
 import { earn } from '../badges';
 import { btn, fmtNum, h, isTouch } from '../dom';
 import { DuelLink } from '../duelnet';
@@ -119,7 +120,7 @@ function playDuel(ui: UI, o: DuelOpts, again: () => void, quit: () => void): { o
   const show = (...kids: (Node | null)[]) => { box.replaceChildren(...(kids.filter(Boolean) as Node[])); box.classList.toggle('on', kids.length > 0); };
   const over = () => {
     if (closed) return;
-    closed = true; ui.game.hold = null;
+    closed = true; ui.game.hold = null; music.play(null);
     removeEventListener('keydown', down, true); removeEventListener('keyup', up, true); removeEventListener('resize', size); removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); clearInterval(back);
     if (link) { link.onNews = () => {}; link.onState = stateWas; }
     el.remove();
@@ -226,7 +227,7 @@ function playDuel(ui: UI, o: DuelOpts, again: () => void, quit: () => void): { o
     const live = phase === 'play' && !menu, look = (p: Pane) => { const g = p.run.g; return live && !g.busy && !g.over && !(g instanceof Millennium && g.mid >= 0) ? g.near() : null; }, near = look(A), tip = live && !mine.g.busy && !mine.g.over && idle > 6 ? mine.g.advise() : null;
     A.paint(now, near, tip); B.paint(now, keysMode ? look(B) : null, null);
     if (now > hud) {
-      hud = now + 0.15;
+      hud = now + 0.15; music.setHeat(phase === 'play' ? 0.3 + 0.7 * (mine.g.t / def.len) : 0.1);
       const a = mine.g.score, b = their ?? other.g.score, share = a + b > 0 ? a / (a + b) : 0.5;
       tug.style.width = Math.round(share * 100) + '%'; time.style.width = Math.round((mine.g.left / def.len) * 100) + '%'; time.classList.toggle('low', mine.g.left < 30);
       for (const p of [A, B]) { const s = fmtNum(p === B ? b : a) + (id === 'y2007' ? ' k' : ''); if (p.points.textContent !== s) p.points.textContent = s; if (p.full) p.stats.replaceChildren(...eraStats(p.run.g)); }
@@ -241,7 +242,7 @@ function playDuel(ui: UI, o: DuelOpts, again: () => void, quit: () => void): { o
   ui.game.report.mark('duel');
   ui.close();
   ui.game.hold = { get g() { return mine.g; }, get other() { return other.g; }, get phase() { return phase; } };
-  ui.root.append(el);
+  ui.root.append(el); music.play(id);
   addEventListener('keydown', down, true); addEventListener('keyup', up, true); addEventListener('resize', size); addEventListener('blur', away); document.addEventListener('visibilitychange', away);
   size(); requestAnimationFrame(frame);
   return { over };

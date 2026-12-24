@@ -3,6 +3,7 @@
 import { ARCADE_GAMES, type ArcadeGameId } from '@dcs/shared';
 import { AH, AW, GOLD, newArcade, type ArcadeGame, type Beep, type Dir } from '../arcade/games';
 import { audio } from '../audio';
+import { music } from '../music';
 import { earn } from '../badges';
 import { btn, fmtNum, h, isTouch } from '../dom';
 import { t } from '../i18n';
@@ -51,7 +52,7 @@ export function openArcade(ui: UI, furn: string) {
   const won: string[] = [];
   const close = () => {
     if (closed) return;
-    closed = true; ui.game.hold = null;
+    closed = true; ui.game.hold = null; music.play(null);
     removeEventListener('keydown', down, true); removeEventListener('keyup', up, true); removeEventListener('resize', size); removeEventListener('blur', away); document.removeEventListener('visibilitychange', away);
     el.remove(); for (const w of new Set(won)) earn(ui, w, ses.state);
   };
@@ -96,7 +97,7 @@ export function openArcade(ui: UI, furn: string) {
   };
   ui.close();
   ui.game.hold = { get g() { return g; }, get phase() { return phase; } };
-  ui.root.append(el);
+  ui.root.append(el); music.play('arcade');
   addEventListener('keydown', down, true); addEventListener('keyup', up, true); addEventListener('resize', size); addEventListener('blur', away); document.addEventListener('visibilitychange', away);
   size(); menu(); requestAnimationFrame(frame);
 }
