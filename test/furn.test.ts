@@ -12,7 +12,7 @@ describe('furniture on the screen', () => {
     for (const d of [de, en] as Record<string, string>[]) {
       for (const f of FURN) {
         expect(d['fu.' + f.id], f.id).toBeTruthy(); expect(d['fu.d.' + f.id], f.id).toBeTruthy(); expect(d['fu.d.' + f.id].length, f.id).toBeLessThan(75);
-        if (f.use) expect(d[f.use === 'toggle' ? 'fu.u.toggle' : 'fu.u.' + f.id], f.id).toBeTruthy(); if (f.use === 'score') expect(d['fu.s.' + f.id]).toContain('{n}');
+        if (f.use === 'play') expect(d['fu.s.' + f.id]).toContain('{g}'); if (f.use) expect(d[f.use === 'toggle' ? 'fu.u.toggle' : 'fu.u.' + f.id], f.id).toBeTruthy(); if (f.use === 'score') expect(d['fu.s.' + f.id]).toContain('{n}');
         for (let i = 0; i < (FURN_SAYS[f.id] ?? 0); i++) expect(d[`fu.s.${f.id}.${i}`], f.id + i).toBeTruthy(); expect(d[`fu.s.${f.id}.${FURN_SAYS[f.id] ?? 0}`]).toBeUndefined();
       }
       for (const g of ['all', ...FURN_GROUPS]) expect(d['fu.g.' + g]).toBeTruthy();

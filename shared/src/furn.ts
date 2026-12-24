@@ -5,7 +5,7 @@ import { DOORS, FIX, HELM, OFFICE, RACK, ROOMS, SITES, roomAt, type Box, type Ro
 import type { RoomId, SimState } from './types';
 
 export type FurnGroup = 'plant' | 'sit' | 'light' | 'fun' | 'wall' | 'floor' | 'old';
-export type FurnUse = 'toggle' | 'score' | 'say';
+export type FurnUse = 'toggle' | 'score' | 'say' | 'play';
 export interface FurnDef {
   id: string; group: FurnGroup; price: number;
   /** How much it adds to the cosiness of a room. */
@@ -16,7 +16,8 @@ export interface FurnDef {
   wall?: true; flat?: true;
   /** Colours or motifs to choose from. */
   cols?: number;
-  /** What happens when somebody uses it: it goes on and off, somebody sets a score, or it has something to say. */
+  /** What happens when somebody uses it: it goes on and off, somebody sets a score, it has something to say, or one
+   *  really plays on it (the games run in the browser, only the points come back). */
   use?: FurnUse;
 }
 const F = (id: string, group: FurnGroup, price: number, cosy: number, hx: number, hz: number, more: Partial<FurnDef> = {}): FurnDef => ({ id, group, price, cosy, hx, hz, ...more });
@@ -24,7 +25,7 @@ export const FURN: FurnDef[] = [
   F('cactus', 'plant', 60, 1, 0.18, 0.15), F('monstera', 'plant', 140, 2, 0.28, 0.22), F('palm', 'plant', 260, 3, 0.28, 0.24), F('bonsai', 'plant', 380, 3, 0.3, 0.2), F('herbs', 'plant', 90, 1, 0.42, 0.15),
   F('sofa', 'sit', 900, 4, 0.9, 0.32, { cols: 6 }), F('armchair', 'sit', 420, 3, 0.42, 0.32, { cols: 6 }), F('beanbag', 'sit', 160, 2, 0.36, 0.28, { cols: 6 }), F('table', 'sit', 240, 2, 0.42, 0.3), F('hammock', 'sit', 520, 3, 0.95, 0.24, { cols: 6 }),
   F('floorlamp', 'light', 180, 2, 0.2, 0.16, { use: 'toggle' }), F('lavalamp', 'light', 130, 2, 0.16, 0.14, { cols: 6, use: 'toggle' }), F('fireplace', 'light', 1400, 5, 0.55, 0.2, { use: 'toggle' }), F('garland', 'light', 110, 2, 0.8, 0, { wall: true, use: 'toggle' }),
-  F('arcade', 'fun', 2200, 5, 0.3, 0.28, { use: 'score' }), F('football', 'fun', 1800, 5, 0.65, 0.36, { use: 'score' }), F('aquarium', 'fun', 1600, 5, 0.6, 0.22, { use: 'say' }), F('record', 'fun', 650, 3, 0.4, 0.22, { use: 'toggle' }),
+  F('arcade', 'fun', 2200, 5, 0.3, 0.28, { use: 'play' }), F('football', 'fun', 1800, 5, 0.65, 0.36, { use: 'score' }), F('aquarium', 'fun', 1600, 5, 0.6, 0.22, { use: 'say' }), F('record', 'fun', 650, 3, 0.4, 0.22, { use: 'toggle' }),
   F('train', 'fun', 950, 4, 0.8, 0.45, { use: 'toggle' }), F('gong', 'fun', 480, 2, 0.4, 0.14, { use: 'say' }), F('telescope', 'fun', 1300, 3, 0.26, 0.22, { use: 'say' }), F('cattree', 'fun', 220, 3, 0.32, 0.26), F('tinrobot', 'fun', 1100, 3, 0.24, 0.18, { use: 'say' }),
   F('poster', 'wall', 80, 1, 0.26, 0, { wall: true, cols: 8 }), F('clock', 'wall', 150, 1, 0.36, 0, { wall: true }), F('board', 'wall', 1200, 3, 0.62, 0, { wall: true }), F('trophies', 'wall', 400, 2, 0.45, 0, { wall: true }), F('dart', 'wall', 140, 2, 0.24, 0, { wall: true, use: 'score' }), F('hangplant', 'wall', 120, 2, 0.3, 0, { wall: true }),
   F('rug', 'floor', 320, 3, 0.85, 0.55, { flat: true, cols: 6 }), F('roundrug', 'floor', 260, 2, 0.55, 0.5, { flat: true, cols: 6 }), F('mat', 'floor', 60, 1, 0.525, 0.24, { flat: true }),
@@ -39,7 +40,10 @@ export const FURN_SAYS: Record<string, number> = { aquarium: 3, gong: 2, telesco
 /** Points a room needs for one to five hearts, and what every heart of the office does for the team's mood. */
 export const COSY_HEARTS = [3, 9, 17, 27, 40], COSY_MOOD = 2;
 
-export interface Furn { id: string; k: string; room: RoomId; x: number; z: number; c: number; /** Switched off (on by default). */ off?: boolean; /** Last used, and the best score with the name of who set it. */ t?: number; hi?: number; by?: string }
+export interface Furn { id: string; k: string; room: RoomId; x: number; z: number; c: number; /** Switched off (on by default). */ off?: boolean; /** Last used, and the best score with the name of who set it. */ t?: number; hi?: number; by?: string; /** The arcade machine: the three best of every game, points and name. */ hs?: Record<string, [number, string][]> }
+/** The games in the arcade machine, how many names its lists keep, and the most points anybody can claim. */
+export const ARCADE_GAMES = ['cable', 'wall', 'stack'] as const, ARCADE_LIST = 3, ARCADE_CAP = 99_990;
+export type ArcadeGameId = (typeof ARCADE_GAMES)[number]
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 export const furnBox = (f: { k: string; x: number; z: number }): Box => { const d = FURN_BY_ID[f.k]; return { x: f.x, y: 0.3, z: f.z, hx: d.hx, hy: 0.3, hz: d.hz }; };

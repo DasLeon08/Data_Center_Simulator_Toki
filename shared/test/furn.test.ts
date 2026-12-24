@@ -57,8 +57,14 @@ describe('furnishing', () => {
   it('things can be used: they go on and off, tell something, or count points', () => {
     const t = game(), ev: SimEvent[] = []; const emit = t.sim.emit; t.sim.emit = (e) => { ev.push(e); emit(e); }; const use = () => t.cmd({ c: 'furn', a: 'use', id: last(t).id });
     put(t, 'floorlamp', 11, 3.5); use(); expect(last(t).off).toBe(true); use(); expect(last(t).off).toBeUndefined();
-    put(t, 'arcade', 12, 3.5); expect(use()).toBe(true); const f = last(t), hi = f.hi!; expect(hi).toBeGreaterThan(700); expect(use()).toBe(false); for (let i = 0; i < 12; i++) { t.run(3); use(); } expect(f.hi).toBeGreaterThanOrEqual(hi); expect(ev.filter((e) => e.e === 'furn' && e.best).length).toBeGreaterThan(0);
+    put(t, 'dart', 12.5, 0); expect(use()).toBe(true); const f = last(t), hi = f.hi!; expect(hi).toBeGreaterThan(2); expect(use()).toBe(false); for (let i = 0; i < 12; i++) { t.run(3); use(); } expect(f.hi).toBeGreaterThanOrEqual(hi); expect(ev.filter((e) => e.e === 'furn' && e.best).length).toBeGreaterThan(0);
     put(t, 'telescope', 13, 3.5); use(); const e = ev.at(-1)!; expect(e.e === 'furn' && e.n < FURN_SAYS.telescope).toBe(true); put(t, 'cactus', 14, 3.5); expect(use()).toBe(false); at(t, 3, 3); expect(t.cmd({ c: 'furn', a: 'use', id: f.id })).toBe(false);
+  });
+
+  it('the arcade machine keeps the three best of every game, for a franc a round', () => {
+    const t = game(); put(t, 'arcade', 12, 3.5); const f = last(t), m = t.s.money, score = (g: string, n: number) => t.cmd({ c: 'furn', a: 'score', id: f.id, g, n }); expect(t.cmd({ c: 'furn', a: 'use', id: f.id })).toBe(false);
+    for (const n of [120, 450, 90, 300, 0, 1e12]) expect(score('stack', n)).toBe(true); expect(f.hs!.stack.map((x) => x[0])).toEqual([99_990, 450, 300]); expect(m - t.s.money).toBe(6); expect(score('schach', 5)).toBe(false); expect(score('cable', NaN)).toBe(false); expect(score('cable', -5)).toBe(false); expect(f.hs!.cable).toBeUndefined();
+    put(t, 'cactus', 14, 3.5); expect(t.cmd({ c: 'furn', a: 'score', id: last(t).id, g: 'stack', n: 5 })).toBe(false);
   });
 
   it('comes along in saves, in shared data centers and in a rebuilt one; broken entries stay out', () => {

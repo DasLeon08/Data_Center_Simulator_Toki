@@ -609,7 +609,9 @@ export class Game {
       case 'furn': {
         this.gfx.view.furnUsed.set(ev.id, this.now);
         const f = this.session?.state.furn[ev.id], d = FURN_BY_ID[ev.k], mine = ev.pid === ses.me, near = !!f && siteAt(f.x, f.z) === siteAt(this.player.x, this.player.z);
-        if (near) audio.play(ev.k === 'gong' ? 'gong' : ev.k === 'watercooler' || ev.k === 'aquarium' ? 'drop' : d?.use === 'toggle' ? 'plug' : ev.k === 'arcade' ? 'good' : 'ui', 0.7);
+        if (near) audio.play(ev.k === 'gong' ? 'gong' : ev.k === 'watercooler' || ev.k === 'aquarium' ? 'drop' : d?.use === 'toggle' ? 'plug' : 'ui', 0.7);
+        // The cabinet shows its own result; the others hear of a new best score.
+        if (ev.k === 'arcade') { if (!mine && ev.best) this.ui.toast(t('fu.s.arcade', { p: ses.state.players[ev.pid]?.name ?? '', g: t('ar.' + ev.g), n: fmtNum(ev.n) }), 'info', true, 'furn'); break; }
         if (mine && d?.use === 'say') this.ui.toast(t(`fu.s.${ev.k}.${ev.n}`), 'info', true, 'furn');
         else if (d?.use === 'score' && (mine || ev.best)) this.ui.toast((mine ? '' : (ses.state.players[ev.pid]?.name ?? '') + ': ') + t('fu.s.' + ev.k, { n: fmtNum(ev.n) }) + (ev.best ? ' ' + t('fu.best') : ''), ev.best ? 'good' : 'info', true, 'furn');
         break;

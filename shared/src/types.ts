@@ -911,6 +911,8 @@ export type Cmd =
   | { c: 'furn'; a: 'put'; k: string; x: number; z: number; col?: number }
   | { c: 'furn'; a: 'move'; id: string; x: number; z: number; col?: number }
   | { c: 'furn'; a: 'sell' | 'use'; id: string }
+  /** A game on the arcade machine is over. */
+  | { c: 'furn'; a: 'score'; id: string; g: string; n: number }
   | { c: 'take'; part: string }
   | { c: 'rackInsert'; rack: string; u: number }
   | { c: 'cableStart'; dev: string; k: 'pwr' | 'net' }
@@ -969,7 +971,7 @@ export type SimEvent =
   | { e: 'sfx'; id: string; x?: number; z?: number }
   | { e: 'ach'; id: string }
   /** Somebody used a thing: a score (`best`: a new one), something it says, or it went on or off. */
-  | { e: 'furn'; id: string; k: string; pid: string; n: number; best?: boolean }
+  | { e: 'furn'; id: string; k: string; pid: string; n: number; best?: boolean; /** The game on the arcade machine. */ g?: string }
   | { e: 'ping'; pid: string; x: number; y: number; z: number }
   | { e: 'stage'; n: number }
   /** A scenario ended: reached (with the game minutes it took) or not. */

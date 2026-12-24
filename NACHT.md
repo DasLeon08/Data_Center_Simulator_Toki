@@ -27,8 +27,6 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 17. **Technik-Quiz mit Ruth:** Kurze Fragen aus der echten Technik, mit Erklärung.
 18. **Feierabend:** Ein ruhiger Modus zum Zuschauen, mit Regen, Musik und Katze.
 19. **Geister in der Zeitreise:** Gegen den eigenen besten Lauf antreten.
-21. **Spielautomat mit echten kleinen Spielen:** Der Automat aus «Einrichten» bekommt drei spielbare Klassiker mit
-    Technikthema und Rekordliste.
 20. **Handgriffe:** Kleine freiwillige Geschicklichkeitsspiele beim Bauen (Wärmeleitpaste, Kabel crimpen).
 
 ## Erledigt
@@ -36,6 +34,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 1. **Einrichten (13.5):** 38 Möbel, Pflanzen, Lampen, Poster und Spielsachen, frei aufzustellen, viele zu benutzen.
    Zu finden im Tablet unter «Firma → Einrichten». Geprüft: 651 Tests, Browser auf PC und Handy, Koop zu zweit,
    192 Zufallspartien.
+2. **Spielautomat (13.6):** Der Automat aus «Einrichten» hat drei echte Spiele: Kabelsalat, Firewall und Rackturm, mit
+   Rekordliste (auch im Koop) und zwei Abzeichen. Geprüft mit Automaten-Spielern, auf PC und Handy.
 
 ## Fragen an Leon
 

@@ -41,7 +41,7 @@ export const BADGES: { id: string; icon: string }[] = [
   { id: 'skiopening', icon: '⛷️' }, { id: 'chessolymp', icon: '♟️' }, { id: 'stories60', icon: '📰' }, { id: 'researchprize', icon: '🔬' }, { id: 'games50', icon: '👾' }, { id: 'backup40', icon: '🧯' },
   { id: 'space1', icon: '🛸' }, { id: 'space3', icon: '🌠' }, { id: 'space-bot', icon: '👽' }, { id: 'space-all', icon: '🌌' }, { id: 'space-stars', icon: '🪐' }, { id: 'mars', icon: '🔴' }, { id: 'mars-town', icon: '🏘️' }, { id: 'mars-city', icon: '🥔' },
   { id: 'tale-warm', icon: '🔑' }, { id: 'tale-good', icon: '🤗' }, { id: 'tale-cold', icon: '🥶' },
-  { id: 'furn1', icon: '🛋️' }, { id: 'cosy5', icon: '🕯️' }, { id: 'furn20', icon: '🏮' }, { id: 'arcade', icon: '🎳' },
+  { id: 'furn1', icon: '🛋️' }, { id: 'cosy5', icon: '🕯️' }, { id: 'furn20', icon: '🏮' }, { id: 'arcade', icon: '🎳' }, { id: 'arcade3', icon: '🪩' },
   { id: 'crew-top', icon: '👷' }, { id: 'crew-all', icon: '🪑' }, { id: 'crew-happy', icon: '🎂' }, { id: 'crew-tales', icon: '🧵' },
   { id: 'era-y1970', icon: '📼' }, { id: 'era-y1999', icon: '🕰' }, { id: 'era-y2007', icon: '📻' }, { id: 'era-all', icon: '⏳' },
 ];
@@ -193,7 +193,6 @@ export function checkBadges(ui: UI, s: SimState, speed: number) {
   if (furn.length) earn(ui, 'furn1', s);
   if (new Set(furn.map((f) => f.k)).size >= 20) earn(ui, 'furn20', s);
   if (furn.length >= 8 && [...new Set(furn.map((f) => f.room))].some((r) => roomHearts(s, r) >= 5)) earn(ui, 'cosy5', s);
-  if (furn.some((f) => f.k === 'arcade' && (f.hi ?? 0) >= 50_000)) earn(ui, 'arcade', s);
   if (STAFF.some((r) => s.staff?.[r.id] && s.crew.m[r.id].lvl >= CREW_MAX)) earn(ui, 'crew-top', s);
   if (s.crew.tale.done.length >= CREW_SCENES.length) earn(ui, 'crew-tales', s);
   if ((s.company?.name ?? '').trim()) earn(ui, 'brand', s);

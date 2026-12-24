@@ -652,3 +652,31 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .fu-cols { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .fu-col { width: 1.7rem; height: 1.5rem; border: 0; background: #515a66; color: #fff; cursor: pointer; box-shadow: var(--out); }
 .fu-col.on { box-shadow: 0 0 0 0.15rem var(--acc); }
+/* The arcade machine: a purple cabinet round a small bright screen. */
+.arcade { position: fixed; inset: 0; z-index: 60; background: radial-gradient(#2a1250, #0d0618 75%); display: flex; flex-direction: column; pointer-events: auto !important; padding: calc(0.3rem + var(--safe-t)) calc(0.5rem + var(--safe-r)) calc(0.4rem + var(--safe-b)) calc(0.5rem + var(--safe-l)); gap: 0.3rem; user-select: none; touch-action: none; }
+.ar-head { display: flex; align-items: center; gap: 0.9rem; min-height: 1.9rem; }
+.ar-head b { color: #f472b6; text-transform: uppercase; }
+.ar-note { flex: 1; color: #c4b5fd; text-align: center; }
+.ar-note.bad { color: #fca5a5; }
+.ar-body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+.ar-screen { position: relative; background: #05080b; padding: 0.4rem; box-shadow: 0 0 0 0.4rem #4c1d95, 0 0 0 0.7rem #db2777, 0 0 0 0.9rem #0b0510; touch-action: none; }
+.ar-cv { display: block; image-rendering: pixelated; pointer-events: auto; }
+.ar-box { display: none; }
+.ar-box.on { display: flex; flex-direction: column; gap: 0.5rem; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(46rem, 94vw); max-height: 86vh; overflow-y: auto; background: rgba(20, 10, 38, 0.95); padding: 0.8rem 1rem; box-shadow: var(--out), 0 0 0 0.2rem #6d28d9; touch-action: pan-y; }
+.ar-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+.ar-card { display: flex; flex-direction: column; gap: 0.4rem; text-align: left; background: #2e1065; color: #e9d5ff; border: 0; padding: 0.6rem 0.7rem; cursor: pointer; box-shadow: inset 0.1rem 0.1rem 0 #6d28d9, var(--out); }
+.ar-card:hover { background: #4c1d95; }
+.ar-card b { color: #fde047; text-transform: uppercase; }
+.ar-list { list-style: none; margin: auto 0 0; padding: 0; }
+.ar-list li { display: flex; justify-content: space-between; gap: 0.5rem; }
+.ar-list b { color: #fff; }
+.ar-big { font-size: 1.6em; color: #fde047; }
+.ar-pad { display: none; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 8.5rem; height: 8.5rem; }
+.ar-pad.on { display: block; }
+.ar-key { position: absolute; width: 2.9rem; height: 2.9rem; border: 0; background: #4c1d95; box-shadow: inset 0.1rem 0.1rem 0 #7c3aed, var(--out); touch-action: none; }
+.ar-key:active { background: #db2777; }
+.ar-key i { display: block; width: 0; height: 0; margin: auto; border: 0.6rem solid transparent; }
+.ar-key.up { left: 2.8rem; top: 0; } .ar-key.up i { border-bottom-color: #fde047; margin-top: 0.3rem; }
+.ar-key.down { left: 2.8rem; bottom: 0; } .ar-key.down i { border-top-color: #fde047; margin-top: 1rem; }
+.ar-key.left { left: 0; top: 2.8rem; } .ar-key.left i { border-right-color: #fde047; margin-left: 0.3rem; }
+.ar-key.right { right: 0; top: 2.8rem; } .ar-key.right i { border-left-color: #fde047; margin-left: 1rem; }

@@ -22,7 +22,7 @@ import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LE
 import { CALL_BY_ID, CALL_HOLD, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
-import { FURN_AGAIN, FURN_BACK, FURN_BY_ID, FURN_SAYS, allHearts, furnBad, furnSpot, roomHearts } from './furn';
+import { ARCADE_CAP, ARCADE_GAMES, ARCADE_LIST, FURN_AGAIN, FURN_BACK, FURN_BY_ID, FURN_SAYS, allHearts, furnBad, furnSpot, roomHearts } from './furn';
 import { TALE_BY_ID, newTale, stageScene, taleMoney } from './tale';
 import { CHAT_MOOD, CREW_BY_ID, EXPRESS_MOOD, FIRE_MOOD, GIFT_MOOD, MOOD_START, PERK, PERK_CHANGE, PERK_LEVEL, TEACH, TREATS, TREAT_MOOD, crewDue, crewLevel, crewWage, crewWages, crewWho, crewWish, expressFree, hasPerk, newCrew, resFast, techFast } from './crew';
 import { NEPTUNE_WARN, PLANET, PLUTO_REP, URANUS_SAVE, VENUS_COOL, outpost } from './planets';
@@ -1205,12 +1205,22 @@ export class Sim {
         const f = s.furn[cmd.id], d = f && FURN_BY_ID[f.k];
         if (!f || !d) return 'gone';
         if (cmd.a === 'sell') { delete s.furn[f.id]; s.money += Math.round(d.price * FURN_BACK); this.sfx('cash'); return; }
-        if (cmd.a !== 'use' || !d.use || Math.hypot(Math.max(0, Math.abs(f.x - pl.x) - d.hx), Math.max(0, Math.abs(f.z - pl.z) - d.hz)) > 1.6) return 'too_far';
+        if (cmd.a === 'score') {
+          if (d.use !== 'play' || !(ARCADE_GAMES as readonly string[]).includes(cmd.g) || !num(cmd.n) || cmd.n < 0) return 'bad_choice';
+          // One franc a game, as the sign on the machine says.
+          const n = Math.min(ARCADE_CAP, Math.floor(cmd.n)), list = ((f.hs ??= {})[cmd.g] ??= []), best = n > 0 && n > (list[0]?.[0] ?? 0);
+          s.money -= 1;
+          if (n > 0) { list.push([n, pl.name || '']); list.sort((a, b) => b[0] - a[0]); list.length = Math.min(list.length, ARCADE_LIST); }
+          f.t = s.time;
+          this.emit({ e: 'furn', id: f.id, k: f.k, pid: pl.id, n, g: cmd.g, ...(best ? { best } : {}) });
+          return;
+        }
+        if (cmd.a !== 'use' || !d.use || d.use === 'play' || Math.hypot(Math.max(0, Math.abs(f.x - pl.x) - d.hx), Math.max(0, Math.abs(f.z - pl.z) - d.hz)) > 1.6) return 'too_far';
         if (d.use === 'toggle') { f.off = !f.off; if (!f.off) delete f.off; this.emit({ e: 'furn', id: f.id, k: f.k, pid: pl.id, n: f.off ? 0 : 1 }); return; }
         if (f.t !== undefined && s.time - f.t < FURN_AGAIN) return 'fu_again';
         f.t = s.time;
         if (d.use === 'say') { this.emit({ e: 'furn', id: f.id, k: f.k, pid: pl.id, n: Math.floor(rnd(s) * (FURN_SAYS[f.k] ?? 1)) }); return; }
-        const n = f.k === 'dart' ? 3 * (1 + Math.floor(rnd(s) * 20)) + 3 * Math.floor(rnd(s) * 40) : f.k === 'football' ? Math.floor(rnd(s) * 11) : Math.round((800 + rnd(s) ** 2 * 60_000) / 10) * 10, best = n > (f.hi ?? 0);
+        const n = f.k === 'dart' ? 3 * (1 + Math.floor(rnd(s) * 20)) + 3 * Math.floor(rnd(s) * 40) : Math.floor(rnd(s) * 11), best = n > (f.hi ?? 0);
         if (best) { f.hi = n; f.by = pl.name || ''; }
         this.emit({ e: 'furn', id: f.id, k: f.k, pid: pl.id, n, ...(best ? { best } : {}) });
         return;

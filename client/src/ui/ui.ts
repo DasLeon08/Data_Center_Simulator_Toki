@@ -14,6 +14,7 @@ import { openSpace, openSpaceEnd } from './space';
 import { openTale } from './tale';
 import { CHEER } from '../messages';
 import { openEra } from './era';
+import { openArcade } from './arcade';
 import { openCrew } from './crew';
 import { openWatchEnd, openWatchPick } from './watch';
 import { openCall, openCallEnd } from './calls';
@@ -206,6 +207,7 @@ export class UI {
   openMoon(back?: () => void) { openMoon(this, back); }
   openShip(back?: () => void) { openShip(this, back); }
   openCrew(role: StaffRole, back?: () => void) { openCrew(this, role, back); }
+  openArcade(id: string) { openArcade(this, id); }
   openEra(id: EraId, back: () => void) { openEra(this, id, back); }
   openTale(id: string, again?: () => void) { openTale(this, id, again); }
   openSpace(back?: () => void, at?: PlanetId) { openSpace(this, back, at); }

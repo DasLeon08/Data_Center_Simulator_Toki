@@ -12,7 +12,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
-9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten
+9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr
@@ -1003,6 +1003,20 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Teilen:** Möbel sind im geteilten Rechenzentrum zu sehen und kommen beim Nachbauen mit, soweit sie Platz haben. Ältere
   Versionen des Spiels übergehen sie.
 - **Nicht dabei** in Rätseln, Kundeneinsätzen und der Sturmwache: Dort zählt jede Sekunde und jeder Franken.
+
+### Spielautomat (13.6)
+
+- **Drei echte kleine Spiele** statt einer ausgewürfelten Punktzahl (`client/src/arcade/games.ts`). Jedes hat einen Dreh,
+  der zum Thema passt: Beim «Kabelsalat» räumt ein Switch die Hälfte des Kabels auf, wenn man ihn rechtzeitig erreicht.
+  Bei der «Firewall» fallen Patches aus Viren. Beim «Rackturm» machen drei perfekte Treffer den Turm wieder breiter.
+- **Drei verschiedene Steuerungen, alle für den Finger gemacht:** wischen (oder Pfeiltasten auf dem Schirm), ziehen, tippen.
+- **Im Browser gerechnet:** Nur die Punktzahl geht ins Spiel zurück. Sie steht in keiner Bestenliste auf Toki, deshalb genügt
+  eine Obergrenze gegen Unsinn. Die Rekordliste (drei Namen pro Spiel) gehört zum Automaten und gilt im Koop für alle.
+- **Allein steht das Rechenzentrum still,** solange man spielt. Im Koop läuft es weiter, und ernste Meldungen erscheinen
+  oben am Automaten.
+- **Ein Franken pro Runde**, weil es auf dem Automaten so steht. Spürbar ist das nicht.
+- **«Gemeistert»** ist ein Spiel ab 700, 1500 oder 400 Punkten. Einfache Automaten-Spieler erreichen das in einem Teil der
+  Runden, Menschen haben es noch nicht geprüft.
 
 ## 10. Belohnungen
 

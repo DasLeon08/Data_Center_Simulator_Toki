@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.6:** Spielautomat: Drei echte kleine Spiele zum Aufstellen – Kabelsalat, Firewall und Rackturm, mit
+  Rekordliste, Pausen und Steuerung für Tastatur, Maus und Finger.
 - **13.5:** Einrichten: 38 Möbel, Pflanzen, Lampen, Poster und Spielsachen zum freien Aufstellen, viele davon
   zum Benutzen. Gemütliche Räume heben die Laune im Büro, und die Katze hat jetzt einen Kratzbaum.
 - **13.4:** Ruhe-Runde: Szenen, Karten und Hinweise halten Abstand und kommen nie mitten in einem grossen
