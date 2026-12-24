@@ -3,6 +3,7 @@ import { watchPage } from './watch';
 import { erasPage } from './era';
 import { gatePage } from './gate';
 import { gridPage } from './grid';
+import { hotPage } from './hotline';
 import { knotPage } from './knot';
 import { quizPage } from './quiz';
 import { remotePage } from './remote';
@@ -173,7 +174,7 @@ const focusName = (f: string | string[]) => (Array.isArray(f) ? f : [f]).map((x)
 /** The quick rounds: the daily challenge or the storm watch. Kept while the game runs. */
 let quickTab: 'td' | 'call' | 'sw' | 'era' | 'gate' | 'knot' = 'td';
 /** Which of the puzzles is shown. */
-let shiftTab: 'gate' | 'grid' = 'gate';
+let shiftTab: 'gate' | 'grid' | 'hot' = 'gate';
 let puzzleTab: 'knot' | 'remote' | 'quiz' = 'knot';
 /** Opens the quick rounds at a certain tab. */
 export function openQuick(ui: UI, tab: typeof quickTab) { quickTab = tab; openToday(ui); }
@@ -187,7 +188,7 @@ function openToday(ui: UI) {
     render: (body) => {
       body.appendChild(h('div', { class: 'row', 'data-id': 'quick-tabs' }, seg(quickTab, [['td', t('menu.today')], ['call', t('call.tab')], ['sw', t('sw.title')], ['era', t('er.tab')], ['gate', t('gz.group')], ['knot', t('kn.group')]], (v) => { quickTab = v; openToday(ui); })));
       if (quickTab === 'era') { erasPage(ui, body, () => openToday(ui)); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
-      if (quickTab === 'gate') { body.appendChild(h('div', { class: 'row', 'data-id': 'shift-tabs', style: 'margin:.2rem 0 .4rem' }, seg(shiftTab, [['gate', t('ga.tab')], ['grid', t('gz.tab')]], (v) => { shiftTab = v; openToday(ui); }))); (shiftTab === 'gate' ? gatePage : gridPage)(ui, body, () => openToday(ui)); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
+      if (quickTab === 'gate') { body.appendChild(h('div', { class: 'row', 'data-id': 'shift-tabs', style: 'margin:.2rem 0 .4rem' }, seg(shiftTab, [['gate', t('ga.tab')], ['grid', t('gz.tab')], ['hot', t('ho.tab')]], (v) => { shiftTab = v; openToday(ui); }))); (shiftTab === 'gate' ? gatePage : shiftTab === 'hot' ? hotPage : gridPage)(ui, body, () => openToday(ui)); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
       if (quickTab === 'knot') { body.appendChild(h('div', { class: 'row', 'data-id': 'puzzle-tabs', style: 'margin:.2rem 0 .4rem' }, seg(puzzleTab, [['knot', t('kn.tab')], ['remote', t('rw.tab')], ['quiz', t('qz.tab')]], (v) => { puzzleTab = v; openToday(ui); }))); (puzzleTab === 'knot' ? knotPage : puzzleTab === 'quiz' ? quizPage : remotePage)(ui, body, () => openToday(ui)); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
       if (quickTab === 'call') { callsPage(ui, body, () => openToday(ui)); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
       if (quickTab === 'sw') {

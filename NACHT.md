@@ -37,7 +37,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 27. **Funkgerät:** Beim Bauen und Reparieren gibt das Team kurze, trockene Kommentare zu dem, was gerade geschieht.
 28. ~~Stadtplan~~ (erledigt)
 29. ~~Fünfzig Hertz~~ (erledigt)
-30. **Hotline:** Jemand ruft an und beschreibt ein Problem in eigenen Worten. Durch geschicktes Fragen herausfinden, was los ist.
+30. ~~Hotline~~ (erledigt)
 31. **Rundgang:** Das eigene Rechenzentrum als kurze Führung mit Texten für Freunde, als Link oder Code zum Ansehen.
 
 ## Erledigt
@@ -129,6 +129,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 25. **Fünfzig Hertz (13.29):** Neue schnelle Runde unter «Schichten → Stromnetz». Mit Pumpspeicherwerk und Batterie die
     Frequenz bei 50 Hertz halten. Sechs Tage vom ruhigen Dienstag bis zur langen Nacht, mit Halbzeit-Tee, Wolken, Sturm und
     gerissener Leitung, dazu eine freie Schicht, die jedes Mal anders ist.
+26. **Hotline (13.30):** Dritte Schicht neben Firewall und Stromnetz. Sechs Leute rufen an und beschreiben ihr Problem in
+    eigenen Worten. Fünf Fragen stehen zur Wahl, vier Ratschläge, und jede Frage kostet Geduld. 24 Fälle mit Merksatz, die
+    Gesichter entstehen bei jedem Anruf neu.
 
 ## Fragen an Leon
 

@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -732,6 +732,19 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Mit Bots abgestimmt:** Langsame Hände kommen auf ein bis drei Sterne, geübte überall auf drei, und hundert zufällige freie Schichten sind
   alle zu schaffen (`shared/test/grid.test.ts`).
 - **Neuer Reiter «Schichten»** für Firewall und Stromnetz, damit die Zeile mit den schnellen Runden nicht länger wird.
+
+### Hotline (13.30)
+
+- **Ein Ratespiel mit echten Ursachen:** Sechs Beschwerden klingen immer gleich («Das Internet ist kaputt!»), dahinter stecken je vier
+  verschiedene Gründe. Man fragt nach und gibt dann einen Rat. Zu jedem Fall gibt es am Schluss einen Merksatz, der auch im Alltag hilft.
+- **Gut fragen zählt:** Jede Frage kostet Geduld und einen Punkt, ein falscher Rat zwei. Ein Test stellt sicher, dass sich je zwei Ursachen
+  mit mindestens zwei Fragen unterscheiden lassen, es also nie reines Raten ist.
+- **Wie geduldig jemand ist,** entscheidet nur, wie lange man weitermachen kann, nicht über die Punkte. So ist eine Schicht mit eiligen Leuten
+  nicht weniger wert. Für den letzten Rat bleibt immer ein Rest Geduld.
+- **Ungelöste Fälle kommen zuerst,** nach vier guten Schichten hat man alle 24 gehört. Danach zählt, wie viele man mit einer einzigen Frage
+  löst.
+- **Gesichter aus Zahlen:** Wer anruft, wird aus Haut, Haar, Kleidung und einer eigenen Sache zusammengesetzt (`client/src/pix/stranger.ts`),
+  im selben Stil wie die Figuren der Geschichte. Die Vornamen lassen offen, wer spricht.
 
 ## 4. Hardware
 
