@@ -1,6 +1,7 @@
 // The weather, the seasons and the price of electricity. Pure functions of the game time and state.
 import { C, HYDRO_LEVELS, WIND_LEVELS } from './catalog';
 import { modMul } from './decisions';
+import { SCEN_HEAT, scenRule } from './ownscen';
 import { fusionW, megaKwh } from './mega';
 import { moonTemp } from './moon';
 import { PORT, SEA_PRICE } from './ship';
@@ -22,7 +23,7 @@ const SEASON_SUN = [0.8, 1, 0.6, 0.35];
 export function outsideTemp(s: SimState): number {
   const h = (s.time % C.DAY) / 60;
   const swing = 5 * Math.cos(((h - 15) / 24) * 2 * Math.PI);
-  return Math.round((SEASON_TEMP[seasonOf(s.time)] + swing + (s.energy?.heat ? 12 : 0)) * 10) / 10;
+  return Math.round((SEASON_TEMP[seasonOf(s.time)] + swing + (s.energy?.heat ? 12 : 0) + (scenRule(s, 'heat') ? SCEN_HEAT : 0)) * 10) / 10;
 }
 
 /** Where a site lies: how much colder or warmer than the headquarters, how much sun, and its electricity price. */

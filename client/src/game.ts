@@ -14,6 +14,7 @@ import { badgesEarned, checkBadges, earn } from './badges';
 import { puzzleBest, puzzleKey, puzzleRecord } from './puzzlebest';
 import { openPuzzleCode, puzzleFromCreation } from './ui/workshop';
 import { callFromCreation, openOwnCode, ownDone } from './ui/owncall';
+import { openScenCode, scenDone, scenFromCreation, scenTitle } from './ui/ownscen';
 import { wearable } from './look';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
 import { fmtDur, fmtGameDur, fmtMoney } from './dom';
@@ -209,6 +210,8 @@ export class Game {
         // A shared build puzzle opens as a puzzle to play; everything else is a data center to visit.
         const pz = puzzleFromCreation(String(c?.data ?? ''));
         const call = callFromCreation(String(c?.data ?? ''));
+        const scen = scenFromCreation(String(c?.data ?? '')), home = () => (this.session ? this.ui.close() : this.ui.openMainMenu());
+        if (scen) { openScenCode(this.ui, home, () => this.ui.toast(t('menu.noFreeSlot'), 'bad'), scen, true); return; }
         if (call) { openOwnCode(this.ui, () => (this.session ? this.ui.close() : this.ui.openMainMenu()), call, true); return; }
         if (pz) { openPuzzleCode(this.ui, () => (this.session ? this.ui.close() : this.ui.openMainMenu()), pz, undefined, true); return; }
         this.startVisit(String(c?.data ?? ''), { id, name: String(c?.name ?? '').slice(0, 40), by: String(c?.by ?? '').slice(0, 40), mine: !!c?.mine });
@@ -517,7 +520,7 @@ export class Game {
     if (key.startsWith('t.ship')) { if (typeof q.svc === 'string') q.svc = t('svc.' + q.svc); if (typeof q.t === 'number') q.t = fmtGameDur(q.t); }
     if (key === 't.ringPaid') q.n = fmtMoney(Number(q.n));
     if (key === 't.moonStep') { q.k = t('mo.step.' + q.k); q.n = fmtMoney(Number(q.n)); }
-    if (typeof q.k === 'string' && (key === 't.scDone' || key === 't.scFail')) q.k = t('sc.name.' + q.k);
+    if (typeof q.k === 'string' && (key === 't.scDone' || key === 't.scFail')) { const own = this.session?.state.scenario?.own; q.k = own ? scenTitle(own) : t('sc.name.' + q.k); }
     if (typeof q.k === 'string' && /^t\.dec(New|Gone|Yes|No)$/.test(key)) q.k = t('dec.t.' + q.k);
     if (typeof q.k === 'string' && /^t\.mega(Start|Stage|Done)$/.test(key)) q.k = t('mega.n.' + q.k);
     if (key === 't.newTitle' && typeof q.k === 'number') q.k = t('title.' + q.k);
@@ -724,6 +727,12 @@ export class Game {
         break;
       }
       case 'scenario': {
+        // Somebody's own making: its time counts on its own, and the badges of the scenarios of the game stay out of it.
+        const own = this.session?.state.scenario?.own;
+        if (own) {
+          const first = ev.done && scenDone(own, ev.time); if (ev.done && own.by && own.by !== this.app.playerName() && (!own.best || ev.time < own.best)) earn(this.ui, 'scen-beat', this.session?.state);
+          const s = this.session!.state; this.ui.openScenEnd(own, ev.done, ev.time, first, !ev.done && s.time < s.scenario!.until); audio.play(ev.done ? 'good' : 'alarm', 0.8); break;
+        }
         const best = ev.done && scenarioRecord(ev.id, ev.time);
         if (ev.done) earn(this.ui, 'sc-first', this.session?.state);
         if (ev.done && ev.time < C.DAY) earn(this.ui, 'sc-fast', this.session?.state);

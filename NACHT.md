@@ -47,7 +47,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 35. ~~Pokale im Büro~~ (erledigt)
 36. ~~Leitstand-Wand~~ (erledigt, zusammen mit sieben weiteren Anzeigen)
 37. **Probezeit:** Praktikantinnen und Praktikanten mit eigenen Fragen, denen man im Vorbeigehen etwas beibringt.
-38. **Stromnetz zu zweit:** Fünfzig Hertz im Koop, eine Person am Pumpspeicher, die andere an Batterie und Rechenzentrum.
+38. **Kochbuch der Pannen:** Echte Ausfälle der Computergeschichte als kurze Bildgeschichten, mit der Frage: Was hättest du getan?
+39. **Stromnetz zu zweit:** Fünfzig Hertz im Koop, eine Person am Pumpspeicher, die andere an Batterie und Rechenzentrum.
 
 ## Erledigt
 
@@ -169,6 +170,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 32. **Was ist neu? (13.36):** Unten im Hauptmenü. 24 Karten mit Bild, zwei Sätzen und einem Knopf, der gleich hinführt. Wer schon
     gespielt hat, sieht eine Zahl, solange etwas ungelesen ist. Es springt nie etwas von selbst auf. Ein guter Ort, um am Morgen
     durchzuschauen, was in der Nacht dazugekommen ist.
+33. **Szenario-Werkstatt (13.37):** Unter «Szenarien» eigene Szenarien bauen: 16 Ziele, Frist, Startgeld, Jahreszeit, Störungen,
+    Kundschaft und bis zu drei von elf Sonderregeln (Kein Anbau, Null Toleranz, Nur normale Post und so weiter). Weitergeben als
+    Code oder über Toki, mit der Zeit, die zu schlagen ist. Die geschätzte Schwierigkeit beruht auf 60 gemessenen Partien des Testbots.
 
 ## Fragen an Leon
 

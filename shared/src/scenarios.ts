@@ -148,7 +148,7 @@ export const MONEY_GOAL = new Set(['revenue', 'trader']);
 
 /** The scenario's progress toward its goal right now. */
 export function scenarioProgress(s: SimState): { cur: number; need: number; done: boolean } | null {
-  const sc = s.scenario, d = sc ? SCENARIO_BY_ID[sc.id] : null;
+  const sc = s.scenario, d = sc?.own ? { id: sc.own.goal, need: sc.own.need, research: [] as string[] } : sc ? SCENARIO_BY_ID[sc.id] : null;
   if (!sc || !d) return null;
   const serving = Object.values(s.contracts).filter((c) => c.up);
   let cur = 0;
@@ -162,6 +162,8 @@ export function scenarioProgress(s: SimState): { cur: number; need: number; done
     case 'cities': cur = SITE_IDS.filter((id) => Object.values(s.servers).some((v) => v.pw === 'on' && v.loc.t === 'rack' && siteOf(s, v.id) === id)).length; break;
     case 'storage': cur = Math.floor(servedTb(s, serving.filter((c) => c.req.svc === 'storage' || c.req.svc === 'backup'))); break;
     case 'bank': case 'weather': case 'stream': case 'mail': case 'game': case 'db': cur = serving.filter((c) => c.req.svc === d.id).length; break;
+    // Of one's own making: customers of the chosen service.
+    case 'svc': cur = serving.filter((c) => c.req.svc === sc.own?.focus).length; break;
     case 'revenue': cur = Math.floor(s.stats.earned); break;
     case 'backup': cur = serving.filter((c) => c.req.svc === 'backup').length; break;
     case 'webhost': cur = serving.filter((c) => c.req.svc === 'web').length; break;

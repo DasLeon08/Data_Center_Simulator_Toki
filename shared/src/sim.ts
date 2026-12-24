@@ -5,6 +5,7 @@ import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } fro
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
+import { applyScen, checkScen, scenLock, scenRule, scenTime } from './ownscen';
 import { applyToday, todayScore } from './today';
 import { applyPuzzle, puzzleDefOf, puzzleOn, puzzleServed, puzzleStars, puzzleValue } from './puzzles';
 import { validLook } from './look';
@@ -170,6 +171,7 @@ export function newGame(o: NewGameOpts): SimState {
   }
   if (o.mode === 'endless' && (o.scenario || o.sandbox)) applyStart(s, o.scenario, o.sandbox);
   else if (o.mode === 'endless' && o.today) applyToday(s, o.today);
+  else if (o.mode === 'endless' && checkScen(o.own)) applyScen(s, checkScen(o.own)!);
   else if (o.mode === 'endless' && o.call) { const own = typeof o.call === 'object' && 'own' in o.call ? checkOwn(o.call.own) : null, def = own ? ownDef(own) : typeof o.call === 'string' ? CALL_BY_ID[o.call] : 'own' in o.call ? null : randomCall(o.call.seed, o.call.lvl); if (def) applyCall(s, def, (id, cs, rack, u) => newServer(id, cs, { t: 'rack', rack, u })); if (own && s.call) s.call.own = own; }
   else if (o.mode === 'endless' && o.watch) applyWatch(s, (id, cs, rack, u) => newServer(id, cs, { t: 'rack', rack, u }));
   else if (o.mode === 'endless' && (o.puzzleDef || o.puzzle)) applyPuzzle(s, o.puzzleDef ?? o.puzzle!);
@@ -515,6 +517,8 @@ export class Sim {
     const s = this.s;
     // On a service call the clock runs from the first thing done at the latest, whether the order was read or not.
     if (s.call && s.call.start === null && !['move', 'look', 'ping', 'call', 'role'].includes(cmd.c)) s.call.start = s.time;
+    // A scenario of somebody's making may forbid some things.
+    if (scenLock(s, cmd)) return 'sc_lock';
     switch (cmd.c) {
       case 'move': {
         if (!num(cmd.x) || !num(cmd.z) || !num(cmd.yaw) || !num(cmd.pitch)) return;
@@ -4447,8 +4451,9 @@ export class Sim {
     if (sc?.id === 'today') {
       if (!sc.done && s.time >= sc.until) { sc.done = true; sc.score = todayScore(s); this.emit({ e: 'today', date: sc.date ?? '', score: sc.score }); this.sfx('good'); this.emit({ e: 'save' }); }
     } else if (sc && !sc.done && !sc.failed) {
-      if (scenarioProgress(s)?.done) { sc.done = true; this.toast('t.scDone', 'good', { k: sc.id }); this.sfx('good'); this.emit({ e: 'scenario', done: true, id: sc.id, time: Math.round(s.time - (sc.until - SCENARIO_BY_ID[sc.id].days * C.DAY)) }); this.emit({ e: 'save' }); }
-      else if (s.time >= sc.until) { sc.failed = true; this.toast('t.scFail', 'bad', { k: sc.id }); this.emit({ e: 'scenario', done: false, id: sc.id, time: 0 }); this.emit({ e: 'save' }); }
+      if (scenarioProgress(s)?.done) { sc.done = true; this.toast('t.scDone', 'good', { k: sc.id }); this.sfx('good'); this.emit({ e: 'scenario', done: true, id: sc.id, time: sc.own ? scenTime(s) : Math.round(s.time - (sc.until - SCENARIO_BY_ID[sc.id].days * C.DAY)) }); this.emit({ e: 'save' }); }
+      // With the strict rule the first customer let down ends it.
+      else if (s.time >= sc.until || (scenRule(s, 'strict') && s.stats.cleanAt > sc.until - sc.own!.days * C.DAY)) { sc.failed = true; this.toast('t.scFail', 'bad', { k: sc.id }); this.emit({ e: 'scenario', done: false, id: sc.id, time: 0 }); this.emit({ e: 'save' }); }
     }
     if (s.rep >= 50) this.ach('rep-50');
     if (s.rep >= 90) this.ach('rep-90');

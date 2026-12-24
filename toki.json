@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.36",
-  "update_title": "Was ist neu?, lebendige Anzeigen und Pokale",
+  "version": "13.37",
+  "update_title": "Szenario-Werkstatt, Was ist neu? und lebendige Anzeigen",
   "notes": [
+    "Szenario-Werkstatt: Eigene Szenarien bauen und als Code weitergeben",
     "Was ist neu?: Alle Neuerungen mit Bild und direktem Weg dorthin",
-    "Lebendige Anzeigen: Leitstand-Wand, Laufschrift, Ameisenfarm und mehr",
-    "Pokale, Dreikampf des Tages, Schnellsuche, Chronik deiner Firma, Hotline und Fünfzig Hertz"
+    "Lebendige Anzeigen, Pokale, Dreikampf des Tages, Schnellsuche und Chronik deiner Firma"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

@@ -17,6 +17,8 @@ export * from './spot';
 export * from './quantum';
 export * from './stories';
 export * from './scenarios';
+export * from './ownscen';
+export * from './scenreach';
 export * from './today';
 export * from './puzzles';
 export * from './retro';

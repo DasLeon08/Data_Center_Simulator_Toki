@@ -6,6 +6,7 @@ import { gridPage } from './grid';
 import { hotPage } from './hotline';
 import { knotPage } from './knot';
 import { newsCount, openNews } from './news';
+import { scenTools } from './ownscen';
 import { quizPage } from './quiz';
 import { trioPage } from './trio';
 import { remotePage } from './remote';
@@ -233,7 +234,8 @@ export function startToday(ui: UI) {
 let scView: 'all' | 'open' | 'won' = 'all';
 /** Scenarios or build puzzles: both live in this window, so the title menu keeps its size. */
 let scTab: 'sc' | 'pz' = 'sc';
-function openScenarios(ui: UI) {
+export function openScenarios(ui: UI, tab?: typeof scTab) {
+  if (tab) scTab = tab;
   const back = () => openMainMenu(ui);
   ui.show({
     id: 'scenarios', title: t('menu.scenarios'), icon: 'medal', sticky: true, cls: 'menu wide-list', back,
@@ -242,7 +244,7 @@ function openScenarios(ui: UI) {
       if (scTab === 'pz') { renderPuzzleExtras(ui, body, () => openScenarios(ui)); renderPuzzles(ui, body); body.appendChild(h('div', { class: 'row right' }, btn(t('ui.back'), back, { id: 'back' }))); return; }
       const best = scenarioBest();
       const won = SCENARIOS.filter((d) => best[d.id]).length;
-      body.appendChild(h('p', { class: 'dim' }, t('sc.intro')));
+      body.append(h('p', { class: 'dim' }, t('sc.intro')), scenTools(ui, () => openScenarios(ui), () => openSlots(ui, t('menu.noFreeSlot'))));
       body.appendChild(h('div', { class: 'row spread' }, seg(scView, [['all', t('sc.viewAll')], ['open', t('sc.viewOpen')], ['won', t('sc.viewWon')]], (v) => { scView = v; openScenarios(ui); }), h('span', { class: 'tag' + (won === SCENARIOS.length ? ' good' : '') }, t('sc.wonCount', { n: won, m: SCENARIOS.length }))));
       // One compact row each: name, goal with deadline and capital, the story in a line or two, and the start button.
       const list = h('div', { class: 'list' });

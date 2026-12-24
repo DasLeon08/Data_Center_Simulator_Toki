@@ -1,4 +1,6 @@
 // Heads-up display: instrument bar, tool buttons, context actions, the open rack, alerts, goals and touch buttons.
+import { scenGoalText, scenRulesText, scenTitle } from './ownscen';
+import { ruleUrl } from '../pix/scenpic';
 import { stormGen, upsShare, HEAVY_START, SYNC_HOLD, SYNC_ROUNDS, relayBest, teamReward, STORM_LEN, stormResult, stormReward, C, COOL_LEVELS, LAST_STAGE, REMOTE, aiVersion, seasonOf, PDU_LEVELS, STAGES, UPLINK_LEVELS, fiberMbps, goalProgress, roomAt, scenarioProgress, SCENARIO_BY_ID, MONEY_GOAL, CHALLENGES, chalProgress, challengesOpen, totalLoad, upsRuntime, uplinkMbps, lossIn, todayScore, TODAY_DAYS, puzzleDefOf, puzzleMarks, puzzleServed, puzzleValue, type SimState, type SiteId } from '@dcs/shared';
 import type { Action, Prompt } from '../actions';
 import { btn, clear, fmtClock, fmtDur, fmtGameDur, fmtMbps, fmtMoney, fmtNum, fmtWatts, h, isTouch, uiPx } from '../dom';
@@ -408,9 +410,8 @@ export class Hud {
       left = sc.done ? t('td.over') : t('sc.left', { t: fmtGameDur(sc.until - s.time) });
       sig = settings.lang + sc.id + JSON.stringify(rows) + left;
     } else if (sc && sp) {
-      const def = SCENARIO_BY_ID[sc.id];
-      const f = MONEY_GOAL.has(sc.id) ? fmtMoney : fmtNum;
-      rows.push({ text: t('sc.goal.' + sc.id, { n: f(def.need) }), n: f(sp.cur) + ' / ' + f(sp.need), done: sc.done, p: sc.done ? 1 : Math.max(0, Math.min(1, sp.cur / Math.max(1, sp.need))) });
+      const own = sc.own, f = MONEY_GOAL.has(own?.goal ?? sc.id) ? fmtMoney : fmtNum;
+      rows.push({ text: own ? scenGoalText(own) : t('sc.goal.' + sc.id, { n: f(SCENARIO_BY_ID[sc.id].need) }), n: f(sp.cur) + ' / ' + f(sp.need), done: sc.done, p: sc.done ? 1 : Math.max(0, Math.min(1, sp.cur / Math.max(1, sp.need))) });
       left = sc.done ? t('sc.reached') : sc.failed ? t('sc.over') : t('sc.left', { t: fmtGameDur(sc.until - s.time) });
       sig = settings.lang + sc.id + JSON.stringify(rows) + left;
     }
@@ -480,9 +481,10 @@ export class Hud {
     }
     if (!rows.length) return;
     if (sc) {
-      this.careerEl.appendChild(h('div', { class: 'goal-box' }, h('h4', null, icon('medal'), t('sc.name.' + sc.id)),
+      this.careerEl.appendChild(h('div', { class: 'goal-box' }, h('h4', null, icon('medal'), sc.own ? scenTitle(sc.own) : t('sc.name.' + sc.id)),
         rows.map((r) => h('div', { class: 'goal' + (r.done ? ' done' : '') }, h('span', { class: 'led' }), h('span', null, r.text), h('span', { class: 'n' }, r.n),
           h('div', { class: 'bar' }, h('i', { style: `width:${Math.round(r.p * 100)}%` })))),
+        sc.own?.rules.length && !sc.done && !sc.failed ? h('div', { class: 'reward sn-hud', 'data-id': 'sn-hud' }, sc.own.rules.map((r) => h('img', { src: ruleUrl(r), alt: '', class: 'sn-sign' })), h('span', null, scenRulesText(sc.own))) : null,
         h('div', { class: 'reward' + (sc.failed ? ' bad' : '') }, left)));
       return;
     }

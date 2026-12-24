@@ -810,6 +810,8 @@ export interface SimState {
     id: string; until: number; done: boolean; failed: boolean;
     /** The daily challenge (id `today`): its UTC date, its focus, and the points it ended with. */
     date?: string; focus?: CustSvc | [CustSvc, CustSvc]; score?: number;
+    /** One somebody has made (id `own`, see ownscen.ts): it travels with the game. */
+    own?: import('./ownscen').OwnScen;
   } | null;
   /** The moon base (see moon.ts). */
   moon: MoonState;
@@ -1061,4 +1063,4 @@ export type SimEvent =
   | { e: 'save' };
 
 /** `scenario`: start one of the scenarios; `sandbox`: everything unlocked, plenty of money, no faults. */
-export interface NewGameOpts { mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string; /** A storm watch (watch.ts). */ watch?: boolean; /** A service call (calls.ts): one of the fixed ones by id, or a random one. */ call?: string | { seed: number; lvl: number } | { own: import('./owncall').OwnCall }; /** A build puzzle (puzzles.ts): one of the fixed ones by id, or any other one. */ puzzle?: string; puzzleDef?: import('./puzzles').PuzzleDef }
+export interface NewGameOpts { /** A scenario somebody has made (see ownscen.ts). */ own?: import('./ownscen').OwnScen; mode: Mode; diff?: number; capital?: number; seed?: number; scenario?: string; sandbox?: boolean; /** Endless: open the side systems step by step (default on). */ calm?: boolean; /** The daily challenge of this UTC date (YYYY-MM-DD). */ today?: string; /** A storm watch (watch.ts). */ watch?: boolean; /** A service call (calls.ts): one of the fixed ones by id, or a random one. */ call?: string | { seed: number; lvl: number } | { own: import('./owncall').OwnCall }; /** A build puzzle (puzzles.ts): one of the fixed ones by id, or any other one. */ puzzle?: string; puzzleDef?: import('./puzzles').PuzzleDef }

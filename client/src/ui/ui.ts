@@ -6,7 +6,7 @@ import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { openBench } from './bench';
-import { type FurnGroup, type Ghost, type FindSet, PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PlanetId, type PuzzleDef, type SimEvent, type EraId, type StaffRole } from '@dcs/shared';
+import { type FurnGroup, type Ghost, type OwnScen, type FindSet, PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PlanetId, type PuzzleDef, type SimEvent, type EraId, type StaffRole } from '@dcs/shared';
 import { openShelf } from './shelf';
 import { openMoon } from './moon';
 import { openShip } from './ship';
@@ -19,6 +19,7 @@ import { openRest } from './rest';
 import { openFind } from './finds';
 import { openSign, showGroup } from './furn';
 import { openNews } from './news';
+import { openScenEnd } from './ownscen';
 import { openFeast } from './feast';
 import { openChron } from './chron';
 import { openCity } from './city';
@@ -278,6 +279,8 @@ export class UI {
       },
     });
   }
+  /** The own one of somebody that just ended; `early`: the strict rule ended it. */
+  openScenEnd(o: OwnScen, done: boolean, minutes: number, best: boolean, early: boolean) { openScenEnd(this, o, done, minutes, best, early); }
   /** The end of a scenario: reached or not, and what next. */
   openScenarioEnd(id: string, done: boolean, minutes: number, best: boolean) {
     this.show({

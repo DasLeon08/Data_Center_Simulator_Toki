@@ -15,6 +15,7 @@ import { GZ_H, GZ_W, paintGrid } from './grid';
 import { paintKnot } from './knot';
 import { CAT_COLS, cat } from './life';
 import { QUIZ_H, QUIZ_W, paintQuiz } from './quiz';
+import { scenPoster } from './scenpic';
 import { stranger } from './stranger';
 
 export const NP_W = 160, NP_H = 90;
@@ -26,6 +27,7 @@ const row = (g: G, l: [k: string, x: number, y?: number][], s: SimState | null =
 const night = (g: G) => { for (let i = 0; i < 9; i++) R(g, ['#0a1024', '#0d142c', '#101935', '#131e3e', '#162347', '#192850', '#1c2d58', '#1f3260', '#223768'][i], 0, i * 10, NP_W, 10); for (let i = 0; i < 40; i++) R(g, i % 4 ? '#64748b' : '#f8fafc', (i * 53) % NP_W, (i * 29) % 60, 1, 1); };
 
 const PIC: Record<string, (g: G) => void> = {
+  scen: (g) => scenPoster(g, { name: '', text: '', cap: 4, know: 1, diff: 1, days: 4, season: 2, focus: 'stream', goal: 'contracts', need: 12, rules: ['dear', 'heat', 'strict'] }),
   live: (g) => { wall(g); row(g, [['nocwall', 8, 14], ['ledsign', 90, 10], ['daysign', 98, 28], ['scope', 14], ['moodlamp', 54], ['antfarm', 82], ['moneytree', 130]]); },
   cups: (g) => { wall(g, 48); row(g, [['cuptrio', 14, 14], ['cupduel', 128, 10], ['cuphot', 8], ['cuptime', 40], ['cupremote', 66], ['cupstorm', 102], ['cupknot', 130]]); },
   trio: (g) => { night(g); for (const [i, c, l, h] of [[0, '#cbd5e1', '#f8fafc', 30], [1, '#facc15', '#fef08a', 42], [2, '#c2703a', '#e8a678', 22]] as const) { const x = 22 + i * 40; R(g, '#475569', x, NP_H - h, 38, h); R(g, '#64748b', x, NP_H - h, 38, 2); const q = String([2, 1, 3][i]); text(g, q, x + 19 - textW(q, 2) / 2, NP_H - h + 5, '#e2e8f0', 2); const y = NP_H - h - 26; R(g, ['#dc2626', '#16a34a', '#7c3aed'][i], x + 15, y - 6, 8, 12); R(g, c, x + 11, y + 6, 16, 16); R(g, c, x + 13, y + 4, 12, 20); R(g, l, x + 14, y + 8, 4, 5); } },

@@ -3,7 +3,7 @@
 // command somebody made up must not hurt either.
 // @ts-expect-error: the shared project has no types for node; the tests run there all the same
 import { readFileSync } from 'node:fs';
-import { FEASTS, FURN,
+import { randomScen, FEASTS, FURN,
   MODULES, PLANETS, cargoSlots, suggest, AI_SERVICES, CALLS, FIX, MEGAS, OS_LIST, PART_LIST, PORTS, PARTS, RACK, RAID_LEVELS, RESEARCH, ROOMS, SERVICES, SITE_IDS, SITES, Sim, STAFF, STORM_PREPS, TEAM_KINDS, WATCH_BOONS,
   fiberSite, migrate, newGame, rackDef, rackId, toSave, unitsOf, type Cmd, type NewGameOpts, type SimState,
 } from '../src/index';
@@ -159,6 +159,7 @@ export const GAMES: Record<string, (seed: number) => SimState> = {
   tutorial: (seed) => newGame({ mode: 'tutorial', seed }),
   career: (seed) => { const s = newGame({ mode: 'career', seed }); s.stage = 1 + (seed % 16); s.money = 200000; return stock(s); },
   endless: (seed) => stock(newGame({ mode: 'endless', seed, capital: 300000, calm: false })),
+  own: (seed) => stock(newGame({ mode: 'endless', seed, own: randomScen(seed) })),
   sandbox: (seed) => stock(newGame({ mode: 'endless', seed, sandbox: true })),
   rich: (seed) => { const s = rich({ mode: 'endless', seed, calm: false }); for (const x of ROOMS) if (!x.moon || seed % 2) s.rooms[x.id].owned = true; return s; },
   late: () => { const s = late(); s.money = 5e7; for (const x of ROOMS) s.rooms[x.id].owned = true; return s; },
