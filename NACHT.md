@@ -25,7 +25,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 15. ~~Eigene Servermarke~~ (erledigt)
 16. **Szenen zu zweit:** Mara und Luca, Nina und Jonas – das Team redet auch untereinander.
 17. **Technik-Quiz mit Ruth:** Kurze Fragen aus der echten Technik, mit Erklärung.
-18. **Feierabend:** Ein ruhiger Modus zum Zuschauen, mit Regen, Musik und Katze.
+18. ~~Feierabend~~ (erledigt)
 19. **Geister in der Zeitreise:** Gegen den eigenen besten Lauf antreten.
 20. **Handgriffe:** Kleine freiwillige Geschicklichkeitsspiele beim Bauen (Wärmeleitpaste, Kabel crimpen).
 21. **Kabelsalat-Meisterschaft:** Verknotete Kabel entwirren, als ruhiges Knobelspiel mit festen und täglichen Aufgaben.
@@ -88,6 +88,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 16. **Eigene Servermarke (13.20):** Im Tablet unter «Firma → Firma». Modell am Zeichenbrett entwerfen (Teile, acht Fronten,
     Farbe, Lämpchen, Name, Preis), Noten der Serverpost, vier Arten von Kundschaft, Neuauflagen und Grossaufträge.
     Nötig: Forschung «Apex-Plattform» und 15 gebaute Server, in der Karriere ab Stufe 12.
+17. **Feierabend (13.21):** Im Pausemenü. Die Kamera wandert durchs eigene Rechenzentrum, gesehen durch ein Fenster mit Regen,
+    Schnee, Sommerabend oder Kaminfeuer. Geräusche zum Mischen, Musik, ein Timer für Arbeit oder Nickerchen, und die Katze
+    schläft auf dem Fensterbrett.
 
 ## Fragen an Leon
 
@@ -101,7 +104,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 4. **Zwei neue Toki-Bestenlisten («Firewall-Dienst» und «Einsatz des Tages»)?** Angenommen: ja, damit sind es acht von
    höchstens zehn. Sie entstehen erst beim Veröffentlichen. Wenn du eine nicht willst, nimm ihren Eintrag aus `toki.json` und
    die Konstante `BOARD_GATE` oder `BOARD_CALL` aus `client/src/scores.ts` heraus.
-5. **Gefallen dir die neuen Musikstücke?** Ich kann nicht hören, nur messen (Tonart, Takt, Lautstärke). Klingt eines
+5. **Gefallen dir die neuen Musikstücke und die Geräusche im Feierabend?** Ich kann nicht hören, nur messen (Tonart, Takt, Lautstärke). Klingt eines
    schlecht, reicht es, sein `music.play(...)` im passenden Fenster zu entfernen, dann läuft die ruhige Musik weiter.
 
 ## Probleme
