@@ -783,6 +783,8 @@ export interface SimState {
   paper: import('./paper').PaperState;
   /** Things from the history of computing found in the rooms (see finds.ts). */
   finds: import('./finds').FindState;
+  /** Real holidays whose present has been handed over, with the year (see feasts.ts). */
+  feasts?: Record<string, number>;
   /** The company's own server brand, once it has been founded (see brand.ts). */
   brand?: import('./brand').BrandState;
   /** The cat (see cat.ts). */
@@ -927,6 +929,8 @@ export type Cmd =
   /** The second book: open the doors for a day, send somebody to the gym, or come back from there. */
   | { c: 'book'; a: 'doors' | 'send' }
   | { c: 'book'; a: 'gym'; stars: number }
+  /** The present of a holiday, as the player's calendar says. */
+  | { c: 'feast'; id: string; y: number }
   /** The own brand: found it, bring out a model (or a new edition of one), its price, take it off the market, build the workshop up, a large order for a model ('' to decline). */
   | { c: 'brand'; a: 'found' | 'lines' }
   | { c: 'brand'; a: 'launch'; d: import('./brand').Design; id?: string }
@@ -1029,6 +1033,8 @@ export type SimEvent =
   | { e: 'book'; k: 'open'; pid: string }
   | { e: 'book'; k: 'doors'; n: number; bad: boolean }
   | { e: 'book'; k: 'gym'; stars: number }
+  /** Somebody has unwrapped the present of a holiday. */
+  | { e: 'feast'; id: string; pid: string }
   /** The own brand: somebody wants a lot of servers, the order is done, too late or gone. */
   | { e: 'brand'; k: 'order' | 'done' | 'late' | 'gone' | 'launch'; n?: number; m?: string; pid?: string }
   /** The cat: petted by somebody, or it has brought something. */

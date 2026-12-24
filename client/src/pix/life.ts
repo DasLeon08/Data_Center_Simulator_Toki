@@ -4,7 +4,9 @@ import { bookDone, CAT_THINGS, catHearts, catPoints, rackDef, DOORS, OFFICE, ROO
 import { STAFF_COLORS, STAFF_VEST } from './pal';
 import { frame, text, textW, R, type G } from './draw';
 import { rackRect, wx, wy } from './geo';
-import { TECH_H, technician, type Facing } from './sprites';
+import { FEAST_HAT, TECH_H, technician, type Facing } from './sprites';
+import { feastNow } from '../feast';
+import { settings } from '../settings';
 
 /** What the cat has in mind: a place to stand, and the thing (`fx`, `fz`) or rack it is about. */
 interface CatGoal { k: 'point' | 'cattree' | 'catbed' | 'catbox' | 'bowl' | 'yarn' | 'rack' | 'me'; x: number; z: number; fx?: number; fz?: number; id?: string }
@@ -32,6 +34,8 @@ function spot(s: SimState): { x: number; z: number } | null {
 /** The four from the office: who is away from the desk right now, and what they look like. */
 export const away = new Set<StaffRole>();
 export const STAFF_LOOK: Record<StaffRole, { head: string; wear: string }> = { tech: { head: 'helmet', wear: 'vest' }, sales: { head: 'hair', wear: 'tie' }, buy: { head: 'nina', wear: 'plain' }, res: { head: 'jonas', wear: 'coat' } };
+/** What somebody of the team has on the head today: on a real holiday it is something special. */
+export const staffHead = (r: StaffRole) => { const f = settings.life ? feastNow() : null; return f ? FEAST_HAT[f.id] : STAFF_LOOK[r].head; };
 
 /** Moves a walker along its path; true when it has arrived. */
 function walk(w: Walker, dt: number): boolean {
@@ -241,7 +245,7 @@ export class Life {
       }]);
     }
     // (For a group photo they stand in line instead.)
-    for (const [r, w] of this.inLine ? [] : this.staff) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3, k = STAFF_LOOK[r]; out.push([fy + TECH_H, () => { technician(g, fx, fy, w.facing, w.step, STAFF_COLORS[r], STAFF_VEST[r], k.head, k.wear); if (w.back && r !== 'tech') { R(g, '#f8fafc', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 3); R(g, '#7c4a21', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 1); } }]); }
+    for (const [r, w] of this.inLine ? [] : this.staff) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3, k = STAFF_LOOK[r]; out.push([fy + TECH_H, () => { technician(g, fx, fy, w.facing, w.step, STAFF_COLORS[r], STAFF_VEST[r], staffHead(r), k.wear); if (w.back && r !== 'tech') { R(g, '#f8fafc', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 3); R(g, '#7c4a21', fx + (w.facing === 'left' ? 1 : 10), fy + 11, 3, 1); } }]); }
     // Two who stand together talk: small bubbles, one after the other.
     if (!this.inLine) for (const [r, w] of this.staff) { const p = w.wait > 0 && !w.back ? this.partner(r, w, 1.5) : null; if (!p || p.wait <= 0) continue; const k = Math.floor(w.wait * 0.75) % 2 === (w.x < p.x ? 0 : 1); if (!k) continue; const say = ['…', '!', '?', '♪', '♥'][Math.floor(w.wait * 0.75 + w.x * 3) % 5], bx = wx(w.x) - 5, by = wy(w.z) - TECH_H - 12; out.push([wy(w.z) + 40, () => { frame(g, bx, by, 13, 12, '#ffffff', '#111827'); R(g, '#111827', bx + 5, by + 12, 3, 1); R(g, '#111827', bx + 6, by + 13); text(g, say, bx + 6 - (textW(say) >> 1), by + 1, say === '♥' ? '#e11d48' : '#111827'); }]); }
     for (const w of this.crew) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3; out.push([fy + TECH_H, () => technician(g, fx, fy, w.facing, w.step, ...WALK_COLS[w.who], w.who, w.who === 'kolb' ? 'tie' : undefined)]); }

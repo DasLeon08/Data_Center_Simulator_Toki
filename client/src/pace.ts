@@ -23,7 +23,7 @@ export function handsFull(s: SimState): boolean {
 /** Seconds of quiet after anything that asked for attention, between two scenes of the career, and before one of the team. */
 export const QUIET = 45, SCENE_GAP = 90, CREW_GAP = 240;
 /** Windows that open by themselves. While one is open, and for a while after it, nothing else comes. */
-export const SELF_OPENED = new Set(['tale', 'award', 'space-end', 'storm-end', 'takeover', 'offline', 'today-end', 'scenario-end', 'puzzle-end']);
+export const SELF_OPENED = new Set(['tale', 'award', 'space-end', 'storm-end', 'takeover', 'offline', 'today-end', 'scenario-end', 'puzzle-end', 'feast']);
 
 export class Pace {
   private at = -1e9;

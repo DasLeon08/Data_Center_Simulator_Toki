@@ -43,6 +43,16 @@ export const HEADWEAR: Record<string, { rows?: string[]; side?: string[]; pal: R
   crown: { rows: ['...g..gg..g...', '...gggggggg...', '...gGggGggGg..', '...hhhhhhhh...'], side: ['...g..gg..g...', '...gggggggg...', '...gGggGggg...', '...hhhhhhhh...'], pal: { g: '#facc15', G: '#dc2626' } },
 };
 
+/** What people put on for a holiday (see feasts.ts); like the heads of the story nobody can choose these. */
+export const FEAST_HATS: typeof HEADWEAR = {
+  santa: { rows: ['.....rrrrww...', '....rrrrrrww..', '...rrrrrrrr...', '..wwwwwwwwww..'], side: ['.wwrrrr.......', '.wwrrrrrr.....', '...rrrrrrrr...', '..wwwwwwwwww..'], pal: { r: '#dc2626', w: '#f8fafc' } },
+  witch: { rows: ['......kk......', '.....kkkk.....', '....oooooo....', '.kkkkkkkkkkkk.'], pal: { k: '#312e81', o: '#f97316' } },
+  bunny: { rows: ['...uu....uu...', '...ui....iu...', '...ui....iu...', '...uuuuuuuu...'], side: ['....uu........', '....uiu.......', '....uiu.......', '...uuuuuuuu...'], pal: { u: '#f1f5f9', i: '#f9a8d4' } },
+  swiss: { rows: ['......ww......', '....rrwwrr....', '...rwwwwwwr...', '...rrrwwrrr...'], pal: { r: '#dc2626', w: '#f8fafc' } },
+  prop: { rows: ['..aaaaabbbbb..', '......yy......', '....bbyyrr....', '...bbbyyrrr...'], pal: { a: '#ef4444', b: '#3b82f6', y: '#facc15', r: '#22c55e' } },
+};
+export const FEAST_HAT: Record<string, string> = { newyear: 'party', pi: 'party', fools: 'prop', easter: 'bunny', admin: 'crown', swiss: 'swiss', halloween: 'witch', samichlaus: 'santa', xmas: 'santa' };
+
 /** Heads of two people from the story of the career, hair colour included; nobody can choose these for themselves. */
 const CREW: typeof HEADWEAR = {
   nina: { rows: ['....hhhhhh....', '...hhhhhhhh...', '..hhhhhhhhhh..', '..hhhhhhhhhh..'], side: ['....hhhhhh....', '...hhhhhhhh...', '...hhhhhhhh...', '...hhhhhhhh...'], pal: { h: '#18181b' } },
@@ -58,7 +68,7 @@ const CREW: typeof HEADWEAR = {
  *  dress the figure (see look.ts): a hard hat and the safety vest unless said otherwise. */
 export function technician(g: G, x: number, y: number, facing: Facing, step: number, jacket: string, vest: string = PAL.vest, head = 'helmet', wear = 'vest', air = 0, pose = '') {
   if (wear === 'suit') { astronaut(g, x, y, facing, step, jacket, air); return; }
-  const coat = wear === 'coat', hw = HEADWEAR[head] ?? CREW[head] ?? HEADWEAR.helmet;
+  const coat = wear === 'coat', hw = HEADWEAR[head] ?? CREW[head] ?? FEAST_HATS[head] ?? HEADWEAR.helmet;
   const pal: Record<string, string> = { J: 'rgba(0,0,0,0.28)', y: PAL.hat, Y: PAL.hatLo, h: PAL.hair, s: PAL.skin, e: PAL.boots, j: coat ? '#f1f5f9' : jacket, v: wear === 'vest' ? vest : coat ? '#cbd5e1' : jacket, p: PAL.pants, b: PAL.boots, ...hw.pal };
   const side = facing === 'left' || facing === 'right', flip = facing === 'left';
   // A soft shadow under the feet.

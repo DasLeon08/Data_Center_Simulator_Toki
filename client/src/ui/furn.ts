@@ -8,6 +8,8 @@ import { catPic } from './cat';
 import type { UI } from './ui';
 
 let group: FurnGroup | 'all' = 'all';
+/** The next look into the catalogue begins with this group. */
+export const showGroup = (g: FurnGroup) => { group = g; };
 /** The colour or motif chosen for each piece, kept while the game runs. */
 const colour: Record<string, number> = {};
 const pics = new Map<string, string>();
@@ -32,7 +34,7 @@ export function furnCatalog(ui: UI, body: HTMLElement, s: SimState) {
       h('div', { class: 'cw-row' }, h('div', { class: 'fu-pic' }, h('img', { src: pic(f.id, c), alt: '' })),
         h('div', { class: 'grow col' }, h('div', { class: 'row spread' }, h('h4', null, t('fu.' + f.id)), have[f.id] ? h('span', { class: 'small dim' }, '× ' + have[f.id]) : null), h('span', { class: 'small dim' }, t('fu.d.' + f.id)),
           (f.cols ?? 1) > 1 ? h('div', { class: 'fu-cols' }, Array.from({ length: f.cols! }, (_, i) => h('button', { class: 'fu-col' + (i === c ? ' on' : ''), 'data-id': `fu-c-${f.id}-${i}`, title: t(f.id === 'poster' ? 'fu.motif' : f.id === 'vitrine' ? 'fu.row' : 'fu.color') + ' ' + (i + 1), style: f.id === 'poster' || f.id === 'vitrine' ? '' : 'background:' + FABRIC[i][0], onclick: () => { colour[f.id] = i; ui.renderNow(); } }, f.id === 'poster' || f.id === 'vitrine' ? String(i + 1) : ''))) : null)),
-      h('div', { class: 'row spread' }, h('span', { class: 'small' + (s.auction.free[f.id] ? ' good' : '') }, (f.gift ? t('fu.gift') : s.auction.free[f.id] ? t('au.free', { n: s.auction.free[f.id] }) : fmtMoney(f.price)) + ' · ', h('span', { class: 'hearts' }, h('span', { class: 'on' }, '♥')), ' ' + f.cosy), btn(t('fu.setup'), () => ui.game.startPlacing(f.id, undefined, colour[f.id] ?? 0), { cls: 'small primary', id: 'fu-put-' + f.id, disabled: f.price > s.money && !s.auction.free[f.id] }))));
+      h('div', { class: 'row spread' }, h('span', { class: 'small' + (s.auction.free[f.id] ? ' good' : '') }, (f.gift ? t('fu.gift') : s.auction.free[f.id] ? t(f.group === 'feast' ? 'fu.free' : 'au.free', { n: s.auction.free[f.id] }) : fmtMoney(f.price)) + ' · ', h('span', { class: 'hearts' }, h('span', { class: 'on' }, '♥')), ' ' + f.cosy), btn(t('fu.setup'), () => ui.game.startPlacing(f.id, undefined, colour[f.id] ?? 0), { cls: 'small primary', id: 'fu-put-' + f.id, disabled: f.price > s.money && !s.auction.free[f.id] }))));
   }
   body.append(cards);
 }

@@ -31,7 +31,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 21. ~~Kabelsalat-Meisterschaft~~ (erledigt)
 22. ~~Fernwartung~~ (erledigt)
 23. **Jahresrückblick:** Nach jedem Spieljahr eine Seite zum Behalten, mit Kurven, besten Tagen und einem Foto.
-24. **Kalendertürchen:** Kleine Überraschungen an echten Feiertagen, ohne dass man etwas verpassen kann.
+24. ~~Kalendertürchen~~ (erledigt)
 25. **Nachbarschaft:** Die Leute aus der Stadt schauen vorbei, mit kleinen Bitten und Geschenken.
 26. **Werkzeugkasten:** Kleine Verbesserungen, die viele Klicks sparen, gesammelt aus den Prüfrunden.
 
@@ -105,6 +105,10 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 21. **Geister (13.25):** Die beste Runde jedes Zeitreise-Kapitels bleibt als Geist. Man kann gegen sie antreten oder sie als
     Code verschicken (etwa 300 Zeichen), dann spielt jemand anderes gegen dich, auch wenn du schläfst. Zu finden unter
     «Zeitreise → Duell».
+22. **Feste (13.26):** An neun echten Feiertagen (Silvester, Pi-Tag, 1. April, Ostern, Tag der Systemadministration,
+    1. August, Halloween, Samichlaus, Weihnachten) bringt jemand ein Paket mit einem neuen Möbelstück und einer wahren
+    Geschichte. Das Team trägt passende Mützen, in den Fenstern gibt es Feuerwerk, Sterne oder Ostereier. Verpassen kann
+    man nichts: Alle neun Stücke stehen das ganze Jahr im Katalog.
 
 ## Fragen an Leon
 

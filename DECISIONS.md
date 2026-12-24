@@ -13,7 +13,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
 9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit
-10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze
+10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze · Feste an echten Feiertagen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr · Feierabend
 13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht · Ruhe-Runde
@@ -1274,6 +1274,19 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   Vertrauen und Geschenke (`shared/src/cat.ts`). Gestreichelt sieht man sie überall schnurren.
 - **Vier neue Dinge für sie** (Korb, Karton, Napf, Wollknäuel) in einer eigenen Gruppe im Möbelkatalog, der Kratzbaum zieht dorthin um.
   Der Karton kostet zehn Franken und ist ihr Lieblingsplatz.
+
+### Feste an echten Feiertagen (13.26)
+
+- **Neun Tage im Jahr:** Silvester mit Neujahr, Pi-Tag, 1. April, Ostern (Karfreitag bis Ostermontag), Tag der Systemadministration
+  (letzter Freitag im Juli), 1. August, Halloween, Samichlaus und Weihnachten. Es zählt das Datum auf dem Gerät. Ostern wird berechnet
+  (`shared/src/feasts.ts`).
+- **Ein Paket von jemandem aus der Geschichte,** darin ein neues Möbelstück und eine wahre Begebenheit aus der Computergeschichte. Es kommt
+  pro Firma und Jahr einmal, in einem ruhigen Moment und nicht in den ersten Spielstunden.
+- **Man kann nichts verpassen:** Alle neun Stücke stehen das ganze Jahr im Katalog unter «Feste». Am Festtag sind sie bloss geschenkt. Wer
+  das Paket wegklickt, bekommt den Inhalt trotzdem. Wer die Geschichte abgeschaltet hat, sieht nur eine kurze Meldung.
+- **Fürs Auge:** Das Team trägt passende Mützen, in den Fenstern sieht man Feuerwerk, Fledermäuse, Sterne oder Ostereier. Das hängt am
+  Schalter für das Leben im Rechenzentrum.
+- **Das Datum entscheidet das Gerät, die Regeln der Server:** Er nimmt jedes Fest pro Jahr nur einmal an.
 
 ## 11. Teilen auf Toki
 

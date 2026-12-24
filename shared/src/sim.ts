@@ -23,6 +23,7 @@ import { CALL_BY_ID, CALL_HOLD, GYM_CALL, RING_FIRST, RING_GAP, RING_SPREAD, app
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
 import { BREAK, FLIGHTS, SPACE_CARD, SPACE_CARD_MIN, SPACE_PRIZE, SPACE_REP, arrived, cargoSlots, covered, flightDelay, flightPrice, flightTime, inFlight, isModule, missionTo, newSpace, nextWindow, planetOpen, starsFor } from './space';
 import { checkOwn, ownDef } from './owncall';
+import { FEAST_BY_ID, feastHad } from './feasts';
 import { BRAND_FEE, BRAND_LAUNCH, BRAND_MAX, WORKS, brandHour, brandOpen, checkDesign, fitsOrder, launch, markName, newBrand, test } from './brand';
 import { BOOK, BOOK_CH, DOORS_LEN, GYM_SENT, VOTE_MAX, bookOf, bookProgress, bookReady, chapterOn, chapterPay, doorsBad, doorsCost, doorsMess, doorsVotes, newBook, noaFast, roomRent, votes } from './book';
 import { CAT_COATS, catGift, catName, catNight, feedCat, newCat, petCat } from './cat';
@@ -802,6 +803,11 @@ export class Sim {
         if (cmd.port === sh.port) return 'bad_choice';
         this.setSail(cmd.port);
         return;
+      }
+      case 'feast': {
+        const f = str(cmd.id) && Object.hasOwn(FEAST_BY_ID, cmd.id) ? FEAST_BY_ID[cmd.id] : null; if (!f || !paperOn(s) || !num(cmd.y) || cmd.y < 2026 || cmd.y > 2080 || feastHad(s, f.id, cmd.y)) return 'gone';
+        (s.feasts ??= {})[f.id] = Math.floor(cmd.y); s.auction.free[f.gift] = (s.auction.free[f.gift] ?? 0) + 1; for (const r of STAFF) if (s.staff[r.id]) this.cheer(r.id, 6);
+        this.emit({ e: 'feast', id: f.id, pid: pl.id }); this.emit({ e: 'save' }); return;
       }
       case 'brand': {
         if (!brandOpen(s)) return 'bad_choice';

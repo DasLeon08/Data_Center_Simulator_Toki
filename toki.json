@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.25",
-  "update_title": "Geister in der Zeitreise, Fernwartung und Kabelsalat",
+  "version": "13.26",
+  "update_title": "Feste mit Geschenken, dazu Geister in der Zeitreise",
   "notes": [
+    "Feste: Neun echte Feiertage mit Geschenk, Mützen und geschmückten Fenstern",
     "Geister: Tritt gegen deine beste Runde an oder schick sie als Code weiter",
-    "Fernwartung: Lerne echte Befehle und rette Server aus der Ferne",
-    "Kabelsalat, neue Szenen im Büro, eigene Servermarke und sieben neue Kapitel nach der Karriere"
+    "Fernwartung, Kabelsalat, neue Szenen im Büro und eine eigene Servermarke"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { BOOK_CH, catHearts, catsOn, dayCall, todayKey, FINDS, FIND_SETS, findsOf, COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
+import { FEAST_BY_ID, feastHad, paperOn, BOOK_CH, catHearts, catsOn, dayCall, todayKey, FINDS, FIND_SETS, findsOf, COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
 import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
@@ -27,6 +27,7 @@ import { RackView, cursorTarget, deviceAt, rackDevices, type RackCursor } from '
 import { Gfx } from './pix/renderer';
 import { PlayerCtl } from './player';
 import { Pace, SELF_OPENED, handsFull } from './pace';
+import { feastNow, feastNowYear } from './feast';
 import { Reporter } from './report';
 import { scores, type ScoreNews } from './scores';
 import { LocalSession, type Session } from './session';
@@ -76,6 +77,7 @@ export class Game {
   private taleCalm = 0;
   /** Keeps a distance between the things that ask for attention. */
   readonly pace = new Pace();
+  private feastAt = 0;
   /** The last record of a day's profit that popped up. */
   private shownProfit = 0;
   /** When the player last did something (game clock): longer ago means waiting. */
@@ -140,7 +142,7 @@ export class Game {
   start(session: Session, spawn = true) {
     this.stop();
     this.session = session;
-    this.pace.reset(); this.shownProfit = 0;
+    this.pace.reset(); this.feastAt = 0; this.shownProfit = 0;
     this.stopPlacing(); this.gfx.view.furnUsed.clear(); this.catHeart = this.session?.state.cat ? catHearts(this.session.state.cat.love) : -1;
     this.lastRev = -1;
     this.sentPos = '';
@@ -604,6 +606,11 @@ export class Game {
         break;
       }
       case 'auction': auctionNews(this.ui, ev.ev); break;
+      case 'feast': {
+        const f = FEAST_BY_ID[ev.id]; earn(this.ui, 'feast1', this.session?.state); if (!f || this.ui.open === 'feast') break;
+        this.ui.toast(t('fe.toast', { f: t('fe.t.' + f.id), g: t('fu.' + f.gift) }), 'good', true, 'feast');
+        break;
+      }
       case 'find': {
         const st = this.session?.state, mine = ev.pid === ses.me;
         if (mine) { this.ui.openFind(ev.id, ev.row); audio.play(ev.row ? 'cash' : 'good', 0.7); } else this.ui.toast(t('fi.other', { p: st?.players[ev.pid]?.name ?? '', f: t('fi.' + ev.id) }), 'good', true, 'find');
@@ -748,6 +755,16 @@ export class Game {
     this.ui.openTale(id);
   }
 
+  /** Today is a real holiday, and this company has not had its present yet. */
+  private holiday(ses: Session) {
+    const s = ses.state, f = feastNow(), y = feastNowYear();
+    // Not in the first minutes of a new company: there is enough to look at.
+    if (!f || !paperOn(s) || feastHad(s, f.id, y) || s.time < 720 || !this.mayAsk() || this.ui.blocking || this.now < this.feastAt) return;
+    this.feastAt = this.now + 20;
+    // Whoever has switched the story off finds the present in the catalogue, with a short note.
+    if (settings.tale) this.ui.openFeast(f.id, y); else ses.send({ c: 'feast', id: f.id, y });
+  }
+
   private frame(ts: number) {
     requestAnimationFrame((x) => this.frame(x));
     // The time travel fills the screen with a game of its own: nothing is painted behind it.
@@ -814,6 +831,7 @@ export class Game {
         this.reported = this.now;
         if (this.ui.open && SELF_OPENED.has(this.ui.open)) this.pace.touch(this.now);
         this.story(ses);
+        this.holiday(ses);
         this.ui.hud.update();
         this.gfx.box = this.ui.hud.goalBox();
         this.ui.tick();

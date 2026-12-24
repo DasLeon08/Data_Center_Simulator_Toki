@@ -927,3 +927,8 @@ table.t.lines tr[data-id]:hover td { background: #333a43; }
 .rw-chips .chip { padding: 0.35rem 0.7rem; }
 .remote .era-box { max-width: 46rem; }
 .compact .rw-main { grid-template-columns: minmax(0, 1fr) 11.5rem; }
+/* The present of a holiday. */
+.fe-pic { display: flex; align-items: center; justify-content: center; min-height: 11rem; }
+.fe-pic canvas, .fe-pic img { width: auto; max-width: 100%; height: 10rem; image-rendering: pixelated; }
+.fe-pic.shut { cursor: pointer; }
+.compact .fe-pic { min-height: 8rem; } .compact .fe-pic canvas, .compact .fe-pic img { height: 7.4rem; }

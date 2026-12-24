@@ -9,7 +9,8 @@ import { BENCH, OX, OY, ROUTER, S, TERMINAL, fiberRect, shelfRect, siteBounds, W
 import { CO_COLORS, LED, PAL, STAFF_COLORS, STAFF_VEST, blinkOn, calmNow, roomColor } from './pal';
 import { airlock, flagSort, linkLed, moonFlag, moonFloor, moonPane, moonPanes, moonReactor, radiator } from './moon';
 import { marsFloor, marsPane, marsPanes } from './mars';
-import { STAFF_LOOK, away } from './life';
+import { STAFF_LOOK, away, staffHead } from './life';
+import { feastNow } from '../feast';
 import { TECH_H, technician } from './sprites';
 import { helm, holes, porthole, shipFloor } from './ship';
 import { CALL_BOX, callLook, callProp, callSign } from './callroom';
@@ -129,6 +130,19 @@ function seasonWindow(g: G, x: number, y: number, season: number, min: number, n
   }
 }
 
+/** What a real holiday adds: fireworks in the evening, bats, a star, painted eggs on the sill. */
+function feastWindow(g: G, x: number, y: number, id: string, min: number, now: number) {
+  const h = (min % 1440) / 60, dark = h < 6 || h > 18, t = calmNow() ? 0.55 : now;
+  if ((id === 'newyear' || id === 'swiss') && dark) for (let i = 0; i < 2; i++) {
+    const k = t * 0.7 + i * 0.5 + x * 0.013, n = Math.floor(k), p = k - n, bx = x + 6 + ((n * 7 + i * 9) % 14), by = y + 5 + ((n * 3 + i) % 4), c = id === 'swiss' ? ['#ef4444', '#f8fafc'][(n + i) % 2] : ['#facc15', '#f472b6', '#38bdf8', '#4ade80'][(n + i) % 4];
+    if (p < 0.3) R(g, '#fde68a', bx, y + 13 - Math.round((p / 0.3) * (y + 13 - by)), 1, 2);
+    else if (p < 0.85) { const r = Math.ceil((p - 0.3) * 7); for (const [a, b] of [[r, 0], [-r, 0], [0, r], [0, -r], [r - 1, r - 1], [1 - r, r - 1], [r - 1, 1 - r], [1 - r, 1 - r]]) { const px = bx + a, py = by + b; if (px > x + 2 && px < x + 24 && py > y + 2 && py < y + 13) R(g, c, px, py); } }
+  }
+  else if (id === 'halloween') { const p = (t * 0.25 + x * 0.01) % 1, bx = x + 2 + Math.floor(p * 18), by = y + 5 + Math.round(Math.sin(p * 9) * 2), up = Math.floor(t * 5) % 2, c = dark ? '#c4b5fd' : '#111827'; if (dark) { R(g, '#fdba74', x + 17, y + 3, 5, 3); R(g, '#fed7aa', x + 18, y + 4, 2, 1); } R(g, c, bx + 1, by + 1, 2, 2); R(g, c, bx - 1, by + (up ? 0 : 2), 2, 1); R(g, c, bx + 3, by + (up ? 0 : 2), 2, 1); }
+  else if (id === 'xmas' || id === 'samichlaus') { R(g, '#ca8a04', x + 12, y - 1, 2, 4); R(g, '#fde047', x + 10, y + 3, 6, 2); R(g, '#fde047', x + 12, y + 1, 2, 6); R(g, '#fef9c3', x + 12, y + 3, 2, 2); }
+  else if (id === 'easter') for (let i = 0; i < 3; i++) R(g, ['#ef4444', '#3b82f6', '#a855f7'][i], x + 5 + i * 7, y + 12, 3, 4);
+}
+
 /** The season's decoration standing in the parts closet. */
 function seasonDecor(g: G, x: number, y: number, season: number, now: number) {
   R(g, 'rgba(0,0,0,0.25)', x - 6, y, 13, 3);
@@ -242,8 +256,8 @@ export class Scene {
     }
     if (wins.length) this.props.push({ sortY: 0, draw: (g2, st, now) => {
       if (!settings.life) return;
-      const season = seasonOf(st.time);
-      for (const w of wins) { skyWindow(g2, w.x, w.y, st.time); seasonWindow(g2, w.x, w.y, season, st.time, now); if (stormNow(st)) { rainPane(g2, w.x + 2, w.y + 2, 22, 12, now); R(g2, PAL.steelDk, w.x + 12, w.y + 2, 2, 12); } }
+      const season = seasonOf(st.time), feast = feastNow();
+      for (const w of wins) { skyWindow(g2, w.x, w.y, st.time); seasonWindow(g2, w.x, w.y, season, st.time, now); if (feast) feastWindow(g2, w.x, w.y, feast.id, st.time, now); if (stormNow(st)) { rainPane(g2, w.x + 2, w.y + 2, 22, 12, now); R(g2, PAL.steelDk, w.x + 12, w.y + 2, 2, 12); } }
       // Winter: fairy lights along the tall walls, blinking in turns.
       if (season === 3) for (const wl of walls) for (let x = wl.x0, i = 0; x < wl.x1; x += 8, i++) {
         const sag = Math.round(Math.sin(((x - wl.x0) / 80) * Math.PI) * 2);
@@ -520,7 +534,7 @@ export class Scene {
         const here = !!st.staff?.[role] && !away.has(role), look = STAFF_LOOK[role];
         if (here) {
           const px = wx(d.x) + 2, py = wy(d.z - 0.55) - TECH_H + 3, mood = st.crew?.m[role].mood ?? 60;
-          technician(g2, px, py, 'down', 0, STAFF_COLORS[role], STAFF_VEST[role], look.head, look.wear);
+          technician(g2, px, py, 'down', 0, STAFF_COLORS[role], STAFF_VEST[role], staffHead(role), look.wear);
           // A note over the head of somebody in very good spirits, a small cloud over somebody who is not.
           const up = calmNow() ? 0 : Math.floor(now * 1.2 + i) % 2;
           if (mood >= 85) { R(g2, '#facc15', px + 15, py - 5 - up, 1, 5); R(g2, '#facc15', px + 16, py - 5 - up, 2, 1); R(g2, '#facc15', px + 13, py - 1 - up, 3, 2); }

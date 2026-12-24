@@ -54,4 +54,5 @@ export * from './owncall';
 export * from './brand';
 export * from './knot';
 export * from './ghost';
+export * from './feasts';
 export { COMMANDS, JOBS, Shell, visit, type Job, type Out } from './shell';

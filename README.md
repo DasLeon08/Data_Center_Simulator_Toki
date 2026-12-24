@@ -21,7 +21,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit vier Leuten, die lernen, Launen haben und sich spezialisieren, 30 Megaprojekte, Mondbasis, Expeditionen zu neun Zielen im Sonnensystem (Startfenster, Fracht packen, Aussenposten mit dauerhaftem Nutzen), Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 109 Entscheidungskarten (acht davon nur auf See, fünf nur im All) |
-| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 236 Abzeichen, acht Bestenlisten (drei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 238 Abzeichen, acht Bestenlisten (drei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Duell | Zeitreise gegeneinander: gegen Kim, Valeria oder Kolb, zu zweit an einer Tastatur oder online mit Code, mit denselben Kunden und Pannen für beide |
 | Fotomodus | Taste K: Ausschnitt, Licht, Filter, Rahmen, Posen und Gruppenfoto mit Team und Katze; Album, Speichern und Teilen |
 | Serverpost | Alle zwei Tage eine Zeitung über das, was im eigenen Rechenzentrum wirklich passiert ist, mit Foto und wählbarer Titelseite |
@@ -29,6 +29,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Auktion | Alle paar Tage fünf Lose in Echtzeit ersteigern, gegen Kolb und andere mit geheimen Grenzen, mit Bluff und Ninas Menschenkenntnis |
 | Fundstücke | 24 Dinge aus der Computergeschichte tauchen in den Räumen auf, mit wahrer Geschichte und Ruths Erinnerungen, zum Ausstellen in der Vitrine |
 | Katze | Streicheln, benennen, Fell wählen; mit wachsendem Vertrauen bringt sie Geschenke, läuft nach und zeigt auf Racks mit Defekten |
+| Feste | Neun echte Feiertage mit Geschenk, Mützen fürs Team und geschmückten Fenstern |
 | Geister | Die beste Runde jedes Zeitreise-Kapitels als Gegner, auch als kurzer Code für andere |
 | Fernwartung | Zehn Aufträge an einer Kommandozeile mit 18 echten Befehlen, jede Antwort wird erklärt, mit Merkzettel; tippen oder antippen |
 | Kabelsalat | Knobelspiel ohne Uhr: 24 Knoten entwirren, dazu jeden Tag einer für alle, spielbar mit Finger, Maus oder Tasten |
@@ -36,7 +37,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Eigene Servermarke | Modelle entwerfen, benennen, bepreisen und verkaufen, mit Testnoten, vier Käufergruppen, Neuauflagen und Grossaufträgen |
 | Einsatz-Werkstatt | Eigene Kundeneinsätze bauen, einmal selbst lösen und als Code oder auf Toki weitergeben, mit der eigenen Zeit als Vorlage |
 | Das zweite Buch | Nach der Karriere: Abspann mit eigenen Fotos und Zahlen, dann sieben Kapitel um das Haus mit dem Abstellraum, mit Stimmenzählung, offenem Tag und Abstimmung |
-| Einrichten | 45 Möbel, Pflanzen, Lampen, Poster und Spielsachen, frei aufzustellen und zum Teil zu benutzen; gemütliche Räume heben die Laune im Büro; im Spielautomaten stecken drei kleine Spiele mit Rekordliste |
+| Einrichten | 54 Möbel, Pflanzen, Lampen, Poster und Spielsachen, frei aufzustellen und zum Teil zu benutzen; gemütliche Räume heben die Laune im Büro; im Spielautomaten stecken drei kleine Spiele mit Rekordliste |
 | Koop | 1 bis 4 Spieler in einem Raum mit Code, vier Rollen, Team-Aufträge, die nur zusammen gehen |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 

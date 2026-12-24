@@ -1,3 +1,4 @@
+import { feastPin } from './feast';
 import './style.css';
 import { App } from './app';
 import { applyAccess } from './access';
@@ -20,7 +21,7 @@ game.tutorial = new Tutorial(game);
 document.documentElement.lang = settings.lang;
 
 // ?debug exposes the game for automated browser tests. It changes nothing for players.
-if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __dcs: unknown }).__dcs = { game, app, settings, music };
+if (new URLSearchParams(location.search).has('debug')) (window as unknown as { __dcs: unknown }).__dcs = { game, app, settings, music, feastPin };
 
 game.ui.openMainMenu();
 

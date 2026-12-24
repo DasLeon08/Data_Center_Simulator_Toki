@@ -4,7 +4,7 @@
 import { DOORS, FIX, HELM, OFFICE, RACK, ROOMS, SITES, roomAt, type Box, type RoomDef } from './world';
 import type { RoomId, SimState } from './types';
 
-export type FurnGroup = 'plant' | 'sit' | 'light' | 'fun' | 'wall' | 'floor' | 'old' | 'cat';
+export type FurnGroup = 'plant' | 'sit' | 'light' | 'fun' | 'wall' | 'floor' | 'old' | 'cat' | 'feast';
 export type FurnUse = 'toggle' | 'score' | 'say' | 'play';
 export interface FurnDef {
   id: string; group: FurnGroup; price: number;
@@ -33,13 +33,14 @@ export const FURN: FurnDef[] = [
   F('rug', 'floor', 320, 3, 0.85, 0.55, { flat: true, cols: 6 }), F('roundrug', 'floor', 260, 2, 0.55, 0.5, { flat: true, cols: 6 }), F('mat', 'floor', 60, 1, 0.525, 0.24, { flat: true }),
   F('bookshelf', 'old', 350, 3, 0.5, 0.18, { use: 'say' }), F('fridge', 'old', 560, 3, 0.28, 0.24, { use: 'say' }), F('watercooler', 'old', 240, 2, 0.18, 0.16, { use: 'say' }), F('tapedrive', 'old', 3000, 5, 0.34, 0.24, { use: 'toggle' }), F('homecomputer', 'old', 700, 3, 0.36, 0.24, { use: 'say' }), F('globe', 'old', 320, 2, 0.2, 0.17, { use: 'say' }), F('vitrine', 'old', 1800, 3, 0.62, 0.24, { cols: 4 }),
   F('cattree', 'cat', 220, 3, 0.32, 0.26), F('catbed', 'cat', 90, 2, 0.34, 0.24, { cols: 6 }), F('catbox', 'cat', 10, 1, 0.3, 0.22), F('bowl', 'cat', 45, 1, 0.17, 0.13, { use: 'say' }), F('yarn', 'cat', 25, 1, 0.14, 0.12),
+  F('xmastree', 'feast', 480, 4, 0.45, 0.26, { use: 'toggle' }), F('rocket', 'feast', 260, 2, 0.26, 0.18, { use: 'toggle' }), F('pie', 'feast', 314, 2, 0.24, 0.18), F('duck', 'feast', 404, 3, 0.36, 0.26, { use: 'say' }), F('eggnest', 'feast', 70, 1, 0.3, 0.2), F('cake', 'feast', 120, 2, 0.3, 0.2), F('lampion', 'feast', 160, 2, 0.24, 0.16, { use: 'toggle' }), F('pumpkin', 'feast', 95, 2, 0.28, 0.2, { use: 'toggle' }), F('nutsack', 'feast', 80, 1, 0.25, 0.18),
 ];
 export const FURN_BY_ID: Record<string, FurnDef> = Object.fromEntries(FURN.map((f) => [f.id, f]));
-export const FURN_GROUPS: FurnGroup[] = ['plant', 'sit', 'light', 'fun', 'wall', 'floor', 'old', 'cat'];
+export const FURN_GROUPS: FurnGroup[] = ['plant', 'sit', 'light', 'fun', 'wall', 'floor', 'old', 'cat', 'feast'];
 /** At most this many in one room and in the whole company; what comes back when something is sold; game minutes between two uses. */
 export const FURN_ROOM = 18, FURN_MAX = 160, FURN_BACK = 0.7, FURN_AGAIN = 2;
 /** How many different things something can say when it is used. */
-export const FURN_SAYS: Record<string, number> = { aquarium: 3, gong: 2, telescope: 6, tinrobot: 4, bookshelf: 8, fridge: 4, watercooler: 3, homecomputer: 4, globe: 5, bowl: 3 };
+export const FURN_SAYS: Record<string, number> = { aquarium: 3, gong: 2, telescope: 6, tinrobot: 4, bookshelf: 8, fridge: 4, watercooler: 3, homecomputer: 4, globe: 5, bowl: 3, duck: 6 };
 /** Points a room needs for one to five hearts, and what every heart of the office does for the team's mood. */
 export const COSY_HEARTS = [3, 9, 17, 27, 40], COSY_MOOD = 2;
 

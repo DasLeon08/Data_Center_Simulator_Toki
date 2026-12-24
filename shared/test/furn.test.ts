@@ -11,8 +11,8 @@ const put = (t: ReturnType<typeof game>, k: string, x: number, z: number, col = 
 const last = (t: ReturnType<typeof game>) => Object.values(t.s.furn).at(-1)!;
 
 describe('furnishing', () => {
-  it('the list: 45 different things in eight groups, at sensible prices, each with what it needs', () => {
-    expect(FURN).toHaveLength(45); expect(new Set(FURN.map((f) => f.id)).size).toBe(45); expect(new Set(FURN.map((f) => f.group)).size).toBe(8);
+  it('the list: 54 different things in nine groups, at sensible prices, each with what it needs', () => {
+    expect(FURN).toHaveLength(54); expect(new Set(FURN.map((f) => f.id)).size).toBe(54); expect(new Set(FURN.map((f) => f.group)).size).toBe(9);
     for (const f of FURN) { expect(f.price, f.id).toBeGreaterThanOrEqual(f.gift ? 0 : f.group === 'cat' ? 10 : 60); expect(f.cosy).toBeGreaterThan(0); expect(!!f.wall && !!f.flat).toBe(false); expect(f.use === 'say', f.id).toBe(!!FURN_SAYS[f.id]); if (f.wall) expect(f.hz).toBe(0); }
   });
 
