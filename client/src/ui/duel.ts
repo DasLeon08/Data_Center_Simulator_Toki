@@ -1,6 +1,6 @@
 // The duel in the time travel: who against whom (somebody from the story, a friend with a code, or two at one
 // keyboard), the lobby, and the round itself with both rooms side by side. The rules are in shared/duel.ts.
-import { DUEL_FOES, DUEL_STEP, DuelBot, DuelRun, ERAS, ERA_BY_ID, ERA_H, ERA_W, Millennium, hearDuel, type DuelFoe, type DuelNews, type EraId, type Mood } from '@dcs/shared';
+import { type Ghost, DUEL_FOES, DUEL_STEP, DuelBot, DuelRun, ERAS, ERA_BY_ID, ERA_H, ERA_W, Millennium, hearDuel, type DuelFoe, type DuelNews, type EraId, type Mood } from '@dcs/shared';
 import { audio } from '../audio';
 import { music } from '../music';
 import { earn } from '../badges';
@@ -8,23 +8,25 @@ import { btn, fmtNum, h, isTouch } from '../dom';
 import { DuelLink } from '../duelnet';
 import { duelBook, duelResult, type DuelWho } from '../duelbest';
 import { eraRecord } from '../erabest';
+import { keepGhost } from '../ghosts';
 import { t } from '../i18n';
 import { paintEra, type EraFloat } from '../pix/era';
 import { FACE, face } from '../pix/faces';
 import { calmNow } from '../pix/pal';
 import { starRow } from '../puzzlebest';
 import { ERA_SOUND, eraHit, eraLine, eraNames, eraSaid, eraScore, eraStats, eraVars } from './eraparts';
+import { ghostCard } from './ghost';
 import { icon } from './icons';
 import { openMainMenu, seg } from './menu';
 import type { UI } from './ui';
 
 /** The clothes of the second one. */
-const COLOR = '#db2777';
+const COLOR = '#db2777', GHOST = '#94a3b8';
 let chapter: EraId = 'y1970';
 const chapters = (set: (id: EraId) => void) => h('div', { class: 'row wrap', 'data-id': 'du-chapter' }, seg(chapter, ERAS.map((e) => [e.id, e.year + ' · ' + t('er.t.' + e.id)] as [EraId, string]), set));
 
 /** The window where a duel begins. With a code from an invite link it goes straight to that person. */
-export function openDuel(ui: UI, code?: string, back: () => void = () => openMainMenu(ui)) {
+export function openDuel(ui: UI, code?: string, back: () => void = () => openMainMenu(ui), race?: Ghost) {
   let link: DuelLink | null = null, typed = '', tally: [number, number] = [0, 0], round: { over: () => void } | null = null;
   const leave = () => { link?.close(); link = null; };
   const online = (want: { code?: string; id?: EraId }) => {
@@ -39,6 +41,8 @@ export function openDuel(ui: UI, code?: string, back: () => void = () => openMai
     const go = () => { playDuel(ui, { id: chapter, seed: 1 + Math.floor(Math.random() * 1e6), names: foe ? [ui.game.app.playerName(), t('du.f.' + foe)] : [t('du.left'), t('du.right')], foe: foe ?? undefined, tally: score }, go, setup); };
     ui.close(); go();
   };
+  /** Against a round that has been played before: the same evening, step by step. */
+  const haunt = (g: Ghost, own: boolean) => { const score: [number, number] = [0, 0]; chapter = g.id; const go = () => { playDuel(ui, { id: g.id, seed: g.seed, names: [ui.game.app.playerName(), own ? t('gh.own') : g.name || t('gh.someone')], ghost: { g, own }, tally: score }, go, setup); }; ui.close(); go(); };
   // ------------------------------------------------------------------------------------------------ choosing
   const setup = () => ui.show({
     id: 'duel', title: t('du.title'), icon: 'team', sticky: true, cls: 'menu wide-list', back: () => { leave(); back(); },
@@ -47,6 +51,7 @@ export function openDuel(ui: UI, code?: string, back: () => void = () => openMai
       body.append(h('p', { class: 'dim' }, t('du.intro')), chapters((v) => { chapter = v; ui.renderNow(); }), h('h3', null, t('du.vsFoe')),
         h('div', { class: 'cards du-foes' }, DUEL_FOES.map((f) => { const c = h('canvas', { width: FACE, height: FACE, class: 'tale-face du-face' }) as HTMLCanvasElement; face(c.getContext('2d')!, f.id, 'n', 1); return h('div', { class: 'card', 'data-id': 'du-foe-' + f.id }, h('div', { class: 'cw-row' }, c, h('div', { class: 'grow col' }, h('h4', null, t('du.f.' + f.id)), h('span', { class: 'small dim' }, t('du.fd.' + f.id)))),
           h('div', { class: 'row spread' }, h('span', { class: 'small dim' }, b.won[f.id] + b.lost[f.id] ? t('du.record', { a: b.won[f.id], b: b.lost[f.id] }) : ''), btn(t('du.go'), () => local(f.id), { cls: 'small good', id: 'du-go-' + f.id }))); })),
+        h('h3', null, t('gh.title')), ghostCard(ui, chapter, haunt, setup),
         h('h3', null, t('du.vsHuman')));
       const field = h('input', { type: 'text', class: 'code-input', maxLength: 8, placeholder: 'DU-…', value: typed, 'data-id': 'du-code', oninput: (e: Event) => { typed = (e.target as HTMLInputElement).value.toUpperCase(); } }), can = DuelLink.available;
       body.append(can ? '' : h('p', { class: 'warn small' }, t('menu.noServer')),
@@ -74,10 +79,10 @@ export function openDuel(ui: UI, code?: string, back: () => void = () => openMai
       },
     });
   };
-  if (code) online({ code }); else setup();
+  if (race) haunt(race, false); else if (code) online({ code }); else setup();
 }
 
-interface DuelOpts { id: EraId; seed: number; names: [string, string]; foe?: DuelFoe; link?: DuelLink; tally: [number, number] }
+interface DuelOpts { id: EraId; seed: number; names: [string, string]; foe?: DuelFoe; /** The one from a round played before: what the hands did, and whether it is one's own. */ ghost?: { g: Ghost; own: boolean }; link?: DuelLink; tally: [number, number] }
 /** One of the two rooms on the screen. */
 class Pane {
   cv = h('canvas', { width: ERA_W, height: ERA_H, class: 'era-cv' }) as HTMLCanvasElement;
@@ -109,9 +114,10 @@ class Pane {
 
 /** Plays one round. `again`: another one is wanted (with a friend: both back to being asked); `quit`: enough for today. */
 function playDuel(ui: UI, o: DuelOpts, again: () => void, quit: () => void): { over: () => void } {
-  const { id, seed, foe, link } = o, def = ERA_BY_ID[id], touch = isTouch(), keysMode = !foe && !link, roundNo = link?.state?.round ?? 0;
+  const { id, seed, foe, link } = o, def = ERA_BY_ID[id], touch = isTouch(), ghost = o.ghost, keysMode = !foe && !link && !ghost, roundNo = link?.state?.round ?? 0;
   const mine = new DuelRun(id, seed), other = new DuelRun(id, seed), bot = foe ? new DuelBot(other, DUEL_FOES.find((f) => f.id === foe)!, seed * 7 + 3) : null;
-  const A = new Pane(mine, o.names[0], true), B = new Pane(other, o.names[1], keysMode, COLOR);
+  if (ghost) for (const x of ghost.g.log) other.log.push(x);
+  const A = new Pane(mine, o.names[0], true), B = new Pane(other, o.names[1], keysMode, ghost ? GHOST : COLOR);
   let phase: 'count' | 'play' | 'end' = 'count', count = 3.4, clock = 0, last = performance.now(), now = 0, hud = 0, menu = false, closed = false, idle = 0, sendAt = 0, said = 0, quiet = 0, known = false, ended = false, record = false, heard = 0, heardAgo = 0, shown = 0, their: number | null = null, asked = false;
   const won: string[] = [], tug = h('i', null), time = h('i', null), box = h('div', { class: 'era-box', 'data-id': 'du-box' }), note = h('div', { class: 'du-note' });
   const el = h('div', { class: 'era duel' + (keysMode ? ' keys' : ''), 'data-id': 'duel' },
@@ -143,7 +149,8 @@ function playDuel(ui: UI, o: DuelOpts, again: () => void, quit: () => void): { o
     if (r > 0) o.tally[0]++; else if (r < 0) o.tally[1]++;
     audio.play(r >= 0 || keysMode ? 'good' : 'error', 0.6);
     if (!keysMode) {
-      record = eraRecord(id, a, n); const book = duelResult(who, id, r);
+      record = eraRecord(id, a, n); keepGhost(mine, ui.game.app.playerName()); const book = ghost ? duelBook() : duelResult(who, id, r);
+      if (ghost && r > 0) won.push(ghost.own ? 'ghost' : 'ghost-friend');
       if (n) won.push('era-' + id);
       if (foe === 'kolb' && r > 0) { won.push('duel-kolb'); if (ERAS.every((e) => book.kolb.includes(e.id))) won.push('duel-three'); }
       if (link && !left) won.push('duel-friend');
@@ -156,6 +163,7 @@ function playDuel(ui: UI, o: DuelOpts, again: () => void, quit: () => void): { o
     show(h('h3', { 'data-id': 'du-end' }, left ? t('du.gave', { p: o.names[1] }) : r === 0 ? t('du.draw') : t('du.wins', { p: o.names[r > 0 ? 0 : 1] })),
       h('div', { class: 'du-sides' }, side(o.names[0], a, st(a), r > 0), h('span', { class: 'du-tally', 'data-id': 'du-tally' }, o.tally[0] + ' : ' + o.tally[1]), side(o.names[1], b, st(b), r < 0)),
       record ? h('div', { class: 'row center' }, h('span', { class: 'tag good' }, t('er.best'))) : null,
+      ghost ? h('p', { class: 'small dim' }, t(ghost.own ? (r > 0 ? 'gh.newOwn' : 'gh.stillOwn') : r > 0 ? 'gh.sendBack' : 'gh.once')) : null,
       foe ? eraSaid(foe, mood, t(`du.f.${foe}.${r > 0 ? 'lose' : r < 0 ? 'win' : 'draw'}`), t('du.f.' + foe)) : null,
       link && waits && !asked ? h('p', { class: 'good' }, t('du.wants', { p: o.names[1] })) : null,
       h('div', { class: 'row right wrap' }, btn(t('ui.back'), () => { over(); quit(); }, { cls: 'ghost', id: 'du-back' }), link ? btn(t('du.other'), () => { over(); again(); }, { id: 'du-lobby' }) : null,

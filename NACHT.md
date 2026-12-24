@@ -26,12 +26,14 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 16. ~~Szenen zu zweit~~ (erledigt)
 17. **Technik-Quiz mit Ruth:** Kurze Fragen aus der echten Technik, mit Erklärung.
 18. ~~Feierabend~~ (erledigt)
-19. **Geister in der Zeitreise:** Gegen den eigenen besten Lauf antreten.
+19. ~~Geister in der Zeitreise~~ (erledigt)
 20. **Handgriffe:** Kleine freiwillige Geschicklichkeitsspiele beim Bauen (Wärmeleitpaste, Kabel crimpen).
 21. ~~Kabelsalat-Meisterschaft~~ (erledigt)
 22. ~~Fernwartung~~ (erledigt)
 23. **Jahresrückblick:** Nach jedem Spieljahr eine Seite zum Behalten, mit Kurven, besten Tagen und einem Foto.
 24. **Kalendertürchen:** Kleine Überraschungen an echten Feiertagen, ohne dass man etwas verpassen kann.
+25. **Nachbarschaft:** Die Leute aus der Stadt schauen vorbei, mit kleinen Bitten und Geschenken.
+26. **Werkzeugkasten:** Kleine Verbesserungen, die viele Klicks sparen, gesammelt aus den Prüfrunden.
 
 ## Erledigt
 
@@ -100,6 +102,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 20. **Szenen zu zweit (13.24):** Acht Szenen, in denen Mara, Luca, Nina und Jonas miteinander reden, fünf davon mit einer
     Entscheidung. Sie kommen, wenn beide angestellt sind und sich eingearbeitet haben, höchstens alle knapp zwei Spieltage.
     Im Büro stehen Leute jetzt auch zusammen an der Kaffeemaschine und plaudern.
+21. **Geister (13.25):** Die beste Runde jedes Zeitreise-Kapitels bleibt als Geist. Man kann gegen sie antreten oder sie als
+    Code verschicken (etwa 300 Zeichen), dann spielt jemand anderes gegen dich, auch wenn du schläfst. Zu finden unter
+    «Zeitreise → Duell».
 
 ## Fragen an Leon
 

@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.25:** Geister: Deine beste Runde in der Zeitreise bleibt als Geist. Tritt gegen dich selbst an oder
+  schick ihn als Code weiter, dann spielt jemand gegen dich, auch wenn du schläfst.
 - **13.24:** Szenen zu zweit: Mara, Luca, Nina und Jonas reden jetzt auch miteinander, über das Wort «immer»,
   400 Regenschirme und wassergekühlten Kaffee. Wem gibst du recht?
 - **13.23:** Fernwartung: Zehn Aufträge an einer kleinen Kommandozeile mit echten Befehlen wie ping, ssh und

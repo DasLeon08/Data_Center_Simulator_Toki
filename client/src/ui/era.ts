@@ -1,11 +1,12 @@
 // The time travel on the screen: the list of chapters, and the game itself, which fills the window: a line with the
 // state of things, the room, and a line that says what the thing in reach does. Keys, mouse and finger all work: a tap
 // on a thing walks there and uses it.
-import { ERAS, ERA_BY_ID, ERA_H, ERA_W, Millennium, newEra, type EraGame, type EraId, type Mood } from '@dcs/shared';
+import { DUEL_STEP, DuelRun, type Ghost, ERAS, ERA_BY_ID, ERA_H, ERA_W, Millennium, newEra, type EraGame, type EraId, type Mood } from '@dcs/shared';
 import { audio } from '../audio';
 import { music } from '../music';
 import { earn } from '../badges';
 import { btn, h, isTouch } from '../dom';
+import { keepGhost } from '../ghosts';
 import { eraBook, eraRecord, eraStars } from '../erabest';
 import { t } from '../i18n';
 import { paintEra, type EraFloat } from '../pix/era';
@@ -13,6 +14,7 @@ import type { Face } from '../pix/faces';
 import { calmNow } from '../pix/pal';
 import { starRow } from '../puzzlebest';
 import { ERA_SOUND, eraHit, eraLine, eraNames, eraSaid, eraScore, eraStats, eraVars } from './eraparts';
+import { openGhostCode } from './ghost';
 import { icon } from './icons';
 import type { UI } from './ui';
 
@@ -49,7 +51,8 @@ function eraThumb(id: EraId): HTMLElement {
 
 export function openEra(ui: UI, id: EraId, back: () => void) {
   const def = ERA_BY_ID[id], cast = CAST[id], touch = isTouch();
-  let g: EraGame = newEra(id, 1 + Math.floor(Math.random() * 1e6)), phase: 'intro' | 'play' | 'pause' | 'end' = 'intro', at = 0, last = performance.now(), now = 0, idle = 0, floats: EraFloat[] = [], won: string[] = [], closed = false, msgUntil = 0, hud = 0;
+  // Played in the same even steps as a duel: that way a round can be kept as a ghost.
+  let run = new DuelRun(id, 1 + Math.floor(Math.random() * 1e6)), g: EraGame = run.g, clock = 0, ghost: Ghost | null = null, phase: 'intro' | 'play' | 'pause' | 'end' = 'intro', at = 0, last = performance.now(), now = 0, idle = 0, floats: EraFloat[] = [], won: string[] = [], closed = false, msgUntil = 0, hud = 0;
   const known = () => (eraBook()[id]?.stars ?? 0) > 0;
   const cv = h('canvas', { width: ERA_W, height: ERA_H, class: 'era-cv', 'data-id': 'era-cv' }) as HTMLCanvasElement, c2 = cv.getContext('2d')!;
   const stats = h('div', { class: 'era-stats', 'data-id': 'era-stats' }), line = h('div', { class: 'era-line', 'data-id': 'era-line' }), box = h('div', { class: 'era-box' }), time = h('i', null);
@@ -67,15 +70,16 @@ export function openEra(ui: UI, id: EraId, back: () => void) {
   const play = () => { phase = 'play'; show(); last = performance.now(); };
   const pause = () => {
     if (phase === 'play') {
-      phase = 'pause'; g.steer(0, 0); keys.clear();
+      phase = 'pause'; run.steer(0, 0); keys.clear();
       show(h('h3', null, t('er.howto')), h('ul', { class: 'small' }, [1, 2, 3, 4].map((i) => h('li', null, t(`er.${id}.r${i}`)))), h('p', { class: 'small dim' }, t(touch ? 'er.touch' : 'er.keys')),
         h('div', { class: 'row right wrap' }, btn(t('er.quit'), () => close(), { cls: 'ghost', id: 'era-quit' }), btn(t('er.again'), () => restart(), { id: 'era-restart' }), btn([icon('play'), t('er.go')], () => play(), { cls: 'primary', id: 'era-resume' })));
     } else if (phase === 'pause') play();
     else if (phase === 'end' || phase === 'intro') close();
   };
-  const restart = () => { g = newEra(id, 1 + Math.floor(Math.random() * 1e6)); floats = []; line.textContent = ''; msgUntil = 0; idle = 0; play(); };
+  const restart = () => { run = new DuelRun(id, 1 + Math.floor(Math.random() * 1e6)); g = run.g; clock = 0; ghost = null; floats = []; line.textContent = ''; msgUntil = 0; idle = 0; play(); };
   const end = () => {
     phase = 'end';
+    ghost = keepGhost(run, ui.game.app.playerName());
     const n = g.stars(), best = eraRecord(id, g.score, n), b = eraBook(), i = ERAS.findIndex((e) => e.id === id), next = ERAS[(i + 1) % ERAS.length];
     audio.play(n ? 'good' : 'error', 0.6);
     // Badges are handed over on the way out: their notes would be hidden behind this screen.
@@ -87,7 +91,7 @@ export function openEra(ui: UI, id: EraId, back: () => void) {
       eraSaid(who, mood, t(`er.${id}.${n >= 2 ? 'good' : 'bad'}`)),
       h('p', { class: 'small' }, h('b', null, t('er.true') + ' '), t(`er.${id}.f${1 + Math.floor(Math.random() * 2)}`)),
       need ? h('p', { class: 'small dim' }, t('er.need', { n: eraScore(id, need) })) : null,
-      h('div', { class: 'row right wrap' }, btn(t('ui.back'), () => close(), { cls: 'ghost', id: 'era-back' }), btn(t('er.again'), () => restart(), { cls: n < 2 ? 'primary' : '', id: 'era-again' }), btn(next.year + ' · ' + t('er.t.' + next.id), () => { close(true); openEra(ui, next.id, back); }, { cls: n >= 2 ? 'primary' : '', id: 'era-more' })));
+      h('div', { class: 'row right wrap' }, btn(t('ui.back'), () => close(), { cls: 'ghost', id: 'era-back' }), ghost && n ? btn([icon('folder'), t('gh.send')], () => { const c = ghost!; close(true); openGhostCode(ui, back, c, true); }, { cls: 'ghost', id: 'era-ghost' }) : null, btn(t('er.again'), () => restart(), { cls: n < 2 ? 'primary' : '', id: 'era-again' }), btn(next.year + ' · ' + t('er.t.' + next.id), () => { close(true); openEra(ui, next.id, back); }, { cls: n >= 2 ? 'primary' : '', id: 'era-more' })));
   };
   const close = (on = false) => {
     if (closed) return;
@@ -101,7 +105,7 @@ export function openEra(ui: UI, id: EraId, back: () => void) {
   // ------------------------------------------------------------------------------------------------ keys, mouse, finger
   const keys = new Set<string>();
   const DIRS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
-  const steer = () => { let x = 0, z = 0; for (const k of keys) { x += DIRS[k][0]; z += DIRS[k][1]; } g.steer(x, z); };
+  const steer = () => { let x = 0, z = 0; for (const k of keys) { x += DIRS[k][0]; z += DIRS[k][1]; } run.steer(x, z); };
   const down = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     e.stopImmediatePropagation();
@@ -110,14 +114,14 @@ export function openEra(ui: UI, id: EraId, back: () => void) {
     if (use || DIRS[e.code]) e.preventDefault();
     if (e.repeat) return;
     if (phase !== 'play') { if (use) box.querySelector<HTMLButtonElement>('.btn.primary')?.click(); return; }
-    if (DIRS[e.code]) { keys.add(e.code); steer(); idle = 0; } else if (use) { idle = 0; if (g.act()) audio.play('click', 0.4); }
+    if (DIRS[e.code]) { keys.add(e.code); steer(); idle = 0; } else if (use) { idle = 0; if (g.near()) audio.play('click', 0.35); run.use(); }
   };
   const up = (e: KeyboardEvent) => { if (keys.delete(e.code)) steer(); };
   const away = () => { if (phase === 'play' && (document.hidden || !document.hasFocus())) pause(); };
   cv.addEventListener('pointerdown', (e) => {
     if (phase !== 'play') return;
     e.preventDefault(); idle = 0;
-    const { hit, x, y } = eraHit(g, cv, e); if (hit) g.goto(hit); else g.walkTo(x, y);
+    const { hit, x, y } = eraHit(g, cv, e); if (hit) run.goto(hit); else run.walk(x, y);
   });
 
   // ------------------------------------------------------------------------------------------------ every frame
@@ -145,7 +149,7 @@ export function openEra(ui: UI, id: EraId, back: () => void) {
     const ts = performance.now(), dt = Math.min(0.1, (ts - last) / 1000), hold = g.hands;
     last = ts; now += dt;
     if (phase === 'play') {
-      g.step(dt); if (g.hands !== hold) audio.play(g.hands ? 'grab' : 'drop', 0.4);
+      clock += dt; run.to(Math.max(run.n, Math.floor(clock / DUEL_STEP))); if (g.hands !== hold) audio.play(g.hands ? 'grab' : 'drop', 0.4);
       idle = g.busy || g.walking ? 0 : idle + dt; news();
       if (g.over) { end(); }
     }

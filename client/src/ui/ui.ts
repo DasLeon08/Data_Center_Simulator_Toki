@@ -6,7 +6,7 @@ import { audio } from '../audio';
 import type { Game } from '../game';
 import { t } from '../i18n';
 import { openBench } from './bench';
-import { type FindSet, PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PlanetId, type PuzzleDef, type SimEvent, type EraId, type StaffRole } from '@dcs/shared';
+import { type Ghost, type FindSet, PUZZLES, genPuzzle, puzzleMarks, type OfflineReport, type PlanetId, type PuzzleDef, type SimEvent, type EraId, type StaffRole } from '@dcs/shared';
 import { openShelf } from './shelf';
 import { openMoon } from './moon';
 import { openShip } from './ship';
@@ -218,6 +218,7 @@ export class UI {
   openCrew(role: StaffRole, back?: () => void) { openCrew(this, role, back); }
   /** The duel in the time travel; with a code it joins that one at once. */
   openDuel(code?: string, back?: () => void) { openDuel(this, code, back); }
+  openGhost(g: Ghost, back: () => void) { openDuel(this, undefined, back, g); }
   openPhoto() { openPhoto(this); }
   openRest() { openRest(this); }
   openCat() { openCat(this); }
