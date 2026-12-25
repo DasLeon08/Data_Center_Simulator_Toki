@@ -12,7 +12,7 @@ import { quizPage } from './quiz';
 import { trioPage } from './trio';
 import { remotePage } from './remote';
 import { callsPage } from './calls';
-import { MONEY_GOAL, PUZZLES, SCENARIOS, SaveError, puzzleCapital, puzzleMarks, TODAY_DAYS, todayDef, todayKey, todayLeftMs, todayOpts, type NewGameOpts, type PuzzleDef } from '@dcs/shared';
+import { MONEY_GOAL, paperOn, PUZZLES, SCENARIOS, SaveError, puzzleCapital, puzzleMarks, TODAY_DAYS, todayDef, todayKey, todayLeftMs, todayOpts, type NewGameOpts, type PuzzleDef } from '@dcs/shared';
 import { scores } from '../scores';
 import { audio } from '../audio';
 import { btn, fmtDur, fmtGameDur, fmtMoney, fmtNum, fmtWatts, h } from '../dom';
@@ -348,6 +348,7 @@ export function openPause(ui: UI) {
         !tut && toki.shareState === 'ready' ? btn([icon('ping'), t('sh.title')], () => openShare(ui), { cls: 'big', id: 'share' }) : null,
         btn([icon('stats'), t('rp.title')], () => openReport(ui, () => openPause(ui)), { cls: 'big', id: 'report' }),
         tut ? null : btn([icon('camera'), t('ph.name')], () => ui.openPhoto(), { cls: 'big', id: 'photo' }),
+        tut || ses.state.call || !paperOn(ses.state) ? null : btn([icon('light'), t('nt.title')], () => ui.openNight(), { cls: 'big', id: 'night' }),
         tut || ses.state.call ? null : btn([icon('moon'), t('re.title')], () => { ui.close(); ui.openRest(); }, { cls: 'big', id: 'rest' }),
         tut ? null : btn([icon('time'), t('rt.short')], () => openRetro(ui, () => openPause(ui)), { cls: 'big', id: 'retro' }),
         btn([icon('team'), t('look.short')], () => openLook(ui, () => openPause(ui)), { cls: 'big', id: 'look' }),

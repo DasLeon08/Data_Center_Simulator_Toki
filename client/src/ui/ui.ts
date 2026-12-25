@@ -27,6 +27,7 @@ import { openSearch } from './search';
 import { openGate } from './gate';
 import { openCat } from './cat';
 import { openMuseum } from './museum';
+import { openNight } from './torch';
 import { openTaster } from './taster';
 import { openBrand } from './brand';
 import { openCredits } from './credits';
@@ -233,6 +234,7 @@ export class UI {
   openPhoto() { openPhoto(this); }
   openRest() { openRest(this); }
   openTaster() { openTaster(this); }
+  openNight() { openNight(this); }
   openMuseum(back?: () => void) { openMuseum(this, back); }
   openCat() { openCat(this); }
   openBrand() { openBrand(this); }

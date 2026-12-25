@@ -790,6 +790,8 @@ export interface SimState {
   /** Who waves in the town (see city.ts). */
 /** Visitors for a day from the school (see taster.ts). */
   taster?: import('./taster').TasterState;
+  /** Rounds with the torch (see nightround.ts). */
+  nights?: import('./nightround').NightState;
   /** The house museum (see museum.ts). */
   museum?: import('./museum').MuseumState;
   city?: import('./city').CityState;
@@ -943,6 +945,8 @@ export type Cmd =
   | { c: 'book'; a: 'gym'; stars: number }
   /** Brings a trophy won in a quick round into this data center. */
   | { c: 'cup'; id: string }
+  /** A round with the torch is over. */
+  | { c: 'night' }
   /** The museum: open it, put an exhibit in a place (null clears it), let Ruth set it up. */
   | { c: 'museum'; a: 'open' | 'auto' }
   | { c: 'museum'; a: 'set'; i: number; id: string | null }

@@ -41,6 +41,8 @@ export type Target =
   | { k: 'cat' }
   /** Somebody here for a taster day. */
   | { k: 'taster' }
+  /** Something that waits on the night round (its place in the list of stops). */
+  | { k: 'night'; i: number }
   /** Something old that lies on the floor. */
   | { k: 'find'; id: string };
 

@@ -38,6 +38,8 @@ export class Gfx {
   /** Top left corner of the view on the picture of the world. */
   private camX = 0; private camY = 0;
   private mood = 1;
+  /** Painted over the finished picture: the dark of the night round. */
+  over: ((g: G, cx: number, cy: number, W: number, H: number) => void) | null = null;
   /** The goal box at the top right, as shares of the picture: arrows at the edge stay clear of it. */
   box = { w: 0, h: 0 };
 
@@ -175,6 +177,7 @@ export class Gfx {
       g.fillRect(0, 0, this.W, this.H);
       g.globalCompositeOperation = 'source-over';
     }
+    this.over?.(g, cx, cy, this.W, this.H);
     // The tutorial's spot, or a mark of a team job, lies outside the view: an arrow at the edge shows the way.
     for (const gd of [...(this.view.guide ? [this.view.guide] : []), ...this.view.marks]) {
       const x = gd.x - cx, y = gd.y - cy, m = 14;

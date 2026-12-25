@@ -12,7 +12,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht · Wetterstation
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen · Die Stadt
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
-9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit · Chronik · Schnuppertag
+9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit · Chronik · Schnuppertag · Nachtrunde
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze · Feste an echten Feiertagen · Pokale aus den schnellen Runden · Lebendige Anzeigen · Hausmuseum
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr · Feierabend
@@ -1378,6 +1378,18 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Etwas bleibt:** Eine Zeichnung fürs Büro, ein Album auf der Seite «Angestellte» mit dem, was später aus den Leuten wurde, und nach drei
   gelungenen Tagen eine Lehre. Der Vorteil ist mit 5 % absichtlich klein.
 - **Namen und Texte sind neutral:** Es sind Namen, die nichts über das Geschlecht sagen, darum brauchen die Texte keine Fürwörter.
+
+### Nachtrunde (13.43)
+
+- **Licht aus:** Nachts kann man in der Zentrale das Licht löschen und mit der Taschenlampe herumgehen. Der Kegel folgt der Maus, auf dem
+  Handy der Blickrichtung, und endet an Wänden. Laufende Racks, Aquarium und Lampen glimmen im Dunkeln.
+- **Fünf Begegnungen pro Nacht:** aus einer Sammlung von 28, neue zuerst. Manche gibt es erst mit bestimmten Leuten, Räumen oder Möbeln.
+  Was man gesehen hat, steht im Nachtbuch auf dem Gerät.
+- **Ein kleiner echter Nutzen:** Einmal pro Nacht gibt es CHF 120 Zulage, etwas Ruf, und die nächste Störung kommt drei Stunden später, weil
+  Lockeres vor der Panne auffällt. Eine Nacht zählt von Mittag bis Mittag, damit Mitternacht sie nicht teilt.
+- **Ruhe:** Während der Runde sind Anzeigen, Meldungen und Karten ausgeblendet, nichts Neues drängt sich vor. Bei Tagesanbruch oder mit
+  Escape geht das Licht wieder an.
+- **Das Spiel läuft weiter:** Auch zu zweit kann eine Person die Runde machen, die andere sieht normales Licht.
 
 ## 10. Belohnungen
 

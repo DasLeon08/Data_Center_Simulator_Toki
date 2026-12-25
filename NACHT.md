@@ -49,7 +49,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 38. ~~Kochbuch der Pannen~~ (erledigt)
 39. **Lieferkette:** Teile kommen aus echten Regionen, mit Wetter, Zoll und Umwegen, und eine Karte zeigt die Pakete unterwegs.
 40. ~~Museum~~ (erledigt)
-42. **Nachtschicht:** Ein ruhiger Rundgang durch das eigene, dunkle Rechenzentrum mit der Taschenlampe, mit kleinen Geschichten.
+42. ~~Nachtschicht~~ (erledigt als «Nachtrunde»)
+43. **Trikots und Teams:** Ein Wettbewerb unter den Standorten: Welcher hat die Woche mit der besten Effizienz?
 41. **Stromnetz zu zweit:** Fünfzig Hertz im Koop, eine Person am Pumpspeicher, die andere an Batterie und Rechenzentrum.
 
 ## Erledigt
@@ -196,6 +197,10 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     zusammen, alt vor neu, Glanzstücke ins Rampenlicht. Es kommen Gäste, zahlen Eintritt und schreiben ins Gästebuch.
 
     **Zwischendurch (13.42):** Der Start lädt nur noch die gewählte Sprache, gepackt 670 statt 820 KB.
+
+38. **Nachtrunde (13.43):** Pausemenü, ab 20 Uhr Spielzeit. Licht aus, Taschenlampe an: Der Lichtkegel folgt Maus oder Blickrichtung,
+    Wände werfen Schatten, laufende Racks glimmen. Fünf von 28 kleinen Begegnungen warten jede Nacht, manche erst mit den richtigen
+    Leuten, Räumen oder Möbeln. Dazu ein Nachtbuch. Zum Schluss eine kleine Zulage und ein ruhigerer Morgen.
 
 ## Fragen an Leon
 

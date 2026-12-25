@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.43:** Nachtrunde: Licht aus, Taschenlampe an. Jede Nacht warten fünf kleine Begegnungen in deiner
+  dunklen Zentrale.
 - **13.42:** Schneller geladen: Der Start holt nur noch die Texte der gewählten Sprache.
 - **13.41:** Hausmuseum: Stell Fundstücke, Pokale und Zeichnungen aus. Was neben was steht, entscheidet über
   Sterne und Gäste.

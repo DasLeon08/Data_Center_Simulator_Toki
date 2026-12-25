@@ -1,5 +1,5 @@
 // Glue between session, picture, input and interface. Owns the frame loop.
-import { FEAST_BY_ID, feastHad, paperOn, BOOK_CH, catHearts, catsOn, dayCall, todayKey, FINDS, FIND_SETS, findsOf, COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
+import { nightNo, nightOn, FEAST_BY_ID, feastHad, paperOn, BOOK_CH, catHearts, catsOn, dayCall, todayKey, FINDS, FIND_SETS, findsOf, COLONY, COLONY_NEEDS, MARS, CALLS, WATCH_SHOES, HEAVY_ALONE, HEAVY_WALK, TEAM_LEVELS, TEAM_PAY, ACHIEVEMENT_INFO, MOON, stormGen, stormNow, PUZZLES, SCENARIOS, puzzleDefOf, SITES as VSITES, VISIT_START, fromShowcase, isSiteOwned, remixGame, type ShowcaseStats, C, PDU_LEVELS, RACK, REMOTE, SITES, SITE_IDS, siteOwned, seasonOf, roleOf, ROLE_WALK, sameLook, roomAt, siteAt, unitsOf, type SimEvent, type SimState, type SiteId, FURN_BY_ID, furnBad, furnSpot } from '@dcs/shared';
 import { calmWarn, popsUp } from './messages';
 import { lightningNo } from './pix/storm';
 import { flight } from './ui/flight';
@@ -14,6 +14,9 @@ import { badgesEarned, checkBadges, earn } from './badges';
 import { puzzleBest, puzzleKey, puzzleRecord } from './puzzlebest';
 import { openPuzzleCode, puzzleFromCreation } from './ui/workshop';
 import { callFromCreation, openOwnCode, ownDone } from './ui/owncall';
+import type { TorchRound } from './torch';
+import { paintDark } from './pix/torch';
+import { endTorch } from './ui/torch';
 import { tasterNews } from './ui/taster';
 import { openScenCode, scenDone, scenFromCreation, scenTitle } from './ui/ownscen';
 import { wearable } from './look';
@@ -24,7 +27,7 @@ import { hasKey, t } from './i18n';
 import { Input, type ActionKey } from './input';
 import { Interact, cableOf, type Hit, type Target } from './interact';
 import { demoState, demoWalk } from './pix/demo';
-import { rackRect } from './pix/geo';
+import { rackRect, wx, wy } from './pix/geo';
 import { RackView, cursorTarget, deviceAt, rackDevices, type RackCursor } from './pix/rackview';
 import { Gfx } from './pix/renderer';
 import { PlayerCtl } from './player';
@@ -146,7 +149,7 @@ export class Game {
     this.stop();
     this.session = session;
     this.pace.reset(); this.feastAt = 0; this.shownProfit = 0;
-    this.stopPlacing(); this.gfx.view.furnUsed.clear(); this.catHeart = this.session?.state.cat ? catHearts(this.session.state.cat.love) : -1;
+    endTorch(this); this.gfx.over = null; this.stopPlacing(); this.gfx.view.furnUsed.clear(); this.catHeart = this.session?.state.cat ? catHearts(this.session.state.cat.love) : -1;
     this.lastRev = -1;
     this.sentPos = '';
     this.snap = true;
@@ -285,7 +288,7 @@ export class Game {
   onAction(k: ActionKey) {
     audio.unlock();
     if (k === 'ESC') {
-      if (this.ui.blocking) this.ui.escape(); else if (this.placing) this.stopPlacing(); else if (this.rack) this.closeRack(); else if (this.session) this.ui.openPause(); else if (this.visit) this.endVisit();
+      if (this.ui.blocking) this.ui.escape(); else if (this.torch) endTorch(this); else if (this.placing) this.stopPlacing(); else if (this.rack) this.closeRack(); else if (this.session) this.ui.openPause(); else if (this.visit) this.endVisit();
       return;
     }
     if (!this.session) return;
@@ -452,6 +455,13 @@ export class Game {
     return m ? this.gfx.pick(m.x, m.y) : null;
   }
 
+  /** The beam follows the mouse, or the way one looks; at dawn, or outside the headquarters, the round is over. */
+  private torchStep(s: SimState, dt: number) {
+    const r = this.torch; if (!r) { this.gfx.over = null; return; } const p = this.player; if (!nightOn(s) || siteAt(p.x, p.z) !== 'hq' || nightNo(s.time) !== r.night) { endTorch(this); this.ui.toast(t('nt.dawn'), 'info'); return; }
+    const m = this.input.touch ? null : this.aim(), [fx, fz] = p.dir, w = m ? this.gfx.toWorld(m.x, m.y + 9) : null; if (w) r.turn(w.x - p.x, w.z - p.z, dt); else r.turn(fx, fz, dt);
+    this.gfx.over = (g, cx, cy, W, H) => paintDark(g, s, { x: p.x, z: p.z, angle: r.angle, spots: r.left, now: this.now }, this.walls, cx, cy, W, H);
+  }
+
   private refreshPrompt() {
     const ses = this.session;
     if (!ses) return;
@@ -459,6 +469,7 @@ export class Game {
     const p = this.player, [fx, fz] = p.dir;
     if (this.ui.blocking) this.hit = null;
     else if (this.rack) this.hit = { t: cursorTarget(ses.state, this.rack), rect: rackRect(this.rack.id) ?? { x: 0, y: 0, w: 0, h: 0 }, dist: 0 };
+    else if (this.torch) { const q = this.torch.near(p.x, p.z); this.hit = q ? { t: { k: 'night', i: this.torch.stops.indexOf(q) }, rect: { x: wx(q.x) - 6, y: wy(q.z) - 14, w: 12, h: 12 }, dist: 0 } : null; }
     else {
       const movers: { t: Target; x: number; z: number; rect: { x: number; y: number; w: number; h: number } }[] = [], l = this.gfx.view.life;
       if (settings.life && !ses.state.call && siteAt(p.x, p.z) === 'hq') { const c = catsOn(ses.state) ? l.catAt() : null, v = ses.state.taster?.ask || ses.state.taster?.cur ? l.pupilAt() : null; if (c) movers.push({ t: { k: 'cat' }, ...c }); if (v) movers.push({ t: { k: 'taster' }, ...v }); }
@@ -474,6 +485,8 @@ export class Game {
   /** Furniture being set up: what, in which colour, and which piece when an old one is moved. */
   placing: { k: string; c: number; id?: string } | null = null;
   private spot: { sig: string; bad: string | null; x: number; z: number } = { sig: '', bad: null, x: 0, z: 0 };
+  /** The round with the torch, while it lasts. */
+  torch: TorchRound | null = null;
   startPlacing(k: string, id?: string, c = 0) {
     const ses = this.session, me = ses?.state.players[ses.me];
     if (!ses || !me) return;
@@ -759,6 +772,8 @@ export class Game {
   }
   /** May something new ask for attention now? (A card or a note; what is on the screen already stays.) */
   mayAsk(): boolean {
+    // Nothing pushes in on the night round.
+    if (this.torch) return false;
     // A scene of the career that is due goes first: it belongs to the moment a new level is reached.
     const scene = settings.tale && !!this.session?.state.tale?.wait.length && this.pace.freeForScene(this.now, false);
     return this.quietNow() && !scene && this.pace.free(this.now) && !(this.ui.open && SELF_OPENED.has(this.ui.open));
@@ -839,6 +854,7 @@ export class Game {
       this.gfx.setMood(s.power[siteAt(this.player.x, this.player.z)].grid || stormGen(s) ? 1 : 0, dt);
       // Thunder after every lightning of a disaster night.
       if (stormNow(s) && !paused) { const no = lightningNo(this.now); if (no !== this.lastBolt) { this.lastBolt = no; audio.play('thunder', 0.35); } }
+      this.torchStep(s, dt);
       this.gfx.render(s, ses.me, { x: this.player.x, z: this.player.z, facing: this.player.facing, step: this.player.step }, this.now);
       if (this.rack && !busy) {
         const rack = s.racks[this.rack.id];

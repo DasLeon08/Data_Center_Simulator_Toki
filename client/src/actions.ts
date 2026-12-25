@@ -1,4 +1,5 @@
 // Turns "what am I looking at" and "what am I carrying" into the context actions on E, F, Q and R.
+import { lookAt } from './ui/torch';
 import { tasterName, catHearts, FURN_BACK, FURN_BY_ID, atSea, swapFor, MOON, REACTOR_LEVELS, sitePrice, C, COOL_LEVELS, PDU_LEVELS, RACK, ROOM, SITES, SITE_IDS, STAFF, fiberDev, siteOwned, partOf, raidState, roomUnlocked, unitsOf, type Qpu, type SimState } from '@dcs/shared';
 import { fmtGameDur, fmtMoney, fmtNum } from './dom';
 import type { Game } from './game';
@@ -297,6 +298,7 @@ export function buildPrompt(game: Game, hit: Hit | null): Prompt | null {
       break;
     }
     case 'cat': return { title: (s.cat.name || t('cat.name')) + ' ' + '♥'.repeat(catHearts(s.cat.love)), actions: [{ slot: 'E', label: t('cat.pet'), run: () => send({ c: 'cat', a: 'pet' }) }, { slot: 'F', label: t('cat.look'), run: () => game.ui.openCat() }] };
+    case 'night': { const q = game.torch?.stops[tg.i]; return q ? { title: t('nt.something'), actions: [{ slot: 'E', label: t('nt.look'), run: () => lookAt(game, q) }] } : null; }
     case 'taster': { const d = s.taster?.cur, who = d ?? s.taster?.ask; return who ? { title: tasterName(who.seed), actions: [{ slot: 'E', label: t(!d ? 'sd.a.talk' : d.end ? 'sd.a.bye' : d.q ? 'sd.a.answer' : 'sd.a.chat'), run: () => game.ui.openTaster() }] } : null; }
     case 'find': return { title: t('fi.something'), actions: [{ slot: 'E', label: t('fi.take'), run: () => send({ c: 'find' }) }] };
     case 'furn': {

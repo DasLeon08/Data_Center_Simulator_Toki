@@ -6,6 +6,7 @@ import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { skyOf } from './forecast';
+import { NIGHT_MOOD, nightDone } from './nightround';
 import { MUSEUM_FEE, museumAuto, museumDay, museumReady, museumSet, newMuseum } from './museum';
 import { appFast, stepTaster, tasterHome, tasterNo, tasterSay, tasterSees, tasterYes } from './taster';
 import { applyScen, checkScen, scenLock, scenRule, scenTime } from './ownscen';
@@ -819,6 +820,7 @@ export class Sim {
         const id = str(cmd.id) && Object.hasOwn(CUPS, cmd.id) ? cmd.id : ''; if (!id || !paperOn(s) || s.cups?.includes(id)) return 'gone';
         (s.cups ??= []).push(id); s.auction.free[id] = (s.auction.free[id] ?? 0) + 1; this.emit({ e: 'save' }); return;
       }
+      case 'night': { if (!nightDone(s)) return 'gone'; for (const r of STAFF) if (s.staff[r.id]) this.cheer(r.id, NIGHT_MOOD); this.emit({ e: 'save' }); return; }
       case 'museum': {
         if (cmd.a === 'open') { if (s.museum || !museumReady(s)) return 'gone'; if (s.money < MUSEUM_FEE) return 'no_money'; this.spend(MUSEUM_FEE, 'buy'); s.museum = newMuseum(); this.sfx('good'); this.emit({ e: 'save' }); return; }
         if (!s.museum) return 'gone';
