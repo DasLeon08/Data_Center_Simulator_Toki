@@ -180,6 +180,11 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     eigenem Strom, dazu höchstens drei Hinweise (knappe Kühlung, Windtag, trübe Tage, Wechsel der Jahreszeit). Was für morgen
     angesagt ist, trifft ein. Dazu ein Wetterhäuschen fürs Büro, das auf seine Art dasselbe sagt.
 
+    **Siebte Runde nach fünfunddreissig Features:** volle Regression mit 132 Prüfungen, 14 Koop-Prüfungen (neu: eigenes Szenario als
+    Raum, Laufschrift und Wetter zu zweit), 234 Zufallsspiele mit eigenen Szenarien und rund 13 000 Zufallsklicks auf die neuen
+    Seiten. Am Spiel war nichts zu beheben. Eine Prüfung der Feste war selbst ungenau und ist korrigiert. Auf einem sechsmal
+    gebremsten Handy brauchen die schnellen Runden, das Büro und die Stadt 17 bis 19 Millisekunden pro Bild.
+
 ## Fragen an Leon
 
 1. **Wie stark soll Gemütlichkeit wirken?** Angenommen: wenig (ein gemütliches Büro hebt die Ziellaune des Teams um
