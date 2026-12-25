@@ -27,6 +27,7 @@ import { openSearch } from './search';
 import { openGate } from './gate';
 import { openCat } from './cat';
 import { openCargo } from './cargo';
+import { openGadget } from './gadget';
 import { openMuseum } from './museum';
 import { openNight } from './torch';
 import { openTaster } from './taster';
@@ -236,6 +237,7 @@ export class UI {
   openRest() { openRest(this); }
   openTaster() { openTaster(this); }
   openNight() { openNight(this); }
+  openGadget(back: () => void) { openGadget(this, back); }
   openCargo(back?: () => void) { openCargo(this, back); }
   openMuseum(back?: () => void) { openMuseum(this, back); }
   openCat() { openCat(this); }
@@ -330,5 +332,5 @@ export class UI {
   openDevice(d: DeviceRef) { openDevice(this, d); }
   openPause() { openPause(this); }
   openMainMenu() { openMainMenu(this); }
-  openQuick(tab: Parameters<typeof openQuick>[1]) { openQuick(this, tab); }
+  openQuick(tab: Parameters<typeof openQuick>[1], sub?: string) { openQuick(this, tab, sub); }
 }

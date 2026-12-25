@@ -23,7 +23,7 @@ import { STORIES, STORY_BY_ID, chapterReady, storyOpen } from './stories';
 import { calmAdvance, calmOpen } from './calm';
 import { makeQJob, qQueued, qpuOnCampus, qpuQuality, qpuSite, slotFree } from './quantum';
 import { ACHIEVEMENTS, CLEAN_WINDOW, titleOf, LAST_STAGE, RESEARCH, RESEARCH_BY_ID, STAGES, faultStage, servedTb, faultsEnabled, goalProgress, roomUnlocked, stageOf, ownMoney } from './career';
-import { AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
+import { JUNK_MAX, JUNK_PAY, AI_SERVICES, HYDRO_LEVELS, STAFF, isSpare, WIND_LEVELS, isCampusSvc, BATTERY_LEVELS, LIQUID_LEVELS, SOLAR_LEVELS, relOf, C, COOL_LEVELS, FIBER2, FIBER_LEVELS, OS_LIST, PARTS, PDU_LEVELS, SERVICES, UPLINK_LEVELS, UPS_LEVELS, aiVersion, partOf } from './catalog';
 import { CARGO, CARGO_KEEP, CARGO_KINDS, MOON, MOON_CUST, MOON_STEPS, REACTOR_LEVELS, SHIELD_PRICE, isMoonSvc, moonBatteryW, moonCool, moonCustomers, moonDay, moonLacks, moonLeft, moonLink, moonProgress, moonServers, moonSun, moonSupply, newMoon, nightNeed, reactorW, sitePrice } from './moon';
 import { CALL_BY_ID, CALL_HOLD, GYM_CALL, RING_FIRST, RING_GAP, RING_SPREAD, applyCall, callFixed, callServices, callStars, callTime, callTip, newRing, newRingCall, randomCall, ringOpen, ringPay, ringRep } from './calls';
 import { WATCH_DIESEL, WATCH_HEAL, WATCH_BONUS, WATCH_LEAD, WATCH_MONEY, WATCH_PICK, WATCH_PREP, WATCH_TRUST, applyWatch, watchUpsCap, watchCustomer, watchCut, watchDrain, watchGap, watchKinds, watchLen, watchOffer, watchPoints, watchServed } from './watch';
@@ -821,6 +821,7 @@ export class Sim {
         const id = str(cmd.id) && Object.hasOwn(CUPS, cmd.id) ? cmd.id : ''; if (!id || !paperOn(s) || s.cups?.includes(id)) return 'gone';
         (s.cups ??= []).push(id); s.auction.free[id] = (s.auction.free[id] ?? 0) + 1; this.emit({ e: 'save' }); return;
       }
+      case 'junk': { const n = num(cmd.n) ? Math.floor(cmd.n) : 0; if (n < 1 || n > 5 || !((s.junk ?? 0) >= n)) return 'gone'; s.junk! -= n; s.money += n * JUNK_PAY; return; }
       case 'cargo': {
         if (cmd.a === 'pick') return cargoPick(s, cmd.opt) ? undefined : s.cargo?.cur?.ev ? 'no_money' : 'gone';
         const no = cmd.a === 'go' ? cargoGo(s, cmd.parts, cmd.route) : 'bad_choice'; if (no) return no; this.spend(s.cargo!.cur!.paid, 'buy'); this.sfx('cash'); this.emit({ e: 'save' }); return;
@@ -1571,7 +1572,7 @@ export class Sim {
         if (sv.loc.t === 'rack' && ROOM[s.racks[sv.loc.rack]?.room]?.water) return 'robots_only';
         const err = this.swapIn(sv, p.id, num(cmd.i) ? Math.floor(cmd.i) : undefined);
         if (err) return err;
-        s.stats.fixes = (s.stats.fixes ?? 0) + 1;
+        s.stats.fixes = (s.stats.fixes ?? 0) + 1; if (paperOn(s)) s.junk = Math.min(JUNK_MAX, (s.junk ?? 0) + 1);
         delete s.items[it.id];
         pl.hold = null;
         this.sfx('click', devPos(s, sv.id));

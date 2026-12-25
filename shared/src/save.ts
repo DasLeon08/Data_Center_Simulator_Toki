@@ -318,6 +318,7 @@ export function migrate(raw: unknown): SaveGame {
   if (s.museum !== undefined && !museumValid(s.museum)) delete s.museum;
   if (s.nights !== undefined && !nightValid(s.nights)) delete s.nights;
   if (s.cargo !== undefined && !cargoValid(s.cargo)) delete s.cargo;
+  if (s.junk !== undefined && !(Number.isInteger(s.junk) && s.junk >= 0 && s.junk <= 20)) delete s.junk;
   if (s.scenario && (s.scenario.own !== undefined || s.scenario.id === 'own')) { const own = checkScen(s.scenario.own); if (own && s.scenario.id === 'own') s.scenario.own = own; else s.scenario = null; }
   if (s.feasts !== undefined && (!s.feasts || typeof s.feasts !== 'object' || Array.isArray(s.feasts) || Object.values(s.feasts).some((y) => !Number.isFinite(y)))) delete s.feasts;
   if (!s.moon || typeof s.moon !== 'object' || !s.moon.stock || typeof s.moon.stock !== 'object') throw new SaveError('broken');

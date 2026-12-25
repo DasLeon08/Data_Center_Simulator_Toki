@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.45:** Aufgeschraubt: Neue schnelle Runde. Finde mit Lupe, Messgerät und Wärmebild heraus, was in sechs
+  Geräten wirklich kaputt ist.
 - **13.44:** Container aus Übersee: Viele Teile auf einmal, 20 % günstiger, auf echten Seewegen und mit einer
   Kapitänin, die manchmal anruft.
 - **13.43:** Nachtrunde: Licht aus, Taschenlampe an. Jede Nacht warten fünf kleine Begegnungen in deiner

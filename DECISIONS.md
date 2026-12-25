@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil · Schnellsuche · Was ist neu?
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline · Dreikampf des Tages · Szenario-Werkstatt · Kochbuch der Pannen
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline · Dreikampf des Tages · Szenario-Werkstatt · Kochbuch der Pannen · Aufgeschraubt
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware · Container aus Übersee
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht · Wetterstation
@@ -805,6 +805,17 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Fakten geprüft, Namen weggelassen:** Dauer, Datum und Ursache folgen den Berichten der Betroffenen und der Presse. Wo die Quellen
   uneinig sind, steht «gilt als» oder «nach vielen Berichten». Firmen werden beschrieben und nicht genannt, Personen gar nicht.
 - **Ein Test prüft alle 27 Wege** jedes Falls: Es gibt überall goldene Wege, aber nie mehr als fünf.
+
+### Aufgeschraubt (13.45)
+
+- **Eine schnelle Runde zum Mitdenken:** fünf Geräte je Runde, jedes mit genau einem Fehler. Das Symptom steht da, der Rest ist
+  Nachschauen: Lupe, Messgerät, Wärmebild. Wer zuerst überlegt, braucht weniger Blicke und bekommt mehr Punkte.
+- **Echte Fehler:** Die 24 Fehler kommen in der Praxis so vor (geplatzte Elkos, trockene Wärmeleitpaste, abgenutzte SSD, Kabel im Kreis).
+  Manche sieht man schon auf dem Bild. Zu jedem gibt es einen kurzen Tipp, auch mit der Warnung, dass Netzteile nur Fachleute öffnen.
+- **Hitze ist oft nur die Folge:** Bei drei Fehlern ist etwas anderes heiss als das, was kaputt ist. Das ist Absicht und steht im Tipp.
+- **Die Kiste unter der Werkbank:** Was man von Hand ausbaut, sammelt sich (höchstens 20 Stück). Jede geglückte Reparatur bringt daraus
+  CHF 70. Das ist ein kleiner Dank, kein Geschäft. Die Kiste ist eine Zeile im Laden und meldet sich nie von selbst.
+- **Neue Fehler zuerst:** Eine Runde bevorzugt, was man noch nicht gefunden hat. Es gibt bewusst keine weitere Toki-Bestenliste.
 
 ## 4. Hardware
 

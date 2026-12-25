@@ -790,6 +790,8 @@ export interface SimState {
   /** Who waves in the town (see city.ts). */
 /** Visitors for a day from the school (see taster.ts). */
   taster?: import('./taster').TasterState;
+  /** Broken parts that were swapped out and lie in the box under the bench. */
+  junk?: number;
   /** Parts from overseas by container (see cargo.ts). */
   cargo?: import('./cargo').CargoState;
   /** Rounds with the torch (see nightround.ts). */
@@ -947,6 +949,8 @@ export type Cmd =
   | { c: 'book'; a: 'gym'; stars: number }
   /** Brings a trophy won in a quick round into this data center. */
   | { c: 'cup'; id: string }
+  /** Broken parts from the box have been repaired and go to a second-hand shop. */
+  | { c: 'junk'; n: number }
   /** A container from overseas: send one off, or answer the captain. */
   | { c: 'cargo'; a: 'go'; parts: Record<string, number>; route: string }
   | { c: 'cargo'; a: 'pick'; opt: number }

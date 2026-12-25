@@ -21,7 +21,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit vier Leuten, die lernen, Launen haben und sich spezialisieren, 30 Megaprojekte, Mondbasis, Expeditionen zu neun Zielen im Sonnensystem (Startfenster, Fracht packen, Aussenposten mit dauerhaftem Nutzen), Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 109 Entscheidungskarten (acht davon nur auf See, fünf nur im All) |
-| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 267 Abzeichen, acht Bestenlisten (drei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 269 Abzeichen, acht Bestenlisten (drei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Duell | Zeitreise gegeneinander: gegen Kim, Valeria oder Kolb, zu zweit an einer Tastatur oder online mit Code, mit denselben Kunden und Pannen für beide |
 | Fotomodus | Taste K: Ausschnitt, Licht, Filter, Rahmen, Posen und Gruppenfoto mit Team und Katze; Album, Speichern und Teilen |
 | Serverpost | Alle zwei Tage eine Zeitung über das, was im eigenen Rechenzentrum wirklich passiert ist, mit Foto und wählbarer Titelseite |
@@ -30,6 +30,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Fundstücke | 24 Dinge aus der Computergeschichte tauchen in den Räumen auf, mit wahrer Geschichte und Ruths Erinnerungen, zum Ausstellen in der Vitrine |
 | Katze | Streicheln, benennen, Fell wählen; mit wachsendem Vertrauen bringt sie Geschenke, läuft nach und zeigt auf Racks mit Defekten |
 | Container aus Übersee | Grossbestellung mit 20 % Rabatt auf drei echten Seewegen, mit Karte und Entscheidungen unterwegs |
+| Aufgeschraubt | Schnelle Runde bei Mara: sechs geöffnete Geräte, 24 echte Fehler, Lupe, Messgerät und Wärmebild |
 | Nachtrunde | Mit der Taschenlampe durch die dunkle Zentrale, 28 kleine Begegnungen fürs Nachtbuch |
 | Hausmuseum | Zehn Plätze für alles Gesammelte, die Anordnung entscheidet über Sterne und Gäste, mit Gästebuch |
 | Schnuppertag | Jemand aus der Schule begleitet dich, fragt nach dem, was du gerade tust, und kommt vielleicht in die Lehre |

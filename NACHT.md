@@ -48,7 +48,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 37. ~~Probezeit~~ (erledigt als «Schnuppertag»)
 38. ~~Kochbuch der Pannen~~ (erledigt)
 39. ~~Lieferkette~~ (erledigt als «Container aus Übersee»)
-44. **Reparaturanleitung:** Defekte Teile selbst aufschrauben: kleine Schnittbilder mit dem, was darin wirklich kaputtgeht.
+44. ~~Reparaturanleitung~~ (erledigt als «Aufgeschraubt»)
+45. **Baustellen-Radio:** Eigene Durchsagen und kleine Radiosendungen, die zum Geschehen im Rechenzentrum passen.
+46. **Datenreise:** Ein einzelnes Paket vom Handy bis zum Server begleiten, durch Funkmast, Glasfaser, Router und Rack.
 40. ~~Museum~~ (erledigt)
 42. ~~Nachtschicht~~ (erledigt als «Nachtrunde»)
 43. **Trikots und Teams:** Ein Wettbewerb unter den Standorten: Welcher hat die Woche mit der besten Effizienz?
@@ -205,6 +207,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 39. **Container aus Übersee (13.44):** Im Laden, ab zehn gebauten Servern. Viele Teile auf einmal, 20 % unter Listenpreis, drei bis
     vier Spieltage unterwegs auf echten Seewegen (Suez, Kap, Panama). Die Karte zeigt das Schiff, und Kapitänin Dahl ruft höchstens
     zweimal an: zwölf Zwischenfälle vom Kanalstau bis zu dreihundert Badeenten. Wer nicht antwortet, bekommt die geduldige Wahl.
+40. **Aufgeschraubt (13.45):** Schnelle Runden → Schichten. Sechs geöffnete Geräte (Festplatte, Netzteil, SSD, Grafikkarte, Mainboard,
+    Switch) mit 24 echten Fehlern. Aus dem Symptom, mit Lupe, Messgerät und Wärmebild findet man die Ursache, danach erklärt ein Tipp,
+    was dahintersteckt. Im Spiel landen ausgebaute Teile in einer Kiste, und jede geglückte Reparatur bringt daraus CHF 70.
 
 ## Fragen an Leon
 

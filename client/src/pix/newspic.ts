@@ -12,6 +12,8 @@ import { FACE, face } from './faces';
 import { FIND_H, FIND_W, findPic } from './finds';
 import { FC_H, FC_W, paintDay } from './forecast';
 import { FURN_SIZES, furnPic } from './furn';
+import { GADGET_BY_ID } from '../gadgetbank';
+import { GD_H, GD_W, paintGadget } from './gadget';
 import { gatePic } from './gate';
 import { GZ_H, GZ_W, paintGrid } from './grid';
 import { paintKnot } from './knot';
@@ -32,6 +34,7 @@ const row = (g: G, l: [k: string, x: number, y?: number][], s: SimState | null =
 const night = (g: G) => { for (let i = 0; i < 9; i++) R(g, ['#0a1024', '#0d142c', '#101935', '#131e3e', '#162347', '#192850', '#1c2d58', '#1f3260', '#223768'][i], 0, i * 10, NP_W, 10); for (let i = 0; i < 40; i++) R(g, i % 4 ? '#64748b' : '#f8fafc', (i * 53) % NP_W, (i * 29) % 60, 1, 1); };
 
 const PIC: Record<string, (g: G) => void> = {
+  gadget: (g) => crop(g, GD_W, GD_H, (q) => paintGadget(q, GADGET_BY_ID.hdd, { fault: 'arm', tool: 'eye', hover: 'arm', now: 1, looks: [], tried: [], over: '' }), 14, 2, 202),
   cargo: (g) => crop(g, CG_W, CG_H, (q) => cargoChart(q, { sel: 'suez', cur: { route: 'suez', f: 0.55, at: 0, eta: 1, ev: { id: 'jam', until: 9 }, parts: {}, seed: 1, paid: 0, list: 0, log: [] }, time: 0, now: 0.5, calm: true, col: '#f59e0b', from: 'BUSAN', to: 'HAMBURG' }), 128, 8, 170),
   night: (g) => { wall(g, 44); row(g, [['nocwall', 8, 6], ['poster', 128, 8]]); for (const x of [96, 116]) { R(g, '#111827', x, 24, 16, 46); for (let i = 0; i < 9; i++) { R(g, '#0b1220', x + 2, 27 + i * 4, 12, 3); R(g, i % 3 ? '#4ade80' : '#38bdf8', x + 4, 28 + i * 4, 1, 1); } } technician(g, 34, 48, 'right', 1, '#2563eb'); const [c, m] = makeCanvas(NP_W, NP_H); m.fillStyle = 'rgba(3,6,16,0.9)'; m.fillRect(0, 0, NP_W, NP_H); m.globalCompositeOperation = 'destination-out'; m.beginPath(); m.moveTo(47, 57); m.lineTo(152, 14); m.lineTo(152, 88); m.closePath(); m.fill(); m.beginPath(); m.arc(41, 60, 17, 0, 7); m.fill(); g.drawImage(c, 0, 0); R(g, '#fef9c3', 137, 74, 1, 5); R(g, '#fef9c3', 135, 76, 5, 1); cat(g, 122, 72, 'left', 0, 'sit', CAT_COLS[2], 1); },
   museum: (g) => { const s = newGame({ mode: 'endless', seed: 3 }); s.stats.built = 3; s.museum = { ...newMuseum(), slots: ['f:abacus', 'f:tube', 'f:chip', 'f:woodmouse', 'c:cuphot', 'b:medal', null, null, null, null] }; crop(g, 260, MU_H, (q) => paintMuseum(q, s, { x: 115, w: 260, now: 9, calm: false, sel: null, name: () => '1945' }), 0, 12, 240); },

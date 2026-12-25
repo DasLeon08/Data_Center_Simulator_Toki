@@ -133,6 +133,8 @@ export const PDU_LEVELS: { outlets: number; cap: number; price: number; research
 export const LIQUID_LEVELS: { cap: number; price: number; research?: string }[] = [{ cap: 0, price: 0 }, { cap: 15000, price: 8000 }, { cap: 32000, price: 20000 }, { cap: 64000, price: 45000, research: 'gpu4' }];
 
 /** Cooling levels per room. cap in watts of heat. Index is the level. */
+/** Broken parts the box under the bench holds, and what a repaired one brings. */
+export const JUNK_MAX = 20, JUNK_PAY = 70;
 export const COOL_LEVELS = [
   { cap: 700, price: 0 },
   { cap: 2200, price: 1200 },

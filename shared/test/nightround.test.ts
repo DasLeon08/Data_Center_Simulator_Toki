@@ -9,3 +9,4 @@ describe('the night round', () => {
     const save = JSON.parse(JSON.stringify(s)); expect(migrate({ v: SAVE_VERSION, meta: {}, state: save } as never).state.nights).toEqual(s.nights); save.nights = { day: 'x' }; expect(migrate({ v: SAVE_VERSION, meta: {}, state: save } as never).state.nights).toBeUndefined();
   });
 });
+describe('the box of broken parts', () => { it('fills with every swap by hand and pays for what is repaired, never more than is in it', () => { const t = setup({ diff: 0 }), s = t.s; expect(t.cmd({ c: 'junk', n: 1 })).toBe(false); s.junk = 3; const m = s.money; expect(t.cmd({ c: 'junk', n: 4 })).toBe(false); expect(t.cmd({ c: 'junk', n: 2 })).toBe(true); expect(s.junk).toBe(1); expect(s.money).toBeGreaterThan(m); for (const n of [0, -1, 9, 'x']) expect(t.cmd({ c: 'junk', n } as never)).toBe(false); }); });
