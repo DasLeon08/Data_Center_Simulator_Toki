@@ -790,6 +790,8 @@ export interface SimState {
   /** Who waves in the town (see city.ts). */
 /** Visitors for a day from the school (see taster.ts). */
   taster?: import('./taster').TasterState;
+  /** Parts from overseas by container (see cargo.ts). */
+  cargo?: import('./cargo').CargoState;
   /** Rounds with the torch (see nightround.ts). */
   nights?: import('./nightround').NightState;
   /** The house museum (see museum.ts). */
@@ -945,6 +947,9 @@ export type Cmd =
   | { c: 'book'; a: 'gym'; stars: number }
   /** Brings a trophy won in a quick round into this data center. */
   | { c: 'cup'; id: string }
+  /** A container from overseas: send one off, or answer the captain. */
+  | { c: 'cargo'; a: 'go'; parts: Record<string, number>; route: string }
+  | { c: 'cargo'; a: 'pick'; opt: number }
   /** A round with the torch is over. */
   | { c: 'night' }
   /** The museum: open it, put an exhibit in a place (null clears it), let Ruth set it up. */
@@ -1034,6 +1039,8 @@ export type SimEvent =
   | { e: 'ach'; id: string }
   /** Somebody used a thing: a score (`best`: a new one), something it says, or it went on or off. */
   | { e: 'furn'; id: string; k: string; pid: string; n: number; best?: boolean; /** The game on the arcade machine. */ g?: string }
+  /** The container: the captain calls (`id`: what about), or it has arrived with `n` parts. */
+  | { e: 'cargo'; k: 'call' | 'in'; id?: string; n?: number }
   /** The taster day: somebody is at the door, asks something, would like to say goodbye, has gone home; or the apprentice starts. */
   | { e: 'taster'; k: 'come' | 'ask' | 'end' | 'home' | 'app'; seed: number; mark?: number; id?: string; pid?: string }
   | { e: 'ping'; pid: string; x: number; y: number; z: number }

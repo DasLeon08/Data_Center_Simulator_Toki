@@ -1,4 +1,5 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
+import { cargoCard } from './cargo';
 import { castPanel } from './forecast';
 import { bookDone, roomRent, findsOn, paperOn,
   ringOpen, upsShare, MARS, MARS_PAY, marsOpen, SHIP, shipPay, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
@@ -563,6 +564,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
     if (!atTerminal) list.appendChild(h('p', { class: 'warn' }, t('shop.onlyTerminal')));
     const au = auctionCard(ui, s); if (au) list.appendChild(au);
     if (s.fair) list.appendChild(fairCard(s));
+    const cn = cargoCard(ui, s); if (cn) list.appendChild(cn);
     if (s.mode !== 'tutorial') list.appendChild(restockCard(s, send));
     const need = Object.values(s.contracts).filter(needsServer);
     if (need.length) {

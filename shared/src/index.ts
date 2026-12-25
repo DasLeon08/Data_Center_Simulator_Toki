@@ -61,6 +61,7 @@ export * from './feasts';
 export * from './city';
 export * from './taster';
 export * from './museum';
+export * from './cargo';
 export * from './nightround';
 export * from './grid';
 export * from './chron';

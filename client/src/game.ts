@@ -17,6 +17,7 @@ import { callFromCreation, openOwnCode, ownDone } from './ui/owncall';
 import type { TorchRound } from './torch';
 import { paintDark } from './pix/torch';
 import { endTorch } from './ui/torch';
+import { cargoNews } from './ui/cargo';
 import { tasterNews } from './ui/taster';
 import { openScenCode, scenDone, scenFromCreation, scenTitle } from './ui/ownscen';
 import { wearable } from './look';
@@ -629,6 +630,7 @@ export class Game {
         break;
       }
       case 'taster': tasterNews(this.ui, ev); break;
+      case 'cargo': cargoNews(this.ui, ev); break;
       case 'auction': auctionNews(this.ui, ev.ev); break;
       case 'city': {
         const st = this.session?.state; if (ev.pid !== ses.me) break;

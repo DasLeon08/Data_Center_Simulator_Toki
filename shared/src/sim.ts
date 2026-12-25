@@ -6,6 +6,7 @@ import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { skyOf } from './forecast';
+import { cargoGo, cargoPick, stepCargo } from './cargo';
 import { NIGHT_MOOD, nightDone } from './nightround';
 import { MUSEUM_FEE, museumAuto, museumDay, museumReady, museumSet, newMuseum } from './museum';
 import { appFast, stepTaster, tasterHome, tasterNo, tasterSay, tasterSees, tasterYes } from './taster';
@@ -819,6 +820,10 @@ export class Sim {
       case 'cup': {
         const id = str(cmd.id) && Object.hasOwn(CUPS, cmd.id) ? cmd.id : ''; if (!id || !paperOn(s) || s.cups?.includes(id)) return 'gone';
         (s.cups ??= []).push(id); s.auction.free[id] = (s.auction.free[id] ?? 0) + 1; this.emit({ e: 'save' }); return;
+      }
+      case 'cargo': {
+        if (cmd.a === 'pick') return cargoPick(s, cmd.opt) ? undefined : s.cargo?.cur?.ev ? 'no_money' : 'gone';
+        const no = cmd.a === 'go' ? cargoGo(s, cmd.parts, cmd.route) : 'bad_choice'; if (no) return no; this.spend(s.cargo!.cur!.paid, 'buy'); this.sfx('cash'); this.emit({ e: 'save' }); return;
       }
       case 'night': { if (!nightDone(s)) return 'gone'; for (const r of STAFF) if (s.staff[r.id]) this.cheer(r.id, NIGHT_MOOD); this.emit({ e: 'save' }); return; }
       case 'museum': {
@@ -2144,6 +2149,7 @@ export class Sim {
     this.stepDaily();
     this.stepPaper();
     for (const e of stepTaster(this.s)) this.emit({ e: 'taster', ...e });
+    for (const e of stepCargo(this.s)) this.emit({ e: 'cargo', ...e });
     stepFinds(this.s); stepCity(this.s); if (Math.floor(s.time) % 15 === 0) stepChron(this.s);
     this.callAuction();
     this.stepBook();

@@ -7,7 +7,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil · Schnellsuche · Was ist neu?
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline · Dreikampf des Tages · Szenario-Werkstatt · Kochbuch der Pannen
-4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
+4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware · Container aus Übersee
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht · Wetterstation
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen · Die Stadt
@@ -847,6 +847,19 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Speicher-Arrays (Forschung «Speicher-Arrays»):** ein 4U-Gehäuse mit 60 Schächten und 24-TB-Disks (auch als Enterprise-Variante). Ein Array mit RAID 5 fasst gegen 1 PB und versorgt mehrere grosse Speicherkunden gleichzeitig. In der Rack-Ansicht stehen die Schächte in einem dichten Raster.
 - **100-Gbit-Netz (Forschung «100-Gbit-Netz»):** Netzkarte und ein 32-Port-Switch mit 100 Gbit/s. Der Switch verbindet das ganze Rack mit dem Router; bei vielen Streaming- oder Speicherkunden in einem Rack war 25 Gbit/s der Engpass.
 - **Keine neuen Pflichten:** alles sind zusätzliche Wege, dieselben Kunden zu bedienen; ältere Hardware bleibt gleich gut.
+
+### Container aus Übersee (13.44)
+
+- **Für alle, die viel auf einmal bauen:** bis 200 Teile ab Busan, 20 % unter Listenpreis, für mindestens CHF 5000. Dafür dauert es drei
+  bis vier Spieltage. Es gibt ihn ab zehn gebauten Servern (Karriere ab Stufe 7).
+- **Drei echte Seewege:** Suezkanal, Kap der Guten Hoffnung, Panamakanal. Die Längen (rund 21 000, 27 000 und 24 000 km) kommen aus den
+  Seewegen des Rechenzentrums-Schiffs. Der kurze Weg kostet mehr Fracht, der lange ist günstig.
+- **Unterwegs höchstens zwei Zwischenfälle:** einer passt zum Weg (Frachter quer im Kanal, Sturm am Kap, zu wenig Wasser in Panama), einer
+  kann überall passieren. Man wählt zwischen Zeit, Geld und Risiko. Ohne Antwort gilt nach acht Stunden die geduldige Wahl, sie kostet
+  nie Geld und nie Teile.
+- **Kein Handel mit dem Rabatt:** Der Preis liegt so, dass sich Weiterverkaufen auf dem Gebrauchtmarkt nicht lohnt. Messe- und
+  Einkaufsrabatte kommen nicht obendrauf. Das Fenster zeigt den Vergleich mit dem Laden, auch wenn der einmal günstiger ist.
+- **Kein Aufspringen:** Eine kurze Meldung, wenn die Kapitänin anruft, und eine, wenn der Container da ist.
 
 ## 5. Standorte
 

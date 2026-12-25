@@ -47,7 +47,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 36. ~~Leitstand-Wand~~ (erledigt, zusammen mit sieben weiteren Anzeigen)
 37. ~~Probezeit~~ (erledigt als «Schnuppertag»)
 38. ~~Kochbuch der Pannen~~ (erledigt)
-39. **Lieferkette:** Teile kommen aus echten Regionen, mit Wetter, Zoll und Umwegen, und eine Karte zeigt die Pakete unterwegs.
+39. ~~Lieferkette~~ (erledigt als «Container aus Übersee»)
+44. **Reparaturanleitung:** Defekte Teile selbst aufschrauben: kleine Schnittbilder mit dem, was darin wirklich kaputtgeht.
 40. ~~Museum~~ (erledigt)
 42. ~~Nachtschicht~~ (erledigt als «Nachtrunde»)
 43. **Trikots und Teams:** Ein Wettbewerb unter den Standorten: Welcher hat die Woche mit der besten Effizienz?
@@ -201,6 +202,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 38. **Nachtrunde (13.43):** Pausemenü, ab 20 Uhr Spielzeit. Licht aus, Taschenlampe an: Der Lichtkegel folgt Maus oder Blickrichtung,
     Wände werfen Schatten, laufende Racks glimmen. Fünf von 28 kleinen Begegnungen warten jede Nacht, manche erst mit den richtigen
     Leuten, Räumen oder Möbeln. Dazu ein Nachtbuch. Zum Schluss eine kleine Zulage und ein ruhigerer Morgen.
+39. **Container aus Übersee (13.44):** Im Laden, ab zehn gebauten Servern. Viele Teile auf einmal, 20 % unter Listenpreis, drei bis
+    vier Spieltage unterwegs auf echten Seewegen (Suez, Kap, Panama). Die Karte zeigt das Schiff, und Kapitänin Dahl ruft höchstens
+    zweimal an: zwölf Zwischenfälle vom Kanalstau bis zu dreihundert Badeenten. Wer nicht antwortet, bekommt die geduldige Wahl.
 
 ## Fragen an Leon
 
