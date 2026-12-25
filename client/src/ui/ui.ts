@@ -26,6 +26,7 @@ import { openCity } from './city';
 import { openSearch } from './search';
 import { openGate } from './gate';
 import { openCat } from './cat';
+import { openTaster } from './taster';
 import { openBrand } from './brand';
 import { openCredits } from './credits';
 import { openAuctionRoom } from './auction';
@@ -230,6 +231,7 @@ export class UI {
   openGhost(g: Ghost, back: () => void) { openDuel(this, undefined, back, g); }
   openPhoto() { openPhoto(this); }
   openRest() { openRest(this); }
+  openTaster() { openTaster(this); }
   openCat() { openCat(this); }
   openBrand() { openBrand(this); }
   openCredits(second: boolean, back?: () => void) { openCredits(this, second, back); }

@@ -45,10 +45,11 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 34. **Trainingsraum:** Jede schnelle Runde einmal in Zeitlupe mit Erklärungen, für alle, die noch nie eine gespielt haben.
 35. ~~Pokale im Büro~~ (erledigt)
 36. ~~Leitstand-Wand~~ (erledigt, zusammen mit sieben weiteren Anzeigen)
-37. **Probezeit:** Praktikantinnen und Praktikanten mit eigenen Fragen, denen man im Vorbeigehen etwas beibringt.
+37. ~~Probezeit~~ (erledigt als «Schnuppertag»)
 38. ~~Kochbuch der Pannen~~ (erledigt)
 39. **Lieferkette:** Teile kommen aus echten Regionen, mit Wetter, Zoll und Umwegen, und eine Karte zeigt die Pakete unterwegs.
-40. **Stromnetz zu zweit:** Fünfzig Hertz im Koop, eine Person am Pumpspeicher, die andere an Batterie und Rechenzentrum.
+40. **Museum:** Ein eigener kleiner Raum, in dem Fundstücke, Pokale, Zeichnungen und Zeitungsseiten ausgestellt werden, mit Eintritt.
+41. **Stromnetz zu zweit:** Fünfzig Hertz im Koop, eine Person am Pumpspeicher, die andere an Batterie und Rechenzentrum.
 
 ## Erledigt
 
@@ -184,6 +185,11 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     Raum, Laufschrift und Wetter zu zweit), 234 Zufallsspiele mit eigenen Szenarien und rund 13 000 Zufallsklicks auf die neuen
     Seiten. Am Spiel war nichts zu beheben. Eine Prüfung der Feste war selbst ungenau und ist korrigiert. Auf einem sechsmal
     gebremsten Handy brauchen die schnellen Runden, das Büro und die Stadt 17 bis 19 Millisekunden pro Bild.
+
+36. **Schnuppertag (13.40):** Alle paar Tage steht jemand aus der Schule beim Eingang. Wer Ja sagt, wird einen halben Spieltag lang
+    begleitet und nach dem gefragt, was man gerade tut: 28 Fragen, je eine gute, eine kurze und eine lustige Antwort. Zum Abschied
+    gibt es einen Brief und eine Filzstift-Zeichnung fürs Büro, im Album steht später, was aus den Leuten wurde. Nach drei
+    gelungenen Tagen kommt jemand in die Lehre (Arbeiten an Servern 5 % schneller). Nichts springt auf, abschaltbar.
 
 ## Fragen an Leon
 

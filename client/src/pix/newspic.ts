@@ -14,7 +14,8 @@ import { FURN_SIZES, furnPic } from './furn';
 import { gatePic } from './gate';
 import { GZ_H, GZ_W, paintGrid } from './grid';
 import { paintKnot } from './knot';
-import { CAT_COLS, cat } from './life';
+import { CAT_COLS, cat, pupil } from './life';
+import { technician } from './sprites';
 import { PN_H, PN_W, paintPanne } from './panne';
 import { QUIZ_H, QUIZ_W, paintQuiz } from './quiz';
 import { scenPoster } from './scenpic';
@@ -29,6 +30,7 @@ const row = (g: G, l: [k: string, x: number, y?: number][], s: SimState | null =
 const night = (g: G) => { for (let i = 0; i < 9; i++) R(g, ['#0a1024', '#0d142c', '#101935', '#131e3e', '#162347', '#192850', '#1c2d58', '#1f3260', '#223768'][i], 0, i * 10, NP_W, 10); for (let i = 0; i < 40; i++) R(g, i % 4 ? '#64748b' : '#f8fafc', (i * 53) % NP_W, (i * 29) % 60, 1, 1); };
 
 const PIC: Record<string, (g: G) => void> = {
+  taster: (g) => { wall(g, 46); row(g, [['drawing', 10, 10], ['drawing', 126, 12]]); const f = (x: number, y: number, k: number, d: (g: G) => void) => { g.save(); g.translate(x, y); g.scale(k, k); d(g); g.restore(); }; f(44, 22, 2, (q) => technician(q, 0, 0, 'right', 0, '#2563eb')); f(86, 22, 2, (q) => pupil(q, 0, 0, 'left', 0, 6)); frame(g, 92, 6, 20, 15, '#fef08a', '#111827'); text(g, '?', 99, 6, '#111827'); },
   cast: (g) => { const c = [{ season: 1, sky: 0.95, wind: 0.3, hi: 29, heat: false }, { season: 1, sky: 0.6, wind: 0.8, hi: 26, heat: false }, { season: 2, sky: 0.35, wind: 0.5, hi: 14, heat: false }, { season: 3, sky: 0.35, wind: 0.2, hi: 2, heat: false }]; R(g, '#0b0f14', 0, 0, NP_W, NP_H); c.forEach((x, i) => { const [q, p] = makeCanvas(FC_W, FC_H); paintDay(p, x); g.imageSmoothingEnabled = false; g.drawImage(q, 0, 0, 78, 43, 1 + (i % 2) * 80, 1 + Math.floor(i / 2) * 45, 78, 43); }); },
   panne: (g) => crop(g, PN_W, PN_H, (q) => paintPanne(q, 'squirrel', { k: 0, now: 0.2, calm: false }), 0, 0, 192),
   scen: (g) => scenPoster(g, { name: '', text: '', cap: 4, know: 1, diff: 1, days: 4, season: 2, focus: 'stream', goal: 'contracts', need: 12, rules: ['dear', 'heat', 'strict'] }),

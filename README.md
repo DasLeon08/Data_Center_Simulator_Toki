@@ -21,7 +21,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | KI und Quanten | eigene KI in sechs Versionen (Training, Inferenz, Assistentin), Trainingsaufträge von Kunden, Quantencomputer |
 | Energie | Jahreszeiten und Wetter, Tarife, Solar, Batterie, Abwärme, Wind- und Wasserkraft, CO2-Bilanz |
 | Spätspiel | Büro mit vier Leuten, die lernen, Launen haben und sich spezialisieren, 30 Megaprojekte, Mondbasis, Expeditionen zu neun Zielen im Sonnensystem (Startfenster, Fracht packen, Aussenposten mit dauerhaftem Nutzen), Katastrophennacht, Konkurrent mit Übernahme, Rechenzentrums-Preis, 109 Entscheidungskarten (acht davon nur auf See, fünf nur im All) |
-| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 259 Abzeichen, acht Bestenlisten (drei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
+| Belohnungen | 30 Toki-Erfolge, 166 Herausforderungen, 261 Abzeichen, acht Bestenlisten (drei davon täglich), Kleider und Kopfbedeckungen für die eigene Figur |
 | Duell | Zeitreise gegeneinander: gegen Kim, Valeria oder Kolb, zu zweit an einer Tastatur oder online mit Code, mit denselben Kunden und Pannen für beide |
 | Fotomodus | Taste K: Ausschnitt, Licht, Filter, Rahmen, Posen und Gruppenfoto mit Team und Katze; Album, Speichern und Teilen |
 | Serverpost | Alle zwei Tage eine Zeitung über das, was im eigenen Rechenzentrum wirklich passiert ist, mit Foto und wählbarer Titelseite |
@@ -29,6 +29,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Auktion | Alle paar Tage fünf Lose in Echtzeit ersteigern, gegen Kolb und andere mit geheimen Grenzen, mit Bluff und Ninas Menschenkenntnis |
 | Fundstücke | 24 Dinge aus der Computergeschichte tauchen in den Räumen auf, mit wahrer Geschichte und Ruths Erinnerungen, zum Ausstellen in der Vitrine |
 | Katze | Streicheln, benennen, Fell wählen; mit wachsendem Vertrauen bringt sie Geschenke, läuft nach und zeigt auf Racks mit Defekten |
+| Schnuppertag | Jemand aus der Schule begleitet dich, fragt nach dem, was du gerade tust, und kommt vielleicht in die Lehre |
 | Wetterstation | Vier Tage Vorhersage mit den Folgen für Kühlung, Sonne und Wind und höchstens drei Hinweisen, dazu ein Wetterhäuschen |
 | Kochbuch der Pannen | Zehn echte Ausfälle von 1980 bis 2024 als Entscheidungsgeschichten mit gezeichneten Szenen und der wahren Geschichte |
 | Szenario-Werkstatt | Eigene Szenarien aus Ziel, Frist und bis zu drei Sonderregeln, als Code zum Weitergeben, mit Bestzeit zum Schlagen |
@@ -50,7 +51,7 @@ verkabelt und am Bildschirm eingerichtet. Solo läuft alles im Browser, im Koop 
 | Eigene Servermarke | Modelle entwerfen, benennen, bepreisen und verkaufen, mit Testnoten, vier Käufergruppen, Neuauflagen und Grossaufträgen |
 | Einsatz-Werkstatt | Eigene Kundeneinsätze bauen, einmal selbst lösen und als Code oder auf Toki weitergeben, mit der eigenen Zeit als Vorlage |
 | Das zweite Buch | Nach der Karriere: Abspann mit eigenen Fotos und Zahlen, dann sieben Kapitel um das Haus mit dem Abstellraum, mit Stimmenzählung, offenem Tag und Abstimmung |
-| Einrichten | 75 Möbel, Pflanzen, Lampen, Poster und Spielsachen, frei aufzustellen und zum Teil zu benutzen; gemütliche Räume heben die Laune im Büro; im Spielautomaten stecken drei kleine Spiele mit Rekordliste |
+| Einrichten | 76 Möbel, Pflanzen, Lampen, Poster und Spielsachen, frei aufzustellen und zum Teil zu benutzen; gemütliche Räume heben die Laune im Büro; im Spielautomaten stecken drei kleine Spiele mit Rekordliste |
 | Koop | 1 bis 4 Spieler in einem Raum mit Code, vier Rollen, Team-Aufträge, die nur zusammen gehen |
 | Teilen | Rechenzentren auf Toki teilen, besuchen und als Sandkasten nachbauen |
 

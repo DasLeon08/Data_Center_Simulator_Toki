@@ -1,11 +1,12 @@
 // Life in the headquarters, without any rules: a cat, a janitor and now and then a group of visitors with a guide.
 // They only exist in this browser (nothing is sent or saved) and walk the robots' paths between the racks.
-import { bookDone, CAT_THINGS, catHearts, catPoints, rackDef, DOORS, OFFICE, ROOM, ROOMS, SITES, STAFF, findPath, type SimState, type StaffRole } from '@dcs/shared';
-import { STAFF_COLORS, STAFF_VEST } from './pal';
+import { appHere, bookDone, CAT_THINGS, catHearts, catPoints, rackDef, DOORS, OFFICE, ROOM, ROOMS, SITES, STAFF, findPath, type SimState, type StaffRole } from '@dcs/shared';
+import { STAFF_COLORS, STAFF_VEST, calmNow } from './pal';
 import { frame, text, textW, R, type G } from './draw';
 import { rackRect, wx, wy } from './geo';
 import { FEAST_HAT, TECH_H, technician, type Facing } from './sprites';
 import { feastNow } from '../feast';
+import { pupilLook } from './stranger';
 import { settings } from '../settings';
 
 /** What the cat has in mind: a place to stand, and the thing (`fx`, `fz`) or rack it is about. */
@@ -88,6 +89,28 @@ export class Life {
   private tour: { guide: Walker; crumbs: number[]; cols: string[]; stops: { x: number; z: number }[]; out: boolean } | null = null;
   /** People of the story who work here now. */
   private crew: (Walker & { who: Walks })[] = [];
+  /** Somebody here for a taster day: at the door, on the heels of whoever took them along (`trail`), or on the way out. The apprentice walks about by themselves. */
+  private pupil: (Walker & { trail: number[]; seed: number; out: boolean }) | null = null;
+  private appr: Walker | null = null;
+  /** Who one can talk to, for the mouse and the hand: nobody who is already leaving. */
+  pupilAt(): { x: number; z: number; rect: { x: number; y: number; w: number; h: number } } | null { const p = this.pupil; return p && !p.out ? { x: p.x, z: p.z, rect: { x: wx(p.x) - 7, y: wy(p.z) - TECH_H + 3, w: 14, h: TECH_H } } : null; }
+  /** The visitor: where they stand and where they go. */
+  private visitor(s: SimState, dt: number) {
+    const tt = s.taster, who = tt?.cur ?? tt?.ask, door = { x: SITES.hq.arrive.x - 0.5, z: SITES.hq.arrive.z + 0.7 }; let p = this.pupil;
+    if (p && !p.out && (!who || who.seed !== p.seed)) { p.out = true; go(s, p, door); }
+    if (p?.out) { if (walk(p, dt)) this.pupil = null; return; }
+    if (!who) return; const at = tt!.cur ? (tt!.cur.pid === this.mine || !s.players[tt!.cur.pid]?.on ? this.me : s.players[tt!.cur.pid]) : null, near = at && inOwned(s, at.x, at.z) ? at : null;
+    if (p && stray(s, p)) p = this.pupil = null;
+    if (!p) { const b = near ?? door; p = this.pupil = { x: b.x, z: b.z, path: [], wait: 0, facing: 'down', phase: 0, step: 0, speed: 2.6, trail: [], seed: who.seed, out: false }; }
+    if (!tt!.cur || tt!.cur.end) { if (Math.hypot(p.x - door.x, p.z - door.z) > 0.4) { if (p.path.length < 2) go(s, p, door); walk(p, dt); } else { p.step = 0; p.facing = 'down'; p.path = []; } p.trail = []; return; }
+    if (!near) { p.step = 0; p.trail = []; return; }
+    // In the steps of the person ahead, and one step behind.
+    const l = p.trail, d = Math.hypot(near.x - p.x, near.z - p.z); if (!l.length || Math.hypot(l[l.length - 2] - near.x, l[l.length - 1] - near.z) > 0.25) l.push(near.x, near.z); if (d > 7) { p.trail = []; p.path = []; go(s, p, near); if (p.path.length < 2) { p.x = near.x; p.z = near.z; } return; }
+    if (p.path.length >= 2) { walk(p, dt); if (d < 1.2) p.path = []; return; } if (d < 0.95) { p.step = 0; p.trail = l.slice(-2); p.facing = facingOf(near.x - p.x, near.z - p.z); return; }
+    const w = { ...p, path: l.slice(0, 2) }; walk(w, dt); p.x = w.x; p.z = w.z; p.facing = w.facing; p.phase = w.phase; p.step = w.step; if (Math.hypot(l[0] - p.x, l[1] - p.z) < 0.12) l.splice(0, 2);
+  }
+  /** The player of this screen. */
+  mine = '';
   /** From the desk to somewhere and back: `back` once they are on the way home. */
   private staff = new Map<StaffRole, Walker & { back: boolean }>();
   private nextBreak: Record<string, number> = {};
@@ -170,6 +193,8 @@ export class Life {
       else if (here.path.length >= 2) { if (walk(here, dt)) { here.wait = 5 + rand() * 9; here.step = 0; } }
       else go(s, here, spot(s));
     }
+    this.visitor(s, dt);
+    if (!appHere(s)) this.appr = null; else { if (this.appr && stray(s, this.appr)) this.appr = null; const a = this.appr; if (!a) { const p = spot(s); if (p) this.appr = { ...p, path: [], wait: 3, facing: 'down', phase: 0, step: 0, speed: 1.4 }; } else if (a.wait > 0) a.wait -= dt; else if (a.path.length >= 2) { if (walk(a, dt)) { a.wait = 6 + rand() * 8; a.step = 0; } } else go(s, a, spot(s)); }
     this.breaks(s, dt);
     // Visitors when the company has a name.
     this.nextTour -= dt;
@@ -190,6 +215,8 @@ export class Life {
     }
   }
 
+  /** What the bubble over the visitor says, and who the apprentice was. */
+  tasterSign = ''; apprSeed = 1;
   /** Life is switched off: everybody sits at the desk. */
   rest() { if (away.size) { away.clear(); this.staff.clear(); } }
 
@@ -249,6 +276,9 @@ export class Life {
     // Two who stand together talk: small bubbles, one after the other.
     if (!this.inLine) for (const [r, w] of this.staff) { const p = w.wait > 0 && !w.back ? this.partner(r, w, 1.5) : null; if (!p || p.wait <= 0) continue; const k = Math.floor(w.wait * 0.75) % 2 === (w.x < p.x ? 0 : 1); if (!k) continue; const say = ['…', '!', '?', '♪', '♥'][Math.floor(w.wait * 0.75 + w.x * 3) % 5], bx = wx(w.x) - 5, by = wy(w.z) - TECH_H - 12; out.push([wy(w.z) + 40, () => { frame(g, bx, by, 13, 12, '#ffffff', '#111827'); R(g, '#111827', bx + 5, by + 12, 3, 1); R(g, '#111827', bx + 6, by + 13); text(g, say, bx + 6 - (textW(say) >> 1), by + 1, say === '♥' ? '#e11d48' : '#111827'); }]); }
     for (const w of this.crew) { const fx = wx(w.x) - 7, fy = wy(w.z) - TECH_H + 3; out.push([fy + TECH_H, () => technician(g, fx, fy, w.facing, w.step, ...WALK_COLS[w.who], w.who, w.who === 'kolb' ? 'tie' : undefined)]); }
+    // The visitor from school with their backpack, a bubble when they would like something; and the apprentice.
+    const pu = this.inLine ? null : this.pupil; if (pu) { const fx = wx(pu.x) - 7, fy = wy(pu.z) - TECH_H + 3, t = this.tasterSign; out.push([fy + TECH_H, () => { pupil(g, fx, fy, pu.facing, pu.step, pu.seed); if (t && !pu.out) { const y = fy - 13 - (calmNow() ? 0 : Math.floor(pu.phase + performance.now() / 420) % 2); frame(g, fx + 1, y, 12, 11, t === '?' ? '#fef08a' : '#ffffff', '#111827'); R(g, '#111827', fx + 6, y + 11, 2, 1); text(g, t, fx + 7 - Math.floor(textW(t) / 2), y, '#111827'); } }]); }
+    const ap = this.inLine ? null : this.appr; if (ap) { const fx = wx(ap.x) - 7, fy = wy(ap.z) - TECH_H + 3; out.push([fy + TECH_H, () => technician(g, fx, fy, ap.facing, ap.step, '#0ea5e9', '#0369a1', pupilLook(this.apprSeed).head, 'vest')]); }
     const tr = this.tour;
     if (tr) {
       const gd = tr.guide;
@@ -269,6 +299,9 @@ export class Life {
     return out;
   }
 }
+
+/** Somebody of school age, dressed as in the portrait, with a backpack. */
+export function pupil(g: G, x: number, y: number, f: Facing, step: number, seed: number) { const { coat: c, dark: b, head } = pupilLook(seed); if (f === 'left' || f === 'right') R(g, b, f === 'left' ? x + 10 : x + 1, y + 11, 3, 6); technician(g, x, y, f, step, c, c, head, 'plain'); if (f === 'up') { R(g, b, x + 4, y + 10, 6, 7); R(g, 'rgba(0,0,0,0.25)', x + 4, y + 14, 6, 1); } else if (f === 'down') { R(g, b, x + 4, y + 10, 1, 5); R(g, b, x + 9, y + 10, 1, 5); } }
 
 /** A cat seen from above at an angle: walking, sitting, curled up asleep, at its bowl or after a ball of yarn. */
 export function cat(g: G, x: number, y: number, f: Facing, step: number, mode: Mode, [c, d, e]: string[], t = 0, shadow = true) {

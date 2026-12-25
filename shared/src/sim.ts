@@ -6,6 +6,7 @@ import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { skyOf } from './forecast';
+import { appFast, stepTaster, tasterHome, tasterNo, tasterSay, tasterSees, tasterYes } from './taster';
 import { applyScen, checkScen, scenLock, scenRule, scenTime } from './ownscen';
 import { applyToday, todayScore } from './today';
 import { applyPuzzle, puzzleDefOf, puzzleOn, puzzleServed, puzzleStars, puzzleValue } from './puzzles';
@@ -508,6 +509,8 @@ export class Sim {
     try {
       const err = this.exec(pl, cmd);
       if (err) { this.toast('r.' + err, 'warn', undefined, pid); return false; }
+      // Whoever is here for a taster day watches, and may have a question.
+      if (this.s.taster?.cur) { const q = tasterSees(this.s, pid, cmd); if (q) this.emit({ e: 'taster', ...q }); }
       return true;
     } catch {
       return false;
@@ -814,6 +817,15 @@ export class Sim {
       case 'cup': {
         const id = str(cmd.id) && Object.hasOwn(CUPS, cmd.id) ? cmd.id : ''; if (!id || !paperOn(s) || s.cups?.includes(id)) return 'gone';
         (s.cups ??= []).push(id); s.auction.free[id] = (s.auction.free[id] ?? 0) + 1; this.emit({ e: 'save' }); return;
+      }
+      case 'taster': {
+        if (!paperOn(s) || !s.taster) return 'gone';
+        if (cmd.a === 'yes') return tasterYes(s, pl.id) ? undefined : 'gone';
+        if (cmd.a === 'no') return tasterNo(s) ? undefined : 'gone';
+        if (cmd.a === 'say') return tasterSay(s, cmd.i) ? undefined : 'gone';
+        if (cmd.a === 'off') { if (cmd.on) s.taster.off = true; else delete s.taster.off; if (cmd.on && s.taster.ask) tasterNo(s); return; }
+        if (!s.taster.cur?.end) return 'gone';
+        for (const e of tasterHome(s)) this.emit({ e: 'taster', ...e, pid: pl.id }); this.emit({ e: 'save' }); return;
       }
       case 'city': {
         const st = s.city, c = st?.who && st.who === cmd.id ? s.contracts[st.who] : null; if (!st || !c || !paperOn(s)) return 'gone';
@@ -2121,6 +2133,7 @@ export class Sim {
     // After the books of the day are closed: the new tasks look at yesterday, not the day before.
     this.stepDaily();
     this.stepPaper();
+    for (const e of stepTaster(this.s)) this.emit({ e: 'taster', ...e });
     stepFinds(this.s); stepCity(this.s); if (Math.floor(s.time) % 15 === 0) stepChron(this.s);
     this.callAuction();
     this.stepBook();
@@ -2187,7 +2200,7 @@ export class Sim {
         if (sv.auto && !sv.job) this.autoSetup(sv);
         const job = sv.job;
         if (job) {
-          job.left = r2(job.left - dt * techFast(this.s) * modMul(this.s, 'jobs') * noaFast(this.s));
+          job.left = r2(job.left - dt * appFast(this.s) * techFast(this.s) * modMul(this.s, 'jobs') * noaFast(this.s));
           if (job.left <= 0) {
             sv.job = null;
             if (job.k === 'raid') { sv.raid = job.v as Server['raid']; sv.lost = false; if (job.v !== 'single' && job.v !== 'raid0') this.ach('first-raid'); }

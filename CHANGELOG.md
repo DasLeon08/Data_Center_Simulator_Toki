@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.40:** Schnuppertag: Jemand aus der Schule begleitet dich einen halben Spieltag lang und fragt nach dem,
+  was du gerade tust. Wer gut erklärt, bekommt Nachwuchs.
 - **13.39:** Wetterstation: Vier Tage Vorhersage auf der Seite «Energie» mit den Folgen für Kühlung, Sonne und
   Wind, dazu ein Wetterhäuschen fürs Büro.
 - **13.38:** Kochbuch der Pannen: Spiel zehn echte Ausfälle der Computergeschichte nach, entscheide selbst und

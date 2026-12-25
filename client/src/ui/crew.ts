@@ -1,5 +1,6 @@
 // The people in the office on the screen: a card for each in the tablet, and a window with their face, what they are
 // like, how they feel and why, what they have learned, and what one can do for them.
+import { tasterCard } from './taster';
 import { DUO_SCENES, C, CREW_LEVELS, CREW_MAX, GIFT_MOOD, MOOD_GOOD, MOOD_LOW, PERK_CHANGE, PERK_LEVEL, RESEARCH, STAFF, buyOff, crewProgress, crewWage, crewWages, crewWho, crewWish, hasPerk, resFast, salesPay, techFast, type Mood, type SimState, type StaffRole } from '@dcs/shared';
 import { audio } from '../audio';
 import { btn, fmtGameDur, fmtMoney, h } from '../dom';
@@ -39,6 +40,7 @@ export function crewTab(ui: UI, body: HTMLElement, s: SimState) {
           on ? null : btn(t('staff.hire'), () => ui.game.session?.send({ c: 'hire', role: r, on: true }), { cls: 'small primary', id: 'hire-' + r })));
     })),
     h('p', { class: 'small dim' }, t('staff.coffee', { m: Math.round((C.COFFEE_SPEED - 1) * 100), t: Math.round(C.COFFEE_TIME / 60) })));
+  if (s.taster) body.appendChild(tasterCard(ui, s));
 }
 
 /** What somebody says when spoken to: first about what weighs on them, then their sayings, another one every time. */

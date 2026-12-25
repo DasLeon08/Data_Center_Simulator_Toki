@@ -788,6 +788,8 @@ export interface SimState {
   /** The company's history, written down by itself (see chron.ts). */
   chron?: import('./chron').ChronState;
   /** Who waves in the town (see city.ts). */
+/** Visitors for a day from the school (see taster.ts). */
+  taster?: import('./taster').TasterState;
   city?: import('./city').CityState;
   /** Real holidays whose present has been handed over, with the year (see feasts.ts). */
   feasts?: Record<string, number>;
@@ -939,6 +941,10 @@ export type Cmd =
   | { c: 'book'; a: 'gym'; stars: number }
   /** Brings a trophy won in a quick round into this data center. */
   | { c: 'cup'; id: string }
+  /** The taster day: take somebody along or not, an answer (0 good, 1 short, 2 a joke), goodbye, or no more visitors. */
+  | { c: 'taster'; a: 'yes' | 'no' | 'bye' }
+  | { c: 'taster'; a: 'say'; i: number }
+  | { c: 'taster'; a: 'off'; on: boolean }
   /** To the door of whoever waves in the town. */
   | { c: 'city'; id: string }
   /** The present of a holiday, as the player's calendar says. */
@@ -1019,6 +1025,8 @@ export type SimEvent =
   | { e: 'ach'; id: string }
   /** Somebody used a thing: a score (`best`: a new one), something it says, or it went on or off. */
   | { e: 'furn'; id: string; k: string; pid: string; n: number; best?: boolean; /** The game on the arcade machine. */ g?: string }
+  /** The taster day: somebody is at the door, asks something, would like to say goodbye, has gone home; or the apprentice starts. */
+  | { e: 'taster'; k: 'come' | 'ask' | 'end' | 'home' | 'app'; seed: number; mark?: number; id?: string; pid?: string }
   | { e: 'ping'; pid: string; x: number; y: number; z: number }
   | { e: 'stage'; n: number }
   /** A scenario ended: reached (with the game minutes it took) or not. */

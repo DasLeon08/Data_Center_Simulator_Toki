@@ -12,7 +12,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht · Wetterstation
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen · Die Stadt
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
-9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit · Chronik
+9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit · Chronik · Schnuppertag
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze · Feste an echten Feiertagen · Pokale aus den schnellen Runden · Lebendige Anzeigen
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr · Feierabend
@@ -1365,6 +1365,19 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Zum Mitnehmen** lässt sich alles als Text kopieren.
 - **Klein gehalten:** höchstens 260 Einträge und 80 Jahreszeiten (`shared/src/chron.ts`). Auf den Spielverlauf hat die Chronik keinen
   Einfluss.
+
+### Schnuppertag (13.40)
+
+- **Jemand läuft mit:** Alle vier bis sechs Spieltage steht eine Schülerin oder ein Schüler beim Eingang. Wer Ja sagt, wird einen halben
+  Spieltag lang begleitet. Die Fragen passen zu dem, was man gerade tut (Rack, Kabel, RAID, Bestellung, Kaffee, Katze), in ruhigen
+  Momenten kommen allgemeine.
+- **Drei Arten zu antworten:** eine gute Erklärung, eine kurze Antwort, ein Witz. Nur die gute bringt viel Wissen, aber auch der Witz hat
+  seine eigene Reaktion und seinen eigenen Abschiedsbrief. Die guten Erklärungen stimmen fachlich.
+- **Nichts drängt:** Es gibt keinen Verlust, wenn man Nein sagt oder nicht antwortet, und kein Fenster öffnet sich von selbst. Man sieht
+  eine Sprechblase über der Figur. Besuche lassen sich ganz abschalten.
+- **Etwas bleibt:** Eine Zeichnung fürs Büro, ein Album auf der Seite «Angestellte» mit dem, was später aus den Leuten wurde, und nach drei
+  gelungenen Tagen eine Lehre. Der Vorteil ist mit 5 % absichtlich klein.
+- **Namen und Texte sind neutral:** Es sind Namen, die nichts über das Geschlecht sagen, darum brauchen die Texte keine Fürwörter.
 
 ## 10. Belohnungen
 

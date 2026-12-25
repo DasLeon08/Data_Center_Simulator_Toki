@@ -39,6 +39,8 @@ export type Target =
   | { k: 'furn'; id: string }
   /** The cat, wherever it is. */
   | { k: 'cat' }
+  /** Somebody here for a taster day. */
+  | { k: 'taster' }
   /** Something old that lies on the floor. */
   | { k: 'find'; id: string };
 
@@ -137,10 +139,10 @@ export class Interact {
    * The thing to use. `aim` is a point of the picture (mouse or last tap): something under it wins if it is within reach.
    * Otherwise the nearest thing wins, and what the player faces counts as nearer. Walls block the reach.
    */
-  pick(px: number, pz: number, fx: number, fz: number, aim: { x: number; y: number } | null, walls: Collider[], cat: { x: number; z: number; rect: Rect } | null = null): Hit | null {
+  pick(px: number, pz: number, fx: number, fz: number, aim: { x: number; y: number } | null, walls: Collider[], movers: { t: Target; x: number; z: number; rect: Rect }[] = []): Hit | null {
     let best: Hit | null = null, bestScore = 1e9, aimed: Hit | null = null, aimedArea = 1e9;
-    // The cat moves by itself: it is asked where it is every time.
-    const list = cat ? [...this.list, { t: { k: 'cat' as const }, x0: cat.x - 0.15, x1: cat.x + 0.15, z0: cat.z - 0.12, z1: cat.z + 0.12, rect: cat.rect } as Entry] : this.list;
+    // The cat and a visitor move by themselves: they are asked where they are every time.
+    const list = movers.length ? [...this.list, ...movers.map((m) => ({ t: m.t, x0: m.x - 0.15, x1: m.x + 0.15, z0: m.z - 0.12, z1: m.z + 0.12, rect: m.rect, small: m.t.k === 'cat' }) as Entry)] : this.list;
     for (const e of list) {
       if (e.inner) continue;
       const nx = Math.max(e.x0, Math.min(e.x1, px)), nz = Math.max(e.z0, Math.min(e.z1, pz));

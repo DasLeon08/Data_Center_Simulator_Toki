@@ -14,6 +14,7 @@ import { badgesEarned, checkBadges, earn } from './badges';
 import { puzzleBest, puzzleKey, puzzleRecord } from './puzzlebest';
 import { openPuzzleCode, puzzleFromCreation } from './ui/workshop';
 import { callFromCreation, openOwnCode, ownDone } from './ui/owncall';
+import { tasterNews } from './ui/taster';
 import { openScenCode, scenDone, scenFromCreation, scenTitle } from './ui/ownscen';
 import { wearable } from './look';
 import { allColliders, blocked, wallColliders, type Collider } from './colliders';
@@ -458,7 +459,11 @@ export class Game {
     const p = this.player, [fx, fz] = p.dir;
     if (this.ui.blocking) this.hit = null;
     else if (this.rack) this.hit = { t: cursorTarget(ses.state, this.rack), rect: rackRect(this.rack.id) ?? { x: 0, y: 0, w: 0, h: 0 }, dist: 0 };
-    else this.hit = this.interact.pick(p.x, p.z, fx, fz, this.aim(), this.walls, settings.life && !ses.state.call && catsOn(ses.state) && siteAt(p.x, p.z) === 'hq' ? this.gfx.view.life.catAt() : null);
+    else {
+      const movers: { t: Target; x: number; z: number; rect: { x: number; y: number; w: number; h: number } }[] = [], l = this.gfx.view.life;
+      if (settings.life && !ses.state.call && siteAt(p.x, p.z) === 'hq') { const c = catsOn(ses.state) ? l.catAt() : null, v = ses.state.taster?.ask || ses.state.taster?.cur ? l.pupilAt() : null; if (c) movers.push({ t: { k: 'cat' }, ...c }); if (v) movers.push({ t: { k: 'taster' }, ...v }); }
+      this.hit = this.interact.pick(p.x, p.z, fx, fz, this.aim(), this.walls, movers);
+    }
     this.prompt = this.ui.blocking ? null : buildPrompt(this, this.hit);
     this.gfx.view.highlight = this.hit && !this.rack && this.prompt?.title ? this.hit.rect : null;
     this.ui.hud.setPrompt(this.prompt, !!this.rack);
@@ -610,6 +615,7 @@ export class Game {
         else { if (here) audio.play('meow', 0.5); this.ui.toast(t('cat.gift.' + ev.id, { n: name, p: ev.part ? partName(ev.part) : '' }), 'good', true, 'cat'); if (st.cat.gifts >= 10) earn(this.ui, 'cat-gifts', st); }
         break;
       }
+      case 'taster': tasterNews(this.ui, ev); break;
       case 'auction': auctionNews(this.ui, ev.ev); break;
       case 'city': {
         const st = this.session?.state; if (ev.pid !== ses.me) break;
@@ -828,7 +834,7 @@ export class Game {
       }
       this.promptTimer -= dt;
       if (this.promptTimer <= 0) { this.promptTimer = 0.08; this.refreshPrompt(); }
-      this.gfx.view.life.me = { x: this.player.x, z: this.player.z };
+      const lf = this.gfx.view.life, tc = s.taster?.cur; lf.me = { x: this.player.x, z: this.player.z }; lf.mine = ses.me; lf.tasterSign = s.taster?.ask ? '!' : tc?.end ? '!' : tc?.q ? '?' : ''; lf.apprSeed = s.taster?.app?.seed ?? 1;
       this.gfx.view.frame(s, ses.me, dt);
       this.gfx.setMood(s.power[siteAt(this.player.x, this.player.z)].grid || stormGen(s) ? 1 : 0, dt);
       // Thunder after every lightning of a disaster night.

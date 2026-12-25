@@ -9,9 +9,14 @@ const HAIR: [string, string][] = [['#1c1917', '#0c0a09'], ['#5b2c12', '#3d1c0a']
 const COAT: [string, string][] = [['#0f766e', '#134e4a'], ['#b91c1c', '#7f1d1d'], ['#1d4ed8', '#1e3a8a'], ['#ca8a04', '#854d0e'], ['#7c3aed', '#5b21b6'], ['#4d7c0f', '#365314'], ['#e7e5e4', '#a8a29e'], ['#be185d', '#831843']];
 const WALL: [string, string][] = [['#334155', '#3f4d63'], ['#3b2f2f', '#4a3b3b'], ['#14403d', '#1a504c'], ['#422006', '#532a0a'], ['#312e81', '#3b3896'], ['#3f1d38', '#4e2546']];
 
-export function stranger(g: G, seed: number, mood: Mood, t = 0, talking = false) {
+const young = (h: [string, string], p: boolean): [string, string] => (p && h === HAIR[3] ? HAIR[2] : h), youngStyle = (n: number, p: boolean) => (p && n === 6 ? 3 : n);
+/** What somebody from school wears, for the small figure: the jumper, its darker colour, and the kind of head. */
+export function pupilLook(seed: number): { coat: string; dark: string; head: string } { let r = (seed % 2147483646) + 1; const n = (k: number) => { r = (r * 48271) % 2147483647; return r % k; }; n(1); n(1); n(WALL.length); n(SKIN.length); n(HAIR.length); const c = COAT[n(COAT.length)], style = youngStyle(n(7), true), extra = n(6); return { coat: c[0], dark: c[1], head: extra === 2 ? 'cap' : style === 2 || style === 5 ? 'nina' : style === 3 ? 'noa' : style === 4 ? 'kim' : 'hair' }; }
+/** `pupil`: somebody from school, without a telephone and a beard, with a backpack. */
+export function stranger(g: G, seed: number, mood: Mood, t = 0, talking = false, pupil = false) {
   let r = (seed % 2147483646) + 1; const pick = <T>(l: readonly T[]): T => { r = (r * 48271) % 2147483647; return l[r % l.length]; }; pick([0]); pick([0]);
-  const [bg, bg2] = pick(WALL), [skin, shade] = pick(SKIN), [hair, lo] = pick(HAIR), [coat, coat2] = pick(COAT), style = pick([0, 1, 2, 3, 4, 5, 6]), extra = pick([0, 1, 2, 3, 4, 5]), wide = pick([16, 16, 18]), calm = calmNow(), blink = !calm && (t + (seed % 7)) % 3.9 < 0.13, y = talking && !calm && Math.floor(t * 6) % 2 ? 1 : 0, x = 20 - wide / 2;
+  // (Nobody at school is grey or has lost their hair.)
+  const [bg, bg2] = pick(WALL), [skin, shade] = pick(SKIN), [hair, lo] = young(pick(HAIR), pupil), [coat, coat2] = pick(COAT), style = youngStyle(pick([0, 1, 2, 3, 4, 5, 6]), pupil), extra = pick([0, 1, 2, 3, 4, 5]), wide = pick([16, 16, 18]), calm = calmNow(), blink = !calm && (t + (seed % 7)) % 3.9 < 0.13, y = talking && !calm && Math.floor(t * 6) % 2 ? 1 : 0, x = 20 - wide / 2;
   R(g, bg, 0, 0, FACE, FACE); for (let i = 0; i < FACE; i += 8) R(g, bg2, 0, i, FACE, 4); g.save(); g.translate(0, y);
   // Long hair falls behind the head.
   if (style === 2 || style === 5) { R(g, lo, x - 3, 11, wide + 6, style === 2 ? 23 : 16); }
@@ -32,9 +37,11 @@ export function stranger(g: G, seed: number, mood: Mood, t = 0, talking = false)
   else { R(g, shade, x + 2, 10, wide - 6, 1); R(g, hair, x - 1, 13, 2, 7); R(g, hair, x + wide - 1, 13, 2, 7); }
   // One thing of their own: glasses, a beard, a cap, earrings.
   if (extra === 0) { for (const ex of [13, 21]) { R(g, '#0f172a', ex, 16, 7, 1); R(g, '#0f172a', ex, 21, 7, 1); R(g, '#0f172a', ex, 16, 1, 6); R(g, '#0f172a', ex + 6, 16, 1, 6); } R(g, '#0f172a', 20, 18, 1, 1); }
+  else if (extra === 1 && pupil) { for (const [fx, fy] of [[15, 22], [17, 23], [23, 22], [25, 23]]) R(g, shade, fx, fy); }
   else if (extra === 1 && style !== 2 && style !== 5) { R(g, hair, x, 23, wide, 6); R(g, hair, x + 2, 29, wide - 4, 2); R(g, skin, 16, 24, 8, 3); R(g, m, 17, 25, 6, 1); if (mood === 'l') R(g, '#ffffff', 17, 24, 6, 1); }
   else if (extra === 2) { R(g, coat, x - 2, 4, wide + 4, 7); R(g, coat2, x - 2, 10, wide + 7, 2); R(g, '#f8fafc', 18, 6, 4, 2); }
   else if (extra === 3) { R(g, '#fbbf24', x - 2, 22, 2, 3); R(g, '#fbbf24', x + wide, 22, 2, 3); }
+  if (pupil) { for (const sx of [11, 27]) { R(g, coat2, sx, 30, 3, 11); R(g, 'rgba(255,255,255,0.25)', sx, 33, 3, 1); } g.restore(); return; }
   // The telephone at the ear.
   R(g, '#111827', x + wide, 15, 4, 12); R(g, '#374151', x + wide, 15, 1, 12); R(g, skin, x + wide + 1, 24, 5, 5); R(g, coat, x + wide + 1, 29, 5, 9);
   g.restore();

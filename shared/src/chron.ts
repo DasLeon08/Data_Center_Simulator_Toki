@@ -8,6 +8,7 @@ import { FEASTS } from './feasts';
 import { FINDS } from './finds';
 import { MEGAS } from './mega';
 import { paperOn } from './paper';
+import { appHere } from './taster';
 import { SITE_IDS, siteOwned } from './world';
 import type { SimState } from './types';
 
@@ -30,7 +31,7 @@ export function reached(s: SimState): ChronEntry[] {
   one('robot', Object.keys(s.robots).length); o.push(...steps('research', s.research.done.length, [10, 25])); one('researchAll', s.research.done.length >= RESEARCH.length); one('ai', s.ai.ver >= 1); one('qpu', Object.keys(s.qpus).length);
   one('gold', s.awards.some((a) => a.medal === 3 && a.k === 'season')); one('goldYear', s.awards.some((a) => a.medal === 3 && a.k === 'year')); for (const r of s.subs) one('sub', true, r.name); one('brand', s.brand?.models.length, s.brand?.models[0]?.name);
   for (const m of MEGAS) one('mega', (s.mega[m.id]?.stage ?? 0) >= m.cost.length, m.id); one('space', s.space.n >= 1); one('cat', catHearts(s.cat.love) >= 5); one('finds', s.finds.got.length >= FINDS.length); for (const f of FEASTS) one('feast', s.feasts?.[f.id], f.id);
-  one('career', s.mode === 'career' && s.stage > LAST_STAGE); one('book', bookDone(s)); return o;
+  one('career', s.mode === 'career' && s.stage > LAST_STAGE); one('book', bookDone(s)); one('app', appHere(s)); return o;
 }
 const idOf = (e: ChronEntry) => e.k + '|' + (e.n ?? '') + '|' + (e.x ?? '');
 /** Once every game hour: what is new is written down, and a season that is over gets its page. */
