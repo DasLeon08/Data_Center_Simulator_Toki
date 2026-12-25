@@ -221,13 +221,16 @@ Fehler. Klick-Affe auf den fünf neuen Bildschirmen sauber. Nach dem «STOPP» a
 - Die Stadt war mit 60 Kundschaften auf schwachen Handys zäh. Berge und hintere Häuser liegen jetzt auf einer eigenen Ebene (rund 25
   statt 36 bis 54 ms pro Bild).
 
+Danach die volle Regression mit dem Endstand: 139 von 139 grün. Spielstände der vorigen Live-Version (13.4) laden verlustfrei. Am
+25.12.2026 auf Leons Wunsch auf `main` gebracht und veröffentlicht. Der Stand davor liegt auf `backup`.
+
 ## Fragen an Leon
 
 1. **Wie stark soll Gemütlichkeit wirken?** Angenommen: wenig (ein gemütliches Büro hebt die Ziellaune des Teams um
    höchstens 10, dazu einmalig bis zu 20 Ruf). Ändern: `COSY_MOOD` in `shared/src/furn.ts`, `COSY_REP` in
    `shared/src/sim.ts`.
-2. **Duell online braucht den neuen Server.** Client und Server müssen zusammen veröffentlicht werden (Protokoll 89). Angenommen:
-   Das passiert wie immer mit dem Merge auf main. Heute Nacht habe ich nichts veröffentlicht.
+2. **Duell online braucht den neuen Server.** Client und Server müssen zusammen veröffentlicht werden (Protokoll 89). **Erledigt:**
+   Beides ging am 25.12.2026 zusammen live.
 3. **Wie oft soll die Serverpost erscheinen?** Geplant war einmal pro Saison, das wären aber 2,4 Stunden Spielzeit. Angenommen:
    alle zwei Spieltage (48 Minuten). Ändern: `PAPER_DAYS` in `shared/src/paper.ts`.
 4. **Zwei neue Toki-Bestenlisten («Firewall-Dienst» und «Einsatz des Tages»)?** Angenommen: ja, damit sind es acht von
