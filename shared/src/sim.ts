@@ -6,6 +6,7 @@ import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
 import { skyOf } from './forecast';
+import { MUSEUM_FEE, museumAuto, museumDay, museumReady, museumSet, newMuseum } from './museum';
 import { appFast, stepTaster, tasterHome, tasterNo, tasterSay, tasterSees, tasterYes } from './taster';
 import { applyScen, checkScen, scenLock, scenRule, scenTime } from './ownscen';
 import { applyToday, todayScore } from './today';
@@ -817,6 +818,12 @@ export class Sim {
       case 'cup': {
         const id = str(cmd.id) && Object.hasOwn(CUPS, cmd.id) ? cmd.id : ''; if (!id || !paperOn(s) || s.cups?.includes(id)) return 'gone';
         (s.cups ??= []).push(id); s.auction.free[id] = (s.auction.free[id] ?? 0) + 1; this.emit({ e: 'save' }); return;
+      }
+      case 'museum': {
+        if (cmd.a === 'open') { if (s.museum || !museumReady(s)) return 'gone'; if (s.money < MUSEUM_FEE) return 'no_money'; this.spend(MUSEUM_FEE, 'buy'); s.museum = newMuseum(); this.sfx('good'); this.emit({ e: 'save' }); return; }
+        if (!s.museum) return 'gone';
+        if (cmd.a === 'auto') { museumAuto(s); return; }
+        return cmd.a === 'set' && museumSet(s, cmd.i, cmd.id) ? undefined : 'bad_choice';
       }
       case 'taster': {
         if (!paperOn(s) || !s.taster) return 'gone';
@@ -2122,6 +2129,7 @@ export class Sim {
       s.stats.goodDays = good;
       s.stats.dayBreaches = 0;
       this.endEnergyDay();
+      if (paperOn(s)) museumDay(s);
       const L = s.ledger, cost = L.power + L.rent + L.fees + L.pen;
       s.hist.d.push({ d: L.day, inc: Math.round(L.inc), cost: Math.round(cost), profit: Math.round(L.inc) - Math.round(cost), rep: Math.round(s.rep), pue: s.energy.pueDay });
       if (s.hist.d.length > 30) s.hist.d.shift();

@@ -1,5 +1,6 @@
 // Versioned save games with migrations. A save is plain JSON and lives in each player's localStorage.
 import { checkScen } from './ownscen';
+import { museumValid } from './museum';
 import { tasterValid } from './taster';
 import { C, PARTS } from './catalog';
 import { newMars } from './mars';
@@ -312,6 +313,7 @@ export function migrate(raw: unknown): SaveGame {
   if (s.chron !== undefined && !chronValid(s.chron)) delete s.chron;
   if (s.city !== undefined && !cityValid(s.city)) delete s.city;
   if (s.taster !== undefined && !tasterValid(s.taster)) delete s.taster;
+  if (s.museum !== undefined && !museumValid(s.museum)) delete s.museum;
   if (s.scenario && (s.scenario.own !== undefined || s.scenario.id === 'own')) { const own = checkScen(s.scenario.own); if (own && s.scenario.id === 'own') s.scenario.own = own; else s.scenario = null; }
   if (s.feasts !== undefined && (!s.feasts || typeof s.feasts !== 'object' || Array.isArray(s.feasts) || Object.values(s.feasts).some((y) => !Number.isFinite(y)))) delete s.feasts;
   if (!s.moon || typeof s.moon !== 'object' || !s.moon.stock || typeof s.moon.stock !== 'object') throw new SaveError('broken');

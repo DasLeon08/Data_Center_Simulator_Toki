@@ -48,7 +48,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 37. ~~Probezeit~~ (erledigt als «Schnuppertag»)
 38. ~~Kochbuch der Pannen~~ (erledigt)
 39. **Lieferkette:** Teile kommen aus echten Regionen, mit Wetter, Zoll und Umwegen, und eine Karte zeigt die Pakete unterwegs.
-40. **Museum:** Ein eigener kleiner Raum, in dem Fundstücke, Pokale, Zeichnungen und Zeitungsseiten ausgestellt werden, mit Eintritt.
+40. ~~Museum~~ (erledigt)
+42. **Nachtschicht:** Ein ruhiger Rundgang durch das eigene, dunkle Rechenzentrum mit der Taschenlampe, mit kleinen Geschichten.
 41. **Stromnetz zu zweit:** Fünfzig Hertz im Koop, eine Person am Pumpspeicher, die andere an Batterie und Rechenzentrum.
 
 ## Erledigt
@@ -190,6 +191,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     begleitet und nach dem gefragt, was man gerade tut: 28 Fragen, je eine gute, eine kurze und eine lustige Antwort. Zum Abschied
     gibt es einen Brief und eine Filzstift-Zeichnung fürs Büro, im Album steht später, was aus den Leuten wurde. Nach drei
     gelungenen Tagen kommt jemand in die Lehre (Arbeiten an Servern 5 % schneller). Nichts springt auf, abschaltbar.
+37. **Hausmuseum (13.41):** Tablet → Ziele → Fundstücke, ab fünf Ausstellungsstücken. Ein Saal mit zehn Plätzen für Fundstücke,
+    Pokale, Schnuppertag-Zeichnungen, Gestein von den Aussenposten und Firmengeschichte. Was neben was steht, zählt: Themen
+    zusammen, alt vor neu, Glanzstücke ins Rampenlicht. Es kommen Gäste, zahlen Eintritt und schreiben ins Gästebuch.
 
 ## Fragen an Leon
 

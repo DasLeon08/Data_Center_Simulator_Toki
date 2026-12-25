@@ -1,6 +1,6 @@
 // Pictures for the page with the news: small scenes made with the painters of the game itself, 160 by 90 pixels, each
 // drawn once when it is first looked at.
-import { DUEL_STEP, DuelBot, DuelRun, DUEL_FOES, GRID_DAYS, Gate, Grid, KNOT_H, KNOT_W, KnotGame, fixedKnot, newGame, type Contract, type SimState } from '@dcs/shared';
+import { DUEL_STEP, DuelBot, DuelRun, DUEL_FOES, GRID_DAYS, Gate, Grid, KNOT_H, KNOT_W, KnotGame, fixedKnot, newGame, newMuseum, type Contract, type SimState } from '@dcs/shared';
 import { newArcade } from '../arcade/games';
 import { Quiz } from '../quiz';
 import { PAINT, frontPic } from './brand';
@@ -14,6 +14,7 @@ import { FURN_SIZES, furnPic } from './furn';
 import { gatePic } from './gate';
 import { GZ_H, GZ_W, paintGrid } from './grid';
 import { paintKnot } from './knot';
+import { MU_H, paintMuseum } from './museum';
 import { CAT_COLS, cat, pupil } from './life';
 import { technician } from './sprites';
 import { PN_H, PN_W, paintPanne } from './panne';
@@ -30,6 +31,7 @@ const row = (g: G, l: [k: string, x: number, y?: number][], s: SimState | null =
 const night = (g: G) => { for (let i = 0; i < 9; i++) R(g, ['#0a1024', '#0d142c', '#101935', '#131e3e', '#162347', '#192850', '#1c2d58', '#1f3260', '#223768'][i], 0, i * 10, NP_W, 10); for (let i = 0; i < 40; i++) R(g, i % 4 ? '#64748b' : '#f8fafc', (i * 53) % NP_W, (i * 29) % 60, 1, 1); };
 
 const PIC: Record<string, (g: G) => void> = {
+  museum: (g) => { const s = newGame({ mode: 'endless', seed: 3 }); s.stats.built = 3; s.museum = { ...newMuseum(), slots: ['f:abacus', 'f:tube', 'f:chip', 'f:woodmouse', 'c:cuphot', 'b:medal', null, null, null, null] }; crop(g, 260, MU_H, (q) => paintMuseum(q, s, { x: 115, w: 260, now: 9, calm: false, sel: null, name: () => '1945' }), 0, 12, 240); },
   taster: (g) => { wall(g, 46); row(g, [['drawing', 10, 10], ['drawing', 126, 12]]); const f = (x: number, y: number, k: number, d: (g: G) => void) => { g.save(); g.translate(x, y); g.scale(k, k); d(g); g.restore(); }; f(44, 22, 2, (q) => technician(q, 0, 0, 'right', 0, '#2563eb')); f(86, 22, 2, (q) => pupil(q, 0, 0, 'left', 0, 6)); frame(g, 92, 6, 20, 15, '#fef08a', '#111827'); text(g, '?', 99, 6, '#111827'); },
   cast: (g) => { const c = [{ season: 1, sky: 0.95, wind: 0.3, hi: 29, heat: false }, { season: 1, sky: 0.6, wind: 0.8, hi: 26, heat: false }, { season: 2, sky: 0.35, wind: 0.5, hi: 14, heat: false }, { season: 3, sky: 0.35, wind: 0.2, hi: 2, heat: false }]; R(g, '#0b0f14', 0, 0, NP_W, NP_H); c.forEach((x, i) => { const [q, p] = makeCanvas(FC_W, FC_H); paintDay(p, x); g.imageSmoothingEnabled = false; g.drawImage(q, 0, 0, 78, 43, 1 + (i % 2) * 80, 1 + Math.floor(i / 2) * 45, 78, 43); }); },
   panne: (g) => crop(g, PN_W, PN_H, (q) => paintPanne(q, 'squirrel', { k: 0, now: 0.2, calm: false }), 0, 0, 192),

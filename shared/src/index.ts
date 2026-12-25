@@ -60,6 +60,7 @@ export * from './ghost';
 export * from './feasts';
 export * from './city';
 export * from './taster';
+export * from './museum';
 export * from './grid';
 export * from './chron';
 export { COMMANDS, JOBS, Shell, visit, type Job, type Out } from './shell';

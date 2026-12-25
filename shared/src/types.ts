@@ -790,6 +790,8 @@ export interface SimState {
   /** Who waves in the town (see city.ts). */
 /** Visitors for a day from the school (see taster.ts). */
   taster?: import('./taster').TasterState;
+  /** The house museum (see museum.ts). */
+  museum?: import('./museum').MuseumState;
   city?: import('./city').CityState;
   /** Real holidays whose present has been handed over, with the year (see feasts.ts). */
   feasts?: Record<string, number>;
@@ -941,6 +943,9 @@ export type Cmd =
   | { c: 'book'; a: 'gym'; stars: number }
   /** Brings a trophy won in a quick round into this data center. */
   | { c: 'cup'; id: string }
+  /** The museum: open it, put an exhibit in a place (null clears it), let Ruth set it up. */
+  | { c: 'museum'; a: 'open' | 'auto' }
+  | { c: 'museum'; a: 'set'; i: number; id: string | null }
   /** The taster day: take somebody along or not, an answer (0 good, 1 short, 2 a joke), goodbye, or no more visitors. */
   | { c: 'taster'; a: 'yes' | 'no' | 'bye' }
   | { c: 'taster'; a: 'say'; i: number }

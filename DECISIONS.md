@@ -13,7 +13,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen · Die Stadt
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
 9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit · Chronik · Schnuppertag
-10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze · Feste an echten Feiertagen · Pokale aus den schnellen Runden · Lebendige Anzeigen
+10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze · Feste an echten Feiertagen · Pokale aus den schnellen Runden · Lebendige Anzeigen · Hausmuseum
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr · Feierabend
 13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht · Ruhe-Runde
@@ -1459,6 +1459,20 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Laufschrift zum Selberschreiben:** bis zu 48 Zeichen, für alle im Raum sichtbar, leer zeigt sie den Firmennamen. Der Server säubert den
   Text, er kommt über das einzige Feld, in dem freier Text überhaupt erlaubt ist.
 - **Kein neues Fenster nötig:** Man sieht im Vorbeigehen, wie es steht, ohne das Tablet zu öffnen.
+
+### Hausmuseum (13.41)
+
+- **Das Gesammelte bekommt einen Ort:** Fundstücke, Pokale, Zeichnungen, Gestein von Aussenposten und Stücke der Firmengeschichte stehen in
+  einem Saal mit zehn Plätzen. Er öffnet ab fünf Ausstellungsstücken und kostet einmal CHF 1500.
+- **Einrichten ist ein kleines Rätsel:** Punkte gibt es für drei und mehr vom selben Thema nebeneinander, für vier Fundstücke von alt nach
+  neu, für viele Themen und für ein Glanzstück in einem der zwei beleuchteten Plätze. Das eine geht auf Kosten des anderen. Eine
+  Rechnung neben dem Saal zeigt, woher die Punkte kommen.
+- **Wer nicht tüfteln will, lässt Luca machen:** ordentlich nach Themen, aber mit den Jahren durcheinander. Das gibt drei Sterne, für fünf
+  muss man selbst ran.
+- **Kleine Beträge:** höchstens ein paar hundert Franken am Tag. Der Eintritt zählt nicht als Betriebseinnahme und damit nicht für die
+  Bestenliste. Es gibt keine tägliche Meldung, nur das Gästebuch.
+- **Jahre als Näherung:** Für die Reihenfolge braucht jedes Fundstück ein Jahr. Wo die Karte «1950er-Jahre» sagt, steht eine Zahl aus der
+  Mitte, der Abakus liegt vor allem anderen.
 
 ## 11. Teilen auf Toki
 

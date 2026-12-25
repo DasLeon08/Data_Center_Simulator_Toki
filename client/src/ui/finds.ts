@@ -4,6 +4,7 @@ import { btn, fmtMoney, h } from '../dom';
 import { t } from '../i18n';
 import { findUrl } from '../pix/finds';
 import { eraSaid } from './eraparts';
+import { museumCard } from './museum';
 import type { UI } from './ui';
 
 /** One thing: its picture, its year, its true story, and Ruth. */
@@ -21,6 +22,7 @@ export function findsTab(ui: UI, body: HTMLElement, s: SimState) {
   const f = s.finds, all = f.got.length === FINDS.length;
   body.append(h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h4', null, t('mg.tab.finds')), h('span', { class: 'tag' + (all ? ' good' : ''), 'data-id': 'fi-count' }, t('fi.count', { n: f.got.length, m: FINDS.length }))), h('span', { class: 'small dim' }, t('fi.intro')),
     h('b', { class: f.cur ? 'good' : 'dim', 'data-id': 'fi-where' }, all ? t('fi.all') : f.cur ? t('fi.where', { r: t('room.' + f.cur.room) }) : t('fi.wait')), f.got.length >= 3 ? h('span', { class: 'small dim' }, t('fi.vitrine')) : null));
+  body.append(museumCard(ui, s));
   if (shown && f.got.includes(shown)) body.append(h('div', { class: 'card', 'data-id': 'fi-shown' }, card(shown)));
   for (const set of FIND_SETS) {
     const l = findsOf(set), n = l.filter((x) => f.got.includes(x.id)).length;
