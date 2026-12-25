@@ -3,7 +3,7 @@
 // the service runs.
 import { cityHash, houseOf, seasonOf, stormNow, townOf, type Contract, type House, type SimState } from '@dcs/shared';
 import { feastNow } from '../feast';
-import { R, dashRect, frame, line, logoMark, text, textW, tiny, tinyW, type G } from './draw';
+import { R, dashRect, frame, line, logoMark, makeCanvas, text, textW, tiny, tinyW, type G } from './draw';
 import { CO_COLORS, STAFF_COLORS } from './pal';
 
 export const CITY_H = 196, GROUND = 142, SLOT = 48, HQ_X = 14, HQ_W = 84, FIRST = HQ_X + HQ_W + 30;
@@ -85,6 +85,17 @@ function bubble(g: G, x: number, y: number, c: string, sign: string, bg = '#ffff
 /** Somebody small enough for these houses; `wave`: with an arm in the air. */
 function person(g: G, x: number, y: number, seed: number, step: number, wave = false, umbrella = false) { const c = [STAFF_COLORS.tech, '#2563eb', '#16a34a', '#db2777', '#7c3aed', '#0f766e'][seed % 6]; R(g, ['#3f2a1d', '#a16207', '#1c1917', '#d6d3d1'][seed % 4], x + 1, y - 9, 3, 1); R(g, '#e7b48f', x + 1, y - 8, 3, 2); R(g, c, x, y - 6, 5, 4); R(g, '#1f2937', x + 1, y - 2, 1, step % 2 ? 1 : 2); R(g, '#1f2937', x + 3, y - 2, 1, step % 2 ? 2 : 1); if (wave) { R(g, c, x + 5, y - 8, 1, 3); R(g, '#e7b48f', x + 5 + (step % 2), y - 10, 2, 2); } if (umbrella) { R(g, '#0f172a', x + 2, y - 12, 1, 4); R(g, ['#ef4444', '#facc15', '#38bdf8'][seed % 3], x - 2, y - 13, 9, 2); R(g, ['#ef4444', '#facc15', '#38bdf8'][seed % 3], x, y - 14, 5, 1); } }
 
+/** Mountains and the rows of houses further back: hundreds of small pieces that hardly ever change, so they are kept as a
+ *  picture and only drawn again when one scrolls or the light changes. */
+let kept: { key: string; c: HTMLCanvasElement } | null = null;
+function backdrop(W: number, cx: number, L: Look, lo: string): HTMLCanvasElement {
+  const { night, season } = L, key = [W, cx, lo, night.toFixed(2), season, L.storm].join('|'); if (kept?.key === key) return kept.c; const [c, g] = makeCanvas(W, GROUND);
+  // Two rows of mountains, the far one with snow on top.
+  for (const [k, base, amp, c, cap] of [[0.05, 92, 34, '#7d93b2', true], [0.12, 108, 22, '#58735f', season === 3]] as const) { const col = mix(shade(c, L), lo, k < 0.1 ? 0.35 : 0.15); for (let x = 0; x < W; x += 2) { const q = (x + cx * k) / 46 + (k < 0.1 ? 0 : 7), y = base - amp * (0.55 + 0.3 * Math.sin(q * 1.7) + 0.22 * Math.sin(q * 3.9 + 1) + 0.08 * Math.sin(q * 9)); R(g, col, x, y, 2, GROUND - y); if (cap && y < base - amp * 0.62) R(g, mix('#ffffff', '#53607f', night * 0.7), x, y, 2, Math.min(9, (base - amp * 0.62 - y) * 0.9)); } }
+  // Rows of houses further back.
+  for (const [k, hgt, c] of [[0.45, 22, '#4c5a70'], [0.7, 14, '#5d6b80']] as const) for (let i = Math.floor((cx * k) / 22) - 1; i * 22 - cx * k < W; i++) { const q = cityHash('b' + k + i), x = i * 22 - Math.round(cx * k), bh = hgt + (q % 20), y = GROUND - 14 - bh, col = mix(shade(c, L), lo, 0.12); R(g, col, x, y, 19, bh + 14); if (q % 3 === 0) R(g, col, x + 6, y - 5, 5, 5); if (season === 3) R(g, mix(SNOW, '#4b5a78', night * 0.6), x, y - 1, 19, 1); for (let m = 0; m < 6; m++) R(g, night > 0.35 ? ((q >>> m) % 3 === 0 ? '#e9c46a' : '#1b2334') : mix(col, '#ffffff', 0.18), x + 3 + (m % 3) * 5, y + 5 + Math.floor(m / 3) * 8, 2, 3); }
+  kept = { key, c }; return c;
+}
 export interface CityView { x: number; w: number; now: number; calm: boolean; sel: Spot | null }
 export function paintCity(g: G, s: SimState, town: Town, v: CityView) {
   const { w: W, now, calm } = v, night = nightOf(s.time), season = seasonOf(s.time), storm = stormNow(s), L: Look = { night, season, now, calm, storm }, t = calm ? 0 : now, cx = Math.round(v.x), l = town.sync(s), min = s.time % 1440, feast = feastNow();
@@ -95,10 +106,7 @@ export function paintCity(g: G, s: SimState, town: Town, v: CityView) {
   for (let i = 0; i < 5; i++) { const q = cityHash('cloud' + i), x = ((((q % 1000) + t * (2 + (i % 3)) - cx * 0.08) % (W + 80)) + W + 80) % (W + 80) - 50, y = 12 + (q >>> 10) % 38, c = storm ? '#374151' : mix('#ffffff', '#3b4668', night * 0.9); g.globalAlpha = storm ? 0.95 : 0.75; R(g, c, x, y + 3, 34, 5); R(g, c, x + 5, y, 16, 4); R(g, c, x + 17, y + 1, 11, 4); g.globalAlpha = 1; }
   // Fireworks on the evenings that have them.
   if (feast && (feast.id === 'newyear' || feast.id === 'swiss') && night > 0.6 && !calm) for (let i = 0; i < 4; i++) { const k = now * 0.45 + i * 0.27, n = Math.floor(k), f = k - n, q = cityHash('fw' + n + '.' + i), bx = 20 + (q % (W - 40)), by = 16 + (q >>> 9) % 40, c = ['#facc15', '#f472b6', '#38bdf8', '#4ade80', '#ef4444'][q % 5]; if (f < 0.3) R(g, '#fde68a', bx, 100 - (f / 0.3) * (100 - by), 1, 3); else if (f < 0.9) for (let m = 0; m < 14; m++) { const r = (f - 0.3) * 38, an = (m / 14) * 6.283; R(g, c, bx + Math.cos(an) * r, by + Math.sin(an) * r + (f - 0.3) * 8, f < 0.7 ? 2 : 1, f < 0.7 ? 2 : 1); } }
-  // Two rows of mountains, the far one with snow on top.
-  for (const [k, base, amp, c, cap] of [[0.05, 92, 34, '#7d93b2', true], [0.12, 108, 22, '#58735f', season === 3]] as const) { const col = mix(shade(c, L), lo, k < 0.1 ? 0.35 : 0.15); for (let x = 0; x < W; x += 2) { const q = (x + cx * k) / 46 + (k < 0.1 ? 0 : 7), y = base - amp * (0.55 + 0.3 * Math.sin(q * 1.7) + 0.22 * Math.sin(q * 3.9 + 1) + 0.08 * Math.sin(q * 9)); R(g, col, x, y, 2, GROUND - y); if (cap && y < base - amp * 0.62) R(g, mix('#ffffff', '#53607f', night * 0.7), x, y, 2, Math.min(9, (base - amp * 0.62 - y) * 0.9)); } }
-  // Rows of houses further back.
-  for (const [k, hgt, c] of [[0.45, 22, '#4c5a70'], [0.7, 14, '#5d6b80']] as const) for (let i = Math.floor((cx * k) / 22) - 1; i * 22 - cx * k < W; i++) { const q = cityHash('b' + k + i), x = i * 22 - Math.round(cx * k), bh = hgt + (q % 20), y = GROUND - 14 - bh, col = mix(shade(c, L), lo, 0.12); R(g, col, x, y, 19, bh + 14); if (q % 3 === 0) R(g, col, x + 6, y - 5, 5, 5); if (season === 3) R(g, mix(SNOW, '#4b5a78', night * 0.6), x, y - 1, 19, 1); for (let m = 0; m < 6; m++) R(g, night > 0.35 ? ((q >>> m) % 3 === 0 ? '#e9c46a' : '#1b2334') : mix(col, '#ffffff', 0.18), x + 3 + (m % 3) * 5, y + 5 + Math.floor(m / 3) * 8, 2, 3); }
+  g.drawImage(backdrop(W, cx, L, lo), 0, 0);
   g.save(); g.translate(-cx, 0); const far = town.width(s), vis = (x: number, w: number) => x + w > cx - 6 && x < cx + W + 6;
   // The street, and under it the ground with the fibre.
   R(g, shade(season === 3 ? '#cdd6e2' : '#9aa1ab', L), 0, GROUND, far, 3); R(g, shade('#6b7280', L), 0, GROUND + 3, far, 1); R(g, shade(season === 3 ? '#4d5663' : '#3a404b', L), 0, GROUND + 4, far, 15); for (let x = Math.floor(cx / 16) * 16; x < cx + W + 16; x += 16) R(g, shade('#d6d3a8', L), x, GROUND + 11, 8, 1); R(g, '#5a4632', 0, GROUND + 19, far, CITY_H - GROUND - 19); R(g, '#6d563d', 0, GROUND + 19, far, 2);

@@ -214,9 +214,12 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     bis zur Festplatte, mit echten Zeiten und Zeitlupe. Dazu die Tempo-Werkstatt: acht Fälle, in denen man das Geld am richtigen Ort
     ausgeben muss.
 
-**Achte Runde (nach 40, abgebrochen durch «STOPP»):** Regression mit 13.45: 138 von 138 Prüfungen grün. Zufallstests über vier
-Spielarten: 206 Partien, keine Fehler. Klick-Affe auf den fünf neuen Bildschirmen sauber. Nicht mehr gelaufen: die Koop-Prüfungen und
-die Messung auf dem gedrosselten Handy (beide zuletzt mit 13.39 grün).
+**Achte Runde (nach 40):** Regression mit 13.45: 138 von 138 Prüfungen grün. Zufallstests über vier Spielarten: 206 Partien, keine
+Fehler. Klick-Affe auf den fünf neuen Bildschirmen sauber. Nach dem «STOPP» auf Leons Wunsch nachgeholt, mit 13.46: 16 Koop-Prüfungen grün
+(eine neue für Container, Teilekiste, Museum, Nachtrunde und Datenreise) und die Messung auf dem sechsfach gebremsten Handy. Behoben:
+- Im Koop las man nach einer Antwort an die Kapitänin das Ergebnis des vorherigen Zwischenfalls.
+- Die Stadt war mit 60 Kundschaften auf schwachen Handys zäh. Berge und hintere Häuser liegen jetzt auf einer eigenen Ebene (rund 25
+  statt 36 bis 54 ms pro Bild).
 
 ## Fragen an Leon
 
