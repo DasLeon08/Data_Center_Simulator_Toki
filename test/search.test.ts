@@ -7,6 +7,9 @@ import { searchIndex } from '../client/src/ui/search';
 import { GROUPS } from '../client/src/ui/mgmt';
 import { de } from '../client/src/lang/de';
 import { en } from '../client/src/lang/en';
+import { loadLang } from '../client/src/i18n';
+// The game loads only the language in use; here both are needed.
+await loadLang('de'); await loadLang('en');
 
 // The handbook asks whether the game runs inside Toki.
 (globalThis as { window?: unknown }).window ??= globalThis;

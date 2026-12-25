@@ -6,6 +6,9 @@ import { de } from '../client/src/lang/de';
 import { en } from '../client/src/lang/en';
 import { ANSWER, GAP, Reporter, SITS, kindOf, long, marksOf, newRep, placeName, reportText, type Rep, type RepStore } from '../client/src/report';
 import { settings } from '../client/src/settings';
+import { loadLang } from '../client/src/i18n';
+// The game loads only the language in use; here both are needed.
+await loadLang('de'); await loadLang('en');
 
 const env = { version: '1.0', device: 'Test', money: (n: number) => 'CHF ' + n };
 function setup(old: unknown = null) {

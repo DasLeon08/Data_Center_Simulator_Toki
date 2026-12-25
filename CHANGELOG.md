@@ -8,6 +8,7 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.42:** Schneller geladen: Der Start holt nur noch die Texte der gewählten Sprache.
 - **13.41:** Hausmuseum: Stell Fundstücke, Pokale und Zeichnungen aus. Was neben was steht, entscheidet über
   Sterne und Gäste.
 - **13.40:** Schnuppertag: Jemand aus der Schule begleitet dich einen halben Spieltag lang und fragt nach dem,

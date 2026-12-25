@@ -195,6 +195,8 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
     Pokale, Schnuppertag-Zeichnungen, Gestein von den Aussenposten und Firmengeschichte. Was neben was steht, zählt: Themen
     zusammen, alt vor neu, Glanzstücke ins Rampenlicht. Es kommen Gäste, zahlen Eintritt und schreiben ins Gästebuch.
 
+    **Zwischendurch (13.42):** Der Start lädt nur noch die gewählte Sprache, gepackt 670 statt 820 KB.
+
 ## Fragen an Leon
 
 1. **Wie stark soll Gemütlichkeit wirken?** Angenommen: wenig (ein gemütliches Büro hebt die Ziellaune des Teams um

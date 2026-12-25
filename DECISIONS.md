@@ -16,7 +16,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 10. [Belohnungen](#10-belohnungen): Offline-Einnahmen · Herausforderungen · Abzeichen · Fundstücke · Die Katze · Feste an echten Feiertagen · Pokale aus den schnellen Runden · Lebendige Anzeigen · Hausmuseum
 11. [Teilen auf Toki](#11-teilen-auf-toki): Rechenzentren teilen · Nachbauen · Fotomodus
 12. [Mehr Inhalt](#12-mehr-inhalt): Szenarien, Karten, Anstürme und mehr · Feierabend
-13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht · Ruhe-Runde
+13. [Qualität](#13-qualität): Leistung und Flüssigkeit · Qualitätsrunde · Gesamtprüfung · Spätes Spiel geprüft · Kündigungen und Schwierigkeit geprüft · Qualitätsrunde: Fehler und Balance · Testbericht · Ruhe-Runde · Nur die gewählte Sprache laden
 
 ## 1. Grundlagen
 
@@ -1808,3 +1808,11 @@ Gemessen im Browser mit dem grossen Vorführ-Spielstand (231 Server), einmal nor
   auseinander. In allen sieben Fällen war es das Telefon oder die Sturmwarnung.
 - **Gleich geblieben** ist die Zahl der Szenen, Karten und Hinweise (rund 11 pro Stunde): Sie sind Inhalt und kommen jetzt
   verteilt. Weniger davon bekommt, wer Karten liegen lässt oder die Szenen in den Einstellungen ausschaltet.
+
+### Nur die gewählte Sprache laden (13.42)
+
+- **Schneller da:** Deutsch und Englisch zusammen waren gut 40 % des Spiels. Jetzt lädt der Start nur die Sprache, die jemand braucht. Das
+  sind gepackt 670 statt 820 KB.
+- **Umschalten wie bisher:** Die andere Sprache kommt beim ersten Wechsel dazu. Klappt das ohne Verbindung nicht, bleibt die alte, und
+  eine Meldung sagt es.
+- **Nie ohne Wörter:** Bis eine Sprache da ist, spricht das Spiel in der anderen. Ein Test prüft, dass beide dieselben Schlüssel kennen.

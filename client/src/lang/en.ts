@@ -7708,4 +7708,5 @@ export const en: Record<string, string> = {
   'nw.t.museum': 'House museum',
   'nw.d.museum': 'Put your finds, trophies and drawings on show. What stands next to what decides how many guests come.',
   'nw.p.museum': 'Tablet: Goals → Finds',
+  'set.langFail': 'The texts could not be loaded. Check your connection and try again.',
 };

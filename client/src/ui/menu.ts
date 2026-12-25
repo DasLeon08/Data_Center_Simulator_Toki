@@ -25,7 +25,7 @@ import { openRetro } from './retro';
 import { openLook } from './lookui';
 import { openAccess } from './access';
 import { openReport } from './report';
-import { t } from '../i18n';
+import { loadLang, t } from '../i18n';
 import { saveSettings, settings, type Zoom } from '../settings';
 import { SLOTS, deleteSlot, exportSave, importSave, listSlots, readSlot, resumeSlot, writeSlot, type SlotInfo } from '../storage';
 import { icon } from './icons';
@@ -33,6 +33,9 @@ import type { UI } from './ui';
 
 export const seg = <T extends string | number>(value: T, opts: [T, string][], set: (v: T) => void) =>
   h('div', { class: 'seg' }, opts.map(([v, label]) => h('button', { class: v === value ? 'on' : '', 'data-v': String(v), onclick: () => set(v) }, label)));
+
+/** Switches to another language as soon as its words are there. */
+async function useLang(ui: UI, v: 'de' | 'en') { if (await loadLang(v)) { settings.lang = v; saveSettings(); document.documentElement.lang = v; } else ui.toast(t('set.langFail'), 'bad'); }
 
 /** A big button of the title screen: icon, name and a line about what it does. */
 const mbtn = (ic: string, label: string, sub: string, onclick: () => void, id: string, primary = false) =>
@@ -53,7 +56,7 @@ export function openMainMenu(ui: UI) {
       const last = resumeSlot(settings.lastSlot);
       const free = slots.findIndex((x) => !x);
       const start = (mode: 'career' | 'endless') => { if (free < 0) openSlots(ui, t('menu.noFreeSlot')); else openNewGame(ui, free, mode, back); };
-      const setLang = (v: 'de' | 'en') => { settings.lang = v; saveSettings(); document.documentElement.lang = v; ui.renderNow(); };
+      const setLang = (v: 'de' | 'en') => void useLang(ui, v).then(() => ui.renderNow());
       const lang = (v: 'de' | 'en', label: string) => h('button', { class: settings.lang === v ? 'on' : '', 'data-id': 'lang-' + v, onclick: () => setLang(v) }, label);
       body.append(
         h('div', { class: 'logo' }, h('span', { class: 'l1' }, 'Data Center'), h('span', { class: 'l2' }, 'Simulator')),
@@ -365,7 +368,7 @@ export function openSettings(ui: UI, back: () => void) {
       const range = (v: number, min: number, max: number, step: number, set: (n: number) => void) => h('input', { type: 'range', min, max, step, value: v, oninput: (e: Event) => { set(Number((e.target as HTMLInputElement).value)); saveSettings(); audio.applyVolume(); } });
       body.appendChild(h('div', { class: 'col' },
         h('div', { class: 'field' }, h('label', null, t('set.name')), name),
-        h('div', { class: 'field' }, h('label', null, t('set.lang')), seg(settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { settings.lang = v; apply(); openSettings(ui, back); })),
+        h('div', { class: 'field' }, h('label', null, t('set.lang')), seg(settings.lang, [['de', 'Deutsch'], ['en', 'English']], (v) => { void useLang(ui, v).then(() => { apply(); openSettings(ui, back); }); })),
         h('div', { class: 'field' }, h('label', null, t('set.zoom')), seg<Zoom>(settings.zoom, [['near', t('set.z.near')], ['normal', t('set.z.normal')], ['far', t('set.z.far')]], (v) => { settings.zoom = v; apply(); }), h('span', { class: 'small dim' }, t('set.zoomHelp'))),
         h('div', { class: 'field' }, h('label', null, t('set.sound')), h('div', { class: 'row' }, seg(settings.sound ? 1 : 0, [[1, t('ui.on')], [0, t('ui.off')]], (v) => { settings.sound = v === 1; apply(); }), h('span', { class: 'grow' }, range(settings.volume, 0, 1, 0.05, (n) => { settings.volume = n; })))),
         h('div', { class: 'row' }, h('span', { class: 'grow' }, t('look.short')), btn(t('look.open'), () => openLook(ui, () => openSettings(ui, back)), { cls: 'small', id: 'set-look' })),

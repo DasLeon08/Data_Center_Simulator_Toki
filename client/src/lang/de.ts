@@ -7718,4 +7718,5 @@ export const de: Record<string, string> = {
   'nw.t.museum': 'Hausmuseum',
   'nw.d.museum': 'Stell Fundstücke, Pokale und Zeichnungen aus. Was neben was steht, entscheidet, wie viele Gäste kommen.',
   'nw.p.museum': 'Tablet: Ziele → Fundstücke',
+  'set.langFail': 'Die Texte liessen sich nicht laden. Prüf die Verbindung und versuch es nochmals.',
 };
