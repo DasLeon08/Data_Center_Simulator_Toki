@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil · Schnellsuche · Was ist neu?
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline · Dreikampf des Tages · Szenario-Werkstatt · Kochbuch der Pannen · Aufgeschraubt
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline · Dreikampf des Tages · Szenario-Werkstatt · Kochbuch der Pannen · Aufgeschraubt · Datenreise
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware · Container aus Übersee
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht · Wetterstation
@@ -816,6 +816,16 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
 - **Die Kiste unter der Werkbank:** Was man von Hand ausbaut, sammelt sich (höchstens 20 Stück). Jede geglückte Reparatur bringt daraus
   CHF 70. Das ist ein kleiner Dank, kein Geschäft. Die Kiste ist eine Zeile im Laden und meldet sich nie von selbst.
 - **Neue Fehler zuerst:** Eine Runde bevorzugt, was man noch nicht gefunden hat. Es gibt bewusst keine weitere Toki-Bestenliste.
+
+### Datenreise (13.46)
+
+- **Wo die Zeit bleibt:** elf Stationen vom Fingertipp bis zur Festplatte und zurück. Die Zeiten sind übliche Werte: 200 km pro
+  Millisekunde im Glas, rund 10 ms pro Stelle auf einer Festplatte, 0,15 ms auf einer SSD, drei Umläufe beim ersten Aufruf.
+- **Die Zeitlupe** macht aus einer Milliardstelsekunde eine Sekunde, damit man die Unterschiede fühlen kann.
+- **Mit echter Kundschaft:** Auf der Vertragskarte folgt man einer Anfrage an den eigenen Server, mit seinem Standort und seinem
+  Speicher. Der Wohnort wird aus dem Vertrag abgeleitet. Er ist nur Erzählung und ändert nichts an Bezahlung oder Qualität.
+- **Tempo-Werkstatt:** acht Fälle, bei denen je ein anderer Balken der längste ist. Ein Test rechnet alle Möglichkeiten durch: Jeder Fall
+  ist lösbar, aber weniger als ein Fünftel der Kombinationen reicht. Drei Sterne gibt es beim ersten Versuch zum kleinsten Preis.
 
 ## 4. Hardware
 

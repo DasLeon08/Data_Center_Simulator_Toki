@@ -50,6 +50,8 @@ const DRAW: Record<string, (g: G, f: string, t: number) => void> = {
     R(g, '#374151', 10, 82, 200, 32); R(g, '#0b0f14', 18, 90, 20, 16); R(g, '#38bdf8', 20, 92, 16, 3); const wild = f === 'asic' && Math.floor(t * 7) % 2; for (let i = 0; i < 8; i++) { const x = 48 + i * 19, dead = f === 'port' && i === 6; R(g, '#0b0f14', x, 90, 16, 16); R(g, '#1f2937', x + 2, 92, 12, 12); for (let k = 0; k < 5; k++) R(g, '#facc15', x + 3 + k * 2, 92, 1, dead && k === 2 ? 1 : 4); if (dead) R(g, '#fde68a', x + 8, 100, 3, 1); R(g, dead ? '#374151' : f === 'asic' ? (wild ? '#f59e0b' : '#1f2937') : (Math.floor(t * 3) + i) % 4 ? '#22c55e' : '#166534', x + 1, 86, 3, 2); R(g, dead ? '#374151' : '#22c55e', x + 12, 86, 3, 2); }
   },
 };
+/** The inside alone, for other pictures. */
+export const gadgetInside = (g: G, id: string, fault: string, t: number) => DRAW[id]?.(g, fault, t);
 export interface GadgetView { fault: string; tool: Tool | 'fix'; hover: string | null; now: number; looks: { spot: string; hit: boolean; tool: Tool }[]; tried: string[]; over: '' | 'fixed' | 'lost' }
 export function paintGadget(g: G, d: Gadget, v: GadgetView) {
   R(g, '#2b3543', 0, 0, GD_W, GD_H); for (let i = 0; i < 24; i++) R(g, '#313c4c', (i * 53) % GD_W, (i * 31) % GD_H, 9, 1); DRAW[d.id]?.(g, v.over === 'fixed' ? '' : v.fault, v.now);

@@ -50,7 +50,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 39. ~~Lieferkette~~ (erledigt als «Container aus Übersee»)
 44. ~~Reparaturanleitung~~ (erledigt als «Aufgeschraubt»)
 45. **Baustellen-Radio:** Eigene Durchsagen und kleine Radiosendungen, die zum Geschehen im Rechenzentrum passen.
-46. **Datenreise:** Ein einzelnes Paket vom Handy bis zum Server begleiten, durch Funkmast, Glasfaser, Router und Rack.
+46. ~~Datenreise~~ (erledigt)
 40. ~~Museum~~ (erledigt)
 42. ~~Nachtschicht~~ (erledigt als «Nachtrunde»)
 43. **Trikots und Teams:** Ein Wettbewerb unter den Standorten: Welcher hat die Woche mit der besten Effizienz?
@@ -210,6 +210,13 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 40. **Aufgeschraubt (13.45):** Schnelle Runden → Schichten. Sechs geöffnete Geräte (Festplatte, Netzteil, SSD, Grafikkarte, Mainboard,
     Switch) mit 24 echten Fehlern. Aus dem Symptom, mit Lupe, Messgerät und Wärmebild findet man die Ursache, danach erklärt ein Tipp,
     was dahintersteckt. Im Spiel landen ausgebaute Teile in einer Kiste, und jede geglückte Reparatur bringt daraus CHF 70.
+41. **Datenreise (13.46):** Schnelle Runden → Knobeln, und auf jeder Vertragskarte «Einer Anfrage folgen». Elf Stationen vom Fingertipp
+    bis zur Festplatte, mit echten Zeiten und Zeitlupe. Dazu die Tempo-Werkstatt: acht Fälle, in denen man das Geld am richtigen Ort
+    ausgeben muss.
+
+**Achte Runde (nach 40, abgebrochen durch «STOPP»):** Regression mit 13.45: 138 von 138 Prüfungen grün. Zufallstests über vier
+Spielarten: 206 Partien, keine Fehler. Klick-Affe auf den fünf neuen Bildschirmen sauber. Nicht mehr gelaufen: die Koop-Prüfungen und
+die Messung auf dem gedrosselten Handy (beide zuletzt mit 13.39 grün).
 
 ## Fragen an Leon
 

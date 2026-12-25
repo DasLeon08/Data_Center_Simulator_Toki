@@ -1,5 +1,7 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
 import { cargoCard } from './cargo';
+import { trekOf } from '../trek';
+import { followContract } from './trek';
 import { castPanel } from './forecast';
 import { JUNK_PAY, bookDone, roomRent, findsOn, paperOn,
   ringOpen, upsShare, MARS, MARS_PAY, marsOpen, SHIP, shipPay, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
@@ -521,6 +523,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
         h('span', null, t('ct.downtime')), h('span', null, fmtDur(c.D) + ' / ' + fmtDur(budget)),
         h('span', null, t('ct.left')), h('span', null, fmtDur(c.end - s.time)),
         h('span', null, t('ct.earned')), h('span', null, fmtMoney(c.earned))),
+      trekOf(s, c) ? h('div', { class: 'row' }, btn(t('dt.follow'), () => followContract(ui, c), { cls: 'small ghost', id: 'dt-f-' + c.id })) : null,
     );
     if (assignFor === c.id) {
       const list = h('div', { class: 'list' });

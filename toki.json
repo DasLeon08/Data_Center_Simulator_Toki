@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.45",
-  "update_title": "Aufgeschraubt, Container und Nachtrunde",
+  "version": "13.46",
+  "update_title": "Datenreise, Aufgeschraubt und Container",
   "notes": [
+    "Datenreise: Auf einem Datenpaket vom Telefon bis in den eigenen Server",
     "Aufgeschraubt: Finde den Fehler im geöffneten Gerät, 24 echte Ursachen",
-    "Container aus Übersee: Grossbestellung mit Rabatt auf echten Seewegen",
-    "Nachtrunde: Mit der Taschenlampe durch die eigene dunkle Zentrale"
+    "Container aus Übersee: Grossbestellung mit Rabatt auf echten Seewegen"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

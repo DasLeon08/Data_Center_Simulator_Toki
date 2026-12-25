@@ -29,6 +29,8 @@ import { openCat } from './cat';
 import { openCargo } from './cargo';
 import { openGadget } from './gadget';
 import { openMuseum } from './museum';
+import { openTrek, openTune } from './trek';
+import { EXAMPLE } from '../trek';
 import { openNight } from './torch';
 import { openTaster } from './taster';
 import { openBrand } from './brand';
@@ -237,6 +239,8 @@ export class UI {
   openRest() { openRest(this); }
   openTaster() { openTaster(this); }
   openNight() { openNight(this); }
+  openTrek(back: () => void) { openTrek(this, EXAMPLE, back); }
+  openTune(no: number, back: () => void) { openTune(this, no, back); }
   openGadget(back: () => void) { openGadget(this, back); }
   openCargo(back?: () => void) { openCargo(this, back); }
   openMuseum(back?: () => void) { openMuseum(this, back); }
