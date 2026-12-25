@@ -8,6 +8,8 @@ umgewandelt. Ein neues Koop-Protokoll sorgt dafür, dass alte und neue Fassungen
 
 ## 13
 
+- **13.38:** Kochbuch der Pannen: Spiel zehn echte Ausfälle der Computergeschichte nach, entscheide selbst und
+  erfahre, wie es wirklich war.
 - **13.37:** Szenario-Werkstatt: Bau eigene Szenarien mit Ziel, Frist und bis zu drei Sonderregeln und schick
   sie als Code weiter.
 - **13.36:** Was ist neu? Im Hauptmenü findest du alle Neuerungen mit Bild und einem Knopf, der gleich hinführt.

@@ -1,7 +1,7 @@
 {
   "name": "@dcs/server",
   "private": true,
-  "version": "13.37.0",
+  "version": "13.38.0",
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../.env src/index.ts",

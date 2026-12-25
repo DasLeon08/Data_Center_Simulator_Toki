@@ -47,8 +47,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 35. ~~Pokale im Büro~~ (erledigt)
 36. ~~Leitstand-Wand~~ (erledigt, zusammen mit sieben weiteren Anzeigen)
 37. **Probezeit:** Praktikantinnen und Praktikanten mit eigenen Fragen, denen man im Vorbeigehen etwas beibringt.
-38. **Kochbuch der Pannen:** Echte Ausfälle der Computergeschichte als kurze Bildgeschichten, mit der Frage: Was hättest du getan?
-39. **Stromnetz zu zweit:** Fünfzig Hertz im Koop, eine Person am Pumpspeicher, die andere an Batterie und Rechenzentrum.
+38. ~~Kochbuch der Pannen~~ (erledigt)
+39. **Lieferkette:** Teile kommen aus echten Regionen, mit Wetter, Zoll und Umwegen, und eine Karte zeigt die Pakete unterwegs.
+40. **Stromnetz zu zweit:** Fünfzig Hertz im Koop, eine Person am Pumpspeicher, die andere an Batterie und Rechenzentrum.
 
 ## Erledigt
 
@@ -173,6 +174,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 33. **Szenario-Werkstatt (13.37):** Unter «Szenarien» eigene Szenarien bauen: 16 Ziele, Frist, Startgeld, Jahreszeit, Störungen,
     Kundschaft und bis zu drei von elf Sonderregeln (Kein Anbau, Null Toleranz, Nur normale Post und so weiter). Weitergeben als
     Code oder über Toki, mit der Zeit, die zu schlagen ist. Die geschätzte Schwierigkeit beruht auf 60 gemessenen Partien des Testbots.
+34. **Kochbuch der Pannen (13.38):** Schnelle Runden → Knobeln → Pannen. Zehn echte Ausfälle von 1980 bis 2024, vom Eichhörnchen
+    an der Börse bis zum blauen Freitag. Jeder Fall hat ein eigenes Bild, das sich mit den Entscheidungen verändert, drei
+    Entscheidungen mit Folgen und am Schluss die wahre Geschichte. Firmen werden beschrieben, nicht genannt.
 
 ## Fragen an Leon
 

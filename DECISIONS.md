@@ -6,7 +6,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 
 1. [Grundlagen](#1-grundlagen): Projekt und Git · Simulation · Speicherstand · Multiplayer · Toki und Auslieferung · Rollen im Koop · Team-Aufträge im Koop
 2. [Bedienung und Aussehen](#2-bedienung-und-aussehen): Bedienung · Aussehen · Pixelgrafik · Komfort: Auto-Zuweisung, Filter und Sammel-Aktionen · Karte und Schnellreise · Lexikon, Hinweise und Meldungs-Verlauf · Automatischer Ersatzteil-Nachschub · Zeitraffer · Komfort: Übersicht bei viel Inhalt · Komfort II · Weniger Meldungen · Neuspieler-Durchgang · Lange Listen · Erste Stunden geprüft · Musik aus Code · Zeitraffer-Rückblick · Figur gestalten · Barrierefreiheit · Aufgeräumtes Tablet · Musik mit eigenem Stil · Schnellsuche · Was ist neu?
-3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline · Dreikampf des Tages · Szenario-Werkstatt
+3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline · Dreikampf des Tages · Szenario-Werkstatt · Kochbuch der Pannen
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
 6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
@@ -793,6 +793,18 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   Dienst einzeln). Daraus stammt die Tabelle `scenreach.ts`, und die Werkstatt nennt die Zahl, auf die ein geübter Spieler käme.
 - **Codes sind fremde Daten:** `checkScen` prüft alles, was von aussen kommt, auch im Spielstand. Eigene Szenarien zählen weder für die
   Abzeichen der eingebauten Szenarien noch für eine Bestenliste.
+
+### Kochbuch der Pannen (13.38)
+
+- **Echte Ausfälle zum Nachspielen:** zehn Fälle, vom ARPANET 1980 über das Eichhörnchen an der Börse und den ersten Wurm bis zum blauen
+  Freitag 2024. Ruth erzählt, man trifft drei Entscheidungen, danach steht da, wie es wirklich war und was dagegen hilft.
+- **Zwei Masse statt richtig oder falsch:** Es zählen die Dauer des Ausfalls und das Vertrauen der Leute. Drei Sterne gibt es nahe am besten
+  Weg, zwei, wenn man mindestens so schnell war wie in Wirklichkeit. Manche Entscheidung wirkt erst später (wer zuerst nachschaut, löscht
+  nachher das Richtige), eine rächt sich im Nachspiel.
+- **Die Antworten stehen jedes Mal anders:** Die beste stand beim Schreiben fast immer in der Mitte, deshalb wird gemischt.
+- **Fakten geprüft, Namen weggelassen:** Dauer, Datum und Ursache folgen den Berichten der Betroffenen und der Presse. Wo die Quellen
+  uneinig sind, steht «gilt als» oder «nach vielen Berichten». Firmen werden beschrieben und nicht genannt, Personen gar nicht.
+- **Ein Test prüft alle 27 Wege** jedes Falls: Es gibt überall goldene Wege, aber nie mehr als fünf.
 
 ## 4. Hardware
 
