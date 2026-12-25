@@ -6,12 +6,12 @@
   "controls": "PC: WASD or arrows move, E use (or click), F pick up/drop, Q power cable, R network cable, G ping, Tab tablet, M map, 1-9 tablet pages, Esc back. At a rack, E opens it large: W/S pick a unit, A/D the power strip. Phone (landscape): stick on the left, tap things, big buttons for actions.",
   "category": "strategy",
   "engine": "Canvas 2D (TypeScript)",
-  "version": "13.38",
-  "update_title": "Kochbuch der Pannen, Szenario-Werkstatt und Was ist neu?",
+  "version": "13.39",
+  "update_title": "Wetterstation, Kochbuch der Pannen und Szenario-Werkstatt",
   "notes": [
+    "Wetterstation: Vorhersage mit Folgen für Kühlung, Sonne und Wind",
     "Kochbuch der Pannen: Zehn echte Ausfälle zum Nachspielen, von 1980 bis 2024",
-    "Szenario-Werkstatt: Eigene Szenarien bauen und als Code weitergeben",
-    "Was ist neu?, lebendige Anzeigen, Pokale, Dreikampf des Tages und Schnellsuche"
+    "Szenario-Werkstatt: Eigene Szenarien bauen und als Code weitergeben"
   ],
   "cover_image": "media/cover.jpg",
   "screenshots": [

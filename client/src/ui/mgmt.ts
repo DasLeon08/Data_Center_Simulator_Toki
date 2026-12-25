@@ -1,4 +1,5 @@
 // The management tablet (Tab) and the shop terminal: overview, contracts, shop, research, expansion, finances, career.
+import { castPanel } from './forecast';
 import { bookDone, roomRent, findsOn, paperOn,
   ringOpen, upsShare, MARS, MARS_PAY, marsOpen, SHIP, shipPay, portFee, TEAM_KINDS, TEAM_LEVELS, TEAM_PAY, teamKinds, teamLevel, teamOpen, siteAt, type RoomId, STORM_LEN, stormOpen, MOON, moonShown, sitePrice, AI_VERSIONS, awardsOpen, megaOpen, uplinkMbps, BATTERY_LEVELS, C, COOL_LEVELS, SOLAR_LEVELS, seasonOf, FIBER2, FIBER_LEVELS, LAST_STAGE, aiVersion, PARTS, PART_LIST, RESEARCH, ROOM, ROOMS, STAGES, UPLINK_LEVELS, UPS_LEVELS, availability, goalProgress, maxLoan, rackId, raidState,
   AI_SERVICES, CHALLENGES, isSpare, HYDRO_LEVELS, REMOTE, SERVICES, SITE_CLIMATE, osSupports, STAFF, STORIES, TITLES, WIND_LEVELS, titleOf, windNow, STORY_BY_ID, storyBusy, storyOpen, modMul, resFast, megaRes, siteOwned, chalFacts, chalProgress, chalNext, chalSteps, challengesOpen, rackDef, shipping, slotFree, qQueued, cleanHolds, dailyOpen, dailyProgress, spotOpen, fairNow, partPrice, needsServer, referenceBuild, roomUnlocked, siteKind, siteOf, slaBudget, totalLoad, unmetShared, SITE_IDS, SITES, type Cmd, type Contract, type Goal, type PartKind, type Req, type Server, type SimState, type SiteId, ROLES, rolesOn, type PlayerRole,
@@ -853,7 +854,7 @@ export function openMgmt(ui: UI, start: MgmtTab = 'over', atTerminal = false) {
       return h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', null, label), h('div', { class: 'small ' + (why ? 'warn' : 'dim') }, why || sub)),
         btn(t('mg.buyRoom', { n: fmtMoney(price) }), () => send(cmd), { cls: 'small primary', disabled: !!why, id }));
     };
-    body.appendChild(h('p', { class: 'dim small' }, t('en.help')));
+    body.append(castPanel(s), h('p', { class: 'dim small' }, t('en.help')));
     // Right now.
     body.appendChild(h('div', { class: 'kv' },
       h('span', null, t('en.price')), h('span', null, chf(e.price) + ' / kWh · ' + t(e.manager ? 'en.byManager' : e.tariff === 'dyn' ? 'en.dyn' : 'en.fix')),

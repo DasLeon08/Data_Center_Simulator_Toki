@@ -9,7 +9,7 @@ dabei. Was jede Version gebracht hat, zeigt [CHANGELOG.md](CHANGELOG.md).
 3. [Spielarten und Balancing](#3-spielarten-und-balancing): Modi und Balancing · Sandkasten und Szenarien · Balancing-Runde · Ruhiger Start im Endlos-Modus · Test-Bot mit Grafikkarten, Ökostrom, Fernstandorten und KI · Saubere Tage im Fenster · Test-Bot: wartende Aufträge zählen mit · Tages-Challenge · Bau-Rätsel · Rätsel-Werkstatt · Sturmwache · Kundeneinsätze · Geschichte in der Karriere · Zeitreise · Duell in der Zeitreise · Firewall-Dienst · Zeitreise 1986 · Einsatz des Tages · Das zweite Buch und der Abspann · Zeitreise 2040 · Einsatz-Werkstatt · Kabelsalat · Fernwartung · Geister in der Zeitreise · Ruths Quizabend · Fünfzig Hertz · Hotline · Dreikampf des Tages · Szenario-Werkstatt · Kochbuch der Pannen
 4. [Hardware](#4-hardware): Zuverlässigkeit, GPU-Ausfälle und Baupläne · Roboter · Volle KI-Racks · Mehr Grafikkarten · Neue Hardware
 5. [Standorte](#5-standorte): Zweiter Standort · KI-Campus · Mehr Standorte · Unterwasser-Rechenzentrum · Stadt, Bunker, Island und Wüste · Echte Weltkarte und zweite Standorte · Mondbasis · Rechenzentrums-Schiff · Auf See · Sonnensystem und Marskolonie
-6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht
+6. [Strom und Umwelt](#6-strom-und-umwelt): Strom, Wetter und Statistik · Eigenes Kraftwerk · Jahreszeiten · Katastrophennacht · Wetterstation
 7. [Kunden und Aufträge](#7-kunden-und-aufträge): Kunden-Ereignisse, Ausschreibungen, GPU-Cloud und Sicherheit · Neue Kunden, Messe und Gebrauchtmarkt · Tägliche Aufträge und Spotmarkt · Kunden-Geschichten und Firma · Banken und Wetter-Simulationen · Kundenbewertungen · Die Stadt
 8. [KI und Quantenrechner](#8-ki-und-quantenrechner): Eigene KI · Quantenrechner · Quantencomputer und Trainingsaufträge
 9. [Firma und Spätspiel](#9-firma-und-spätspiel): Büro und Team · Entscheidungs-Karten · Rechenzentrums-Preis · Megaprojekte · Konkurrent · Übernahme des Rivalen · Leben im Rechenzentrum · Team mit Charakter · Einrichten · Spielautomat · Die Serverpost · Live-Auktion · Eigene Servermarke · Szenen zu zweit · Chronik
@@ -1072,6 +1072,16 @@ Gemessen mit dem Test-Bot (ganze Karriere auf mehreren Zufalls-Seeds und allen S
   «Ruhige Bilder» blitzt nichts.
 - **Erst ab einem grösseren Betrieb:** Karrierestufe 10 oder im Endlos-Modus, wenn die späten Systeme offen sind, und nur
   mit mindestens acht Kunden. In der Sandbox, in Szenarien, in Rätseln und ohne Störungen kommt kein Sturm.
+
+### Wetterstation (13.39)
+
+- **Das Wetter ist jetzt vorhersehbar:** Die Sonne eines Tages kommt wie der Wind aus der Nummer des Tages statt aus dem Zufall. Darum
+  trifft ein, was für morgen angesagt ist. Weiter voraus wird die Vorhersage ungenauer, und das steht mit Prozent dabei.
+- **Nicht nur schön, sondern nützlich:** Zu jedem Tag steht, wie viel Strom das Kühlen kostet und was Solardach und Windpark liefern. Dazu
+  höchstens drei Hinweise, der dringendste zuerst, zum Beispiel ein Raum, dessen Kühlung in der Mittagshitze nicht reicht.
+- **Kein neuer Reiter und keine Meldung:** Die Station steht zuoberst auf der Seite «Energie». Wer sie nicht braucht, überliest sie.
+- **Wetterhäuschen:** Fürs Büro gibt es das alte Häuschen mit den zwei Figuren. Wer draussen steht, zeigt das Wetter von morgen.
+- **Bestehende Spiele laufen gleich weiter:** Die frühere Zufallszahl wird weiter gezogen, damit sich sonst nichts verschiebt.
 
 ## 7. Kunden und Aufträge
 

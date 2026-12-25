@@ -1,7 +1,7 @@
 // The furniture, drawn in code: every piece has a box of its own size, whose lower edge is the front edge of what it
 // covers on the floor (things on the wall hang in the middle of it). Some move: fish swim, a train goes round, a fire
 // burns, and the board on the wall shows the real numbers of the company.
-import { FINDS, FIND_SETS, FURN_BY_ID, SITE_GEO, SITE_IDS, UPLINK_LEVELS, findsOf, type Furn, type SimState, type SiteId } from '@dcs/shared';
+import { FINDS, FIND_SETS, FURN_BY_ID, SITE_GEO, SITE_IDS, SKY_DULL, UPLINK_LEVELS, findsOf, skyOf, type Furn, type SimState, type SiteId } from '@dcs/shared';
 import { t as words } from '../i18n';
 import { R, dashRect, logoMark, makeCanvas, text, textW, tiny, tinyW, type G, type Rect } from './draw';
 import { vitrine } from './finds';
@@ -17,7 +17,7 @@ const SIZE: Record<string, [number, number]> = {
   poster: [21, 28], clock: [29, 13], board: [50, 26], trophies: [36, 22], dart: [19, 19], keyframe: [24, 22], podium: [32, 40], hangplant: [24, 28], rug: [68, 44], roundrug: [44, 40], mat: [42, 19], bookshelf: [40, 58], fridge: [22, 58], watercooler: [14, 48], tapedrive: [27, 62], homecomputer: [29, 46], globe: [16, 36], vitrine: [50, 48], catbed: [28, 18], catbox: [25, 20], bowl: [15, 9], yarn: [12, 11],
   xmastree: [36, 62], rocket: [21, 42], pie: [20, 28], duck: [30, 32], eggnest: [24, 16], cake: [24, 40], lampion: [20, 46], pumpkin: [23, 22], nutsack: [20, 26],
   cupgate: [24, 36], cupgrid: [24, 48], cuphot: [24, 32], cupquiz: [22, 32], cupknot: [26, 32], cupremote: [30, 36], cuptime: [20, 38], cuptrio: [34, 24], cupcall: [30, 30], cuparcade: [22, 34], cupduel: [20, 30], cupstorm: [24, 50],
-  nocwall: [76, 34], worldwall: [84, 36], ledsign: [64, 13], daysign: [44, 28], scope: [29, 34], moodlamp: [16, 30], antfarm: [38, 40], moneytree: [26, 44],
+  nocwall: [76, 34], worldwall: [84, 36], ledsign: [64, 13], daysign: [44, 28], scope: [29, 34], moodlamp: [16, 30], antfarm: [38, 40], moneytree: [26, 44], weatherhouse: [34, 32],
 };
 /** Where a piece is on the picture of the world. */
 export function furnRect(f: { k: string; x: number; z: number }): Rect {
@@ -152,6 +152,11 @@ const DRAW: Record<string, Draw> = {
     const { w, h, s } = o, t = still(o), n = s ? Math.min(26, Object.values(s.contracts).filter((c) => c.up).length) : 9, m = s ? (s.time % 1440) / 60 : 12, asleep = m < 6 || m > 22; shade(g, w, h); table(g, 0, 29, w, h - 31); R(g, '#3f2a14', 0, 0, w, 30); R(g, '#7dd3fc', 2, 2, w - 4, 6); R(g, '#a16207', 2, 8, w - 4, 20); for (let i = 0; i < 26; i++) R(g, i % 2 ? '#854d0e' : '#ca8a04', 3 + ((i * 11) % (w - 7)), 10 + ((i * 7) % 17), 2, 1);
     const P: [number, number][] = [[6, 8], [6, 14], [14, 14], [14, 20], [8, 24], [20, 24], [27, 20], [27, 13], [33, 13], [33, 8]]; for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [x, y] = P[i], k = Math.max(Math.abs(x - a), Math.abs(y - b)); for (let q = 0; q <= k; q++) R(g, '#f1d9a6', Math.round(a + ((x - a) * q) / k), Math.round(b + ((y - b) * q) / k), 2, 2); } R(g, '#f1d9a6', 17, 22, 9, 5); R(g, '#f1d9a6', 4, 22, 7, 4); R(g, '#16a34a', 4, 6, 2, 2); R(g, '#22c55e', 28, 5, 1, 3);
     for (let i = 0; i < n; i++) { if (asleep) { R(g, '#0c0a09', 18 + (i % 7), 23 + Math.floor(i / 7), 1, 1); continue; } const k = ((t * (0.05 + (i % 4) * 0.012) + i * 0.137) % 2 + 2) % 2, u = (k < 1 ? k : 2 - k) * (P.length - 1), j = Math.min(P.length - 2, Math.floor(u)), f = u - j, x = P[j][0] + (P[j + 1][0] - P[j][0]) * f, y = P[j][1] + (P[j + 1][1] - P[j][1]) * f; R(g, '#0c0a09', x, y, 2, 1); if (i % 3 === 0) R(g, '#fef3c7', x + 1, y - 1); } R(g, 'rgba(255,255,255,0.18)', 4, 3, 3, 24); R(g, 'rgba(255,255,255,0.12)', 9, 3, 1, 24);
+  },
+  // The old weather house: whoever stands outside tells what tomorrow brings.
+  weatherhouse: (g, o) => {
+    const { w, h, s } = o, sky = s ? skyOf(Math.floor(s.time / 1440) + 1) : 0.8, fine = sky > SKY_DULL, sway = Math.round(Math.sin(still(o) * 0.8) * 0.6); R(g, 'rgba(0,0,0,0.3)', 3, 12, w - 5, h - 12); R(g, '#a16a3a', 3, 11, w - 7, 18); R(g, '#8a5529', 3, 11, w - 7, 1); for (let y = 14; y < 28; y += 4) R(g, '#8a5529', 3, y, w - 7, 1); for (let i = 0; i < 11; i++) R(g, i % 2 ? '#7f1d1d' : '#991b1b', 1 + i, 11 - i, w - 3 - i * 2, 1); R(g, '#fde68a', 15, 5, 4, 3);
+    R(g, '#2b1a0d', 6, 16, 8, 12); R(g, '#2b1a0d', 20, 16, 8, 12); R(g, '#c9a06b', 2, 28, w - 5, 3); const fig = (x: number, out: boolean, sun: boolean) => { const y = out ? 18 + sway : 17; g.globalAlpha = out ? 1 : 0.35; R(g, sun ? '#fbbf24' : '#1f2937', x - 1, y - 1, 7, 2); R(g, '#eec1a0', x + 1, y + 1, 3, 3); R(g, sun ? '#db2777' : '#1d4ed8', x, y + 4, 5, 6); if (!sun) { R(g, '#94a3b8', x + 5, y - 3, 1, 9); R(g, '#1d4ed8', x + 2, y - 5, 7, 2); } g.globalAlpha = 1; }; fig(7, fine, true); fig(21, !fine, false); R(g, '#78350f', 16, 24, 2, 5);
   },
   moneytree: (g, o) => { const { w, h, s } = o, m = s ? s.money : 50_000, n = m <= 0 ? 0 : Math.max(0, Math.min(9, Math.floor((Math.log10(Math.max(1, m)) - 2.5) * 1.8))), sw = Math.round(Math.sin(still(o) * 0.9) * 0.7), dry = m < 0; shade(g, w, h); pot(g, 6, h - 12, 14, 11); R(g, '#78350f', 12, 18, 3, h - 30); R(g, '#78350f', 7, 20, 6, 2); R(g, '#78350f', 14, 16, 6, 2); if (dry) { for (const [x, y] of [[6, 14], [19, 11], [12, 8]]) R(g, '#a16207', x, y, 2, 3); } else { for (const [x, y, a, b] of [[3, 12, 9, 7], [13, 9, 10, 8], [7, 3, 12, 9]]) { R(g, '#15803d', x + sw, y, a, b); R(g, '#22c55e', x + 1 + sw, y, a - 3, 2); } } for (let i = 0; i < n; i++) { const [x, y] = [[9, 5], [15, 7], [5, 14], [18, 11], [12, 10], [9, 16], [20, 14], [12, 4], [15, 13]][i], tw = !calmNow() && (Math.floor(o.now * 3) + i * 3) % 13 === 0; R(g, '#a16207', x + sw, y, 3, 3); R(g, tw ? '#fffbeb' : '#facc15', x + sw, y, 2, 2); } },
 };

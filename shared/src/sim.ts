@@ -5,6 +5,7 @@ import { fairNow, listingPrice, listingTime, makeFair, partPrice, shipping } fro
 import { cleanHolds, dailyOpen, dailyProgress, makeDaily } from './daily';
 import { spotEligible, spotOffer, spotBase, spotOpen } from './spot';
 import { SCENARIO_BY_ID, applyStart, scenarioProgress } from './scenarios';
+import { skyOf } from './forecast';
 import { applyScen, checkScen, scenLock, scenRule, scenTime } from './ownscen';
 import { applyToday, todayScore } from './today';
 import { applyPuzzle, puzzleDefOf, puzzleOn, puzzleServed, puzzleStars, puzzleValue } from './puzzles';
@@ -2672,7 +2673,9 @@ export class Sim {
     if (total > 0.01) s.award.green.push(e.greenShare);
     e.co2Day = Math.round(e.co2);
     e.it = 0; e.cool = 0; e.solarKwh = 0; e.plantKwh = 0; e.co2 = 0;
-    e.clouds = r2(0.3 + 0.7 * rnd(s));
+    // The sunshine comes from the number of the day, like the wind, so that the weather station can foretell it. (The draw
+    // it used to take stays, so that nothing else in a game changes.)
+    rnd(s); e.clouds = skyOf(Math.floor(s.time / C.DAY));
     catNight(s);
     const before = seasonOf(s.time - 1);
     if (seasonOf(s.time) !== before && s.mode !== 'tutorial') { this.toast('t.season' + seasonOf(s.time), 'info'); this.endSeason(); }

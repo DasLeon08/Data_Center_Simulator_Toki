@@ -15,9 +15,9 @@ export const upsLoad = (p: Power): number => p.upsW ?? p.itLoad;
 export const hourOf = (time: number) => Math.floor((time % C.DAY) / 60);
 
 /** Mean outside temperature of each season. */
-const SEASON_TEMP = [12, 24, 11, 1];
+export const SEASON_TEMP = [12, 24, 11, 1];
 /** How strongly the sun shines in each season. */
-const SEASON_SUN = [0.8, 1, 0.6, 0.35];
+export const SEASON_SUN = [0.8, 1, 0.6, 0.35];
 
 /** Outside temperature: the season, warmest at three in the afternoon, plus a heat wave. */
 export function outsideTemp(s: SimState): number {

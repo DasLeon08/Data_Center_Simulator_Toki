@@ -36,7 +36,7 @@ export const FURN: FurnDef[] = [
   F('xmastree', 'feast', 480, 4, 0.45, 0.26, { use: 'toggle' }), F('rocket', 'feast', 260, 2, 0.26, 0.18, { use: 'toggle' }), F('pie', 'feast', 314, 2, 0.24, 0.18), F('duck', 'feast', 404, 3, 0.36, 0.26, { use: 'say' }), F('eggnest', 'feast', 70, 1, 0.3, 0.2), F('cake', 'feast', 120, 2, 0.3, 0.2), F('lampion', 'feast', 160, 2, 0.24, 0.16, { use: 'toggle' }), F('pumpkin', 'feast', 95, 2, 0.28, 0.2, { use: 'toggle' }), F('nutsack', 'feast', 80, 1, 0.25, 0.18),
   // Things that show how the company is doing: they read the real state.
   F('nocwall', 'live', 4500, 5, 0.95, 0, { wall: true }), F('worldwall', 'live', 1900, 4, 1.05, 0, { wall: true }), F('ledsign', 'live', 650, 3, 0.8, 0, { wall: true, use: 'text' }), F('daysign', 'live', 90, 2, 0.55, 0, { wall: true }),
-  F('scope', 'live', 780, 3, 0.36, 0.22, { use: 'toggle' }), F('moodlamp', 'live', 240, 3, 0.2, 0.16, { use: 'toggle' }), F('antfarm', 'live', 340, 3, 0.45, 0.2, { use: 'say' }), F('moneytree', 'live', 520, 3, 0.3, 0.22, { use: 'say' }),
+  F('scope', 'live', 780, 3, 0.36, 0.22, { use: 'toggle' }), F('moodlamp', 'live', 240, 3, 0.2, 0.16, { use: 'toggle' }), F('antfarm', 'live', 340, 3, 0.45, 0.2, { use: 'say' }), F('moneytree', 'live', 520, 3, 0.3, 0.22, { use: 'say' }), F('weatherhouse', 'live', 190, 3, 0.3, 0, { wall: true, use: 'say' }),
   // Trophies: won in the quick rounds, for any data center of whoever won them (see CUPS).
   F('cupgate', 'cup', 0, 3, 0.3, 0.18, { gift: true }), F('cupgrid', 'cup', 0, 3, 0.28, 0.18, { gift: true, use: 'toggle' }), F('cuphot', 'cup', 0, 3, 0.28, 0.18, { gift: true, use: 'say' }), F('cupquiz', 'cup', 0, 3, 0.26, 0.18, { gift: true, use: 'say' }), F('cupknot', 'cup', 0, 3, 0.3, 0.2, { gift: true }), F('cupremote', 'cup', 0, 3, 0.35, 0.2, { gift: true, use: 'toggle' }),
   F('cuptime', 'cup', 0, 3, 0.24, 0.16, { gift: true }), F('cuptrio', 'cup', 0, 3, 0.42, 0, { gift: true, wall: true }), F('cupcall', 'cup', 0, 3, 0.35, 0.2, { gift: true }), F('cuparcade', 'cup', 0, 3, 0.26, 0.18, { gift: true }), F('cupduel', 'cup', 0, 3, 0.25, 0, { gift: true, wall: true }), F('cupstorm', 'cup', 0, 3, 0.28, 0.18, { gift: true }),
@@ -46,7 +46,7 @@ export const FURN_GROUPS: FurnGroup[] = ['plant', 'sit', 'light', 'fun', 'live',
 /** At most this many in one room and in the whole company; what comes back when something is sold; game minutes between two uses. */
 export const FURN_ROOM = 18, FURN_MAX = 160, FURN_BACK = 0.7, FURN_AGAIN = 2;
 /** How many different things something can say when it is used. */
-export const FURN_SAYS: Record<string, number> = { aquarium: 3, gong: 2, telescope: 6, tinrobot: 4, bookshelf: 8, fridge: 4, watercooler: 3, homecomputer: 4, globe: 5, bowl: 3, duck: 6, cuphot: 3, cupquiz: 3, antfarm: 3, moneytree: 3 };
+export const FURN_SAYS: Record<string, number> = { weatherhouse: 3, aquarium: 3, gong: 2, telescope: 6, tinrobot: 4, bookshelf: 8, fridge: 4, watercooler: 3, homecomputer: 4, globe: 5, bowl: 3, duck: 6, cuphot: 3, cupquiz: 3, antfarm: 3, moneytree: 3 };
 /** The longest text that runs over the sign, and what is left of one somebody has typed. */
 export const SIGN_MAX = 48;
 export const signText = (v: unknown) => (typeof v === 'string' ? [...v.replace(/[<>\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim()].slice(0, SIGN_MAX).join('').trim() : '');

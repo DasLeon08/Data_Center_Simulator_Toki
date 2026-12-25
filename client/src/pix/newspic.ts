@@ -9,6 +9,7 @@ import { R, frame, makeCanvas, text, textW, type G } from './draw';
 import { paintEra } from './era';
 import { FACE, face } from './faces';
 import { FIND_H, FIND_W, findPic } from './finds';
+import { FC_H, FC_W, paintDay } from './forecast';
 import { FURN_SIZES, furnPic } from './furn';
 import { gatePic } from './gate';
 import { GZ_H, GZ_W, paintGrid } from './grid';
@@ -28,6 +29,7 @@ const row = (g: G, l: [k: string, x: number, y?: number][], s: SimState | null =
 const night = (g: G) => { for (let i = 0; i < 9; i++) R(g, ['#0a1024', '#0d142c', '#101935', '#131e3e', '#162347', '#192850', '#1c2d58', '#1f3260', '#223768'][i], 0, i * 10, NP_W, 10); for (let i = 0; i < 40; i++) R(g, i % 4 ? '#64748b' : '#f8fafc', (i * 53) % NP_W, (i * 29) % 60, 1, 1); };
 
 const PIC: Record<string, (g: G) => void> = {
+  cast: (g) => { const c = [{ season: 1, sky: 0.95, wind: 0.3, hi: 29, heat: false }, { season: 1, sky: 0.6, wind: 0.8, hi: 26, heat: false }, { season: 2, sky: 0.35, wind: 0.5, hi: 14, heat: false }, { season: 3, sky: 0.35, wind: 0.2, hi: 2, heat: false }]; R(g, '#0b0f14', 0, 0, NP_W, NP_H); c.forEach((x, i) => { const [q, p] = makeCanvas(FC_W, FC_H); paintDay(p, x); g.imageSmoothingEnabled = false; g.drawImage(q, 0, 0, 78, 43, 1 + (i % 2) * 80, 1 + Math.floor(i / 2) * 45, 78, 43); }); },
   panne: (g) => crop(g, PN_W, PN_H, (q) => paintPanne(q, 'squirrel', { k: 0, now: 0.2, calm: false }), 0, 0, 192),
   scen: (g) => scenPoster(g, { name: '', text: '', cap: 4, know: 1, diff: 1, days: 4, season: 2, focus: 'stream', goal: 'contracts', need: 12, rules: ['dear', 'heat', 'strict'] }),
   live: (g) => { wall(g); row(g, [['nocwall', 8, 14], ['ledsign', 90, 10], ['daysign', 98, 28], ['scope', 14], ['moodlamp', 54], ['antfarm', 82], ['moneytree', 130]]); },

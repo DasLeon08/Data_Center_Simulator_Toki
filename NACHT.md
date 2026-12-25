@@ -39,8 +39,7 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 29. ~~Fünfzig Hertz~~ (erledigt)
 30. ~~Hotline~~ (erledigt)
 31. **Rundgang:** Das eigene Rechenzentrum als kurze Führung mit Texten für Freunde, als Link oder Code zum Ansehen.
-32. **Wetterstation:** Eine Vorhersage im Tablet für die nächsten Spieltage, gebaut aus dem echten Wetter des Spiels, mit Tipps
-    für Kühlung, Solar und Sturm.
+32. ~~Wetterstation~~ (erledigt)
 33. **Briefkasten:** Post von Leuten aus der Geschichte und aus der Stadt, die auf das reagiert, was man getan hat. (Zurückgestellt:
     Szenen, Zeitung, Stadt und Chronik erzählen schon genug, noch mehr Post wäre eher zu viel.)
 34. **Trainingsraum:** Jede schnelle Runde einmal in Zeitlupe mit Erklärungen, für alle, die noch nie eine gespielt haben.
@@ -177,6 +176,9 @@ Sortiert nach Nutzen für die Spielerinnen und Spieler.
 34. **Kochbuch der Pannen (13.38):** Schnelle Runden → Knobeln → Pannen. Zehn echte Ausfälle von 1980 bis 2024, vom Eichhörnchen
     an der Börse bis zum blauen Freitag. Jeder Fall hat ein eigenes Bild, das sich mit den Entscheidungen verändert, drei
     Entscheidungen mit Folgen und am Schluss die wahre Geschichte. Firmen werden beschrieben, nicht genannt.
+35. **Wetterstation (13.39):** Tablet → Ausbau → Energie. Heute und drei Tage voraus mit Bild, Temperatur, Sonne, Wind, Kühlstrom und
+    eigenem Strom, dazu höchstens drei Hinweise (knappe Kühlung, Windtag, trübe Tage, Wechsel der Jahreszeit). Was für morgen
+    angesagt ist, trifft ein. Dazu ein Wetterhäuschen fürs Büro, das auf seine Art dasselbe sagt.
 
 ## Fragen an Leon
 

@@ -9,7 +9,7 @@ import type { UI } from './ui';
 /** Newest first. `quick`: a tab of the quick rounds, reached from the title screen; `game`: a window inside a data center. */
 export interface News { id: string; v: string; quick?: [Parameters<typeof openQuick>[1], string?]; /** Another page of the title screen. */ menu?: (ui: UI) => void; game?: (ui: UI) => void }
 export const NEWS: News[] = [
-  { id: 'panne', v: '13.38', quick: ['knot', 'panne'] }, { id: 'scen', v: '13.37', menu: (ui) => openScenarios(ui, 'sc') },
+  { id: 'cast', v: '13.39', game: (ui) => ui.openMgmt('energy') }, { id: 'panne', v: '13.38', quick: ['knot', 'panne'] }, { id: 'scen', v: '13.37', menu: (ui) => openScenarios(ui, 'sc') },
   { id: 'live', v: '13.35', game: (ui) => ui.openFurn('live') }, { id: 'cups', v: '13.34', game: (ui) => ui.openFurn('cup') }, { id: 'trio', v: '13.33', quick: ['td', 'trio'] }, { id: 'search', v: '13.32', game: (ui) => ui.openSearch() }, { id: 'chron', v: '13.31', game: (ui) => ui.openChron(() => ui.close()) },
   { id: 'hotline', v: '13.30', quick: ['gate', 'hot'] }, { id: 'grid', v: '13.29', quick: ['gate', 'grid'] }, { id: 'city', v: '13.28', game: (ui) => ui.openCity(() => ui.close()) }, { id: 'quiz', v: '13.27', quick: ['knot', 'quiz'] }, { id: 'feast', v: '13.26', game: (ui) => ui.openFurn('feast') }, { id: 'ghost', v: '13.25', quick: ['era'] },
   { id: 'duo', v: '13.24' }, { id: 'remote', v: '13.23', quick: ['knot', 'remote'] }, { id: 'knot', v: '13.22', quick: ['knot', 'knot'] }, { id: 'rest', v: '13.21', game: (ui) => ui.openRest() }, { id: 'brand', v: '13.20', game: (ui) => ui.openMgmt('company') }, { id: 'y2040', v: '13.18', quick: ['era'] }, { id: 'cat', v: '13.16', game: (ui) => ui.openCat() },
